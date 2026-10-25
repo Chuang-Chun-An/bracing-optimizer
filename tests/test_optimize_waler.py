@@ -15,6 +15,7 @@ from bracing_optimizer.application.optimize_waler import (
 )
 from bracing_optimizer.application.solver_input_builder import WalerProblemInput
 from bracing_optimizer.application.project_data import ProjectDataModel
+from tests.elevation_fixtures import set_test_elevations
 from bracing_optimizer.application.solver_input_builder import WalerInputBuilder
 from bracing_optimizer.algorithms.solver_search import (
     DEFAULT_SEARCH_POLICY,
@@ -106,7 +107,7 @@ class OptimizeWalerTests(unittest.TestCase):
         key = use_case.build_cache_key(make_request())
 
         self.assertEqual(key, use_case.build_cache_key(make_request()))
-        self.assertEqual(key[0], "waler_tail_adjustment_v2")
+        self.assertEqual(key[0], "waler_forbidden_point_precision_v3")
         self.assertNotEqual(key[0], "waler_tail_adjustment_v1")
         self.assertNotIn(SINGLE_TOP_5.value, key)
         self.assertNotIn(GLOBAL_FINAL_POPULATION.value, key)
@@ -434,6 +435,7 @@ class OptimizeWalerTests(unittest.TestCase):
                 project_data = ProjectDataModel.from_case_data(
                     payload["input_data"]
                 )
+                set_test_elevations(project_data)
                 problem = WalerInputBuilder.build_all(project_data)[waler_id]
 
                 self.assertEqual(problem.total_length, required_length)

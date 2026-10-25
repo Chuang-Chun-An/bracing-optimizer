@@ -302,8 +302,8 @@ def support_plan_signature(plan: Any, precision: int = 6) -> Tuple[Any, ...]:
         ),
         tuple(_number_signature(value, precision) for value in (getattr(plan, "joints", []) or [])),
         _number_signature(getattr(plan, "gap", 0), precision),
-        _number_signature(getattr(plan, "jack_center", 0), precision),
-        int(getattr(plan, "jack_region_id", 0) or 0),
+        tuple((placement.piece_index, _number_signature(placement.center, precision),
+               placement.region_id) for placement in plan.jack_placements),
     )
 
 

@@ -1,0 +1,22 @@
+{
+  ".openspec.yaml": "54c2a6955b514abf783374521da3b6364c1d6b221970ad9faa7124a7e1124528",
+  "design.md": "aac0a54b4fbd45083a6e759de889e2b30953161b3c12c2f1f0dc4bcbce464ca6",
+  "proposal.md": "0e8456d58a114ec1a2d8c772129a4aa7ca736cb872c3a34c22d3b6c26848cf25",
+  "tasks.md": "0e781552821890b627601828f90db4ef3d76efffea46ab7bed97a3cbfb6a175b",
+  "verification.md": "05bc11c16fc41c4886b92536831cefba57838c823e5000b9d4668796423616c1",
+  "specs/dxf-result-export/spec.md": "cbcca55434845645bba20db9fdf3906694f1077d7d9f572e9c2a4800f71f6f23",
+  "specs/engineering-input-change-impact/spec.md": "ac3df01df18358e90f2b04e0f1214989d6940cabf259af348aa2e1bd65816c03",
+  "specs/excel-result-export/spec.md": "40b672d0c99c025fe316da54dddbb7e41f7775a025a5182bb63c5010e9b0a424",
+  "specs/global-waler-result-adoption/spec.md": "60a6b069fb4462612a49b620c52c904eaee155eba092848c370197f196204c9e",
+  "specs/member-elevation-connections/spec.md": "20b48618117e14fd00395069abed4ebb2a619cc5a8afa946b13c822808f6dcef",
+  "specs/partial-result-lifecycle/spec.md": "abd9838f138e598f40cff15b55a9925d0fcd3f773e266040e5f36974762c9612",
+  "specs/project-schema-compatibility/spec.md": "64c342cc764599c2927b0e38dfbae57b356f8a615c15966df20b0527969e2c0a",
+  "specs/rc-waler-optimization-exclusion/spec.md": "08560ed757cf278db740629a08eef5bfd7e5be4f475bd19ad154138293c9ac41",
+  "specs/result-history-selection/spec.md": "a0dcbb31cc1e38ed012bec1d72f7aabf9d34d5e8aa5f8d5b165705fac3b81201",
+  "specs/result-validation/spec.md": "5cc34adb960cdc8c30f72cea95f8cd45c2379be96966d555285958ffb9469f34",
+  "specs/single-support-reoptimization/spec.md": "a5e1502cf8742024b1795d9057e2031c1390e76c481e7559d8106ee3235401f1",
+  "specs/single-waler-candidate-selection/spec.md": "e364cd68bb8b261b11f7f218e6e03d75415413146f4e519f48f71d46e3b30a7a",
+  "specs/support-design-zone-settings/spec.md": "f33b7206fd096e4e33b4815cbbca585bacdfb35a233f375f94593f42e6738597",
+  "specs/support-editor-result-mutation/spec.md": "40cb3b3bf56d818a9fea890fb252bf331e6b34d7ba99fb0ae6e1b616d15115d1",
+  "specs/waler-editor-result-mutation/spec.md": "f4ec09badb3901ecc09b1ec14df8556cddc0839c9c8271efd3ec037f8eeb153d"
+}

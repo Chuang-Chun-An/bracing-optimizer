@@ -1,0 +1,170 @@
+{
+  "change": "scope-engineering-result-invalidation",
+  "requirements_reviewed": 26,
+  "scenarios_reviewed": 80,
+  "capabilities": [
+    {
+      "capability": "engineering-input-change-impact",
+      "requirements_reviewed": [
+        "先驗證完整修改並識別無變更",
+        "依修改前後的有效相依輸入決定影響",
+        "雙路支撐依共同布局單位處理",
+        "有成果變更時先顯示實際影響",
+        "取消與未接受的修改保留正式狀態",
+        "確認須提交仍有效的同一份影響計畫",
+        "構件重新命名須原子轉移成果與全部已確認引用"
+      ],
+      "scenario_count": 27,
+      "implementation": [
+        "engineering_input_editing.py",
+        "engineering_facts.py",
+        "engineering_result_changes.py",
+        "member_result_rename.py",
+        "engineering_dxf_binding.py"
+      ],
+      "integration": "main.py transaction, preflight, assessment projection and adoption",
+      "test_modules": [
+        "test_engineering_input_change_impact",
+        "test_engineering_edit_transactions",
+        "test_engineering_result_changes",
+        "test_engineering_edit_gui"
+      ]
+    },
+    {
+      "capability": "global-waler-result-adoption",
+      "requirements_reviewed": [
+        "部分輸入變更不清除無關單支方案",
+        "原全域選擇的結論不得冒充目前結論",
+        "工程修改後晚到的全域結果不得採用",
+        "新全域選擇來源須使用明確版本與可轉移引用"
+      ],
+      "scenario_count": 8,
+      "implementation": [
+        "project_results.py",
+        "result_lifecycle.py",
+        "engineering_result_changes.py",
+        "optimize_waler.py"
+      ],
+      "integration": "main.py transaction, preflight, assessment projection and adoption",
+      "test_modules": [
+        "test_waler_global_apply",
+        "test_waler_global_persistence",
+        "test_engineering_result_lifecycle"
+      ]
+    },
+    {
+      "capability": "partial-result-lifecycle",
+      "requirements_reviewed": [
+        "單支布局與整體判定分開",
+        "缺失支撐不使其餘布局消失",
+        "支撐布局來源須逐支記錄且不得猜測",
+        "所有畫面及輸出使用同一成果狀態",
+        "有成果 effects 才使全部 Solver snapshot 失效",
+        "兩類 runtime 快取只在接受成果 effects 後清空",
+        "工程編輯與 Solver snapshot 建立須沿既有模態邊界序列化",
+        "修改與保存不偽造計算時間"
+      ],
+      "scenario_count": 25,
+      "implementation": [
+        "result_lifecycle.py",
+        "project_results.py",
+        "solver_operation_registry.py",
+        "support_comparison.py"
+      ],
+      "integration": "main.py transaction, preflight, assessment projection and adoption",
+      "test_modules": [
+        "test_engineering_result_lifecycle",
+        "test_engineering_edit_transactions",
+        "test_engineering_edit_cache",
+        "test_engineering_edit_gui"
+      ]
+    },
+    {
+      "capability": "project-schema-compatibility",
+      "requirements_reviewed": [
+        "選用成果狀態可保存且不重驗載入",
+        "部分成果仍須通過來源與完整 shared 結構驗證",
+        "選用逐支支撐來源須往返且不補造歷史",
+        "全域來源 version 1 須完整往返與驗證"
+      ],
+      "scenario_count": 13,
+      "implementation": [
+        "result_lifecycle.py",
+        "project_results.py",
+        "../infrastructure/project_persistence.py"
+      ],
+      "integration": "main.py transaction, preflight, assessment projection and adoption",
+      "test_modules": [
+        "test_project_persistence",
+        "test_project_state_transactions",
+        "test_engineering_result_changes",
+        "test_engineering_result_lifecycle"
+      ]
+    },
+    {
+      "capability": "support-editor-result-mutation",
+      "requirements_reviewed": [
+        "部分分區可編輯保留的單支布局",
+        "工程 context 改變須拒絕過時草稿",
+        "只有正式變更採用才更新逐支人工來源"
+      ],
+      "scenario_count": 7,
+      "implementation": [
+        "plan_editing.py",
+        "result_lifecycle.py"
+      ],
+      "integration": "main.py transaction, preflight, assessment projection and adoption",
+      "test_modules": [
+        "test_plan_editing",
+        "test_interface_presentation",
+        "test_engineering_result_lifecycle"
+      ]
+    }
+  ],
+  "design_reviews": {
+    "A+A1": "atomic typed ID references and Waler endpoint transfer; preserve applicability and cache",
+    "U1": "historical text preserved; unknown result reference schemas rejected before commit",
+    "U2": "version 1 typed global provenance, all-copy transfer and persistence validation",
+    "U3": "modal preflight before validation/build/register; late no-effect input/ID edit rejected while current snapshot exists; original cache keys unchanged",
+    "runtime": "all snapshot eligibility revoked before plain-reference commit; all notifications/cancellation after commit; late completion cannot adopt"
+  },
+  "completed_checks": {
+    "focused_application_transaction_persistence_boundary": 294,
+    "final_main_fixture_editor_runtime_audit": 204,
+    "solver_regression": 158,
+    "real_tk_gui": 5,
+    "strict_validation": "passed after all task checkboxes and verification notes were updated",
+    "real_tk_gui_final": {
+      "tests": 5,
+      "passed": 5,
+      "seconds": 16.828,
+      "log": "gui-regression-final.log"
+    }
+  },
+  "full_regression": {
+    "command": ".venv/Scripts/python.exe -B -m unittest discover -s tests -v",
+    "tests": 2229,
+    "passed": 2220,
+    "skipped": 8,
+    "errors": 1,
+    "failures": 0,
+    "seconds": 984.685,
+    "log": "full-regression-final.log",
+    "status": "not green: one reproduced pre-apply DXF snapshot deepcopy error"
+  },
+  "baseline_failure": {
+    "test": "test_dxf_waler_contact_adjustment.WalerContactAdjustmentTests.test_manual_endpoint_conversion_outside_baseline_is_atomic",
+    "error": "TypeError: cannot pickle 'mappingproxy' object",
+    "before_apply_reproduction": "baseline-failure.log",
+    "scope": "unchanged DXF snapshot deepcopy; not changed by this implementation"
+  },
+  "critical_implementation_issues": [],
+  "warnings": [
+    "One unrelated pre-existing DXF snapshot deepcopy error remains; reproduced with before-apply modules. Full suite is not green.",
+    "Full suite skipped seven Tk tests in sandbox and one test with a missing pre-existing DXF fixture; five new real Tk acceptance tests were run separately and passed."
+  ],
+  "scope_review": "No change to Solver scoring/search/Jack/material policies, same-elevation connection, main specs or archive.",
+  "tasks_complete": 34,
+  "tasks_total": 34,
+  "implementation_status": "complete with reported unrelated baseline regression error"
+}

@@ -2,6 +2,7 @@ import hashlib
 import json
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from bracing_optimizer.algorithms import support
 from bracing_optimizer.application.optimize_support_zone import (
@@ -9,7 +10,9 @@ from bracing_optimizer.application.optimize_support_zone import (
     OptimizeSupportZoneRequest,
 )
 from bracing_optimizer.application.project_data import ProjectDataModel
-from bracing_optimizer.application.solver_input_builder import SupportInputBuilder
+from tests.elevation_fixtures import same_plane_project
+from bracing_optimizer.application.solver_input_builder import SupportInputBuilder, SolverInputBuildError
+from tests.support_comparison_fixtures import declared_unit
 from bracing_optimizer.domain.material_rules import MaterialRatioTargets
 
 
@@ -85,15 +88,19 @@ def _build_y1a_support_project(inventory) -> ProjectDataModel:
             "material_spec": "",
             "BeamPositions": beam_positions,
             "ColumnPositions": column_positions,
-            "TargetJackRegion": 2,
+            "JackCount": 1,
+            "TargetJackRegions": [2],
             "Zoning": "DXF",
         }
         for support_id, x, beam_positions, column_positions in support_rows
     ]
-    return ProjectDataModel(
+    return same_plane_project(
         walers=walers,
         struts=struts,
         inventory=inventory,
+        material_specs=[{'Usage':usage,'Spec':spec}
+                        for usage in ('圍令','支撐')
+                        for spec in sorted({row['Spec'] for row in inventory})],
     )
 
 
@@ -102,25 +109,75 @@ def _build_y1a_support_project(inventory) -> ProjectDataModel:
     "Support Solver inventory is unavailable",
 )
 class SupportShimRealFixtureRegressionTests(unittest.TestCase):
-    def test_y1a_full_support_solution_matches_pre_change_snapshot(self):
+    def test_y1a_actual_group_solves_local_targets_and_all_physical_projected_pairs(self):
+        inventory=json.loads(INVENTORY_FIXTURE.read_text(encoding="utf-8"))["inventory"]
+        project=_build_y1a_support_project(inventory)
+        before=project.to_case_data()
+        zone=SupportInputBuilder().build_zone(project,"DXF")
+        by_id={cfg.support_id:cfg for cfg in zone.configs}
+        self.assertEqual(by_id['S13'].pile_centers,[7850,13450])
+        self.assertEqual(by_id['S14'].pile_centers,[8550,12750])
+        self.assertEqual(by_id['S13'].target_jack_regions,(2,))
+        self.assertEqual(by_id['S14'].target_jack_regions,(2,))
+        optimizer=OptimizeSupportZone({})
+        outcome=optimizer.execute(OptimizeSupportZoneRequest(
+            input=zone,material_ratio_targets=MaterialRatioTargets.normalized(38,40,22),
+            material_ratio_weight=support.SUPPORT_MATERIAL_RATIO_WEIGHT))
+        solution=outcome.solution
+        self.assertIsNotNone(solution)
+        self.assertTrue(solution.valid,solution.reason)
+        self.assertTrue(outcome.diagnostics.phase2_executed)
+        self.assertTrue(outcome.candidate_cache_updates)
+        raw=solution.search_diagnostics
+        self.assertEqual(raw['support_comparison_semantics'],'projected-spacing-v1')
+        evidence=raw['support_common_assessment']
+        self.assertEqual(evidence['evidence_version'],2)
+        units=zone.units
+        plans={plan.support_id:plan for plan in solution.plans}
+        rows={row['StrutID']:row for row in project.struts}
+        expected={}
+        # Y1A's parallel axes are vertical, so the independent common station
+        # is world Y. No production projection or pair evaluator is used here.
+        for left,right in zip(units,units[1:]):
+            for a in left.member_ids:
+                for b in right.member_ids:
+                    for first in plans[a].jack_placements:
+                        for second in plans[b].jack_placements:
+                            distance=abs(rows[a]['StartY']+first.center-rows[b]['StartY']-second.center)
+                            expected[(a,first.piece_index,b,second.piece_index)]=distance
+        actual={(r['first_member_id'],r['first_piece_index'],r['second_member_id'],r['second_piece_index']):r['distance']
+                for boundary in evidence['boundary_records'] for r in boundary['comparisons']}
+        self.assertEqual(actual,expected)
+        self.assertEqual(len(actual),14)
+        self.assertEqual(solution.min_jack_distance,min(expected.values()))
+        self.assertTrue(all(distance>=500 for distance in expected.values()))
+        self.assertTrue(any({a,b}=={'S13','S14'} for a,_,b,_ in expected))
+        self.assertTrue(all(tuple(p.region_id for p in plan.jack_placements)==(2,) for plan in solution.plans))
+        self.assertEqual(project.to_case_data(),before)
+
+    def test_y1a_local_pool_and_declared_station_phase2_keep_prechange_snapshot(self):
+        """Keep the historical local-cache and declared-station score baseline.
+
+        Preserve every prechange cache/score assertion with explicitly declared
+        comparison facts. The separate real-geometry test above owns current
+        all-pair acceptance; this baseline isolates local search and scoring.
+        """
         inventory = json.loads(
             INVENTORY_FIXTURE.read_text(encoding="utf-8")
         )["inventory"]
         project = _build_y1a_support_project(inventory)
-        zone_input = SupportInputBuilder().build_zone(project, "DXF")
+        zone_input = SupportInputBuilder().build_geometry_zone(project, "DXF")
         cache = {}
         optimizer = OptimizeSupportZone(cache)
-        result = optimizer.execute(
-            OptimizeSupportZoneRequest(
-                input=zone_input,
-                material_ratio_targets=MaterialRatioTargets.normalized(
-                    38,
-                    40,
-                    22,
-                ),
-                material_ratio_weight=support.SUPPORT_MATERIAL_RATIO_WEIGHT,
+        with patch.object(support,"_project_support_units",side_effect=
+                lambda candidates,*args,**kwargs:[declared_unit(unit) for unit in candidates]):
+            result = optimizer.execute(
+                OptimizeSupportZoneRequest(
+                    input=zone_input,
+                    material_ratio_targets=MaterialRatioTargets.normalized(38,40,22),
+                    material_ratio_weight=support.SUPPORT_MATERIAL_RATIO_WEIGHT,
+                )
             )
-        )
         optimizer.adopt_candidate_cache_updates(result)
 
         candidate_sets = sorted(

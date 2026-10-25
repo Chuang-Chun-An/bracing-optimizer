@@ -1,0 +1,9 @@
+test_all_dialogs_check_current_project_before_cache_or_worker (test_elevation_calculation_gates.ElevationCalculationGateTests.test_all_dialogs_check_current_project_before_cache_or_worker) ... ok
+test_late_worker_completion_cannot_adopt_or_update_caches_after_gate_fails (test_elevation_calculation_gates.ElevationCalculationGateTests.test_late_worker_completion_cannot_adopt_or_update_caches_after_gate_fails) ... ok
+test_manual_edit_initialization_and_single_support_check_the_entire_project (test_elevation_calculation_gates.ElevationCalculationGateTests.test_manual_edit_initialization_and_single_support_check_the_entire_project) ... ok
+test_manual_zone_context_keeps_original_project_and_auxiliary_foreign_keys (test_elevation_calculation_gates.ElevationCalculationGateTests.test_manual_zone_context_keeps_original_project_and_auxiliary_foreign_keys) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 5.217s
+
+OK

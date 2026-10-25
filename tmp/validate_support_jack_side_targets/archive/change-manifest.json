@@ -1,0 +1,26 @@
+﻿[
+    {
+        "path":  ".openspec.yaml",
+        "sha256":  "FF4326F8B42DCF8851877F4F3989C7FECB8F97D8154686D7D74B7281B70E6B9B"
+    },
+    {
+        "path":  "design.md",
+        "sha256":  "190B9DB7777303C910D11EB05D5D4A3CA503DD00A8D241C686CB8BC378893EE4"
+    },
+    {
+        "path":  "proposal.md",
+        "sha256":  "3F66E627329B2C4F0E18511D22567FF67A8C6E6AC30878675E2A28FAC9C4918D"
+    },
+    {
+        "path":  "tasks.md",
+        "sha256":  "E008EF5F11086F145EEF61C3E3450ED2DDDCE0EF1C77D9534C3392AC616DF094"
+    },
+    {
+        "path":  "specs\\main-project-validation\\spec.md",
+        "sha256":  "45AB5EA36F53E1044C208E48EBFDFFCAF88B98F496A08519DE64D4ACE6C406DF"
+    },
+    {
+        "path":  "specs\\support-required-joints\\spec.md",
+        "sha256":  "CB76D9CF97975BD63392E8830924955B4EF4E335A0D3D6F0F0F9233EEC9B31EF"
+    }
+]

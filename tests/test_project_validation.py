@@ -1,3 +1,4 @@
+from tests.elevation_fixtures import same_plane_project
 import copy
 import unittest
 
@@ -7,7 +8,7 @@ from bracing_optimizer.application.project_validation import ProjectDataValidato
 
 class ProjectDataValidatorTests(unittest.TestCase):
     def test_validation_reports_row_location_without_mutating_project(self):
-        model = ProjectDataModel(
+        model = same_plane_project(
             walers=[{
                 "WalerID": "W1",
                 "StartX": 0,
@@ -43,14 +44,14 @@ class ProjectDataValidatorTests(unittest.TestCase):
         self.assertEqual(model.to_case_data(), before)
 
     def test_empty_project_uses_data_only_report(self):
-        report = ProjectDataValidator().validate(ProjectDataModel())
+        report = ProjectDataValidator().validate(same_plane_project())
 
         self.assertTrue(report.valid)
         self.assertEqual(report.errors, ())
         self.assertEqual(report.warnings, ())
 
     def test_project_validation_does_not_enforce_solver_zoning_tolerances(self):
-        model = ProjectDataModel(
+        model = same_plane_project(
             walers=[
                 {"WalerID": "W1", "StartX": 0, "StartY": -10000,
                  "EndX": 0, "EndY": 10000},
@@ -82,7 +83,7 @@ class ProjectDataValidatorTests(unittest.TestCase):
             {"WalerID": "W2", "StartX": 10000, "StartY": -10000,
              "EndX": 10000, "EndY": 10000},
         ]
-        same_direction = ProjectDataModel(
+        same_direction = same_plane_project(
             walers=walers,
             struts=[
                 {"StrutID": "S1", "FromWaler": "W1", "ToWaler": "W2",
@@ -93,7 +94,7 @@ class ProjectDataValidatorTests(unittest.TestCase):
                  "Zoning": "Z1", "SharedLayoutGroup": "G1"},
             ],
         )
-        reversed_direction = ProjectDataModel(
+        reversed_direction = same_plane_project(
             walers=walers,
             struts=[
                 {"StrutID": "S1", "FromWaler": "W1", "ToWaler": "W2",

@@ -1,3 +1,5 @@
+from tests.support_comparison_fixtures import make_declared_solution, build_declared_solution
+from bracing_optimizer.algorithms.support import JackPlacement
 import unittest
 
 from bracing_optimizer.algorithms import support
@@ -14,8 +16,7 @@ def plan(support_id, steel_lengths, *, jack_center=0, region=1, score=0):
         pieces=pieces,
         joints=[],
         gap=0,
-        jack_center=jack_center,
-        jack_region_id=region,
+        jack_placements=(JackPlacement(0, jack_center, region),),
         score=score,
         valid=True,
     )
@@ -78,8 +79,7 @@ class SupportMaterialRatioTests(unittest.TestCase):
             ],
             joints=[],
             gap=0,
-            jack_center=0,
-            jack_region_id=1,
+            jack_placements=(JackPlacement(0, 0, 1),),
             score=0,
             valid=True,
         )
@@ -121,8 +121,7 @@ class SupportMaterialRatioTests(unittest.TestCase):
             ],
             joints=[],
             gap=0,
-            jack_center=0,
-            jack_region_id=1,
+            jack_placements=(JackPlacement(0, 0, 1),),
             score=0,
             valid=True,
         )
@@ -140,7 +139,7 @@ class SupportMaterialRatioTests(unittest.TestCase):
 
     def test_material_concentration_default_weight_does_not_change_solution_score(self):
         targets = support.normalize_material_ratio_targets(50, 50, 0)
-        solution = support.make_global_solution(
+        solution = make_declared_solution(
             [
                 plan("S1", [4000], jack_center=0),
                 plan("S2", [6000], jack_center=1000),
@@ -154,7 +153,7 @@ class SupportMaterialRatioTests(unittest.TestCase):
 
     def test_beam_search_uses_material_concentration_without_double_counting(self):
         targets = support.normalize_material_ratio_targets(50, 50, 0)
-        solution = support.build_global_solution(
+        solution = build_declared_solution(
             candidates_by_support=[
                 [
                     plan("S1", [10000], jack_center=0, score=300),
@@ -179,7 +178,7 @@ class SupportMaterialRatioTests(unittest.TestCase):
 
     def test_replacing_one_support_changes_group_material_ratio_score(self):
         targets = support.normalize_material_ratio_targets(50, 50, 0)
-        first = support.make_global_solution(
+        first = make_declared_solution(
             [
                 plan("S1", [4000], jack_center=0),
                 plan("S2", [9000], jack_center=1000),
@@ -187,7 +186,7 @@ class SupportMaterialRatioTests(unittest.TestCase):
             material_ratio_targets=targets,
             material_ratio_weight=100000,
         )
-        second = support.make_global_solution(
+        second = make_declared_solution(
             [
                 plan("S1", [4000], jack_center=0),
                 plan("S2", [6000], jack_center=1000),
@@ -202,7 +201,7 @@ class SupportMaterialRatioTests(unittest.TestCase):
 
     def test_beam_search_recomputes_material_ratio_without_double_counting(self):
         targets = support.normalize_material_ratio_targets(50, 50, 0)
-        solution = support.build_global_solution(
+        solution = build_declared_solution(
             candidates_by_support=[
                 [plan("S1", [4000], jack_center=0)],
                 [plan("S2", [6000], jack_center=1000)],
@@ -217,7 +216,7 @@ class SupportMaterialRatioTests(unittest.TestCase):
         self.assertAlmostEqual(solution.total_score, 0.0)
 
     def test_pattern_diversity_tie_break_prefers_less_repeated_pattern_on_equal_score(self):
-        solution = support.build_global_solution(
+        solution = build_declared_solution(
             candidates_by_support=[
                 [
                     plan("S1", [4000, 6500, 10000], jack_center=0, score=0),
@@ -242,7 +241,7 @@ class SupportMaterialRatioTests(unittest.TestCase):
         self.assertEqual(summary["pattern_concentration"], 2)
 
     def test_pattern_diversity_tie_break_does_not_override_lower_score(self):
-        solution = support.build_global_solution(
+        solution = build_declared_solution(
             candidates_by_support=[
                 [
                     plan("S1", [4000, 6500, 10000], jack_center=0, score=0),

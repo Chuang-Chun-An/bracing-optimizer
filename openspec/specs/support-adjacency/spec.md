@@ -1,192 +1,38 @@
 # support-adjacency Specification
 
+## 閱讀導航
+
+- **P0 現在必讀（3 項）**：「DXF 新匯入支撐必須保留未分組」、「群組幾何不得要求支撐縱向重疊」及「相鄰 Jack 必須不分區域比較投影間距」。
+- **P1 實作前閱讀**：同向、SharedLayoutGroup physical lane facts、Phase2、人工、minimum 及 diagnostics；投影數值、局部資料與成果來源讀 `../support-common-regions/spec.md`。
+- **P2 需要時再讀**：Main edits、failure preservation 及 unrelated behavior；Jack／必要接點讀 `../support-jack-configuration/spec.md` 與 `../support-required-joints/spec.md`。Waler 及 DXF member recognition 可先跳過。
+- **規則分類**：有效軸線、5°、同向、橫向排序與全 physical pair spacing >=500 mm 是 Engineering Hard Constraints；普通支撐不要求共同重疊，shared 內部 5 mm 與局部 invariants 保留。自動 local targets 是搜尋條件，人工豁免；來源 marker、local／projection 分離與 None 是資料契約，不調整 Phase1 評分或 RequiredJoints station。
+
+- **P1 單支重算實作前閱讀**：最後三條「單支重算須在已勾集合尋找最近鄰支」「單支重算不得任意挑選多個已勾鄰支方案」「局部鄰支選擇與實體比較範圍必須分開」；操作與保存讀 [單支重算規格](../single-support-reoptimization/spec.md)。只處理整組求解或人工編輯時，可先跳過這三條。
+
 ## Purpose
 
-本 capability 定義 DXF Import 如何依 Strut geometry 建立初始 Support Zoning、Main 如何保存使用者指定的 Zoning，以及 Solver 如何驗證同一 Zoning、建立與輸入順序無關的 adjacency units 與 pairs，並保證 Support 求解、人工編輯、最小 Jack 距離及 diagnostics 使用同一份工程相鄰語意。
+定義使用者依設計圖指定 Support Zoning、新 DXF 支撐留白、同組長短及錯開幾何驗證、與輸入順序無關的相鄰 units，以及求解、人工修改、minimum與diagnostics共用的現場 Jack 投影比較。雙路以一個layout unit保留全部physical lane facts，歷史成果附比較來源限定。
 
 ## Requirements
 
-### Requirement: DXF Import shall establish initial Zoning from recognized geometry
-
-DXF Import SHALL NOT 在圖層辨識或尚未完成的 Review 過程中建立初始 `Zoning`。系統 SHALL 僅在使用者已完成當次 DXF Review 中各 Waler／Strut 的必要確認與 geometry 修正，並執行「完成匯入」後，依最終 reviewed geometry 建立初始 `Zoning`；此步驟 SHALL 發生於建立 Project rows 之前。此分組只是一份進入 Main 前的 initial suggestion，不是後續 authoritative Zoning。
-
-對不屬於同一個已確認 `SharedLayoutGroup` 的一般 Struts，自動分組 SHALL 將無方向性 axis angle difference `<= 5°` 且 length difference `<= 5 mm` 視為可屬於同一 Zoning 的必要條件，而非充分條件；任一條件超出容差的 Struts SHALL NOT 被自動分入同一 Zoning。系統 SHALL 同時使用 Waler connection topology 與橫向空間順序辨識 initial support row，且 SHALL NOT 只依賴 DXF entity order、recognition output order 或 Project row order。
-
-使用者已在 DXF Review 確認為雙路支撐的 `SharedLayoutGroup` SHALL 視為一個不可拆分的 initial-grouping ordering unit，兩支 physical lanes SHALL 取得相同 initial `Zoning`。若兩支 lanes 的 angle 或 length 差異超出 Solver geometry tolerance，系統 SHALL 仍允許完成匯入並在 Main 保存該使用者已確認的 shared relationship，但 Support Solver SHALL 在進入 Phase 2 前拒絕該 Zoning；系統 SHALL NOT 因此自動解除 `SharedLayoutGroup` 或改寫其 Zoning。
-
-當 Struts 的兩端分別連接至幾何上相同的兩條連續 Waler chains 時，即使各端對應的 Waler member IDs 不同，系統 SHALL 將其視為 topology-compatible。當 Waler connection topology 缺失或有歧義時，系統 SHALL 使用 deterministic transverse spatial order 作為 initial grouping fallback。當 topology 明確顯示 Struts 連接不同 Waler chains 時，空間 fallback SHALL NOT 覆寫該衝突。
-
-每一個 initial Zoning SHALL 是完整 transverse geometry order 中的連續區段。系統 SHALL NOT 跳過位於兩個 Struts 之間的其他 Strut，把兩側 Struts 單獨放入同一 initial Zoning。對 geometry order 中相鄰且符合其他 initial-grouping 條件的候選，系統 SHALL NOT 僅因兩者的絕對空間距離較大而拆組；本 capability 不定義固定最大相鄰距離。
-
-當 topology 缺失或有歧義的 Strut 可同時合理歸入兩個互相衝突的 initial runs，系統 SHALL 採 conservative grouping：該 Strut SHALL 保持為獨立 initial Zoning並產生 ambiguity diagnostic，而非依來源順序、row order或任意一側猜測歸組。
-
-#### Scenario: Initial grouping does not run during an unfinished DXF Review
-
-- **WHEN** DXF 圖層與 members 已完成辨識
-- **AND** 使用者尚未完成當次 Review 中各 Waler／Strut 的必要確認或尚未執行「完成匯入」
-- **THEN** 系統 SHALL NOT 建立或套用 initial `Zoning`
-- **AND** SHALL NOT 因 Review polling 或局部修正而反覆改寫 Project rows
-
-#### Scenario: Completing DXF Review triggers initial grouping
-
-- **WHEN** 使用者完成必要確認與 geometry 修正並執行「完成匯入」
-- **THEN** 系統 SHALL 使用該次最終 reviewed geometry 建立 initial `Zoning`
-- **AND** SHALL 在建立 Project rows 前完成此步驟
-
-#### Scenario: Topology-compatible recognized Struts receive an automatic initial grouping
-
-- **WHEN** DXF Import 已辨識出兩支或多支 Struts
-- **AND** 其無方向性 axis angle differences 均 `<= 5°`
-- **AND** 其 length differences 均 `<= 5 mm`
-- **AND** 其兩端分別連接至幾何上相同的兩條連續 Waler chains
-- **AND** 其 members 在 transverse geometry order 中形成連續區段
-- **THEN** DXF Import SHALL 自動為其建立共同的初始 `Zoning`
-- **AND** 使用者 SHALL NOT 必須逐支手動建立該初始分組
-
-#### Scenario: Different Waler member IDs may represent the same continuous chains
-
-- **WHEN** 兩支符合 angle 與 length eligibility 的 Struts 連接至不同 Waler member IDs
-- **AND** 這些 Waler members 的 geometry 分別構成相同的兩條連續 Waler chains
-- **THEN** DXF Import SHALL NOT 僅因 Waler member IDs 不同而強制拆分 initial Zoning
-
-#### Scenario: Spatial adjacency is used when Waler topology is unavailable
-
-- **WHEN** 兩支符合 angle 與 length eligibility 的 Struts 之 Waler connection 缺失或有歧義
-- **AND** 兩者在 deterministic transverse geometry order 中相鄰
-- **THEN** DXF Import SHALL 允許以其空間相鄰關係建立共同的初始 `Zoning`
-- **AND** SHALL NOT 使用 DXF entity order 或 recognition output order 取代 geometry order
-
-#### Scenario: Ambiguous spatial assignment remains independent
-
-- **WHEN** 一支 topology 缺失或有歧義的 Strut 在 transverse geometry order 中可同時合理歸入左右兩個互相衝突的 initial runs
-- **THEN** DXF Import SHALL 將該 Strut 保持為獨立 initial `Zoning`
-- **AND** SHALL 產生可識別該 Strut 的 ambiguity diagnostic
-- **AND** SHALL NOT 依 DXF entity order、recognition output order 或任意一側猜測歸組
-
-#### Scenario: Explicitly different Waler chains are not overridden by spatial fallback
-
-- **WHEN** 兩支 Struts 的 Waler connection topology 明確連接至不同的 Waler chain pairs
-- **THEN** DXF Import SHALL NOT 僅因兩者在空間上相鄰而將其自動分入同一 `Zoning`
-
-#### Scenario: Out-of-tolerance Struts are not automatically grouped together
-
-- **WHEN** 兩支已辨識 Struts 的無方向性 axis angle difference `> 5°` 或 length difference `> 5 mm`
-- **AND** 兩者不屬於同一個已由使用者確認的 `SharedLayoutGroup`
-- **THEN** DXF Import SHALL NOT 將兩者自動指定為同一 `Zoning`
-
-#### Scenario: Confirmed double support remains one initial ordering unit
-
-- **WHEN** 使用者已在 DXF Review 確認兩支 physical lanes 屬於同一 `SharedLayoutGroup`
-- **THEN** initial grouping SHALL 將兩支 lanes 視為一個 ordering unit
-- **AND** SHALL 為兩支 lanes 指定相同 initial `Zoning`
-- **AND** SHALL 保留兩支 physical Strut identities
-- **AND** lane order SHALL NOT 改變該 unit 的 initial Zoning membership
-
-#### Scenario: Out-of-tolerance confirmed double support imports but cannot be solved
-
-- **WHEN** 使用者已確認一個 `SharedLayoutGroup`
-- **AND** 兩支 lanes 的 angle difference `> 5°` 或 length difference `> 5 mm`
-- **THEN** DXF Import SHALL 仍允許兩支 lanes 以相同 initial `Zoning` 進入 Main
-- **AND** Main SHALL 允許查看、修改及保存該資料
-- **AND** Support Solver SHALL 在進入 Phase 2 前拒絕該 Zoning
-- **AND** 系統 SHALL NOT 自動解除 shared relationship、拆分 Zoning 或覆寫使用者資料
-
-#### Scenario: Initial grouping cannot skip an intervening Strut
-
-- **WHEN** transverse geometry order 為 `S1, S2, S3`
-- **THEN** DXF Import SHALL NOT 建立只包含 `S1` 與 `S3`、但排除 `S2` 的同一 initial Zoning
-- **AND** 若 `S2` 無法與相鄰候選形成同組關係，該位置 SHALL 成為 initial Zoning boundary
-
-#### Scenario: A large gap alone does not split consecutive eligible Struts
-
-- **WHEN** 兩支 Struts 在 transverse geometry order 中相鄰
-- **AND** 兩者符合 angle、length 與 topology 或 spatial-fallback grouping conditions
-- **AND** 兩者之間沒有其他 Strut
-- **THEN** DXF Import SHALL NOT 僅因兩者的絕對空間距離較大而強制拆成不同 initial Zonings
-
-#### Scenario: DXF source order does not define the initial grouping
-
-- **WHEN** 相同的 recognized Strut geometry 以不同 DXF entity order 或 recognition output order 提供
-- **THEN** DXF Import SHALL 產生等價的初始 Zoning membership
-- **AND** Start／End 表示反轉 SHALL NOT 改變該 membership
-
-### Requirement: Initial Zoning application shall respect import mode
-
-系統 SHALL 僅對本次 DXF Review 產生的新 imported Strut rows 套用 deterministic initial `Zoning`。Replace SHALL 以本次 imported rows 建立新的工程 geometry；Append SHALL 保留所有既有 Project rows 的 `Zoning` membership與名稱，且 SHALL NOT 重新分組、覆寫或改名既有 rows。Append 中新建立的 initial Zoning名稱 SHALL 與既有 Project Zoning名稱保持唯一，不得因名稱碰撞使新舊群組被誤視為同一 Zoning。
-
-#### Scenario: Replace assigns Zoning only to the current imported result
-
-- **WHEN** 使用者以 Replace 完成 DXF Import
-- **THEN** 系統 SHALL 只依本次最終 reviewed geometry為本次 imported Strut rows建立deterministic initial `Zoning`
-- **AND** SHALL NOT 從被取代的舊Project geometry繼承或混入Zoning membership
-
-#### Scenario: Append preserves existing Project Zoning
-
-- **WHEN** 使用者以 Append 完成 DXF Import
-- **THEN** 系統 SHALL 保留既有 Project rows 的 Zoning membership與名稱
-- **AND** SHALL NOT 重新分組、覆寫或改名既有 Project rows
-- **AND** SHALL 只為本次新增的 imported Strut rows建立initial `Zoning`
-
-#### Scenario: Appended Zoning names do not collide
-
-- **WHEN** Append產生的initial Zoning建議名稱與既有Project Zoning名稱相同
-- **THEN** 系統 SHALL deterministic地配置另一個未使用名稱
-- **AND** SHALL NOT 因名稱碰撞將新imported rows與既有rows合併為同一Zoning
-
 ### Requirement: Main Zoning edits shall remain user-controlled
 
-Project 進入 Main 後，initial Zoning suggestion SHALL 以一般可編輯的 Project `Zoning`資料顯示，不新增獨立的 Zoning confirmation state或強制確認步驟；目前保存的 `Zoning` SHALL 由使用者決定。Main SHALL 允許使用者修改及保存 `Zoning`，即使修改後的成員暫時不符合 `5°` 或 `5 mm` geometry tolerance；Main SHALL NOT 僅因該 tolerance 在欄位編輯或 Project 儲存時拒絕、復原、自動拆分或改回 DXF 初始分組。後續 Support Solver SHALL 以 Main 當下保存的 Zoning membership 作為求解前 geometry validation 的輸入，且 SHALL NOT 以 DXF 初始分組覆寫它。
+Main SHALL 保存使用者依設計圖、材料及斷面指定的Zoning，不依幾何、Waler identities、材料或Project順序重新分組。編輯／保存／載入 SHALL 允許暫時無效與未分組資料，求解幾何與每支局部目標檢查延後到求解輸入建立；其他row／shared基本驗證保持。沒有重疊或ordinary跨支撐targets不同 SHALL 不再是求解錯誤。
 
 #### Scenario: User-defined Zoning is retained in Main
 
-- **WHEN** 使用者在 Main 將 Struts 改派至不同 `Zoning`
-- **THEN** Main SHALL 保存使用者指定的 membership
-- **AND** SHALL NOT 自動恢復為 DXF Import 的初始 membership
+- **WHEN** 使用者改派Zoning、改材料或存檔重開
+- **THEN** SHALL 保留明確membership，不自動恢復DXF建議或重分
 
 #### Scenario: Editing and saving do not enforce solver geometry tolerance
 
-- **WHEN** 使用者建立一個 angle difference `> 5°` 或 length difference `> 5 mm` 的 Zoning membership
-- **THEN** Main SHALL 允許該 Project 資料被編輯及保存
-- **AND** geometry tolerance failure SHALL 延後至 Support Solver 求解前驗證
+- **WHEN** 同組方向超差／混向、暫時未分組、普通支撐無重疊或各自local targets不同
+- **THEN** Main SHALL 允許編輯與保存；求解只檢查仍適用的geometry／local規則，不要求重疊或跨ordinary target一致
 
 #### Scenario: Solver validates the current Project grouping
 
-- **WHEN** 使用者啟動 Support Solver
-- **THEN** Solver SHALL 驗證 Main 當下保存的 Zoning membership
-- **AND** SHALL NOT 重新執行 DXF Zoning 自動分組或覆寫 Project 資料
-
-### Requirement: Zoning geometry shall be valid before Phase 2
-
-系統 SHALL 在每次 Support 求解或相關全域重算進入 Phase 2 前，驗證 Main 當下 `Zoning` 內所有參與求解的實體 Struts，包含 `SharedLayoutGroup` 的每一支 lane。每一條 axis SHALL 為有效非零長度線段；任兩條無方向性 axes 的最小夾角 SHALL 不大於 `5°`，任兩支 Struts 的長度差 SHALL 不大於 `5 mm`。此驗證 SHALL 決定能否求解，但 SHALL NOT 修改 Project 中的 Zoning membership。
-
-#### Scenario: Boundary-valid parallel geometry is accepted
-
-- **WHEN** 同一 Zoning 內所有必要 Strut pairs 的無方向性 axis angle difference 均 `<= 5°`
-- **THEN** 系統 SHALL 將該 Zoning 視為通過 parallel validation
-- **AND** angle difference 正好為 `5°` SHALL 被接受
-- **AND** 反轉任一 axis 的 Start／End SHALL NOT 改變驗證結果
-
-#### Scenario: Excessive angle difference rejects the zoning
-
-- **WHEN** 同一 Zoning 內任一 Strut pair 的無方向性 axis angle difference `> 5°`
-- **THEN** 系統 SHALL 將整個 Zoning geometry 標示為 invalid
-- **AND** SHALL NOT 進入 Phase 2
-- **AND** SHALL NOT 以 best-effort average direction 繼續求解
-- **AND** SHALL NOT 自動拆分或改寫 Project 中的 Zoning membership
-
-#### Scenario: Boundary-valid length difference is accepted
-
-- **WHEN** 同一 Zoning 內最長與最短 physical Strut 的長度差 `<= 5 mm`
-- **THEN** 系統 SHALL 將該 Zoning 視為通過 length validation
-- **AND** length difference 正好為 `5 mm` SHALL 被接受
-
-#### Scenario: Excessive length difference rejects the zoning
-
-- **WHEN** 同一 Zoning 內任兩支 physical Struts 的長度差 `> 5 mm`
-- **THEN** 系統 SHALL 將整個 Zoning geometry 標示為 invalid
-- **AND** SHALL NOT 進入 Phase 2
-- **AND** SHALL NOT 繼續使用 midpoint ordering
-- **AND** SHALL NOT 自動拆分或改寫 Project 中的 Zoning membership
+- **WHEN** 使用者選非空Zoning求解
+- **THEN** SHALL 以當下membership驗證，不重新執行DXF或材料分組
 
 ### Requirement: Common directions shall be derived deterministically from the full zoning geometry
 
@@ -275,208 +121,454 @@ Project 進入 Main 後，initial Zoning suggestion SHALL 以一般可編輯的 
 - **THEN** 系統 SHALL 先將它們建立為一個 adjacency unit
 - **AND** SHALL NOT 在組內套用跨 unit 的 `1 mm` projection-tie rule
 
-### Requirement: Adjacent Jack spacing shall use longitudinal station offset
+### Requirement: SharedLayoutGroup shall expose physical lane Jack facts within one unit
 
-每一組 geometry-adjacent、跨 unit 的支撐 SHALL 滿足 `abs(first.jack_center - second.jack_center) >= 500 mm`。`jack_center` SHALL 保留從各 Strut 起點沿該 Strut axis 量測的 station 定義，該距離 SHALL NOT 被改為二維 Jack-to-Jack 空間距離。
-
-#### Scenario: Adjacent station offset below 500 mm is illegal
-
-- **WHEN** 兩個 geometry-adjacent units 的 Jack station offset `< 500 mm`
-- **THEN** 系統 SHALL 將該 candidate combination 視為 hard-constraint failure
-
-#### Scenario: Adjacent station offset at or above 500 mm is legal
-
-- **WHEN** 兩個 geometry-adjacent units 的 Jack station offset `>= 500 mm`
-- **THEN** 系統 SHALL 將該 pair 視為通過 Jack spacing constraint
-- **AND** offset 正好為 `500 mm` SHALL 被接受
-
-#### Scenario: Non-adjacent units are not compared for spacing
-
-- **WHEN** 兩個 units 不是 geometry ordering 中的 consecutive units
-- **THEN** 系統 SHALL NOT 對它們套用相鄰 Jack `500 mm` constraint
-
-#### Scenario: The feature does not reinterpret Jack station
-
-- **WHEN** 系統計算 adjacency spacing
-- **THEN** 系統 SHALL 使用現有 `SupportPlan.jack_center` station
-- **AND** SHALL NOT 建立 canonical Jack coordinate transformation
-- **AND** SHALL NOT 根據二維 Project 座標重新計算 Jack distance
-
-### Requirement: SharedLayoutGroup shall expose one external Jack fact
-
-同一 `SharedLayoutGroup` 的兩支 lanes SHALL 具有相同 `jack_center`。當 shared Jack station 一致時，group-level `jack_region_id` SHALL 使用 shared `jack_center` 與合併後的 Column stations／`pile_centers` 透過既有 `get_jack_region_id(jack_center, pile_centers)` 規則唯一決定。Strut total length 或 lane length difference SHALL NOT 參與 Jack region calculation。
+SharedLayoutGroup SHALL 保留兩lane同ordered pieces、全部對應local centers一致、merged piles local region及正式relationship invariants；任一不一致 SHALL 拒絕assembly，不能平均修復。Shared仍一個input／candidate／adjacency unit，對外每physical lane每actual Jack一份fact，使用各自世界中心投影，不用代表點、第一lane、平均總長或target替代。兩lane投影不同 SHALL NOT 本身造成拒絕。共同柱列／mapping／coverage交集不再是比較前提；finite invalid人工center沿既有B契約計q及coverage metadata，不新增range hard gate。代表點只供橫向排序，local merged piles及材料兩實體layouts保持。每external boundary只建立一次、內含全部physical Cartesian pairs；shared內部不互查一般500mm，不加transition／penalty或重複材料。
 
 #### Scenario: Shared Jack mismatch is an invariant violation
 
-- **WHEN** 同一 `SharedLayoutGroup` 兩支 lanes 的 `jack_center` 不同
-- **THEN** 系統 SHALL 回報 `SHARED_JACK_INVARIANT_VIOLATION`
-- **AND** SHALL NOT 任意選用任一 lane 的 Jack station
-- **AND** SHALL NOT 將它降級為一般 region mismatch
+- **WHEN** 任一對應shared Jack local centers不一致，包括只第二個不同
+- **THEN** SHALL 拒絕assembly，不平均或只取第一lane
 
 #### Scenario: Shared group region uses merged pile centers
 
-- **WHEN** 同一 `SharedLayoutGroup` 兩支 lanes 具有相同 `jack_center`
-- **AND** 兩支 lanes 的 Column stations 已合併為 shared `pile_centers`
-- **THEN** group-level `jack_region_id` SHALL 由 shared `jack_center` 與 merged `pile_centers` 透過既有 `get_jack_region_id()` 唯一決定
-- **AND** row order 或 lane order SHALL NOT 改變該 region
+- **WHEN** shared local invariants成立
+- **THEN** local regions SHALL 仍由完整merged piles決定；projection只用各lane世界幾何，不建comparison regions；lane order不改facts
 
 #### Scenario: Lane length difference does not define the group region
 
-- **WHEN** 同組 lanes 通過 `<= 5 mm` Zoning length validation
-- **THEN** 系統 SHALL NOT 以 lane 平均長度、`representative_length` 或任何 length-based rule 計算 group-level Jack region
+- **WHEN** shared lanes通過既有自身同形條件且實長略不同
+- **THEN** SHALL 不以平均長度重新定local region或縮放Jack投影；不要求一個代表共同區域
 
 #### Scenario: Internal shared lanes do not form an adjacency boundary
 
-- **WHEN** 兩支 lanes 屬於同一 `SharedLayoutGroup`
-- **THEN** 系統 SHALL NOT 執行組內一般 `500 mm` spacing
-- **AND** SHALL NOT 產生組內 Jack region consistency penalty
+- **WHEN** 兩lane屬同一SharedLayoutGroup
+- **THEN** SHALL 不建內部500mm pair或內部region penalty
 
 #### Scenario: External group boundaries are counted once
 
-- **WHEN** geometry unit order 為 `Normal A, SharedLayoutGroup G1, Normal B`
-- **THEN** adjacency pairs SHALL 為 `A ↔ G1` 與 `G1 ↔ B`
-- **AND** 每個 external boundary 的 spacing 與 region consistency SHALL 各計算一次
-- **AND** SHALL NOT 建立一般工程 pair `G1-A ↔ G1-B`
+- **WHEN** unit order為A、G、B且G是shared
+- **THEN** SHALL 僅建A↔G、G↔B，各boundary含全部physical Cartesian pairs；材料仍兩lane
+
+#### Scenario: 第二個共同位置不一致
+
+- **WHEN** shared第一個local center相同但第二個不同
+- **THEN** SHALL 回SHARED_JACK_INVARIANT_VIOLATION並指出第二支完整facts，不採用平均位置或新result
+
+#### Scenario: 雙路雙 Jack 對外不重複
+
+- **WHEN** shared兩lane各2Jack與普通unit相鄰
+- **THEN** SHALL 保留4physical facts並與外部全部Jack全積比較，每identity pair一次；材料四Jack且無內部pair
+
+#### Scenario: 雙路對應 Jack 跨共同區域不新增拒絕
+
+- **WHEN** 人工shared local invariants成立，對應Jack實際位置位於原共同柱列兩側
+- **THEN** SHALL 保持共用layout並全部逐lane比較；不建立共同區域或SHARED_JACK_COMMON_REGION_INCONSISTENT，完整可評估invalid仍可按既有政策確認保存
+
+#### Scenario: 最短實體距離不能被平均代表位置放大
+
+- **WHEN** 純comparison fixture shared投影4300／4400、外部4850，原plane4350
+- **THEN** SHALL 比較550及450，minimum450且spacing失敗；不使用plane或平均4350，lane reorder不改結果，也不宣稱其他local工程條件已通過
+
+#### Scenario: 兩個雙路相鄰仍只有一個 boundary
+
+- **WHEN** 相鄰shared各兩lane每lane一Jack，不論local regions
+- **THEN** SHALL 建一boundary、4physical pairs；minimum取全部，不增內部pair／transition或重複材料
 
 ### Requirement: Jack region consistency shall use the same adjacency pairs
 
-Jack region consistency soft penalty SHALL 使用與 Jack spacing 完全相同的 geometry-based adjacency pairs。每個 adjacency-unit boundary SHALL 只計算一次 region difference；本 capability SHALL NOT 修改既有 region-difference formula 或 weight。
+Region penalty component SHALL 維持0，不因local targets或actual regions不同加preference、hard gate或調權重。比較pairs SHALL 與幾何consecutive boundaries及全部physical Cartesian product一致；spacing仍獨立要求>=500mm。
 
 #### Scenario: Region penalty follows geometry adjacency
 
-- **WHEN** 系統重算一個 Support global solution
-- **THEN** 每一組套用 region penalty 的 pair SHALL 來自 geometry-based adjacency contract
-- **AND** SHALL NOT 來自 flattened physical-plan list order
+- **WHEN** 重算global solution
+- **THEN** comparison records SHALL 來自geometry boundaries全部physical pairs，region penalty=0
 
 #### Scenario: Shared group region penalty is not duplicated
 
-- **WHEN** `SharedLayoutGroup` 與一個外部 unit 相鄰
-- **THEN** 系統 SHALL 使用 group-level `jack_region_id` 計算一次 region consistency
-- **AND** SHALL NOT 因兩支 physical lanes 重複計分
+- **WHEN** shared與外部unit相鄰
+- **THEN** SHALL 不因展開lane重複加入penalty或boundary
+
+#### Scenario: 人工跨區仍沒有區域懲罰
+
+- **WHEN** 人工相鄰units使用彼此不同或不符合自動目標的local actual regions
+- **THEN** SHALL 全部比較實際投影間距且region penalty=0，不因區域不同單獨invalid；間距及其他工程規則照常檢查
 
 ### Requirement: Phase 2 shall consume the geometry adjacency contract
 
-Support Phase 2 SHALL 依 deterministic geometry unit order 處理 candidates，並 SHALL 以 unit adjacency 套用 spacing 與 region consistency。Algorithms SHALL NOT 從 flattened `SupportPlan` list、Project rows 或 `SharedLayoutGroup` member expansion 重新推測 adjacency。
+Phase2 SHALL 消費當前Project geometry的ordered units、consecutive pairs及投影frame，不要求共同柱列／region contract。Algorithms MUST NOT 從rows、flattened plans、IDs或區域重猜鄰居。local cached candidates SHALL 每operation以當下geometry重建physical projection facts；所有搜尋階段／fallback使用同一全pair語意。
 
 #### Scenario: Row reorder does not alter Phase 2 engineering results
 
-- **WHEN** 相同 Project geometry 以不同 row order 求解，且 Solver settings 相同
-- **THEN** Phase 2 SHALL 使用相同 adjacency pair set
-- **AND** `500 mm` legality 與 Jack region penalty SHALL 保持相同
+- **WHEN** 相同geometry只重排rows
+- **THEN** adjacency、投影spacing verdict與zero region penalty SHALL 等價，不受不存在的共同目標mapping影響
 
 #### Scenario: Shared member expansion does not create extra transitions
 
-- **WHEN** Phase 2 內部保留 `SharedLayoutGroup` 的兩支 physical plans
-- **THEN** 系統 SHALL NOT 將兩支 lanes 之間的 list transition 解讀為一般 adjacency
-- **AND** member expansion order SHALL NOT 改變 group 對外的 adjacency pairs
+- **WHEN** shared保留兩physical plans
+- **THEN** SHALL 不從flattened list建立shared內部或重複external transitions
 
 #### Scenario: Search stages use the same adjacency
 
-- **WHEN** Support global search 升級至不同 search stage 或 Phase 1 candidate cache 命中狀態改變
-- **THEN** 所有 stages SHALL 繼續使用同一份 geometry adjacency contract
+- **WHEN** cache命中或search升級階段
+- **THEN** SHALL 使用本次frame及全部physical pairs，不沿用別次operation facts或恢復同區filter
 
 ### Requirement: Manual support editing shall reuse geometry adjacency
 
-人工修改 Support plan 後的全域重算、neighbor checks 與結果分析 SHALL 使用與 initial solve 相同的 geometry adjacency semantics，並 SHALL NOT 以現有 `solution.plans` 順序作為 adjacency。
+人工全域重算、neighbor與分析 SHALL 使用同一當前geometry／投影全pair語意。Angle／signed／tie／無效axis／shared invariant／numeric不可評估 SHALL 拒絕staging並保留正式結果；無共同重疊、柱列或target mapping不再是錯誤。自動local targets不是manual hard constraint；可解析finite engineering-invalid布局仍按既有confirm／cancel／stale／no-op政策保存。既有人工結果不被cache／readonly／Load／Save／export覆寫，只有明確input invalidation或完整新結果提交可改正式狀態。
 
 #### Scenario: Manual recalculation uses the initial-solve pair set
 
-- **WHEN** 使用者人工修改一個 Support plan 並觸發 staged global recalculation
-- **THEN** 系統 SHALL 重建或取得當前 Project geometry 的 adjacency contract
-- **AND** SHALL 以該 contract 重新檢查 spacing 與 region consistency
+- **WHEN** 人工實際修改後重新stage全組
+- **THEN** SHALL 使用相同current geometry boundaries及全部physical projected pairs，不用flattened order或同區filter
 
 #### Scenario: Manual neighbors are external unit neighbors
 
-- **WHEN** 使用者檢視普通 Strut 或 `SharedLayoutGroup` member 的前一支／後一支支撐
-- **THEN** neighbor checks SHALL 回報 geometry unit order 中的 external previous／next units
-- **AND** SHALL NOT 將同組另一支 lane 當作一般 `500 mm` spacing neighbor
+- **WHEN** 檢視shared或普通支撐neighbor
+- **THEN** SHALL 報external unit，列兩端local及projected facts，不把partner lane當一般spacing neighbor
 
 #### Scenario: Invalid manual adjacency is not committed
 
-- **WHEN** 人工修改後無法建立有效 geometry adjacency 或發生 shared Jack invariant violation
-- **THEN** staged result SHALL NOT 被 commit
-- **AND** 現有 committed result SHALL 保持不變
+- **WHEN** 無法建立保留的有效幾何／shared invariant或numeric認證失敗
+- **THEN** SHALL 拒絕staging並保留committed result；無重疊本身不拒絕
 
-### Requirement: Minimum adjacent Jack distance shall use geometry adjacency
+#### Scenario: 人工移動第二支必須使用實際區域
 
-`GlobalSolution.min_jack_distance` SHALL 為所有 geometry-based、跨 unit adjacency pairs 之 Jack station offset 的最小值。系統 SHALL 排除 `SharedLayoutGroup` 內部 lane pair，並 SHALL NOT 比較非相鄰 units 或以全體 Jack centers 單純數值排序取代 geometry adjacency。
-
-#### Scenario: Minimum distance uses only consecutive units
-
-- **WHEN** 一個 Zoning 含有兩組以上 geometry adjacency pairs
-- **THEN** `min_jack_distance` SHALL 等於這些 pairs 的 Jack station offsets 最小值
-
-#### Scenario: Fewer than two units has no adjacent distance
-
-- **WHEN** 一個 Zoning 少於兩個 adjacency units
-- **THEN** `min_jack_distance` SHALL 表示沒有相鄰距離資料
-
-### Requirement: Diagnostics shall report geometry-based adjacency facts
-
-Support validation 與 Phase 2 diagnostics SHALL 使用同一 geometry adjacency contract。Pair diagnostics SHALL 能識別雙方 unit／member identity、Jack station offset、`500 mm` 合法性、Jack region difference／penalty 及適用的 `SharedLayoutGroup` context。
-
-#### Scenario: Pair diagnostics match solver pairs
-
-- **WHEN** Phase 2 建立 adjacency-pair diagnostics
-- **THEN** diagnostics 中的 pair set SHALL 與 spacing 及 region consistency 實際使用的 pair set 相同
-- **AND** SHALL NOT 由 `solution.plans` list order 另行產生 pairs
-
-#### Scenario: Invalid angle diagnostic is explicit
-
-- **WHEN** Zoning 因 angle difference `> 5°` 失敗
-- **THEN** diagnostic SHALL 包含 Zoning ID、涉及的 Strut IDs、實際角度、`5°` tolerance 與 Phase 2 未執行的說明
-
-#### Scenario: Invalid length diagnostic is explicit
-
-- **WHEN** Zoning 因 length difference `> 5 mm` 失敗
-- **THEN** diagnostic SHALL 包含 Zoning ID、涉及的 Strut IDs、實際長度或長度差、`5 mm` tolerance 與 Phase 2 未執行的說明
-
-#### Scenario: Projection tie diagnostic is explicit
-
-- **WHEN** Zoning 因 unit projection difference `<= 1 mm` 失敗
-- **THEN** diagnostic SHALL 包含發生 tie 的 units、實際 projection difference、`1 mm` tolerance 與 Phase 2 未執行的說明
-
-#### Scenario: Shared Jack invariant diagnostic is explicit
-
-- **WHEN** `SharedLayoutGroup` 兩支 lanes 的 Jack stations 不一致
-- **THEN** diagnostic SHALL 識別 group 與兩支 member IDs
-- **AND** SHALL 明確說明這是 shared-layout invariant violation，而非一般 Jack region mismatch
+- **WHEN** 使用者移動第二Jack到新local actual region且staging完整可計算
+- **THEN** SHALL 由全部placements重建全部投影pairs；不符合自動target本身不invalid，spacing不足仍走engineering-invalid確認政策
 
 ### Requirement: Validation failure shall preserve the committed result
 
-Zoning geometry validation 或 Shared Jack invariant validation 若在 Solver operation commit 前失敗，系統 SHALL NOT commit 新 Support result。若已有 committed result，該結果 SHALL 保持不變；若原本沒有 result，系統 SHALL 維持 No Result。
+geometry、每支local target或shared invariant的求解前失敗 SHALL 不更新input、Zoning、results（含來源marker）、candidate cache、dirty及其他正式state；原有result保留，無result仍No Result。前置檢查 SHALL 在local candidates／cache使用前完成，不能改目標、補marker、保留部分候選或row-order fallback掩蓋。共同映射／strict跨ordinary目標／正長重疊已退役，不得再以此拒絕。cancel／stale／部分評估亦不升級成果。
+
+RequiredJoints已證明的預檢失敗 SHALL 在cache key／lookup、生成及Phase2前停止。非空required contexts自動缺候選、shared交集或Phase2失敗 SHALL 沿既有guard不採用invalid／無限制fallback，丟棄當次staged cache updates；即使已完成comparisons也不授權提交此自動失敗或marker。人工可完整評估的required engineering-invalid仍依原確認政策，不與自動失敗混同。
 
 #### Scenario: Previous result survives geometry validation failure
 
-- **WHEN** `ProjectResultModel` 已有 committed Support result
-- **AND** 新一輪求解因 invalid Zoning geometry 而在 commit 前失敗
-- **THEN** 系統 SHALL 保留原 committed result
-- **AND** SHALL NOT 以 row-order fallback 產生新結果
+- **WHEN** 有正式結果，新求解因仍適用的群組／local前置檢查失敗
+- **THEN** SHALL 原樣保留result／cache／input，不commit部分新結果；不把已取消的共同mapping當檢查失敗
 
 #### Scenario: No-result state remains unchanged after validation failure
 
-- **WHEN** Project 原本沒有 committed Support result
-- **AND** 新一輪求解在 commit 前因 adjacency validation 失敗
-- **THEN** Project SHALL 維持 No Result
+- **WHEN** 沒有正式結果，新求解前置檢查失敗
+- **THEN** SHALL 維持No Result，Phase1／Phase2均未執行
+
+#### Scenario: 必要接點自動失敗不因共同比較完成而採用
+
+- **WHEN** 非空required contexts的自動搜尋缺候選、無shared交集或Phase2失敗，即使部分新投影comparisons已算完
+- **THEN** SHALL 不採用invalid fallback或提交部分result／cache／marker，保留開始時狀態；完整可評估人工required-invalid仍可按既有確認流程保存
 
 ### Requirement: Existing unrelated solver behavior shall remain unchanged
 
-本 capability SHALL 只改變 DXF Import 對已辨識 Struts 的初始 Zoning 判定，以及 Support adjacency 的建立與消費方式。系統 SHALL NOT 因本 change 改變 Support Phase 1 candidate generation、個別 plan legality、`TargetJackRegion`、Jack region formula／boundary、region penalty weight、material optimization、search tuning、Project persistence schema、Waler Solver、DXF member／line recognition 或 CandidatePoint。
+本change SHALL 只移除共同重疊／共同區域與跨支撐自動target契約，改外部全physical投影pairs及來源版本。前置1／2Jack local generation／region formula／boundary、材料／joint／Shim／Gap legality、候選容量／seed／stages／材料比例、schema4、editor transaction及DXF空Zoning政策 SHALL 維持。不新增物理柱位避讓或region penalty；新global可因全pairs而改變，不保證舊global score等價。RequiredJoints完成版的逐lane evaluator、own／partner完整contexts、required_joints_nominal_v1 cache identity、issue priority／metadata、三槽stale與row contract SHALL 不變。DXF新row三空槽及geometry update保留RequiredJoints不變。
+
+#### Scenario: 共同投影保留必要接點完成後的局部搜尋
+
+- **WHEN** 普通／shared、單／雙Jack及空／非空RequiredJoints使用相同完整local inputs進新projection wrapper
+- **THEN** local candidates／pieces／centers／regions／scores／retained order SHALL 與必要接點完成版相同，兩lane三槽／contexts不遺失；只取消後置common target filter並改external comparisons
 
 #### Scenario: General DXF recognition remains unchanged
 
-- **WHEN** DXF Import 為已辨識的 Struts 建立初始 `Zoning`
-- **THEN** 此步驟 SHALL 消費既有 member recognition 的結果
-- **AND** SHALL NOT 改變哪些 DXF entities 被辨識為 Strut 或其他工程構件
+- **WHEN** DXF建立新rows或更新geometry
+- **THEN** member identities、geometry、Column／Beam associations、accepted shared relationships及RequiredJoints保存 SHALL 保持既有語意；Zoning仍不自動分類
 
 #### Scenario: Existing Jack region rule is preserved
 
-- **WHEN** 系統計算普通或 shared unit 的 Jack region
-- **THEN** 系統 SHALL 繼續使用現有 `get_jack_region_id(jack_center, pile_centers)` 語意
-- **AND** SHALL NOT 引入 length-based region rule
+- **WHEN** 評估單支local region
+- **THEN** SHALL 沿原柱位切區及邊界公式，不建立或回寫comparison region
 
 #### Scenario: Phase 1 and persistence contracts remain unchanged
 
-- **WHEN** 本 capability 被套用
-- **THEN** Support Phase 1 candidate behavior SHALL 保持不變
-- **AND** Project persistence schema SHALL 保持不變
+- **WHEN** 本change實作並產生新結果
+- **THEN** Phase1及schema4 SHALL 保持，不增schema migration／調參；新來源只在既有diagnostics，Save/version label不升級語意
+
+### Requirement: 同一 Zoning 的 From→To 必須同向才可求解
+
+每次自動求解及相關人工changed重算／neighbor／analysis建立adjacency時，系統 SHALL 檢查Zoning全部physical Struts的From→To（含每shared lane）。近似平行且全組同向 SHALL 接受，全組一起反向亦接受；混向 SHALL 以ZONING_DIRECTION_INCONSISTENT拒絕，不自動反轉任何endpoints／Waler IDs／local stations／targets／pieces。不同Zoning獨立，不要求普通支撐同Waler pair。此gate SHALL 在Phase1／cache使用／Phase2前，無neighbor、零Jack、區域不同或shared內部spacing豁免不豁免方向檢查。Angle<=5°／tie規則保留、普通長差無5mm限制、shared內部<=5mm保留；不再要求共同重疊／plane mapping。失敗 SHALL 保留input／result／cache／DXF／path／dirty，不產fallback或commit draft；diagnostics含Zoning、Strut IDs、From／To Waler IDs、有向axis與統一方向指引。Main保存及schema4 Open SHALL 不套此求解gate、不修改saved verdict／marker；明確input修改仍走既有invalidation，DXF canonical endpoint mapping不改。
+
+#### Scenario: 混合方向先拒絕求解
+
+- **WHEN** 同一Zoning一支左→右另一支右→左，其他無向條件有效
+- **THEN** SHALL 拒絕並指出Strut及From／To，Phase1／Phase2／fallback不執行；input／result／cache／DXF／path／dirty不變
+
+#### Scenario: 全組同向可朝任一邊
+
+- **WHEN** 全組physical axes同向，包括全組右→左
+- **THEN** SHALL 通過有向gate，不依第一row決定canonical方向；local資料不改，實際投影依完整frame
+
+#### Scenario: 不同圍令ID不等於方向衝突
+
+- **WHEN** 普通相鄰Struts連接不同Waler IDs但axes同向且其餘條件有效
+- **THEN** SHALL 接受，不按ID文字判方向；shared內部精確relationship規則保持
+
+#### Scenario: 不同區域仍須統一方向
+
+- **WHEN** 同一Zoning local regions不同或某側零Jack但axes混向
+- **THEN** SHALL 拒絕，不以無pair／None minimum豁免方向gate
+
+#### Scenario: Shared lanes及外部支撐共同檢查
+
+- **WHEN** 某shared lane與組內其他physical Struts反向，即使只有一shared unit
+- **THEN** SHALL 拒絕，row／lane reorder不改identity；source反向經既有canonical mapping後Project同向則不拒絕
+
+#### Scenario: 不同Zoning方向互不限制
+
+- **WHEN** Zoning A全左→右、B全右→左
+- **THEN** SHALL 分別通過；單一普通Strut自然通過方向gate但仍檢查其他geometry
+
+#### Scenario: 人工重算共用拒絕語意
+
+- **WHEN** 人工changed staging／neighbor／analysis建立混向Zoning contract
+- **THEN** SHALL 回相同gate failure、保留committed結果，不當可確認的一般spacing invalid
+
+#### Scenario: 保存與載入不套用方向求解gate
+
+- **WHEN** 混向Project及saved results符合schema4既有結構／projection契約
+- **THEN** SHALL 可保存／載入且不重算／反轉；下次明確求解或changed全域重算仍拒絕混向
+
+#### Scenario: 同向長短普通支撐不被方向gate重新擋下
+
+- **WHEN** 同向普通支撐長差>5mm，符合angle／sorting，無共同重疊或common target對應
+- **THEN** SHALL 通過相關geometry並繼續各自local target搜尋；shared自身長差>5mm仍拒絕
+
+### Requirement: DXF 新匯入支撐必須保留未分組
+
+DXF 圖層辨識、Review、Pause 與完成匯入 SHALL NOT 推導或套用一般支撐 Zoning；新 imported Strut rows 的 `Zoning` SHALL 是空字串，MUST NOT 套用 DXF-Zn、共用 `DXF`、逐支自動名稱或 Waler／材料分類替代值。正式接受的 SharedLayoutGroup relationship SHALL 仍完整保留，兩 lane 的 Zoning 均留白。
+
+Append SHALL 保留所有既有 rows 的 Zoning，僅新增留白 rows；Replace SHALL 對本次新 rows 留白，不從舊 geometry 繼承分組。未分組 rows SHALL 可編輯與保存，但不參與任何非空 Zoning 的求解；Main SHALL 說明需先指定分區，且不阻止其他已分組支撐求解。
+
+#### Scenario: 完成匯入仍不自動分區
+
+- **WHEN** 使用者完成 Review 並以 Replace 匯入兩支或多支支撐
+- **THEN** 所有新支撐 Zoning SHALL 留白
+- **AND** SHALL NOT 執行幾何／Waler-chain 分組或繼承舊分區
+
+#### Scenario: Append 保留舊分組
+
+- **WHEN** 原 Project 已有 Z1、Z2，另以 Append 匯入新支撐
+- **THEN** 原 rows 的名稱及 membership SHALL 不變
+- **AND** 新 rows SHALL 留白，不與 Z1／Z2 或同一 DXF 名稱合併
+
+#### Scenario: 雙路關係保留但分區不猜測
+
+- **WHEN** 完成匯入包含已接受的 SharedLayoutGroup
+- **THEN** SHALL 保留兩 lane IDs、shared relationship、canonical mapping 及 constraint association
+- **AND** 兩 lane 的 Zoning SHALL 均為空，後續由使用者指定相同分區
+
+#### Scenario: 未分組不阻擋已分組求解
+
+- **WHEN** 有未分組 rows 及合法的 Z1，使用者選擇 Z1 求解
+- **THEN** 只有 Z1 rows SHALL 參與該次求解
+- **AND** 若全部 rows 皆未分組，Main SHALL 顯示先指定分區的指引，不建立空字串群組
+
+### Requirement: 歷史 spacing 成果不得冒充共同評估
+
+載入已有Support result SHALL 逐item區分legacy-or-unknown、common-regions-v1、projected-spacing-v1及其saved evidence狀態；MUST NOT 以schema4、local region_id、stored valid／minimum推稱已完成新全部投影pair評估。v1與legacy的current新規則verdict／minimum／records SHALL unavailable，除非另外明確readonly trial。歷史工程值及U1顯示／匯出 SHALL 保留並附各自來源，無需先重算或新增確認。只有完整auto或實改manual提交可寫新來源；no-op／Load／Save／export不改metadata／時間／dirty。
+
+#### Scenario: 舊距離不能填入新 minimum
+
+- **WHEN** legacy或v1歷史成果有stored minimum數字
+- **THEN** SHALL 保存原值作歷史呈現，不填成新全pair minimum或稱current規則已驗證
+
+#### Scenario: geometry 無法建立時保留歷史快照
+
+- **WHEN** 當前geometry無法建立而使用者檢視歷史成果或明確trial
+- **THEN** SHALL 保留saved snapshot；trial以geometry-unevaluable區分，不補pair／minimum或改valid
+
+#### Scenario: 看過 Editor 不升級歷史 spacing
+
+- **WHEN** 使用者開啟／取消／同值確認歷史Editor
+- **THEN** SHALL 按no-op保留原來源／comparisons／metadata／時間／dirty，不因看過投影分析升級
+
+#### Scenario: 舊 spacing 判定可匯出但不成為共同判定
+
+- **WHEN** legacy或v1歷史spacing成果被匯出
+- **THEN** SHALL 沿U1輸出原工程值及來源，不宣稱新投影規則已驗證；Waler與未被更新的其他Zoning不受影響
+
+### Requirement: 群組幾何不得要求支撐縱向重疊
+
+Engineering Hard Constraint：系統 SHALL 接受普通同組支撐長短不同、兩端錯開、完全分離或僅端點接觸，不要求全組positive overlap或任意兩支重疊。群組 SHALL 仍驗證finite非零axes、無向pairwise angle<=5°、From→To同向、既有完整群組方向／代表點／橫向相鄰排序及projection tie<=1mm拒絕。普通長差 SHALL 無5mm上限；同一SharedLayoutGroup內部長差<=5mm與既有辨識／relationship條件 SHALL 保留。新frame建立 MUST NOT 因共同重疊或柱列／區域映射失敗而拒絕；自動幾何失敗仍在Phase1／cache前拒絕並保留正式狀態。
+
+#### Scenario: 沒有共同交集仍可進入局部搜尋
+
+- **WHEN** 平行同向普通支撐涵蓋0～10000與12000～20000mm，橫向排序無tie且其他既有條件成立
+- **THEN** SHALL 通過群組幾何並各自搜尋local targets；不產生ZONING_NO_COMMON_OVERLAP或因overlap精密計算拒絕
+
+#### Scenario: 端點接觸與鏈狀重疊不構成新gate
+
+- **WHEN** 同組僅endpoint-only contact，或三支只有鏈狀pairwise overlap而無全組交集
+- **THEN** SHALL 不要求任何共同交集；相鄰關係仍依橫向unit order
+
+#### Scenario: 角度與橫向tie邊界保留
+
+- **WHEN** 無重疊支撐的軸角正好5°／大於5°，或橫向代表投影差<=1mm
+- **THEN** SHALL 接受angle=5°且其他條件有效的群組；angle>5°或tie<=1mm仍拒絕，不以取消overlap豁免
+
+#### Scenario: 普通與雙路長差分別處理
+
+- **WHEN** 普通支撐長差超過5mm，或同一shared兩lane長差超過5mm
+- **THEN** SHALL 不因普通長差拒絕；shared內部仍依既有同形條件拒絕
+
+#### Scenario: 無效軸線不能因取消重疊而通過
+
+- **WHEN** 群組含零長或非finite正式axis
+- **THEN** SHALL 在局部生成及cache使用前拒絕，保留原input／result／cache／path／dirty
+
+### Requirement: 相鄰 Jack 必須不分區域比較投影間距
+
+Engineering Hard Constraint：每個相鄰unit boundary SHALL 比較兩端全部actual physical Jack facts的Cartesian product，不依local／歷史共同region、target或Jack ordinal篩選。距離 SHALL 為兩實際世界中心在同一共同支撐方向上的投影座標差之絕對值，要求>=500mm（=500接受、499.9失敗）。MUST NOT 使用raw local差、總長比例或2D Euclidean距離。普通／shared、單／雙Jack、自動各搜尋階段／fallback／人工／summary SHALL 共用同一pair語意；非相鄰units與shared內部不建立一般500mm pair。
+
+#### Scenario: 不同局部區仍比較
+
+- **WHEN** 相鄰Jack分屬local1及local3，投影中心相距450mm
+- **THEN** SHALL 比較並判spacing違規，不以區域不同跳過
+
+#### Scenario: 相同局部區不代表距離合法
+
+- **WHEN** 兩支都選local2，但投影中心距離499.9mm
+- **THEN** SHALL 比較且失敗；區號相同不放寬門檻
+
+#### Scenario: 起點錯開而投影正好500
+
+- **WHEN** 平行A起點0／local6000，B起點2000／local4500
+- **THEN** SHALL 使用6000與6500的投影位置並接受500mm，不以local差1500判定
+
+#### Scenario: 橫向支撐距離不能替代Jack投影間距
+
+- **WHEN** 平行支撐橫向相隔6000mm而Jack投影位置相同
+- **THEN** SHALL 得距離0並判spacing失敗，不能用Euclidean距離6000放行
+
+#### Scenario: 一支對兩支比較全部實體
+
+- **WHEN** 相鄰普通unit分別有1及2個Jack，投影位置1000對1400及3000
+- **THEN** SHALL 有2pairs、minimum400並失敗，不只按ordinal比較其中一組
+
+#### Scenario: 兩支對兩支沒有區域過濾
+
+- **WHEN** 相鄰普通units各有2Jack，不同local regions，全部投影差皆>=500
+- **THEN** SHALL 有4pairs且spacing通過，其他工程規則另行檢查
+
+#### Scenario: 共同方向及實際位置是唯一量距基準
+
+- **WHEN** 群組在5°內不完全平行且axes／centers可認證
+- **THEN** SHALL 依各member世界中心dot同一方向比較；整組平移／row或lane重排不改verdict
+
+### Requirement: 最小相鄰間距必須涵蓋全部實際 Jack 配對
+
+系統 SHALL 從全部相鄰boundary的實際全pair comparison records取得minimum，保留全部並列minimum的physical identities；same-region filtering、flattened list、代表平均Jack或只第一支 SHALL NOT 影響minimum。minimum與spacing bool／diagnostics SHALL 使用同一次certified比較結果；缺值 SHALL 按無實際pair條款處理，不以0或Infinity代替。
+
+#### Scenario: 跨區最近Jack決定minimum
+
+- **WHEN** 兩相鄰units的不同local region Jack相距450，其餘pairs距離>=500
+- **THEN** minimum SHALL 為450且spacing失敗，不能只顯示較大的同區距離
+
+#### Scenario: shared最短lane不能被平均
+
+- **WHEN** shared actual投影4300／4400，外部4850
+- **THEN** SHALL 比較550及450，minimum450；不得平均4350得到500
+
+#### Scenario: 所有並列來源完整保存
+
+- **WHEN** 多個不同physical pairs得到相同最小距離
+- **THEN** SHALL 保存全部minimum identities，lane／row重排不遺漏或重複
+
+### Requirement: 診斷必須呈現全部相鄰投影配對
+
+系統 SHALL 報告Zoning、方向／ordered units／consecutive boundaries、全部physical Jack identities與各自local center／local region／projected center、每pair certified distance／verdict／numeric metadata、pair count、minimum及全部來源。新評估 MUST NOT 聲稱跨區跳過、嚴格共同目標失敗或必要共同重疊；局部target不存在、angle／signed／tie／shared invariant、RequiredJoints及numeric失敗 SHALL 保留各自明確原因與是否執行Phase1／Phase2，不得混成一般無解。Formatter SHALL 不重算比較。
+
+#### Scenario: 完整配對數可核對
+
+- **WHEN** ordinary2與shared兩lane各2Jack相鄰
+- **THEN** SHALL 報8個不同physical pairs及實際minimum，不報因區域不同跳過
+
+#### Scenario: 刪除舊gate後仍能指出保留的錯誤
+
+- **WHEN** 群組沒有重疊但同時有反向axis或無效local target
+- **THEN** SHALL 指出signed方向或local target錯誤，不報共同重疊／unique common mapping失敗
+
+#### Scenario: 數值不可認證不是零pair
+
+- **WHEN** 任一必要projected spacing在精密重算後仍無法認證
+- **THEN** SHALL 回報numeric-unresolved且不提交完整評估，不把它列為no-applicable-pairs
+
+### Requirement: 沒有實際 Jack 配對時必須保留缺值與來源
+
+完成新評估後，只有沒有外部neighbor（no_neighbor）或某相鄰boundary任側沒有actual Jack（no_actual_jack_pairs）可使該範圍無pair；local region不同不得造成缺值。global若完全無pair，minimum SHALL 為None，saved狀態為no-applicable-pairs並有完整evidence；其他boundary有pairs則minimum只從其records取得。可解析zero／extra Jack的invalid人工成果 SHALL 保留全部實際facts與工程原因，不補Jack、不跨空unit建新neighbor。legacy／v1缺值 SHALL 不自動套新解釋。
+
+#### Scenario: 單unit沒有neighbor
+
+- **WHEN** 新完整評估只有普通或shared一個unit
+- **THEN** SHALL 無一般內部spacing pair，minimum=None並記no_neighbor
+
+#### Scenario: 零實際Jack的一側
+
+- **WHEN** 三個ordered units中間unit實際零Jack且其他layout可解析
+- **THEN** SHALL 保留相鄰兩boundaries的no_actual_jack_pairs，不bridge首尾；工程invalid原因仍保留
+
+#### Scenario: 不同區不再無適用pair
+
+- **WHEN** 相鄰兩unit各有至少1actual Jack而local regions不同
+- **THEN** SHALL 至少有1pair，不得回no_common_actual_region
+
+#### Scenario: 未評估與完整無pair不同
+
+- **WHEN** legacy缺值與新完整零pair成果同時被檢視
+- **THEN** SHALL 依各自semantics／evidence分類，不能只看None或用0／NaN／Infinity冒充間距
+
+### Requirement: 單支重算須在已勾集合尋找最近鄰支
+
+單支重算 SHALL 使用目標目前同一非空 Zoning 的正式幾何，沿用完整分區共同支撐方向、法向量與 unit 代表位置的 deterministic 排序及驗證。其局部鄰支集合 SHALL 僅包含有已勾 physical 成果的外部 units，加上必定納入的目標完整 unit；先排除沒有已勾成果的外部 units，再於目標前／後各取最近一個。法向量取反 SHALL 只互換前後標示，不改 unordered pair set；UI／ID／row order 不得決定鄰接。單側找不到 SHALL 省略該側；兩側均無 SHALL 無外部 pair，但目標自身工程規則仍適用。不跨 Zoning，不因隱藏而移除 Project geometry 或更改 frame。此規則 SHALL 只適用單支重算，不更改原完整分區 Phase2、人工重算或部分成果缺失政策。
+
+#### Scenario: 跳過未勾中間支撐
+- **WHEN** 幾何順序 A、B、C，重算 A，B 無已勾方案而 C 有一個
+- **THEN** SHALL 以 C 為該側鄰支、比較 A↔C，不因 B 實際存在而停止尋找
+
+#### Scenario: 選最近已勾鄰支
+- **WHEN** 順序 A、B、C、D，重算 A，B 無勾、C 與 D 有勾
+- **THEN** SHALL 只選 C，不額外檢查 A↔D
+
+#### Scenario: 位於邊緣或全部外部隱藏
+- **WHEN** 目標一側沒有已勾 unit，或兩側都沒有
+- **THEN** SHALL 分別顯示該側無鄰支或全部外部比較不適用，不以 distance=0 或錯誤無解表示
+
+#### Scenario: 其他分區更近
+- **WHEN** Z2 某支撐比 Z1 鄰支更靠近目標，但目標屬 Z1
+- **THEN** SHALL 不將 Z2 支撐納入局部鄰支；原分區幾何角度／同向／tie 驗證仍維持
+
+#### Scenario: 完整分區仍保留原鄰接
+- **WHEN** A、B、C 的 B 未勾，執行原整組求解或評估完整分區成果容器
+- **THEN** SHALL 仍依 A↔B、B↔C 的完整幾何鄰接評估，不使用本功能的 A↔C
+
+### Requirement: 單支重算不得任意挑選多個已勾鄰支方案
+
+單支重算 SHALL 由正式逐支 visibility 與既有 fallback visibility 語意解析已勾成果來源。被選為鄰支的任一 physical member 同時有超過一個已勾方案時，SHALL 顯示該 ID 與衝突方案，要求先保留一個，再開始重算；MUST NOT 取第一個、最新／最低分，或同時對多個方案施加交集限制。零個已勾方案 SHALL 視為該支撐不在本次鄰支集合，非 Project 刪除。與本次最近前／後鄰支無關的較遠衝突 SHALL 不擴張為全案禁用；若它之後成為最近鄰支，SHALL 在該次 preflight 檢查。
+
+#### Scenario: 最近鄰支多選
+- **WHEN** B 為 A 的最近已勾鄰支，但 B 有兩個正式方案被勾選
+- **THEN** SHALL 在候選生成及 worker 啟動前停止，提示 B 只保留一個，不自選布局或改勾選
+
+#### Scenario: 遠處支撐多選
+- **WHEN** A 最近鄰支 B 唯一，B 外側的 D 同時勾兩個方案
+- **THEN** SHALL 不因 D 而拒絕 A 的本次局部搜尋，且不納入 D 的 Jack facts
+
+### Requirement: 局部鄰支選擇與實體比較範圍必須分開
+
+SharedLayoutGroup SHALL 沿原兩 lane midpoint 中心形成單一排序 unit；至少一 lane 有已勾成果時，該 unit SHALL 參與局部最近鄰支選擇，但只有實際已勾 physical lanes 提供固定外部 Jack facts，不以未勾 lane 補數量。已勾兩 lane 若呈現互相矛盾的共同排列 SHALL 拒絕本次輸入，不平均或任取一支。目標為 shared 時 SHALL 不論自身 visibility 都重算兩 lane，逐 lane 對外比較；內部不套 500 mm。
+
+最近已勾鄰支若可解析但有零 actual Jack，SHALL 保留它作為已選鄰支，該側顯示無實際 Jack pair，不再跨越它找更遠的 Jack；其他數量的 actual Jack 均完整比較，不套鄰支自動 target gate、不自行修復其人工 invalid 布局。缺失／非有限或無法建立可靠 facts 的資料 SHALL 拒絕操作，不假裝零 Jack、無勾選或無鄰支。排序代表位置不作 longitudinal spacing 位置，spacing SHALL 沿用各 physical lane 世界中心及 certified predicate。
+
+#### Scenario: 鄰支雙路只勾一支
+- **WHEN** 最近 unit 是 B1／B2 雙路，只有 B2 有已勾成果
+- **THEN** SHALL 依雙路 unit 代表位置選鄰支，外部只比較 B2 的全部 actual Jack，不因 B1 隱藏而新增其 facts
+
+#### Scenario: 鄰支雙路共同排列矛盾
+- **WHEN** B1／B2 都勾選唯一方案但 ordered pieces 不一致
+- **THEN** SHALL 提示修正雙路成果，不開始搜尋，不取平均或只取第一 lane
+
+#### Scenario: 最近已勾鄰支零 Jack
+- **WHEN** A、B、C 依序，B 與 C 有勾，但 B 的可解析人工布局零 actual Jack
+- **THEN** SHALL 選 B 並將 A↔B 標為無實際配對，不另檢查 A↔C，也不把 B 自動判成不存在
+
+#### Scenario: 壞資料不能冒充沒有 Jack
+- **WHEN** 最近鄰支的 Jack 資料非有限或與布局無法一致解析
+- **THEN** SHALL 停止並保留原成果，不把該側改成不適用

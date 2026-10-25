@@ -1,0 +1,14 @@
+{
+  "fixture": "C:\\Users\\ChunAn\\support_distribution_uv\\assets\\sample_dxf\\Y1A擋土支撐簡化版.dxf",
+  "waler_named_layers": [
+    "ES-圍令背填",
+    "ES-圍令L1H350x350",
+    "ES-圍令L1H414x405",
+    "ES-圍令L1H400x400",
+    "ES-圍令L1H428x407",
+    "!T1-1 (東西井)_圍令",
+    "ES-圍令RC"
+  ],
+  "elevation_authority": "User-assigned center_elevations; DXF layer names/Z do not establish engineering elevation",
+  "actual_two_plane_assignment_available": false
+}

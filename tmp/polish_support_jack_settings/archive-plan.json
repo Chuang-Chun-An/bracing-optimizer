@@ -1,0 +1,27 @@
+{
+  "source": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\polish-support-jack-settings",
+  "target": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-10-20-polish-support-jack-settings",
+  "link_updates": {
+    "proposal.md": {
+      "../../specs/support-jack-configuration/spec.md": "../../../specs/support-jack-configuration/spec.md"
+    },
+    "verification.md": {
+      "../../../tmp/polish_support_jack_settings/focused-final.log": "../../../../tmp/polish_support_jack_settings/focused-final.log",
+      "../../../tmp/polish_support_jack_settings/regression-final.log": "../../../../tmp/polish_support_jack_settings/regression-final.log",
+      "../../../tmp/polish_support_jack_settings/baseline-failure.log": "../../../../tmp/polish_support_jack_settings/baseline-failure.log",
+      "../../../tmp/fix_engineering_validation_cancel_status/regression.log": "../../../../tmp/fix_engineering_validation_cancel_status/regression.log",
+      "../../../tmp/fix_engineering_validation_cancel_status/verification.json": "../../../../tmp/fix_engineering_validation_cancel_status/verification.json"
+    }
+  },
+  "metadata_sha256": "b552ab6519df8f66b705724100f565c5cd842bc9389aeaa177da9cec3d02a685",
+  "sync": {
+    "capability": "support-jack-configuration",
+    "added_requirements": 4,
+    "added_scenarios": 13,
+    "original_requirements_preserved": 8,
+    "main_specs_validation": {
+      "passed": 53,
+      "failed": 0
+    }
+  }
+}

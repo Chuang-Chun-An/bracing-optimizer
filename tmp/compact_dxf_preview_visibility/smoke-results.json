@@ -1,0 +1,176 @@
+[
+  {
+    "scale_percent": 100,
+    "tk_scaling": 1.334646962233169,
+    "geometry": "640x480+20+20",
+    "collapsed_canvas_height": 322,
+    "expanded_canvas_height": 172,
+    "clipped_controls": [],
+    "focus_tool_escape": "passed",
+    "hidden_tab_traversal": "passed",
+    "canvas_zoom_pan_selection": "passed",
+    "keys": {
+      "TButton-space": {
+        "native_binding": true,
+        "activated": true
+      },
+      "TButton-Return": {
+        "native_binding": false,
+        "activated": false
+      },
+      "TCheckbutton-space": {
+        "native_binding": true,
+        "activated": true
+      },
+      "TCheckbutton-Return": {
+        "native_binding": false,
+        "activated": false
+      }
+    }
+  },
+  {
+    "scale_percent": 100,
+    "tk_scaling": 1.334646962233169,
+    "geometry": "1100x800+20+20",
+    "collapsed_canvas_height": 642,
+    "expanded_canvas_height": 492,
+    "clipped_controls": [],
+    "focus_tool_escape": "passed",
+    "hidden_tab_traversal": "passed",
+    "canvas_zoom_pan_selection": "passed",
+    "keys": {
+      "TButton-space": {
+        "native_binding": true,
+        "activated": true
+      },
+      "TButton-Return": {
+        "native_binding": false,
+        "activated": false
+      },
+      "TCheckbutton-space": {
+        "native_binding": true,
+        "activated": true
+      },
+      "TCheckbutton-Return": {
+        "native_binding": false,
+        "activated": false
+      }
+    }
+  },
+  {
+    "scale_percent": 125,
+    "tk_scaling": 1.667282051282051,
+    "geometry": "640x480+20+20",
+    "collapsed_canvas_height": 302,
+    "expanded_canvas_height": 128,
+    "clipped_controls": [],
+    "focus_tool_escape": "passed",
+    "hidden_tab_traversal": "passed",
+    "canvas_zoom_pan_selection": "passed",
+    "keys": {
+      "TButton-space": {
+        "native_binding": true,
+        "activated": true
+      },
+      "TButton-Return": {
+        "native_binding": false,
+        "activated": false
+      },
+      "TCheckbutton-space": {
+        "native_binding": true,
+        "activated": true
+      },
+      "TCheckbutton-Return": {
+        "native_binding": false,
+        "activated": false
+      }
+    }
+  },
+  {
+    "scale_percent": 125,
+    "tk_scaling": 1.667282051282051,
+    "geometry": "1100x800+20+20",
+    "collapsed_canvas_height": 622,
+    "expanded_canvas_height": 448,
+    "clipped_controls": [],
+    "focus_tool_escape": "passed",
+    "hidden_tab_traversal": "passed",
+    "canvas_zoom_pan_selection": "passed",
+    "keys": {
+      "TButton-space": {
+        "native_binding": true,
+        "activated": true
+      },
+      "TButton-Return": {
+        "native_binding": false,
+        "activated": false
+      },
+      "TCheckbutton-space": {
+        "native_binding": true,
+        "activated": true
+      },
+      "TCheckbutton-Return": {
+        "native_binding": false,
+        "activated": false
+      }
+    }
+  },
+  {
+    "scale_percent": 150,
+    "tk_scaling": 1.9995079950799504,
+    "geometry": "640x480+20+20",
+    "collapsed_canvas_height": 304,
+    "expanded_canvas_height": 136,
+    "clipped_controls": [],
+    "focus_tool_escape": "passed",
+    "hidden_tab_traversal": "passed",
+    "canvas_zoom_pan_selection": "passed",
+    "keys": {
+      "TButton-space": {
+        "native_binding": true,
+        "activated": true
+      },
+      "TButton-Return": {
+        "native_binding": false,
+        "activated": false
+      },
+      "TCheckbutton-space": {
+        "native_binding": true,
+        "activated": true
+      },
+      "TCheckbutton-Return": {
+        "native_binding": false,
+        "activated": false
+      }
+    }
+  },
+  {
+    "scale_percent": 150,
+    "tk_scaling": 1.9995079950799504,
+    "geometry": "1100x800+20+20",
+    "collapsed_canvas_height": 624,
+    "expanded_canvas_height": 456,
+    "clipped_controls": [],
+    "focus_tool_escape": "passed",
+    "hidden_tab_traversal": "passed",
+    "canvas_zoom_pan_selection": "passed",
+    "keys": {
+      "TButton-space": {
+        "native_binding": true,
+        "activated": true
+      },
+      "TButton-Return": {
+        "native_binding": false,
+        "activated": false
+      },
+      "TCheckbutton-space": {
+        "native_binding": true,
+        "activated": true
+      },
+      "TCheckbutton-Return": {
+        "native_binding": false,
+        "activated": false
+      }
+    }
+  }
+]

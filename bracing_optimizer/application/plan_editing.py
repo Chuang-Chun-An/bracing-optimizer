@@ -1,16 +1,21 @@
 """Application services for validating and recalculating edited Solver plans."""
 
 from __future__ import annotations
+from bracing_optimizer.application.support_comparison import (
+    complete_common_result, support_comparison_view, saved_neighbor_checks,
+)
 
 import copy
 import math
 from collections import Counter
 from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 from bracing_optimizer.algorithms import support, wales
 from bracing_optimizer.application.project_data import ProjectDataModel
-from bracing_optimizer.application.solver_input_builder import InventoryLookup
+from bracing_optimizer.application.solver_input_builder import (
+    InventoryLookup, SupportInputBuilder, validate_waler_forbidden_points,
+)
 
 
 _SUPPORT_JACK_REGION_PENALTY_WEIGHT = (
@@ -57,6 +62,7 @@ class SupportPlanAnalysis:
     ranking_score: float
     minimum_jack_distance: float
     jack_region_penalty_weight: float
+    neighbor_status: str = "no_neighbor"
 
 
 @dataclass(frozen=True)
@@ -73,7 +79,8 @@ class SupportGlobalAnalysis:
     jack_region_penalty: float
     min_jack_distance: float | None
     minimum_jack_distance: float
-    jack_distance_ok: bool
+    jack_distance_ok: bool | None
+    spacing_status: str = "no_neighbor"
 
 
 @dataclass(frozen=True)
@@ -96,6 +103,40 @@ class SupportPlanEditResult:
     validation: SupportPieceValidation
     neighbor_checks: tuple[dict, ...]
     analysis: SupportPlanAnalysis
+    complete_assessment: bool = True
+
+
+@dataclass(frozen=True)
+class SupportPlanEditBaseline:
+    """Target-scoped committed state captured when a Support editor opens."""
+
+    support_id: str
+    shared_layout_group: str
+    members: tuple[
+        tuple[str, str, tuple[tuple[str, int], ...]],
+        ...,
+    ]
+    required_joint_settings: tuple[tuple[str, tuple], ...] = ()
+    engineering_context: tuple = ()
+
+
+@dataclass(frozen=True)
+class WalerPlanEditResult:
+    """Staged replacement produced by one Waler-plan edit."""
+
+    changed: bool
+    result: dict
+    plan: dict
+
+
+@dataclass(frozen=True)
+class WalerPlanEditBaseline:
+    """Target-scoped committed state captured when a Waler editor opens."""
+
+    result_id: str
+    identity: tuple[object, ...]
+    segments: tuple[int, ...]
+    recalculation_context: tuple[object, ...]
 
 
 def _number(value):
@@ -126,8 +167,14 @@ class SupportPlanEditing:
         self.support_input_builder = support_input_builder
 
     def config_by_id(self, support_id: str):
+        if isinstance(self.project_data, ProjectDataModel):
+            from .elevation_validation import require_valid_project
+            require_valid_project(self.project_data)
         if self.project_data is None or self.support_input_builder is None:
             raise RuntimeError("支撐方案編輯服務缺少 ProjectDataModel 或 SupportInputBuilder。")
+        if isinstance(self.project_data, ProjectDataModel) and isinstance(self.support_input_builder, SupportInputBuilder):
+            from .engineering_facts import support_config
+            return support_config(self.project_data, support_id)
         return self.support_input_builder.build_one(
             self.project_data,
             support_id,
@@ -170,6 +217,87 @@ class SupportPlanEditing:
             options=self.edit_options(config),
         )
 
+    def semantic_baseline(
+        self,
+        solution,
+        support_id: str,
+    ) -> SupportPlanEditBaseline:
+        """Capture only committed Support state that this edit can replace."""
+
+        support_id = str(support_id or "")
+        plans = list(getattr(solution, "plans", []) or [])
+        target = next(
+            (
+                plan
+                for plan in plans
+                if str(getattr(plan, "support_id", "") or "")
+                == support_id
+            ),
+            None,
+        )
+        if target is None:
+            raise ValueError(f"找不到支撐方案 {support_id}。")
+
+        shared_group = str(
+            getattr(target, "shared_layout_group", "") or ""
+        ).strip()
+        members = [
+            plan
+            for plan in plans
+            if (
+                str(getattr(plan, "shared_layout_group", "") or "").strip()
+                == shared_group
+            )
+        ] if shared_group else [target]
+        if shared_group and len(members) != 2:
+            raise ValueError(
+                f"雙路支撐群組 {shared_group} 必須恰好包含兩支支撐。"
+            )
+
+        member_tokens = []
+        for plan in members:
+            member_id = str(getattr(plan, "support_id", "") or "")
+            try:
+                pieces = self._normalize_pieces(
+                    getattr(plan, "pieces", ())
+                )
+            except (TypeError, ValueError) as exc:
+                raise ValueError(
+                    f"支撐方案 {member_id} 的構件格式錯誤。"
+                ) from exc
+            member_tokens.append((member_id, shared_group, pieces))
+
+        return SupportPlanEditBaseline(
+            support_id=support_id,
+            shared_layout_group=shared_group,
+            members=tuple(sorted(member_tokens, key=lambda item: item[0])),
+            required_joint_settings=tuple(sorted(
+                (member_id, tuple(self.config_by_id(member_id).required_joints))
+                for member_id, _group, _pieces in member_tokens
+            )),
+            engineering_context=self._engineering_context(support_id),
+        )
+
+    def _engineering_context(self, support_id: str) -> tuple:
+        if not isinstance(self.project_data, ProjectDataModel):
+            return ()
+        from .engineering_facts import support_layout_facts
+        row = next((row for row in self.project_data.struts if str(row.get("StrutID", "")) == support_id), None)
+        return (str(row.get("Zoning", "") or ""), support_layout_facts(self.project_data, support_id)) if row else ()
+
+    def semantic_baseline_matches(
+        self,
+        solution,
+        baseline: SupportPlanEditBaseline,
+    ) -> bool:
+        """Return whether the current committed target still matches baseline."""
+
+        try:
+            current = self.semantic_baseline(solution, baseline.support_id)
+        except ValueError:
+            return False
+        return current == baseline
+
     def _zone_input_for_support(self, support_id: str):
         if (
             self.project_data is None
@@ -189,7 +317,11 @@ class SupportPlanEditing:
         if row is None:
             raise ValueError(f"找不到支撐 {support_id} 的 Project 幾何資料。")
         zoning = str(row.get("Zoning", "") or "").strip()
-        return self.support_input_builder.build_zone(self.project_data, zoning)
+        build_geometry = getattr(self.support_input_builder,"build_geometry_zone",self.support_input_builder.build_zone)
+        # The public builder validates the original complete Project. Scoping
+        # first would lose unrelated gate errors and auxiliary proof hosts.
+        data = self.project_data
+        return build_geometry(data, zoning)
 
     @staticmethod
     def _assemble_solution_units(solution, zone_input):
@@ -211,6 +343,7 @@ class SupportPlanEditing:
                 unit.unit_id,
                 member_plans,
                 require_shared_layout=unit.require_shared_layout,
+                common_frame=zone_input.adjacency_contract.common_frame,
             )
             if len(candidates) != 1:
                 raise ValueError(f"支撐單元 {unit.unit_id} 無法建立唯一人工方案。")
@@ -312,6 +445,16 @@ class SupportPlanEditing:
             if shared_group
             else [support_id]
         )
+        if shared_group and len(target_ids) != 2:
+            raise ValueError(f"雙路支撐群組 {shared_group} 的方案不完整，必須同批次包含兩支。")
+        if isinstance(self.project_data, ProjectDataModel):
+            current_row = next((row for row in self.project_data.struts
+                                if str(row.get("StrutID", "")) == support_id), None)
+            current_group = str((current_row or {}).get("SharedLayoutGroup", "") or "").strip()
+            current_members = {str(row.get("StrutID", "")) for row in self.project_data.struts
+                               if current_group and str(row.get("SharedLayoutGroup", "") or "").strip() == current_group}
+            if current_row is not None and (current_group != shared_group or (current_group and current_members != set(target_ids))):
+                raise ValueError("目前共構單位與方案不一致，無法可靠對應必要的兩支方案。")
         source_plans_by_id = {
             str(getattr(plan, "support_id", "") or ""): plan
             for plan in source_plans
@@ -331,14 +474,18 @@ class SupportPlanEditing:
                 break
 
         if not changed:
-            unit_candidates = getattr(solution, "_adjacency_units", None)
-            neighbor_checks = tuple(
-                self.neighbor_checks(
-                    solution,
-                    support_id,
-                    unit_candidates=unit_candidates,
-                )
-            )
+            # Same-layout confirmation is a snapshot view, not a new common
+            # assessment. In particular it must not require new target/geometry
+            # gates for an otherwise loadable historical result.
+            orientation_guard=getattr(self.support_input_builder,"validate_zone_orientation",None)
+            if callable(orientation_guard):
+                row=next((row for row in self.project_data.struts if str(row.get("StrutID",""))==support_id),None)
+                if row is not None:
+                    from .engineering_facts import scoped_zone_data
+                    zone = str(row.get("Zoning", "") or "").strip()
+                    if zone:
+                        orientation_guard(scoped_zone_data(self.project_data, zone), zone)
+            neighbor_checks = saved_neighbor_checks(solution,support_id)
             return SupportPlanEditResult(
                 changed=False,
                 solution=solution,
@@ -352,6 +499,15 @@ class SupportPlanEditing:
                     solution,
                 ),
             )
+
+        row = next((row for row in getattr(self.project_data, "struts", ())
+                    if str(row.get("StrutID", "")) == support_id), None)
+        if row is not None:
+            zone = str(row.get("Zoning", "") or "").strip()
+            orientation_guard = getattr(self.support_input_builder, "validate_zone_orientation", None)
+            if zone and callable(orientation_guard):
+                from .engineering_facts import scoped_zone_data
+                orientation_guard(scoped_zone_data(self.project_data, zone), zone)
 
         configs = {}
         for member_id in target_ids:
@@ -376,39 +532,12 @@ class SupportPlanEditing:
             raise ValueError(f"找不到支撐方案 {support_id}。")
 
         staged_solution.plans = staged_plans
-        zone_input = self._zone_input_for_support(support_id)
-        unit_candidates = self._assemble_solution_units(
-            staged_solution,
-            zone_input,
-        )
-        self.recalculate_global_solution(
-            staged_solution,
-            unit_candidates=unit_candidates,
-        )
-        edited_plan = next(
-            plan
-            for plan in staged_solution.plans
-            if str(getattr(plan, "support_id", "")) == support_id
-        )
-        neighbor_checks = tuple(
-            self.neighbor_checks(
-                staged_solution,
-                support_id,
-                unit_candidates=unit_candidates,
-            )
-        )
+        # Draft editing evaluates only the target/shared layouts. Current full
+        # combination judgments belong exclusively to ValidateProjectResults.
+        edited_plan = next(plan for plan in staged_plans if plan.support_id == support_id)
         return SupportPlanEditResult(
-            changed=True,
-            solution=staged_solution,
-            plan=edited_plan,
-            updated_support_ids=tuple(updated_ids),
-            validation=validation,
-            neighbor_checks=neighbor_checks,
-            analysis=self.analyze_plan(
-                edited_plan,
-                neighbor_checks,
-                staged_solution,
-            ),
+            True, staged_solution, edited_plan, tuple(updated_ids), validation, (),
+            self.analyze_plan(edited_plan, (), None), complete_assessment=False,
         )
 
     @staticmethod
@@ -449,6 +578,8 @@ class SupportPlanEditing:
         )
         group_penalty = region_group_penalty + material_ratio_penalty
         return SupportPlanAnalysis(
+            neighbor_status=("applicable_comparisons" if any(item.get("comparisons") for item in neighbor_checks or [])
+                             else "no_actual_jack_pairs" if neighbor_checks else "no_neighbor"),
             short_count=short_count,
             short_steel_threshold=int(support.SUPPORT_SHORT_STEEL_THRESHOLD),
             short_penalty_weight=float(
@@ -480,7 +611,9 @@ class SupportPlanEditing:
         minimum_distance = float(
             support.MIN_JACK_DISTANCE_BETWEEN_SUPPORTS
         )
+        view = support_comparison_view('', solution)
         return SupportGlobalAnalysis(
+            spacing_status=view.spacing_status,
             counts=dict(analysis.get("counts", {}) or {}),
             ratios=dict(analysis.get("ratios", {}) or {}),
             targets=dict(analysis.get("targets", {}) or {}),
@@ -503,10 +636,7 @@ class SupportPlanEditing:
             ),
             min_jack_distance=min_distance,
             minimum_jack_distance=minimum_distance,
-            jack_distance_ok=(
-                min_distance is None
-                or float(min_distance) >= minimum_distance
-            ),
+            jack_distance_ok=view.saved_spacing_verdict,
         )
 
     @staticmethod
@@ -692,8 +822,12 @@ class SupportPlanEditing:
             "distance": evaluation.distance,
             "ok": evaluation.valid,
             "penalty": float(evaluation.region_penalty),
-            "current_region": current.jack_region_id,
-            "neighbor_region": neighbor.jack_region_id,
+            "current_region": tuple(item.region_id for item in current.jack_placements),
+            "neighbor_region": tuple(item.region_id for item in neighbor.jack_placements),
+            "status": evaluation.status,
+            "comparisons": tuple(evaluation.comparisons),
+            "first_unit_id": evaluation.first_unit_id,
+            "second_unit_id": evaluation.second_unit_id,
             "minimum_distance": float(
                 support.MIN_JACK_DISTANCE_BETWEEN_SUPPORTS
             ),
@@ -705,46 +839,20 @@ class SupportPlanEditing:
 
     @staticmethod
     def _neighbor_check(first, second, *, relation: str, current_is_second: bool):
-        ok, penalty = support.pair_penalty(first, second)
-        current = second if current_is_second else first
-        neighbor = first if current_is_second else second
-        current_region = getattr(current, "jack_region_id", "無資料")
-        neighbor_region = getattr(neighbor, "jack_region_id", "無資料")
-        region_difference = (
-            abs(neighbor_region - current_region)
-            if isinstance(current_region, (int, float))
-            and isinstance(neighbor_region, (int, float))
-            else 0
+        return SupportPlanEditing._neighbor_unit_check(
+            support._normal_unit_from_plan(first),
+            support._normal_unit_from_plan(second),
+            relation=relation,
+            current_is_second=current_is_second,
         )
-        return {
-            "relation": relation,
-            "support_id": getattr(neighbor, "support_id", ""),
-            "distance": abs(
-                getattr(neighbor, "jack_center", 0)
-                - getattr(current, "jack_center", 0)
-            ),
-            "ok": ok,
-            "penalty": float(penalty),
-            "current_region": current_region,
-            "neighbor_region": neighbor_region,
-            "minimum_distance": float(
-                support.MIN_JACK_DISTANCE_BETWEEN_SUPPORTS
-            ),
-            "region_penalty_weight": float(
-                _SUPPORT_JACK_REGION_PENALTY_WEIGHT
-            ),
-            "region_penalty": (
-                _SUPPORT_JACK_REGION_PENALTY_WEIGHT * region_difference
-                if ok and region_difference
-                else 0
-            ),
-        }
 
 
 class WalerPlanEditing:
     """Re-evaluate one edited Waler result against project data."""
 
     def __init__(self, project_data: ProjectDataModel):
+        from .elevation_validation import require_valid_project
+        require_valid_project(project_data)
         self.project_data = project_data
         self.inventory = InventoryLookup(project_data.inventory)
 
@@ -776,6 +884,151 @@ class WalerPlanEditing:
         start_x, start_y, end_x, end_y = coordinates
         return int(round(math.hypot(end_x - start_x, end_y - start_y)))
 
+    @staticmethod
+    def _normalize_segments(segments) -> tuple[int, ...]:
+        try:
+            normalized = tuple(int(round(float(value))) for value in segments)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("料長格式錯誤") from exc
+        if any(value <= 0 for value in normalized):
+            raise ValueError("料長格式錯誤")
+        return normalized
+
+    @staticmethod
+    def _normalized_ratio_targets(source) -> tuple[float, float, float]:
+        source = source or {}
+
+        def value(key, legacy_key, default):
+            try:
+                return float(source.get(key, source.get(legacy_key, default)))
+            except (AttributeError, TypeError, ValueError):
+                return default
+
+        return (
+            value("short", "short_segment_ratio_target", 0.2),
+            value("mid", "mid_segment_ratio_target", 0.5),
+            value("long", "long_segment_ratio_target", 0.3),
+        )
+
+    def semantic_baseline(
+        self,
+        result_id: str,
+        result: Mapping[str, object],
+    ) -> WalerPlanEditBaseline:
+        from .elevation_validation import require_valid_project
+        require_valid_project(self.project_data)
+        """Capture Waler identity, segments, and required recalculation inputs."""
+
+        if not isinstance(result, Mapping):
+            raise ValueError("圍令方案資料格式不正確")
+        plan = result.get("selected_plan") or {}
+        if not isinstance(plan, Mapping):
+            raise ValueError("圍令方案資料格式不正確")
+        waler_id = str(result.get("waler_id", "") or "").strip()
+        material_spec = str(
+            result.get("material_spec", plan.get("material_spec", "")) or ""
+        ).strip()
+        ratio_source = result.get("ratio_targets") or plan.get("ratio_targets")
+        ratio_targets = self._normalized_ratio_targets(ratio_source)
+        forbidden_points = validate_waler_forbidden_points(
+            result.get("forbidden_points") or [], waler_id=waler_id,
+        )
+        stock_signature = tuple(
+            (
+                str(item.get("id", "") or ""),
+                item.get("length"),
+                item.get("qty"),
+            )
+            for item in self.inventory.stock_items(material_spec, "圍令")
+        )
+        context = (
+            material_spec,
+            self.required_length(waler_id, dict(result)),
+            forbidden_points,
+            int(round(float(result.get("min_piece_length", 1000) or 1000))),
+            int(round(float(result.get("max_piece_length", 10000) or 10000))),
+            int(round(float(result.get("joint_clearance", 300) or 300))),
+            ratio_targets,
+            tuple(self.inventory.purchasable_lengths(material_spec, "圍令")),
+            stock_signature,
+        )
+        identity = (
+            waler_id,
+            result.get("option_index"),
+            result.get("result_series"),
+            bool(result.get("global_selected", False)),
+        )
+        return WalerPlanEditBaseline(
+            result_id=str(result_id),
+            identity=identity,
+            segments=self._normalize_segments(plan.get("segments") or []),
+            recalculation_context=context,
+        )
+
+    def semantic_baseline_matches(
+        self,
+        result_id: str,
+        result: Mapping[str, object],
+        baseline: WalerPlanEditBaseline,
+    ) -> bool:
+        """Return whether the current committed Waler target matches baseline."""
+
+        try:
+            current = self.semantic_baseline(result_id, result)
+        except (TypeError, ValueError):
+            return False
+        return current == baseline
+
+    def stage_edit(self, result, segments) -> WalerPlanEditResult:
+        from .elevation_validation import require_valid_project
+        require_valid_project(self.project_data)
+        """Stage one Waler edit without mutating the committed result."""
+
+        if not isinstance(result, dict):
+            raise ValueError("圍令方案資料格式不正確")
+        base_plan = result.get("selected_plan") or {}
+        if not isinstance(base_plan, dict):
+            raise ValueError("圍令方案資料格式不正確")
+        normalized = self._normalize_segments(segments)
+        try:
+            current_segments = self._normalize_segments(
+                base_plan.get("segments") or []
+            )
+        except ValueError:
+            current_segments = ()
+        if normalized == current_segments:
+            return WalerPlanEditResult(
+                changed=False,
+                result=result,
+                plan=base_plan,
+            )
+
+        waler_id = str(result.get("waler_id", "") or "").strip()
+        ratio_targets = (
+            result.get("ratio_targets") or base_plan.get("ratio_targets")
+        )
+        edited_plan = self.recalculate(
+            base_plan,
+            normalized,
+            ratio_targets=ratio_targets,
+            waler_id=waler_id,
+            result_context=result,
+        )
+        edited_plan.pop("custom", None)
+        staged_result = copy.deepcopy(result)
+        staged_result["selected_plan"] = edited_plan
+        staged_result["ratio_targets"] = (
+            ratio_targets or edited_plan.get("ratio_targets")
+        )
+        staged_result["manual_modified"] = True
+        for legacy_key in ("custom", "custom_label", "source_result_id"):
+            staged_result.pop(legacy_key, None)
+        return WalerPlanEditResult(
+            changed=True,
+            result=staged_result,
+            plan=edited_plan,
+        )
+
     def recalculate(
         self,
         base_plan,
@@ -785,6 +1038,8 @@ class WalerPlanEditing:
         waler_id=None,
         result_context=None,
     ) -> dict:
+        from .elevation_validation import require_valid_project
+        require_valid_project(self.project_data)
         base_plan = base_plan or {}
         result_context = result_context or {}
         material_spec = str(
@@ -794,7 +1049,7 @@ class WalerPlanEditing:
             )
             or ""
         ).strip()
-        segments = [int(round(value)) for value in segments]
+        segments = list(self._normalize_segments(segments))
         joints = []
         position = 0
         for segment in segments[:-1]:
@@ -839,10 +1094,9 @@ class WalerPlanEditing:
 
         config = wales.Config(
             total_length=required_length,
-            support_points=[
-                int(round(point))
-                for point in (result_context.get("forbidden_points") or [])
-            ],
+            support_points=list(validate_waler_forbidden_points(
+                result_context.get("forbidden_points") or [], waler_id=waler_id or "",
+            )),
             candidate_joint_points=list(joints),
             min_piece_length=int(round(float(
                 result_context.get("min_piece_length", 1000) or 1000
@@ -932,9 +1186,9 @@ class WalerPlanEditing:
                 "tail_adjustment": 0,
                 "gap": None,
             }
-        forbidden_points = [
-            int(round(point)) for point in (result.get("forbidden_points") or [])
-        ]
+        forbidden_points = list(validate_waler_forbidden_points(
+            result.get("forbidden_points") or [], waler_id=waler_id,
+        ))
         joint_clearance = int(
             round(float(result.get("joint_clearance", 300) or 300))
         )
@@ -1108,7 +1362,10 @@ __all__ = [
     "SupportGlobalAnalysis",
     "SupportPieceValidation",
     "SupportPlanAnalysis",
+    "SupportPlanEditBaseline",
     "SupportPlanEditing",
     "SupportPlanEditResult",
+    "WalerPlanEditBaseline",
     "WalerPlanEditing",
+    "WalerPlanEditResult",
 ]

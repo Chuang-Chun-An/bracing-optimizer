@@ -36,7 +36,8 @@
       "EndY": 0,
       "BeamPositions": "3500,7000,10500",
       "ColumnPositions": "5000,10000",
-      "TargetJackRegion": 2
+      "JackCount": 1,
+      "TargetJackRegions": [2]
     }
   },
   "UPDSTRUT": {

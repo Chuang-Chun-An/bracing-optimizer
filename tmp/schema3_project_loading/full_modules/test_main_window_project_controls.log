@@ -1,0 +1,16 @@
+test_menu_order_labels_handlers_and_shortcuts (test_main_window_project_controls.MainMenuWiringTests.test_menu_order_labels_handlers_and_shortcuts) ... ok
+test_removed_toolbar_does_not_remove_workspace_toolbars_or_tab_names (test_main_window_project_controls.MainMenuWiringTests.test_removed_toolbar_does_not_remove_workspace_toolbars_or_tab_names) ... ok
+test_child_toplevel_focus_does_not_trigger_or_intercept_commands (test_main_window_project_controls.MainShortcutScopeTests.test_child_toplevel_focus_does_not_trigger_or_intercept_commands) ... ok
+test_disabled_main_command_is_not_invoked (test_main_window_project_controls.MainShortcutScopeTests.test_disabled_main_command_is_not_invoked) ... ok
+test_root_and_inline_focus_invoke_shared_handler_and_return_break (test_main_window_project_controls.MainShortcutScopeTests.test_root_and_inline_focus_invoke_shared_handler_and_return_break) ... ok
+test_shortcut_implementation_never_uses_bind_all (test_main_window_project_controls.MainShortcutScopeTests.test_shortcut_implementation_never_uses_bind_all) ... ok
+test_every_dxf_status_has_the_approved_project_label (test_main_window_project_controls.ProjectMenuProjectionTests.test_every_dxf_status_has_the_approved_project_label) ... ok
+test_menu_state_and_recovery_command_follow_formal_state (test_main_window_project_controls.ProjectMenuProjectionTests.test_menu_state_and_recovery_command_follow_formal_state) ... ok
+test_pending_save_label_does_not_depend_on_dirty (test_main_window_project_controls.ProjectMenuProjectionTests.test_pending_save_label_does_not_depend_on_dirty) ... ok
+test_window_title_projection_does_not_create_quick_status (test_main_window_project_controls.ProjectMenuProjectionTests.test_window_title_projection_does_not_create_quick_status) ... ok
+test_main_and_nested_notebooks_use_native_default_style (test_main_window_project_controls.WorkspaceNotebookStyleTests.test_main_and_nested_notebooks_use_native_default_style) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 12.762s
+
+OK

@@ -489,6 +489,7 @@ class SolverDialogOperationGateTests(unittest.TestCase):
         guard = WalerSolverBusyGuard()
         old_lease = guard.try_acquire("global")
         dialog = WalerGlobalSolverDialog.__new__(WalerGlobalSolverDialog)
+        dialog.adoption_guard = Mock()
         dialog._targets = Mock(return_value=object())
         dialog.waler_solver_guard = guard
         dialog.operation_registry = registry

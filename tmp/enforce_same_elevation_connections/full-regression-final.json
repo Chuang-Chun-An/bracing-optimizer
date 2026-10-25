@@ -1,0 +1,18 @@
+{
+  "command": "python -B -m unittest discover -s tests -v (equivalent loader/runner; UTF-8 capture)",
+  "tests": 2384,
+  "failures": 0,
+  "errors": 1,
+  "skipped": 22,
+  "expected_failures": 0,
+  "unexpected_successes": 0,
+  "seconds": 2612.49877570002,
+  "failure_details": [],
+  "error_details": [
+    {
+      "test": "test_dxf_waler_contact_adjustment.WalerContactAdjustmentTests.test_manual_endpoint_conversion_outside_baseline_is_atomic",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_dxf_waler_contact_adjustment.py\", line 908, in test_manual_endpoint_conversion_outside_baseline_is_atomic\n    snapshot = copy.deepcopy(workflow.snapshot)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\copy.py\", line 162, in deepcopy\n    y = _reconstruct(x, memo, *rv)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\copy.py\", line 259, in _reconstruct\n    state = deepcopy(state, memo)\n            ^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\copy.py\", line 136, in deepcopy\n    y = copier(x, memo)\n        ^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\copy.py\", line 221, in _deepcopy_dict\n    y[deepcopy(key, memo)] = deepcopy(value, memo)\n                             ^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\copy.py\", line 151, in deepcopy\n    rv = reductor(4)\n         ^^^^^^^^^^^\nTypeError: cannot pickle 'mappingproxy' object\n"
+    }
+  ],
+  "passed": 2361
+}

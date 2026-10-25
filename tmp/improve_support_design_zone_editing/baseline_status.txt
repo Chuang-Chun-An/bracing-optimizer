@@ -1,0 +1,409 @@
+ M README.md
+ M SupportSolver.spec
+ M "assets/project_cases/Y05\350\273\212\347\253\231\347\254\254\344\270\200\345\261\244\346\224\257\346\222\220/project.json"
+ M "assets/project_cases/Y29\350\273\212\347\253\231\347\254\254\344\270\200\345\261\244\346\224\257\346\222\220/project.json"
+ M bracing_optimizer/algorithms/solver_search.py
+ M bracing_optimizer/algorithms/support.py
+ M bracing_optimizer/algorithms/wales.py
+ M bracing_optimizer/application/material_spec_editing.py
+ M bracing_optimizer/application/optimize_support_zone.py
+ M bracing_optimizer/application/optimize_waler.py
+ M bracing_optimizer/application/optimize_waler_global.py
+ M bracing_optimizer/application/plan_editing.py
+ M bracing_optimizer/application/project_data.py
+ M bracing_optimizer/application/project_mapper.py
+ M bracing_optimizer/application/project_results.py
+ M bracing_optimizer/application/project_service.py
+ M bracing_optimizer/application/project_validation.py
+ M bracing_optimizer/application/solver_input_builder.py
+ M bracing_optimizer/application/solver_operation_registry.py
+ M bracing_optimizer/domain/project_domain.py
+ M bracing_optimizer/domain/support_adjacency.py
+ M bracing_optimizer/infrastructure/cad_builder.py
+ M bracing_optimizer/infrastructure/dxf_result_export.py
+ M bracing_optimizer/infrastructure/excel_result_export.py
+ M bracing_optimizer/infrastructure/project_persistence.py
+ M bracing_optimizer/presentation/__init__.py
+ M bracing_optimizer/presentation/dialogs/support_solver_dialog.py
+ M bracing_optimizer/presentation/dialogs/waler_global_solver_dialog.py
+ M bracing_optimizer/presentation/dialogs/waler_solver_dialog.py
+ M bracing_optimizer/presentation/field_labels.py
+ M bracing_optimizer/presentation/widgets/preview_toolbar.py
+ M cad_builder.lsp
+ M docs/ARCHITECTURE.md
+ M docs/DEVELOPMENT_HISTORY.md
+ M docs/DOMAIN.md
+ M docs/SOLVER.md
+ M docs/WORKFLOW.md
+ M dxf_import/beam_contacts.py
+ M dxf_import/candidate_points.py
+ M dxf_import/corner_brace_repair.py
+ M dxf_import/dialog.py
+ M dxf_import/importer.py
+ D dxf_import/initial_zoning.py
+ M dxf_import/joist_recognition.py
+ M dxf_import/material_recognition.py
+ M dxf_import/models.py
+ M dxf_import/recognition.py
+ M dxf_import/review_confirmation.py
+ M dxf_import/review_recovery.py
+ M dxf_import/review_recovery_planner.py
+ M dxf_import/review_workflow.py
+ M dxf_import/source_exclusion.py
+ M dxf_import/support_pairing.py
+ M dxf_import/validation.py
+ M dxf_import/waler_contact_adjustment.py
+ M dxf_import/waler_contact_face.py
+ M dxf_import/waler_engineering_line_repair.py
+ M main.py
+ M openspec/specs/dxf-double-support-recognition/spec.md
+ M openspec/specs/dxf-result-export/spec.md
+ M openspec/specs/dxf-review-engineering-data-presentation/spec.md
+ M openspec/specs/dxf-waler-contact-face-recognition/spec.md
+ M openspec/specs/dxf-waler-engineering-line-repair/spec.md
+ M openspec/specs/excel-result-export/spec.md
+ M openspec/specs/global-waler-result-adoption/spec.md
+ M openspec/specs/main-window-project-controls/spec.md
+ M openspec/specs/paused-dxf-review-source-relink/spec.md
+ M openspec/specs/project-input-row-schema/spec.md
+ M openspec/specs/project-schema-compatibility/spec.md
+ M openspec/specs/rc-waler-optimization-exclusion/spec.md
+ M openspec/specs/release-package-assets/spec.md
+ M openspec/specs/support-adjacency/spec.md
+ M openspec/specs/support-editor-result-mutation/spec.md
+ M openspec/specs/support-shim-joint-validation/spec.md
+ M openspec/specs/unsaved-changes-navigation-guard/spec.md
+ M openspec/specs/waler-plan-evaluation/spec.md
+ M tests/fixtures/README.md
+ M tests/fixtures/cad/cad_bridge_event_examples.json
+ M tests/sample_dxf_assets.py
+ M tests/test_application_domain_boundaries.py
+ M tests/test_cad_builder_integration.py
+ M tests/test_cad_view_interaction.py
+ M tests/test_double_support.py
+ M tests/test_dxf_assets.py
+ M tests/test_dxf_bim_block_recognition.py
+ M tests/test_dxf_bim_joist_recognition.py
+ M tests/test_dxf_corner_brace_occluded_recognition.py
+ M tests/test_dxf_corner_brace_repair.py
+ M tests/test_dxf_initial_zoning.py
+ M tests/test_dxf_input.py
+ M tests/test_dxf_module_boundaries.py
+ M tests/test_dxf_result_export.py
+ M tests/test_dxf_review_confirmation.py
+ M tests/test_dxf_review_items.py
+ M tests/test_dxf_review_layout.py
+ M tests/test_dxf_review_recovery.py
+ M tests/test_dxf_review_settings.py
+ M tests/test_dxf_review_workflow.py
+ M tests/test_dxf_source_exclusion.py
+ M tests/test_dxf_source_exclusion_fixture_regression.py
+ M tests/test_dxf_waler_contact_adjustment.py
+ M tests/test_dxf_waler_contact_face_recognition.py
+ M tests/test_dxf_waler_engineering_line_repair.py
+ M tests/test_excel_result_export.py
+ M tests/test_interface_presentation.py
+ M tests/test_main_project_editing.py
+ M tests/test_main_window_layout_smoke.py
+ M tests/test_material_spec_editing.py
+ M tests/test_material_spec_settings.py
+ M tests/test_optimize_support_zone.py
+ M tests/test_optimize_waler.py
+ M tests/test_plan_editing.py
+ M tests/test_project_domain.py
+ M tests/test_project_navigation_guard.py
+ M tests/test_project_persistence.py
+ M tests/test_project_results.py
+ M tests/test_project_service.py
+ M tests/test_project_state_transactions.py
+ M tests/test_project_validation.py
+ M tests/test_solver_diagnostics_integration.py
+ M tests/test_solver_dialog_close_policy.py
+ M tests/test_solver_dialog_operation_gate.py
+ M tests/test_solver_input_builder.py
+ M tests/test_solver_search.py
+ M tests/test_support_adjacency_geometry.py
+ M tests/test_support_adjacency_phase2.py
+ M tests/test_support_candidate_cache_key.py
+ M tests/test_support_dialog_duplicate_summary.py
+ M tests/test_support_material_ratio.py
+ M tests/test_support_shim_fixture_regression.py
+ M tests/test_support_waler_type_rules.py
+ M tests/test_waler_global_apply.py
+ M tests/test_waler_global_persistence.py
+ M tests/test_waler_plan_evaluation_characterization.py
+?? .archify/
+?? "assets/sample_dxf/y29\347\254\254\344\270\200\345\261\244.dxf"
+?? bracing_optimizer/algorithms/required_support_search.py
+?? bracing_optimizer/application/elevation_rule_evidence.py
+?? bracing_optimizer/application/elevation_validation.py
+?? bracing_optimizer/application/engineering_constraint_projection.py
+?? bracing_optimizer/application/engineering_constraints.py
+?? bracing_optimizer/application/engineering_draft.py
+?? bracing_optimizer/application/engineering_dxf_binding.py
+?? bracing_optimizer/application/engineering_facts.py
+?? bracing_optimizer/application/engineering_input_editing.py
+?? bracing_optimizer/application/engineering_result_changes.py
+?? bracing_optimizer/application/history_input_changes.py
+?? bracing_optimizer/application/input_issue_locations.py
+?? bracing_optimizer/application/input_problems.py
+?? bracing_optimizer/application/manual_result_history.py
+?? bracing_optimizer/application/member_elevations.py
+?? bracing_optimizer/application/member_input_validation.py
+?? bracing_optimizer/application/member_result_rename.py
+?? bracing_optimizer/application/optimize_single_support.py
+?? bracing_optimizer/application/project_checks.py
+?? bracing_optimizer/application/project_solver_readiness.py
+?? bracing_optimizer/application/result_history.py
+?? bracing_optimizer/application/result_history_persistence.py
+?? bracing_optimizer/application/result_history_projection.py
+?? bracing_optimizer/application/result_lifecycle.py
+?? bracing_optimizer/application/result_status.py
+?? bracing_optimizer/application/result_validation.py
+?? bracing_optimizer/application/result_validation_context.py
+?? bracing_optimizer/application/result_validation_engineering.py
+?? bracing_optimizer/application/single_support_adoption.py
+?? bracing_optimizer/application/single_support_input.py
+?? bracing_optimizer/application/support_candidate_pool.py
+?? bracing_optimizer/application/support_comparison.py
+?? bracing_optimizer/application/support_design_editing.py
+?? bracing_optimizer/application/support_design_import.py
+?? bracing_optimizer/application/support_design_result_changes.py
+?? bracing_optimizer/application/support_design_settings.py
+?? bracing_optimizer/application/support_design_sources.py
+?? bracing_optimizer/application/support_result_contract.py
+?? bracing_optimizer/domain/auxiliary_constraints.py
+?? bracing_optimizer/domain/member_duplicates.py
+?? bracing_optimizer/domain/member_elevation.py
+?? bracing_optimizer/domain/section_width.py
+?? bracing_optimizer/domain/support_common_regions.py
+?? bracing_optimizer/domain/support_design.py
+?? bracing_optimizer/domain/support_jack_configuration.py
+?? bracing_optimizer/domain/support_projection_numeric.py
+?? bracing_optimizer/domain/support_required_joints.py
+?? bracing_optimizer/domain/waler_connection.py
+?? bracing_optimizer/presentation/dialogs/candidate_panel.py
+?? bracing_optimizer/presentation/dialogs/engineering_impact_dialog.py
+?? bracing_optimizer/presentation/dialogs/single_support_solver_dialog.py
+?? bracing_optimizer/presentation/dialogs/support_design_settings_dialog.py
+?? bracing_optimizer/presentation/input_problems.py
+?? bracing_optimizer/presentation/main_preview_surface.py
+?? bracing_optimizer/presentation/member_draft.py
+?? bracing_optimizer/presentation/result_history_panel.py
+?? bracing_optimizer/presentation/solver_stale_message.py
+?? bracing_optimizer/presentation/support_facts.py
+?? dxf_import/constraint_sources.py
+?? dxf_import/design_zones.py
+?? dxf_import/diagnostic_projection.py
+?? dxf_import/elevation_context.py
+?? dxf_import/elevation_relations.py
+?? dxf_import/layer_roles.py
+?? dxf_import/member_elevations.py
+?? dxf_import/preview_visibility.py
+?? dxf_import/recovery_source_geometry.py
+?? dxf_import/waler_topology_recovery.py
+?? openspec/changes/add-streamlit-support-demo/
+?? openspec/changes/add-support-design-zones-and-forms/
+?? openspec/changes/archive/2026-10-09-add-detachable-main-preview/
+?? openspec/changes/archive/2026-10-09-confirm-manual-result-edits/
+?? openspec/changes/archive/2026-10-09-recover-waler-source-topology/
+?? openspec/changes/archive/2026-10-09-unify-dxf-preview-visibility-controls/
+?? openspec/changes/archive/2026-10-10-enrich-dxf-review-diagnostic-details/
+?? openspec/changes/archive/2026-10-11-use-single-active-main-preview/
+?? openspec/changes/archive/2026-10-13-rebuild-waler-formalization-diagnostics/
+?? openspec/changes/archive/2026-10-14-add-independent-support-jacks/
+?? openspec/changes/archive/2026-10-14-compact-dxf-preview-visibility/
+?? openspec/changes/archive/2026-10-17-add-dxf-waler-level-groups/
+?? openspec/changes/archive/2026-10-17-add-required-support-joints/
+?? openspec/changes/archive/2026-10-17-revise-support-zoning-common-regions/
+?? openspec/changes/archive/2026-10-18-add-member-center-elevations/
+?? openspec/changes/archive/2026-10-18-add-single-support-reoptimization/
+?? openspec/changes/archive/2026-10-18-align-main-project-validation/
+?? openspec/changes/archive/2026-10-18-scope-engineering-result-invalidation/
+?? openspec/changes/archive/2026-10-18-simplify-support-projected-spacing/
+?? openspec/changes/archive/2026-10-19-add-dxf-elevation-display-filter/
+?? openspec/changes/archive/2026-10-19-enforce-same-elevation-connections/
+?? openspec/changes/archive/2026-10-19-remove-dxf-review-member-list-filter/
+?? openspec/changes/archive/2026-10-19-remove-dxf-source-elevation-editing/
+?? openspec/changes/archive/2026-10-20-edit-engineering-members-atomically/
+?? openspec/changes/archive/2026-10-20-polish-support-jack-settings/
+?? openspec/changes/archive/2026-10-20-separate-member-and-project-validation/
+?? openspec/changes/archive/2026-10-20-validate-support-jack-side-targets/
+?? openspec/changes/archive/2026-10-22-highlight-engineering-input-errors/
+?? openspec/changes/archive/2026-10-23-allow-initial-single-support-calculation/
+?? openspec/changes/archive/2026-10-23-fix-waler-forbidden-point-consistency/
+?? openspec/changes/archive/2026-10-24-unify-result-history-and-validation/
+?? openspec/changes/improve-support-design-zone-editing/
+?? openspec/specs/dxf-review-layer-visibility/
+?? openspec/specs/dxf-waler-level-groups/
+?? openspec/specs/dxf-waler-source-topology-recovery/
+?? openspec/specs/engineering-input-change-impact/
+?? openspec/specs/engineering-input-error-presentation/
+?? openspec/specs/engineering-member-draft-editing/
+?? openspec/specs/main-preview-popout/
+?? openspec/specs/main-project-validation/
+?? openspec/specs/member-center-elevations/
+?? openspec/specs/member-elevation-connections/
+?? openspec/specs/member-elevation-persistence/
+?? openspec/specs/partial-result-lifecycle/
+?? openspec/specs/result-history-selection/
+?? openspec/specs/result-validation/
+?? openspec/specs/single-support-reoptimization/
+?? openspec/specs/single-waler-candidate-selection/
+?? openspec/specs/support-common-regions/
+?? openspec/specs/support-design-zone-settings/
+?? openspec/specs/support-jack-configuration/
+?? openspec/specs/support-required-joints/
+?? openspec/specs/waler-editor-result-mutation/
+?? picture/preview_popout.png
+?? picture/preview_popout_large.png
+?? tests/elevation_fixtures.py
+?? tests/fixtures/result_history/
+?? tests/fixtures/support_common_regions_baseline.json
+?? tests/fixtures/support_common_regions_legacy_projects.json
+?? tests/fixtures/support_projected_spacing_local_baseline.json
+?? tests/fixtures/support_projected_spacing_v1_results.json
+?? tests/fixtures/support_required_joints_baseline.json
+?? tests/support_comparison_fixtures.py
+?? tests/test_auxiliary_connection_geometry.py
+?? tests/test_dxf_constraint_sources.py
+?? tests/test_dxf_elevation_context.py
+?? tests/test_dxf_elevation_editing_gui.py
+?? tests/test_dxf_elevation_relations.py
+?? tests/test_dxf_elevation_review_refresh.py
+?? tests/test_dxf_elevation_sources.py
+?? tests/test_dxf_member_elevations.py
+?? tests/test_dxf_preview_elevation_filter.py
+?? tests/test_dxf_preview_elevation_gui.py
+?? tests/test_dxf_preview_visibility.py
+?? tests/test_dxf_review_design_zones.py
+?? tests/test_dxf_session_only_import.py
+?? tests/test_dxf_waler_level_groups.py
+?? tests/test_dxf_waler_topology_recovery.py
+?? tests/test_elevation_calculation_gates.py
+?? tests/test_elevation_edit_transactions.py
+?? tests/test_elevation_rule_evidence.py
+?? tests/test_engineering_constraint_projection.py
+?? tests/test_engineering_constraint_sources.py
+?? tests/test_engineering_edit_cache.py
+?? tests/test_engineering_edit_gui.py
+?? tests/test_engineering_edit_transactions.py
+?? tests/test_engineering_input_change_impact.py
+?? tests/test_engineering_input_locations.py
+?? tests/test_engineering_input_problems_gui.py
+?? tests/test_engineering_member_draft.py
+?? tests/test_engineering_member_draft_gui.py
+?? tests/test_engineering_member_draft_navigation.py
+?? tests/test_engineering_member_draft_transactions.py
+?? tests/test_engineering_result_changes.py
+?? tests/test_engineering_result_lifecycle.py
+?? tests/test_history_input_changes.py
+?? tests/test_initial_single_support.py
+?? tests/test_initial_single_support_y1a.py
+?? tests/test_main_preview_popout.py
+?? tests/test_main_project_validation.py
+?? tests/test_member_duplicate_policy.py
+?? tests/test_member_elevation.py
+?? tests/test_member_elevation_workflows.py
+?? tests/test_optimize_single_support.py
+?? tests/test_project_elevation_connections.py
+?? tests/test_project_member_elevations.py
+?? tests/test_project_solver_readiness.py
+?? tests/test_project_validation_rules.py
+?? tests/test_result_history.py
+?? tests/test_result_history_actions.py
+?? tests/test_result_history_adoption.py
+?? tests/test_result_history_contract.py
+?? tests/test_result_history_delivery.py
+?? tests/test_result_history_legacy_fixtures.py
+?? tests/test_result_history_ui.py
+?? tests/test_result_validation.py
+?? tests/test_result_validation_engineering.py
+?? tests/test_single_support_adoption.py
+?? tests/test_single_support_dialog.py
+?? tests/test_single_support_input.py
+?? tests/test_support_common_regions.py
+?? tests/test_support_comparison_provenance.py
+?? tests/test_support_design_editing.py
+?? tests/test_support_design_entry_gui.py
+?? tests/test_support_design_integration.py
+?? tests/test_support_design_regrouping.py
+?? tests/test_support_design_result_changes.py
+?? tests/test_support_design_roundtrip.py
+?? tests/test_support_design_runtime.py
+?? tests/test_support_design_settings.py
+?? tests/test_support_design_settings_gui.py
+?? tests/test_support_jack_configuration.py
+?? tests/test_support_jack_settings_gui.py
+?? tests/test_support_plural_workflows.py
+?? tests/test_support_projected_spacing.py
+?? tests/test_support_required_joints.py
+?? tests/test_validation_levels.py
+?? tests/test_validation_levels_gui.py
+?? tests/test_validation_operation_entries.py
+?? tests/test_waler_connection.py
+?? tests/test_waler_forbidden_points.py
+?? tmp/add_dxf_elevation_display_filter/
+?? tmp/add_member_center_elevations/
+?? tmp/add_required_support_joints/
+?? tmp/add_single_support_reoptimization/
+?? tmp/add_support_design_zones_and_forms/
+?? tmp/align_main_project_validation/
+?? tmp/allow_initial_single_support/
+?? tmp/archive_edit_engineering_members_atomically_20261020/
+?? tmp/compact_dxf_preview_visibility/
+?? tmp/edit_engineering_members_atomically/
+?? tmp/elevation_review_integration.log
+?? tmp/elevation_review_repro.log
+?? tmp/elevation_review_repro.py
+?? tmp/elevation_review_tests.log
+?? tmp/enforce_same_elevation_connections/
+?? tmp/fix_engineering_validation_cancel_status/
+?? tmp/fix_waler_forbidden_point_consistency/
+?? tmp/highlight-engineering-input-errors/
+?? tmp/improve_support_design_zone_editing/
+?? tmp/polish_support_jack_settings/
+?? tmp/preview_popout_icon_review.png
+?? tmp/recent_changes_review_full.log
+?? tmp/remove_dxf_review_member_list_filter/
+?? tmp/remove_dxf_source_elevation_editing/
+?? tmp/repair_saved_project_elevations/
+?? tmp/rerun_y1a_waler_20261023/
+?? tmp/result-history-all-gui-current.log
+?? tmp/result-history-archive-sync/
+?? tmp/result-history-cad.log
+?? tmp/result-history-elevation-current.log
+?? tmp/result-history-final-complete.log
+?? tmp/result-history-final-focused.log
+?? tmp/result-history-final-full.log
+?? tmp/result-history-final-openspec-status.json
+?? tmp/result-history-final-output.log
+?? tmp/result-history-final-repairs.log
+?? tmp/result-history-focused-current.log
+?? tmp/result-history-full-before-gui-repairs.log
+?? tmp/result-history-full-suite.log
+?? tmp/result-history-guards.log
+?? tmp/result-history-gui-current.log
+?? tmp/result-history-gui.log
+?? tmp/result-history-integration.log
+?? tmp/result-history-interface-current.log
+?? tmp/result-history-interface.log
+?? tmp/result-history-minor.log
+?? tmp/result-history-output-current.log
+?? tmp/result-history-remaining.log
+?? tmp/result-history-rules-current.log
+?? tmp/result-history-verification.md
+?? tmp/revise_support_zoning_common_regions/
+?? tmp/scope_engineering_result_invalidation/
+?? tmp/separate_member_and_project_validation/
+?? tmp/session_key_fix_baseline/
+?? tmp/session_key_fix_boundaries.log
+?? tmp/session_key_fix_focused.log
+?? tmp/session_key_fix_regression.log
+?? tmp/simplify_support_projected_spacing/
+?? tmp/sync_result_history_specs.py
+?? tmp/validate_support_jack_side_targets/
+?? tmp/waler_numeric_audit/
+?? tmp/y1a_elevation_warning_probe.json
+?? tmp/y1a_elevation_warning_probe.py
+?? tmp/y1a_source_catalogue_inspection/

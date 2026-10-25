@@ -36,7 +36,8 @@ from tests.sample_dxf_assets import Y05_DXF_PATH, Y1A_DXF_PATH, Y29_DXF_PATH
 
 
 LAYER_USE_TO_ROLE = {
-    "圍令": "waler",
+    "圍令（第一層）": "waler",
+    "圍令（第二層）": "waler_secondary",
     "支撐": "strut",
     "斜撐": "brace",
     "中間柱": "column",

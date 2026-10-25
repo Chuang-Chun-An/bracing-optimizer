@@ -1,0 +1,15 @@
+{
+  "description": "Local evidence snapshot of current uncommitted feature files; no commit was made in the project repository.",
+  "project_head": "c95d333dd3d7de2121f9b6cf10f4813c0c4fe5f4",
+  "snapshot_revision": "ef3de61c1c5d7b8803cfd1d4199d8e3e4e5470a6",
+  "paths": [
+    "dxf_import/dialog.py",
+    "dxf_import/review_workflow.py",
+    "dxf_import/member_elevations.py",
+    "tests/test_dxf_elevation_sources.py",
+    "bracing_optimizer/domain/member_elevation.py",
+    "openspec/specs/member-elevation-connections/spec.md",
+    "openspec/specs/member-center-elevations/spec.md"
+  ],
+  "working_tree_status": " M dxf_import/dialog.py\n M dxf_import/review_workflow.py\n?? bracing_optimizer/domain/member_elevation.py\n?? dxf_import/member_elevations.py\n?? openspec/specs/member-center-elevations/spec.md\n?? openspec/specs/member-elevation-connections/spec.md\n?? tests/test_dxf_elevation_sources.py\n"
+}

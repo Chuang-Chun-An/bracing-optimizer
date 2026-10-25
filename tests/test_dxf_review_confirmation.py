@@ -13,6 +13,7 @@ from dxf_import.models import (
     CoordinateSystem,
     CornerBrace,
     DXFImportResult,
+    GeometryTolerances,
     ReviewItem,
     Strut,
     ValidationMessage,
@@ -32,7 +33,7 @@ from dxf_import.review_confirmation import (
     valid_review_confirmations,
 )
 from dxf_import.review_workflow import DXFReviewWorkflow, ReviewMutation
-from dxf_import.validation import build_review_items
+from dxf_import.validation import build_problem_records, build_review_items
 
 
 def _base_member_values(identifier: str, handle: str) -> dict:
@@ -124,6 +125,33 @@ class _Button:
 
 
 class ReviewConfirmationTests(unittest.TestCase):
+    def test_display_projection_keeps_confirmation_identity_and_round_trip(self):
+        message = ValidationMessage(
+            "warning",
+            "AMBIGUOUS_WALER_CONNECTION",
+            "S1 起點同時接近 W1 與 W2，採用距離較近的 W1。",
+            "strut",
+            ("HS",),
+            ("S1",),
+        )
+        result = _result(messages=(message,))
+        records = build_problem_records(result, GeometryTolerances())
+        item = next(
+            value
+            for value in build_review_items(result, records)
+            if value.member_id == "S1"
+        )
+
+        confirmed = confirm_review_item(result, item)
+        restored = review_confirmations_from_state(
+            {"review_confirmations": serialize_review_confirmations(confirmed)}
+        )
+
+        self.assertEqual(review_confirmation_identity(item), "strut:HS")
+        self.assertEqual(item.source_handles, ("HS",))
+        self.assertEqual(item.problems[0].member_ids, ("S1",))
+        self.assertTrue(review_item_is_confirmed(result, item, restored))
+
     def test_paired_joist_confirmation_covers_both_siblings(self):
         result = _result()
         first = replace(
@@ -410,6 +438,13 @@ class ImportCompletionGateTests(unittest.TestCase):
         dialog.review_confirmations = dict(confirmations or {})
         workflow = DXFReviewWorkflow.__new__(DXFReviewWorkflow)
         workflow.result = dialog.result
+        workflow.world_result = dialog.result
+        # These scenarios isolate confirmation behavior with the elevation gate satisfied.
+        from dxf_import.member_elevations import MemberElevations
+        workflow.member_elevations = MemberElevations()
+        workflow.member_elevations.reconcile(result)
+        for subject in workflow.member_elevations.subjects:
+            workflow.member_elevations.set_individual(subject.role, subject.member_id, "0")
         workflow.review_items = dialog.review_items
         workflow.review_confirmations = dialog.review_confirmations
         workflow.coordinate_valid = dialog.coordinate_valid

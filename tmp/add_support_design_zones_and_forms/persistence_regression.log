@@ -1,0 +1,10 @@
+.\.venv\Scripts\python.exe : ----------------------------------------------------------------------
+位於 線路:2 字元:32
++ ... NG='utf-8'; .\.venv\Scripts\python.exe -m unittest tests.test_support ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (---------------...---------------:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Ran 100 tests in 9.515s
+
+OK

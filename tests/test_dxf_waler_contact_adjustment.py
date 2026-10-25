@@ -30,10 +30,14 @@ from dxf_import.source_exclusion import (
     capture_manual_overrides,
     replay_manual_overrides,
 )
+from dxf_import.validation import build_problem_records
 from dxf_import.waler_contact_adjustment import (
     _select_corner_brace_intersection,
     BraceRigidTranslationError,
+    CornerBraceConnectionFailureReason,
     apply_waler_contact_adjustment,
+    build_corner_brace_connections,
+    evaluate_corner_brace_connections,
     format_adjustment_plan,
     initialize_waler_contact_review,
     plan_waler_contact_adjustment,
@@ -280,6 +284,120 @@ class BraceRigidTranslationTests(unittest.TestCase):
 
 
 class WalerContactAdjustmentTests(unittest.TestCase):
+    def test_initial_corner_connection_exposes_five_typed_failure_reasons_without_mutation(self):
+        def bare_result(waler, struts, corner):
+            return DXFImportResult(
+                source_path="typed-corner.dxf",
+                layer_names=(),
+                selected_layers={},
+                layer_info=(),
+                walers=(waler,),
+                struts=tuple(struts),
+                braces=(),
+                corner_braces=(corner,),
+                entity_debug=(),
+                messages=(),
+                source_entity_counts={},
+            )
+
+        def with_line(member, start, end):
+            return replace(
+                member,
+                start=start,
+                end=end,
+                world_start=start,
+                world_end=end,
+                local_start=start,
+                local_end=end,
+            )
+
+        standard_waler = _waler("W1", (0.0, 0.0), (10000.0, 0.0))
+        standard_strut = _strut((5000.0, 0.0), (5000.0, 10000.0))
+        cases = {
+            CornerBraceConnectionFailureReason.NO_QUALIFIED_PAIR: bare_result(
+                standard_waler,
+                (standard_strut,),
+                with_line(_corner(), (9000.0, 9000.0), (9500.0, 9500.0)),
+            ),
+            CornerBraceConnectionFailureReason.AMBIGUOUS_PAIRING: bare_result(
+                standard_waler,
+                (
+                    replace(with_line(standard_strut, (4990.0, 0.0), (4990.0, 10000.0)), id="S1"),
+                    replace(
+                        with_line(standard_strut, (5010.0, 0.0), (5010.0, 10000.0)),
+                        id="S2",
+                        source_handles=("H-S2",),
+                    ),
+                ),
+                with_line(_corner(), (5000.0, 0.0), (5000.0, 500.0)),
+            ),
+            CornerBraceConnectionFailureReason.ZERO_LENGTH_RELATED_MEMBER: bare_result(
+                with_line(standard_waler, (0.0, 0.0), (0.0, 0.0)),
+                (with_line(standard_strut, (0.0, 500.0), (0.0, 1500.0)),),
+                with_line(_corner(), (0.0, 0.0), (0.0, 500.0)),
+            ),
+            CornerBraceConnectionFailureReason.HOLE_STATION_OUT_OF_RANGE: bare_result(
+                standard_waler,
+                (with_line(standard_strut, (5000.0, 500.0), (5000.0, 10000.0)),),
+                with_line(_corner(), (5000.0, 0.0), (5000.0, 400.0)),
+            ),
+            CornerBraceConnectionFailureReason.INVALID_MEASURED_LENGTH: bare_result(
+                standard_waler,
+                (standard_strut,),
+                with_line(_corner(), (math.nan, math.nan), (math.nan, math.nan)),
+            ),
+        }
+        expected_text = {
+            CornerBraceConnectionFailureReason.NO_QUALIFIED_PAIR: "找不到合格",
+            CornerBraceConnectionFailureReason.AMBIGUOUS_PAIRING: "存在多組合格配對",
+            CornerBraceConnectionFailureReason.ZERO_LENGTH_RELATED_MEMBER: "零長度",
+            CornerBraceConnectionFailureReason.HOLE_STATION_OUT_OF_RANGE: "孔位",
+            CornerBraceConnectionFailureReason.INVALID_MEASURED_LENGTH: "實測固定長度無效",
+        }
+
+        for expected, result in cases.items():
+            with self.subTest(reason=expected.value):
+                before = copy.deepcopy(result)
+                evaluations = evaluate_corner_brace_connections(
+                    result,
+                    GeometryTolerances(),
+                )
+                connections, messages = build_corner_brace_connections(
+                    result,
+                    GeometryTolerances(),
+                )
+
+                self.assertEqual(repr(result), repr(before))
+                self.assertEqual(len(evaluations), 1)
+                self.assertIs(evaluations[0].reason, expected)
+                self.assertEqual(connections, ())
+                self.assertEqual(messages, (evaluations[0].message,))
+                projected = build_problem_records(
+                    replace(result, messages=messages),
+                    GeometryTolerances(),
+                )
+                self.assertIn(expected_text[expected], projected[0].description)
+                self.assertEqual(projected[0].source_handles, messages[0].source_handles)
+
+    def test_non_initial_same_code_corner_message_is_not_misclassified(self):
+        result = _result(with_corner=False)
+        message = ValidationMessage(
+            "warning",
+            "CORNER_BRACE_CONNECTION_INVALID",
+            "CB1 調整後孔位超出目前支撐範圍。",
+            "corner_brace",
+            ("H-CB1",),
+        )
+
+        record = build_problem_records(
+            replace(result, messages=(message,)),
+            GeometryTolerances(),
+        )[0]
+
+        self.assertIn("調整後孔位", record.description)
+        self.assertNotIn("找不到合格配對", record.description)
+        self.assertEqual(record.source_handles, message.source_handles)
+
     def workflow(self, result=None):
         return DXFReviewWorkflow(
             SimpleNamespace(
@@ -787,7 +905,7 @@ class WalerContactAdjustmentTests(unittest.TestCase):
         start_id, end_id, _mutation = workflow.add_cad_candidate_line(
             "B1", (0.0, 85.0), (2000.0, 9700.0)
         )
-        snapshot = copy.deepcopy(workflow.snapshot)
+        snapshot = workflow.snapshot  # Immutable value; the property may construct a new snapshot.
         revision = workflow.revision
         with self.assertRaisesRegex(DXFImportError, "不會吸附、截斷或保存"):
             workflow.apply_candidate_change(

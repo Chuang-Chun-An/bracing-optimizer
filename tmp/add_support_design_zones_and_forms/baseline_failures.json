@@ -1,0 +1,10 @@
+{
+  "unassigned_support_fixture": {
+    "method_ast_unchanged": true,
+    "missing_fixture_method": "_check_calculation_basics"
+  },
+  "no_trace_assertion": {
+    "before_trace_add_occurrences": 1,
+    "current_trace_add_occurrences": 1
+  }
+}

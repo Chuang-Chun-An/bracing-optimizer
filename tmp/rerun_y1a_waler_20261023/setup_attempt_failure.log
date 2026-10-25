@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tmp\rerun_y1a_waler_20261023\run.py", line 165, in <module>
+    main()
+  File "C:\Users\ChunAn\support_distribution_uv\tmp\rerun_y1a_waler_20261023\run.py", line 121, in main
+    model.refresh_persisted_payload([])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'ProjectResultModel' object has no attribute 'refresh_persisted_payload'

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import copy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
 from typing import Any, Callable, Mapping
 
@@ -39,10 +39,11 @@ class ReferenceSummary:
     inventory: tuple[int, ...] = ()
     walers: tuple[int, ...] = ()
     struts: tuple[int, ...] = ()
+    forms: tuple[str, ...] = ()
 
     @property
     def count(self) -> int:
-        return len(self.inventory) + len(self.walers) + len(self.struts)
+        return len(self.inventory) + len(self.walers) + len(self.struts) + len(self.forms)
 
     @property
     def changed_tables(self) -> tuple[str, ...]:
@@ -141,6 +142,9 @@ class MaterialSpecEditing:
             inventory=inventory,
             walers=walers,
             struts=struts,
+            forms=tuple(form.id for form in project_data.support_design_settings.forms
+                        if cls._key("支撐", form.material_spec) == target)
+                  if project_data.support_design_settings is not None else (),
         )
 
     @staticmethod
@@ -163,6 +167,7 @@ class MaterialSpecEditing:
             "inventory_count": len(references.inventory),
             "waler_count": len(references.walers),
             "strut_count": len(references.struts),
+            "form_count": len(references.forms),
             **extra,
         }
 
@@ -194,32 +199,30 @@ class MaterialSpecEditing:
         *,
         project_data: ProjectDataModel,
         project_results: ProjectResultModel,
+        original_data: ProjectDataModel,
         references: ReferenceSummary,
         changed_tables: tuple[str, ...],
         invalidating_change: bool,
         field_name: str | None,
+        support_rename: tuple[str, str] | None = None,
     ) -> MaterialSpecEditOutcome:
         plan = self._plan_input_change(
-            table_name=None if invalidating_change else "material_specs",
+            table_name=None if invalidating_change and support_rename is None else "material_specs",
             field_name="material_spec" if invalidating_change else field_name,
             dxf_binding_changed=False,
         )
-        staged_results = (
-            ProjectResultModel()
-            if plan.invalidate_solver_results
-            else copy.deepcopy(project_results)
-        )
+        from .history_input_changes import stage_history_input_change
+        staged_results, statuses, _removed = stage_history_input_change(original_data, project_data, project_results)
         return MaterialSpecEditOutcome(
             status=MaterialSpecEditStatus.STAGED,
             project_data=project_data,
             project_results=staged_results,
             references=references,
             changed_tables=changed_tables,
-            clear_solver_memory=bool(plan.invalidate_solver_results),
-            clear_support_candidate_cache=bool(plan.invalidate_solver_results),
+            clear_solver_memory=bool(statuses),
+            clear_support_candidate_cache=bool(statuses),
             update_material_summary=(
-                bool(plan.update_material_summary)
-                or bool(references.inventory and invalidating_change)
+                True
             ),
             dirty_reason=str(plan.dirty_reason),
         )
@@ -269,6 +272,7 @@ class MaterialSpecEditing:
             return self._staged_outcome(
                 project_data=staged_data,
                 project_results=project_results,
+                original_data=project_data,
                 references=references,
                 changed_tables=("material_specs",),
                 invalidating_change=False,
@@ -356,6 +360,14 @@ class MaterialSpecEditing:
                 staged_data.walers[index]["material_spec"] = proposed_spec
             for index in references.struts:
                 staged_data.struts[index]["material_spec"] = proposed_spec
+            if references.forms:
+                staged_data.support_design_settings = replace(
+                    staged_data.support_design_settings,
+                    forms=tuple(replace(form, material_spec=proposed_spec)
+                                if form.id in references.forms else form
+                                for form in staged_data.support_design_settings.forms),
+                )
+        staged_data.validate_support_design_settings()
 
         changed_tables = (
             ("material_specs", *references.changed_tables)
@@ -365,10 +377,13 @@ class MaterialSpecEditing:
         return self._staged_outcome(
             project_data=staged_data,
             project_results=project_results,
+            original_data=project_data,
             references=references,
             changed_tables=changed_tables,
             invalidating_change=invalidating_change,
             field_name=request.field_name,
+            support_rename=(spec, proposed_spec) if invalidating_change and usage == "支撐"
+                           and staged_data.support_design_settings is not None else None,
         )
 
 

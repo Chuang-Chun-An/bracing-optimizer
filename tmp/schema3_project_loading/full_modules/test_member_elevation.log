@@ -1,0 +1,9 @@
+test_exact_units_zero_unset_and_trailing_zero (test_member_elevation.MemberElevationTests.test_exact_units_zero_unset_and_trailing_zero) ... ok
+test_invalid_and_inexact_values_do_not_round (test_member_elevation.MemberElevationTests.test_invalid_and_inexact_values_do_not_round) ... ok
+test_long_decimal_does_not_lose_nonzero_tail (test_member_elevation.MemberElevationTests.test_long_decimal_does_not_lose_nonzero_tail) ... ok
+test_same_plane_requires_exact_valid_integer_mm (test_member_elevation.MemberElevationTests.test_same_plane_requires_exact_valid_integer_mm) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK

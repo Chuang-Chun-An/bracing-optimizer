@@ -1,0 +1,8 @@
+test_failed_legacy_to_history_adoption_keeps_original_format_and_metadata (test_result_history_adoption.ResultHistoryAdoptionTests.test_failed_legacy_to_history_adoption_keeps_original_format_and_metadata) ... ok
+test_main_zone_adoption_schedules_one_validation_and_no_empty_results (test_result_history_adoption.ResultHistoryAdoptionTests.test_main_zone_adoption_schedules_one_validation_and_no_empty_results) ... ok
+test_zone_runs_keep_all_versions_and_other_zone_selection (test_result_history_adoption.ResultHistoryAdoptionTests.test_zone_runs_keep_all_versions_and_other_zone_selection) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.089s
+
+OK

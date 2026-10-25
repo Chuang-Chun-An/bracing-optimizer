@@ -5,26 +5,19 @@ from __future__ import annotations
 from dataclasses import replace
 import math
 from pathlib import Path
-import re
 from typing import Any, Mapping, Sequence
 
 from .models import DXFImportError, DXFImportResult, Strut, Waler
+from bracing_optimizer.domain.section_width import section_plan_width_mm as _section_plan_width_mm
 
 
-_H_SECTION_PATTERN = re.compile(
-    r"(?i)\bH\s*[-_]?\s*(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)"
-)
 _ROLE_USAGE = {"waler": "圍令", "strut": "支撐"}
 
 
 def section_plan_width_mm(material_spec: Any) -> float | None:
     """Return the plan-view flange width B from an HxB material label."""
 
-    match = _H_SECTION_PATTERN.search(str(material_spec or "").strip())
-    if match is None:
-        return None
-    width = float(match.group(2))
-    return width if math.isfinite(width) and width > 0.0 else None
+    return _section_plan_width_mm(material_spec)
 
 
 def material_spec_options(

@@ -73,6 +73,7 @@ sample_dxf_output_dir.mkdir(exist_ok=True)
 
 sample_dxf_sources = (
     Path(SPECPATH) / "assets" / "sample_dxf" / "Y29_test.dxf",
+    Path(SPECPATH) / "assets" / "sample_dxf" / "y29第一層.dxf",
     Path(SPECPATH) / "assets" / "sample_dxf" / "Y1A擋土支撐簡化版.dxf",
     Path(SPECPATH)
     / "assets"

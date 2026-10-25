@@ -122,6 +122,11 @@ class FakeTree:
 
 
 class MainProjectEditingTests(unittest.TestCase):
+    def setUp(self):
+        confirmation = patch("main.messagebox.askyesno", return_value=True)
+        self.confirmation = confirmation.start()
+        self.addCleanup(confirmation.stop)
+
     def make_app(self, *, with_dxf=True):
         app = SupportInputApp.__new__(SupportInputApp)
         app.root = object()
@@ -148,7 +153,7 @@ class MainProjectEditingTests(unittest.TestCase):
                     "material_spec": "H350x350",
                     "BeamPositions": "",
                     "ColumnPositions": "",
-                    "TargetJackRegion": 2,
+                    "JackCount": 1, "TargetJackRegions": [2],
                     "Zoning": "Z1",
                 }
             ],
@@ -170,7 +175,7 @@ class MainProjectEditingTests(unittest.TestCase):
                 "FromBraceToWalerEndLen",
                 "ToBraceToWalerStartLen",
                 "ToBraceToWalerEndLen",
-                "TargetJackRegion",
+                "JackCount",
             ],
             "braces": ["StartX", "StartY", "EndX", "EndY"],
             "inventory": ["Length", "Qty"],
@@ -190,6 +195,8 @@ class MainProjectEditingTests(unittest.TestCase):
             "struts": FakeTree(TABLE_COLUMNS["struts"], ("struts_0",)),
             "braces": FakeTree(TABLE_COLUMNS["braces"]),
         }
+        app._ask_member_draft_action = Mock(return_value="apply")
+        app._reload_member_draft_display = Mock()
         app.editing_entry = None
         app.selected_strut_index = None
         app.selected_geometry_indices = {}
@@ -225,9 +232,11 @@ class MainProjectEditingTests(unittest.TestCase):
         app.strut_detail_status_var = FakeVariable()
         app.strut_detail_status_label = FakeLabel()
         app._commit_strut_detail_field(column)
+        app._apply_engineering_draft()
 
     @staticmethod
     def edit_inline(app, table_name, column, value, index=0):
+        app.strut_detail_vars = {}
         tree = app.treeviews[table_name]
         editor = FakeEditor(value)
         app.editing_entry = editor
@@ -237,6 +246,7 @@ class MainProjectEditingTests(unittest.TestCase):
             column,
             editor,
         )
+        app._apply_engineering_draft()
 
     @staticmethod
     def set_pending_inline_edit(app, table_name, column, value, index=0):
@@ -270,7 +280,7 @@ class MainProjectEditingTests(unittest.TestCase):
         self.assertTrue(editor.destroyed)
         self.assertIsNone(app.editing_entry)
 
-    def test_invalid_pending_value_cancels_save_and_keeps_editor(self):
+    def test_invalid_pending_value_cancels_save_and_keeps_raw_draft(self):
         app = self.make_app()
         app.current_project_path = Path("project_cases/current/project.json")
         app.project_dirty = False
@@ -290,10 +300,11 @@ class MainProjectEditingTests(unittest.TestCase):
         self.assertEqual(outcome.status.value, "cancelled")
         self.assertEqual(app.walers[0]["EndX"], before_value)
         self.assertFalse(app.project_dirty)
-        self.assertFalse(editor.destroyed)
-        self.assertIs(app.editing_entry, editor)
+        self.assertTrue(editor.destroyed)
+        self.assertIsNone(app.editing_entry)
+        self.assertEqual(app._member_draft.values["EndX"], "not-a-number")
         app.save_project_case.assert_not_called()
-        warning.assert_called_once()
+        warning.assert_not_called()
 
     def test_save_as_cancel_after_valid_edit_keeps_committed_value_dirty(self):
         app = self.make_app()
@@ -428,7 +439,7 @@ class MainProjectEditingTests(unittest.TestCase):
                             field_name,
                         )
                     )
-        for field_name in ("material_spec", "Zoning", "TargetJackRegion"):
+        for field_name in ("material_spec", "Zoning", "JackCount", "TargetJackRegions"):
             with self.subTest(field=field_name):
                 self.assertFalse(
                     SupportInputApp._project_field_affects_dxf_binding(
@@ -465,7 +476,8 @@ class MainProjectEditingTests(unittest.TestCase):
 
         self.assertFalse(app._dxf_binding_is_stale())
         self.assertEqual(app.struts[0]["material_spec"], "H400x400")
-        self.assertEqual(app.events["solver"], 1)
+        self.assertEqual(app.events["solver"], 0)
+        self.confirmation.assert_not_called()
 
     def test_waler_steel_rc_transitions_clear_results_and_runtime_caches(self):
         app = self.make_app(with_dxf=False)
@@ -478,7 +490,7 @@ class MainProjectEditingTests(unittest.TestCase):
 
         def seed_solver_state():
             app._project_results = ProjectResultModel(
-                result_items={"W1-方案1": {"type": "waler", "result": {}}},
+                result_items={"W1-方案1": {"type": "waler", "result": {"waler_id": "W1", "selected_plan": {"segments": [3000]}}}},
                 persisted_payload={"best_solution": {}},
             )
             app.solver_memory = {"old": object()}
@@ -492,8 +504,9 @@ class MainProjectEditingTests(unittest.TestCase):
         self.assertTrue(changed)
         self.assertEqual(error, "")
         self.assertEqual(app.walers[0]["material_spec"], "RC")
-        self.assertEqual(app.result_items, {})
-        self.assertIsNone(app.project_result)
+        self.assertEqual(len(app._project_results.plan_records), 1)
+        self.assertEqual(app._project_results.current_validation["combination"]["state"], "pending")
+        self.assertIsNotNone(app.project_result)
         self.assertEqual(app.solver_memory, {})
         self.assertEqual(app.support_candidate_cache, {})
 
@@ -505,8 +518,9 @@ class MainProjectEditingTests(unittest.TestCase):
         self.assertTrue(changed)
         self.assertEqual(error, "")
         self.assertEqual(app.walers[0]["material_spec"], "H350x350")
-        self.assertEqual(app.result_items, {})
-        self.assertIsNone(app.project_result)
+        self.assertEqual(len(app._project_results.plan_records), 1)
+        self.assertEqual(app._project_results.current_validation["combination"]["state"], "pending")
+        self.assertIsNotNone(app.project_result)
         self.assertEqual(app.solver_memory, {})
         self.assertEqual(app.support_candidate_cache, {})
 
@@ -563,7 +577,8 @@ class MainProjectEditingTests(unittest.TestCase):
         self.assertEqual(error, "")
         self.assertEqual(app.struts[1]["Zoning"], "Z1")
         self.assertEqual(app.events["dirty"], 1)
-        self.assertEqual(app.events["solver"], 1)
+        self.assertEqual(app.events["solver"], 0)
+        self.confirmation.assert_not_called()
 
     def test_solver_geometry_preflight_preserves_committed_result(self):
         app = self.make_app(with_dxf=False)
@@ -585,6 +600,10 @@ class MainProjectEditingTests(unittest.TestCase):
                 "EndY": 2500,
             },
         ])
+        app.project_data.walers[0].update(StartX=0,EndX=0,StartY=-1000,EndY=3000)
+        for table in ('walers','struts'):
+            for row in app.project_data.rows(table):
+                app.project_data.initialize_new_member_elevation(table,row)
         committed = {"Z1": {"type": "support", "result": "old"}}
         app.result_items = committed.copy()
         messages = []
@@ -829,7 +848,7 @@ class MainProjectEditingTests(unittest.TestCase):
         self.assertEqual(inline_app.struts[0]["StartX"], 125.5)
         self.assertEqual(
             detail_app.events,
-            {"dirty": 1, "preview": 1, "solver": 1},
+            {"dirty": 1, "preview": 1, "solver": 0},
         )
         self.assertEqual(inline_app.events, detail_app.events)
 
@@ -848,8 +867,9 @@ class MainProjectEditingTests(unittest.TestCase):
 
         self.assertEqual(detail_app.struts[0]["StartX"], 0)
         self.assertEqual(inline_app.struts[0]["StartX"], 0)
-        self.assertIn("必須是數字", detail_app.strut_detail_status_var.value)
-        warning.assert_called_once()
+        self.assertIn("有限數字", detail_app.strut_detail_status_var.value)
+        self.assertEqual(inline_app._member_draft.values["StartX"], "not-a-number")
+        warning.assert_not_called()
         self.assertEqual(detail_app.events, {"dirty": 0, "preview": 0, "solver": 0})
         self.assertEqual(inline_app.events, detail_app.events)
 
@@ -945,7 +965,8 @@ class MainProjectEditingTests(unittest.TestCase):
         self.assertEqual(app.struts[0]["StrutID"], "S1")
         self.assertEqual(app.struts[0]["StartX"], 100)
         self.assertEqual(app.struts[0]["EndX"], "")
-        self.assertEqual(app.struts[0]["TargetJackRegion"], 2)
+        self.assertEqual(app.struts[0]["JackCount"], 1)
+        self.assertEqual(app.struts[0]["TargetJackRegions"], [2])
 
     def test_deleting_geometry_member_marks_binding_stale(self):
         app = self.make_app()

@@ -1,0 +1,9 @@
+{
+  ".openspec.yaml": "4c39792c289debca8ac94a151082057ea2a2931a0cf9910b40c425e493bd3ab9",
+  "design.md": "51379880b8a1d3702d146eef85cbff8db68615195e47c8d2489e637143ac7f7a",
+  "proposal.md": "c0c673946c364d5e3f49c99733e06af04efab9cbf8f4b6dbc30958e9a8827689",
+  "tasks.md": "87132d38be44503112e47507f6ea9891d5f1ebd5db6a39141df14253ff366938",
+  "specs/support-adjacency/spec.md": "f40c2b9035329eff447aaedd117302bd8e5d3436f3506faaa1e2d8ce690e95f8",
+  "specs/support-common-regions/spec.md": "fafd0a7d4c4316755080327a08eedd6b9e62feccdd125d55491fda1b40a7b86b",
+  "specs/support-jack-configuration/spec.md": "860042f4d826d013e60c690bfbce35999611be57514232971ab7df1eec409c1b"
+}

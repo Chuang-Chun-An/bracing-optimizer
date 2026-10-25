@@ -1,0 +1,50 @@
+[
+  {
+    "scale": 100,
+    "size": [
+      640,
+      480
+    ],
+    "real_tab_events": "passed"
+  },
+  {
+    "scale": 100,
+    "size": [
+      1100,
+      800
+    ],
+    "real_tab_events": "passed"
+  },
+  {
+    "scale": 125,
+    "size": [
+      640,
+      480
+    ],
+    "real_tab_events": "passed"
+  },
+  {
+    "scale": 125,
+    "size": [
+      1100,
+      800
+    ],
+    "real_tab_events": "passed"
+  },
+  {
+    "scale": 150,
+    "size": [
+      640,
+      480
+    ],
+    "real_tab_events": "passed"
+  },
+  {
+    "scale": 150,
+    "size": [
+      1100,
+      800
+    ],
+    "real_tab_events": "passed"
+  }
+]

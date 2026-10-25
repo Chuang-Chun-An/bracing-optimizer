@@ -1,0 +1,7 @@
+test_ordinary_support_cache_hit_clones_current_id_without_mutating_entry (test_engineering_edit_cache.EngineeringRenameCacheTests.test_ordinary_support_cache_hit_clones_current_id_without_mutating_entry) ... ok
+test_waler_and_required_joint_keys_miss_after_rename_without_rekey (test_engineering_edit_cache.EngineeringRenameCacheTests.test_waler_and_required_joint_keys_miss_after_rename_without_rekey) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.079s
+
+OK

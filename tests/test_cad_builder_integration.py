@@ -141,7 +141,8 @@ class CADBuilderIntegrationTests(unittest.TestCase):
             "FromBraceToWalerEndLen": 200,
             "ToBraceToWalerStartLen": 300,
             "ToBraceToWalerEndLen": 400,
-            "TargetJackRegion": 3,
+            "JackCount": 1,
+            "TargetJackRegions": [3],
             "Zoning": "Z9",
         }
         return walers, strut
@@ -270,8 +271,12 @@ class CADBuilderIntegrationTests(unittest.TestCase):
         app.walers = list(walers if walers is not None else [{"WalerID": "W2"}])
         app.struts = []
         app.braces = []
-        app.result_items = {"old-result": {}}
-        app.project_result = {"old-project-result": True}
+        if app.walers:
+            app._ensure_project_results().adopt_batch([
+                {"member_kind": "waler", "member_id": app.walers[0]["WalerID"], "pieces": [("steel", 3000)]}],
+                source="single-waler", event_id="before-cad")
+        else:
+            app._ensure_project_results().enable_history()
         app.last_calculated_time = "2026-09-12T00:00:00"
         app.solver_memory = {"old-memory": {}}
         app.support_candidate_cache = {"old-candidate": {}}
@@ -331,7 +336,8 @@ class CADBuilderIntegrationTests(unittest.TestCase):
         self.assertIs(app.walers, app.project_data.walers)
         self.assertIs(app.struts, app.project_data.struts)
         self.assertEqual(app.walers[0]["StartX"], "")
-        self.assertEqual(app.struts[0]["TargetJackRegion"], 2)
+        self.assertEqual(app.struts[0]["JackCount"], 1)
+        self.assertEqual(app.struts[0]["TargetJackRegions"], [2])
 
     def test_project_data_replaces_one_row_without_replacing_owned_list(self):
         model = ProjectDataModel(struts=[{"StrutID": "S5", "StartX": 0}])
@@ -444,7 +450,7 @@ class CADBuilderIntegrationTests(unittest.TestCase):
         self.assertNotIn("(vl-file-delete", lisp_source)
         self.assertNotIn("(vl-file-rename", lisp_source)
         self.assertIn("(cb:write-text-file event-path content)", lisp_source)
-        self.assertIn('\\"TargetJackRegion\\":2', lisp_source)
+        self.assertIn('\\"JackCount\\":1,\\"TargetJackRegions\\":[2]', lisp_source)
         for correct_expression in (
             '(if (or (null temp-dir) (= temp-dir "") (= temp-dir " "))',
             '(if (= station-text "")',
@@ -471,7 +477,8 @@ class CADBuilderIntegrationTests(unittest.TestCase):
             "EndY",
             "BeamPositions",
             "ColumnPositions",
-            "TargetJackRegion",
+            "JackCount",
+            "TargetJackRegions",
         ):
             self.assertIn(f'\\"{field}\\"', lisp_source)
 
@@ -548,7 +555,8 @@ class CADBuilderIntegrationTests(unittest.TestCase):
                 "EndY": 0,
                 "BeamPositions": "3500,7000,10500",
                 "ColumnPositions": "5000,10000",
-                "TargetJackRegion": 2,
+                "JackCount": 1,
+                "TargetJackRegions": [2],
             },
         }
 
@@ -560,7 +568,8 @@ class CADBuilderIntegrationTests(unittest.TestCase):
         self.assertEqual(table_name, "struts")
         self.assertEqual(row["BeamPositions"], "3500,7000,10500")
         self.assertEqual(row["ColumnPositions"], "5000,10000")
-        self.assertEqual(row["TargetJackRegion"], 2)
+        self.assertEqual(row["JackCount"], 1)
+        self.assertEqual(row["TargetJackRegions"], [2])
         for legacy_field in ("Beam1", "Beam2", "Column1", "Column2"):
             self.assertNotIn(legacy_field, row)
 
@@ -606,7 +615,8 @@ class CADBuilderIntegrationTests(unittest.TestCase):
         self.assertEqual(app.refreshed_tables, ["walers"])
         self.assertEqual(app.preview_update_count, 1)
         self.assertEqual(app.result_refresh_count, 1)
-        self.assertEqual(app.result_items, {})
+        self.assertTrue(app._project_results.plan_records)
+        self.assertEqual(app._project_results.current_validation["combination"]["state"], "pending")
         self.assertEqual(app.solver_memory, {})
         self.assertEqual(app.support_candidate_cache, {})
         self.assertEqual(app.cad_import_status, "匯入成功：W3")
@@ -797,8 +807,9 @@ class CADBuilderIntegrationTests(unittest.TestCase):
             registry.complete_execution(handle, execution.identity).value,
             "adoptable",
         )
-        app.result_items = {"committed-result": {"diagnostics": {"old": True}}}
-        app.project_result = {"committed": True}
+        app._ensure_project_results().adopt_batch([
+            {"member_kind": "waler", "member_id": app.walers[0]["WalerID"], "pieces": [("steel", 3000)]}],
+            source="single-waler", event_id="committed-before-cad")
         app.last_calculated_time = "before-cad"
         app.solver_memory = {"old-memory": {"score": 1}}
         app.support_candidate_cache = {"old-cache": [1]}
@@ -811,9 +822,10 @@ class CADBuilderIntegrationTests(unittest.TestCase):
             "data": {"StartX": 0, "StartY": 20, "EndX": 1000, "EndY": 20},
         })
 
-        self.assertEqual(app.result_items, {})
-        self.assertIsNone(app.project_result)
-        self.assertIsNone(app.last_calculated_time)
+        self.assertTrue(app._project_results.plan_records)
+        self.assertEqual(app._project_results.current_validation["combination"]["state"], "pending")
+        self.assertIsNotNone(app.project_result)
+        self.assertIsNotNone(app.last_calculated_time)
         self.assertEqual(app.solver_memory, {})
         self.assertEqual(app.support_candidate_cache, {})
         self.assertTrue(app.project_dirty)
@@ -1211,6 +1223,18 @@ class CADBuilderIntegrationTests(unittest.TestCase):
         self.assertEqual(app.cad_last_event, event)
         self.assertIn("Project 資料未變更", app.cad_import_status)
 
+    def test_geometry_update_preserves_dual_jack_configuration(self):
+        walers, strut = self.project_geometry()
+        strut.update(JackCount=2, TargetJackRegions=[2, 4])
+        before = copy.deepcopy(strut)
+        mapped = CadEventMapper.map_command(
+            self.update_event(start=(200, 0), end=(200, 1000)),
+            {"walers": walers, "struts": [strut], "braces": []},
+        )
+        self.assertEqual(mapped.row["JackCount"], 2)
+        self.assertEqual(mapped.row["TargetJackRegions"], [2, 4])
+        self.assertEqual(strut, before)
+
     def test_update_replaces_strut_in_place_and_syncs_unique_dxf_binding(self):
         walers, strut = self.project_geometry()
         app = self.main_app_for_cad_import(walers=walers)
@@ -1237,7 +1261,8 @@ class CADBuilderIntegrationTests(unittest.TestCase):
         self.assertEqual(updated["StrutID"], "S5")
         self.assertEqual(updated["material_spec"], "H400x400")
         self.assertEqual(updated["Zoning"], "Z9")
-        self.assertEqual(updated["TargetJackRegion"], 3)
+        self.assertEqual(updated["JackCount"], 1)
+        self.assertEqual(updated["TargetJackRegions"], [3])
         self.assertEqual(updated["SharedLayoutGroup"], "G1")
         self.assertEqual((updated["FromWaler"], updated["ToWaler"]), ("W1", "W2"))
         self.assertEqual((updated["StartX"], updated["EndX"]), (200, 200))
@@ -1260,9 +1285,10 @@ class CADBuilderIntegrationTests(unittest.TestCase):
             source_geometry,
         )
         self.assertFalse(app._dxf_binding_is_stale())
-        self.assertEqual(app.result_items, {})
-        self.assertIsNone(app.project_result)
-        self.assertIsNone(app.last_calculated_time)
+        self.assertTrue(app._project_results.plan_records)
+        self.assertEqual(app._project_results.current_validation["combination"]["state"], "pending")
+        self.assertIsNotNone(app.project_result)
+        self.assertIsNotNone(app.last_calculated_time)
         self.assertEqual(app.solver_memory, {})
         self.assertEqual(app.support_candidate_cache, {})
         self.assertTrue(app.project_dirty)
@@ -1369,8 +1395,9 @@ class CADBuilderIntegrationTests(unittest.TestCase):
         self.assertEqual(app.struts, old_struts)
         self.assertEqual(app.braces, old_braces)
         self.assertTrue(app._dxf_binding_is_stale())
-        self.assertEqual(app.result_items, {})
-        self.assertIsNone(app.project_result)
+        self.assertTrue(app._project_results.plan_records)
+        self.assertEqual(app._project_results.current_validation["combination"]["state"], "pending")
+        self.assertIsNotNone(app.project_result)
         relation_tables = {
             issue.table for issue in app.last_cad_validation_report.errors
         }
@@ -1408,6 +1435,9 @@ class CADBuilderIntegrationTests(unittest.TestCase):
         brace = self.brace_row()
         app = self.main_app_for_cad_import(walers=walers)
         app.braces = [brace]
+        for table in ('walers', 'braces'):
+            for row in app.project_data.rows(table):
+                app.project_data.initialize_new_member_elevation(table, row)
         app.dxf_last_import_debug = self.dxf_state(
             include_strut=False,
             brace=brace,
@@ -1444,7 +1474,8 @@ class CADBuilderIntegrationTests(unittest.TestCase):
         self.assertEqual(binding["selection_source"], "cad_manual")
         self.assertEqual(binding["source_handles"], source_handles)
         self.assertFalse(app._dxf_binding_is_stale())
-        self.assertEqual(app.result_items, {})
+        self.assertTrue(app._project_results.plan_records)
+        self.assertEqual(app._project_results.current_validation["combination"]["state"], "pending")
         self.assertIn("DXF 工程線已同步", app.cad_import_status)
         self.assertTrue(app.last_cad_validation_report.valid)
 
@@ -1584,7 +1615,8 @@ class CADBuilderIntegrationTests(unittest.TestCase):
                     app._apply_cad_event(event)
 
                 self.assertNotEqual(getattr(app, table_name)[0], row)
-                self.assertEqual(app.result_items, {})
+                self.assertTrue(app._project_results.plan_records)
+                self.assertEqual(app._project_results.current_validation["combination"]["state"], "pending")
                 self.assertEqual(app.preview_update_count, 0)
                 self.assertTrue(app.project_dirty)
                 self.assertTrue(app.projection_stale)
@@ -1640,7 +1672,8 @@ class CADBuilderIntegrationTests(unittest.TestCase):
 
         self.assertEqual(app.struts[0]["StartX"], 200)
         self.assertEqual(app.struts[0]["EndX"], 200)
-        self.assertEqual(app.result_items, {})
+        self.assertTrue(app._project_results.plan_records)
+        self.assertEqual(app._project_results.current_validation["combination"]["state"], "pending")
         self.assertEqual(app.solver_memory, {})
         self.assertEqual(app.support_candidate_cache, {})
         self.assertEqual(app.preview_update_count, 0)
@@ -1688,7 +1721,8 @@ class CADBuilderIntegrationTests(unittest.TestCase):
 
         app.cad_event_watcher.acknowledge.assert_called_once_with(event)
         self.assertEqual(app.struts[0]["StartX"], 220)
-        self.assertEqual(app.result_items, {})
+        self.assertTrue(app._project_results.plan_records)
+        self.assertEqual(app._project_results.current_validation["combination"]["state"], "pending")
         self.assertTrue(app.project_dirty)
         self.assertTrue(app.projection_stale)
         self.assertIsNone(getattr(app, "cad_ack_unresolved_event_id", None))
@@ -1835,7 +1869,8 @@ class CADBuilderIntegrationTests(unittest.TestCase):
             },
         })
         self.assertTrue(app.read_cad_event())
-        self.assertEqual(app.struts[-1]["TargetJackRegion"], 2)
+        self.assertEqual(app.struts[-1]["JackCount"], 1)
+        self.assertEqual(app.struts[-1]["TargetJackRegions"], [2])
         self.write_event({
             "event_id": "brace-1",
             "type": "brace",
@@ -1864,7 +1899,7 @@ class CADBuilderIntegrationTests(unittest.TestCase):
         output_path = app.save_project_case("cad-e2e")
 
         payload = json.loads(output_path.read_text(encoding="utf-8"))
-        self.assertEqual(payload["schema_version"], 3)
+        self.assertEqual(payload["schema_version"], 5)
         self.assertEqual(
             set(payload["input_data"]),
             {
@@ -1875,7 +1910,7 @@ class CADBuilderIntegrationTests(unittest.TestCase):
                 "material_specs",
             },
         )
-        self.assertIsNone(payload["result"])
+        self.assertEqual(payload["result"]["plan_records"], {})
         self.assertNotIn("supports", payload)
         self.assertNotIn("supports", payload["input_data"])
         self.assertEqual(
@@ -1890,7 +1925,8 @@ class CADBuilderIntegrationTests(unittest.TestCase):
         self.assertEqual(app.struts[0]["StrutID"], "S1")
         self.assertEqual(app.struts[0]["BeamPositions"], "250,750")
         self.assertEqual(app.struts[0]["ColumnPositions"], "500")
-        self.assertEqual(app.struts[0]["TargetJackRegion"], 2)
+        self.assertEqual(app.struts[0]["JackCount"], 1)
+        self.assertEqual(app.struts[0]["TargetJackRegions"], [2])
         self.assertNotIn("Type", app.braces[0])
         self.assertEqual(
             app.dxf_last_import_debug["converted"]["walers"][0][

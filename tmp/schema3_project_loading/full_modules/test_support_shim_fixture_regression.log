@@ -1,0 +1,8 @@
+test_y1a_actual_group_solves_local_targets_and_all_physical_projected_pairs (test_support_shim_fixture_regression.SupportShimRealFixtureRegressionTests.test_y1a_actual_group_solves_local_targets_and_all_physical_projected_pairs) ... ok
+test_y1a_local_pool_and_declared_station_phase2_keep_prechange_snapshot (test_support_shim_fixture_regression.SupportShimRealFixtureRegressionTests.test_y1a_local_pool_and_declared_station_phase2_keep_prechange_snapshot)
+Keep the historical local-cache and declared-station score baseline. ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 206.349s
+
+OK

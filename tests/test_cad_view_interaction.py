@@ -1,4 +1,5 @@
 import unittest
+from types import SimpleNamespace
 
 from bracing_optimizer.presentation.cad_view_interaction import (
     CADViewInteractionController,
@@ -122,10 +123,14 @@ class CADViewInteractionControllerTests(unittest.TestCase):
                 return (Artist(),)
 
         app = SupportInputApp.__new__(SupportInputApp)
-        app.ax = Axes()
-        app._preview_selection_overlay = []
+        surface = SimpleNamespace(
+            ax=Axes(),
+            selection_overlay=[],
+            selection_targets=[],
+            disposed=False,
+        )
         app._preview_selected_key = "strut:S1"
-        app._preview_selection_targets = [{
+        surface.selection_targets = [{
             "key": "strut:S1",
             "kind": "strut",
             "geometry": "segment",
@@ -133,11 +138,11 @@ class CADViewInteractionControllerTests(unittest.TestCase):
             "end": (1000.0, 0.0),
         }]
 
-        app._draw_preview_selection_highlight()
+        app._draw_preview_selection_highlight(surface)
 
-        self.assertEqual(len(app._preview_selection_overlay), 1)
-        self.assertEqual(app.ax.plot_calls[0][1]["color"], "#1565c0")
-        self.assertEqual(app.ax.plot_calls[0][1]["linewidth"], 7)
+        self.assertEqual(len(surface.selection_overlay), 1)
+        self.assertEqual(surface.ax.plot_calls[0][1]["color"], "#1565c0")
+        self.assertEqual(surface.ax.plot_calls[0][1]["linewidth"], 7)
 
     def test_blank_preview_click_clears_all_geometry_table_selections(self):
         class Tree:
@@ -172,12 +177,20 @@ class CADViewInteractionControllerTests(unittest.TestCase):
         }
         app.preview_toolbar = Toolbar()
         app.canvas = Canvas()
+        app._active_preview_surface = SimpleNamespace(
+            active=True,
+            disposed=False,
+            toolbar=app.preview_toolbar,
+            canvas=app.canvas,
+        )
+        app._preview_host_mode = app.PREVIEW_EMBEDDED_ACTIVE
+        app._preview_projection_generation = 0
         app._preview_selected_key = "strut:S2"
-        app._draw_preview_selection_highlight = lambda: None
+        app._draw_preview_selection_highlight = lambda *_args, **_kwargs: None
 
         app._select_preview_target(None)
 
-        self.assertEqual(app._preview_selected_key, "")
+        self.assertIsNone(app._preview_selected_key)
         self.assertTrue(
             all(not tree.selection() for tree in app.treeviews.values())
         )
@@ -254,7 +267,15 @@ class CADViewInteractionControllerTests(unittest.TestCase):
         app.notebook = Notebook()
         app.preview_toolbar = Toolbar()
         app.canvas = Canvas()
-        app._draw_preview_selection_highlight = lambda: None
+        app._active_preview_surface = SimpleNamespace(
+            active=True,
+            disposed=False,
+            toolbar=app.preview_toolbar,
+            canvas=app.canvas,
+        )
+        app._preview_host_mode = app.PREVIEW_EMBEDDED_ACTIVE
+        app._preview_projection_generation = 0
+        app._draw_preview_selection_highlight = lambda *_args, **_kwargs: None
         selected_rows = []
         app._select_input_row = (
             lambda table_name, row_index: selected_rows.append(

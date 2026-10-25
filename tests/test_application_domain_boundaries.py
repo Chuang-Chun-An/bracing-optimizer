@@ -28,6 +28,14 @@ def imports_any(module_name: str, forbidden: set[str]) -> bool:
 
 
 class ApplicationDomainBoundaryTests(unittest.TestCase):
+    def test_single_support_use_cases_do_not_import_ui_or_infrastructure(self):
+        forbidden = {"tkinter", "main", "bracing_optimizer.presentation",
+                     "bracing_optimizer.infrastructure", "dxf_import"}
+        for filename in ("single_support_input.py", "optimize_single_support.py",
+                         "single_support_adoption.py", "support_candidate_pool.py"):
+            with self.subTest(module=filename):
+                self.assertFalse(imports_any("bracing_optimizer/application/" + filename, forbidden))
+
     def test_manual_waler_editing_and_evaluator_do_not_own_global_profile(self):
         manual_source = (
             PROJECT_ROOT / "bracing_optimizer/application/plan_editing.py"

@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from enum import Enum
 from collections import defaultdict, deque
 import math
-from typing import Iterable, Sequence
+from typing import Callable, Iterable, Sequence
 
 from .geometry import (
     Point,
@@ -32,6 +32,11 @@ from .geometry import (
     _vector,
 )
 from .models import GeometryTolerances
+from .waler_topology_recovery import (
+    WalerTopologyRecoveryStatus,
+    WalerVirtualClosure,
+    recover_waler_source_topology,
+)
 
 
 Segment = tuple[Point, Point]
@@ -61,6 +66,7 @@ class WalerEnvelopeFacts:
     source_width: float
     evidence_segments: tuple[Segment, ...]
     provenance_kind: str = "connected_contour"
+    virtual_closures: tuple[WalerVirtualClosure, ...] = ()
 
     @property
     def has_physical_envelope(self) -> bool:
@@ -108,6 +114,30 @@ class MemberGeometryFacts:
     allow_axis_extension: bool = True
 
 
+@dataclass(frozen=True)
+class WalerTerminalRelation:
+    """Neutral geometry used to rank one Waler terminal relation.
+
+    ``intersection_axis`` is the line used to establish the member/Waler
+    intersection. ``distance_segments`` are the finite lines used by the
+    existing endpoint-distance and Brace-extension qualification rules.
+    Automatic recognition adapts envelope facts into this shape; Manual
+    Review supplies the adopted canonical contact line for both fields.
+    """
+
+    source_handles: tuple[str, ...]
+    intersection_axis: Segment
+    distance_segments: tuple[Segment, ...]
+
+
+@dataclass(frozen=True)
+class CanonicalWalerContactLine:
+    """Minimal finalized Waler input required by the Brace verdict core."""
+
+    source_handles: tuple[str, ...]
+    selected_line: Segment
+
+
 class TerminalIdentityState(str, Enum):
     """Whether a terminal relation may establish a formal member identity."""
 
@@ -131,6 +161,17 @@ class MemberTerminalEvidence:
     @property
     def body_vector(self) -> Point:
         return _vector(self.provisional_intersection, self.body_point)
+
+
+@dataclass(frozen=True)
+class MemberTerminalCandidate:
+    """Read-only terminal candidate produced by the recognition ranking logic."""
+
+    terminal_name: str
+    waler_source_handles: tuple[str, ...]
+    distance_mm: float
+    provisional_intersection: Point
+    relation_kind: str
 
 
 @dataclass(frozen=True)
@@ -739,6 +780,35 @@ def extract_waler_envelope_facts(
         tolerances,
     )
     if not hypotheses:
+        recovered = recover_waler_source_topology(segments, tolerances)
+        if recovered.status in {
+            WalerTopologyRecoveryStatus.RECOGNIZED,
+            WalerTopologyRecoveryStatus.AMBIGUOUS,
+        }:
+            recovered_facts = tuple(
+                WalerEnvelopeFacts(
+                    component_key=component_key,
+                    source_handles=handles,
+                    provisional_axis=interpretation.provisional_axis,
+                    outer_faces=interpretation.outer_faces,
+                    source_width=interpretation.source_width,
+                    evidence_segments=interpretation.evidence_segments,
+                    provenance_kind="topology_recovered",
+                    virtual_closures=interpretation.virtual_closures,
+                )
+                for interpretation in recovered.interpretations
+            )
+            if recovered.status is WalerTopologyRecoveryStatus.AMBIGUOUS:
+                return WalerEnvelopeOutcome(
+                    WalerEnvelopeStatus.AMBIGUOUS,
+                    recovered_facts,
+                    "WALER_ENVELOPE_AMBIGUOUS",
+                    "有限缺口復原同時支持多個完整圍令外框。",
+                )
+            return WalerEnvelopeOutcome(
+                WalerEnvelopeStatus.RECOGNIZED,
+                recovered_facts,
+            )
         if recognized_component_faces is not None:
             recognized = _recognized_component_envelope(
                 normalized,
@@ -828,6 +898,7 @@ def find_significant_waler_overlaps(
     tolerances: GeometryTolerances | None = None,
     *,
     minimum_overlap_ratio: float = SIGNIFICANT_WALER_OVERLAP_RATIO,
+    eligible_pair: Callable[[WalerEnvelopeFacts, WalerEnvelopeFacts], bool] | None = None,
 ) -> tuple[WalerOverlapFact, ...]:
     """Qualify finite collinear overlaps without using finalized geometry."""
 
@@ -845,6 +916,8 @@ def find_significant_waler_overlaps(
     )
     for first_index, first in enumerate(ordered_walers):
         for second in ordered_walers[first_index + 1 :]:
+            if eligible_pair is not None and not eligible_pair(first, second):
+                continue
             identity_pair = _canonical_identity_pair(
                 first.source_handles,
                 second.source_handles,
@@ -994,36 +1067,31 @@ def _terminal_body_point(axis: Segment, terminal_name: str) -> Point:
 def _direct_terminal_candidates(
     point: Point,
     member_axis: Segment,
-    walers: Sequence[WalerEnvelopeFacts],
+    walers: Sequence[WalerTerminalRelation],
     tolerances: GeometryTolerances,
-) -> tuple[tuple[float, tuple[str, ...], WalerEnvelopeFacts, Point], ...]:
+) -> tuple[tuple[float, tuple[str, ...], WalerTerminalRelation, Point], ...]:
     ranked = []
     for waler in walers:
-        relation_lines = (
-            waler.outer_faces
-            if waler.has_physical_envelope
-            else (waler.provisional_axis,)
-        )
         distance = min(
             _segment_distance(point, *line)
-            for line in relation_lines
+            for line in waler.distance_segments
         )
         if distance > tolerances.connection_tolerance_mm:
             continue
         intersection = _line_segment_intersection_point(
             member_axis,
-            waler.provisional_axis,
+            waler.intersection_axis,
             tolerances.endpoint_tolerance_mm,
         )
         if intersection is None:
             intersection = _project_onto_segment(
                 point,
-                *waler.provisional_axis,
+                *waler.intersection_axis,
             )
         ranked.append(
             (
                 distance,
-                _fact_identity(waler),
+                _source_identity(waler.source_handles),
                 waler,
                 intersection,
             )
@@ -1034,27 +1102,22 @@ def _direct_terminal_candidates(
 def _extension_terminal_candidates(
     point: Point,
     outward_direction: Point,
-    walers: Sequence[WalerEnvelopeFacts],
+    walers: Sequence[WalerTerminalRelation],
     tolerances: GeometryTolerances,
-) -> tuple[tuple[float, tuple[str, ...], WalerEnvelopeFacts, Point], ...]:
+) -> tuple[tuple[float, tuple[str, ...], WalerTerminalRelation, Point], ...]:
     line_end = point[0] + outward_direction[0], point[1] + outward_direction[1]
     ranked = []
     for waler in walers:
         provisional_intersection = _line_segment_intersection_point(
             (point, line_end),
-            waler.provisional_axis,
+            waler.intersection_axis,
             tolerances.endpoint_tolerance_mm,
         )
         if provisional_intersection is None:
             continue
-        relation_lines = (
-            waler.outer_faces
-            if waler.has_physical_envelope
-            else (waler.provisional_axis,)
-        )
         outward_distances = tuple(
             distance
-            for line in relation_lines
+            for line in waler.distance_segments
             for intersection in (
                 _line_segment_intersection_point(
                     (point, line_end),
@@ -1079,7 +1142,7 @@ def _extension_terminal_candidates(
         ranked.append(
             (
                 extension_distance,
-                _fact_identity(waler),
+                _source_identity(waler.source_handles),
                 waler,
                 provisional_intersection,
             )
@@ -1090,15 +1153,15 @@ def _extension_terminal_candidates(
 def _selected_identity_candidate(
     identity: tuple[str, ...],
     axis: Segment,
-    walers_by_identity: dict[tuple[str, ...], WalerEnvelopeFacts],
+    walers_by_identity: dict[tuple[str, ...], WalerTerminalRelation],
     tolerances: GeometryTolerances,
-) -> tuple[WalerEnvelopeFacts, Point] | None:
+) -> tuple[WalerTerminalRelation, Point] | None:
     waler = walers_by_identity.get(_source_identity(identity))
     if waler is None:
         return None
     intersection = _line_segment_intersection_point(
         axis,
-        waler.provisional_axis,
+        waler.intersection_axis,
         tolerances.endpoint_tolerance_mm,
     )
     if intersection is None:
@@ -1109,7 +1172,7 @@ def _selected_identity_candidate(
 def _terminal_evidence(
     member: MemberGeometryFacts,
     terminal_name: str,
-    waler: WalerEnvelopeFacts,
+    waler: WalerTerminalRelation,
     intersection: Point,
     relation_kind: str,
     identity_state: TerminalIdentityState = TerminalIdentityState.UNIQUE,
@@ -1118,7 +1181,7 @@ def _terminal_evidence(
         member_role=member.role,
         member_source_handles=_source_identity(member.source_handles),
         terminal_name=terminal_name,
-        waler_source_handles=_fact_identity(waler),
+        waler_source_handles=_source_identity(waler.source_handles),
         provisional_intersection=intersection,
         body_point=_terminal_body_point(member.axis, terminal_name),
         relation_kind=relation_kind,
@@ -1126,15 +1189,105 @@ def _terminal_evidence(
     )
 
 
-def build_member_terminal_evidence(
-    members: Sequence[MemberGeometryFacts],
+def waler_terminal_relations_from_envelopes(
     walers: Sequence[WalerEnvelopeFacts],
+) -> tuple[WalerTerminalRelation, ...]:
+    """Adapt automatic envelope facts without changing recognition semantics."""
+
+    return tuple(
+        WalerTerminalRelation(
+            source_handles=_fact_identity(waler),
+            intersection_axis=waler.provisional_axis,
+            distance_segments=(
+                waler.outer_faces
+                if waler.has_physical_envelope
+                else (waler.provisional_axis,)
+            ),
+        )
+        for waler in walers
+    )
+
+
+def waler_terminal_relations_from_canonical_lines(
+    walers: Sequence[CanonicalWalerContactLine],
+) -> tuple[WalerTerminalRelation, ...]:
+    """Adapt current Manual Review contact lines without reconstructing envelopes."""
+
+    return tuple(
+        WalerTerminalRelation(
+            source_handles=_source_identity(waler.source_handles),
+            intersection_axis=_ordered_line(*waler.selected_line),
+            distance_segments=(_ordered_line(*waler.selected_line),),
+        )
+        for waler in walers
+    )
+
+
+def project_member_terminal_candidates(
+    member: MemberGeometryFacts,
+    walers: Sequence[WalerEnvelopeFacts],
+    tolerances: GeometryTolerances,
+) -> tuple[MemberTerminalCandidate, ...]:
+    """Project current terminal candidates without selecting or committing one.
+
+    This reuses the same direct/extension ranking functions as
+    ``build_member_terminal_evidence``. It is display-only and never mutates
+    formal connection state.
+    """
+
+    relations = waler_terminal_relations_from_envelopes(walers)
+    axis = _ordered_line(*member.axis)
+    direction = _unit(*axis)
+    if direction is None:
+        return ()
+    projected: list[MemberTerminalCandidate] = []
+    for terminal_name, point, outward in (
+        ("start", axis[0], (-direction[0], -direction[1])),
+        ("end", axis[1], direction),
+    ):
+        ranked = _direct_terminal_candidates(point, axis, relations, tolerances)
+        relation_kind = "direct"
+        if not ranked and member.role == "brace" and member.allow_axis_extension:
+            ranked = _extension_terminal_candidates(
+                point,
+                outward,
+                relations,
+                tolerances,
+            )
+            relation_kind = "axis_extension"
+        projected.extend(
+            MemberTerminalCandidate(
+                terminal_name=terminal_name,
+                waler_source_handles=identity,
+                distance_mm=distance,
+                provisional_intersection=intersection,
+                relation_kind=relation_kind,
+            )
+            for distance, identity, _waler, intersection in ranked
+        )
+    return tuple(
+        sorted(
+            projected,
+            key=lambda item: (
+                item.terminal_name,
+                item.distance_mm,
+                item.waler_source_handles,
+                item.provisional_intersection,
+            ),
+        )
+    )
+
+
+def build_member_terminal_relations(
+    members: Sequence[MemberGeometryFacts],
+    walers: Sequence[WalerTerminalRelation],
     tolerances: GeometryTolerances | None = None,
+    *,
+    eligible_relation: Callable[[MemberGeometryFacts, WalerTerminalRelation], bool] | None = None,
 ) -> TerminalTopologyOutcome:
-    """Establish terminal identities without changing recognized member axes."""
+    """Establish terminal identities from neutral Waler relation geometry."""
 
     tolerances = tolerances or GeometryTolerances()
-    walers_by_identity = {_fact_identity(waler): waler for waler in walers}
     evidence: list[MemberTerminalEvidence] = []
     issues: list[TerminalTopologyIssue] = []
     for member in sorted(
@@ -1145,6 +1298,9 @@ def build_member_terminal_evidence(
             _ordered_line(*item.axis),
         ),
     ):
+        eligible_walers = tuple(waler for waler in walers
+                                if eligible_relation is None or eligible_relation(member, waler))
+        walers_by_identity = {_source_identity(waler.source_handles): waler for waler in eligible_walers}
         axis = _ordered_line(*member.axis)
         direction = _unit(*axis)
         if direction is None:
@@ -1211,7 +1367,7 @@ def build_member_terminal_evidence(
             ranked = _direct_terminal_candidates(
                 point,
                 axis,
-                walers,
+                eligible_walers,
                 tolerances,
             )
             relation_kind = "direct"
@@ -1219,7 +1375,7 @@ def build_member_terminal_evidence(
                 ranked = _extension_terminal_candidates(
                     point,
                     outward,
-                    walers,
+                    eligible_walers,
                     tolerances,
                 )
                 relation_kind = "axis_extension"
@@ -1338,8 +1494,104 @@ def build_member_terminal_evidence(
     )
 
 
+def build_member_terminal_evidence(
+    members: Sequence[MemberGeometryFacts],
+    walers: Sequence[WalerEnvelopeFacts],
+    tolerances: GeometryTolerances | None = None,
+    *,
+    eligible_relation: Callable[[MemberGeometryFacts, WalerTerminalRelation], bool] | None = None,
+) -> TerminalTopologyOutcome:
+    """Automatic-recognition adapter preserving the established public API."""
+
+    return build_member_terminal_relations(
+        members,
+        waler_terminal_relations_from_envelopes(walers),
+        tolerances,
+        eligible_relation=eligible_relation,
+    )
+
+
+def build_manual_member_terminal_evidence(
+    members: Sequence[MemberGeometryFacts],
+    walers: Sequence[CanonicalWalerContactLine],
+    tolerances: GeometryTolerances | None = None,
+    *,
+    eligible_relation: Callable | None = None,
+) -> TerminalTopologyOutcome:
+    """Resolve Manual Review terminals from current canonical contact lines."""
+
+    return build_member_terminal_relations(
+        members,
+        waler_terminal_relations_from_canonical_lines(walers),
+        tolerances,
+        eligible_relation=eligible_relation,
+    )
+
+
 def _face_offset(face: Segment, normal: Point) -> float:
     return _dot(_midpoint(*face), normal)
+
+
+def _classified_side_evidence(
+    axis: Segment,
+    evidence: Sequence[MemberTerminalEvidence],
+    tolerances: GeometryTolerances,
+) -> tuple[
+    tuple[tuple[int, MemberTerminalEvidence], ...],
+    tuple[tuple[int, MemberTerminalEvidence], ...],
+    tuple[MemberTerminalEvidence, ...],
+]:
+    direction = _unit(*axis)
+    if direction is None:
+        return (), (), tuple(evidence)
+    normal = (-direction[1], direction[0])
+    reliable_unique: list[tuple[int, MemberTerminalEvidence]] = []
+    reliable_competing: list[tuple[int, MemberTerminalEvidence]] = []
+    degenerate: list[MemberTerminalEvidence] = []
+    for item in evidence:
+        signed_component = _dot(item.body_vector, normal)
+        if abs(signed_component) <= tolerances.endpoint_tolerance_mm:
+            degenerate.append(item)
+            continue
+        target = (
+            reliable_unique
+            if item.identity_state is TerminalIdentityState.UNIQUE
+            else reliable_competing
+        )
+        target.append((1 if signed_component > 0.0 else -1, item))
+    return tuple(reliable_unique), tuple(reliable_competing), tuple(degenerate)
+
+
+def support_normal_from_terminal_evidence(
+    contact_line: Segment,
+    source_handles: Sequence[str],
+    evidence: Sequence[MemberTerminalEvidence],
+    tolerances: GeometryTolerances | None = None,
+) -> Point | None:
+    """Return the unique-first support normal for one manual contact line."""
+
+    tolerances = tolerances or GeometryTolerances()
+    axis = _unit(*contact_line)
+    if axis is None:
+        return None
+    identity = _source_identity(source_handles)
+    related = tuple(
+        item
+        for item in evidence
+        if _source_identity(item.waler_source_handles) == identity
+    )
+    unique, competing, _degenerate = _classified_side_evidence(
+        contact_line,
+        related,
+        tolerances,
+    )
+    authoritative = unique if unique else competing
+    signs = {sign for sign, _item in authoritative}
+    if len(signs) != 1:
+        return None
+    sign = next(iter(signs))
+    left = (-axis[1], axis[0])
+    return left[0] * sign, left[1] * sign
 
 
 def resolve_waler_contact_faces(
@@ -1394,20 +1646,13 @@ def resolve_waler_contact_faces(
         axis = _unit(*waler.provisional_axis)
         assert axis is not None
         normal = -axis[1], axis[0]
-        reliable_unique: list[tuple[int, MemberTerminalEvidence]] = []
-        reliable_competing: list[tuple[int, MemberTerminalEvidence]] = []
-        degenerate: list[MemberTerminalEvidence] = []
-        for item in related:
-            signed_component = _dot(item.body_vector, normal)
-            if abs(signed_component) <= tolerances.endpoint_tolerance_mm:
-                degenerate.append(item)
-                continue
-            target = (
-                reliable_unique
-                if item.identity_state is TerminalIdentityState.UNIQUE
-                else reliable_competing
+        reliable_unique, reliable_competing, degenerate = (
+            _classified_side_evidence(
+                waler.provisional_axis,
+                related,
+                tolerances,
             )
-            target.append((1 if signed_component > 0.0 else -1, item))
+        )
         authoritative = reliable_unique if reliable_unique else reliable_competing
         signs = {sign for sign, _item in authoritative}
         if not signs:
@@ -1504,13 +1749,13 @@ def resolve_waler_contact_faces(
     return WalerContactOutcome(tuple(resolutions), tuple(issues))
 
 
-def build_brace_terminal_verdicts(
+def build_brace_terminal_verdicts_from_contact_lines(
     members: Sequence[MemberGeometryFacts],
     topology: TerminalTopologyOutcome,
-    contact: WalerContactOutcome,
+    contact_lines: Sequence[CanonicalWalerContactLine],
     tolerances: GeometryTolerances | None = None,
 ) -> tuple[BraceTerminalVerdict, ...]:
-    """Resolve Brace terminals atomically after Waler contact faces finalize.
+    """Resolve Brace terminals atomically from finalized canonical lines.
 
     Terminal evidence remains an input to Waler contact-face selection even
     when this later member-level verdict is unresolved.  This function never
@@ -1519,8 +1764,8 @@ def build_brace_terminal_verdicts(
 
     tolerances = tolerances or GeometryTolerances()
     resolutions = {
-        _source_identity(item.source_handles): item
-        for item in contact.resolutions
+        _source_identity(item.source_handles): item.selected_line
+        for item in contact_lines
     }
     evidence_by_member: dict[
         tuple[str, ...], list[MemberTerminalEvidence]
@@ -1591,13 +1836,13 @@ def build_brace_terminal_verdicts(
         if not reasons:
             for item in ordered_evidence:
                 waler_identity = _source_identity(item.waler_source_handles)
-                resolution = resolutions.get(waler_identity)
-                if resolution is None or not _finite_segment(resolution.selected_face):
+                selected_line = resolutions.get(waler_identity)
+                if selected_line is None or not _finite_segment(selected_line):
                     reasons.add("WALER_CONTACT_FACE_UNRESOLVED")
                     continue
                 intersection = _line_segment_intersection_point(
                     source_axis,
-                    resolution.selected_face,
+                    selected_line,
                     tolerances.endpoint_tolerance_mm,
                 )
                 if intersection is None or not all(
@@ -1642,10 +1887,31 @@ def build_brace_terminal_verdicts(
     return tuple(verdicts)
 
 
+def build_brace_terminal_verdicts(
+    members: Sequence[MemberGeometryFacts],
+    topology: TerminalTopologyOutcome,
+    contact: WalerContactOutcome,
+    tolerances: GeometryTolerances | None = None,
+) -> tuple[BraceTerminalVerdict, ...]:
+    """Automatic adapter from full contact resolutions to the minimal core."""
+
+    return build_brace_terminal_verdicts_from_contact_lines(
+        members,
+        topology,
+        tuple(
+            CanonicalWalerContactLine(item.source_handles, item.selected_face)
+            for item in contact.resolutions
+        ),
+        tolerances,
+    )
+
+
 __all__ = [
     "BraceTerminalStatus",
     "BraceTerminalVerdict",
+    "CanonicalWalerContactLine",
     "MemberGeometryFacts",
+    "MemberTerminalCandidate",
     "MemberTerminalEvidence",
     "NUMERICAL_GEOMETRY_PRECISION_MM",
     "SIGNIFICANT_WALER_OVERLAP_RATIO",
@@ -1660,10 +1926,18 @@ __all__ = [
     "WalerEnvelopeStatus",
     "WalerOverlapCompetition",
     "WalerOverlapFact",
+    "WalerTerminalRelation",
+    "build_brace_terminal_verdicts_from_contact_lines",
+    "build_manual_member_terminal_evidence",
     "build_member_terminal_evidence",
+    "build_member_terminal_relations",
+    "project_member_terminal_candidates",
     "build_brace_terminal_verdicts",
     "extract_waler_envelope_facts",
     "find_significant_waler_overlaps",
     "find_waler_overlap_competitions",
     "resolve_waler_contact_faces",
+    "support_normal_from_terminal_evidence",
+    "waler_terminal_relations_from_canonical_lines",
+    "waler_terminal_relations_from_envelopes",
 ]

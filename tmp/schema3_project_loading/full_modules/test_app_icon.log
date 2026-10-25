@@ -1,0 +1,12 @@
+test_assets_are_derived_from_the_approved_master (test_app_icon.AppIconAssetTests.test_assets_are_derived_from_the_approved_master) ... ok
+test_ico_files_contain_the_optically_sized_png_frames (test_app_icon.AppIconAssetTests.test_ico_files_contain_the_optically_sized_png_frames) ... ok
+test_orange_orb_remains_visible_at_every_size (test_app_icon.AppIconAssetTests.test_orange_orb_remains_visible_at_every_size) ... ok
+test_png_sets_have_expected_sizes_and_backgrounds (test_app_icon.AppIconAssetTests.test_png_sets_have_expected_sizes_and_backgrounds) ... ok
+test_non_windows_uses_default_iconphoto (test_app_icon.AppIconIntegrationTests.test_non_windows_uses_default_iconphoto) ... ok
+test_windows_ico_is_applied_to_default_and_existing_root (test_app_icon.AppIconIntegrationTests.test_windows_ico_is_applied_to_default_and_existing_root) ... ok
+test_windows_identity_is_set_before_tk_is_created (test_app_icon.AppIconIntegrationTests.test_windows_identity_is_set_before_tk_is_created) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.201s
+
+OK

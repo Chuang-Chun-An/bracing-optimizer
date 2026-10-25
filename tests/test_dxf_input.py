@@ -23,6 +23,7 @@ from dxf_import.importer import (
     DEFAULT_LAYER_MAPPING,
     DXFImporter,
     Y1A_LAYER_MAPPING,
+    Y29_FIRST_FLOOR_LAYER_MAPPING,
     Y29_LAYER_MAPPING,
     Y05_LAYER_MAPPING,
     default_layer_mapping_for_file,
@@ -32,7 +33,7 @@ from dxf_import.importer import (
 from dxf_import.waler_engineering_line_repair import (
     formalize_waler_engineering_line,
 )
-from tests.sample_dxf_assets import Y29_DXF_PATH
+from tests.sample_dxf_assets import Y29_DXF_PATH, Y29_FIRST_FLOOR_DXF_PATH
 from dxf_import.models import (
     CandidatePoint,
     Column,
@@ -192,7 +193,8 @@ class DXFInputRecognitionTests(unittest.TestCase):
         self.assertEqual(
             DXFImportDialog.LAYER_USE_OPTIONS,
             (
-                "圍令",
+                "圍令（第一層）",
+                "圍令（第二層）",
                 "支撐",
                 "斜撐",
                 "中間柱",
@@ -205,7 +207,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
         )
         expected_defaults = {
             "L-SITE-WALL": "連續壁",
-            "ES-圍令L1H350x350": "圍令",
+            "ES-圍令L1H350x350": "圍令（第一層）",
             "ES-LH350x350": "支撐",
             "ES-大斜撐_支撐350x350": "斜撐",
             "!T1 (站體)_角撐": "角撐",
@@ -215,7 +217,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
             "DIM-軸線X": "輔助線",
         }
         expected_y29_defaults = {
-            "圍令": "圍令",
+            "圍令": "圍令（第一層）",
             "支撐": "支撐",
             "斜撐": "斜撐",
             "細線": "連續壁",
@@ -226,10 +228,22 @@ class DXFInputRecognitionTests(unittest.TestCase):
             "壓樑": "托梁",
             "角撐": "角撐",
         }
+        expected_y29_first_floor_defaults = {
+            "ES-壓樑": "托梁",
+            "ES-LH350x350": "支撐",
+            "ES-C300x90": "托梁",
+            "ES-(大斜撐)_支撐": "斜撐",
+            "ES-圍令H400x400": "圍令（第一層）",
+            "ES_角撐": "角撐",
+            "ES_角撐400": "角撐",
+            "ES-圍令H350x350": "圍令（第一層）",
+            "ES-托梁": "托梁",
+            "ES-圍令背填": "輔助線",
+        }
         expected_y05_defaults = {
             "I-WALL": "連續壁",
             "0": "連續壁",
-            "圍令": "圍令",
+            "圍令": "圍令（第一層）",
             "支撐": "支撐",
             "托梁": "托梁",
             "斜撐": "斜撐",
@@ -241,6 +255,10 @@ class DXFInputRecognitionTests(unittest.TestCase):
         self.assertEqual(DEFAULT_LAYER_MAPPING, expected_defaults)
         self.assertEqual(Y1A_LAYER_MAPPING, expected_defaults)
         self.assertEqual(Y29_LAYER_MAPPING, expected_y29_defaults)
+        self.assertEqual(
+            Y29_FIRST_FLOOR_LAYER_MAPPING,
+            expected_y29_first_floor_defaults,
+        )
         self.assertEqual(Y05_LAYER_MAPPING, expected_y05_defaults)
         self.assertEqual(
             default_layer_mapping_for_file("C:/drawings/Y1A擋土支撐簡化版.dxf"),
@@ -249,6 +267,19 @@ class DXFInputRecognitionTests(unittest.TestCase):
         self.assertEqual(
             default_layer_mapping_for_file("C:/drawings/Y29_TEST.DXF"),
             expected_y29_defaults,
+        )
+        self.assertEqual(
+            default_layer_mapping_for_file("C:/drawings/Y29第一層.DXF"),
+            expected_y29_first_floor_defaults,
+        )
+        self.assertEqual(
+            default_layer_mapping_for_file(Y29_FIRST_FLOOR_DXF_PATH),
+            expected_y29_first_floor_defaults,
+        )
+        self.assertTrue(
+            set(expected_y29_first_floor_defaults).issubset(
+                read_dxf_layers(Y29_FIRST_FLOOR_DXF_PATH)
+            )
         )
         self.assertEqual(
             default_layer_mapping_for_file(
@@ -2351,6 +2382,9 @@ class _FakeCanvas:
         for item_id in targets:
             self.items[item_id].update(options)
 
+    def gettags(self, item_id):
+        return self.items[item_id]["tags"]
+
 
 class DXFSelectionArchitectureTests(unittest.TestCase):
     def test_hidden_source_layer_keeps_only_focused_geometry_rendered(self):
@@ -2562,7 +2596,10 @@ class DXFSelectionArchitectureTests(unittest.TestCase):
         self.assertEqual(len(canvas.items), 1)
         item = next(iter(canvas.items.values()))
         self.assertEqual(item["coordinates"], (100.0, 100.0))
-        self.assertEqual(item["tags"], ("auxiliary_geometry",))
+        self.assertEqual(
+            item["tags"],
+            ("auxiliary_geometry", "preview_role_auxiliary"),
+        )
         self.assertEqual(scene.auxiliary_geometry_items, [1])
         self.assertEqual(scene.source_handle_items["TEXT_HANDLE"], [1])
 

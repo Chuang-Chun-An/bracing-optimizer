@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from uuid import uuid4
 from typing import Callable
 
 from bracing_optimizer.algorithms.waler_global import (
@@ -51,6 +52,7 @@ class OptimizeWalerGlobalResult:
     solution: WalerGlobalSolution
     diagnostics: WalerGlobalDiagnostics
     local_results: tuple[WalerLocalOptimizationRecord, ...] = ()
+    adoption_event_id: str = field(default_factory=lambda: str(uuid4()), compare=False)
 
     def local_result_for(self, waler_id: str) -> WalerLocalOptimizationRecord | None:
         normalized_id = str(waler_id or "").strip()

@@ -1,0 +1,153 @@
+"""DXF side of the explicit auxiliary-constraint provenance port."""
+
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from dataclasses import replace
+from typing import Any, Mapping
+
+from bracing_optimizer.application.engineering_constraints import (
+    AuxiliarySourceFact, ConstraintContribution, ConstraintFieldFact, EngineeringConstraintSources,
+    CONSTRAINT_FIELDS, validate_constraint_sources,
+)
+from bracing_optimizer.domain.auxiliary_constraints import (
+    CornerAttachmentHost, beam_host_contacts, choose_corner_attachment, unique_auxiliary_stations,
+)
+from bracing_optimizer.domain.member_elevation import same_member_elevation
+from .geometry import _length
+from .member_elevations import MemberElevations, elevation_identity
+from .models import DXFImportResult
+from .source_exclusion import canonical_source_identity
+
+
+def project_constraint_sources(
+    result: DXFImportResult, review_state: Mapping[str, Any],
+    id_mapping: Mapping[str, Mapping[str, str]], imported_rows: Mapping[str, list[dict[str, Any]]],
+) -> dict[str, Any]:
+    """Use this conversion's exact IDs and source entities, never scalar guesses."""
+    elevations = MemberElevations(review_state.get('center_elevations'))
+    elevations.reconcile(result, rebuilt=True)
+    policy = result.auxiliary_geometry_policy
+    sources, members = {}, {}
+    assemblies = Counter(member.joist_assembly_key for member in result.beams if member.joist_assembly_key)
+    for role, collection in (('beam', result.beams), ('corner_brace', result.corner_braces)):
+        for member in collection:
+            reading, key = elevations.reading(role, member.id), elevation_identity(role, member)
+            if key is None or not reading.is_set or reading.session_only or key in sources:
+                raise ValueError(f'{member.id} 沒有唯一有效的來源高程，請先完成 Review 高程設定。')
+            host, waler = '', ''
+            provenance = getattr(member, 'repair_provenance', None)
+            if provenance is not None:
+                for target_role, target_identity in (('strut', provenance.target_strut_identity),
+                                                     ('waler', provenance.target_waler_identity)):
+                    matches = [candidate for candidate in getattr(result, 'struts' if target_role == 'strut' else 'walers')
+                               if canonical_source_identity(target_role, candidate.source_handles) == target_identity]
+                    if len(matches) != 1 or matches[0].id not in id_mapping.get(target_role, {}):
+                        raise ValueError('人工角撐來源的正式對象無法唯一對應。')
+                    if target_role == 'strut':
+                        host = id_mapping[target_role][matches[0].id]
+                    else:
+                        waler = id_mapping[target_role][matches[0].id]
+            assembly = getattr(member, 'joist_assembly_key', '')
+            kind = ('bim_pair' if assemblies[assembly] == 2 else 'bim_single') if assembly else 'generic'
+            if role == 'corner_brace':
+                kind = 'corner'
+            path = tuple(member.path or (member.start, member.end)) if role == 'beam' else (member.start, member.end)
+            sources[key] = AuxiliarySourceFact(key, role, reading.value_mm, path, kind, assembly,
+                getattr(member, 'joist_axis_slot', None), member.source_width, host, waler)
+            members[key] = member
+
+    imported = {str(row['StrutID']): row for row in imported_rows['struts']}
+    walers = {member.id: member for member in result.walers}
+    fields, reversals, hosts = {}, {}, {}
+    for member in result.struts:
+        identifier = id_mapping.get('strut', {}).get(member.id)
+        if identifier is None or identifier not in imported:
+            raise ValueError('限制來源缺少同次轉換的正式支撐 ID mapping。')
+        row = imported[identifier]
+        reverse = member.from_waler != member.to_waler and (
+            row.get('FromWaler'), row.get('ToWaler')) == (
+                id_mapping.get('waler', {}).get(member.to_waler), id_mapping.get('waler', {}).get(member.from_waler))
+        reversals[member.id], hosts[member.id] = reverse, identifier
+        for field in CONSTRAINT_FIELDS:
+            fields[identifier, field] = ConstraintFieldFact('strut', identifier, field,
+                row.get(field, '' if field == 'BeamPositions' else 0), (), member.source_width)
+
+    def include(host_id: str, field: str, key: str, contribution: ConstraintContribution | None = None) -> None:
+        record = fields[host_id, field]
+        if any(item.source_key == key for item in record.contributions):
+            return
+        if contribution is None:
+            contribution = ConstraintContribution('dxf', key, reason='此來源未形成同高程且符合幾何的此欄位條件。')
+        fields[host_id, field] = replace(record, contributions=(*record.contributions, contribution))
+
+    pair_sources = defaultdict(list)
+    for key, source in sources.items():
+        if source.kind == 'bim_pair':
+            pair_sources[source.assembly_key].append(key)
+    for key, source in sources.items():
+        if source.role != 'beam' or source.kind == 'bim_single':
+            continue  # Brace-only BIM singles never produce Strut stations.
+        member = members[key]
+        for host in result.struts:
+            contacts, _ = beam_host_contacts(source.geometry, (host.start, host.end), kind=source.kind,
+                                             host_width_mm=host.source_width, policy=policy)
+            crossings = tuple(crossing for crossing in member.crossings if crossing.strut_id == host.id)
+            if not contacts and not crossings:
+                continue
+            related = pair_sources[source.assembly_key] if source.kind == 'bim_pair' else (key,)
+            for related_key in related:
+                include(hosts[host.id], 'BeamPositions', related_key)
+            if not crossings:
+                continue
+            values = tuple(_length(host.start, host.end) - crossing.strut_station if reversals[host.id]
+                           else crossing.strut_station for crossing in crossings)
+            contribution = ConstraintContribution('dxf', key, status='active',
+                values=unique_auxiliary_stations(values, tolerance_mm=policy.station_duplicate_tolerance_mm))
+            record = fields[hosts[host.id], 'BeamPositions']
+            fields[hosts[host.id], 'BeamPositions'] = replace(record, contributions=tuple(
+                contribution if item.source_key == key else item for item in record.contributions))
+
+    for key, source in sources.items():
+        if source.role != 'corner_brace':
+            continue
+        corner = members[key]
+        options = []
+        for host in result.struts:
+            if source.target_strut_id and hosts[host.id] != source.target_strut_id:
+                continue
+            if not same_member_elevation(elevations.reading('corner_brace', corner.id), elevations.reading('strut', host.id)):
+                continue
+            endpoints = []
+            for endpoint, waler_id in (('from', host.from_waler), ('to', host.to_waler)):
+                waler = walers.get(waler_id)
+                if waler is None or source.target_waler_id and id_mapping['waler'][waler.id] != source.target_waler_id:
+                    continue
+                if same_member_elevation(elevations.reading('corner_brace', corner.id), elevations.reading('waler', waler.id)):
+                    endpoints.append((endpoint, waler_id, (waler.start, waler.end)))
+            options.append(CornerAttachmentHost(host.id, (host.start, host.end), tuple(endpoints)))
+        attachment = choose_corner_attachment(source.geometry, options, tolerance_mm=policy.connection_tolerance_mm)
+        if attachment is None:
+            continue
+        host_id = hosts[attachment.host_id]
+        for field in CONSTRAINT_FIELDS[1:]:
+            include(host_id, field, key)
+        endpoint = attachment.endpoint
+        if reversals[attachment.host_id]:
+            endpoint = 'to' if endpoint == 'from' else 'from'
+        field = f'{endpoint.title()}BraceToWaler{attachment.direction.title()}Len'
+        contribution = ConstraintContribution('dxf', key, status='active', values=(attachment.length_mm,),
+                                               score_mm=attachment.distance_error_mm)
+        record = fields[host_id, field]
+        fields[host_id, field] = replace(record, contributions=tuple(
+            contribution if item.source_key == key else item for item in record.contributions))
+    referenced = {contribution.source_key for record in fields.values() for contribution in record.contributions}
+    for source in tuple(sources.values()):
+        if source.kind == 'bim_pair':
+            source_hosts = tuple(record.host_id for record in fields.values() if record.field == 'BeamPositions'
+                                 and any(contribution.source_key in pair_sources[source.assembly_key]
+                                         for contribution in record.contributions))
+            sources[source.key] = replace(source, qualification_host_ids=source_hosts)
+    state = EngineeringConstraintSources(tuple(source for key, source in sources.items() if key in referenced),
+                                          tuple(fields.values()), policy)
+    return validate_constraint_sources(state.to_data(), imported_rows).to_data()

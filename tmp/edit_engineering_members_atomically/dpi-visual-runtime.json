@@ -1,0 +1,87 @@
+{
+  "dpi": 120,
+  "tk_scaling": 1.99803343166175,
+  "window_size": [
+    1330,
+    736
+  ],
+  "formal": {
+    "StrutID": "S5-長支撐編號視覺驗收-S5-長支撐編號視覺驗收-S5-長支撐編號視覺驗收-S5-長支撐編號視覺驗收-S5-長支撐編號視覺驗收-",
+    "SharedLayoutGroup": "",
+    "FromWaler": "W1",
+    "ToWaler": "W2",
+    "StartX": 1000,
+    "StartY": 0,
+    "EndX": 1000,
+    "EndY": 10000,
+    "material_spec": "",
+    "BeamPositions": "",
+    "ColumnPositions": "2000,4000,6000",
+    "AssociatedColumnIDs": "",
+    "AssociatedBeamIDs": "",
+    "FromBraceToWalerStartLen": 0,
+    "FromBraceToWalerEndLen": 0,
+    "ToBraceToWalerStartLen": 0,
+    "ToBraceToWalerEndLen": 0,
+    "JackCount": 2,
+    "TargetJackRegions": [
+      2,
+      4
+    ],
+    "RequiredJoints": [
+      {
+        "position": 4500,
+        "jack_side": "any"
+      },
+      {
+        "position": 6000,
+        "jack_side": "any"
+      },
+      {
+        "position": 7000,
+        "jack_side": "any"
+      }
+    ],
+    "Zoning": "Z1"
+  },
+  "draft": {
+    "StrutID": "S5-長支撐編號視覺驗收-S5-長支撐編號視覺驗收-S5-長支撐編號視覺驗收-S5-長支撐編號視覺驗收-S5-長支撐編號視覺驗收-",
+    "SharedLayoutGroup": "",
+    "FromWaler": "W1",
+    "ToWaler": "W2",
+    "StartX": 1000,
+    "StartY": 0,
+    "EndX": 1000,
+    "EndY": 10000,
+    "material_spec": "",
+    "BeamPositions": "",
+    "ColumnPositions": "2000,4000,6000",
+    "AssociatedColumnIDs": "",
+    "AssociatedBeamIDs": "",
+    "FromBraceToWalerStartLen": 0,
+    "FromBraceToWalerEndLen": 0,
+    "ToBraceToWalerStartLen": 0,
+    "ToBraceToWalerEndLen": 0,
+    "JackCount": 2,
+    "TargetJackRegions": [
+      2,
+      4
+    ],
+    "RequiredJoints": [
+      {
+        "position": 4500,
+        "jack_side": "any"
+      },
+      {
+        "position": 6000,
+        "jack_side": "any"
+      },
+      {
+        "position": 7000,
+        "jack_side": "any"
+      }
+    ],
+    "Zoning": "Z1"
+  },
+  "dirty": true
+}

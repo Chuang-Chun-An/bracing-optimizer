@@ -1,0 +1,10 @@
+test_multi_pending_matches_same_final_canonical_exclusion_set (test_dxf_source_exclusion_fixture_regression.Y05SourceExclusionReplayRegressionTests.test_multi_pending_matches_same_final_canonical_exclusion_set) ... ok
+test_paired_joist_exclusion_matches_full_validation_oracle (test_dxf_source_exclusion_fixture_regression.Y05SourceExclusionReplayRegressionTests.test_paired_joist_exclusion_matches_full_validation_oracle) ... ok
+test_s14_exclusion_replays_stable_references_and_same_target_entities (test_dxf_source_exclusion_fixture_regression.Y05SourceExclusionReplayRegressionTests.test_s14_exclusion_replays_stable_references_and_same_target_entities) ... ok
+test_manual_waler_exclude_pause_resume_and_restore (test_dxf_source_exclusion_fixture_regression.Y29SourceExclusionReplayRegressionTests.test_manual_waler_exclude_pause_resume_and_restore) ... ok
+test_multi_pending_round_trip_and_single_restore_stay_canonical (test_dxf_source_exclusion_fixture_regression.Y29SourceExclusionReplayRegressionTests.test_multi_pending_round_trip_and_single_restore_stay_canonical) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1243.989s
+
+OK

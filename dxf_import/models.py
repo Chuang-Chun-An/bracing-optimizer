@@ -8,6 +8,8 @@ import math
 from typing import Any, Mapping, Sequence
 
 from .geometry import Point, _midpoint
+from bracing_optimizer.domain.auxiliary_constraints import AuxiliaryGeometryPolicy, DEFAULT_AUXILIARY_GEOMETRY_POLICY
+from bracing_optimizer.domain.member_duplicates import DEFAULT_MEMBER_DUPLICATE_POLICY
 
 
 ERROR_SEVERITIES = {"error", "critical"}
@@ -40,13 +42,13 @@ class DXFImportError(RuntimeError):
 class GeometryTolerances:
     """All geometry/recognition tolerances, in drawing units (normally mm)."""
 
-    endpoint_tolerance_mm: float = 50.0
-    parallel_angle_tolerance_deg: float = 2.0
+    endpoint_tolerance_mm: float = DEFAULT_MEMBER_DUPLICATE_POLICY.endpoint_tolerance_mm
+    parallel_angle_tolerance_deg: float = DEFAULT_AUXILIARY_GEOMETRY_POLICY.parallel_angle_tolerance_deg
     width_tolerance_mm: float = 50.0
     collinear_tolerance_mm: float = 25.0
-    duplicate_tolerance_mm: float = 50.0
+    duplicate_tolerance_mm: float = DEFAULT_MEMBER_DUPLICATE_POLICY.duplicate_tolerance_mm
     minimum_component_length_mm: float = 100.0
-    connection_tolerance_mm: float = 250.0
+    connection_tolerance_mm: float = DEFAULT_AUXILIARY_GEOMETRY_POLICY.connection_tolerance_mm
     # Maximum automatic outward-axis extension used by Brace-to-Waler and
     # CornerBrace selected-rail-axis terminal recognition/finalization.  This
     # is recognition tuning, not the shared endpoint connection tolerance or
@@ -60,8 +62,8 @@ class GeometryTolerances:
     # unrelated distant Strut from being selected.
     column_association_clearance_mm: float = 150.0
     maximum_column_association_tolerance_mm: float = 750.0
-    beam_crossing_tolerance_mm: float = 100.0
-    beam_crossing_duplicate_tolerance_mm: float = 1.0
+    beam_crossing_tolerance_mm: float = DEFAULT_AUXILIARY_GEOMETRY_POLICY.beam_crossing_tolerance_mm
+    beam_crossing_duplicate_tolerance_mm: float = DEFAULT_AUXILIARY_GEOMETRY_POLICY.station_duplicate_tolerance_mm
     ambiguous_connection_delta_mm: float = 25.0
     maximum_component_width_mm: float = 600.0
     minimum_slenderness_ratio: float = 1.5
@@ -95,6 +97,10 @@ class GeometryTolerances:
     double_support_overlap_ratio: float = 0.9
     double_support_length_tolerance_mm: float = 250.0
     material_width_tolerance_mm: float = 1.0
+    # Maximum topology-only closure allowed at a proven Waler envelope corner.
+    # This is role-specific recognition tuning; it must not replace shared
+    # endpoint matching or numerical-identity tolerances.
+    waler_topology_recovery_gap_mm: float = 5.0
 
 
 @dataclass(frozen=True)
@@ -412,7 +418,6 @@ class Strut:
     to_brace_to_waler_end_len: float = 0.0
     material_spec: str = ""
     material_spec_source: str = ""
-    initial_zoning: str = ""
     source_axis_supported: bool = True
     terminal_topology_authoritative: bool = False
     terminal_topology: tuple[StrutTerminalTopology, ...] = ()
@@ -477,8 +482,10 @@ class Strut:
             "FromBraceToWalerEndLen": from_brace_lengths[1],
             "ToBraceToWalerStartLen": to_brace_lengths[0],
             "ToBraceToWalerEndLen": to_brace_lengths[1],
-            "TargetJackRegion": 2,
-            "Zoning": self.initial_zoning or "DXF",
+            "JackCount": 1,
+            "TargetJackRegions": [2],
+            "RequiredJoints": [{"position": None, "jack_side": "any"} for _ in range(3)],
+            "Zoning": "",
         }
 
 
@@ -1168,31 +1175,17 @@ class DXFImportResult:
     ] = ()
     source_fingerprint: str = ""
     excluded_sources: tuple[ExcludedSource, ...] = ()
-
-    def with_initial_zoning(
-        self,
-        existing_zonings: Sequence[str] = (),
-        *,
-        tolerances: GeometryTolerances | None = None,
-    ) -> DXFImportResult:
-        """Return reviewed geometry with deterministic initial Zoning values.
-
-        This operation is intentionally explicit: recognition and review do
-        not call it.  The Project application boundary invokes it only after
-        the user completes the review and immediately before row mapping.
-        """
-
-        from .initial_zoning import assign_initial_zoning
-
-        return assign_initial_zoning(
-            self,
-            existing_zonings=existing_zonings,
-            tolerances=tolerances or GeometryTolerances(),
-        ).result
+    # Qualified source alternatives before consolidation; never emitted as
+    # formal Project rows, connection targets or additional boundary members.
+    source_member_catalogue: tuple[tuple[str, Any], ...] = ()
+    source_elevation_bindings: tuple[tuple[str, str], ...] = ()
+    pending_manual_overrides: tuple[SourceManualOverride, ...] = ()
+    auxiliary_geometry_policy: AuxiliaryGeometryPolicy = DEFAULT_AUXILIARY_GEOMETRY_POLICY
+    elevation_context: Any = field(default=None, repr=False, compare=False)
 
     @property
     def can_import(self) -> bool:
-        return not any(message.severity in ERROR_SEVERITIES for message in self.messages)
+        return not self.pending_manual_overrides and not any(message.severity in ERROR_SEVERITIES for message in self.messages)
 
     @property
     def warnings(self) -> tuple[str, ...]:
@@ -1303,6 +1296,8 @@ class DXFImportResult:
     def to_project_rows(
         self,
         existing_rows: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
+        *,
+        id_mapping: dict[str, dict[str, str]] | None = None,
     ) -> dict[str, list[dict[str, Any]]]:
         """Return 1 mm-normalized Solver rows; keep the DXF model full precision."""
 
@@ -1347,6 +1342,12 @@ class DXFImportResult:
             member for member in self.braces if member.has_formal_connection
         )
         brace_ids = allocate("braces", "B", len(formal_braces))
+        if id_mapping is not None:
+            id_mapping.update({
+                "waler": {member.id: identifier for member, identifier in zip(self.walers, waler_ids)},
+                "strut": {member.id: identifier for member, identifier in zip(self.struts, strut_ids)},
+                "brace": {member.id: identifier for member, identifier in zip(formal_braces, brace_ids)},
+            })
         id_map = {old.id: new for old, new in zip(self.walers, waler_ids)}
         strut_id_map = {old.id: new for old, new in zip(self.struts, strut_ids)}
         used_group_ids = {
@@ -1452,6 +1453,68 @@ class DXFImportResult:
             "beams": auxiliary_rows(self.beams),
             "corner_braces": auxiliary_rows(self.corner_braces),
         }
+
+    def to_project_rows_with_mapping(
+        self, existing_rows: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
+    ) -> tuple[dict[str, list[dict[str, Any]]], dict[str, dict[str, str]]]:
+        """Expose the exact same allocation, without a second conversion pass."""
+        mapping: dict[str, dict[str, str]] = {}
+        rows = self.to_project_rows(existing_rows, id_mapping=mapping)
+        return rows, mapping
+
+    def project_import_result(self) -> DXFImportResult:
+        """DXF-owned durable constraint projection; leave live Review unchanged."""
+        from .constraint_sources import project_import_result
+        return project_import_result(self)
+
+    def project_support_design_values(self, review_state: Mapping[str, Any]):
+        """Resolve durable source assignments on the DXF side of the port."""
+        from .design_zones import review_design_from_data, design_entries, ReviewDesignState
+        from .validation import build_review_items, build_problem_records
+        state = (review_design_from_data(review_state["support_design_settings"])
+                 if "support_design_settings" in review_state else ReviewDesignState())
+        if state.assignments and str(review_state.get("source_fingerprint", "")).strip().upper() != str(self.source_fingerprint).strip().upper():
+            raise ValueError("Review 設計分區來源已變更，請回 Review 重新檢查。")
+        entries = design_entries(self, build_review_items(self, build_problem_records(self)), state)
+        by_source = {entry.key: entry for entry in entries}
+        values = {}
+        for source, zone_id in state.assignments:
+            entry = by_source.get(source)
+            if entry is None or not entry.eligible:
+                raise ValueError(f"分區來源 {source} 仍待處理；請回 Review 修正或移出。")
+            values[entry.member_id] = zone_id
+        return state.settings, values
+
+    def project_import_warnings(self) -> tuple[str, ...]:
+        """Describe omissions in the existing completion confirmation."""
+        from .constraint_sources import project_import_omissions
+        from .member_elevations import elevation_identity
+        labels = {'beam': '托梁', 'corner_brace': '角撐'}
+        keyless = {(role, member.id) for role, members in (('beam', self.beams), ('corner_brace', self.corner_braces))
+                   for member in members if elevation_identity(role, member) is None}
+        return tuple(f'• {labels[role]} {identifier}：' + (
+            '來源無法完整追溯，不帶入本次高程及衍生限制。' if (role, identifier) in keyless else
+            '同組托梁來源不完整，不帶入本組配對衍生限制。')
+            for role, identifier in project_import_omissions(self))
+
+    def project_elevation_values(self, review_state: Mapping[str, Any]) -> dict[str, dict[str, int]]:
+        """DXF side of the elevation port; no source matching lives in Main."""
+        from .member_elevations import MemberElevations
+        state = MemberElevations(review_state.get("center_elevations"))
+        state.reconcile(self, rebuilt=True)
+        values = {"waler": {}, "strut": {}, "brace": {}}
+        for subject in state.subjects:
+            reading = state.reading(subject.role, subject.member_id)
+            if not subject.catalogue_only and subject.role in values and reading.is_set and not reading.session_only:
+                values[subject.role][subject.member_id] = reading.value_mm
+        return values
+
+    def project_constraint_sources(
+        self, review_state: Mapping[str, Any], id_mapping: Mapping[str, Mapping[str, str]],
+        imported_rows: Mapping[str, list[dict[str, Any]]],
+    ) -> dict[str, Any]:
+        from .constraint_sources import project_constraint_sources
+        return project_constraint_sources(self, review_state, id_mapping, imported_rows)
 
     def to_debug_dict(self) -> dict[str, Any]:
         return {

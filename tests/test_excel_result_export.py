@@ -74,7 +74,7 @@ class ExcelResultExporterTests(unittest.TestCase):
                 detail = workbook["材料明細"]
                 summary = workbook["材料彙總"]
                 self.assertEqual(
-                    tuple(detail.cell(4, column).value for column in range(1, 13)),
+                    tuple(detail.cell(4, column).value for column in range(1, len(DETAIL_HEADERS) + 1)),
                     DETAIL_HEADERS,
                 )
                 self.assertEqual(

@@ -226,7 +226,31 @@ relationship point／station，不修改來源軸。配對 confirmation 與 sour
 
 Recognition core 不依賴 Dialog、Preview 或 Review Workflow。
 
+DXF 圍令來源分組由 `layer_roles.py` 提供 pure 用途投影與查詢：`waler` 是
+第一層、`waler_secondary` 是第二層，兩者的工程角色仍是 `waler`。唯一持久
+依據是 DXF state 的來源圖層分類，不在 Waler Project row、Domain 或 Solver
+新增組別欄位。Importer 的 HATCH suppression、connected LINE merge、outline／
+rail consolidation 與 envelope recovery 保持 layer/root scope；跨 layer candidate
+dedup 再以組別隔離，之後合併為同一 engineering collection 做既有工程檢核。
+組別不提供高程、材料或連接豁免。獨立來源高程先於破壞性整合恢復，僅同有效高程的獨立構件可再依原規則整合；不同高程的平面重疊不產生彼此的工程 blocker。
+
+Workflow 擁有完整用途分類、同 fingerprint cache eligibility 與第二層 confirmation
+discriminator；兩組 signature 均包含高程規則版本與相關有效高程事實。Dialog 的清單 filter 和九個
+Preview display items 只建立投影，使用相同 pure 組別查詢，不能改 canonical
+ReviewItems、diagnostics 或完成資格。兩組的 display keys 與 source usage token
+同名，但 display visibility 只保存在本機偏好，不是另一份來源分類。
+
 ## 4. Major Components and Ownership
+
+工程資訊編輯由 Application `EngineeringInputEditing` 協調：`engineering_facts` 建立 scoped Solver input 投影、`engineering_result_changes` 改接統一歷史保留／pending 交易、`member_result_rename` 及 `engineering_dxf_binding` 依已確認 schema 原子轉移 ID 引用。Application 的 `engineering_draft.parse_engineering_draft` 解析完整工程草稿並重用既有局部規則；Main 負責 UI、確認與一次 outcome 採用，不實作 Solver 工程規則。
+
+Application `member_input_validation` 提供編輯與全案共用的本構件長度／位置 predicate；原允許的草稿空欄與全案完整性分開。`project_checks.check_project` 產生一次性的唯讀 `ProjectCheckReport`，以 `ProjectDataValidator` 保留全案基本 gate，以 `ProjectSolverReadiness.scoped_check` 附計算種類／member ID／Zoning 的準備範圍。Main 驗證按鈕呈現全部，四個自動入口以同一報告判定自己的操作。報告不持久化、不作另一份正式 truth，不呼叫搜尋或材料算術；準備階段使用既有私有 builder 核心，公開 builders 仍保留基本 gate，不反向呼叫報告造成循環。人工布局及固定鄰支的工程語意不由自動準備報告改寫。
+
+Presentation 的 `member_draft.EngineeringMemberEditing` 持有唯一 active `MemberDraft`：原構件身份、row／高程／來源基準、raw values、版本與未套用狀態。詳情、inline、Jack 子設定與斷點共享此 owner；三分支守衛先結束 cell 輸入，再明確套用／放棄／留在編輯。草稿不是 Project truth，不寫入 schema 或 Solver snapshot；工程解析在 Application，成果效果仍由既有 EngineeringInputEditing 交易負責。
+
+`ProjectResultModel` 以 `ResultHistory` 擁有方案、批次、唯一選用與最新驗證，分開保存來源分數／診斷與目前工程結論。原 version 1 `lifecycle` 僅用於舊檔結構驗證與相容投影；其來源可適配，舊 aggregate／verdict 不當作目前證明。保存不猜過去次數、不呼叫 evaluator；最新 proof 過時時改為 pending。
+
+工程交易先準備所有可失敗工作，`SolverOperationRegistry.stage_invalidation_barrier()` 再撤銷全部 current snapshot eligibility；Main 採用完整 prepared state 後才通知 listener／合作式取消 running worker。listener 例外不會阻止其他通知，也不回滾正式 state。無成果 effects 不碰 registry／cache；不引入 member scope registry、live ID alias 或 cache rekey。
 
 | Component | Responsibility | Owns | Does not own |
 | --- | --- | --- | --- |
@@ -234,12 +258,14 @@ Recognition core 不依賴 Dialog、Preview 或 Review Workflow。
 | `DXFImportDialog` | DXF Review 畫面、preview、選取與使用者確認 | Selection、viewport、Tk variables、temporary UI draft | WCS result、ReviewItem、confirmation、exclusion |
 | `DXFReviewWorkflow` | 一次 live DXF Review session 的正式 workflow | WCS result、projected result、manual replay、confirmation、exclusion | Tkinter widgets、ProjectDataModel、Solver result |
 | `ProjectDataModel` | 正式可變 Project input model | Walers、Struts、Braces、Inventory、Material Specs | Solver result、DXF provenance、UI widgets |
-| `ProjectResultModel` | 正式 Solver result state 與 persistence projection | Result items、visibility、calculated time、material usage | Solver 搜尋、Project input、UI selection |
+| `ProjectResultModel` | 正式 Solver result state 與 persistence projection | Plan records、batches、selected map、current validation、求解時間及材料投影 | Solver 搜尋、Project input、UI selection |
 | `ProjectService` | Project use cases 與 persistence coordination | DXF apply transition、payload、hydration、save/load/relink workflow | Tkinter interaction、Preview refresh |
 | `MaterialSpecEditing` | 材料規格 definition 的 rename、Usage／delete 驗證、引用同步及 staged invalidation | Material Specs／Inventory／Waler／Strut 的單次編輯 transaction 與 structured outcome | MessageBox、Treeview、UI refresh、session cache storage |
 | `SupportPlanEditing` | 人工支撐方案修改與重新評估 | Edit context、piece validation、staged solution | Editor widgets、結果 Treeview |
 | `WalerPlanEditing` | 人工圍令方案修改、合法性與重算 | Waler edit validation 與 staged plan | Editor widgets、結果顯示 |
 | `SupportInputBuilder` | Project geometry → Support Solver input | Input transformation 與 builder validation | Support optimization |
+| `domain.support_common_regions`／`support_projection_numeric` | 共同投影frame、逐member實體Jack facts、certified spacing predicates；不含重疊／共同區域mapping | 工程規則、數值誤差界與immutable comparison facts | UI、persistence、搜尋流程 |
+| `application.support_comparison` | 成果語意及保存證據的唯讀投影、完整重算 marker producer | Typed provenance／status／evidence issues、export source join contract | 載入時重算幾何、改寫已存 engineering verdict |
 | `WalerInputBuilder` | Project geometry → Waler Solver input | Forbidden-point projection、inventory input preparation | Waler optimization |
 | `OptimizeSupportZone` | 支撐分區最佳化 use case | Candidate-cache policy、搜尋階段、diagnostics orchestration | Tkinter、Project persistence |
 | `OptimizeWaler` | 單根圍令最佳化 use case | Config、staged search、result merge、diagnostics | Tkinter、Project state |
@@ -293,14 +319,18 @@ flowchart TD
 | State | Authoritative owner | Presentation 可持有的內容 |
 | --- | --- | --- |
 | Project input | `ProjectDataModel` | Treeview projection、cell editor draft |
-| Solver result | `ProjectResultModel` | Tree selection、顯示文字、可見狀態操作 |
+| 正式 Waler／Strut／Brace 高程 | `ProjectDataModel.member_elevations` | Main 單一構件整筆 MemberDraft（含中心高程） |
+| Live Review 高程與四組歷史 | `DXFReviewWorkflow.member_elevations` | Snapshot 高程／組可用性、四列未勾選草稿與個別欄位 |
+| Solver result | `ProjectResultModel` | Tree selection、顯示文字、選用 action 的 UI 投影；正式 selected map 由 Application 擁有 |
 | Live DXF Review session | `DXFReviewWorkflow` | Read-only snapshot、selection 與 UI draft |
+| DXF Preview 高程顯示選值 | Live `DXFImportDialog` Presentation | 全部／未設定／整數 mm 單選；僅當次 session，非工程 assignment |
 | DXF WCS canonical result | `DXFReviewWorkflow.world_result` | Read-only snapshot |
 | DXF active projected result | `DXFReviewWorkflow.result` | Read-only snapshot |
 | DXF problems／ReviewItems | `DXFReviewWorkflow` | Treeview projection、目前選取項目 |
 | DXF confirmation／exclusion／manual replay | `DXFReviewWorkflow` | 操作狀態與 staged impact 顯示 |
 | DXF coordinate origin | `DXFReviewWorkflow` | 座標設定視窗的 temporary draft |
-| Preview viewport／hover／selection | Presentation | 完整 UI state |
+| Main preview selection | `SupportInputApp` Presentation projection | Stable `PreviewTargetKey`；不保存 artist identity |
+| Main preview surface／viewport／hover | committed `MainPreviewSurface` | 每個 surface 自有 viewport、home、toolbar history、callbacks 與 artists |
 | Paused serialized DXF resume state | Main／Application session（live session 已關閉） | 狀態與繼續 Review 操作的 UI projection |
 | Durable DXF Review state | Project payload／persistence boundary | 載入後交給 Application session；恢復 live session 時交給 Workflow |
 | Solver runtime cache | Main application session | Solver Dialog 可詢問是否載入相同條件結果 |
@@ -308,11 +338,23 @@ flowchart TD
 
 DXF Dialog 透過 immutable `DXFReviewSnapshot` 取得 Workflow projection。Workflow command 成功後，Dialog 重新取得 snapshot 並刷新畫面，不直接修改正式 Review fields。
 
+`preview_visibility.py` 只讀目前 result provenance 與 snapshot 已解析的有效高程，派生選項、構件與來源顯示索引；不解析 owner 綁定、不補零、不回寫。高程切換僅更新 Preview 工程層、來源 state 與必要 overlay，不刷新清單或工程資訊面板。正式資料重建後由 snapshot 同步安排必要的 Preview 完整投影；選值不進本機偏好、paused Review 或 Project。
+
 Live Review session 存在時，authoritative state 始終屬於 `DXFReviewWorkflow`。Review 暫停且 Dialog 關閉後，Main／Application session 接手 serialized resume state；專案儲存後，durable state 位於 Project payload 與 persistence boundary。再次繼續 Review 時，新的 `DXFReviewWorkflow` 驗證並恢復該狀態，重新成為 live state owner。
 
 Project load 時，`ProjectService` 先建立完整 `HydratedProject`，Main 再一次採用 Project input、result、DXF state 與 workflow status。
 
+中心高程 parser／formatter／具單位查詢值及整數 mm 完全相等必要條件在 Domain `member_elevation.py`。Review 的純分組、來源身分與恢復由 `dxf_import/member_elevations.py` 處理，Dialog 不持有第二份正式 assignment。Importer 的來源清冊與 `elevation_context.py` 在整合、候選及證據判定前供應有效高程；已證明的來源→canonical 綁定共用同一筆 assignment。使用者個別高程命令只接受目前唯一的適用構件，Dialog 不提供整合前來源編輯或來源候選切換；舊版已分離來源及其高程仍按原契約恢復，不因入口移除被合併或清除。辨識用途分組沿用圍令第一／第二層，不新增其他構件層別。人工身分沿用既有 replay key；雙 Beam 使用 assembly／axis slot，身分碰撞拒絕採用／保存，無 key 值僅 session 有效。關係重驗由 `elevation_relations.py` 投影；confirmation signature 保留原事實並加入規則版本、高程及所有 Beam slots，不含組歷史或草稿。
+
+Application `member_elevations.py` 負責三類正式 metadata 驗證與完整 model staging。DXF 的同次 row conversion 同時回傳來源 member→正式 ID mapping；`ProjectService` 透過 DXF port 採用可持久化值，不自行猜來源。JSON 使用 schema 5／Review 2、既有 TABLE_SPECS／row shape；選用頂層 `member_elevations` 與 Review `center_elevations` 各為 format version 1。正式 metadata 引用必須唯一有效，Save／Save As 在任何 Project、backup、DXF asset 寫入前驗證，非法引用拒絕保存且不自動刪除。角撐／托梁的可編輯高程由本次 DXF state 保存，重建所需固定來源快照另存於 Project 限制來源 metadata；Project 不開放第二次 DXF 匯入，無跨匯入批次歷史。
+
+`engineering_constraints.py` 管理選用 typed `engineering_constraint_sources` v1；DXF port 使用同次正式 mapping 保存固定輔助幾何與來源高程，`engineering_constraint_projection.py` 只以當前 Main rows／IDs／高程重建已記錄的 contribution，不重開 completed Review。Main 舊 scalar 缺來源不設 blocker；Main／CAD 明確寫值與清零同步取代該欄來源。共用輔助幾何及 duplicate comparator 在 Domain，Application 不依賴 DXF importer。
+
+`ProjectDataValidator` 是全案計算 gate；公開 builders、人工重算與當前資料 adoption guard 共用它。`engineering_facts.py` 的私有局部投影攜帶高程及來源 context，供工程修改比較有效資格，不執行全案 gate 或搜尋。成果的選用 `elevation_rule_evidence` v1 由 Application 在成功採用的實體布局範圍建立，保存規則版本、正式引用及有效輸入簽章；UI／Excel／DXF 共用未驗證狀態，不把序列化當成新工程檢核。
+
 Material Spec definition 編輯時，`MaterialSpecEditing` 以完整 deep copy 建立短期 staged `ProjectDataModel`，包含不進入 Project JSON 的 runtime-only attributes；它不透過 persistence projection 重建 model。成功 outcome 同時提供 staged `ProjectResultModel` 與 cache／refresh effects，Main 只進行一次採用及 UI projection。staged models 在採用前不是第二份 authoritative truth，失敗或取消後即丟棄。
+
+Main preview host 在穩定狀態最多只有一個 committed active interactive surface：啟動時為 embedded，另開視窗成功後為 popout，主畫面改用不含 Matplotlib 資源的純 Tk placeholder。surface 切換採 stage／render／generation barrier／commit；staged target 不進入一般 active routing。commit 後舊 surface 立即失效並完整釋放 Figure、Canvas、toolbar、Tk／Matplotlib callbacks 與 widget。正式 Project／Result 仍是 renderer 唯一資料來源；短生命週期 export-only surface 重用同一 renderer，但不會 commit 或成為 active surface。
 
 Main 採用 transaction outcome 時，commit boundary 只替換 plain runtime
 references 與 scalar metadata；property setter、Tk variable、callback、collection
@@ -320,6 +362,8 @@ mutation、filesystem 與 UI refresh 都不在 commit 內。UI projection 失敗
 commit 的正式 state，而是由 Presentation 的 `projection_stale` guard 鎖住後續
 mutation，直到使用者執行「重新整理全部畫面」且五張輸入表、Results Tree、材料
 摘要、Preview、Project／DXF／CAD status、selection 與 action state 全部成功重建。
+
+Changed-fingerprint Review 復原的 member 配對由 `review_recovery.py` 管理；純 `recovery_source_geometry.py` 只以完整相同來源集合、來源圖層／用途及逐段原始 WCS 幾何提供備援證明，沿用原 matching 容差、唯一性及候選不重用契約。證明不寫入 workflow、不搬高程或採用關係；舊高程／綁定／確認仍依 changed-source 規則重驗，候選完整 state 只在原接受交易中採用。既有 SourceGeometry 已保存必要證據，不增加 persistence 格式。
 
 ## 7. Major Data Flows
 
@@ -371,14 +415,18 @@ flowchart LR
     Persistence --> Json[project.json]
     Persistence --> Managed[source/source.dxf]
     Json --> Load[ProjectService.load_project]
-    Managed --> Load
-    Load --> Hydrated[HydratedProject]
-    Hydrated --> Main[SupportInputApp adopts state]
+    Load --> Prepared[Prepare and validate canonical payload]
+    Prepared --> Hydrated[HydratedProject]
+    Hydrated --> Inspect[Inspect managed DXF]
+    Managed --> Inspect
+    Inspect --> Main[SupportInputApp adopts state]
 ```
 
 Save 時，`ProjectService` 建立正式 payload；Persistence 驗證 schema 與 Domain rows，並以 staged files 保存 JSON 與 managed DXF。驗證成功後才替換正式檔案。Project JSON 維持 `.tmp`、atomic replace 與 `.bak`；managed DXF rollback 成功後清除 `.rollback`，rollback 失敗則保留該 recovery artifact 並回報絕對路徑。下一次 save 若發現既有 `.rollback`，會在建立 temp 或替換檔案前拒絕。
 
-Load 時，Persistence 驗證 JSON 並檢查 managed DXF；`ProjectService` 建立 `ProjectDataModel`、`ProjectResultModel` 與 DXF lifecycle state，最後由 Main 採用並刷新 UI。
+Load 時，`ProjectSerializer.prepare_for_load()` 先檢查版本，只有明確 schema 3 委派 Application 的純資料 `schema3_project_adapter.py` 轉換已知舊 rows／scalar 成果，再完整驗證現行表示；`validate_for_load()` 委派同一入口並維持原回傳契約。adapter 不讀檔、不依賴 Infrastructure／UI、不執行搜尋或工程 evaluator。schema 4／5 不使用這個補值例外。
+
+`ProjectService` 用同一份 canonical payload 建立 `ProjectDataModel`、單一 `ResultHistory` 與 DXF lifecycle state，完成 staged hydration 後才進行既有 managed DXF inspection／repair，最後由 Main 一次採用並刷新 UI。raw JSON 不被改寫或成為另一份可編輯工程真相；舊計算資訊只作歷史來源，不能反向覆蓋目前工程輸入。開啟不 dirty，明確保存仍寫 schema 5。
 
 ## 8. Accepted Architecture Debt
 
@@ -425,3 +473,31 @@ Architecture tests 保護責任與依賴方向，不保證所有檔案都小，�
 3. 是否繞過既有 Application use case。
 4. 是否讓 Domain 或 Algorithms 知道 GUI／檔案格式。
 5. 是否需要新增 architecture test 防止 boundary 回退。
+
+## 單支支撐重算的責任分工
+
+`single_support_input.py` 建立獨立 session 輸入、辨識正式已勾來源與最近作用鄰支；共同方向與完整幾何排序沿用 `SupportInputBuilder`。`support_candidate_pool.py` 抽出原分區 Phase 1 的 cache／生成協調，供 `OptimizeSupportZone` 與 `OptimizeSingleSupport` 共用，沒有新增搜尋政策。
+
+`optimize_single_support.py` 只生成目標完整單位並呼叫既有 certified pair evaluator。`single_support_adoption.py` 重建語意 baseline、重新驗證候選，在目前正式 state 的副本準備新的逐構件方案、批次、選用、時間及保存投影。Main 將結果與 staged cache 一次提交，再刷新畫面；提交後 projection 失敗維持新 state 與既有 guard。
+
+`SingleSupportSolverDialog` 沿用 thread bridge 與 `SolverOperationRegistry` 的 `single_support` kind。Run 不提交成果或 cache，Apply 才採用；工程修改有成果 effects 時仍全取消、兩類 cache 全清空，沒有 scoped registry。局部搜尋配對資料只存在 Dialog session；正式採用轉入共用 schema 5 歷史，再排程一次完整結果驗證。
+
+## 設計分區與型式的 ownership
+
+`domain/support_design.py` 定義不可變清冊及純解析，`domain/section_width.py` 提供 H 斷面寬度與 1 mm 非阻擋比較。`ProjectDataModel.support_design_settings` 擁有已採用清冊，row Zoning 是唯一正式歸屬；`DXFReviewWorkflow.support_design_state` 另擁有 Live Review 清冊與來源指派。兩者不互相同步。
+
+中立的 `SupportDesignSettingsDialog` 接收 immutable context 與提交 callback，Main／Review adapters 各自提供成員與資格。Main 接受全部正式 Strut；Review 使用 DXF-owned 唯一來源與既有 ReviewItem 資格，不要求已人工確認。共用元件不讀取 importer 或另一個 owner。
+
+`support_design_editing.py` 準備完整 Project 交易並比較 baseline；`support_design_result_changes.py`、工程編輯、材料定義與 CAD adapter 都改接 `history_input_changes.py` 的保留／pending 交易。換料不立即重驗 issue，改派不拆容器。正式提交保留 registry barrier、合作取消、兩類 cache 清除與 projection guard；一般修改不再要求清成果確認。`support_design_import.py` 的設定清冊、resolver、寬度比較、首次匯入 mapping 與 Review ownership 維持原責任。
+
+型式改號的不可變轉換及引用同步由 `domain/support_design.rename_support_form` 提供；共用 Dialog 先驗完整草稿，再採用改號結果。Application 的 `support_design_result_changes.py` 僅在完整清冊替換及全部工程語意皆等價時，將仍有效的 ResultHistory 驗證 proof 轉接至新設定，沿共用歷史交易提交；全域 semantic input、proof 格式及規則版本不變。這不呼叫 evaluator、不修改唯讀 result_items 或新增批次，原 pending／過期證據不會因此通過；真實材料／歸屬變更仍統一 pending。GUI 的接續選取、焦點、捲動與寬度面板只屬 Presentation。
+
+Project schema 5 保留選用 top-level `support_design_settings` v1，缺省保持 legacy。schema 4 的 retained source 只由舊格式 contract／讀取 adapter 處理；相同 set_id 跨分區轉為同一批次，schema 5 不寫回該欄位，也不以它決定目前 shared 合法性。
+
+## 方案歷史及目前驗證的 ownership
+
+`ProjectResultModel` 擁有一份 `ResultHistory`：不可變的 `PlanRecord` 完整排列、`CalculationBatch` 來源、每構件唯一選用與最新驗證。相容 `result_items` 是可複製、與正式模型隔離的唯讀投影；所有修改須回到 staged Application API，不可改投影充當提交。
+
+`result_validation.py` 負責不可變 snapshot、適用簽章及原子發布；`result_validation_context.py` 建立攜帶必要高程／來源相依的目前工程投影；`result_validation_engineering.py` 重用 Domain／Algorithms 的固定排列 predicate。完整幾何先建鄰接，再套目前選用，缺失中間成員不 bridge。舊 worker 在 input／layout／selection／rule signature 改變時丟棄，不自動重跑。
+
+`manual_result_history.py` 保留同案人工覆寫與必要 shared 原子性；Editor 僅評估 draft 單支，不自動重算組合。`result_status.py` 供雙頁籤、主／popout renderer、材料摘要及 exporters 使用同一目前狀態。保存與匯出只做結構驗證及投影，不呼叫工程 evaluator。Infrastructure 維持暫存、重讀驗證、atomic replace 與 rollback，Domain／Algorithms 不依賴 GUI 或檔案。

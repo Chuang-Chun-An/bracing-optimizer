@@ -55,6 +55,8 @@ flowchart LR
 
 此圖表示資料流，不表示 `SolverInputBuilder` 主動執行最佳化。
 
+公開 builders 取得計算輸入前，會共用 `ProjectDataValidator` 的全案 gate：正式 Waler／Strut／Brace 必須有有效整數 mm 高程，指定關係須同高程且符合原幾何規則，不得有同高程 duplicate。單支重算、人工重算、cache 使用與新結果採用前也檢查目前全案資料。Application 先重建有來源的 DXF 托梁／角撐 contribution；舊未附來源的輔助 scalar 仍直接使用原值。Zoning 可混合高程，共用布局兩支則須同高程。高程只決定工程輸入資格，不修改 Algorithms 評分、權重、候選數、Beam Width、Seed 或搜尋階段。
+
 主要 Solver 分為三條流程：
 
 ```mermaid
@@ -113,11 +115,11 @@ Support Solver 分為兩個階段。
 主要工作包括：
 
 - 建立 Steel length multiset。
-- 配置一支 Jack 與可選 Shim。
+- 依 JackCount 配置一或兩支 Jack 與最多一塊可選 Shim；雙 Jack 間至少一段可購買 Steel。
 - 搜尋 Steel 排列順序。
 - 依 Steel／RC Waler 類型產生 Jack／Shim 位置。
 - 驗證 gap、joint、forbidden zone 及材料長度。
-- 依 `TargetJackRegion` 篩選自動候選。
+- 依 `TargetJackRegions` 篩選自動候選。
 - 保留 Jack 位置及材料型態具多樣性的候選。
 - 最多保留 100 個候選進入 Phase 2。
 
@@ -126,8 +128,7 @@ Support Solver 分為兩個階段。
 Phase 2 從每個 geometry-based optimization unit 的候選中選一個 unit candidate；一般 unit 含一支 Strut，`SharedLayoutGroup` unit 含兩支 physical Struts。Phase 2 檢查：
 
 - `SharedLayoutGroup` 是否共用相同 ordered layout。
-- 相鄰、非雙路支撐的 Jack center 是否至少相距 500 mm。
-- Jack region 是否協調。
+- 幾何相鄰units的全部physical Cartesian Jack pairs沿共同支撐方向投影後是否至少相距500mm；區域不同亦比較，不加region penalty。
 - 全區材料比例是否接近目標。
 - 候選組合是否具有足夠搜尋穩定性。
 
@@ -138,7 +139,7 @@ Phase 2 從每個 geometry-based optimization unit 的候選中選一個 unit ca
 - Strut 總長。
 - Column stations。
 - Beam stations。
-- `TargetJackRegion`。
+- `JackCount` 與 canonical `TargetJackRegions` multiset。
 - `MaterialSpec`。
 - 兩端 Waler 類型。
 - 可購買 Steel lengths。
@@ -156,7 +157,9 @@ Phase 2 從每個 geometry-based optimization unit 的候選中選一個 unit ca
 - Phase 2 搜尋階段。
 - 搜尋升級與 diagnostics。
 
-最終輸出為 `GlobalSolution`。
+最終輸出為 `GlobalSolution`。`SupportPlan.jack_placements` 是全部實際 Jack 的 immutable `(piece_index, center, region_id)` facts（含零支或超額 invalid 布局），沒有 scalar fallback。完整 `validation_issues`（code／message／facts）與 `not_evaluable_checks` 同源保存；primary reason gates 只影響簡短回饋，不中止其他安全 checks。
+
+同Zoning的所有physical From→To方向必須一致（含shared lanes）：全正／全負可用，混向在Phase1／cache前及人工adjacency rebuild時拒絕。無向5°與排序投影1mm規則保留；普通長差不限，兩端錯開、端點接觸或完全分離均不要求共同overlap。Shared內部5mm限制及精確Waler relationship保持；普通Struts不要求相同Waler IDs。
 
 ---
 
@@ -175,7 +178,7 @@ Multiset 只描述：
 
 一個材料組合還包含：
 
-- 一支固定長度 600 mm 的 Jack。
+- 依 JackCount 的一或兩支 600 mm Jack；DP 扣除 `JackCount × 600`，prescore 按全部實體 pieces 算。
 - Shim：`0、100、150、200、300 mm`。
 - Support gap：`0～150 mm`。
 
@@ -262,7 +265,7 @@ RC 端的 terminal Shim 與第一段相鄰 Steel boundary，是端部 `1600 mm` 
 
 每個完整 layout 會建立 `SupportPlan` 並驗證：
 
-- Jack 數量必須剛好為一支。
+- Jack 數量必須等於 JackCount（1 或 2）；兩支間至少一段正長且可購買 Steel。
 - Jack 長度必須為 `600 mm`。
 - 非零 Shim 長度必須為 `100、150、200、300 mm` 之一；`0` 仍表示沒有 Shim piece。
 - 非零 Shim 數量最多一塊，且 placement 必須符合兩端 Waler 類型。
@@ -272,18 +275,19 @@ RC 端的 terminal Shim 與第一段相鄰 Steel boundary，是端部 `1600 mm` 
 - Joint 不得落入 Column exclusion。
 - Joint 不得落入 Beam exclusion。
 
-合法方案再計算正式單支分數。
+可解析方案（包含工程 invalid）均完整計算 joints、gap 與既有 score inputs。全部實際 Jack 各自套用 `<2500 mm` 端部 preference，每支加 5000；actual0 為0、超額逐支累加（使用者 A 決策），count mismatch 仍 invalid。其他 scoring formulas／weights 與 legacy RC legality／scoring 分離語意不變。
 
-Reason 使用固定優先順序：Jack count、Jack size、Shim count、Shim size、Shim placement、gap、forbidden joint、Steel length。前四個 gate 只簡化 reason，不會中止完整 evaluation 或既有 scoring inputs；`count_forbidden_piece_joints`、invalid penalty 與 score breakdown 仍完整計算。自動候選只使用上述合法尺寸，因此候選集合、score components、total score 與排序不變；人工或直接呼叫送入錯誤尺寸時，plan 會變為 invalid，且只依既有公式加入 invalid penalty。
+Reason 使用固定優先順序：Jack count、Jack size、Shim count、Shim size、Shim placement、Jack separation、gap、forbidden joint、Steel length。前四個 gate 只簡化 reason，不會中止完整 evaluation 或既有 scoring inputs；`count_forbidden_piece_joints`、invalid penalty 與 score breakdown 仍完整計算。自動候選只使用上述合法尺寸，因此候選集合、score components、total score 與排序不變；人工或直接呼叫送入錯誤尺寸時，plan 會變為 invalid，且只依既有公式加入 invalid penalty。
 
-### 4.5 TargetJackRegion
+### 4.5 JackCount 與 TargetJackRegions
 
-`TargetJackRegion` 是 User／Solver Preference，不是人工方案的 hard constraint。
+`TargetJackRegions` 是 User／Solver Preference，不是人工方案的 hard constraint。
 
 目前自動 Phase 1 的行為是：
 
 - 先建立並驗證完整 layout。
-- 只保留 `jack_region_id == target_jack_region` 的自動候選。
+- 完整 local ordered placement region tuple 必須逐項等於 canonical target multiset，包含重複個數；不任意換區。
+- `[2,2]` 不去重，`[2,4]` 不能只檢查第一支。
 - 不符合 target region 的方案不進入 Phase 2。
 - Target region 本身不加入 `SupportPlan.score`。
 
@@ -295,7 +299,7 @@ Reason 使用固定優先順序：Jack count、Jack size、Shim count、Shim siz
 
 保留策略會嘗試涵蓋：
 
-- 不同 100 mm Jack center buckets。
+- 完整 Jack placement 組合的 100 mm buckets；第一支相同而第二支不同仍是不同組合。
 - 各 bucket 中不含 under-4000 Steel 的代表方案。
 - 不同 Steel orders。
 - 不同 Jack／Shim order。
@@ -317,6 +321,20 @@ Reason 使用固定優先順序：Jack count、Jack size、Shim count、Shim siz
 最後仍會按正式 candidate sort key 排序。
 
 `Top 100`、bucket 大小與 diversity quota 都是 Search Heuristic。
+
+### 4.8 RequiredJoints 的受限制搜尋
+
+普通支撐三槽皆空、shared 六槽皆空時，Phase 1 保留原有路徑與快取鍵。非空設定使用 `required_support_search.py` 的完整構件 prefix DP，再執行固定 combo 的 full-piece beam。必要交界與同區完整 Jack 側別在展開及材料組合截斷前生效，完成布局再經正式 evaluator 及全部自動 targets；不以無限制 Top N 作事後 filter。
+
+`preflight_required_joints` 在建立算術集合前先委派 Domain 的 `validate_required_joint_target_directions`。每槽只計存在目標，inside 至少一個 t≤c、outside 至少一個 t≥c 即通過；存在目標非空且全部反向才以 `REQUIRED_JOINT_SIDE_TARGET_CONFLICT` 回報每槽一筆 facts，保留完整存在目標及重複。沒有存在目標不新增方向錯誤，仍由目標不存在 gate 拒絕。此為設定一致性，不修改 layout evaluator、score、cache identity、候選保留或搜尋政策。兩種支撐 use case 均在候選池／cache lookup 前檢查全部目標 lanes；單支不對固定鄰支新增自動 target gate。分區對方向衝突回 `validation_failed`／`PREFLIGHT`、Phase2 未執行；單支沿既有 ValueError 通道，兩者保留原成果與正式快取。
+
+搜尋前 `preflight_required_joints` 用有效 Steel 尺寸的無界 prefix 可達超集合、至多 JackCount 支600mm Jack與最多一塊合法 Shim 檢查必要算術條件，並納入 side／target 的 prefix Jack count 界及無條件 Column／Beam 禁區。它不使用候選／beam容量作不可達證明。目前500mm料長級距下4780不可達，同區單Jack在4500以內亦不可達；4750可能由4000+600+150組成。預檢通過不保證多點完整布局有解。警告在 cache lookup／Phase1／Phase2 前停止整次操作；人工可解析 invalid 布局仍可保存。
+
+State identity 包含完整 ordered prefix、兩 lane validation contexts、預留 Shim／From／To 模式、pending Jack 與固定 combo 的 remaining multiset。Sum 只作容量桶，全部模式合計每桶最多既有60 states；Steel 最多20件。受限制桶含 Jack／Shim，與原 Steel-sum 桶的覆蓋不同，容量截斷不宣稱等價合併或不失解。DP 取得 witness 後沿原 prescore／多樣性 selector 保留最多100 combos，每 combo beam 預設50、完成布局保留最多20，最終最多100；witness 計入同一 beam 容量。Scoring、權重、seed、Phase2 stages與相鄰500mm規則維持。
+
+Shared 每個 member 的搜尋保留完整 lane contexts，最多六點 transient 聯集與逐 lane side predicates。共同布局須通過兩 lane evaluator，再以目前 member 的 Gap／score 建立候選及既有 shared signature intersection。Phase1 cache key 加入 `required_joints_nominal_v1` 與兩 lane 完整條件；slot 換序語意等價可重用布局，但依目前 own slots 重建診斷及 member verdict／score。
+
+Diagnostics 分開 identity duplicates、位置穿越／種類／側別淘汰、engineering／target pruning、DP／beam 容量截斷、完整 invalid／target mismatch、retention及shared／Phase2失敗，並保存目前槽位、側別端點／不適用 facts與規則版本。DP、combo beam及操作提交前維持 cancellation。有限搜尋找不到時明示「本輪未找到」，不宣稱無解，不放寬條件或採用部分 result／cache。
 
 ---
 
@@ -344,7 +362,7 @@ Ordered unit N → assembled unit candidates
 - material spec。
 - shared layout group。
 
-`SupportInputBuilder` 先對同一 Zoning 的 physical axes 執行 `5°`／`5 mm` pairwise validation，以全組幾何建立共同方向，將 normal Strut midpoint 或 shared unit 的兩 lane midpoint center 投影到 row direction，並拒絕 `<= 1 mm` 的 projection tie。成功後才建立 ordered adjacency contract；Project row、UI、ID 或 input order 不作 fallback。
+`SupportInputBuilder`驗證physical axes方向差≤5°及同向，再把普通midpoint或shared兩lane midpoint center投影到row direction，拒絕≤1mm排序tie。普通長短／錯開／無重疊均允許，shared內部5mm限制保留。成功後建立ordered units、consecutive pairs及共同投影frame；不建立柱列／target mappings，Project row、UI、ID或input order不作fallback。
 
 ### 5.2 SharedLayoutGroup
 
@@ -366,7 +384,7 @@ Phase 2 選擇時，同一 group 的 Struts 必須使用相同 ordered piece lay
 
 同一雙路支撐群組的兩支 Strut 彼此不套用 500 mm Jack spacing 檢查。
 
-兩 lane candidate 的 `jack_center` 必須相同；不一致時回傳 `SHARED_JACK_INVARIANT_VIOLATION`，不任選其中一支。Group-level Jack region 使用共同 station 與兩 lane 合併後的 `pile_centers` 呼叫既有 `get_jack_region_id()`；Strut length 不參與此計算。
+兩lane candidate的完整Jack piece_index／local center sequence必須一致（具名absolute tolerance 1e-9mm、rel_tol=0）；任一位置不一致回`SHARED_JACK_INVARIANT_VIOLATION`。既有merged effective piles及各lane RequiredJoints contexts只供local constraints。每lane每actual Jack按自己的From／To與local center產生獨立projection fact，不用第一lane、代表線、平均值或長度縮放；不要求共同region／boundary mapping或兩lane交集range。
 
 ### 5.3 Global Beam Search
 
@@ -388,11 +406,17 @@ Phase 2 只比較 geometry contract 中的 consecutive unit pairs。一般 Strut
 
 若兩者不是同一 `SharedLayoutGroup`：
 
-- Jack center 距離 `< 500 mm`：組合不合法。
-- Jack center 距離 `= 500 mm`：可接受。
-- Jack region 不同：加入 region consistency penalty。
+- 全部physical Cartesian pairs：投影距離`<500mm`不合法，`=500mm`接受；不以local region／target／ordinal篩選。
+- region_difference／region_penalty均為0，不加跨區preference或同支Jack距離新限制。
+- 無neighbor或相鄰某側零actual Jack才無pair、distance=None；不跨越空unit建鄰居。Global minimum取全部實際pair records並保留全部並列來源，不從flattened centers補算。
 
-500 mm 比較的是兩 unit `jack_center` station 的絕對差，不是二維空間距離。Spacing 與 Jack region consistency 使用完全相同的 pair set；SharedLayoutGroup 內部兩 lane 不形成一般 adjacency pair，每個對外 boundary 只計算一次。
+500 mm 比較共同縱向上的實際投影差，不直接相減 local centers。SharedLayoutGroup 每個對外 boundary 一次枚舉全部 physical pairs，內部不比較。最低距離取同一批 predicate outcomes，formatter 不重算。
+
+數值政策由Domain `support_projection_numeric.py`持有：1e-9mm只觸發refinement，完整expression誤差界無法證明時依序Decimal80／160／320位，exact identity可直接證明；不確定則`NUMERIC_PROJECTION_UNRESOLVED`中止整次操作，沒有candidate fallback或cache adoption。Frame不執行overlap認證，local 1mm dedup／橫向tie不可挪作spacing容差。Formatter讀certified verdict，不用materialized float重新判定。
+
+自動求解只保留每支local targets存在性及既有required preflight，再使用cache與Phase1；shared兩lane仍須相同count／canonical local targets。共同柱列、canonical planes、strict common target及候選後common filter已退役。Phase1 local scoring／候選保留／cache identity／required nominal station不變；wrapper不刪已符合local targets的候選，每次按當前frame重建全部physical projection facts，cache不存其transient值。人工geometry-only builder不套自動target存在／符合性gate；finite可解析工程invalid依既有政策確認保存。
+
+新structured spacing status為`no_neighbor`／`no_actual_jack_pairs`／`applicable_comparisons`；沒有實際pairs時None顯示不適用。新完整producer保存projected-spacing-v1與evidence version2，minimum、全部pair outcomes及來源同次提交。歷史common-regions-v1／version1仍保留原same-common-region audit與no_common_actual_region含義，不改標新語意；legacy未重算與新完整零pair分開。No-op／唯讀／Load／Save／export不重算或升級，保存配對的UI投影由Application取得，Algorithms不讀raw marker。
 
 ### 5.5 Global score and tie-break
 
@@ -400,7 +424,7 @@ Phase 2 的主要 total score 為：
 
 ```text
 所有 SupportPlan.score
-+ 相鄰 Jack region consistency penalty
++ Jack region penalty（本功能固定0）
 + material ratio penalty
 + material concentration penalty
 ```
@@ -462,6 +486,16 @@ DEEP 是目前最大階段。達到 DEEP 不代表已證明工程問題無解。
 
 Fallback 是失敗結果的呈現方式，不是合法方案。
 
+任一支撐有啟用 RequiredJoints 時，Application 不採用此 invalid fallback；缺單支候選、shared交集或Phase2失敗均回傳無可採用結果並丟棄整次 staged cache updates，保留操作開始時 committed state。空設定仍沿上述既有 fallback 行為。
+
+### 5.8 保存成果的評估適用性
+
+工程輸入實質修改由 Application 統一保留全部方案、完整 actual pieces、批次與選用，並把單支及組合判定標待驗證。材料、目標、分區、雙路及高程修改均不直接刪布局或執行 evaluator。舊 GlobalSolution aggregate／diagnostics 是歷史搜尋證據，不能作為目前合法性；最新判定獨立存在 `current_validation`。
+
+明確結果驗證使用當前輸入檢查所有歷史方案及目前完整幾何組合，不改排列、分數、求解時間或選用。缺少中間構件的勾選時不跨越比較，已可評估的其他 boundary 仍完整檢查。共同布局前提、方向或數值不能認證時列明問題，不用空比較宣稱通過。純 member 改名只轉移已知 typed references 與當前驗證身分，不呼叫 evaluator／Solver。
+
+人工 changed edit 只評估 target／同批完整 shared 單位，確認覆寫原方案並使所涉組合待驗證，不呼叫全區比較或重新搜尋。新的單支／全區成果另增批次及方案並自動選用，原 Waler single／global／manual 與 RC 歷史均保留；全域 provenance 按批次保存，不增加搜尋階段、評分權重、Jack 限制或材料政策。
+
 ---
 
 ## 6. Support Scoring
@@ -472,7 +506,7 @@ Fallback 是失敗結果的呈現方式，不是合法方案。
 
 | Component | Classification | Purpose | Current Rule |
 | --- | --- | --- | --- |
-| Jack 數量 | Engineering Hard Constraint | 確保完整 Support layout | 必須剛好 1 支 |
+| Jack 數量 | Engineering Hard Constraint | 確保完整 Support layout | 等於 JackCount（1 或 2） |
 | Jack／Shim 尺寸 | Engineering Hard Constraint | 使用既有固定尺寸 | Jack `600 mm`；非零 Shim `100／150／200／300 mm` |
 | Support gap range | Engineering Hard Constraint | 限制合法餘量 | `0～150 mm` |
 | Forbidden joint | Engineering Hard Constraint | 避開端部、Column、Beam | 任一違規即 invalid |
@@ -482,9 +516,9 @@ Fallback 是失敗結果的呈現方式，不是合法方案。
 | Under-4000 penalty | Solver Preference；權重為 Current Tuning Parameter | 減少小於 4000 mm 的 Steel | 每支 `8,000` |
 | Joint count | Solver Preference；權重為 Current Tuning Parameter | 減少材料接頭 | 每個 joint `1,200` |
 | Jack edge preference | Solver Preference；權重為 Current Tuning Parameter | 避免 Jack 過度靠近端部 | 距任一端 `< 2500 mm` 加 `5,000` |
-| TargetJackRegion | User／Solver Preference | 引導自動配置區域 | Phase 1 filter，不進 score |
-| Adjacent Jack spacing | Engineering Hard Constraint | 維持非雙路相鄰 Jack 間距 | `< 500 mm` 拒絕 |
-| Jack region consistency | Solver Preference；權重為 Current Tuning Parameter | 讓相鄰 Struts 的 Jack region 接近 | region 差值每級 `3,000` |
+| TargetJackRegions | User／Solver Preference | 引導自動配置區域 | Phase 1 filter，不進 score |
+| Adjacent Jack spacing | Engineering Hard Constraint | 相鄰 unit 同區 Cartesian pairs | `< 500 mm` 拒絕 |
+| Jack region consistency | 不適用 | 全部physical pairs只檢查投影間距 | component固定0，不套舊3000權重 |
 | Material ratio | Temporary Solver Heuristic；權重為 Current Tuning Parameter | 暫時平衡 Short／Mid／Long | L1 ratio deviation × `10,000` |
 | Support ratio target | Temporary Solver Heuristic | 提供目前材料分布目標 | 預設 `38% / 40% / 22%`，可調整 |
 | Material concentration | Disabled Metric | 量測單一料長集中程度 | threshold `25%`，weight `0` |
@@ -584,6 +618,10 @@ Builder 仍忠實建立包含 RC 的正式 Waler input。進入 Single Waler opt
 對 eligible non-RC input，`OptimizeWaler` 再建立 `wales.Config`，搜尋與評分行為不變。
 
 Application 先解析 Waler material context：Material Spec 空白時沿用既有預設料長，且每種以 `99` 支近似無限庫存；具名規格則保留使用者輸入的實際 Qty（例如 `5`），不因其不同於 `99` 而警告或改寫。庫存不足時既有的採購語意仍不變。傳入 core 時，省略 `purchasable_lengths` 才表示使用 core 預設；明確空 sequence 表示沒有任何可購買料長，不得再 fallback。
+
+Waler 禁接點接受有限 `int／float`：既有連接投影仍依原規則取得整數 station，角撐距離加減後的浮點值（包含 `.0` 與真正小數）原值保留。Application 共用 `validate_waler_forbidden_points` 驗證，不 round、截斷、clip 或增加距離容差；有限線段外的衍生禁接點亦沿既有距離判斷。bool、字串、null、NaN 與無限值在正式 effects 前拒絕。此契約僅適用禁接點，不放寬總長、材料料長、高程、Jack 或必要斷點等整數欄位。
+
+自動與人工 `validate／recalculate` 使用相同原值交給共用 evaluator，joint-clearance issue 的 `forbidden_point` facts 亦保留原值。例如接頭 6000 mm 到禁接點 5700.4 mm 為 299.6 mm，兩條路徑皆 invalid；5700／5700.0 的 300 mm 等號皆合法。先前人工 round 造成的合法性差異已修復；歷史保存 verdict 不在 Open／Save 時重算，只在明確重算時依原值重新評估。
 
 正式限制包括：
 
@@ -795,7 +833,7 @@ joints、canonical `tail_adjustment` 與 Gap。相同 signature
 保留較低 score，再依 score 與 deterministic signature 排序。Single 對外 rank 仍為
 `1～5`；Global 跨 stage 排名可能大於 5。
 
-Single Waler runtime cache key 以 `waler_tail_adjustment_v2` 作為 schema marker，隔離舊的固定零 adjustment 結果；既有幾何、材料、ratio 與搜尋 policy token 的 tuple shape 不變。這不提升 Project persistence schema。
+Single Waler runtime cache key 以 `waler_forbidden_point_precision_v3` 作為 schema marker，隔離舊有損禁接點鍵與舊 adjustment 結果。禁接點以驗證後原數值排序 tuple 辨識，不再 `int(point)`；5700 與 5700.4 不同鍵，5700 與 5700.0 為同值。其他既有幾何、材料、ratio 與搜尋 policy token components 不變；原有 clear-cache、operation eligibility 與 stale 保護維持。這不提升 Project persistence schema，也不增加其他材料／庫存 key context。
 
 ---
 
@@ -983,7 +1021,7 @@ shared_inventory_optimized = false
 
 - Piece type 是否為 Steel／Shim／Jack。
 - Piece length 是否為正數。
-- Jack 是否剛好一支。
+- Jack 是否符合 JackCount，且雙 Jack 有正長可購買 Steel 分離。
 - Jack length 是否為 600 mm。
 - Steel length 是否在允許集合。
 - Shim length 是否為允許尺寸。
@@ -1000,18 +1038,11 @@ shared_inventory_optimized = false
 - single-support score。
 - validity 與 reason。
 
-`evaluate_single_support()` 同時套用 RC terminal Shim／第一段 Steel 的唯一 `1600 mm` 例外，且不豁免 Column／Beam。人工編輯與自動 Solver 共用同一 validator 與 deterministic reason priority；可解析但違規的排列仍沿用 immediate commit，保存為 invalid result 供後續修正。
+`evaluate_single_support()` 同時套用 RC terminal Shim／第一段 Steel 的唯一 `1600 mm` 例外，且不豁免 Column／Beam。人工編輯與自動 Solver 共用同一 validator 與 deterministic reason priority；可解析但違規的 draft 仍可由使用者明確確認，覆寫原方案供後續修正；取消與 no-op 不提交。
 
-完成後再重新計算全域：
+人工 Editor 只評估 target／完整可識別的 shared draft。確認後保留 plan／batch／選用，組合標待驗證，不呼叫 `recalculate_global_solution`，不重建鄰支評分或重新搜尋。只有成功加入新計算成果與「結果驗證」按鈕執行完整結果驗證；工程修改與改勾選不自動重算。
 
-- SharedLayoutGroup 是否共用排列。
-- 依 current Project geometry 重建相同 adjacency contract。
-- geometry-adjacent unit 的 Jack spacing。
-- Jack region consistency penalty。
-- Material ratio penalty。
-- Global total score。
-
-`TargetJackRegion` 不使人工方案 invalid。人工方案可以位於其他 Jack region，只會顯示實際 region 與全域協調結果。
+統一驗證依目前完整 Project 幾何與唯一選用比較全部 physical Jack pairs，沿既有共同方向、5°、signed ordering 與 >=500 mm 規則；缺少中間成員不 bridge。全部未勾歷史也各自檢查目前條件，數值或必要相依未知不假定距離為零或通過。它不改排列、來源分數、搜尋權重、Top 100、beam、seed、target 偏好或材料比例政策。`TargetJackRegions` 仍不是人工 hard constraint。
 
 下列自動搜尋條件不應成為人工方案合法性：
 
@@ -1022,7 +1053,7 @@ shared_inventory_optimized = false
 - Steel order 40／20／10／2 heuristic。
 - Candidate rank。
 
-已保存的舊結果在 Project load 時不自動重新驗證；下一次完整重算或人工 staged recalculation 才使用目前規則。
+已保存的舊結果在 Project load 時不自動重新驗證；明確結果驗證或目前 Editor draft 評估才使用當前規則；載入的舊 verdict 不當作目前合法性。
 
 ### 11.2 WalerPlanEditing
 
@@ -1036,7 +1067,7 @@ shared_inventory_optimized = false
 
 `WalerPlanEditing` 與 automatic Solver 呼叫相同的 Algorithms evaluator，並使用同一份 resolved context 與庫存資料。庫存 Qty 不足不使方案 invalid；若 length 可購買，會顯示採購警告並將購買數量納入 score。空白 Material Spec 仍沿用既有 Usage fallback。
 
-合法人工 Waler 方案會取得與自動 Solver 完全相同的 canonical adjustment、Gap、pieces、local score components、運算順序與數值型別。人工顯示 projector 依固定順序呈現 core 收集的全部 issues；issue code 僅存在執行期間，不存入 Project JSON 或結果存檔。載入含任意尺寸 legacy `tail_adjustment` 的舊結果時不做 migration；下一次人工重算會忽略舊 tail fields，依目前合法尺寸與選擇規則重新推導。
+合法人工 Waler 方案會取得與自動 Solver 完全相同的 canonical adjustment、Gap、pieces、local score components、運算順序與數值型別。人工顯示 projector 依固定順序呈現 core 收集的全部 issues；最新 issues 與當前判定由 schema 5 current_validation 保存。舊檔讀取只保留可靠可解析的完整 actual pieces／尾塊並標 pending；統一結果驗證固定原尾塊與 Steel 順序，只回報目前 Gap／尺寸問題，不偷偷換塊。只有使用者明確人工修改配置或另算新案才重新套用原 tail resolver。
 
 下列搜尋資訊不影響人工合法性：
 
@@ -1079,8 +1110,8 @@ shared_inventory_optimized = false
 
 - Support gap `0～150 mm`。
 - Support joint 避開端部、Column、Beam。
-- 非雙路相鄰 Jack center 間距至少 500 mm。
-- 同一 Zoning physical Struts 方向差 `<= 5°`、長度差 `<= 5 mm`，且 unit projection 不得有 `<= 1 mm` tie。
+- 幾何相鄰units的全部physical Jack Cartesian投影間距至少500mm，不分區域。
+- 同一Zoning physical Struts方向差`<=5°`、From→To同向；不要求重疊，shared內部長差`<=5mm`、不同unit projection不得有`<=1mm` tie。
 - SharedLayoutGroup 使用相同 ordered layout。
 - Waler joint clearance 至少 300 mm。
 - Waler segment 屬於 `1000～10000 mm` 且可購買。
@@ -1096,7 +1127,7 @@ shared_inventory_optimized = false
 - 減少 under-4000 pieces。
 - 減少 joints。
 - 避免 Jack 過度靠近端部。
-- TargetJackRegion。
+- TargetJackRegions。
 - 相鄰 Jack region consistency。
 - 優先使用 Waler 現有庫存。
 
@@ -1110,7 +1141,7 @@ shared_inventory_optimized = false
 - Support joint weight `1,200`。
 - Support gap deviation weight `20`。
 - Jack edge penalty `5,000`。
-- Jack region difference weight `3,000`。
+- Jack region difference舊權重`3,000`保留常數，現行全pair投影比較不使用它，component固定0。
 - Support material ratio weight `10,000`。
 - Waler purchase weight `100,000`。
 - Waler stock-group weight `5,000`。
@@ -1219,3 +1250,19 @@ Known Gap 表示已知 Domain 與目前實作之間仍有差異，不代表必�
 需要調整 Engineering Hard Constraint 時，應先更新 Domain 規格。
 
 需要調整 score weight、beam width、candidate count、GA stage 或 random seed 時，應視為 Solver policy change，先確認需求、測試與結果影響。
+
+## 單支支撐重算
+
+`OptimizeSingleSupport` 使用原 Phase 1、相同 cache key／seed／權重／材料多樣性及 RequiredJoints own-context，每支最多保留 100 個候選。保留後剔除自身不合法方案，雙路再取兩 lane 完整 ordered signature 交集，最後篩除不符合已勾鄰支全部投影配對的方案。不將外部 spacing 注入 DP／beam，不擴搜補足五名，不執行 Phase 2。
+
+合法方案按所選 physical lane 的原單支 score、完整 ordered signature 排序並去重，最多輸出五名；同材料但順序不同可分別保留。零至四名照實呈現，原布局可入選，原布局採用為 no-op。Numeric unresolved 中止整輪，取消／錯誤／未採用不寫入正式 cache。僅 changed Apply 採用原 local pool staged cache，不 cache 本輪 spacing 篩後前五名。
+
+完整分區 Apply 後只重算衍生工程摘要，不搜尋或改排其他支撐；部分成果保留 applicability 失效。既有整組搜尋穩定／最優判定失效，局部報告不保存。
+
+## 設計清冊與 Solver 輸入
+
+有效 v1 的 `SupportInputBuilder`／Project 準備報告以同一 resolver 取得分區、型式與材料；未分區、未選型式只阻擋依賴該支撐／分區的操作，已選型式但材料空白仍沿原料長備援，非空無料長沿原 gate。其他區未準備不擋本區或 Waler。legacy 使用原自由 Zoning／逐支材料，不新增型式 gate。
+
+型式只影響材料投影，不將分區或型式當成千斤頂位置，也不新增跨區相鄰比較或高程限制。方向 5°、排序 1 mm、Jack 投影間距 500 mm、seed、權重、候選數、beam、Phase 1／2 與 cache key／clone 語意維持。來源寬度／設計寬度差異 >1 mm 只屬 UI 提醒，不能進入 Solver verdict。
+
+v1 設定換料的保存成果處理由 Application 呼叫既有 layout validator 取得材料 issues，保留其他既有問題與原排列／評分／時間，不呼叫 evaluator／搜尋。失效的分區整體評估、diagnostics 與保存分數不代表已對新材料完成計算；材料問題修復也不復活舊最佳化宣稱。這個窄例外不適用 legacy 換料或同次幾何／Jack／共同布局變動。

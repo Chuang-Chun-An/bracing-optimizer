@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from types import SimpleNamespace
 import copy
 import math
 from typing import Any, Mapping, MutableMapping, Sequence
@@ -111,6 +112,8 @@ class _GeometryGroup:
     block_instances: list[BlockInstanceInfo]
     root_handle: str | None = None
     root_entity_type: str = ""
+    constituent_groups: tuple[_GeometryGroup, ...] = ()
+    elevation_assembly_unresolved: bool = False
 
 
 @dataclass
@@ -140,6 +143,7 @@ class _Candidate:
     joist_axis_slot: int | None = None
     joist_contacts: tuple[JoistContact, ...] = ()
     waler_envelope_facts: tuple[WalerEnvelopeFacts, ...] = ()
+    elevation_sources: tuple[str, ...] = ()
     waler_terminal_source_handles: tuple[
         tuple[str, tuple[str, ...], str], ...
     ] = ()
@@ -205,12 +209,15 @@ class _BIMJoistRouteResult:
     handled: bool
     candidates: tuple[_Candidate, ...] = ()
     messages: tuple[ValidationMessage, ...] = ()
+    source_candidates: tuple[_Candidate, ...] = ()
 
 
 def _route_bim_joist_block(
     group: _GeometryGroup,
     tolerances: GeometryTolerances,
     context: JoistContextSnapshot,
+    *,
+    elevation_context=None,
 ) -> _BIMJoistRouteResult:
     """Translate a pure BIM Joist outcome without fallback guessing."""
 
@@ -236,16 +243,20 @@ def _route_bim_joist_block(
             for primitive in group.primitives
         ),
     )
+    if elevation_context is not None:
+        def eligible(axis, member, role):
+            subject = SimpleNamespace(source_handles=(root_handle,),
+                                      joist_assembly_key=root_handle, joist_axis_slot=axis.slot)
+            return elevation_context.compatible("beam", subject, role, member)
+        context = replace(context, eligible_contact=eligible)
     outcome = recognize_bim_joist(source, context, tolerances)
     if outcome.status is JoistRecognitionStatus.NOT_APPLICABLE:
         return _BIMJoistRouteResult(False)
-    if outcome.status in {
-        JoistRecognitionStatus.RECOGNIZED_SINGLE,
-        JoistRecognitionStatus.RECOGNIZED_PAIR,
-    }:
+    source_candidates = ()
+    if outcome.axes:
         method = (
             BIM_JOIST_PAIRED_AXIS_METHOD
-            if outcome.status is JoistRecognitionStatus.RECOGNIZED_PAIR
+            if len(outcome.axes) == 2
             else BIM_JOIST_SINGLE_AXIS_METHOD
         )
         source_points = tuple(
@@ -282,7 +293,9 @@ def _route_bim_joist_block(
             )
             for axis in outcome.axes
         )
-        return _BIMJoistRouteResult(True, candidates)
+        source_candidates = candidates
+        if outcome.status in {JoistRecognitionStatus.RECOGNIZED_SINGLE, JoistRecognitionStatus.RECOGNIZED_PAIR}:
+            return _BIMJoistRouteResult(True, candidates)
 
     if (
         outcome.diagnostic_code == "BIM_JOIST_WHOLE_SOURCE_AXIS_FAILED"
@@ -319,6 +332,7 @@ def _route_bim_joist_block(
                 (root_handle,),
             ),
         ),
+        source_candidates=source_candidates,
     )
 
 
@@ -522,20 +536,10 @@ def _lines_duplicate(
     second: tuple[Point, Point],
     tolerances: GeometryTolerances,
 ) -> bool:
-    if _angle_difference_deg(first, second) > tolerances.parallel_angle_tolerance_deg:
-        return False
-    direct = max(_distance(first[0], second[0]), _distance(first[1], second[1]))
-    reverse = max(_distance(first[0], second[1]), _distance(first[1], second[0]))
-    if min(direct, reverse) <= tolerances.duplicate_tolerance_mm:
-        return True
-    return (
-        _line_separation(first, second) <= tolerances.duplicate_tolerance_mm
-        and _projection_overlap_ratio(first, second) >= 0.95
-        and abs(_length(*first) - _length(*second)) <= max(
-            tolerances.endpoint_tolerance_mm,
-            max(_length(*first), _length(*second)) * 0.05,
-        )
-    )
+    from bracing_optimizer.domain.member_duplicates import MemberDuplicatePolicy, lines_duplicate
+    return lines_duplicate(first, second, MemberDuplicatePolicy(
+        tolerances.parallel_angle_tolerance_deg, tolerances.duplicate_tolerance_mm,
+        tolerances.endpoint_tolerance_mm))
 
 
 def outline_centerline(
@@ -1503,7 +1507,32 @@ def _characterize_waler_candidate_envelope(
     candidate.recognized_axis = fact.provisional_axis
     candidate.boundary_lines = fact.outer_faces
     candidate.waler_envelope_facts = (fact,)
-    return []
+    if fact.provenance_kind != "topology_recovered":
+        return []
+
+    candidate.recognition_method = "waler_source_topology_recovery"
+    closure_details = "; ".join(
+        (
+            f"{closure.terminal_side}: "
+            f"({closure.start[0]:.12f}, {closure.start[1]:.12f}) → "
+            f"({closure.end[0]:.12f}, {closure.end[1]:.12f}), "
+            f"{closure.distance_mm:.12f} mm"
+        )
+        for closure in fact.virtual_closures
+    )
+    handles = tuple(sorted(group.handles))
+    return [
+        ValidationMessage(
+            "info",
+            "WALER_TOPOLOGY_RECOVERED",
+            (
+                f"圍令來源 {', '.join(handles)} 已以有限外框缺口復原；"
+                f"closure count={len(fact.virtual_closures)}；{closure_details}"
+            ),
+            "waler",
+            handles,
+        )
+    ]
 
 
 def _waler_source_width_assessment(
@@ -1529,10 +1558,12 @@ def _deduplicate_candidates(
     candidates: Sequence[_Candidate],
     role: str,
     tolerances: GeometryTolerances,
+    elevation_context=None,
 ) -> tuple[list[_Candidate], list[ValidationMessage]]:
     priority = (
         {
             "closed_outline_axis": 3,
+            "waler_source_topology_recovery": 2.5,
             "parallel_edges_midline": 2,
             "existing_centerline": 1,
         }
@@ -1555,11 +1586,19 @@ def _deduplicate_candidates(
         key=lambda item: (priority.get(item.recognition_method, 0), item.confidence),
         reverse=True,
     ):
+        if elevation_context is not None:
+            candidate.elevation_sources = tuple(dict.fromkeys((
+                *candidate.elevation_sources,
+                elevation_context.identity(role, candidate),
+                *(elevation_context.identity(role, fact) for fact in candidate.waler_envelope_facts),
+            )))
+            candidate.elevation_sources = tuple(key for key in candidate.elevation_sources if key)
         duplicate = next(
             (
                 item
                 for item in kept
-                if not (
+                if (elevation_context is None or elevation_context.can_consolidate(role, item, candidate))
+                and not (
                     BIM_BLOCK_WHOLE_AXIS_METHOD
                     in {item.recognition_method, candidate.recognition_method}
                     and item.source_keys.isdisjoint(candidate.source_keys)
@@ -1584,6 +1623,9 @@ def _deduplicate_candidates(
         if duplicate is None:
             kept.append(candidate)
             continue
+        duplicate.elevation_sources = tuple(dict.fromkeys((
+            *duplicate.elevation_sources, *candidate.elevation_sources,
+        )))
         duplicate.handles.update(candidate.handles)
         duplicate.entity_types.update(candidate.entity_types)
         duplicate.source_keys.update(candidate.source_keys)
@@ -1787,6 +1829,8 @@ def _apply_terminal_resolutions(
 def _resolve_waler_contact_geometry(
     candidates_by_role: dict[str, list[_Candidate]],
     tolerances: GeometryTolerances,
+    *,
+    elevation_context=None,
 ) -> list[ValidationMessage]:
     """Stage terminal topology, contact resolution, and canonical geometry."""
 
@@ -1815,6 +1859,8 @@ def _resolve_waler_contact_geometry(
         member_facts,
         envelope_facts,
         tolerances,
+        eligible_relation=(None if elevation_context is None else
+                           lambda member, waler: elevation_context.compatible(member.role, member, "waler", waler)),
     )
     for candidate in candidates_by_role.get("strut", ()):
         identity = _normalized_source_identity(candidate.handles)
@@ -1871,6 +1917,8 @@ def _resolve_waler_contact_geometry(
     overlaps = find_significant_waler_overlaps(
         envelope_facts,
         tolerances,
+        eligible_pair=(None if elevation_context is None else
+                       lambda first, second: elevation_context.compatible("waler", first, "waler", second)),
     )
     overlap_competitions = find_waler_overlap_competitions(
         overlaps,

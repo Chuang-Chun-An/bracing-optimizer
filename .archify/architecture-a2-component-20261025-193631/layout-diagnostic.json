@@ -1,0 +1,2118 @@
+﻿{
+  "ok": false,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "free"
+  },
+  "viewBox": [
+    1285,
+    2198
+  ],
+  "components": [
+    {
+      "id": "main",
+      "type": "frontend",
+      "label": "SupportInputApp",
+      "x": 470,
+      "y": 80,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        470,
+        80
+      ]
+    },
+    {
+      "id": "dialogs",
+      "type": "frontend",
+      "label": "主要 Solver Dialogs",
+      "x": 900,
+      "y": 80,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        900,
+        80
+      ]
+    },
+    {
+      "id": "dxf",
+      "type": "external",
+      "label": "DXF Import & Review",
+      "x": 40,
+      "y": 80,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": "service",
+      "type": "backend",
+      "label": "ProjectService",
+      "x": 470,
+      "y": 380,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        470,
+        380
+      ]
+    },
+    {
+      "id": "data",
+      "type": "backend",
+      "label": "ProjectDataModel",
+      "x": 900,
+      "y": 380,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        900,
+        380
+      ]
+    },
+    {
+      "id": "material-edit",
+      "type": "backend",
+      "label": "MaterialSpecEditing",
+      "x": 470,
+      "y": 650,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        470,
+        650
+      ]
+    },
+    {
+      "id": "results",
+      "type": "backend",
+      "label": "ProjectResultModel",
+      "x": 900,
+      "y": 650,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        900,
+        650
+      ]
+    },
+    {
+      "id": "manual",
+      "type": "backend",
+      "label": "人工 Support／Waler 方案編輯",
+      "x": 470,
+      "y": 920,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        470,
+        920
+      ]
+    },
+    {
+      "id": "builders",
+      "type": "backend",
+      "label": "SupportInputBuilder / WalerInputBuilder",
+      "x": 900,
+      "y": 920,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        900,
+        920
+      ]
+    },
+    {
+      "id": "opt-waler",
+      "type": "backend",
+      "label": "OptimizeWaler",
+      "x": 470,
+      "y": 1190,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        470,
+        1190
+      ]
+    },
+    {
+      "id": "opt-global",
+      "type": "backend",
+      "label": "OptimizeWalerGlobal",
+      "x": 900,
+      "y": 1190,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        900,
+        1190
+      ]
+    },
+    {
+      "id": "opt-support",
+      "type": "backend",
+      "label": "OptimizeSupportZone",
+      "x": 900,
+      "y": 1460,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        900,
+        1460
+      ]
+    },
+    {
+      "id": "persistence",
+      "type": "backend",
+      "label": "Project Persistence",
+      "x": 40,
+      "y": 380,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        40,
+        380
+      ]
+    },
+    {
+      "id": "cad",
+      "type": "backend",
+      "label": "CAD Event Adapter",
+      "x": 40,
+      "y": 650,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        40,
+        650
+      ]
+    },
+    {
+      "id": "exports",
+      "type": "backend",
+      "label": "Excel / DXF Export",
+      "x": 40,
+      "y": 920,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        40,
+        920
+      ]
+    },
+    {
+      "id": "alg-global",
+      "type": "backend",
+      "label": "Global Waler Solver",
+      "x": 40,
+      "y": 1730,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        40,
+        1730
+      ]
+    },
+    {
+      "id": "alg-waler",
+      "type": "backend",
+      "label": "Waler Solver",
+      "x": 470,
+      "y": 1730,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        470,
+        1730
+      ]
+    },
+    {
+      "id": "alg-support",
+      "type": "backend",
+      "label": "Support Solver",
+      "x": 900,
+      "y": 1730,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        900,
+        1730
+      ]
+    },
+    {
+      "id": "material-rules",
+      "type": "backend",
+      "label": "材料分類與比例政策",
+      "x": 40,
+      "y": 2000,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        40,
+        2000
+      ]
+    },
+    {
+      "id": "domain-model",
+      "type": "backend",
+      "label": "ProjectDomainModel",
+      "x": 470,
+      "y": 2000,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        470,
+        2000
+      ]
+    },
+    {
+      "id": "support-rules",
+      "type": "backend",
+      "label": "Support 工程規則",
+      "x": 900,
+      "y": 2000,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        900,
+        2000
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Presentation / Main",
+      "x": 440,
+      "y": 50,
+      "width": 770,
+      "height": 160,
+      "wraps": [
+        "main",
+        "dialogs"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Application",
+      "x": 440,
+      "y": 350,
+      "width": 770,
+      "height": 1240,
+      "wraps": [
+        "service",
+        "data",
+        "material-edit",
+        "results",
+        "manual",
+        "builders",
+        "opt-waler",
+        "opt-global",
+        "opt-support"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Infrastructure",
+      "x": 10,
+      "y": 350,
+      "width": 340,
+      "height": 700,
+      "wraps": [
+        "persistence",
+        "cad",
+        "exports"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Algorithms",
+      "x": 10,
+      "y": 1700,
+      "width": 1200,
+      "height": 160,
+      "wraps": [
+        "alg-global",
+        "alg-waler",
+        "alg-support"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Domain",
+      "x": 10,
+      "y": 1970,
+      "width": 1200,
+      "height": 160,
+      "wraps": [
+        "material-rules",
+        "domain-model",
+        "support-rules"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "main",
+      "to": "service",
+      "label": "D：Project 操作",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          631,
+          190
+        ],
+        [
+          631,
+          285
+        ],
+        [
+          610,
+          285
+        ],
+        [
+          610,
+          380
+        ]
+      ],
+      "labelAt": [
+        665,
+        359
+      ]
+    },
+    {
+      "from": "main",
+      "to": "dialogs",
+      "label": "D：傳入 snapshot 並開啟",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          750,
+          135
+        ],
+        [
+          774,
+          135
+        ],
+        [
+          774,
+          158
+        ],
+        [
+          876,
+          158
+        ],
+        [
+          876,
+          142
+        ],
+        [
+          900,
+          142
+        ]
+      ],
+      "labelAt": [
+        774,
+        205
+      ]
+    },
+    {
+      "from": "dialogs",
+      "to": "main",
+      "label": "F：guard 後成果 callback",
+      "variant": "dashed",
+      "route": "auto",
+      "points": [
+        [
+          1040,
+          80
+        ],
+        [
+          1040,
+          56
+        ],
+        [
+          774,
+          56
+        ],
+        [
+          774,
+          121
+        ],
+        [
+          750,
+          121
+        ]
+      ],
+      "labelAt": [
+        907,
+        46
+      ]
+    },
+    {
+      "from": "main",
+      "to": "material-edit",
+      "label": "D：材料 definition 編輯",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          617,
+          190
+        ],
+        [
+          617,
+          377
+        ],
+        [
+          467,
+          377
+        ],
+        [
+          467,
+          626
+        ],
+        [
+          610,
+          626
+        ],
+        [
+          610,
+          650
+        ]
+      ],
+      "labelAt": [
+        533,
+        505
+      ]
+    },
+    {
+      "from": "main",
+      "to": "manual",
+      "label": "D：人工方案編輯",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          603,
+          190
+        ],
+        [
+          603,
+          358
+        ],
+        [
+          448,
+          358
+        ],
+        [
+          448,
+          896
+        ],
+        [
+          603,
+          896
+        ],
+        [
+          603,
+          920
+        ]
+      ],
+      "labelAt": [
+        526,
+        348
+      ]
+    },
+    {
+      "from": "main",
+      "to": "builders",
+      "label": "D：建立 Solver input",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          610,
+          80
+        ],
+        [
+          610,
+          56
+        ],
+        [
+          37,
+          56
+        ],
+        [
+          37,
+          853.5
+        ],
+        [
+          1204,
+          853.5
+        ],
+        [
+          1204,
+          975
+        ],
+        [
+          1180,
+          975
+        ]
+      ],
+      "labelAt": [
+        324,
+        46
+      ]
+    },
+    {
+      "from": "main",
+      "to": "cad",
+      "label": "D：讀取／映射／ACK",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          575,
+          190
+        ],
+        [
+          575,
+          214
+        ],
+        [
+          344,
+          214
+        ],
+        [
+          344,
+          705
+        ],
+        [
+          320,
+          705
+        ]
+      ],
+      "labelAt": [
+        460,
+        204
+      ]
+    },
+    {
+      "from": "main",
+      "to": "exports",
+      "label": "D：terminal 匯出",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          589,
+          190
+        ],
+        [
+          589,
+          325
+        ],
+        [
+          432,
+          325
+        ],
+        [
+          432,
+          896
+        ],
+        [
+          180,
+          896
+        ],
+        [
+          180,
+          920
+        ]
+      ],
+      "labelAt": [
+        511,
+        315
+      ]
+    },
+    {
+      "from": "main",
+      "to": "dxf",
+      "label": "D：開啟或繼續 Review",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          470,
+          142
+        ],
+        [
+          320,
+          142
+        ]
+      ],
+      "labelAt": [
+        395,
+        162
+      ]
+    },
+    {
+      "from": "dxf",
+      "to": "main",
+      "label": "F：Review outcome",
+      "variant": "dashed",
+      "route": "auto",
+      "points": [
+        [
+          320,
+          128
+        ],
+        [
+          470,
+          128
+        ]
+      ],
+      "labelAt": [
+        395,
+        118
+      ]
+    },
+    {
+      "from": "main",
+      "to": "data",
+      "label": "F：採用 staged input",
+      "variant": "dashed",
+      "route": "auto",
+      "points": [
+        [
+          750,
+          149
+        ],
+        [
+          841,
+          149
+        ],
+        [
+          841,
+          414
+        ],
+        [
+          900,
+          414
+        ]
+      ],
+      "labelAt": [
+        841,
+        272
+      ]
+    },
+    {
+      "from": "main",
+      "to": "results",
+      "label": "F：guard 後採用成果",
+      "variant": "dashed",
+      "route": "auto",
+      "points": [
+        [
+          645,
+          190
+        ],
+        [
+          645,
+          333
+        ],
+        [
+          1204,
+          333
+        ],
+        [
+          1204,
+          705
+        ],
+        [
+          1180,
+          705
+        ]
+      ],
+      "labelAt": [
+        925,
+        323
+      ]
+    },
+    {
+      "from": "service",
+      "to": "data",
+      "label": "D：hydrate／建立 payload",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          750,
+          428
+        ],
+        [
+          900,
+          428
+        ]
+      ],
+      "labelAt": [
+        820,
+        493
+      ]
+    },
+    {
+      "from": "service",
+      "to": "results",
+      "label": "D：hydrate／投影成果",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          610,
+          490
+        ],
+        [
+          610,
+          514
+        ],
+        [
+          876,
+          514
+        ],
+        [
+          876,
+          698
+        ],
+        [
+          900,
+          698
+        ]
+      ],
+      "labelAt": [
+        677,
+        504
+      ]
+    },
+    {
+      "from": "service",
+      "to": "persistence",
+      "label": "D：保存／驗證載入",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          470,
+          435
+        ],
+        [
+          320,
+          435
+        ]
+      ],
+      "labelAt": [
+        395,
+        425
+      ]
+    },
+    {
+      "from": "material-edit",
+      "to": "data",
+      "label": "D：複製與引用驗證",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          750,
+          698
+        ],
+        [
+          871,
+          698
+        ],
+        [
+          871,
+          514
+        ],
+        [
+          1019,
+          514
+        ],
+        [
+          1019,
+          490
+        ]
+      ],
+      "labelAt": [
+        841,
+        726
+      ]
+    },
+    {
+      "from": "material-edit",
+      "to": "results",
+      "label": "D：準備 staged effects",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          750,
+          712
+        ],
+        [
+          900,
+          712
+        ]
+      ],
+      "labelAt": [
+        795,
+        702
+      ]
+    },
+    {
+      "from": "manual",
+      "to": "data",
+      "label": "D：讀目前工程條件",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          617,
+          920
+        ],
+        [
+          617,
+          888
+        ],
+        [
+          897,
+          888
+        ],
+        [
+          897,
+          647
+        ],
+        [
+          1033,
+          647
+        ],
+        [
+          1033,
+          490
+        ]
+      ],
+      "labelAt": [
+        669,
+        907
+      ]
+    },
+    {
+      "from": "manual",
+      "to": "alg-support",
+      "label": "D：重評人工 Support",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          617,
+          1030
+        ],
+        [
+          617,
+          1161
+        ],
+        [
+          876,
+          1161
+        ],
+        [
+          876,
+          1785
+        ],
+        [
+          900,
+          1785
+        ]
+      ],
+      "labelAt": [
+        674,
+        1099
+      ]
+    },
+    {
+      "from": "manual",
+      "to": "alg-waler",
+      "label": "D：重評人工 Waler",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          603,
+          1030
+        ],
+        [
+          603,
+          1187
+        ],
+        [
+          752.4,
+          1187
+        ],
+        [
+          752.4,
+          1706
+        ],
+        [
+          603,
+          1706
+        ],
+        [
+          603,
+          1730
+        ]
+      ],
+      "labelAt": [
+        678,
+        1177
+      ]
+    },
+    {
+      "from": "builders",
+      "to": "data",
+      "label": "D：讀取 rows 與 Domain",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          1040,
+          920
+        ],
+        [
+          1040,
+          763
+        ],
+        [
+          1183,
+          763
+        ],
+        [
+          1183,
+          514
+        ],
+        [
+          1047,
+          514
+        ],
+        [
+          1047,
+          490
+        ]
+      ],
+      "labelAt": [
+        976,
+        845
+      ]
+    },
+    {
+      "from": "data",
+      "to": "domain-model",
+      "label": "D：經 ProjectRowMapper",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          900,
+          456
+        ],
+        [
+          774,
+          456
+        ],
+        [
+          774,
+          2048
+        ],
+        [
+          750,
+          2048
+        ]
+      ],
+      "labelAt": [
+        710,
+        1852
+      ]
+    },
+    {
+      "from": "builders",
+      "to": "support-rules",
+      "label": "D：幾何投影規則",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          1040,
+          1030
+        ],
+        [
+          1040,
+          1186
+        ],
+        [
+          1218,
+          1186
+        ],
+        [
+          1218,
+          1976
+        ],
+        [
+          1033,
+          1976
+        ],
+        [
+          1033,
+          2000
+        ]
+      ],
+      "labelAt": [
+        1129,
+        1176
+      ]
+    },
+    {
+      "from": "dialogs",
+      "to": "opt-support",
+      "label": "D：執行 Support",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          1180,
+          135
+        ],
+        [
+          1204,
+          135
+        ],
+        [
+          1204,
+          1515
+        ],
+        [
+          1180,
+          1515
+        ]
+      ],
+      "labelAt": [
+        1157,
+        828
+      ]
+    },
+    {
+      "from": "dialogs",
+      "to": "opt-waler",
+      "label": "D：執行單根 Waler",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          1033,
+          190
+        ],
+        [
+          1033,
+          293.5
+        ],
+        [
+          405.3,
+          293.5
+        ],
+        [
+          405.3,
+          410
+        ],
+        [
+          446,
+          410
+        ],
+        [
+          446,
+          1245
+        ],
+        [
+          470,
+          1245
+        ]
+      ],
+      "labelAt": [
+        719,
+        284
+      ]
+    },
+    {
+      "from": "dialogs",
+      "to": "opt-global",
+      "label": "D：執行全場 Waler",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          1047,
+          190
+        ],
+        [
+          1047,
+          376
+        ],
+        [
+          1202,
+          376
+        ],
+        [
+          1202,
+          1324
+        ],
+        [
+          1040,
+          1324
+        ],
+        [
+          1040,
+          1300
+        ]
+      ],
+      "labelAt": [
+        1125,
+        366
+      ]
+    },
+    {
+      "from": "opt-support",
+      "to": "alg-support",
+      "label": "D：分區求解協調",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          1047,
+          1570
+        ],
+        [
+          1047,
+          1730
+        ]
+      ],
+      "labelAt": [
+        1000,
+        1653
+      ]
+    },
+    {
+      "from": "opt-waler",
+      "to": "alg-waler",
+      "label": "D：候選搜尋",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          617,
+          1300
+        ],
+        [
+          617,
+          1730
+        ]
+      ],
+      "labelAt": [
+        580,
+        1518
+      ]
+    },
+    {
+      "from": "opt-global",
+      "to": "opt-waler",
+      "label": "D：逐根產生候選",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          900,
+          1238
+        ],
+        [
+          750,
+          1238
+        ]
+      ],
+      "labelAt": [
+        825,
+        1228
+      ]
+    },
+    {
+      "from": "opt-global",
+      "to": "alg-global",
+      "label": "D：全場候選選擇",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          900,
+          1252
+        ],
+        [
+          801,
+          1252
+        ],
+        [
+          801,
+          1727
+        ],
+        [
+          344,
+          1727
+        ],
+        [
+          344,
+          1785
+        ],
+        [
+          320,
+          1785
+        ]
+      ],
+      "labelAt": [
+        826,
+        1272
+      ]
+    },
+    {
+      "from": "alg-support",
+      "to": "support-rules",
+      "label": "D：工程 predicate",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          1047,
+          1840
+        ],
+        [
+          1047,
+          2000
+        ]
+      ],
+      "labelAt": [
+        995,
+        1923
+      ]
+    },
+    {
+      "from": "alg-support",
+      "to": "material-rules",
+      "label": "D：分類／比例",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          1033,
+          1840
+        ],
+        [
+          1033,
+          1895
+        ],
+        [
+          194,
+          1895
+        ],
+        [
+          194,
+          2000
+        ]
+      ],
+      "labelAt": [
+        614,
+        1885
+      ]
+    },
+    {
+      "from": "alg-waler",
+      "to": "material-rules",
+      "label": "D：分類／比例",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          470,
+          1785
+        ],
+        [
+          395,
+          1785
+        ],
+        [
+          395,
+          2055
+        ],
+        [
+          320,
+          2055
+        ]
+      ],
+      "labelAt": [
+        395,
+        1910
+      ]
+    },
+    {
+      "from": "alg-global",
+      "to": "material-rules",
+      "label": "D：分類／比例",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          166,
+          1840
+        ],
+        [
+          166,
+          2000
+        ]
+      ],
+      "labelAt": [
+        124,
+        1923
+      ]
+    },
+    {
+      "from": "domain-model",
+      "to": "support-rules",
+      "label": "D：Jack／接頭設定",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          750,
+          2062
+        ],
+        [
+          900,
+          2062
+        ]
+      ],
+      "labelAt": [
+        825,
+        2052
+      ]
+    }
+  ],
+  "labels": [
+    {
+      "text": "D：Project 操作",
+      "x": 624,
+      "y": 349,
+      "width": 82,
+      "height": 14,
+      "labelAt": [
+        665,
+        359
+      ]
+    },
+    {
+      "text": "D：傳入 snapshot 並開啟",
+      "x": 714,
+      "y": 195,
+      "width": 120,
+      "height": 14,
+      "labelAt": [
+        774,
+        205
+      ]
+    },
+    {
+      "text": "F：guard 後成果 callback",
+      "x": 844,
+      "y": 36,
+      "width": 125,
+      "height": 14,
+      "labelAt": [
+        907,
+        46
+      ]
+    },
+    {
+      "text": "D：材料 definition 編輯",
+      "x": 473,
+      "y": 495,
+      "width": 120,
+      "height": 14,
+      "labelAt": [
+        533,
+        505
+      ]
+    },
+    {
+      "text": "D：人工方案編輯",
+      "x": 485,
+      "y": 338,
+      "width": 82,
+      "height": 14,
+      "labelAt": [
+        526,
+        348
+      ]
+    },
+    {
+      "text": "D：建立 Solver input",
+      "x": 271,
+      "y": 36,
+      "width": 106,
+      "height": 14,
+      "labelAt": [
+        324,
+        46
+      ]
+    },
+    {
+      "text": "D：讀取／映射／ACK",
+      "x": 411,
+      "y": 194,
+      "width": 96,
+      "height": 14,
+      "labelAt": [
+        460,
+        204
+      ]
+    },
+    {
+      "text": "D：terminal 匯出",
+      "x": 467,
+      "y": 305,
+      "width": 87,
+      "height": 14,
+      "labelAt": [
+        511,
+        315
+      ]
+    },
+    {
+      "text": "D：開啟或繼續 Review",
+      "x": 342,
+      "y": 152,
+      "width": 106,
+      "height": 14,
+      "labelAt": [
+        395,
+        162
+      ]
+    },
+    {
+      "text": "F：Review outcome",
+      "x": 349,
+      "y": 108,
+      "width": 92,
+      "height": 14,
+      "labelAt": [
+        395,
+        118
+      ]
+    },
+    {
+      "text": "F：採用 staged input",
+      "x": 788,
+      "y": 262,
+      "width": 106,
+      "height": 14,
+      "labelAt": [
+        841,
+        272
+      ]
+    },
+    {
+      "text": "F：guard 後採用成果",
+      "x": 874,
+      "y": 313,
+      "width": 101,
+      "height": 14,
+      "labelAt": [
+        925,
+        323
+      ]
+    },
+    {
+      "text": "D：hydrate／建立 payload",
+      "x": 757,
+      "y": 483,
+      "width": 125,
+      "height": 14,
+      "labelAt": [
+        820,
+        493
+      ]
+    },
+    {
+      "text": "D：hydrate／投影成果",
+      "x": 624,
+      "y": 494,
+      "width": 106,
+      "height": 14,
+      "labelAt": [
+        677,
+        504
+      ]
+    },
+    {
+      "text": "D：保存／驗證載入",
+      "x": 349,
+      "y": 415,
+      "width": 92,
+      "height": 14,
+      "labelAt": [
+        395,
+        425
+      ]
+    },
+    {
+      "text": "D：複製與引用驗證",
+      "x": 795,
+      "y": 716,
+      "width": 92,
+      "height": 14,
+      "labelAt": [
+        841,
+        726
+      ]
+    },
+    {
+      "text": "D：準備 staged effects",
+      "x": 737,
+      "y": 692,
+      "width": 116,
+      "height": 14,
+      "labelAt": [
+        795,
+        702
+      ]
+    },
+    {
+      "text": "D：讀目前工程條件",
+      "x": 623,
+      "y": 897,
+      "width": 92,
+      "height": 14,
+      "labelAt": [
+        669,
+        907
+      ]
+    },
+    {
+      "text": "D：重評人工 Support",
+      "x": 623,
+      "y": 1089,
+      "width": 101,
+      "height": 14,
+      "labelAt": [
+        674,
+        1099
+      ]
+    },
+    {
+      "text": "D：重評人工 Waler",
+      "x": 632,
+      "y": 1167,
+      "width": 92,
+      "height": 14,
+      "labelAt": [
+        678,
+        1177
+      ]
+    },
+    {
+      "text": "D：讀取 rows 與 Domain",
+      "x": 918,
+      "y": 835,
+      "width": 116,
+      "height": 14,
+      "labelAt": [
+        976,
+        845
+      ]
+    },
+    {
+      "text": "D：經 ProjectRowMapper",
+      "x": 652,
+      "y": 1842,
+      "width": 116,
+      "height": 14,
+      "labelAt": [
+        710,
+        1852
+      ]
+    },
+    {
+      "text": "D：幾何投影規則",
+      "x": 1088,
+      "y": 1166,
+      "width": 82,
+      "height": 14,
+      "labelAt": [
+        1129,
+        1176
+      ]
+    },
+    {
+      "text": "D：執行 Support",
+      "x": 1116,
+      "y": 818,
+      "width": 82,
+      "height": 14,
+      "labelAt": [
+        1157,
+        828
+      ]
+    },
+    {
+      "text": "D：執行單根 Waler",
+      "x": 673,
+      "y": 274,
+      "width": 92,
+      "height": 14,
+      "labelAt": [
+        719,
+        284
+      ]
+    },
+    {
+      "text": "D：執行全場 Waler",
+      "x": 1079,
+      "y": 356,
+      "width": 92,
+      "height": 14,
+      "labelAt": [
+        1125,
+        366
+      ]
+    },
+    {
+      "text": "D：分區求解協調",
+      "x": 959,
+      "y": 1643,
+      "width": 82,
+      "height": 14,
+      "labelAt": [
+        1000,
+        1653
+      ]
+    },
+    {
+      "text": "D：候選搜尋",
+      "x": 548,
+      "y": 1508,
+      "width": 63,
+      "height": 14,
+      "labelAt": [
+        580,
+        1518
+      ]
+    },
+    {
+      "text": "D：逐根產生候選",
+      "x": 784,
+      "y": 1218,
+      "width": 82,
+      "height": 14,
+      "labelAt": [
+        825,
+        1228
+      ]
+    },
+    {
+      "text": "D：全場候選選擇",
+      "x": 785,
+      "y": 1262,
+      "width": 82,
+      "height": 14,
+      "labelAt": [
+        826,
+        1272
+      ]
+    },
+    {
+      "text": "D：工程 predicate",
+      "x": 949,
+      "y": 1913,
+      "width": 92,
+      "height": 14,
+      "labelAt": [
+        995,
+        1923
+      ]
+    },
+    {
+      "text": "D：分類／比例",
+      "x": 577,
+      "y": 1875,
+      "width": 72,
+      "height": 14,
+      "labelAt": [
+        614,
+        1885
+      ]
+    },
+    {
+      "text": "D：分類／比例",
+      "x": 359,
+      "y": 1900,
+      "width": 72,
+      "height": 14,
+      "labelAt": [
+        395,
+        1910
+      ]
+    },
+    {
+      "text": "D：分類／比例",
+      "x": 88,
+      "y": 1913,
+      "width": 72,
+      "height": 14,
+      "labelAt": [
+        124,
+        1923
+      ]
+    },
+    {
+      "text": "D：Jack／接頭設定",
+      "x": 779,
+      "y": 2042,
+      "width": 92,
+      "height": 14,
+      "labelAt": [
+        825,
+        2052
+      ]
+    }
+  ],
+  "schemaVersion": 1,
+  "source": "renderer",
+  "error": "Architecture layout validation failed:\n- [composition/ambiguous-corridor] showcase architecture connections[5] id \"main-builders\" \"main\" -> \"builders\" shares a 121.5px corridor with connections[23] id \"dialog-support\" \"dialogs\" -> \"opt-support\" at [1204, 853.5] -> [1204, 975] (segments 4 and 1; minimum 8px) — if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so distinct connections do not visually merge.\n- [composition/ambiguous-corridor] showcase architecture connections[11] id \"adopt-result\" \"main\" -> \"results\" shares a 372px corridor with connections[23] id \"dialog-support\" \"dialogs\" -> \"opt-support\" at [1204, 333] -> [1204, 705] (segments 2 and 1; minimum 8px) — if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so distinct connections do not visually merge.\n- Label \"D：準備 staged effects\" overlaps component \"material-edit\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [737, 692, 116, 14]\n  component \"material-edit\" rect: [470, 650, 280, 110]\n  Suggested fix: set labelAt [795, 774] or set labelDy 72 (below); or set labelAt [795, 642] or set labelDy -60 (above)\n- [composition/label-route-clearance] showcase architecture label \"D：hydrate／建立 payload\" on connections[12] id \"service-data\" \"service\" -> \"data\" label \"D：hydrate／建立 payload\" is 0px from connections[21] id \"data-domain\" \"data\" -> \"domain-model\" label \"D：經 ProjectRowMapper\" segment 1 [774, 456] -> [774, 2048] (label rect [757, 483, 125, 14]; minimum 4px) — if the authored labelDx/labelDy/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.\n- [composition/label-route-clearance] showcase architecture label \"D：保存／驗證載入\" on connections[14] id \"service-persistence\" \"service\" -> \"persistence\" label \"D：保存／驗證載入\" is 0px from connections[7] id \"main-export\" \"main\" -> \"exports\" label \"D：terminal 匯出\" segment 2 [432, 325] -> [432, 896] (label rect [349, 415, 92, 14]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.\n- [composition/label-route-clearance] showcase architecture label \"D：準備 staged effects\" on connections[16] id \"material-results\" \"material-edit\" -> \"results\" label \"D：準備 staged effects\" is 0px from connections[15] id \"material-data\" \"material-edit\" -> \"data\" label \"D：複製與引用驗證\" segment 0 [750, 698] -> [871, 698] (label rect [737, 692, 116, 14]; minimum 4px) — if the authored labelDx are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.\n- [composition/label-route-clearance] showcase architecture label \"D：準備 staged effects\" on connections[16] id \"material-results\" \"material-edit\" -> \"results\" label \"D：準備 staged effects\" is 0px from connections[21] id \"data-domain\" \"data\" -> \"domain-model\" label \"D：經 ProjectRowMapper\" segment 1 [774, 456] -> [774, 2048] (label rect [737, 692, 116, 14]; minimum 4px) — if the authored labelDx/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+  "diagnostics": [
+    {
+      "code": "composition/ambiguous-corridor",
+      "severity": "error",
+      "message": "[composition/ambiguous-corridor] showcase architecture connections[5] id \"main-builders\" \"main\" -> \"builders\" shares a 121.5px corridor with connections[23] id \"dialog-support\" \"dialogs\" -> \"opt-support\" at [1204, 853.5] -> [1204, 975] (segments 4 and 1; minimum 8px) — if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so distinct connections do not visually merge.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 5,
+        "id": "main-builders",
+        "from": "main",
+        "to": "builders"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "architecture",
+          "collection": "connections",
+          "index": 23,
+          "id": "dialog-support",
+          "from": "dialogs",
+          "to": "opt-support"
+        },
+        "overlapLengthPx": 121.5,
+        "minimumPx": 8,
+        "from": [
+          1204,
+          853.5
+        ],
+        "to": [
+          1204,
+          975
+        ],
+        "segmentIndex": 4,
+        "otherSegmentIndex": 1
+      },
+      "supportedFixes": [
+        "if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so distinct connections do not visually merge"
+      ]
+    },
+    {
+      "code": "composition/ambiguous-corridor",
+      "severity": "error",
+      "message": "[composition/ambiguous-corridor] showcase architecture connections[11] id \"adopt-result\" \"main\" -> \"results\" shares a 372px corridor with connections[23] id \"dialog-support\" \"dialogs\" -> \"opt-support\" at [1204, 333] -> [1204, 705] (segments 2 and 1; minimum 8px) — if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so distinct connections do not visually merge.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 11,
+        "id": "adopt-result",
+        "from": "main",
+        "to": "results"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "architecture",
+          "collection": "connections",
+          "index": 23,
+          "id": "dialog-support",
+          "from": "dialogs",
+          "to": "opt-support"
+        },
+        "overlapLengthPx": 372,
+        "minimumPx": 8,
+        "from": [
+          1204,
+          333
+        ],
+        "to": [
+          1204,
+          705
+        ],
+        "segmentIndex": 2,
+        "otherSegmentIndex": 1
+      },
+      "supportedFixes": [
+        "if the authored fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so distinct connections do not visually merge"
+      ]
+    },
+    {
+      "code": "composition/label-route-clearance",
+      "severity": "error",
+      "message": "[composition/label-route-clearance] showcase architecture label \"D：hydrate／建立 payload\" on connections[12] id \"service-data\" \"service\" -> \"data\" label \"D：hydrate／建立 payload\" is 0px from connections[21] id \"data-domain\" \"data\" -> \"domain-model\" label \"D：經 ProjectRowMapper\" segment 1 [774, 456] -> [774, 2048] (label rect [757, 483, 125, 14]; minimum 4px) — if the authored labelDx/labelDy/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 12,
+        "id": "service-data",
+        "from": "service",
+        "to": "data"
+      },
+      "evidence": {
+        "label": "D：hydrate／建立 payload",
+        "otherRelationship": {
+          "diagramType": "architecture",
+          "collection": "connections",
+          "index": 21,
+          "id": "data-domain",
+          "from": "data",
+          "to": "domain-model"
+        },
+        "segmentIndex": 1,
+        "clearancePx": 0,
+        "minimumPx": 4,
+        "labelRect": {
+          "relation": {
+            "id": "service-data",
+            "from": "service",
+            "to": "data",
+            "label": "D：hydrate／建立 payload",
+            "variant": "default",
+            "labelDy": 75,
+            "labelDx": -5
+          },
+          "relationIndex": 12,
+          "label": "D：hydrate／建立 payload",
+          "x": 757.4,
+          "y": 483,
+          "width": 125.19999999999999,
+          "height": 14,
+          "lx": 820,
+          "ly": 493
+        },
+        "from": [
+          774,
+          456
+        ],
+        "to": [
+          774,
+          2048
+        ]
+      },
+      "supportedFixes": [
+        "if the authored labelDx/labelDy/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+      ]
+    },
+    {
+      "code": "composition/label-route-clearance",
+      "severity": "error",
+      "message": "[composition/label-route-clearance] showcase architecture label \"D：保存／驗證載入\" on connections[14] id \"service-persistence\" \"service\" -> \"persistence\" label \"D：保存／驗證載入\" is 0px from connections[7] id \"main-export\" \"main\" -> \"exports\" label \"D：terminal 匯出\" segment 2 [432, 325] -> [432, 896] (label rect [349, 415, 92, 14]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 14,
+        "id": "service-persistence",
+        "from": "service",
+        "to": "persistence"
+      },
+      "evidence": {
+        "label": "D：保存／驗證載入",
+        "otherRelationship": {
+          "diagramType": "architecture",
+          "collection": "connections",
+          "index": 7,
+          "id": "main-export",
+          "from": "main",
+          "to": "exports"
+        },
+        "segmentIndex": 2,
+        "clearancePx": 0,
+        "minimumPx": 4,
+        "labelRect": {
+          "relation": {
+            "id": "service-persistence",
+            "from": "service",
+            "to": "persistence",
+            "label": "D：保存／驗證載入",
+            "variant": "default"
+          },
+          "relationIndex": 14,
+          "label": "D：保存／驗證載入",
+          "x": 349.2,
+          "y": 415,
+          "width": 91.6,
+          "height": 14,
+          "lx": 395,
+          "ly": 425
+        },
+        "from": [
+          432,
+          325
+        ],
+        "to": [
+          432,
+          896
+        ]
+      },
+      "supportedFixes": [
+        "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+      ]
+    },
+    {
+      "code": "composition/label-route-clearance",
+      "severity": "error",
+      "message": "[composition/label-route-clearance] showcase architecture label \"D：準備 staged effects\" on connections[16] id \"material-results\" \"material-edit\" -> \"results\" label \"D：準備 staged effects\" is 0px from connections[15] id \"material-data\" \"material-edit\" -> \"data\" label \"D：複製與引用驗證\" segment 0 [750, 698] -> [871, 698] (label rect [737, 692, 116, 14]; minimum 4px) — if the authored labelDx are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 16,
+        "id": "material-results",
+        "from": "material-edit",
+        "to": "results"
+      },
+      "evidence": {
+        "label": "D：準備 staged effects",
+        "otherRelationship": {
+          "diagramType": "architecture",
+          "collection": "connections",
+          "index": 15,
+          "id": "material-data",
+          "from": "material-edit",
+          "to": "data"
+        },
+        "segmentIndex": 0,
+        "clearancePx": 0,
+        "minimumPx": 4,
+        "labelRect": {
+          "relation": {
+            "id": "material-results",
+            "from": "material-edit",
+            "to": "results",
+            "label": "D：準備 staged effects",
+            "variant": "default",
+            "labelDx": -30
+          },
+          "relationIndex": 16,
+          "label": "D：準備 staged effects",
+          "x": 737.2,
+          "y": 692,
+          "width": 115.6,
+          "height": 14,
+          "lx": 795,
+          "ly": 702
+        },
+        "from": [
+          750,
+          698
+        ],
+        "to": [
+          871,
+          698
+        ]
+      },
+      "supportedFixes": [
+        "if the authored labelDx are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+      ]
+    },
+    {
+      "code": "composition/label-route-clearance",
+      "severity": "error",
+      "message": "[composition/label-route-clearance] showcase architecture label \"D：準備 staged effects\" on connections[16] id \"material-results\" \"material-edit\" -> \"results\" label \"D：準備 staged effects\" is 0px from connections[21] id \"data-domain\" \"data\" -> \"domain-model\" label \"D：經 ProjectRowMapper\" segment 1 [774, 456] -> [774, 2048] (label rect [737, 692, 116, 14]; minimum 4px) — if the authored labelDx/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 16,
+        "id": "material-results",
+        "from": "material-edit",
+        "to": "results"
+      },
+      "evidence": {
+        "label": "D：準備 staged effects",
+        "otherRelationship": {
+          "diagramType": "architecture",
+          "collection": "connections",
+          "index": 21,
+          "id": "data-domain",
+          "from": "data",
+          "to": "domain-model"
+        },
+        "segmentIndex": 1,
+        "clearancePx": 0,
+        "minimumPx": 4,
+        "labelRect": {
+          "relation": {
+            "id": "material-results",
+            "from": "material-edit",
+            "to": "results",
+            "label": "D：準備 staged effects",
+            "variant": "default",
+            "labelDx": -30
+          },
+          "relationIndex": 16,
+          "label": "D：準備 staged effects",
+          "x": 737.2,
+          "y": 692,
+          "width": 115.6,
+          "height": 14,
+          "lx": 795,
+          "ly": 702
+        },
+        "from": [
+          774,
+          456
+        ],
+        "to": [
+          774,
+          2048
+        ]
+      },
+      "supportedFixes": [
+        "if the authored labelDx/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+      ]
+    },
+    {
+      "code": "layout/constraint",
+      "severity": "error",
+      "message": "Label \"D：準備 staged effects\" overlaps component \"material-edit\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [737, 692, 116, 14]\n  component \"material-edit\" rect: [470, 650, 280, 110]\n  Suggested fix: set labelAt [795, 774] or set labelDy 72 (below); or set labelAt [795, 642] or set labelDy -60 (above)",
+      "subject": {
+        "diagramType": "architecture"
+      },
+      "evidence": {},
+      "supportedFixes": []
+    }
+  ],
+  "contract": "archify-architecture-layout-v1"
+}

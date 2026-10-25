@@ -26,7 +26,7 @@ from bracing_optimizer.application.project_mapper import (
 )
 
 
-PROJECT_SCHEMA_VERSION = 3
+PROJECT_SCHEMA_VERSION = 5
 PROJECT_SCHEMA_FORMAT_ERROR_STAGE = "schema_version 格式錯誤"
 PROJECT_SCHEMA_FUTURE_ERROR_STAGE = "專案版本不相容"
 PROJECT_SCHEMA_UNREADABLE_STAGE = (
@@ -196,9 +196,59 @@ class ProjectSaveResult:
 class ProjectSerializer:
     """Validate the project structure used by the current application."""
 
+    @staticmethod
+    def validate_support_design(payload: Mapping[str, Any]) -> None:
+        """Keep catalog errors distinct from unrelated elevation diagnostics."""
+        try:
+            if "support_design_settings" in payload:
+                from bracing_optimizer.application.support_design_settings import settings_from_data, validate_settings_projection
+                settings = settings_from_data(payload["support_design_settings"])
+                inputs = payload.get("input_data", {})
+                validate_settings_projection(settings, inputs.get("struts", ()), inputs.get("material_specs", ()))
+            review_state = payload.get("dxf_import_state")
+            if isinstance(review_state, Mapping) and "support_design_settings" in review_state:
+                from dxf_import.design_zones import review_design_from_data
+                if "support_design_settings" not in payload:
+                    raise ValueError("legacy 專案不能包含新 Review 設計設定。")
+                review_design_from_data(review_state["support_design_settings"])
+        except (ValueError, TypeError, KeyError) as exc:
+            raise ProjectPersistenceError("設計分區與型式驗證失敗", str(exc)) from exc
+
+    @staticmethod
+    def validate_elevations(payload: Mapping[str, Any]) -> None:
+        """Run before any asset/file write as well as during normal loading."""
+        ProjectSerializer.validate_support_design(payload)
+        try:
+            from bracing_optimizer.application.elevation_rule_evidence import validate_result_evidence
+            validate_result_evidence(payload.get('input_data', {}), payload.get('result'))
+            if 'engineering_constraint_sources' in payload:
+                from bracing_optimizer.application.engineering_constraints import validate_constraint_sources
+                validate_constraint_sources(payload['engineering_constraint_sources'], payload.get('input_data', {}))
+            if "member_elevations" in payload:
+                from bracing_optimizer.application.member_elevations import validate_member_elevations
+                validate_member_elevations(payload["member_elevations"], payload.get("input_data", {}))
+            state = payload.get("dxf_import_state")
+            if isinstance(state, Mapping) and "elevation_independent_subjects" in state:
+                from dxf_import.member_elevations import validate_independent_subjects
+                validate_independent_subjects(state["elevation_independent_subjects"])
+            if isinstance(state, Mapping) and "center_elevations" in state:
+                from dxf_import.member_elevations import MemberElevations
+                if state["center_elevations"] is None:
+                    raise ValueError("center_elevations 不可為 null。")
+                MemberElevations(state["center_elevations"])
+        except (ValueError, TypeError, KeyError) as exc:
+            raise ProjectPersistenceError("高程資料驗證失敗", str(exc)) from exc
+
     @classmethod
     def validate_for_load(cls, payload: Mapping[str, Any]) -> None:
         """Validate schema-version compatibility before current structure."""
+        cls.prepare_for_load(payload)
+
+    @classmethod
+    def prepare_for_load(cls, payload: Mapping[str, Any]) -> dict[str, Any]:
+        """Return the validated load representation, leaving source JSON intact."""
+        if not isinstance(payload, Mapping):
+            raise ProjectPersistenceError("JSON 驗證失敗", "Project 必須是物件。")
 
         version_missing = "schema_version" not in payload
         version = payload.get("schema_version")
@@ -216,8 +266,17 @@ class ProjectSerializer:
                     f"{PROJECT_SCHEMA_VERSION}，請使用較新程式開啟。",
                 )
 
+        prepared = copy.deepcopy(dict(payload))
+        if version == 3:
+            from bracing_optimizer.application.schema3_project_adapter import adapt_schema3_project
+            try:
+                prepared = adapt_schema3_project(prepared)
+            except (ValueError, TypeError, KeyError) as exc:
+                raise ProjectPersistenceError(
+                    PROJECT_SCHEMA_UNREADABLE_STAGE, f"schema 3 專案轉換失敗：{exc}"
+                ) from exc
         try:
-            cls.validate(payload)
+            cls.validate(prepared)
         except ProjectPersistenceError as exc:
             if (
                 exc.stage == PROJECT_ROW_SCHEMA_ERROR_STAGE
@@ -229,6 +288,7 @@ class ProjectSerializer:
                     f"底層驗證錯誤：{exc}",
                 ) from exc
             raise
+        return prepared
 
     @staticmethod
     def _validate_input_table_contract(input_data: Mapping[str, Any]) -> None:
@@ -278,18 +338,24 @@ class ProjectSerializer:
                         PROJECT_ROW_SCHEMA_ERROR_STAGE,
                         f"{location} " + "；".join(details),
                     )
+                if table_name == "struts":
+                    from bracing_optimizer.domain.support_required_joints import required_joints_from_data
+                    try:
+                        required_joints_from_data(row["RequiredJoints"])
+                    except ValueError as exc:
+                        raise ProjectPersistenceError(PROJECT_ROW_SCHEMA_ERROR_STAGE, f"{location}.RequiredJoints：{exc}") from exc
 
     @staticmethod
     def validate(payload: Mapping[str, Any]) -> None:
         try:
-            encoded = json.dumps(payload, ensure_ascii=False)
+            encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False)
             decoded = json.loads(encoded)
         except (TypeError, ValueError, json.JSONDecodeError) as exc:
             raise ProjectPersistenceError("JSON 驗證失敗", str(exc)) from exc
         if "dxf_asset" not in decoded:
             raise ProjectPersistenceError(
                 "JSON 驗證失敗",
-                "schema version 3 必須明確包含 dxf_asset（可為 null）",
+                "schema version 4 必須明確包含 dxf_asset（可為 null）",
             )
         workflow = dxf_workflow_status_from_payload(decoded)
         if (
@@ -304,6 +370,7 @@ class ProjectSerializer:
         if not isinstance(input_data, dict):
             raise ProjectPersistenceError("JSON 驗證失敗", "input_data 必須是物件")
         ProjectSerializer._validate_input_table_contract(input_data)
+        ProjectSerializer.validate_elevations(decoded)
         id_fields = {
             "walers": "WalerID",
             "struts": "StrutID",
@@ -331,14 +398,40 @@ class ProjectSerializer:
                     f"input_data.{table_name} 含重複 {id_field}",
                 )
         try:
-            ProjectRowMapper.project(
+            domain = ProjectRowMapper.project(
                 walers=input_data["walers"],
                 struts=input_data["struts"],
                 braces=input_data["braces"],
-                strict=True,
+                strict="support_design_settings" not in decoded,
             )
+            if "support_design_settings" in decoded:
+                from bracing_optimizer.application.support_design_settings import persisted_design_domain_issues
+                if issues := persisted_design_domain_issues(domain):
+                    raise ProjectDomainMappingError(issues)
         except (ProjectDomainMappingError, TypeError, ValueError) as exc:
             raise ProjectPersistenceError("Domain 驗證失敗", str(exc)) from exc
+        from bracing_optimizer.application.support_result_contract import validate_support_result_contract
+        from bracing_optimizer.application.result_lifecycle import validate_lifecycles
+        try:
+            result = decoded.get("result")
+            if decoded.get("schema_version", 4) >= 5 and result is not None:
+                from bracing_optimizer.application.result_history import ResultHistory
+                from bracing_optimizer.application.history_input_changes import owners
+                from bracing_optimizer.application.project_data import ProjectDataModel
+                if not isinstance(result, dict) or result.get("format_version") != 1:
+                    raise ValueError("schema 5 成果必須使用 result format 1。")
+                ResultHistory.from_data(result, owners=owners(ProjectDataModel.from_case_data(input_data)))
+                def has_retained_key(value):
+                    if isinstance(value, dict):
+                        return "retained_design_source" in value or any(has_retained_key(item) for item in value.values())
+                    return isinstance(value, list) and any(has_retained_key(item) for item in value)
+                if has_retained_key(result):
+                    raise ValueError("schema 5 不得寫入 retained_design_source。")
+            else:
+                validate_support_result_contract(input_data, result)
+                validate_lifecycles(input_data, result)
+        except (KeyError, TypeError, ValueError, AttributeError) as exc:
+            raise ProjectPersistenceError("成果結構驗證失敗", str(exc)) from exc
         asset = decoded.get("dxf_asset")
         if asset is not None and not isinstance(asset, dict):
             raise ProjectPersistenceError("JSON 驗證失敗", "dxf_asset 必須是物件或 null")
@@ -682,6 +775,7 @@ class DxfAssetManager:
         active_source: VerifiedDxfSource | None,
         existing_asset: Mapping[str, Any] | None,
     ) -> ProjectSaveResult:
+        ProjectSerializer.validate_elevations(payload)
         project_path = Path(project_path).resolve()
         project_dir = project_path.parent
         managed_path = self.managed_path(project_path, existing_asset)
@@ -694,7 +788,13 @@ class DxfAssetManager:
         preserve_rollback = False
         had_managed_asset = managed_path.is_file()
         stage = "建立專案資料夾失敗"
-        final_payload = copy.deepcopy(dict(payload))
+        from bracing_optimizer.application.result_history_persistence import migrate_result_payload
+        try:
+            # Validate the original v1 retained-source contract before adapting it.
+            ProjectSerializer.validate(payload)
+            final_payload = migrate_result_payload(payload)
+        except (ValueError, TypeError, KeyError) as exc:
+            raise ProjectPersistenceError("成果結構驗證失敗", str(exc)) from exc
         if dxf_rollback.exists():
             raise ProjectPersistenceError(
                 "儲存前檢查失敗",

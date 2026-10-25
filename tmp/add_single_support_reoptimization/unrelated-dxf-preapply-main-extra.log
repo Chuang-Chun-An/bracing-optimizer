@@ -1,0 +1,89 @@
+test_w3_exclusion_and_restore_recompute_recovery_from_active_source (tests.test_dxf_source_exclusion.Y29FirstFloorRecoveredSourceLifecycleTests.test_w3_exclusion_and_restore_recompute_recovery_from_active_source) ... FAIL
+test_multi_pending_matches_same_final_canonical_exclusion_set (tests.test_dxf_source_exclusion_fixture_regression.Y05SourceExclusionReplayRegressionTests.test_multi_pending_matches_same_final_canonical_exclusion_set) ... FAIL
+test_paired_joist_exclusion_matches_full_validation_oracle (tests.test_dxf_source_exclusion_fixture_regression.Y05SourceExclusionReplayRegressionTests.test_paired_joist_exclusion_matches_full_validation_oracle) ... ERROR
+test_s14_exclusion_replays_stable_references_and_same_target_entities (tests.test_dxf_source_exclusion_fixture_regression.Y05SourceExclusionReplayRegressionTests.test_s14_exclusion_replays_stable_references_and_same_target_entities) ... ERROR
+test_changed_fingerprint_recovery_preserves_second_group_in_isolated_stage (tests.test_dxf_waler_level_groups.WalerLevelGroupTests.test_changed_fingerprint_recovery_preserves_second_group_in_isolated_stage) ... FAIL
+test_manual_endpoint_conversion_outside_baseline_is_atomic (tests.test_dxf_waler_contact_adjustment.WalerContactAdjustmentTests.test_manual_endpoint_conversion_outside_baseline_is_atomic) ... ERROR
+
+======================================================================
+ERROR: test_paired_joist_exclusion_matches_full_validation_oracle (tests.test_dxf_source_exclusion_fixture_regression.Y05SourceExclusionReplayRegressionTests.test_paired_joist_exclusion_matches_full_validation_oracle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_source_exclusion_fixture_regression.py", line 70, in test_paired_joist_exclusion_matches_full_validation_oracle
+    selected = next(
+               ^^^^^
+StopIteration
+
+======================================================================
+ERROR: test_s14_exclusion_replays_stable_references_and_same_target_entities (tests.test_dxf_source_exclusion_fixture_regression.Y05SourceExclusionReplayRegressionTests.test_s14_exclusion_replays_stable_references_and_same_target_entities)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_source_exclusion_fixture_regression.py", line 120, in test_s14_exclusion_replays_stable_references_and_same_target_entities
+    selected = next(
+               ^^^^^
+StopIteration
+
+======================================================================
+ERROR: test_manual_endpoint_conversion_outside_baseline_is_atomic (tests.test_dxf_waler_contact_adjustment.WalerContactAdjustmentTests.test_manual_endpoint_conversion_outside_baseline_is_atomic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_waler_contact_adjustment.py", line 908, in test_manual_endpoint_conversion_outside_baseline_is_atomic
+    snapshot = copy.deepcopy(workflow.snapshot)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\copy.py", line 162, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\copy.py", line 259, in _reconstruct
+    state = deepcopy(state, memo)
+            ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\copy.py", line 136, in deepcopy
+    y = copier(x, memo)
+        ^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\copy.py", line 221, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\copy.py", line 151, in deepcopy
+    rv = reductor(4)
+         ^^^^^^^^^^^
+TypeError: cannot pickle 'mappingproxy' object
+
+======================================================================
+FAIL: test_w3_exclusion_and_restore_recompute_recovery_from_active_source (tests.test_dxf_source_exclusion.Y29FirstFloorRecoveredSourceLifecycleTests.test_w3_exclusion_and_restore_recompute_recovery_from_active_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_source_exclusion.py", line 2515, in test_w3_exclusion_and_restore_recompute_recovery_from_active_source
+    self.assertEqual(
+AssertionError: Tuples differ: (Vali[1425 chars]ity='error', code='BIM_BLOCK_WALER_SPAN_INCOMP[35457 chars]=())) != (Vali[1425 chars]ity='warning', code='DUPLICATED_COMPONENT', me[30680 chars]=()))
+
+First differing element 4:
+Valid[18 chars]ity='error', code='BIM_BLOCK_WALER_SPAN_INCOMP[107 chars]s=())
+Valid[18 chars]ity='warning', code='DUPLICATED_COMPONENT', me[90 chars]s=())
+
+First tuple contains 28 additional elements.
+First extra element 179:
+ValidationMessage(severity='error', code='BRACE_ONE_END_NOT_CONNECTED', message='斜撐僅一端唯一連接圍令，整支斜撐維持未解析。', role='brace', source_handles=('16A02A',), member_ids=())
+
+Diff is 61211 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_multi_pending_matches_same_final_canonical_exclusion_set (tests.test_dxf_source_exclusion_fixture_regression.Y05SourceExclusionReplayRegressionTests.test_multi_pending_matches_same_final_canonical_exclusion_set)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_source_exclusion_fixture_regression.py", line 267, in test_multi_pending_matches_same_final_canonical_exclusion_set
+    self.assertEqual(len(paired_siblings), 2)
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_changed_fingerprint_recovery_preserves_second_group_in_isolated_stage (tests.test_dxf_waler_level_groups.WalerLevelGroupTests.test_changed_fingerprint_recovery_preserves_second_group_in_isolated_stage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_waler_level_groups.py", line 309, in test_changed_fingerprint_recovery_preserves_second_group_in_isolated_stage
+    self.assertIsNotNone(result.plan)
+AssertionError: unexpectedly None
+
+----------------------------------------------------------------------
+Ran 6 tests in 57.543s
+
+FAILED (failures=3, errors=3)
+
+Single-support modules loaded: []

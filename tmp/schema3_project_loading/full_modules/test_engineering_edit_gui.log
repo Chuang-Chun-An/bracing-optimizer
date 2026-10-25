@@ -1,0 +1,11 @@
+test_cancelled_detail_keeps_draft_without_result_clear_confirmation (test_engineering_edit_gui.EngineeringEditGuiTests.test_cancelled_detail_keeps_draft_without_result_clear_confirmation) ... ok
+test_hidden_manual_history_survives_and_pending_banner_refreshes (test_engineering_edit_gui.EngineeringEditGuiTests.test_hidden_manual_history_survives_and_pending_banner_refreshes) ... ok
+test_large_confirmation_has_scrollable_full_summary_and_cancel (test_engineering_edit_gui.EngineeringEditGuiTests.test_large_confirmation_has_scrollable_full_summary_and_cancel) ... ok
+test_no_effect_cell_edits_and_pure_rename_never_confirm_or_clear_cache (test_engineering_edit_gui.EngineeringEditGuiTests.test_no_effect_cell_edits_and_pure_rename_never_confirm_or_clear_cache) ... ok
+test_shared_member_input_keeps_both_lanes_and_other_history (test_engineering_edit_gui.EngineeringEditGuiTests.test_shared_member_input_keeps_both_lanes_and_other_history) ... ok
+test_standalone_validation_cancel_keeps_real_detail_and_history (test_engineering_edit_gui.EngineeringEditGuiTests.test_standalone_validation_cancel_keeps_real_detail_and_history) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 12.231s
+
+OK

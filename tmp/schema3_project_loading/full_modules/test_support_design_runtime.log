@@ -1,0 +1,8 @@
+test_material_effects_make_all_snapshots_stale_and_old_workers_cannot_adopt (test_support_design_runtime.SupportDesignRuntimeTests.test_material_effects_make_all_snapshots_stale_and_old_workers_cannot_adopt) ... ok
+test_same_engineering_cache_key_clones_current_material_instead_of_old_label (test_support_design_runtime.SupportDesignRuntimeTests.test_same_engineering_cache_key_clones_current_material_instead_of_old_label) ... ok
+test_unused_catalog_change_without_results_preserves_cache (test_support_design_runtime.SupportDesignRuntimeTests.test_unused_catalog_change_without_results_preserves_cache) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.136s
+
+OK

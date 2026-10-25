@@ -1,11 +1,14 @@
 """Tkinter dialog for the support-zone optimization use case."""
 
 from __future__ import annotations
+from bracing_optimizer.presentation.solver_stale_message import solver_stale_message
 
 from collections import Counter
 import logging
 import re
 import threading
+from bracing_optimizer.presentation.support_facts import format_jack_placements, format_support_issue_details
+
 import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 
@@ -13,6 +16,7 @@ from bracing_optimizer.algorithms import solver_search, support
 from bracing_optimizer.algorithms.cancellation import SolverCancelled
 from bracing_optimizer.application.optimize_support_zone import OptimizeSupportZoneRequest
 from bracing_optimizer.application.solver_input_builder import SupportZoneInput
+from bracing_optimizer.application.support_comparison import format_local_targets, support_comparison_view
 from bracing_optimizer.application.solver_operation_registry import (
     CompletionDisposition,
     SolverExecution,
@@ -112,8 +116,8 @@ class SupportSolverDialog(SolverDialogThreadBridge):
         duplicate_limit_text = duplicate_support_limit_summary(configs)
         support_ids = ", ".join(config.support_id for config in configs)
         region_counts = Counter(
-            config.target_jack_region
-            for config in configs
+            region
+            for config in configs for region in config.target_jack_regions
         )
         region_statistics = ", ".join(
             f"區域 {region}: {count}"
@@ -146,6 +150,9 @@ class SupportSolverDialog(SolverDialogThreadBridge):
         info_items = [
             ("分區", zoning, "支撐數量", str(len(configs))),
         ]
+        local_targets = format_local_targets(getattr(support_input, "adjacency_contract", None))
+        if local_targets:
+            info_items.append(("各支局部目標", "\n".join(local_targets), "", ""))
         if duplicate_limit_text:
             info_items.append(
                 (
@@ -337,6 +344,11 @@ class SupportSolverDialog(SolverDialogThreadBridge):
 
     def _run_solver(self):
         try:
+            self.adoption_guard()
+        except (ValueError, RuntimeError) as exc:
+            self.summary_var.set(f'目前資料無法計算：{exc}')
+            return
+        try:
             short_ratio = float(self.short_ratio_var.get().strip())
             mid_ratio = float(self.mid_ratio_var.get().strip())
             long_ratio = float(self.long_ratio_var.get().strip())
@@ -499,7 +511,7 @@ class SupportSolverDialog(SolverDialogThreadBridge):
                 False,
             ):
                 self._snapshot_stale = True
-                self.summary_var.set(CAD_STALE_RUNNING_MESSAGE)
+                self.summary_var.set(solver_stale_message(getattr(self, "_snapshot_stale_reason", "cad_update"), running=False, finished=True))
             elif isinstance(error, SolverCancelled):
                 self.summary_var.set("計算已取消。")
             elif error is not None:
@@ -510,11 +522,11 @@ class SupportSolverDialog(SolverDialogThreadBridge):
                 if execution is not None:
                     try:
                         self.adoption_guard()
-                    except RuntimeError:
+                    except (ValueError, RuntimeError):
                         self.summary_var.set(ADOPTION_BLOCKED_MESSAGE)
                         return
                 if solution is not None and execution is not None:
-                    self.callback(self.zoning, solution)
+                    self.callback(self.zoning, solution, adoption_event_id=getattr(operation_result, "adoption_event_id", str(execution.identity)))
                 if operation_result is not None:
                     self.optimize_support_zone.adopt_candidate_cache_updates(
                         operation_result
@@ -541,16 +553,21 @@ class SupportSolverDialog(SolverDialogThreadBridge):
             )
 
     def _on_snapshot_stale(self, _reason):
+        self._snapshot_stale_reason = getattr(self, "_snapshot_stale_reason", None) or _reason
         self._snapshot_stale = True
         self.run_button.configure(state="disabled")
         self.summary_var.set(
-            CAD_STALE_RUNNING_MESSAGE
-            if self._calculation_running
-            else CAD_STALE_OPEN_MESSAGE
+            solver_stale_message(self._snapshot_stale_reason, running=self._calculation_running)
         )
 
     def _display_diagnostics_only(self, diagnostics):
         self.summary_var.set(self._format_support_engineer_summary(None, diagnostics))
+        if diagnostics.search_stage == "PREFLIGHT":
+            messagebox.showwarning(
+                "斷點設定無法求解",
+                diagnostics.main_issue_message,
+                parent=self.dialog,
+            )
 
     @staticmethod
     def _format_support_engineer_summary(solution, diagnostics):
@@ -570,7 +587,9 @@ class SupportSolverDialog(SolverDialogThreadBridge):
                 lines.append("✓ 候選方案充足。")
         else:
             lines.append("目前搜尋未找到合法方案。")
-            if diagnostics.infeasibility_proven:
+            if diagnostics.search_stage == "PREFLIGHT":
+                lines.append("必要斷點預檢未通過，未執行候選或全域搜尋。")
+            elif diagnostics.infeasibility_proven:
                 lines.append("工程條件下無可行解。")
             elif diagnostics.search_stage == "PHASE1":
                 lines.append("部分支撐沒有合法單體候選，未進入全域配置。")
@@ -617,12 +636,15 @@ class SupportSolverDialog(SolverDialogThreadBridge):
         pattern_summary = support.pattern_diversity_summary(plans)
         min_distance = getattr(solution, "min_jack_distance", None)
         distance_at_limit = (
+            support_comparison_view(str(self.zoning), solution).saved_spacing_verdict is True
+            and
             min_distance is not None
             and abs(float(min_distance) - support.MIN_JACK_DISTANCE_BETWEEN_SUPPORTS) < 1e-9
         )
         lines = [
             "",
             f"=== 分區 {self.zoning} 支撐配置完成 ===",
+            support_comparison_view(str(self.zoning), solution).label,
             f"結果：{'合法' if solution.valid else '不合法'}；"
             f"成功配置 {sum(plan.valid and not plan.reason for plan in plans)}/{len(plans)} 支",
             f"單體分數合計：{getattr(solution, 'single_score_total', sum(plan_scores)):.1f}；"
@@ -632,7 +654,7 @@ class SupportSolverDialog(SolverDialogThreadBridge):
                 for score, count in sorted(score_distribution.items())
             ),
             f"相鄰Jack最小距離："
-            f"{format_result_value(min_distance if min_distance is not None else '無資料')} mm"
+            f"{format_result_value(min_distance) + ' mm' if min_distance is not None else '不適用'}"
             f"（下限 {support.MIN_JACK_DISTANCE_BETWEEN_SUPPORTS} mm）",
             f"材料配置多樣性：{pattern_summary['pattern_kind_count']} 種Pattern；"
             f"同一Pattern最多使用 {pattern_summary['max_pattern_usage']} 次",
@@ -640,7 +662,7 @@ class SupportSolverDialog(SolverDialogThreadBridge):
         if solution.reason:
             lines.append(f"說明：{solution.reason}")
         if distance_at_limit:
-            lines.append("[注意] 最小Jack距離剛好等於規定下限，結果合法但沒有額外距離餘裕。")
+            lines.append("[注意] 最小Jack投影間距已達規定下限；此間距沒有額外距離餘裕。")
 
         lines.extend(self._format_global_material_ratio_lines(solution))
 
@@ -696,9 +718,10 @@ class SupportSolverDialog(SolverDialogThreadBridge):
             elif float(plan.score) > minimum_score:
                 plan_status = "注意"
             lines.append(
-                f"{plan.support_id}｜{steel_text}｜Jack {plan.jack_center:.0f}（區{plan.jack_region_id}）｜"
+                f"{plan.support_id}｜{steel_text}｜{format_jack_placements(plan)}｜"
                 f"Gap {plan.gap}｜分數 {plan.score:.0f}｜{plan_status}"
             )
+            lines.extend(format_support_issue_details(plan))
             if float(plan.score) > minimum_score:
                 extra_breakdown = []
                 labels = (
@@ -743,12 +766,6 @@ class SupportSolverDialog(SolverDialogThreadBridge):
         deviation = float(analysis.get("ratio_deviation", 0.0) or 0.0)
         weight = float(analysis.get("weight", support.SUPPORT_MATERIAL_RATIO_WEIGHT) or 0.0)
         penalty = float(analysis.get("penalty", 0.0) or 0.0)
-        min_distance = getattr(solution, "min_jack_distance", None)
-        jack_distance_ok = (
-            min_distance is None
-            or float(min_distance) >= support.MIN_JACK_DISTANCE_BETWEEN_SUPPORTS
-        )
-
         def percent(value):
             return f"{float(value):.2%}"
 

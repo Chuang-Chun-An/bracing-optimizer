@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\ChunAn\\support_distribution_uv\\.archify\\workflow-dxf-review-20261016-225131\\candidate.json",
+    "sha256": "65126ca684b475d6a83809a06fea995a1b54d84a3d0e5ec641c0a2c0fe045004",
+    "bytes": 18957
+  },
+  "artifact": {
+    "path": "C:\\Users\\ChunAn\\support_distribution_uv\\.archify\\workflow-dxf-review-20261016-225131\\dxf-review.html",
+    "sha256": "7813fc9cf8436b14e9315cf6d500484ea9a7f6844f80137120c5bc86d13abca0",
+    "bytes": 774051
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/viewport-overflow",
+      "severity": "error",
+      "message": "The rendered artifact overflows the 1440x900 light viewport.",
+      "subject": {
+        "artifact": "C:\\Users\\ChunAn\\support_distribution_uv\\.archify\\workflow-dxf-review-20261016-225131\\dxf-review.html",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "theme": "light"
+        }
+      },
+      "evidence": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1485,
+        "scrollHeight": 900,
+        "overflowX": true,
+        "overflowY": false,
+        "overflowDisposition": "unexpected-overflow",
+        "readerLayout": "adaptive",
+        "readerOverflow": null,
+        "readerFit": null
+      },
+      "supportedFixes": [
+        "contain the rendered layout within 1440x900, then rerun browser-check"
+      ]
+    },
+    {
+      "code": "viewer/viewport-overflow",
+      "severity": "error",
+      "message": "The rendered artifact overflows the 1600x1000 light viewport.",
+      "subject": {
+        "artifact": "C:\\Users\\ChunAn\\support_distribution_uv\\.archify\\workflow-dxf-review-20261016-225131\\dxf-review.html",
+        "viewport": {
+          "width": 1600,
+          "height": 1000,
+          "theme": "light"
+        }
+      },
+      "evidence": {
+        "innerWidth": 1600,
+        "innerHeight": 1000,
+        "scrollWidth": 1622,
+        "scrollHeight": 1000,
+        "overflowX": true,
+        "overflowY": false,
+        "overflowDisposition": "unexpected-overflow",
+        "readerLayout": "adaptive",
+        "readerOverflow": null,
+        "readerFit": null
+      },
+      "supportedFixes": [
+        "contain the rendered layout within 1600x1000, then rerun browser-check"
+      ]
+    },
+    {
+      "code": "viewer/viewport-overflow",
+      "severity": "error",
+      "message": "The rendered artifact overflows the 1440x900 dark viewport.",
+      "subject": {
+        "artifact": "C:\\Users\\ChunAn\\support_distribution_uv\\.archify\\workflow-dxf-review-20261016-225131\\dxf-review.html",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "theme": "dark"
+        }
+      },
+      "evidence": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1485,
+        "scrollHeight": 900,
+        "overflowX": true,
+        "overflowY": false,
+        "overflowDisposition": "unexpected-overflow",
+        "readerLayout": "adaptive",
+        "readerOverflow": null,
+        "readerFit": null
+      },
+      "supportedFixes": [
+        "contain the rendered layout within 1440x900, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 3,
+    "shown": 3,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\ChunAn\\support_distribution_uv\\.archify\\workflow-dxf-review-20261016-225131\\dxf-review.finalize.json",
+    "summaryReceipt": "C:\\Users\\ChunAn\\support_distribution_uv\\.archify\\workflow-dxf-review-20261016-225131\\dxf-review.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\ChunAn\\support_distribution_uv\\.archify\\workflow-dxf-review-20261016-225131\\dxf-review.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.0.1",
+    "availableVersion": "3.1.0",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.1.0",
+    "severity": "normal",
+    "checkedAt": "2026-10-16T14:55:27.667Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.0.1 → 3.1.0. A previous check at 2026-10-16T14:55:27.667Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.1.0. The installed Skill has not changed; ask to snooze or ignore this reminder.",
+    "eventKey": "archify@sha256:ffedc53390c9da6e859f41e432c5d2d0615a23cf00a503181f07efbba88a7ce8"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 8948
+}

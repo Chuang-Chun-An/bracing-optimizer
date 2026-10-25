@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from dataclasses import replace
+import copy
 import math
 from pathlib import Path
 import re
@@ -26,6 +27,7 @@ from .candidate_points import (
     build_candidate_points,
     connect_components_to_walers,
     associate_components_to_struts,
+    auxiliary_geometry_policy,
 )
 from .geometry import (
     Point,
@@ -39,6 +41,8 @@ from .geometry import (
     _same_point,
     _unit,
 )
+from .layer_roles import WALER_USAGES, engineering_role
+from .elevation_context import ElevationContext
 from .models import (
     AuxiliaryComponent,
     Beam,
@@ -301,7 +305,9 @@ class DXFImporter:
         coordinate_system: CoordinateSystem | None = None,
         material_specs: Sequence[Mapping[str, Any]] = (),
         excluded_sources: Sequence[ExcludedSource | Mapping[str, Any]] = (),
+        elevation_context: ElevationContext | None = None,
     ) -> DXFImportResult:
+        elevation_context = elevation_context or ElevationContext(fresh=True)
         tolerances = self.tolerances
         if endpoint_tolerance is not None:
             tolerances = replace(
@@ -339,7 +345,7 @@ class DXFImporter:
                 {
                     role
                     for role in layer_roles.values()
-                    if role not in {*supported_roles, "ignore"}
+                    if role not in {*supported_roles, "waler_secondary", "ignore"}
                 }
             )
             if invalid_roles:
@@ -361,7 +367,7 @@ class DXFImporter:
             role: tuple(
                 layer
                 for layer in self.layer_names
-                if layer_classification.get(layer) == role
+                if engineering_role(layer_classification.get(layer, "ignore")) == role
             )
             for role in supported_roles
         }
@@ -369,7 +375,7 @@ class DXFImporter:
             role for role in ("waler", "strut") if not selected[role]
         ]
         if missing_required:
-            labels = {"waler": "圍令", "strut": "支撐"}
+            labels = {"waler": "圍令（第一層或第二層）", "strut": "支撐"}
             raise DXFImportError(
                 "請至少指定一個"
                 + "、".join(labels[role] for role in missing_required)
@@ -382,10 +388,21 @@ class DXFImporter:
         source_texts: list[SourceText] = []
         source_counts: dict[str, int] = {}
         candidates_by_role: dict[str, list[_Candidate]] = {}
+        source_catalogue_candidates: dict[str, list[_Candidate]] = {}
+        source_elevation_bindings: dict[str, str] = {}
+        waler_source_groups = {}
+        for layer in self.layer_names:
+            usage = layer_classification.get(layer, "ignore")
+            group = ("primary_support" if usage == "waler" else
+                     "secondary_waler" if usage == "waler_secondary" else None)
+            for entity in self.entities_on_layer(layer):
+                waler_source_groups[str(entity.dxf.handle).strip().upper()] = group
+        elevation_context = elevation_context.validate_source_groups(waler_source_groups)
         waler_context = ()
         joist_context = JoistContextSnapshot()
         contextual_geometry_finalized = False
         normalized_exclusions = normalize_excluded_sources(excluded_sources)
+        excluded_identities = frozenset(source.identity for source in normalized_exclusions)
         excluded_handles_by_role: dict[str, set[str]] = defaultdict(set)
         for excluded in normalized_exclusions:
             excluded_handles_by_role[excluded.role].update(excluded.source_handles)
@@ -396,6 +413,7 @@ class DXFImporter:
                     _resolve_waler_contact_geometry(
                         candidates_by_role,
                         tolerances,
+                        elevation_context=elevation_context,
                     )
                 )
                 joist_context = self._build_joist_context(
@@ -434,6 +452,7 @@ class DXFImporter:
                 hatch_boundary_scopes: list[
                     tuple[tuple[Point, Point], ...]
                 ] = []
+                hatch_boundary_subjects = []
                 groups = self._geometry_groups(
                     role,
                     layer,
@@ -441,6 +460,15 @@ class DXFImporter:
                     debug,
                     source_geometry,
                 )
+                bound_evidence = tuple(group for group in groups
+                    if elevation_context.bound_owner_is_excluded(role, group, excluded_identities))
+                if bound_evidence:
+                    bound_handles = {handle for group in bound_evidence for handle in group.handles}
+                    groups = [group for group in groups if group not in bound_evidence]
+                    for index in range(debug_start, len(debug)):
+                        if debug[index].handle in bound_handles and debug[index].status == 'read':
+                            debug[index] = replace(debug[index], status='boundary_evidence',
+                                detail='此來源隨已證明的 canonical owner 排除；保留預覽證據，不另建構件。')
                 excluded_handles = excluded_handles_by_role.get(role, set())
                 for hatch in hatch_entities:
                     source = self._extract_hatch_waler_source(
@@ -451,6 +479,7 @@ class DXFImporter:
                     outcome = recognize_hatch_waler(source, tolerances)
                     if outcome.exterior_segments:
                         hatch_boundary_scopes.append(outcome.exterior_segments)
+                        hatch_boundary_subjects.append(source)
                     role_group_count += 1
                     normalized_handle = source.handle.strip().upper()
                     if normalized_handle in excluded_handles:
@@ -499,11 +528,29 @@ class DXFImporter:
                     for group in groups
                     if _group_is_hatch_boundary_evidence(
                         group,
-                        hatch_boundary_scopes,
+                        tuple(scope for scope, source in zip(hatch_boundary_scopes, hatch_boundary_subjects)
+                              if elevation_context.can_consolidate("waler", group, source)),
                         tolerances,
                     )
                 )
                 if claimed_groups:
+                    # Keep qualified, independently recognizable source geometry
+                    # accessible for elevation editing. These are alternatives,
+                    # never extra formal members or extra boundary evidence.
+                    for group in claimed_groups:
+                        matches = [source for scope, source in zip(hatch_boundary_scopes, hatch_boundary_subjects)
+                                   if elevation_context.compatible('waler', group, 'waler', source)
+                                   and _group_is_hatch_boundary_evidence(group, (scope,), tolerances)]
+                        if len(matches) == 1:
+                            owners = [item for item in role_candidates if item.handles == {matches[0].handle}]
+                            if len(owners) == 1:
+                                key = elevation_context.identity(role, group)
+                                owners[0].elevation_sources += (key,) if key else ()
+                        if group.root_entity_type == "LINE":
+                            continue
+                        candidate, _ = _candidate_from_group(group, role, tolerances)
+                        if candidate is not None and _length(candidate.start, candidate.end) >= tolerances.minimum_component_length_mm:
+                            source_catalogue_candidates.setdefault(role, []).append(copy.deepcopy(candidate))
                     claimed_handles = {
                         str(handle)
                         for group in claimed_groups
@@ -529,6 +576,7 @@ class DXFImporter:
                             group,
                             tolerances,
                             joist_context,
+                            elevation_context=elevation_context,
                         )
                         for group in groups
                     )
@@ -581,16 +629,25 @@ class DXFImporter:
                             group,
                             tolerances,
                             joist_context,
+                            elevation_context=elevation_context,
                         )
                         if joist_route.handled:
                             messages.extend(joist_route.messages)
                             role_candidates.extend(joist_route.candidates)
+                            source_catalogue_candidates.setdefault(role, []).extend(joist_route.source_candidates)
                             continue
+                    if role == "strut":
+                        # Preserve the qualified whole-source subject even if
+                        # its contextual Waler span is temporarily unavailable.
+                        source_route = _route_component_like_strut_block(group, tolerances)
+                        if source_route.candidate is not None:
+                            source_catalogue_candidates.setdefault(role, []).append(source_route.candidate)
                     block_route = (
                         _route_component_like_strut_block(
                             group,
                             tolerances,
-                            waler_context=waler_context,
+                            waler_context=tuple(reference for reference in waler_context
+                                                if elevation_context.compatible("strut", group, "waler", reference)),
                         )
                         if role == "strut"
                         else _route_component_like_member_block(
@@ -608,6 +665,7 @@ class DXFImporter:
                 groups = self._merge_related_line_groups(
                     general_groups,
                     tolerances,
+                    elevation_context=elevation_context if role != "column" else None,
                 )
                 for group in groups:
                     if role == "corner_brace":
@@ -641,6 +699,32 @@ class DXFImporter:
                         role,
                         tolerances,
                     )
+                    if group.elevation_assembly_unresolved:
+                        candidate = None
+                    source_candidates = []
+                    constituent_lines = tuple(primitive.segments()[0] for constituent in group.constituent_groups
+                                              for primitive in constituent.primitives if primitive.segments())
+                    independent_chain = bool(constituent_lines) and all(
+                        _angle_difference_deg(constituent_lines[0], line) <= tolerances.parallel_angle_tolerance_deg
+                        and all(_line_distance(point, *constituent_lines[0]) <= tolerances.collinear_tolerance_mm for point in line)
+                        for line in constituent_lines
+                    )
+                    if (group.constituent_groups and role != "column"
+                            and ((candidate is not None and candidate.recognition_method == "existing_centerline")
+                                 or (candidate is None and independent_chain))):
+                        # Only proven independent axes qualify here. Rails/end
+                        # caps of an assembled outline are not source members.
+                        for constituent in group.constituent_groups:
+                            source_candidate, source_messages = _candidate_from_group(constituent, role, tolerances)
+                            if (source_candidate is not None
+                                    and source_candidate.recognition_method == "existing_centerline"
+                                    and _length(source_candidate.start, source_candidate.end) >= tolerances.minimum_component_length_mm
+                                    and not any(message.severity in {"error", "critical"} for message in source_messages)):
+                                source_candidates.append(source_candidate)
+                        source_catalogue_candidates.setdefault(role, []).extend(copy.deepcopy(source_candidates))
+                        if candidate is not None:
+                            candidate.elevation_sources += tuple(elevation_context.identity(role, source)
+                                                                 for source in source_candidates)
                     messages.extend(candidate_messages)
                     if candidate is None:
                         has_points = any(
@@ -731,9 +815,40 @@ class DXFImporter:
                         )
                         continue
                     role_candidates.append(candidate)
-            deduplicated, duplicate_messages = _deduplicate_candidates(role_candidates, role, tolerances)
-            messages.extend(duplicate_messages)
+            # All earlier source consolidation is layer/root-local: HATCH
+            # evidence suppression, connected LINE merge, outline/rail selection
+            # and envelope recovery therefore cannot cross a usage group.
+            # The role-wide dedup is the only cross-layer destructive step.
+            deduplicated = []
+            source_catalogue_candidates.setdefault(role, []).extend(copy.deepcopy(role_candidates))
+            scopes = (
+                ([candidate for candidate in role_candidates
+                  if layer_classification[candidate.layer] == usage]
+                 for usage in WALER_USAGES)
+                if role == "waler" else (role_candidates,)
+            )
+            for scope in scopes:
+                kept, duplicate_messages = _deduplicate_candidates(
+                    scope, role, tolerances,
+                    elevation_context=elevation_context if role != "column" else None,
+                )
+                deduplicated.extend(kept)
+                messages.extend(duplicate_messages)
             candidates_by_role[role] = deduplicated
+            if role != "column":
+                identities = Counter(elevation_context.identity(role, candidate) for candidate in deduplicated)
+                collisions = frozenset(identity for identity, count in identities.items() if identity and count > 1)
+                elevation_context = replace(elevation_context,
+                    unavailable_subjects=elevation_context.unavailable_subjects | collisions)
+                for candidate in deduplicated:
+                    owner = elevation_context.identity(role, candidate)
+                    for subject in candidate.elevation_sources:
+                        if subject != owner:
+                            previous = source_elevation_bindings.get(subject)
+                            if previous is not None and previous != owner:
+                                raise DXFImportError("高程來源 evidence 無法唯一綁定正式構件。")
+                            source_elevation_bindings[subject] = owner
+                elevation_context = elevation_context.with_bindings(source_elevation_bindings.items())
             if role == "waler":
                 waler_context = _build_waler_span_context(deduplicated)
             all_geometry_explicitly_excluded = bool(
@@ -771,8 +886,14 @@ class DXFImporter:
                 _resolve_waler_contact_geometry(
                     candidates_by_role,
                     tolerances,
+                    elevation_context=elevation_context,
                 )
             )
+        # Keep the existing materialization lifecycle and each group's order.
+        # Finalization/validation above still sees the full engineering union.
+        candidates_by_role["waler"].sort(
+            key=lambda candidate: WALER_USAGES.index(layer_classification[candidate.layer])
+        )
         self._validate_one_model_per_source(candidates_by_role, messages)
         walers = tuple(self._make_waler(index, candidate) for index, candidate in enumerate(candidates_by_role["waler"], 1))
         struts = tuple(self._make_strut(index, candidate) for index, candidate in enumerate(candidates_by_role["strut"], 1))
@@ -862,10 +983,12 @@ class DXFImporter:
             tolerances,
             committed_connections=committed_connections,
             blocked_connection_members=frozenset(blocked_connection_members),
+            elevation_context=elevation_context,
         )
         double_support_candidates = detect_double_support_candidates(
             struts,
             tolerances,
+            elevation_context=elevation_context,
         )
         (
             struts,
@@ -880,13 +1003,19 @@ class DXFImporter:
             tolerances,
             braces=braces,
             double_support_candidates=double_support_candidates,
+            elevation_context=elevation_context,
         )
         struts = attach_corner_braces_to_struts(
             struts,
             walers,
             corner_braces,
             tolerances,
+            elevation_context=elevation_context,
         )
+        messages.extend(validate_duplicate_engineering_members(
+            (walers, struts, braces, columns, beams, corner_braces), tolerances,
+            elevation_context=elevation_context,
+        ))
         messages.extend(connection_messages)
         messages.extend(association_messages)
         final_debug = self._finalize_debug(
@@ -921,6 +1050,10 @@ class DXFImporter:
             ),
             source_fingerprint=self.source_fingerprint,
             excluded_sources=normalized_exclusions,
+            source_member_catalogue=self._make_source_catalogue(source_catalogue_candidates),
+            source_elevation_bindings=tuple(sorted(source_elevation_bindings.items())),
+            elevation_context=elevation_context,
+            auxiliary_geometry_policy=auxiliary_geometry_policy(tolerances),
         )
         world_result = recognize_result_material_specs(
             world_result,
@@ -1384,10 +1517,66 @@ class DXFImporter:
             debug.append(EntityDebugInfo(group.role, group.layer, entity_type, root_handle, "error", "error", block_instance=block_name, detail=str(exc)))
 
     @staticmethod
+    def _make_source_catalogue(
+        candidates_by_role: Mapping[str, Sequence[_Candidate]],
+    ) -> tuple[tuple[str, Waler | Strut | Brace | AuxiliaryComponent], ...]:
+        """Materialize qualified geometry alternatives outside formal tables."""
+        from .member_elevations import elevation_identity
+        output = []
+        for role, candidates in candidates_by_role.items():
+            if role == "column":
+                continue
+            for candidate in candidates:
+                if role == "waler":
+                    member = DXFImporter._make_waler(0, candidate)
+                elif role == "strut":
+                    member = DXFImporter._make_strut(0, candidate)
+                elif role == "brace":
+                    member = DXFImporter._make_brace(0, candidate)
+                elif role in {"beam", "corner_brace"}:
+                    kind = Beam if role == "beam" else CornerBrace
+                    member = DXFImporter._make_auxiliary(kind, "source", role, 0, candidate)
+                else:
+                    continue
+                identity = elevation_identity(role, member)
+                if identity is not None:
+                    output.append((role, replace(member, id=f"source:{identity}")))
+        return tuple(output)
+
+    @staticmethod
     def _merge_related_line_groups(
         groups: Sequence[_GeometryGroup],
         tolerances: GeometryTolerances,
+        *,
+        elevation_context: ElevationContext | None = None,
     ) -> list[_GeometryGroup]:
+        intrinsic = []
+        claimed = set()
+        if elevation_context is not None:
+            # Source preparation may prove one complete contour before there
+            # is a member elevation. Its rails are not independent members.
+            for merged in DXFImporter._merge_related_line_groups(groups, tolerances):
+                if not merged.constituent_groups or merged.role == "column":
+                    continue
+                owners = {elevation_context.assembly_owner(merged.role, group.handles)
+                          for group in merged.constituent_groups} - {None}
+                protected = {elevation_context.source_identity(merged.role, group)
+                             for group in merged.constituent_groups} & elevation_context.preserved_subjects
+                if len(owners) > 1 or len(protected) > 1:
+                    continue
+                candidate, messages = _candidate_from_group(merged, merged.role, tolerances)
+                if candidate is None or candidate.recognition_method not in {"closed_outline_axis", "parallel_edges_midline"}:
+                    continue
+                segments = tuple(tuple(sorted(segment)) for primitive in merged.primitives for segment in primitive.segments())
+                duplicate_evidence = len(set(segments)) != len(segments)
+                unknown = any(not elevation_context.reading(merged.role, group).is_set
+                              for group in merged.constituent_groups)
+                if ((duplicate_evidence and unknown and not owners)
+                        or any(message.severity in {"error", "critical"} for message in messages)):
+                    merged.elevation_assembly_unresolved = True
+                intrinsic.append(merged)
+                claimed.update(id(group) for group in merged.constituent_groups)
+            groups = tuple(group for group in groups if id(group) not in claimed)
         line_groups = [
             group
             for group in groups
@@ -1397,7 +1586,7 @@ class DXFImporter:
                 and group.primitives[0].entity_type == "LINE"
             )
         ]
-        others = [group for group in groups if group not in line_groups]
+        others = [*intrinsic, *(group for group in groups if group not in line_groups)]
         unseen = set(range(len(line_groups)))
         while unseen:
             seed = unseen.pop()
@@ -1408,6 +1597,16 @@ class DXFImporter:
                 current_line = line_groups[current].primitives[0].segments()[0]
                 related = []
                 for candidate in list(unseen):
+                    if elevation_context is not None:
+                        current_group, candidate_group = line_groups[current], line_groups[candidate]
+                        owner = elevation_context.assembly_owner(current_group.role, current_group.handles)
+                        same_assembly = owner is not None and owner == elevation_context.assembly_owner(
+                            candidate_group.role, candidate_group.handles,
+                        )
+                        if not same_assembly and not elevation_context.can_consolidate(
+                            current_group.role, current_group, candidate_group,
+                        ):
+                            continue
                     candidate_line = line_groups[candidate].primitives[0].segments()[0]
                     endpoints_touch = any(
                         _same_point(a, b, tolerances.endpoint_tolerance_mm)
@@ -1448,6 +1647,7 @@ class DXFImporter:
                 ],
                 root_handle=None,
                 root_entity_type="LINE",
+                constituent_groups=tuple(merged_groups),
             )
             others.append(merged)
         return others
@@ -1790,7 +1990,7 @@ def import_dxf(
 
 Y1A_LAYER_MAPPING = {
     "L-SITE-WALL": "連續壁",
-    "ES-圍令L1H350x350": "圍令",
+    "ES-圍令L1H350x350": "圍令（第一層）",
     "ES-LH350x350": "支撐",
     "ES-大斜撐_支撐350x350": "斜撐",
     "!T1 (站體)_角撐": "角撐",
@@ -1801,7 +2001,7 @@ Y1A_LAYER_MAPPING = {
 }
 
 Y29_LAYER_MAPPING = {
-    "圍令": "圍令",
+    "圍令": "圍令（第一層）",
     "支撐": "支撐",
     "斜撐": "斜撐",
     "細線": "連續壁",
@@ -1813,10 +2013,23 @@ Y29_LAYER_MAPPING = {
     "角撐": "角撐",
 }
 
+Y29_FIRST_FLOOR_LAYER_MAPPING = {
+    "ES-壓樑": "托梁",
+    "ES-LH350x350": "支撐",
+    "ES-C300x90": "托梁",
+    "ES-(大斜撐)_支撐": "斜撐",
+    "ES-圍令H400x400": "圍令（第一層）",
+    "ES_角撐": "角撐",
+    "ES_角撐400": "角撐",
+    "ES-圍令H350x350": "圍令（第一層）",
+    "ES-托梁": "托梁",
+    "ES-圍令背填": "輔助線",
+}
+
 Y05_LAYER_MAPPING = {
     "I-WALL": "連續壁",
     "0": "連續壁",
-    "圍令": "圍令",
+    "圍令": "圍令（第一層）",
     "支撐": "支撐",
     "托梁": "托梁",
     "斜撐": "斜撐",
@@ -1834,6 +2047,7 @@ DEFAULT_LAYER_MAPPING = Y1A_LAYER_MAPPING
 LAYER_MAPPING_BY_FILENAME = {
     "y1a擋土支撐簡化版.dxf": Y1A_LAYER_MAPPING,
     "y29_test.dxf": Y29_LAYER_MAPPING,
+    "y29第一層.dxf": Y29_FIRST_FLOOR_LAYER_MAPPING,
     "670-co-y05-fw-圖紙 - 005 - y05站 安全支撐系統 第一層支撐平面圖.dxf": Y05_LAYER_MAPPING,
 }
 

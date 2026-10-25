@@ -1,0 +1,481 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "DXF 匯入與 Review｜目前程式碼工作流程",
+    "locale": "en",
+    "output": ".archify/workflow-dxf-review-20261016-225131/dxf-review.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Chuang-Chun-An/bracing-optimizer.git",
+      "revision": "52d63b27ec5f6c7b7c1306bfabfe7ae8fa6cc944",
+      "link_mode": "local-only"
+    }
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "label": "匯入與 Review 主線"
+    },
+    {
+      "id": "exceptions",
+      "label": "暫停／失敗／返回",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "intake",
+    "recognize",
+    "review",
+    "gate",
+    "apply",
+    "done"
+  ],
+  "nodes": [
+    {
+      "id": "intake",
+      "lane": "main",
+      "col": 0,
+      "type": "backend",
+      "label": "匯入入口與圖層設定",
+      "sublabel": "選檔／讀圖／指定角色",
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 7440,
+          "end_line": 7472,
+          "label": "入口與狀態分流"
+        },
+        {
+          "path": "dxf_import/dialog.py",
+          "line": 1039,
+          "end_line": 1061,
+          "label": "圖層設定與辨識"
+        },
+        {
+          "path": "dxf_import/importer.py",
+          "line": 247,
+          "end_line": 257,
+          "label": "ezdxf 與 fingerprint"
+        }
+      ],
+      "width": 150,
+      "height": 70,
+      "tag": "NONE 新建；REVIEW 見續作圖"
+    },
+    {
+      "id": "recognize",
+      "lane": "main",
+      "col": 1,
+      "type": "backend",
+      "label": "辨識與衍生檢核",
+      "sublabel": "WCS／關聯／診斷／replay",
+      "sources": [
+        {
+          "path": "dxf_import/review_workflow.py",
+          "line": 538,
+          "end_line": 575,
+          "label": "Importer convert 與決策 replay"
+        },
+        {
+          "path": "dxf_import/review_workflow.py",
+          "line": 635,
+          "end_line": 666,
+          "label": "安裝 result 或回報失敗"
+        },
+        {
+          "path": "dxf_import/review_workflow.py",
+          "line": 426,
+          "end_line": 469,
+          "label": "座標投影與 ReviewItems"
+        }
+      ],
+      "width": 150,
+      "height": 70
+    },
+    {
+      "id": "review",
+      "lane": "main",
+      "col": 2,
+      "type": "frontend",
+      "label": "人工 Review",
+      "sublabel": "修正、確認、設定座標",
+      "sources": [
+        {
+          "path": "dxf_import/dialog.py",
+          "line": 2501,
+          "end_line": 2523,
+          "label": "座標設定"
+        },
+        {
+          "path": "dxf_import/dialog.py",
+          "line": 4566,
+          "end_line": 4626,
+          "label": "來源排除 staging 與確認"
+        },
+        {
+          "path": "dxf_import/review_workflow.py",
+          "line": 1891,
+          "end_line": 1902,
+          "label": "檢核狀態"
+        }
+      ],
+      "width": 150,
+      "height": 70,
+      "tag": "Project 尚未套用"
+    },
+    {
+      "id": "gate",
+      "lane": "main",
+      "col": 3,
+      "type": "security",
+      "label": "完成匯入檢核",
+      "sublabel": "無待排除／無錯誤／座標有效",
+      "sources": [
+        {
+          "path": "dxf_import/dialog.py",
+          "line": 8325,
+          "end_line": 8374,
+          "label": "完成 gate 與必要確認"
+        },
+        {
+          "path": "dxf_import/models.py",
+          "line": 1198,
+          "end_line": 1200,
+          "label": "error／critical 阻擋"
+        }
+      ],
+      "width": 150,
+      "height": 70,
+      "tag": "有草稿或提醒須確認"
+    },
+    {
+      "id": "apply",
+      "lane": "main",
+      "col": 4,
+      "type": "backend",
+      "label": "記住並套用 Project",
+      "sublabel": "驗證來源 → stage → adopt",
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 7518,
+          "end_line": 7563,
+          "label": "先驗證並 remember"
+        },
+        {
+          "path": "bracing_optimizer/application/project_service.py",
+          "line": 281,
+          "end_line": 349,
+          "label": "初始 Zoning 與 staging"
+        },
+        {
+          "path": "main.py",
+          "line": 7565,
+          "end_line": 7611,
+          "label": "採用／回復／COMPLETED"
+        }
+      ],
+      "width": 150,
+      "height": 70,
+      "tag": "replace／append"
+    },
+    {
+      "id": "done",
+      "lane": "main",
+      "col": 5,
+      "type": "backend",
+      "label": "匯入完成",
+      "sublabel": "清結果／cache；dirty",
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 7586,
+          "end_line": 7611,
+          "label": "成功後切換 COMPLETED"
+        },
+        {
+          "path": "bracing_optimizer/application/project_service.py",
+          "line": 341,
+          "end_line": 349,
+          "label": "清空結果與 cache 指令"
+        }
+      ],
+      "width": 150,
+      "height": 70,
+      "tag": "COMPLETED"
+    },
+    {
+      "id": "pause",
+      "lane": "exceptions",
+      "col": 2,
+      "type": "messagebus",
+      "label": "暫停並返回 Main",
+      "sublabel": "保存 Review；工程資料未套用",
+      "sources": [
+        {
+          "path": "dxf_import/dialog.py",
+          "line": 8376,
+          "end_line": 8413,
+          "label": "暫停、關閉與待排除 gate"
+        },
+        {
+          "path": "main.py",
+          "line": 7518,
+          "end_line": 7559,
+          "label": "記住 Review 與 cache"
+        }
+      ],
+      "width": 150,
+      "height": 70,
+      "tag": "無待排除才可暫停"
+    },
+    {
+      "id": "stop",
+      "lane": "exceptions",
+      "col": 0,
+      "type": "external",
+      "label": "返回主畫面",
+      "sublabel": "取消、失敗或已完成",
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 7440,
+          "end_line": 7472,
+          "label": "COMPLETED／取消／讀取失敗"
+        },
+        {
+          "path": "main.py",
+          "line": 7518,
+          "end_line": 7528,
+          "label": "來源驗證失敗不採用"
+        }
+      ],
+      "width": 150,
+      "height": 70,
+      "tag": "保留既有工程資料"
+    },
+    {
+      "id": "rollback",
+      "lane": "exceptions",
+      "col": 4,
+      "type": "security",
+      "label": "保留或回復既有資料",
+      "sublabel": "來源／staging／adopt 失敗",
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 7576,
+          "end_line": 7608,
+          "label": "staging 與採用例外的邊界"
+        }
+      ],
+      "width": 150,
+      "height": 70,
+      "tag": "remember 成功才留 REVIEW"
+    }
+  ],
+  "edges": [
+    {
+      "id": "recognition",
+      "from": "intake",
+      "to": "recognize",
+      "role": "main",
+      "variant": "default"
+    },
+    {
+      "id": "present-review",
+      "from": "recognize",
+      "to": "review",
+      "role": "main",
+      "variant": "default"
+    },
+    {
+      "id": "change-layers",
+      "from": "review",
+      "to": "intake",
+      "role": "return",
+      "variant": "dashed",
+      "route": "up-channel",
+      "fromSide": "top",
+      "toSide": "top",
+      "label": "改圖層重辨識"
+    },
+    {
+      "id": "request-complete",
+      "from": "review",
+      "to": "gate",
+      "role": "main",
+      "variant": "default"
+    },
+    {
+      "id": "not-ready",
+      "from": "gate",
+      "to": "review",
+      "role": "return",
+      "variant": "security",
+      "route": "bottom-channel",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "label": "未通過／不同意"
+    },
+    {
+      "id": "complete-outcome",
+      "from": "gate",
+      "to": "apply",
+      "role": "main",
+      "variant": "emphasis",
+      "label": "通過並確認"
+    },
+    {
+      "id": "commit-success",
+      "from": "apply",
+      "to": "done",
+      "role": "main",
+      "variant": "emphasis",
+      "label": "成功"
+    },
+    {
+      "id": "read-abort",
+      "from": "intake",
+      "to": "stop",
+      "role": "error",
+      "variant": "security",
+      "label": "取消／失敗／COMPLETED"
+    },
+    {
+      "id": "apply-failed",
+      "from": "apply",
+      "to": "rollback",
+      "role": "error",
+      "variant": "security",
+      "label": "失敗"
+    },
+    {
+      "id": "pause-review",
+      "from": "review",
+      "to": "pause",
+      "role": "branch",
+      "variant": "dashed",
+      "label": "暫停／關閉"
+    }
+  ],
+  "semanticChecks": {
+    "allowedRoots": [
+      "intake"
+    ],
+    "allowedTerminals": [
+      "done",
+      "stop",
+      "pause",
+      "rollback"
+    ]
+  },
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "先讀主線，再看暫停與回復支線",
+      "items": [
+        "主線：NONE → 選檔、讀圖與圖層設定 → 辨識 → 人工 Review → 完成檢核 → 驗證來源、記住 Review、staged Project 採用 → COMPLETED。",
+        "一般 Main 開啟的 Review 關閉視窗會暫停；COMPLETED 不會重開 Review。匯入流程只建立工程資料，不會自動執行 Solver。",
+        "節點 SRC 可檢視程式碼來源；下方關聯依據與 evidence.json 保存每個分支的確切行號。固定 Viewer 控制項使用英文，流程內容為繁體中文。",
+        "入口為 REVIEW 時直接改走「繼續並恢復 Review」；圖層未變且已有結果時可略過重新辨識。Main 的記住 Review 與 Workflow 的 cache 還原已收進所屬操作節點。",
+        "本圖採使用者操作層次；內部呼叫的來源映射保存在 abstraction-map.json，不代表每個方塊只有一個函式。",
+        "暫停後按「繼續匯入」，請接著看同資料夾 source-recovery.html；該圖展開來源驗證、快取與 Exact／compatible recovery。",
+        "來源檢查失敗時 preserve；staging 失敗尚未改 Project；adopt 例外恢復 Project／results／caches。只有先 remember 成功的 complete outcome 才已保存為 REVIEW。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "完成 gate 的精確意思",
+      "items": [
+        "無待排除來源、result 存在、沒有 error／critical、coordinate_valid=True 才能完成。Warning 與未人工確認構件不一定阻擋，但須使用者同意提示。",
+        "若選取構件的待套用端點不同於正式端點，先詢問是否捨棄本次端點草稿；不同意就留在 Review。這個草稿 gate 不代表所有工具草稿都採相同處理。",
+        "依據：dxf_import/dialog.​py:8325–8374；dxf_import/models.​py:1198–1200。"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "人工操作與來源排除",
+      "items": [
+        "Review 中可調整座標、材料、工程端點、構件關聯或確認狀態；正式資料由 Workflow 擁有，Dialog 保存選取、顯示與待套用草稿。",
+        "來源排除先逐筆標記；執行重新辨識並套用時建立完整 staged result，顯示影響摘要，使用者確認後才提交。失敗或拒絕不替換目前正式 Review。",
+        "無待排除才可執行一般辨識、完成與 Pause；關閉視窗可以先明確捨棄待排除草稿再暫停。",
+        "依據：dxf_import/dialog.​py:4566–4626、8376–8413；dxf_import/review_​workflow.py:635–63​6、1498–1506。"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "暫停、快取與 Source Recovery",
+      "items": [
+        "Pause 會序列化 Review state、驗證 source fingerprint、保存 same-session world_result，標記 Project dirty；這不是自動把 Project 寫入磁碟。Review 可隨後由 Project Save 保存。",
+        "Resume：來源存在且內容相符 → fingerprint／layers 相符的 cache 直接恢復；無有效 cache 則重新辨識，再安全 replay 保存的人工決策。",
+        "來源恢復：Exact SHA-256 只換來源參照、不再確認；不同內容先隔離辨識與安全重綁，顯示 preserved／requires_review／disabled 摘要，使用者接受後才 revalidate／commit。失敗仍可重試。",
+        "依據：main.py:7518–7559、7622–7698、3283–3399；project_service.py​:626–719、827–874。"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Project 採用與失敗邊界",
+      "items": [
+        "Main 對 complete 與 pause outcome 都先 remember；complete 才呼叫 stage_dxf_review_apply。完成 Dialog 本身不等於已更新正式 Project。",
+        "ProjectService 在完成後才建立 initial Zoning suggestion，依 replace／append 映射 rows，保留 inventory／material_specs，回傳新的 ProjectDataModel 與空結果模型。",
+        "Main 採用並刷新成功後才切到 COMPLETED。Staging 失敗不改 Project；採用 try 區塊例外會恢復 Project／results／solver memory／support cache。先前已記住的 Review 保留供重試。",
+        "依據：main.py:7547–7611；bracing_optimizer/​application/projec​t_service.py:281–3​49。"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "版本與驗證範圍",
+      "items": [
+        "依 2026-10-16 的目前 working tree 分析；原 repository HEAD：c95d333dd3d7de2121​f9b6cf10f4813c0c4f​e5f4",
+        "工作目錄已有未提交內容，因此建立僅含已檢視來源的獨立 source-snapshot，並以 local-only 證據驗證；圖內 revision 是快照 commit，並非 GitHub 已發布版本。",
+        "來源快照 revision：52d63b27ec5f6c7b7c​1306bfabfe7ae8fa6c​c944",
+        "snapshot-manifest.json 保存來源檔 SHA-256 與原工作目錄狀態；evidence.json 保存每條關聯的程式碼依據。",
+        "本次是靜態程式碼流程分析及 HTML 產物驗證，未實際操作 Tkinter／工程 DXF，也未驗證個別圖檔的辨識品質。"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "分支依據｜入口與 Review",
+      "items": [
+        "new-import｜NONE 才選取來源並建立新的 Dialog。 依據：main.py:7440–7464",
+        "already-complete｜已完成時提示使用者在主畫面修改，不重新進入 Review。 依據：main.py:7444–7450",
+        "source-ready｜建立 DXFImporter 與 DXFReviewWorkflow，再由 Dialog 設定圖層角色。 依據：dxf_import/dialog.​py:521–531",
+        "read-abort｜選檔取消或 DXF 讀取錯誤，不套用 Project。 依據：main.py:7456–7472",
+        "recognition｜圖層設定改變或尚無結果時進行辨識；相同設定且已有結果時可不重跑。 依據：dxf_import/dialog.​py:1039–1061；dxf_import/dialog.​py:2450–2468",
+        "present-review｜辨識成功顯示工程模型與問題；普通辨識失敗會清 world_result 並停用匯入，仍留在 Dialog 供調整。 依據：dxf_import/dialog.​py:2450–2468；dxf_import/review_​workflow.py:426–46​9",
+        "change-layers｜改圖層後重新辨識並依目前來源安全 replay 人工決策。 依據：dxf_import/dialog.​py:1039–1061；dxf_import/review_​workflow.py:635–66​6",
+        "request-complete｜取代／附加模式在 Review 設定；點完成才檢查 gate 與條件式確認。 依據：dxf_import/dialog.​py:8325–8374",
+        "not-ready｜有待排除來源、error／critical、座標未完成時不得匯入；若拒絕草稿／警告／未確認構件提示，也返回 Review。 依據：dxf_import/dialog.​py:8328–8369",
+        "complete-outcome｜有未套用端點修正須確認捨棄；有 warning 或未確認構件須再次確認。無此情況不額外詢問。 依據：dxf_import/dialog.​py:8335–8374；main.py:7547–7563"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "分支依據｜採用與回復",
+      "items": [
+        "fingerprint-rejected｜serialized state fingerprint 不符合來源時，不記住新狀態也不套用工程資料。 依據：main.py:7522–7528；main.py:7465–7472",
+        "apply-project｜Main 先記住 Review，再請 ProjectService 建立 initial Zoning、Project rows 及 staged state，最後由 Main 採用。 依據：main.py:7553–7563；bracing_optimizer/​application/projec​t_service.py:297–3​49",
+        "commit-success｜替換輸入、清空舊 Solver 結果與快取，刷新畫面並標記 dirty；之後切為 COMPLETED、清 live Review cache。 依據：main.py:7586–7611",
+        "apply-failed｜staging 失敗尚未改 Project；try 區塊採用例外時恢復先前 Project、results 與 caches，不轉為 COMPLETED。 依據：main.py:7576–7608",
+        "retry-after-apply｜原 Review 已記住，可回主畫面後從繼續匯入重新檢查與採用。 依據：main.py:7547–7563；main.py:7649–7683",
+        "pause-review｜一般 Main 開啟的 Dialog allow_pause=True；關閉視窗若仍有待排除來源，須先同意捨棄才轉 pause。Pause 按鈕則要求先自行套用或捨棄。 依據：dxf_import/dialog.​py:8376–8413",
+        "continue-paused｜暫停只保存 Review 與 same-session cache 並標記 dirty，不修改 Project rows 或 Solver results。 依據：main.py:7544–7559；main.py:7649–7658",
+        "existing-review｜目前為 REVIEW 時直接走繼續匯入流程。 依據：main.py:7440–7443"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "分支依據｜暫停與恢復",
+      "items": [
+        "restore-source｜先驗證來源，再檢查同 session cache 的 fingerprint 與 layer_classification。 依據：main.py:7622–7683",
+        "restore-live｜有效 cache 直接還原投影；否則重辨識並安全 replay，開啟 Review 供使用者繼續處理。 依據：dxf_import/dialog.​py:2404–2414；dxf_import/review_​workflow.py:635–66​6",
+        "need-recovery｜來源不存在、不同內容或其他 resume 失敗會提供重試選擇候選來源。 依據：main.py:7684–7698",
+        "resume-cancel｜使用者取消 retry prompt 時保留目前 paused Review。 依據：main.py:7684–7698",
+        "recovery-ok｜Exact Match 不另行確認；不同內容先隔離辨識與 compatibility 檢查，使用者接受摘要後再 revalidate／commit，接回 resume。 依據：main.py:3325–3399",
+        "recovery-not-applied｜拒絕或不成功不採用候選；驗證失敗也可重選候選，不會把候選部分資料寫入 Project。 依據：main.py:3294–3343；main.py:3354–3368"
+      ]
+    }
+  ]
+}

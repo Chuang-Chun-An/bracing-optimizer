@@ -1,0 +1,16 @@
+test_all_rc_inputs_return_without_local_or_global_solver (test_optimize_waler_global.OptimizeWalerGlobalTests.test_all_rc_inputs_return_without_local_or_global_solver) ... ok
+test_cancellation_after_group_completion_discards_partial_groups (test_optimize_waler_global.OptimizeWalerGlobalTests.test_cancellation_after_group_completion_discards_partial_groups) ... ok
+test_cancellation_immediately_before_exact_dp_discards_results (test_optimize_waler_global.OptimizeWalerGlobalTests.test_cancellation_immediately_before_exact_dp_discards_results) ... ok
+test_cross_stage_merge_exception_returns_failure_without_partial_groups (test_optimize_waler_global.OptimizeWalerGlobalTests.test_cross_stage_merge_exception_returns_failure_without_partial_groups) ... ok
+test_equivalent_waler_inputs_are_still_optimized_independently (test_optimize_waler_global.OptimizeWalerGlobalTests.test_equivalent_waler_inputs_are_still_optimized_independently) ... ok
+test_mixed_inputs_only_optimize_non_rc_walers (test_optimize_waler_global.OptimizeWalerGlobalTests.test_mixed_inputs_only_optimize_non_rc_walers) ... ok
+test_rank_six_material_signature_can_be_selected (test_optimize_waler_global.OptimizeWalerGlobalTests.test_rank_six_material_signature_can_be_selected) ... ok
+test_runs_existing_local_solver_for_every_waler_then_exact_dp (test_optimize_waler_global.OptimizeWalerGlobalTests.test_runs_existing_local_solver_for_every_waler_then_exact_dp) ... ok
+test_same_token_cancels_local_search_and_skips_exact_dp (test_optimize_waler_global.OptimizeWalerGlobalTests.test_same_token_cancels_local_search_and_skips_exact_dp) ... ok
+test_stage_projection_exception_returns_failure_without_partial_groups (test_optimize_waler_global.OptimizeWalerGlobalTests.test_stage_projection_exception_returns_failure_without_partial_groups) ... ok
+test_zero_legal_local_candidates_returns_diagnostics_without_fallback (test_optimize_waler_global.OptimizeWalerGlobalTests.test_zero_legal_local_candidates_returns_diagnostics_without_fallback) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.025s
+
+OK

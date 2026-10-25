@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "2309a3af-647b-4268-8cc3-677d686e6e33",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\ChunAn\\support_distribution_uv\\.archify\\architecture-a2-component-20261025-193631\\candidate.json",
+  "output": "C:\\Users\\ChunAn\\support_distribution_uv\\.archify\\architecture-a2-component-20261025-193631\\a2-component-architecture.html",
+  "specification": {
+    "sha256": "a2465df0fc97c519127628a4be7510898ef6f354b3979ca8357613624d5cd307",
+    "bytes": 29804
+  },
+  "artifact": {
+    "sha256": "cd4ed5949e372caa02ea07e3d8151b638abe93b71b3786a933e0fe3c66431733",
+    "bytes": 820912
+  }
+}

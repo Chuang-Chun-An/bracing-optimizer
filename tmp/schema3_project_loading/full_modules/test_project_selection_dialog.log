@@ -1,0 +1,10 @@
+test_confirm_cancel_and_open_return_only_the_selection (test_project_selection_dialog.ProjectSelectionDialogTests.test_confirm_cancel_and_open_return_only_the_selection) ... ok
+test_current_name_is_initial_selection (test_project_selection_dialog.ProjectSelectionDialogTests.test_current_name_is_initial_selection) ... ok
+test_dialog_has_no_filesystem_or_navigation_responsibility (test_project_selection_dialog.ProjectSelectionDialogTests.test_dialog_has_no_filesystem_or_navigation_responsibility) ... ok
+test_keyboard_double_click_and_window_close_share_handlers (test_project_selection_dialog.ProjectSelectionDialogTests.test_keyboard_double_click_and_window_close_share_handlers) ... ok
+test_names_are_copied_and_empty_dialog_keeps_open_disabled (test_project_selection_dialog.ProjectSelectionDialogTests.test_names_are_copied_and_empty_dialog_keeps_open_disabled) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.011s
+
+OK

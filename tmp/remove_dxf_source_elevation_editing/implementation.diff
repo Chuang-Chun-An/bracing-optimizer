@@ -1,0 +1,447 @@
+--- docs\ARCHITECTURE.md
++++ docs\ARCHITECTURE.md
+@@ -340,7 +340,7 @@
+ 
+ Project load 時，`ProjectService` 先建立完整 `HydratedProject`，Main 再一次採用 Project input、result、DXF state 與 workflow status。
+ 
+-中心高程 parser／formatter／具單位查詢值及整數 mm 完全相等必要條件在 Domain `member_elevation.py`。Review 的純分組、來源身分與恢復由 `dxf_import/member_elevations.py` 處理，Dialog 不持有第二份正式 assignment。Importer 的來源清冊與 `elevation_context.py` 在整合、候選及證據判定前供應有效高程；已證明的來源→canonical 綁定共用同一筆 assignment，明確來源改值才分離。人工身分沿用既有 replay key；雙 Beam 使用 assembly／axis slot，身分碰撞拒絕採用／保存，無 key 值僅 session 有效。關係重驗由 `elevation_relations.py` 投影；confirmation signature 保留原事實並加入規則版本、高程及所有 Beam slots，不含組歷史或草稿。
++中心高程 parser／formatter／具單位查詢值及整數 mm 完全相等必要條件在 Domain `member_elevation.py`。Review 的純分組、來源身分與恢復由 `dxf_import/member_elevations.py` 處理，Dialog 不持有第二份正式 assignment。Importer 的來源清冊與 `elevation_context.py` 在整合、候選及證據判定前供應有效高程；已證明的來源→canonical 綁定共用同一筆 assignment。使用者個別高程命令只接受目前唯一的適用構件，Dialog 不提供整合前來源編輯或來源候選切換；舊版已分離來源及其高程仍按原契約恢復，不因入口移除被合併或清除。辨識用途分組沿用圍令第一／第二層，不新增其他構件層別。人工身分沿用既有 replay key；雙 Beam 使用 assembly／axis slot，身分碰撞拒絕採用／保存，無 key 值僅 session 有效。關係重驗由 `elevation_relations.py` 投影；confirmation signature 保留原事實並加入規則版本、高程及所有 Beam slots，不含組歷史或草稿。
+ 
+ Application `member_elevations.py` 負責三類正式 metadata 驗證與完整 model staging。DXF 的同次 row conversion 同時回傳來源 member→正式 ID mapping；`ProjectService` 透過 DXF port 採用可持久化值，不自行猜來源。JSON 保持 schema 4／Review 2、既有 TABLE_SPECS／row shape；選用頂層 `member_elevations` 與 Review `center_elevations` 各為 format version 1。正式 metadata 引用必須唯一有效，Save／Save As 在任何 Project、backup、DXF asset 寫入前驗證，非法引用拒絕保存且不自動刪除。角撐／托梁的可編輯高程由本次 DXF state 保存，重建所需固定來源快照另存於 Project 限制來源 metadata；Project 不開放第二次 DXF 匯入，無跨匯入批次歷史。
+ 
+--- docs\WORKFLOW.md
++++ docs\WORKFLOW.md
+@@ -350,10 +350,11 @@
+ 重建，confirmation 按目前完整 signature 檢查，不能從舊 W* 直接搬移。Append 不重編
+ 既有 Project IDs；原有 DXF 新 Strut rows 的 Zoning 留白契約不受分組影響。
+ 
+-Review 構件清單提供全部構件／全部圍令／第一層／第二層檢視，列與辨識明細顯示
+-組別；待修來源與跨組診斷也能查詢。Preview 的兩組圍令各有獨立開關，共九個顯示
+-項目，原始外框另計，摘要為 N/9。清單 filter 與顯示開關彼此獨立，不改問題總數、
+-確認或 blocking truth，隱藏來源仍沿用既有最小 focus／工具例外。舊 `waler=False`
++Review 構件清單直接顯示全部構件，不提供清單篩選；原角色分類、列順序及組別
++標示保留，待修來源與跨組診斷也能查詢，已排除來源仍獨立列出。Preview 的兩組
++圍令各有獨立開關，共九個顯示項目，原始外框另計，摘要為 N/9。Preview 顯示控制
++與問題總表等級篩選不會縮小構件清單，不改問題總數、確認或 blocking truth，
++隱藏來源仍沿用既有最小 focus／工具例外。舊 `waler=False`
+ 只關閉第一層，新第二層缺省顯示；顯示偏好仍只在本機保存。
+ 
+ 用途 `waler`／`waler_secondary` 在既有 `layer_classification`／`layer_assignments`
+@@ -589,11 +590,11 @@
+ 
+ #### 構件中心高程設定與重建
+ 
+-Review 設定列的「高程」開啟四列小視窗：第一層圍令／支撐／角撐、第二層圍令、斜撐、托梁。每次開窗一律不勾選；歷史組值只供顯示，未形成目前構件的組停用。只有勾選列提交，先驗證整批，再覆蓋該組目前全部構件及個別例外。五類角色可在工程資料個別修改；Column 無欄位。個別空白是 no-op，批次勾選列空白則拒絕整批，不提供清回未設定命令。
++Review 設定列的「高程」開啟四列小視窗：第一層圍令／支撐／角撐、第二層圍令、斜撐、托梁。每次開窗一律不勾選；歷史組值只供顯示，未形成目前構件的組停用。只有勾選列提交，先驗證整批，再覆蓋該組目前全部構件及個別例外。五類角色可在工程資料個別修改，欄位固定對應目前選定構件；高程視窗不提供「整合前來源的個別高程」，工程資料也不提供來源候選切換。個別命令會先驗證目前構件資格，再解析高程；僅存在來源清冊的目標連空白或同值提交也拒絕，保留 revision、值、綁定與確認。Column 無欄位。個別空白是 no-op，批次勾選列空白則拒絕整批，不提供清回未設定命令。
+ 
+ 高程單位 m、顯示三位小數，共用精確 parser，超出 1 mm 的非零尾數不取整。新建合格構件預設 0 mm；舊檔、續作缺值及失配不補零。暫停及 Project 保存允許缺值；完成匯入檢查全部目前未排除適用構件都有有效實際高程，不要求曾執行批次。高程修改在副本重建來源整合、關係、diagnostics 與確認簽章後一次採用；自動關係可重配，人工指定對象失效時保留決策、撤回效果並待確認，不改選其他對象。
+ 
+-相同來源續作先重建並 replay 人工決策，再按既有來源／repair key 恢復高程，不按顯示 ID 或相似幾何猜配。排除值 dormant 保留；還原與最新組歷史不同時 requires_review，明確個別重設或勾選覆蓋才解除。消失且無目前構件對應的記錄 disabled、保留原因，不單獨阻擋完成；舊檔／續作無有效 assignment 或來源失配的 subject 必須重設，不以新建初值補救。身分碰撞相關值不採用、不保存並阻止完成；無 key 值只在當次有效，UI 提示續作需重設。來源內容改變的 compatible recovery 只保留供檢視的舊記錄，列為 requires_review／disabled，不轉移其效果。
++相同來源續作先重建並 replay 人工決策，再按既有來源／repair key 恢復高程，不按顯示 ID 或相似幾何猜配。來源清冊、owner 綁定及舊版已分離來源高程繼續保存與恢復，移除編輯入口不遷移或清除資料；已恢復的目前構件仍可個別編輯。需分組的圍令沿用圖層分類的第一／第二層；其他類型不新增層別，不將任意不同 CAD 圖層視為隔離組或數值高程。排除值 dormant 保留；還原與最新組歷史不同時 requires_review，明確個別重設或勾選覆蓋才解除。消失且無目前構件對應的記錄 disabled、保留原因，不單獨阻擋完成；舊檔／續作無有效 assignment 或來源失配的 subject 必須重設，不以新建初值補救。身分碰撞相關值不採用、不保存並阻止完成；無 key 值只在當次有效，UI 提示續作需重設。來源內容改變的 compatible recovery 只保留供檢視的舊記錄，列為 requires_review／disabled，不轉移其效果。
+ 
+ 完成後 Main 只在圍令／支撐／斜撐工程資訊提供個別中心高程，不提供托梁／角撐高程編輯。高程 edit 經既有工程修改交易，保留 FromWaler／ToWaler、重建已追蹤的輔助條件，依舊／新有效工程事實提出局部成果 effects，確認後原子採用。有成果 effects 才全 snapshots stale、取消 running workers 並清兩類 cache；無 effects 保留成果／cache，仍沿既有 snapshot 序列化。純高程不使 DXF／XY binding stale。
+ 
+--- dxf_import\dialog.py
++++ dxf_import\dialog.py
+@@ -911,7 +911,7 @@
+         )
+         self.double_support_settings_button.pack(side="left", padx=6)
+         self.elevation_settings_button = self.ttk.Button(
+-            settings, text="高程", command=self._open_elevation_settings,
++            settings, text="高程 ✓", command=self._open_elevation_settings,
+         )
+         self.elevation_settings_button.pack(side="left", padx=6)
+ 
+@@ -966,45 +966,7 @@
+                 self._refresh_result_views()
+ 
+         footer = self.ttk.Frame(body)
+-        sources = tuple(subject for subject in self.review_workflow.member_elevations.subjects
+-                        if subject.catalogue_only)
+-        if sources:
+-            from bracing_optimizer.domain.member_elevation import format_elevation_m
+-            source_box = self.ttk.LabelFrame(body, text="整合前來源的個別高程")
+-            source_box.grid(row=6, column=0, columnspan=2, sticky="ew", pady=8)
+-            labels = tuple(f"{subject.source_identity}｜{subject.member_id}" for subject in sources)
+-            source_choice = self.ttk.Combobox(source_box, values=labels, state="readonly", width=48)
+-            source_choice.pack(fill="x", padx=6, pady=4)
+-            source_value = self.tk.StringVar(value="")
+-            source_line = self.ttk.Frame(source_box)
+-            source_line.pack(fill="x", padx=6, pady=4)
+-            self.ttk.Entry(source_line, textvariable=source_value, width=14).pack(side="left")
+-            self.ttk.Label(source_line, text="m").pack(side="left", padx=4)
+-            def select_source(_event):
+-                index = source_choice.current()
+-                if index >= 0:
+-                    subject = sources[index]
+-                    reading = self.review_workflow.elevation(subject.role, subject.member_id)
+-                    source_value.set(format_elevation_m(reading.value_mm, unset=""))
+-            source_choice.bind("<<ComboboxSelected>>", select_source)
+-            def apply_source():
+-                index = source_choice.current()
+-                if index < 0:
+-                    error.set("請選取整合前來源。")
+-                    return
+-                subject = sources[index]
+-                try:
+-                    mutation = self.review_workflow.set_member_elevation(
+-                        subject.role, subject.member_id, source_value.get(),
+-                        expected_revision=revision, source_fingerprint=fingerprint)
+-                except (ValueError, DXFImportError) as exc:
+-                    error.set(str(exc))
+-                    return
+-                self._close_settings_window("elevation_settings_window")
+-                if mutation.changed:
+-                    self._refresh_result_views()
+-            self.ttk.Button(source_line, text="套用此來源", command=apply_source).pack(side="right")
+-        footer.grid(row=7, column=0, columnspan=2, sticky="e")
++        footer.grid(row=6, column=0, columnspan=2, sticky="e")
+         self.ttk.Button(footer, text="取消", command=lambda: self._close_settings_window("elevation_settings_window")).pack(side="right")
+         self.ttk.Button(footer, text="套用", command=apply_values).pack(side="right", padx=8)
+         window.bind("<Escape>", lambda _event: self._close_settings_window("elevation_settings_window"))
+@@ -5451,21 +5413,6 @@
+                 self.center_elevation_status_var = self.tk.StringVar(value=reading.reason)
+                 self.center_elevation_context = (role, member.id, self.review_workflow.revision,
+                                                  self.review_workflow._current_source_fingerprint())
+-                options = self.review_workflow.elevation_source_options(role, member.id)
+-                if len(options) > 1:
+-                    selected_source = self.tk.StringVar(value=options[0][1])
+-                    source_picker = self.ttk.Combobox(host, state="readonly", textvariable=selected_source,
+-                                                      values=[label for _, label in options])
+-                    source_picker.pack(fill="x", pady=(0, 3))
+-                    def select_source(_event, choices=options, selection=selected_source, selected_role=role):
+-                        identifier = next(identifier for identifier, label in choices if label == selection.get())
+-                        reading = self.review_workflow.elevation(selected_role, identifier)
+-                        from bracing_optimizer.domain.member_elevation import format_elevation_m
+-                        self.center_elevation_var.set("" if reading.value_mm is None else format_elevation_m(reading.value_mm))
+-                        self.center_elevation_status_var.set(reading.reason)
+-                        self.center_elevation_context = (selected_role, identifier, self.review_workflow.revision,
+-                                                        self.review_workflow._current_source_fingerprint())
+-                    source_picker.bind("<<ComboboxSelected>>", select_source)
+                 line = self.ttk.Frame(host)
+                 line.pack(fill="x")
+                 self.center_elevation_entry = self.ttk.Entry(line, textvariable=self.center_elevation_var, width=13)
+--- dxf_import\review_workflow.py
++++ dxf_import\review_workflow.py
+@@ -469,17 +469,6 @@
+         """Read a typed elevation without mutating formal Review state."""
+         return self._elevation_state().reading(role, member_id)
+ 
+-    def elevation_source_options(self, role: str, member_id: str) -> tuple[tuple[str, str], ...]:
+-        """Source alternatives are editable facts, never connection targets."""
+-        state = self._elevation_state()
+-        current = next((s for s in state.subjects if s.role == role and s.member_id == member_id), None)
+-        if current is None:
+-            return ()
+-        return ((member_id, f"目前構件 {member_id}"),) + tuple(
+-            (s.member_id, f"來源候選 {s.source_identity}")
+-            for s in state.subjects if s.catalogue_only and s.role == role and s.group == current.group
+-        )
+-
+     def missing_elevations(self) -> tuple[tuple[str, str, str], ...]:
+         return self._elevation_state().missing()
+ 
+@@ -543,6 +532,10 @@
+                              source_fingerprint: str | None = None) -> ReviewMutation:
+         self._guard_elevation_request(expected_revision, source_fingerprint)
+         staged = self._elevation_state()
++        subjects = [subject for subject in staged.subjects
++                    if (subject.role, subject.member_id) == (role, member_id)]
++        if len(subjects) != 1 or subjects[0].catalogue_only:
++            raise DXFImportError("請重新選取目前唯一的適用構件，不能編輯整合前來源高程。")
+         change = staged.set_individual(role, member_id, text)
+         return self._commit_elevations(staged, change)
+ 
+--- tests\test_dxf_elevation_review_refresh.py
++++ tests\test_dxf_elevation_review_refresh.py
+@@ -129,7 +129,7 @@
+ 
+ 
+ class ElevationSourceReviewRefreshGuiTests(unittest.TestCase):
+-    def test_source_edit_refreshes_split_members_and_their_issue_tables(self):
++    def test_legacy_split_member_edit_refreshes_members_and_their_issue_tables(self):
+         from tests.test_dxf_elevation_sources import ElevationSourcePipelineTests
+ 
+         try:
+@@ -143,6 +143,7 @@
+         fixture = ElevationSourcePipelineTests()
+         fixture.setUp()
+         self.addCleanup(fixture.doCleanups)
++        fixture.restore_legacy_source_elevation(fixture.first, '-1')
+         preferences = fixture.path.parent / 'ui.json'
+         self.enterContext(patch.object(DXFImportDialog, '_ui_state_path', return_value=preferences))
+         dialog = DXFImportDialog(
+@@ -156,31 +157,21 @@
+             for identifier in root.tk.call('after', 'info'):
+                 root.after_cancel(identifier)
+         self.addCleanup(cancel_callbacks)
+-        combined = next(member for member in dialog.result.walers if len(member.source_handles) == 2)
+-        dialog.member_tree.selection_set(dialog.member_tree_iid_by_member_id[combined.id])
++        selected = next(member for member in dialog.result.walers
++                        if member.source_handles == (fixture.first,))
++        dialog.member_tree.selection_set(dialog.member_tree_iid_by_member_id[selected.id])
+         dialog.member_tree.event_generate('<<TreeviewSelect>>')
+         root.update()
+-        self.assertEqual(len(dialog.result.walers), 2)
++        self.assertEqual(len(dialog.result.walers), 3)
+         dialog._open_elevation_settings()
+         widgets = tuple(ElevationReviewRefreshGuiTests.descendants(dialog.elevation_settings_window))
+-        source_box = next(widget for widget in widgets if isinstance(widget, ttk.LabelFrame)
+-                          and str(widget.cget('text')) == '整合前來源的個別高程')
+-        source_widgets = tuple(ElevationReviewRefreshGuiTests.descendants(source_box))
+-        choice = next(widget for widget in source_widgets if isinstance(widget, ttk.Combobox))
+-        index = next(index for index, label in enumerate(choice.cget('values'))
+-                     if str(label).startswith(f'waler:{fixture.first}｜'))
+-        choice.current(index)
+-        choice.event_generate('<<ComboboxSelected>>')
+-        root.update()
+-        entry = next(widget for widget in source_widgets
+-                     if isinstance(widget, ttk.Entry) and not isinstance(widget, ttk.Combobox))
+-        entry.delete(0, 'end')
+-        entry.insert(0, '-1')
+-        next(widget for widget in source_widgets if isinstance(widget, ttk.Button)
+-             and str(widget.cget('text')) == '套用此來源').invoke()
++        self.assertFalse(any(isinstance(widget, (ttk.LabelFrame, ttk.Combobox)) for widget in widgets))
++        dialog._close_settings_window('elevation_settings_window')
++        dialog.center_elevation_var.set('-2')
++        dialog._commit_review_member_elevation()
+         root.update()
+         self.assertFalse(callback_errors)
+-        self.assertIsNone(dialog.elevation_settings_window)
++        self.assertEqual(dialog.review_workflow.elevation('waler', selected.id).value_mm, -2000)
+         self.assertEqual(len(dialog.result.walers), 3)
+         self.assertEqual(set(dialog.review_item_by_key), {item.key for item in dialog.review_items})
+         self.assertEqual(set(dialog.member_tree_iid_by_member_id),
+--- tests\test_dxf_elevation_sources.py
++++ tests\test_dxf_elevation_sources.py
+@@ -1,4 +1,5 @@
+ from pathlib import Path
++import json
+ import tempfile
+ import unittest
+ from unittest.mock import patch
+@@ -8,6 +9,7 @@
+ from dxf_import.importer import DXFImporter
+ from dxf_import.review_workflow import DXFReviewWorkflow
+ from dxf_import.member_elevations import MemberElevations
++from dxf_import.models import DXFImportError
+ 
+ 
+ class ElevationSourcePipelineTests(unittest.TestCase):
+@@ -37,6 +39,23 @@
+         return next(subject for subject in self.session.member_elevations.subjects
+                     if subject.role == "waler" and subject.source_identity == f"waler:{handle}")
+ 
++    def restore_legacy_source_elevation(self, handle, text):
++        """Build old saved source assignments without the retired user command."""
++        staged = self.session._elevation_state()
++        subject = self.subject_for(handle)
++        staged.set_individual(subject.role, subject.member_id, text)
++        saved = self.session.serialize_review_state()
++        saved['center_elevations'] = staged.to_data()
++        # Exercise the real decoder and recognition path of a fresh session.
++        saved_path = self.path.parent / 'legacy_review.json'
++        saved_path.write_text(json.dumps(saved), encoding='utf-8')
++        self.session = self.workflow(json.loads(saved_path.read_text(encoding='utf-8')))
++        self.session.recognize(self.roles)
++
++    def formal_for(self, handle):
++        return next(member for member in self.session.world_result.walers
++                    if member.source_handles == (handle,))
++
+     def test_canonical_edit_changes_the_actual_terminal_evidence_and_round_trips(self):
+         from dxf_import.importer import _resolve_waler_contact_geometry
+         combined = next(member for member in self.session.world_result.walers if len(member.source_handles) == 2)
+@@ -60,20 +79,36 @@
+         elevations = MemberElevations(state['center_elevations'])
+         self.assertTrue(elevations.source_bindings)
+         self.assertFalse(set(elevations.records) & set(elevations.source_bindings))
+-        restored = self.workflow(state)
++        saved_path = self.path.parent / 'canonical_review.json'
++        saved_path.write_text(json.dumps(state), encoding='utf-8')
++        restored = self.workflow(json.loads(saved_path.read_text(encoding='utf-8')))
+         restored.recognize(self.roles)
+         member = next(member for member in restored.world_result.walers if len(member.source_handles) == 2)
+         self.assertEqual(restored.elevation('waler', member.id).value_mm, -1000)
+ 
+-    def test_source_noop_does_not_split_and_failed_stage_does_not_commit(self):
++    def test_source_and_missing_targets_are_rejected_before_parsing_without_mutation(self):
+         source = self.subject_for(self.first)
+         state = self.session.serialize_review_state()
+         revision = self.session.revision
+-        self.assertFalse(self.session.set_member_elevation('waler', source.member_id, '0').changed)
+-        self.assertFalse(self.session.set_member_elevation('waler', source.member_id, '').changed)
++        snapshot = self.session.snapshot
++        with patch.object(self.session.importer, 'convert') as recognize:
++            for identifier in (source.member_id, 'missing'):
++                for text in ('-1', '0', '', 'invalid'):
++                    with self.subTest(identifier=identifier, text=text):
++                        with self.assertRaisesRegex(DXFImportError, '重新選取目前'):
++                            self.session.set_member_elevation('waler', identifier, text)
++                        self.assertEqual(self.session.revision, revision)
++                        self.assertEqual(self.session.serialize_review_state(), state)
++                        self.assertEqual(self.session.snapshot, snapshot)
++            recognize.assert_not_called()
++
++    def test_failed_current_member_stage_does_not_commit(self):
++        combined = next(member for member in self.session.world_result.walers if len(member.source_handles) == 2)
++        state = self.session.serialize_review_state()
++        revision = self.session.revision
+         with patch.object(self.session.importer, 'convert', side_effect=RuntimeError('stage failed')):
+             with self.assertRaisesRegex(RuntimeError, 'stage failed'):
+-                self.session.set_member_elevation('waler', source.member_id, '-1')
++                self.session.set_member_elevation('waler', combined.id, '-1')
+         self.assertEqual(self.session.revision, revision)
+         self.assertEqual(self.session.serialize_review_state(), state)
+ 
+@@ -130,16 +165,12 @@
+                 with self.assertRaises(ValueError):
+                     MemberElevations(data)
+ 
+-    def test_consolidated_sources_remain_editable_and_split_before_final_dedup(self):
++    def test_legacy_separated_sources_restore_before_final_dedup(self):
+         first, second = self.subject_for(self.first), self.subject_for(self.second)
+         self.assertTrue(first.catalogue_only)
+         self.assertTrue(second.catalogue_only)
+         self.assertEqual(len(self.session.world_result.walers), 2)
+-        original = self.session.world_result.walers[0]
+-        options = dict(self.session.elevation_source_options("waler", original.id))
+-        self.assertIn(first.member_id, options)
+-        self.session.set_member_elevation("waler", first.member_id, "-1.000")
+-        self.session.recognize(self.roles)
++        self.restore_legacy_source_elevation(self.first, "-1.000")
+         self.assertEqual(len(self.session.world_result.walers), 3)
+         self.assertEqual(self.session.elevation("waler", self.subject_for(self.first).member_id).value_mm, -1000)
+         self.assertEqual(self.session.elevation("waler", self.subject_for(self.second).member_id).value_mm, 0)
+@@ -148,9 +179,8 @@
+         self.assertEqual(set(values["waler"]), {member.id for member in self.session.world_result.walers})
+ 
+     def test_existing_independent_sources_are_not_merged_after_edit_or_disk_resume(self):
+-        self.session.set_member_elevation("waler", self.subject_for(self.first).member_id, "-1")
+-        self.session.recognize(self.roles)
+-        self.session.set_member_elevation("waler", self.subject_for(self.second).member_id, "-1")
++        self.restore_legacy_source_elevation(self.first, "-1")
++        self.session.set_member_elevation("waler", self.formal_for(self.second).id, "-1")
+         self.session.recognize(self.roles)
+         self.assertEqual(len(self.session.world_result.walers), 3)
+         restored = self.workflow(self.session.serialize_review_state())
+@@ -169,13 +199,12 @@
+         self.assertEqual(len(self.session.world_result.walers), 2)
+         boundary = self.subject_for(self.first)
+         self.assertTrue(boundary.catalogue_only)
+-        self.session.set_member_elevation("waler", boundary.member_id, "-0.001")
+-        self.session.recognize(self.roles)
++        self.restore_legacy_source_elevation(self.first, "-0.001")
+         self.assertEqual(len(self.session.world_result.walers), 3)
+         self.assertTrue(any(member.source_handles == (hatch_handle,) and member.material_spec == "RC"
+                             for member in self.session.world_result.walers))
+         self.assertTrue(any(member.source_handles == (self.first,) for member in self.session.world_result.walers))
+-        self.session.set_member_elevation('waler', self.subject_for(self.first).member_id, '0')
++        self.session.set_member_elevation('waler', self.formal_for(self.first).id, '0')
+         self.assertEqual(len(self.session.world_result.walers), 3)
+         restored = self.workflow(self.session.serialize_review_state())
+         restored.recognize(self.roles)
+@@ -183,8 +212,7 @@
+         self.assertTrue(any(message.code == 'DUPLICATE_ENGINEERING_COMPONENT' for message in restored.world_result.messages))
+ 
+     def test_other_plane_waler_never_contributes_terminal_side_evidence(self):
+-        self.session.set_member_elevation("waler", self.subject_for(self.first).member_id, "-1")
+-        self.session.recognize(self.roles)
++        self.restore_legacy_source_elevation(self.first, "-1")
+         upper = next(member for member in self.session.world_result.walers if member.source_handles == (self.first,))
+         lower = next(member for member in self.session.world_result.walers if member.source_handles == (self.second,))
+         strut, = self.session.world_result.struts
+@@ -194,7 +222,7 @@
+             if point.point_type == "waler_intersection":
+                 self.assertNotIn(self.first, point.source_handles)
+ 
+-    def test_connected_independent_axes_remain_addressable_before_line_merge(self):
++    def test_legacy_connected_independent_axes_restore_before_line_merge(self):
+         doc = ezdxf.readfile(self.path)
+         model = doc.modelspace()
+         for entity in tuple(model.query('LWPOLYLINE[layer=="WALE"]')):
+@@ -208,6 +236,6 @@
+         selected = self.subject_for(self.first)
+         self.assertIsNotNone(selected)
+         self.assertIsNotNone(self.subject_for(self.second))
+-        self.session.set_member_elevation('waler', selected.member_id, '-1')
++        self.restore_legacy_source_elevation(self.first, '-1')
+         self.assertTrue(any(member.source_handles == (self.first,) for member in self.session.world_result.walers))
+         self.assertTrue(any(member.source_handles == (self.second,) for member in self.session.world_result.walers))
+--- tests\test_dxf_member_elevations.py
++++ tests\test_dxf_member_elevations.py
+@@ -122,6 +122,34 @@
+ 
+ 
+ class WorkflowElevationTests(unittest.TestCase):
++    def test_current_five_roles_can_be_edited_but_column_and_ambiguous_ids_cannot(self):
++        common = dict(start=(0., 0.), end=(1000., 0.), source_layer="X",
++                      source_entity_types=("LINE",), recognition_method="line",
++                      centerline_computed=False, source_width=0., confidence=1.)
++        current = result(walers=(waler(),),
++            struts=(Strut(id="S1", source_handles=("HS",), from_waler="", to_waler="", **common),),
++            braces=(Brace(id="B1", source_handles=("HB",), from_waler="", to_waler="", **common),),
++            beams=(Beam(id="BM1", source_handles=("HBM",), **common),),
++            corner_braces=(CornerBrace(id="CB1", source_handles=("HCB",), **common),),
++            columns=(Column(id="C1", source_handles=("HC",), **common),))
++        session = workflow(current)
++        for role, identifier in (("waler", "W1"), ("strut", "S1"), ("brace", "B1"),
++                                 ("beam", "BM1"), ("corner_brace", "CB1")):
++            with self.subTest(role=role):
++                session.set_member_elevation(role, identifier, "-3")
++                self.assertEqual(session.elevation(role, identifier).value_mm, -3000)
++        before = session.serialize_review_state()
++        revision = session.revision
++        with self.assertRaisesRegex(DXFImportError, "重新選取目前"):
++            session.set_member_elevation("column", "C1", "")
++        self.assertEqual(session.serialize_review_state(), before)
++        self.assertEqual(session.revision, revision)
++        ambiguous = workflow(result(walers=(waler(), waler("W1", "OTHER"))))
++        before = ambiguous.serialize_review_state()
++        with self.assertRaisesRegex(DXFImportError, "重新選取目前"):
++            ambiguous.set_member_elevation("waler", "W1", "-3")
++        self.assertEqual(ambiguous.serialize_review_state(), before)
++
+     def test_high_changes_and_disk_resume_invalidate_old_plane_confirmations(self):
+         current = result(walers=(waler(), waler("W2", "H2", "SECOND")),
+             layer_classification={"WALER": "waler", "SECOND": "waler_secondary"})
+--- tests\test_dxf_preview_elevation_gui.py
++++ tests\test_dxf_preview_elevation_gui.py
+@@ -192,14 +192,14 @@
+                              {item.key for item in resumed.review_items})
+             resumed.window.destroy()
+ 
+-    def test_source_split_rebuilds_canvas_without_old_items_or_list_refresh(self):
++    def test_member_edit_rebuilds_canvas_without_old_items_or_list_refresh(self):
+         dialog = self.dialog
+         self.choose(ElevationFilter("exact", -1000))
+         old_items = set(dialog.canvas.find_all())
+         old_result = dialog.result
+-        source = next(subject for subject in dialog.review_workflow.member_elevations.subjects
+-            if subject.source_identity == f"waler:{self.fixture.first}")
+-        dialog.review_workflow.set_member_elevation("waler", source.member_id, "-2")
++        member = next(member for member in dialog.result.walers
++                      if self.fixture.first in member.source_handles)
++        dialog.review_workflow.set_member_elevation("waler", member.id, "-2")
+         refresh = self.enterContext(patch.object(dialog, "_refresh_result_views", wraps=dialog._refresh_result_views))
+         dialog._sync_review_workflow_state()
+         self.root.update()
+@@ -266,14 +266,13 @@
+         self.assertEqual(dialog.preview_elevation_filter, ElevationFilter("exact", -1000))
+ 
+     def test_batch_reintegration_exclusion_cancel_and_failed_edit_refresh_only_adopted_data(self):
++        self.dialog.window.destroy()
++        self.fixture.restore_legacy_source_elevation(self.fixture.first, '-2')
++        self.dialog = self.open_dialog(self.fixture.session.serialize_review_state(),
++                                       self.fixture.session.world_result)
+         dialog = self.dialog
+         workflow = dialog.review_workflow
+         self.choose(ElevationFilter("exact", -1000))
+-        source = next(subject for subject in workflow.member_elevations.subjects
+-            if subject.source_identity == f"waler:{self.fixture.first}")
+-        workflow.set_member_elevation("waler", source.member_id, "-2")
+-        dialog._sync_review_workflow_state()
+-        self.root.update()
+         with patch.object(workflow.importer, "convert", wraps=workflow.importer.convert) as rebuild:
+             workflow.set_elevation_groups({"primary_support": "-1"})
+         rebuild.assert_called_once()

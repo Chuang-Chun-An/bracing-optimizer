@@ -1,0 +1,13 @@
+test_both_support_windows_apply_the_responsive_geometry (test_main_ui_layout.MainUILayoutTests.test_both_support_windows_apply_the_responsive_geometry) ... ok
+test_default_geometry_fits_a_1366_by_728_work_area (test_main_ui_layout.MainUILayoutTests.test_default_geometry_fits_a_1366_by_728_work_area) ... ok
+test_invalid_saved_sash_ratio_falls_back_to_sixty_percent (test_main_ui_layout.MainUILayoutTests.test_invalid_saved_sash_ratio_falls_back_to_sixty_percent) ... ok
+test_main_action_row_is_reserved_below_the_expanding_workspace (test_main_ui_layout.MainUILayoutTests.test_main_action_row_is_reserved_below_the_expanding_workspace) ... ok
+test_nested_workspace_selection_resolves_the_active_table (test_main_ui_layout.MainUILayoutTests.test_nested_workspace_selection_resolves_the_active_table) ... ok
+test_restore_moves_remembered_window_back_from_missing_monitor (test_main_ui_layout.MainUILayoutTests.test_restore_moves_remembered_window_back_from_missing_monitor) ... ok
+test_support_dialog_reserves_room_for_window_chrome_on_768p (test_main_ui_layout.MainUILayoutTests.test_support_dialog_reserves_room_for_window_chrome_on_768p) ... ok
+test_support_editor_uses_the_monitor_containing_its_parent (test_main_ui_layout.MainUILayoutTests.test_support_editor_uses_the_monitor_containing_its_parent) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.155s
+
+OK

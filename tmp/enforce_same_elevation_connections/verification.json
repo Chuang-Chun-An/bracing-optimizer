@@ -1,0 +1,286 @@
+{
+  "change": "enforce-same-elevation-connections",
+  "predecessor": {
+    "path": "openspec/changes/archive/2026-10-18-scope-engineering-result-invalidation",
+    "tasks": "34/34",
+    "baseline_error": "DXF mappingproxy deepcopy reproduced before predecessor; see tmp/scope_engineering_result_invalidation/verification.json",
+    "entry_path": "main.py:_commit_engineering_row -> EngineeringInputEditing.prepare -> stage_result_changes; shared atomic effects/runtime contract retained"
+  },
+  "single_support": {
+    "status": "Implemented and archived; full-project elevation gate integrated and tested",
+    "archive": "openspec/changes/archive/2026-10-18-add-single-support-reoptimization",
+    "paths": [
+      "main.py:_open_single_support_solver",
+      "bracing_optimizer/application/single_support_input.py:SingleSupportInputBuilder.build",
+      "bracing_optimizer/application/single_support_adoption.py:stage_single_support_adoption"
+    ]
+  },
+  "entry_inventory": {
+    "creation": [
+      "main.py:add_row",
+      "main.py:_stage_cad_event",
+      "review_workflow.py:recognize and initial_world_result"
+    ],
+    "early_sources": [
+      "importer.py:convert/_geometry_groups/_merge_related_line_groups",
+      "recognition.py:_deduplicate_candidates"
+    ],
+    "relations": [
+      "waler_contact_face.py:build_member_terminal_relations",
+      "candidate_points.py:connect_components_to_walers/rebuild_component_associations/attach_corner_braces_to_struts",
+      "joist_recognition.py:_contacts/_pair_relations",
+      "support_pairing.py:detect_double_support_candidates"
+    ],
+    "constraints": [
+      "models.py:Strut.to_project_row",
+      "project_service.py:stage_dxf_review_apply",
+      "cad_builder.py:_map_strut_update",
+      "main.py:_commit_strut_detail_field/_complete_cell_edit"
+    ],
+    "calculation": [
+      "ProjectDataValidator.validate",
+      "SupportInputBuilder.build_zone/build_one/build_all",
+      "WalerInputBuilder.build_all",
+      "plan_editing.py",
+      "main.py:_open_waler_solver/_open_waler_global_solver/_open_support_solver"
+    ],
+    "transactions": [
+      "EngineeringInputEditing.plan/prepare",
+      "engineering_facts.py",
+      "engineering_result_changes.stage_result_changes",
+      "main.py:_commit_engineering_row",
+      "SolverOperationRegistry.stage_invalidation_barrier"
+    ]
+  },
+  "checks": [
+    {
+      "modules": [
+        "test_member_elevation",
+        "test_project_member_elevations",
+        "test_member_elevation_workflows",
+        "test_dxf_member_elevations",
+        "test_main_project_editing",
+        "test_cad_builder_integration"
+      ],
+      "tests": 132,
+      "result": "passed"
+    },
+    {
+      "module": "test_dxf_member_elevations",
+      "tests": 31,
+      "result": "passed after adding fresh/resume safety regression"
+    },
+    {
+      "modules": [
+        "test_dxf_elevation_context",
+        "test_dxf_input",
+        "test_dxf_waler_contact_face_recognition",
+        "test_dxf_member_elevations"
+      ],
+      "tests": 186,
+      "result": "passed at source/context integration checkpoint",
+      "seconds": 258.232
+    },
+    {
+      "modules": [
+        "test_dxf_elevation_context",
+        "test_dxf_elevation_sources",
+        "test_dxf_member_elevations",
+        "test_member_elevation_workflows"
+      ],
+      "tests": 53,
+      "result": "passed"
+    },
+    {
+      "modules": [
+        "test_dxf_elevation_sources",
+        "test_dxf_elevation_context"
+      ],
+      "tests": 9,
+      "result": "passed after adding HATCH and terminal candidate regression",
+      "seconds": 5.16
+    },
+    {
+      "description": "final focused checkpoint before design pause",
+      "tests": 142,
+      "seconds": 4.165,
+      "result": "passed"
+    },
+    {
+      "scope": "source binding, relations, elevation workflows",
+      "result": "62 tests passed before final cache/connected LINE additions; latest focused 44 passed including those additions"
+    },
+    {
+      "scope": "group 4 expanded regression",
+      "result": "144 run, 143 pass, 1 pre-existing mappingproxy deepcopy error; no new failure",
+      "log": "tmp/enforce_same_elevation_connections/group4-regression-2.log"
+    },
+    {
+      "scope": "Y29 W3 exclusion/restore",
+      "result": "1 test OK after qualified Strut source catalogue added",
+      "log": "tmp/enforce_same_elevation_connections/y29-restore-2.log"
+    },
+    {
+      "scope": "Project source provenance / projection / persistence / CAD writes",
+      "result": "99 integration tests passed; added pair proof, Corner target deletion/recreation, CAD explicit writes, mixed-plane zoning tests:18 passed"
+    },
+    {
+      "scope": "groups 6-8",
+      "result": "92 builder/edit/manual tests passed; 107 result/export tests had 2 fixture assertions corrected; 173 boundary/UI/CAD tests had 1 missing-elevation fixture corrected and focused recheck passed; 34 new elevation gate/evidence/transaction/source tests passed; full suite running"
+    }
+  ],
+  "completed_tasks": 41,
+  "implementation_complete": true,
+  "apply_status": "complete: 41/41; strict validation and full suite completed; no archive or main-spec sync",
+  "source_binding_amendment": "Approved; D2/D7/spec/tasks amended; canonical/evidence equality, explicit split, no-op, failure atomicity, strict bindings, stale cache and connected LINE tests pass",
+  "y1a": "Fixture contains several waler layers (L1 steel and RC among them), but no supplied user-assigned two-plane elevation record; no real two-plane acceptance claimed. See y1a-evidence.json. Synthetic upper RC/Brace + lower Steel/Strut case passed.",
+  "full_regression_first_run": {
+    "tests": 2371,
+    "passed": 2248,
+    "failures": 24,
+    "errors": 77,
+    "skipped": 22,
+    "seconds": 1217.006,
+    "log": "tmp\\enforce_same_elevation_connections\\full-regression-1.log",
+    "status": "Not green. Missing elevation/full-project-validation fixture inputs corrected subsequently; affected reruns recorded separately."
+  },
+  "late_regressions": [
+    {
+      "tests": 372,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "log": "tmp\\enforce_same_elevation_connections\\gate-fixture-repairs-final.log"
+    },
+    {
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "log": "tmp\\enforce_same_elevation_connections\\c25-cache-repair-2.log"
+    },
+    {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "log": "tmp\\enforce_same_elevation_connections\\bound-owner-exclusion-2.log"
+    },
+    {
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "log": "tmp\\enforce_same_elevation_connections\\brace-revalidation-repair.log"
+    },
+    {
+      "tests": 225,
+      "skipped": 13,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 129.634,
+      "log": "tmp\\enforce_same_elevation_connections\\boundary-integration-final.log"
+    },
+    {
+      "tests": 58,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 3.698,
+      "log": "tmp\\enforce_same_elevation_connections\\source-owner-regression-final.log"
+    },
+    {
+      "tests": 87,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 39.869,
+      "log": "tmp\\enforce_same_elevation_connections\\corner-preview-parity-final-2.log"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 344.885,
+      "log": "tmp\\enforce_same_elevation_connections\\y29-source-replay-final.log"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 485.624,
+      "log": "tmp\\enforce_same_elevation_connections\\y05-source-replay-6.log"
+    },
+    {
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 35.927,
+      "log": "tmp\\enforce_same_elevation_connections\\hatch-c25-final.log"
+    },
+    {
+      "tests": 57,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 5.33,
+      "log": "tmp\\enforce_same_elevation_connections\\recovery-source-focused-3.log"
+    },
+    {
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 236.575,
+      "log": "tmp\\enforce_same_elevation_connections\\zoning-shim-repair.log"
+    }
+  ],
+  "approved_source_binding_issue": {
+    "evidence": "source-binding-design-review.md",
+    "observed": {
+      "canonical_source_handles": [
+        "31",
+        "32"
+      ],
+      "canonical_mm": -1000,
+      "terminal_fact_handles": [
+        "31"
+      ],
+      "terminal_fact_mm": 0
+    },
+    "uncompleted_task_group": 3
+  },
+  "strict_validation": {
+    "command": "openspec validate enforce-same-elevation-connections --strict",
+    "result": "passed after final task completion"
+  },
+  "remaining_regression_issues": [
+    "One pre-existing DXF mappingproxy deepcopy error, reproduced before this change; no new test failures"
+  ],
+  "recovery_decision": {
+    "status": "A approved; artifacts, implementation and focused/full regression verified",
+    "observed": "Adding an unused DXF layer changes fingerprint. Missing re-confirmed elevations withdraw the formal Waler contact line, so the unchanged raw source no longer matches the old world line within 1 mm.",
+    "options": [
+      "Match with traceable original source geometry while keeping elevation and relationship effects pending review",
+      "Keep formal-contact-line matching and reject recovery when it cannot match"
+    ],
+    "test": "tests.test_dxf_waler_level_groups.WalerLevelGroupTests.test_changed_fingerprint_recovery_preserves_second_group_in_isolated_stage"
+  },
+  "full_regression_final": {
+    "command": "python -B -m unittest discover -s tests -v (equivalent loader/runner; UTF-8 capture)",
+    "tests": 2384,
+    "failures": 0,
+    "errors": 1,
+    "skipped": 22,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "seconds": 2612.49877570002,
+    "failure_details": [],
+    "error_details": [
+      {
+        "test": "test_dxf_waler_contact_adjustment.WalerContactAdjustmentTests.test_manual_endpoint_conversion_outside_baseline_is_atomic",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_dxf_waler_contact_adjustment.py\", line 908, in test_manual_endpoint_conversion_outside_baseline_is_atomic\n    snapshot = copy.deepcopy(workflow.snapshot)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\copy.py\", line 162, in deepcopy\n    y = _reconstruct(x, memo, *rv)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\copy.py\", line 259, in _reconstruct\n    state = deepcopy(state, memo)\n            ^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\copy.py\", line 136, in deepcopy\n    y = copier(x, memo)\n        ^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\copy.py\", line 221, in _deepcopy_dict\n    y[deepcopy(key, memo)] = deepcopy(value, memo)\n                             ^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\copy.py\", line 151, in deepcopy\n    rv = reductor(4)\n         ^^^^^^^^^^^\nTypeError: cannot pickle 'mappingproxy' object\n"
+      }
+    ],
+    "passed": 2361
+  },
+  "openspec_apply_progress": {
+    "total": 41,
+    "complete": 41,
+    "remaining": 0,
+    "state": "all_done"
+  }
+}

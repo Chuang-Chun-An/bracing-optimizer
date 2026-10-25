@@ -45,7 +45,7 @@ class MaterialSpecEditingTests(unittest.TestCase):
     @staticmethod
     def results() -> ProjectResultModel:
         return ProjectResultModel(
-            result_items={"existing": {"type": "waler", "result": {}}},
+            result_items={"existing": {"type": "waler", "result": {"waler_id": "W1", "selected_plan": {"pieces": [("steel", 8000)]}}}},
             last_calculated_time="2026-10-01T12:00:00",
             persisted_payload={"best_solution": {"result_items": []}},
         )
@@ -249,7 +249,8 @@ class MaterialSpecEditingTests(unittest.TestCase):
                 expected_references=first.references,
             ),
         )
-        self.assertEqual(renamed.project_results.result_items, {})
+        self.assertEqual(len(renamed.project_results.plan_records), 1)
+        self.assertEqual(renamed.project_results.current_validation["combination"]["state"], "pending")
         self.assertTrue(renamed.clear_solver_memory)
         self.assertTrue(renamed.clear_support_candidate_cache)
         self.assertTrue(renamed.update_material_summary)
@@ -276,10 +277,11 @@ class MaterialSpecEditingTests(unittest.TestCase):
         )
         for outcome in (edited, deleted):
             self.assertEqual(outcome.status, MaterialSpecEditStatus.STAGED)
-            self.assertEqual(outcome.project_results, results)
             self.assertIsNot(outcome.project_results, results)
-            self.assertFalse(outcome.clear_solver_memory)
-            self.assertFalse(outcome.clear_support_candidate_cache)
+            self.assertEqual(next(iter(outcome.project_results.plan_records.values())).pieces, (("steel", 8000),))
+            self.assertEqual(outcome.project_results.current_validation["combination"]["state"], "pending")
+            self.assertTrue(outcome.clear_solver_memory)
+            self.assertTrue(outcome.clear_support_candidate_cache)
             self.assertEqual(outcome.dirty_reason, "輸入資料已變更")
 
     def test_clone_preserves_all_runtime_state_before_mutation(self):

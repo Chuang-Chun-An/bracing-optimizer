@@ -1,0 +1,80 @@
+{
+  "formal": {
+    "StrutID": "S1",
+    "SharedLayoutGroup": "",
+    "FromWaler": "W1",
+    "ToWaler": "W2",
+    "StartX": 1000,
+    "StartY": 0,
+    "EndX": 1000,
+    "EndY": 10000,
+    "material_spec": "",
+    "BeamPositions": "",
+    "ColumnPositions": "7000",
+    "AssociatedColumnIDs": "",
+    "AssociatedBeamIDs": "",
+    "FromBraceToWalerStartLen": 0,
+    "FromBraceToWalerEndLen": 0,
+    "ToBraceToWalerStartLen": 0,
+    "ToBraceToWalerEndLen": 0,
+    "JackCount": 1,
+    "TargetJackRegions": [
+      99
+    ],
+    "RequiredJoints": [
+      {
+        "position": null,
+        "jack_side": "any"
+      },
+      {
+        "position": null,
+        "jack_side": "any"
+      },
+      {
+        "position": null,
+        "jack_side": "any"
+      }
+    ],
+    "Zoning": "Z1"
+  },
+  "draft": {
+    "StrutID": "S1",
+    "SharedLayoutGroup": "",
+    "FromWaler": "W1",
+    "ToWaler": "W2",
+    "StartX": 1000,
+    "StartY": 0,
+    "EndX": 1000,
+    "EndY": 10000,
+    "material_spec": "",
+    "BeamPositions": "",
+    "ColumnPositions": "7000",
+    "AssociatedColumnIDs": "",
+    "AssociatedBeamIDs": "",
+    "FromBraceToWalerStartLen": 0,
+    "FromBraceToWalerEndLen": 0,
+    "ToBraceToWalerStartLen": 0,
+    "ToBraceToWalerEndLen": 0,
+    "JackCount": 1,
+    "TargetJackRegions": [
+      99
+    ],
+    "RequiredJoints": [
+      {
+        "position": "",
+        "jack_side": "any"
+      },
+      {
+        "position": "",
+        "jack_side": "any"
+      },
+      {
+        "position": "",
+        "jack_side": "any"
+      }
+    ],
+    "Zoning": "Z1"
+  },
+  "modified": false,
+  "status": ""
+}

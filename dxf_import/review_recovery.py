@@ -16,6 +16,7 @@ from types import MappingProxyType
 from typing import Any, Mapping, Sequence
 
 from .models import SourceManualOverride
+from .recovery_source_geometry import source_geometry_error_mm
 from .source_exclusion import (
     canonical_source_identity,
     manual_override_labels,
@@ -299,7 +300,7 @@ def match_critical_members(
 ) -> CriticalMemberMatchResult:
     """Match every saved critical member to one unused same-role candidate.
 
-    World-line geometry first bounds every acceptable option. Within that
+    World-line geometry, or complete original-source proof, bounds every option. Within that
     qualified set, shared handles outrank same-layer and changed-layer
     evidence. The existing inclusive tolerance and ambiguity boundaries are
     supplied by the composition root. Candidate-only members are additions.
@@ -329,7 +330,7 @@ def match_critical_members(
         unused = set(range(len(candidate_views)))
 
         for saved in saved_views:
-            options: list[tuple[int, float, int]] = []
+            options: list[tuple[int, float, int, bool]] = []
             saved_handles = set(saved.source_handles)
             if saved.line is not None:
                 for candidate_index in unused:
@@ -337,6 +338,13 @@ def match_critical_members(
                     if candidate.line is None:
                         continue
                     error = _line_error_mm(saved.line, candidate.line)
+                    source_proof = False
+                    if (error > geometry_tolerance and saved.source_handles == candidate.source_handles
+                            and saved.source_layer == candidate.source_layer):
+                        source_error = source_geometry_error_mm(role, saved.source_handles, saved.source_layer,
+                            saved_state, candidate_result, geometry_tolerance)
+                        if source_error is not None:
+                            error, source_proof = source_error, True
                     if error <= geometry_tolerance:
                         evidence_priority = (
                             0
@@ -347,14 +355,14 @@ def match_critical_members(
                                 else 2
                             )
                         )
-                        options.append((evidence_priority, error, candidate_index))
+                        options.append((evidence_priority, error, candidate_index, source_proof))
 
             options.sort(key=lambda option: (option[0], option[1], option[2]))
             if not options:
                 missing.append(saved.identifier)
                 continue
 
-            best_priority, best_error, candidate_index = options[0]
+            best_priority, best_error, candidate_index, source_proof = options[0]
             equally_good = tuple(
                 option
                 for option in options
@@ -376,6 +384,7 @@ def match_critical_members(
             candidate = candidate_views[candidate_index]
             unused.remove(candidate_index)
             match_kind = (
+                "source_geometry" if source_proof else
                 "shared_handle"
                 if best_priority == 0
                 else (

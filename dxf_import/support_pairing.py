@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import replace
-from typing import Any, Mapping, Sequence
+from typing import Any, Mapping, Sequence, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .elevation_context import ElevationContext
 
 from .geometry import (
     _angle_difference_deg,
@@ -20,6 +23,7 @@ from .models import (
     GeometryTolerances,
     Strut,
     StrutTerminalTopology,
+    ValidationMessage,
 )
 
 
@@ -166,6 +170,44 @@ def apply_double_support_decisions(
     return updated
 
 
+def revalidate_explicit_double_support_targets(
+    result: DXFImportResult,
+    decisions: Mapping[DoubleSupportSourceIdentity, bool],
+) -> tuple[tuple[DoubleSupportCandidate, ...], tuple[ValidationMessage, ...]]:
+    """Keep an invalid explicit pair pending without selecting another partner."""
+    candidates = list(result.double_support_candidates)
+    messages = []
+    for identity, accepted in sorted(decisions.items()):
+        if not accepted:
+            continue
+        matches = [tuple(member for member in result.struts if _strut_source_identity(member) == source)
+                   for source in identity]
+        targets = tuple(values[0] for values in matches if len(values) == 1)
+        current = [candidate for candidate in candidates
+                   if double_support_candidate_identity(result, candidate) == identity]
+        if (len(targets) == 2 and len(current) == 1 and current[0].qualification_status == "eligible"
+                and (result.elevation_context is None or result.elevation_context.compatible(
+                    "strut", targets[0], "strut", targets[1]))):
+            continue
+        identifiers = {member.id for member in targets}
+        candidates = [candidate for candidate in candidates
+                      if not identifiers.intersection((candidate.first_strut_id, candidate.second_strut_id))]
+        if len(targets) == 2:
+            pending = current[0] if len(current) == 1 else DoubleSupportCandidate(
+                "DG" + str(max((int(candidate.id[2:]) for candidate in candidates
+                                if candidate.id.startswith("DG") and candidate.id[2:].isdigit()), default=0) + 1),
+                targets[0].id, targets[1].id, 0., 0., 0., 0., 0., accepted=False,
+            )
+            candidates.append(replace(pending, accepted=False, qualification_status="pending_waler",
+                                      warnings=("人工指定雙路關係的高程或必要連接已失效，請修正或取消原決策。",)))
+        messages.append(ValidationMessage(
+            "error", "ELEVATION_RELATION_REQUIRES_REVIEW",
+            "人工指定雙路關係的高程或必要連接已失效；保留原對象待確認，不自動改選。",
+            "strut", tuple(handle for source in identity for handle in source), tuple(sorted(identifiers)),
+        ))
+    return tuple(candidates), tuple(messages)
+
+
 def _legacy_terminal_topology(strut: Strut) -> tuple[StrutTerminalTopology, ...]:
     return tuple(
         StrutTerminalTopology(name, (waler_id,))
@@ -299,6 +341,8 @@ def _qualify_waler_topology(
 def detect_double_support_candidates(
     struts: Sequence[Strut],
     tolerances: GeometryTolerances | None = None,
+    *,
+    elevation_context: ElevationContext | None = None,
 ) -> tuple[DoubleSupportCandidate, ...]:
     """Build the complete deterministic geometry-qualified pairing graph."""
 
@@ -316,6 +360,8 @@ def detect_double_support_candidates(
         if first_length <= 0 or not first.source_axis_supported:
             continue
         for second in ordered_struts[first_index + 1 :]:
+            if elevation_context is not None and not elevation_context.compatible("strut", first, "strut", second):
+                continue
             if not second.source_axis_supported:
                 continue
             second_line = (

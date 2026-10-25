@@ -1,0 +1,11 @@
+{
+  "project_schema": 5,
+  "upstream_design_tasks": "44/44, active",
+  "upstream_history": "archive/2026-10-24-unify-result-history-and-validation",
+  "main_requirements": [
+    "設定必須以完整草稿一次套用",
+    "材料變更必須同步既有成果",
+    "專案模式必須以設定區塊明確分流"
+  ],
+  "phase_1_tests": "79 passed; no skip"
+}

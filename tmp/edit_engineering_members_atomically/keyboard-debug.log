@@ -1,0 +1,24 @@
+test_guard_keyboard_enter_applies_and_escape_stays (tests.test_engineering_member_draft_gui.EngineeringMemberDraftGuiTests.test_guard_keyboard_enter_applies_and_escape_stays) ... 
+  test_guard_keyboard_enter_applies_and_escape_stays (tests.test_engineering_member_draft_gui.EngineeringMemberDraftGuiTests.test_guard_keyboard_enter_applies_and_escape_stays) (raw='12000', confirm=True) ... FAIL
+test_guard_keyboard_enter_applies_and_escape_stays (tests.test_engineering_member_draft_gui.EngineeringMemberDraftGuiTests.test_guard_keyboard_enter_applies_and_escape_stays) ... FAIL
+
+======================================================================
+FAIL: test_guard_keyboard_enter_applies_and_escape_stays (tests.test_engineering_member_draft_gui.EngineeringMemberDraftGuiTests.test_guard_keyboard_enter_applies_and_escape_stays) (raw='12000', confirm=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_engineering_member_draft_gui.py", line 303, in test_guard_keyboard_enter_applies_and_escape_stays
+    self.assertEqual(guarded_call(a._complete_active_edit_before_save), expected)
+AssertionError: False != True
+
+======================================================================
+FAIL: test_guard_keyboard_enter_applies_and_escape_stays (tests.test_engineering_member_draft_gui.EngineeringMemberDraftGuiTests.test_guard_keyboard_enter_applies_and_escape_stays)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_engineering_member_draft_gui.py", line 49, in tearDown
+    self.assertFalse(self.errors)
+AssertionError: ['draft keyboard dialog did not close', 'draft keyboard dialog did not close', 'draft keyboard dialog did not close'] is not false
+
+----------------------------------------------------------------------
+Ran 1 test in 14.902s
+
+FAILED (failures=2)

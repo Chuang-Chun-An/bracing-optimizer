@@ -358,6 +358,7 @@ class SolverDialogClosePolicyTests(unittest.TestCase):
         registry = SolverOperationRegistry()
         handle = registry.register_snapshot(SolverKind.SUPPORT)
         dialog = SupportSolverDialog.__new__(SupportSolverDialog)
+        dialog.adoption_guard = Mock()
         dialog.short_ratio_var = _Var("20")
         dialog.mid_ratio_var = _Var("50")
         dialog.long_ratio_var = _Var("30")
@@ -484,6 +485,7 @@ class SolverDialogClosePolicyTests(unittest.TestCase):
         optimizer.build_cache_key.return_value = ("cache-key",)
         guard = WalerSolverBusyGuard()
         dialog = WalerSolverDialog.__new__(WalerSolverDialog)
+        dialog.adoption_guard = Mock()
         dialog.short_ratio_var = _Var("20")
         dialog.mid_ratio_var = _Var("50")
         dialog.long_ratio_var = _Var("30")
@@ -492,7 +494,7 @@ class SolverDialogClosePolicyTests(unittest.TestCase):
         dialog.purchasable_lengths = (4000, 6000)
         dialog.waler_input = object()
         dialog.optimize_waler = optimizer
-        dialog.solver_memory = {("cache-key",): {"results": []}}
+        dialog.solver_memory = {("cache-key",): {"results": [], "input_context": dialog.waler_input}}
         dialog._ask_use_memory_result = Mock(return_value=True)
         restored_results = [{"segments": [4000, 6000]}]
         restored_diagnostics = object()
@@ -504,6 +506,7 @@ class SolverDialogClosePolicyTests(unittest.TestCase):
                 restored_config,
             )
         )
+        dialog.summary_var = _Var()
         dialog.waler_solver_guard = guard
         dialog.result_text = _Text()
         dialog.current_results = object()

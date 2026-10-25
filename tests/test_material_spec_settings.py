@@ -1,3 +1,4 @@
+from tests.elevation_fixtures import same_plane_project
 import unittest
 from unittest.mock import patch
 
@@ -52,7 +53,7 @@ class MaterialSpecSettingsTests(unittest.TestCase):
     @staticmethod
     def editable_app():
         app = SupportInputApp.__new__(SupportInputApp)
-        app.project_data = ProjectDataModel(
+        app.project_data = same_plane_project(
             walers=[{"WalerID": "W1", "material_spec": "H350x350"}],
             struts=[{"StrutID": "S1", "material_spec": "H350x350"}],
             inventory=[
@@ -377,7 +378,7 @@ class MaterialSpecSettingsTests(unittest.TestCase):
     def test_material_spec_adoption_applies_result_and_cache_effects(self):
         app = self.editable_app()
         app._project_results = ProjectResultModel(
-            result_items={"old": {"type": "waler", "result": {}}},
+            result_items={"old": {"type": "waler", "result": {"waler_id": "W1", "selected_plan": {"segments": [3000]}}, "visible": True}},
             persisted_payload={"best_solution": {}},
         )
         app.solver_memory = {"old": object()}
@@ -420,7 +421,9 @@ class MaterialSpecSettingsTests(unittest.TestCase):
 
         app._adopt_material_spec_edit(outcome)
 
-        self.assertEqual(app._project_results.result_items, {})
+        self.assertEqual(len(app._project_results.plan_records), 1)
+        self.assertEqual(next(iter(app._project_results.plan_records.values())).pieces, (("steel", 3000),))
+        self.assertEqual(app._project_results.current_validation["combination"]["state"], "pending")
         self.assertEqual(app.solver_memory, {})
         self.assertEqual(app.support_candidate_cache, {})
         self.assertEqual(dirty, [])
@@ -431,7 +434,7 @@ class MaterialSpecSettingsTests(unittest.TestCase):
     def test_unreferenced_material_spec_adoption_preserves_results_and_marks_dirty(self):
         app = self.editable_app()
         original_results = ProjectResultModel(
-            result_items={"old": {"type": "waler", "result": {}}},
+            result_items={"old": {"type": "waler", "result": {"waler_id": "W1", "selected_plan": {"segments": [3000]}}, "visible": True}},
             persisted_payload={"best_solution": {}},
         )
         app._project_results = original_results
@@ -459,7 +462,9 @@ class MaterialSpecSettingsTests(unittest.TestCase):
 
         app._adopt_material_spec_edit(outcome)
 
-        self.assertEqual(app._project_results, original_results)
+        self.assertEqual(len(app._project_results.plan_records), 1)
+        self.assertEqual(next(iter(app._project_results.plan_records.values())).pieces, (("steel", 3000),))
+        self.assertEqual(app._project_results.current_validation["combination"]["state"], "pending")
         self.assertIsNot(app._project_results, original_results)
         self.assertEqual(dirty, [])
         self.assertTrue(app.project_dirty)
@@ -473,7 +478,7 @@ class MaterialSpecSettingsTests(unittest.TestCase):
 
         app = self.editable_app()
         app._project_results = ProjectResultModel(
-            result_items={"old": {"type": "waler", "result": {}}}
+            result_items={"old": {"type": "waler", "result": {"waler_id": "W1", "selected_plan": {"segments": [3000]}}, "visible": True}}
         )
         first = app._ensure_material_spec_editing().stage(
             app.project_data,
@@ -543,7 +548,7 @@ class MaterialSpecSettingsTests(unittest.TestCase):
         self.assertTrue(app.projection_stale)
 
     def test_material_spec_table_has_no_length_and_is_persisted_separately(self):
-        model = ProjectDataModel(
+        model = same_plane_project(
             inventory=[{"Length": 4500, "Qty": 2}],
             material_specs=[{"Usage": "支撐", "Spec": "H350x350"}],
         )
@@ -560,15 +565,15 @@ class MaterialSpecSettingsTests(unittest.TestCase):
         self.assertIn({"Usage": "圍令", "Spec": "RC"}, payload["material_specs"])
 
     def test_legacy_project_gets_default_material_specs(self):
-        model = ProjectDataModel(material_specs=DEFAULT_MATERIAL_SPECS)
+        model = same_plane_project(material_specs=DEFAULT_MATERIAL_SPECS)
         self.assertIn({"Usage": "圍令", "Spec": "RC"}, model.material_specs)
 
     def test_support_input_builder_derives_waler_type_from_material_spec(self):
         app = SupportInputApp.__new__(SupportInputApp)
-        app.project_data = ProjectDataModel(
+        app.project_data = same_plane_project(
             walers=[
-                {"WalerID": "W1", "material_spec": "RC"},
-                {"WalerID": "W2", "material_spec": "H350x350"},
+                {"WalerID": "W1", "material_spec": "RC", 'StartX':0,'EndX':0,'StartY':-1000,'EndY':1000},
+                {"WalerID": "W2", "material_spec": "H350x350", 'StartX':9700,'EndX':9700,'StartY':-1000,'EndY':1000},
             ],
             struts=[{
                 "StrutID": "S1",
@@ -579,6 +584,7 @@ class MaterialSpecSettingsTests(unittest.TestCase):
                 "EndX": 9700,
                 "EndY": 0,
                 "Zoning": "Z1",
+                "TargetJackRegions": [1],
                 "material_spec": "H350x350",
             }],
             inventory=[
@@ -588,6 +594,7 @@ class MaterialSpecSettingsTests(unittest.TestCase):
             material_specs=[
                 {"Usage": "支撐", "Spec": "H350x350"},
                 {"Usage": "圍令", "Spec": "RC"},
+                {"Usage": "圍令", "Spec": "H350x350"},
             ],
         )
 
@@ -630,7 +637,7 @@ class MaterialSpecSettingsTests(unittest.TestCase):
         self.assertEqual(len(invalidations), 2)
 
     def test_rc_material_spec_is_always_restored(self):
-        model = ProjectDataModel(material_specs=[])
+        model = same_plane_project(material_specs=[])
         self.assertEqual(model.material_specs, [{"Usage": "圍令", "Spec": "RC"}])
 
 

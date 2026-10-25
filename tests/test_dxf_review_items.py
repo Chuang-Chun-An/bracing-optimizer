@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import copy
 import re
 import unittest
 from dataclasses import replace
@@ -12,15 +13,21 @@ from bracing_optimizer.presentation.cad_view_interaction import CADViewport
 
 from dxf_import.dialog import DXFImportDialog
 from dxf_import.models import (
+    Beam,
+    CandidatePoint,
+    Column,
     DXFImportResult,
     EntityDebugInfo,
     ExcludedSource,
+    GeometryTolerances,
     ProblemRecord,
     ReviewItem,
     SelectionState,
     SourceGeometry,
     Strut,
+    StrutTerminalTopology,
     ValidationMessage,
+    Waler,
 )
 from dxf_import.preview import RenderDirty, TreeSelectionSynchronizer
 from dxf_import.validation import (
@@ -31,18 +38,24 @@ from dxf_import.validation import (
     assert_problem_code_catalog_complete,
     build_problem_records,
     build_review_items,
+    build_validation_overview,
     review_item_guidance,
+    validate_candidate_point_pair,
 )
 
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[1]
 _DIAGNOSTIC_PRODUCER_PATHS = (
+    "bracing_optimizer/domain/auxiliary_constraints.py",
     "dxf_import/candidate_points.py",
     "dxf_import/importer.py",
     "dxf_import/hatch_waler_recognition.py",
     "dxf_import/block_member_recognition.py",
     "dxf_import/joist_recognition.py",
     "dxf_import/recognition.py",
+    "dxf_import/source_exclusion.py",
+    "dxf_import/support_pairing.py",
+    "dxf_import/elevation_relations.py",
     "dxf_import/waler_contact_face.py",
     "dxf_import/validation.py",
     "dxf_import/waler_contact_adjustment.py",
@@ -50,6 +63,7 @@ _DIAGNOSTIC_PRODUCER_PATHS = (
 _NON_MESSAGE_UPPERCASE_LITERALS = frozenset(
     {
         "BIM_JOIST_WHOLE_SOURCE_AXIS_FAILED",
+        "BIM_JOIST_",
         "BRACE_STATION_INVALID",
         "CAD_TEMP",
         "HATCH_WALER_CONFIDENCE",
@@ -125,7 +139,7 @@ def _producer_diagnostic_codes() -> set[str]:
     }
     codes = set()
     for relative_path, tree in trees.items():
-        if relative_path == "dxf_import/validation.py":
+        if relative_path in {"dxf_import/validation.py", "dxf_import/support_pairing.py"}:
             # validation.py 同時持有 catalog；只收集實際建構的訊息，避免
             # catalog 自己證明自己完整。
             codes.update(_literal_validation_message_codes(tree))
@@ -334,7 +348,7 @@ class ReviewProjectionTests(unittest.TestCase):
         producer_codes = _producer_diagnostic_codes()
 
         self.assertEqual(producer_codes, DXF_REVIEW_DIAGNOSTIC_CODES)
-        self.assertEqual(len(DXF_REVIEW_DIAGNOSTIC_CODES), 88)
+        self.assertEqual(len(DXF_REVIEW_DIAGNOSTIC_CODES), 91)
         self.assertEqual(set().union(*categories), DXF_REVIEW_DIAGNOSTIC_CODES)
         for index, category in enumerate(categories):
             self.assertTrue(
@@ -345,6 +359,270 @@ class ReviewProjectionTests(unittest.TestCase):
             assert_problem_code_catalog_complete(
                 (*DXF_REVIEW_DIAGNOSTIC_CODES, "NEW_UNCLASSIFIED_DIAGNOSTIC")
             )
+        self.assertIn("CORNER_BRACE_CONNECTION_INVALID", FORMATTER_DESCRIPTION_CODES)
+        self.assertNotIn("CORNER_BRACE_CONNECTION_INVALID", PRESERVE_MESSAGE_CODES)
+        self.assertIn("WALER_TOPOLOGY_RECOVERED", PRESERVE_MESSAGE_CODES)
+        self.assertIn(
+            "WALER_MANUAL_REPAIR_PRESERVED_AUTO_RECOGNIZABLE",
+            PRESERVE_MESSAGE_CODES,
+        )
+
+    def test_display_projection_preserves_message_sequence_and_identity(self):
+        messages = (
+            ValidationMessage(
+                "warning",
+                "AMBIGUOUS_WALER_CONNECTION",
+                "S1 起點同時接近 W1 與 W2，採用距離較近的 W1。",
+                "strut",
+                ("HS",),
+                ("S1",),
+            ),
+            ValidationMessage(
+                "warning",
+                "AMBIGUOUS_COMPONENT_ASSOCIATION",
+                "C1 同時接近 S1 與 S2，已採用較近的 S1。",
+                "column",
+                ("HC",),
+                (),
+            ),
+        )
+        result = _result(struts=(_strut("S1", "HS"),), messages=messages)
+        before = copy.deepcopy(result)
+
+        records = build_problem_records(result, GeometryTolerances())
+
+        self.assertEqual(result, before)
+        self.assertEqual(
+            tuple(
+                (item.severity, item.code, item.role, item.source_handles, item.member_ids)
+                for item in records
+            ),
+            tuple(
+                (item.severity, item.code, item.role, item.source_handles, item.member_ids)
+                for item in messages
+            ),
+        )
+
+    def test_authoritative_strut_projection_shows_terminal_candidates_without_ownership_change(self):
+        walers = (
+            Waler(
+                "W1", (0.0, -100.0), (0.0, 100.0), "WALER", ("WA",),
+                ("LINE",), "existing_centerline", False, 0.0, 1.0,
+            ),
+            Waler(
+                "W2", (10.0, -100.0), (10.0, 100.0), "WALER", ("WB",),
+                ("LINE",), "existing_centerline", False, 0.0, 1.0,
+            ),
+        )
+        strut = replace(
+            _strut("S1", "HS"),
+            from_waler="",
+            terminal_topology_authoritative=True,
+            terminal_topology=(
+                StrutTerminalTopology(
+                    "start",
+                    reason_code="AMBIGUOUS_WALER_CONNECTION",
+                    competing_waler_source_handles=(("WA",), ("WB",)),
+                ),
+            ),
+        )
+        message = ValidationMessage(
+            "error",
+            "AMBIGUOUS_WALER_CONNECTION",
+            "internal topology message",
+            "strut",
+            ("HS", "WA", "WB"),
+        )
+        result = replace(
+            _result(struts=(strut,), messages=(message,)),
+            walers=walers,
+        )
+
+        fallback = build_problem_records(result)[0]
+        record = build_problem_records(result, GeometryTolerances())[0]
+
+        self.assertIn("無法安全重建", fallback.description)
+        self.assertNotIn("距離 10.0 mm", fallback.description)
+        self.assertIn("S1 起點", record.description)
+        self.assertIn("W1", record.description)
+        self.assertIn("W2", record.description)
+        self.assertIn("尚未建立正式連接", record.description)
+        self.assertEqual(record.source_handles, message.source_handles)
+        self.assertEqual(record.member_ids, ("S1",))
+
+    def test_legacy_strut_warning_keeps_proven_candidate_and_adopted_result(self):
+        message = ValidationMessage(
+            "warning",
+            "AMBIGUOUS_WALER_CONNECTION",
+            "端點同時接近 W1 與 W2，採用距離較近的 W1。",
+            "strut",
+            ("HS",),
+            ("S1",),
+        )
+        result = _result(struts=(_strut("S1", "HS"),), messages=(message,))
+
+        record = build_problem_records(result)[0]
+
+        self.assertIn("W1", record.description)
+        self.assertIn("W2", record.description)
+        self.assertIn("採用距離較近的 W1", record.description)
+        self.assertIn("目前暫採結果", record.description)
+        self.assertIn("請確認", record.description)
+        self.assertEqual(record.severity, "warning")
+        self.assertEqual(record.source_handles, message.source_handles)
+        self.assertEqual(record.member_ids, message.member_ids)
+
+    def test_column_projection_reuses_current_options_and_respects_manual_selection(self):
+        first = replace(_strut("S1", "HS1"), start=(0.0, 0.0), end=(1000.0, 0.0))
+        second = replace(
+            _strut("S2", "HS2"),
+            start=(0.0, 20.0),
+            end=(1000.0, 20.0),
+            world_start=(0.0, 20.0),
+            world_end=(1000.0, 20.0),
+            local_start=(0.0, 20.0),
+            local_end=(1000.0, 20.0),
+        )
+        column = Column(
+            "C1", (490.0, 5.0), (510.0, 15.0), "COLUMN", ("HC",),
+            ("LINE",), "outline_centerline", True, 20.0, 1.0,
+            associated_strut_id="S2",
+            selection_source="manual_column_association",
+            reference_point=(500.0, 10.0),
+            world_reference_point=(500.0, 10.0),
+            local_reference_point=(500.0, 10.0),
+        )
+        message = ValidationMessage(
+            "warning", "AMBIGUOUS_COMPONENT_ASSOCIATION", "legacy", "column",
+            ("HC",), ("C1",),
+        )
+        result = replace(
+            _result(struts=(first, second), messages=(message,)),
+            columns=(column,),
+        )
+
+        record = build_problem_records(result, GeometryTolerances())[0]
+
+        self.assertIn("S1（距離 10.0 mm）", record.description)
+        self.assertIn("S2（距離 10.0 mm）", record.description)
+        self.assertIn("人工選定 S2", record.description)
+        self.assertEqual(record.source_handles, ("HC",))
+        self.assertEqual(record.member_ids, ("C1",))
+
+    def test_no_general_diagnostic_display_context_is_added_to_models(self):
+        import dxf_import.models as model_types
+
+        self.assertFalse(hasattr(model_types, "DiagnosticDisplayContext"))
+        self.assertNotIn("display_context", DXFImportResult.__dataclass_fields__)
+        self.assertNotIn("display_context", ValidationMessage.__dataclass_fields__)
+
+    def test_waler_competition_reuses_producer_evidence_and_current_authority(self):
+        waler = Waler(
+            "W1", (0.0, 0.0), (1000.0, 0.0), "WALER", ("HW",),
+            ("LINE",), "existing_centerline", False, 300.0, 1.0,
+            engineering_line_authority="manual_repair",
+        )
+        message = ValidationMessage(
+            "warning",
+            "WALER_COMPETING_SIDE_EVIDENCE_IGNORED",
+            "圍令已有可靠 unique 側向證據；unique 構件來源：HS1；"
+            "忽略的 competing 構件來源：HS2。",
+            "waler",
+            ("HW", "HS1", "HS2"),
+        )
+        result = replace(_result(messages=(message,)), walers=(waler,))
+
+        record = build_problem_records(result, GeometryTolerances())[0]
+
+        self.assertIn("已採用的一致構件來源：HS1", record.description)
+        self.assertIn("已忽略的競爭構件來源：HS2", record.description)
+        self.assertIn("人工正式化", record.description)
+        self.assertNotIn("unique", record.description)
+        self.assertNotIn("competing", record.description)
+        self.assertEqual(record.source_handles, message.source_handles)
+        self.assertEqual(record.member_ids, ("W1",))
+
+    def test_current_overlap_projection_reuses_active_geometry_without_changing_state(self):
+        walers = (
+            Waler(
+                "W1", (0.0, 0.0), (1000.0, 0.0), "WALER", ("HA",),
+                ("LINE",), "existing_centerline", False, 0.0, 1.0,
+            ),
+            Waler(
+                "W2", (200.0, 0.0), (1200.0, 0.0), "WALER", ("HB",),
+                ("LINE",), "existing_centerline", False, 0.0, 1.0,
+            ),
+        )
+        message = ValidationMessage(
+            "warning",
+            "WALER_SOURCE_OVERLAP",
+            "historical producer wording",
+            "waler",
+            ("HA", "HB"),
+        )
+        result = replace(_result(messages=(message,)), walers=walers)
+        before = copy.deepcopy(result)
+
+        record = build_problem_records(result, GeometryTolerances())[0]
+
+        self.assertEqual(result, before)
+        self.assertIn("W1／W2", record.description)
+        self.assertIn("800.000 mm", record.description)
+        self.assertIn("80.0%", record.description)
+        self.assertEqual(record.source_handles, message.source_handles)
+        self.assertEqual(set(record.member_ids), {"W1", "W2"})
+
+    def test_unassociated_beam_overview_uses_canonical_warning_severity(self):
+        beam = Beam(
+            "BM1", (0.0, 0.0), (1000.0, 0.0), "BEAM", ("HB",),
+            ("LINE",), "existing_centerline", False, 0.0, 1.0,
+        )
+        message = ValidationMessage(
+            "warning",
+            "BEAM_NOT_ASSOCIATED",
+            "BM1 尚未連接支撐或斜撐。",
+            "beam",
+            ("HB",),
+            ("BM1",),
+        )
+        result = replace(_result(messages=(message,)), beams=(beam,))
+
+        item = next(
+            value
+            for value in build_validation_overview(result)
+            if "托梁尚未連接" in value.text
+        )
+
+        self.assertEqual(item.level, "warning")
+        self.assertTrue(result.can_import)
+
+    def test_candidate_endpoint_distance_keeps_precision_and_adds_mm_once(self):
+        points = (
+            CandidatePoint("P1", (0.0, 1000.0), (0.0, 1000.0), "endpoint", "起點"),
+            CandidatePoint("P2", (1000.0, 1000.0), (1000.0, 1000.0), "endpoint", "終點"),
+        )
+        strut = replace(_strut("S1", "HS"), candidate_points=points)
+        waler = Waler(
+            "W1", (0.0, 0.0), (1000.0, 0.0), "WALER", ("HW",),
+            ("LINE",), "existing_centerline", False, 0.0, 1.0,
+        )
+
+        messages = validate_candidate_point_pair(
+            strut,
+            "P1",
+            "P2",
+            GeometryTolerances(),
+            (waler,),
+        )
+        endpoint_messages = tuple(
+            item for item in messages
+            if item.code == "CANDIDATE_ENDPOINT_NOT_NEAR_WALER"
+        )
+
+        self.assertEqual(len(endpoint_messages), 2)
+        for item in endpoint_messages:
+            self.assertIn("1000.0 mm", item.message)
+            self.assertNotIn("mm mm", item.message)
 
     def test_special_formatters_hide_internal_terms_and_keep_locations(self):
         fixtures = (

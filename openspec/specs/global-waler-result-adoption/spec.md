@@ -2,9 +2,11 @@
 
 ## 閱讀導航
 
-- **現在必讀（P0）**：「合法全域結果須立即自動採用」；它定義 valid result、operation eligibility 與既有 mutation guard 的共同採用條件。
-- **條件式閱讀（P1）**：處理 commit／refresh error 時讀「全域結果提交必須具備原子性」與「Commit 後 UI refresh 失敗不得撤銷成果」。
-- **可先跳過**：沒有人工修改成果時可先跳過「人工修改成果須於求解前確認覆蓋」。
+- **P0 現在必讀**：本檔 Purpose 與 「合法全域結果須立即自動採用」、「全域結果提交必須具備原子性」，確認此功能的主要行為。
+- **P1 實作前閱讀**：本檔與修改範圍直接相關的 Requirement 及其 Scenario；成果保存與驗證另見 [成果格式](../project-schema-compatibility/spec.md) 與 [結果驗證](../result-validation/spec.md)。
+- **P2 需要時再讀**：[封存設計](../../changes/archive/2026-10-24-unify-result-history-and-validation/design.md) 與 [驗證紀錄](../../changes/archive/2026-10-24-unify-result-history-and-validation/verification.md)；可先跳過與本次修改無關的情境。
+
+來源保存範圍：下列既有 version 1 provenance 的 UUID、數值、可轉移引用與缺省規則繼續適用。逐 Waler lifecycle 位置及 retained copies 一致性描述用於 schema 4 舊來源的讀取／適配；新格式依 [成果歷史](../result-history-selection/spec.md) 與 [成果格式](../project-schema-compatibility/spec.md) 保存唯一方案／批次，同一批次的來源不再複製成每支可獨立寫入的真相。
 
 ## Purpose
 
@@ -12,43 +14,29 @@
 
 ## Requirements
 
-### Requirement: 人工修改成果須於求解前確認覆蓋
-當本次 Global Waler 求解涵蓋的任一 Waler 存在人工修改成果時，系統 MUST 在啟動求解前告知將被取代的 Waler，並取得使用者確認。
-
-#### Scenario: 使用者同意覆蓋人工修改成果
-- **WHEN** 本次涵蓋人工修改成果，且使用者同意覆蓋
-- **THEN** 系統開始 Global Waler 求解
-- **AND** 在合法結果成功提交前保留目前成果
-
-#### Scenario: 使用者拒絕覆蓋人工修改成果
-- **WHEN** 本次涵蓋人工修改成果，且使用者拒絕覆蓋
-- **THEN** 系統不得開始 Global Waler 求解
-- **AND** `ProjectResult` MUST 保持不變
-
-#### Scenario: 沒有人工修改成果
-- **WHEN** 本次涵蓋的 Waler 均沒有人工修改成果
-- **THEN** 系統不顯示覆蓋確認並可直接開始求解
-
 ### Requirement: 合法全域結果須立即自動採用
-Global Waler 求解完成、solution 為 valid、registry判定該operation仍可採用，且既有Project mutation guard允許正式state mutation時，系統 SHALL 立即採用該全域結果，不得要求使用者再執行 Apply 或「套用全域結果」操作。若 operation 已因 CAD mutation 失效或取消，或既有ACK unresolved guard拒絕adoption，即使 solution 為 valid，系統 MUST NOT 啟動結果採用流程。
+
+Global Waler 有效 solution 通過 registry 及 mutation guard 後 SHALL 立即原子新增一個批次及涵蓋 non-RC Waler 的逐支方案，直接勾選新案並取消同構件舊勾選；所有舊方案（含人工與目前 RC 構件的鋼配置歷史）保留，Support／批外選用不變。不得再要求 Apply。新增後 SHALL 執行統一結果驗證，不以原全域判定取代目前驗證。失效／取消／ACK guard 拒絕時不得採用。
+
+#### Scenario: 自動採用第二次全域結果
+- **WHEN** 第二輪有效全域結果提交成功
+- **THEN** SHALL 新增批次與逐支方案、勾選新案，保留第一輪與其他單支歷史，啟動一次結果驗證
+
+#### Scenario: stale 或 ACK 未完成
+- **WHEN** operation 已 stale 或 mutation guard 拒絕
+- **THEN** SHALL 不新增任何方案、批次、選用或 cache，原成果不變
 
 #### Scenario: 合法 solution 完成
 - **WHEN** Global Waler Solver 回傳 valid solution、registry判定該operation仍可採用，且既有Project mutation guard允許正式state mutation
-- **THEN** 系統立即啟動既有全域結果採用流程
-- **AND** 使用者不需要再按 Apply
+- **THEN** SHALL 在 guard 允許時立即新增批次及直接勾選新案，不要求 Apply，隨後自動結果驗證一次。
 
 #### Scenario: 自動採用成功
 - **WHEN** 仍可採用的 valid solution 之 staging 與 commit 均成功
-- **THEN** `ProjectResult` 包含本次選定的全部 Waler 結果
-- **AND** 本次涵蓋的舊 Waler 結果被完整取代
-- **AND** 不屬於本次涵蓋範圍的結果保持不變
-- **AND** 成果樹、材料統計與預覽被要求更新
+- **THEN** SHALL 保留本次涵蓋的所有舊案與批外 state，新 non-RC 方案直接勾選，RC 亦不清歷史。
 
 #### Scenario: valid solution 在 CAD mutation 後晚到
-
 - **WHEN** Global Waler Solver 回傳 valid solution，但該 operation 已因 CAD mutation 失去 adoption 資格
-- **THEN** 系統 MUST NOT 啟動 staging 或 commit
-- **AND** `ProjectResult`、calculated time 與 dirty state SHALL NOT 因該 callback 改變
+- **THEN** SHALL 拒絕 stale output，不新增方案、batch、時間、dirty、cache 或當前驗證。
 
 ### Requirement: 全域結果提交必須具備原子性
 系統 MUST 先完整 staging 所有選定 Waler 結果，只有 staging 全部成功後才能 commit；commit 期間發生失敗時 MUST rollback 到提交前的完整成果狀態。
@@ -104,3 +92,82 @@ Global Waler Solver 發生 exception、沒有 solution 或回傳 invalid solutio
 #### Scenario: 採用後關閉 Dialog
 - **WHEN** 使用者在自動採用成功後關閉 Global Waler Dialog
 - **THEN** 已提交的全域結果保持不變
+
+### Requirement: 部分輸入變更不清除無關單支方案
+
+任何工程輸入修改 SHALL 保留全部構件的單支／全域／人工歷史與勾選，統一標驗證待更新；不再清除受影響 Waler 的全部方案。純改名轉移引用並保留驗證適用性。RC 資格變動不自動刪除歷史，也不自動改勾選；下一次驗證回報當前鋼配置不適用。
+
+#### Scenario: W1 禁接點改變
+- **WHEN** W1 的有效禁接點改變而 W2 未變
+- **THEN** 兩者所有歷史 SHALL 留下、驗證待更新，不重新選 local rank 1
+
+#### Scenario: W1 輸入改變而 W2 布局不變
+- **WHEN** 原全域選擇包含 W1 與 W2，而工程修改只改變 W1 的有效禁接點
+- **THEN** SHALL 保留 W1／W2 所有 single／global／manual 歷史及選用，驗證待更新，不自動切到 local rank 1。
+
+#### Scenario: Steel 與 RC 互換
+- **WHEN** 某支圍令的 RC／Steel 變動改變全域參與集合
+- **THEN** SHALL 保留歷史與選用且標待驗證；新搜尋只含 non-RC，下一次驗證對 RC 鋼配置回報目前不適用。
+
+### Requirement: 原全域選擇的結論不得冒充目前結論
+
+全域批次來源與候選 rank SHALL 只表示產生來源，不代表目前勾選組合已依目前條件通過或仍是全域最優。全部目前合法性與原因 SHALL 由統一驗證提供；修改輸入或選用後標待驗證，不提供歷次合法性回顧或因批次完整而自動恢復舊 verdict。純改名同步來源引用，不改排列或重新搜尋。
+
+#### Scenario: 單支替換其中一支
+- **WHEN** 全域批次的一支被後續單支方案取代勾選
+- **THEN** SHALL 顯示混合來源及目前組合待驗證，不以剩餘 global_selected 標記顯示全域通過
+
+#### Scenario: 單支選擇仍可顯示
+- **WHEN** W2 布局輸入未變，但同一原全域選擇的 W1 已被清除
+- **THEN** SHALL 保留所勾排列供圖面／材料輸出；輸入改後顯示待驗證而非舊全域合法／最優，也不提供歷次 verdict 展示。
+
+#### Scenario: 後續重新執行全域求解
+- **WHEN** 使用者另行執行並成功採用目前輸入的完整 Global Waler 結果
+- **THEN** SHALL 新增新的批次與方案、直接勾選且自動驗證，舊歷史保留，不復活舊最佳化宣稱。
+
+### Requirement: 工程修改後晚到的全域結果不得採用
+
+有效工程修改使保存驗證過時並沿 lifecycle 使 operation stale 時，晚到全域 output SHALL 不新增方案／批次、不更新時間、dirty、cache 或判定，即使排列仍可保留為既有歷史也不代表舊 worker 有採用資格。無 effects 的修改仍沿既有模態序列化與 baseline 規則；不引入 selective cancellation 或 live ID mapping。
+
+#### Scenario: 保留歷史但拒絕舊 completion
+- **WHEN** 修改後原全域 worker 才回傳 valid solution
+- **THEN** SHALL 保留現有歷史並拒絕該舊輸出，不把它當可自動追加的新批次
+
+#### Scenario: 任一有成果 effects 的工程修改後 Global 晚到
+- **WHEN** 使用者接受有成果 effects 的工程修改使全部 snapshots stale，原 Global worker 隨後成功完成
+- **THEN** SHALL 丟棄 stale 全域 completion、diagnostics、cache、時間及 dirty 副作用，不新增歷史。
+
+#### Scenario: W1 純改名保留全域選擇
+- **WHEN** W1 改為 W1A 並依 A1 同步連接引用，沒有其他工程欄位或成果 effects
+- **THEN** SHALL 同次轉移全部已確認引用與等價驗證身分，保持方案、批次、選用及驗證，不重驗或搜尋。
+
+### Requirement: 新全域選擇來源須使用明確版本與可轉移引用
+
+新成功採用的 Global selection SHALL 在相關 Waler item 的 `lifecycle.global_selection_provenance` 保存 version 1 紀錄，包含 selection_id、唯一且有序的 participant_ids、以及明確 JSON object 的 input_signature；SHALL 符合 design D4 格式，不以無法轉移引用的 opaque digest 取代。相同 selection 的所有 retained copies SHALL 一致。input_signature 的 member 引用 SHALL 僅為 waler_facts 的 WalerID keys，其他資料為有效數值／材料與 policy facts，不藏 member 引用。
+
+A＋A1 SHALL 同次轉移所有副本的 participant_ids 值及 waler_facts keys，保留 selection_id、參與順序、facts、rank path 與 applicability；MUST NOT 為更新來源重新求解或評估。舊成果缺省 SHALL 維持缺省並沿歷史 cohort 處理，不從當前輸入補造歷史 signature。
+
+#### Scenario: 全域來源中的 Waler 改名
+- **WHEN** W1→W1A，原 selection 的多個 retained items 保存相同 version 1 provenance
+- **THEN** SHALL 在同一交易更新全部副本的 participant_ids 及 waler_facts key，selection_id／原 facts／參與順序及整體適用狀態保持不變，不呼叫 Solver／evaluator
+
+#### Scenario: 來源副本不一致或目標 key 衝突
+- **WHEN** 改名 staging 發現同 selection 副本矛盾，或新 WalerID 已占用 waler_facts key
+- **THEN** SHALL 整次拒絕，正式資料、成果、provenance、cache、時間及 dirty 不變
+
+### Requirement: 全域來源不得因合法禁接點數值表示拒絕採用
+
+對已符合既有合法候選、operation eligibility、adoption guard 與原子採用條件的 Global Waler 結果，系統 SHALL 接受有限整數及浮點禁接點形成的 version 1 來源紀錄；MUST NOT 只因 `3500.0` 不是 int 拒絕採用。來源紀錄與單支結果 context SHALL 保留實際禁接點數值，不補造、取整或重跑 Solver；同 selection 的 provenance 副本 SHALL 仍一致。其他來源格式、版本、UUID、參與者與整數欄位檢查 SHALL 維持。
+
+#### Scenario: 正式 builder 的整數距離浮點表示
+- **WHEN** 正式 builder 從 station 4000、兩側角撐 500 產生 `[3500.0, 4000, 4500.0]`，且全域結果符合其餘採用條件
+- **THEN** staging 與採用 SHALL 成功，結果 context 與 provenance SHALL 保留相同數值
+
+#### Scenario: 真正小數的合法全域結果
+- **WHEN** 合法全域結果的某圍令禁接點包含 4500.25，其他採用條件成立
+- **THEN** 系統 SHALL 採用並保留 4500.25，不轉成 4500 或從目前 Project 重建歷史來源
+
+#### Scenario: 非法來源仍在正式提交前拒絕
+- **WHEN** 任一選定圍令的禁接點含非有限數值、bool、字串或 null，或同 selection 的來源副本不一致
+- **THEN** 系統 SHALL 整次拒絕採用，不留部分更新；正式成果、計算時間、dirty 與 cache SHALL 保留原狀
+- **AND** 錯誤 SHALL 可辨識圍令與禁接點欄位，不以材料不足誤述

@@ -348,7 +348,7 @@
               (strcat
                 "\"BeamPositions\":\"" beam-positions "\","
                 "\"ColumnPositions\":\"" column-positions "\""
-                (if (= operation "add") ",\"TargetJackRegion\":2" "")
+                (if (= operation "add") ",\"JackCount\":1,\"TargetJackRegions\":[2]" "")
               )
             )
 

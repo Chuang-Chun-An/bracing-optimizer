@@ -1,0 +1,10 @@
+{
+  "archive": "openspec/changes/archive/2026-10-19-add-dxf-elevation-display-filter",
+  "files_verified": 13,
+  "all_hashes_match": true,
+  "metadata_preserved": true,
+  "active_change_absent": true,
+  "history_status": "updated",
+  "history_previous_content_preserved": true,
+  "known_test_limitations_retained": "pre-existing mappingproxy error and missing fixture skip"
+}

@@ -1,3 +1,5 @@
+from tests.elevation_fixtures import same_plane_project
+from bracing_optimizer.algorithms.support import JackPlacement
 import ast
 import inspect
 import unittest
@@ -10,6 +12,7 @@ from bracing_optimizer.algorithms.cancellation import (
 )
 
 from bracing_optimizer.algorithms import solver_search, support
+from tests.support_comparison_fixtures import zone_from_configs
 from bracing_optimizer.domain.material_rules import MaterialRatioTargets
 from bracing_optimizer.application.project_data import ProjectDataModel
 from main import SupportSolverDialog
@@ -38,8 +41,7 @@ class OptimizeSupportZoneTests(unittest.TestCase):
             pieces=[("steel", 4_000), ("steel", 6_000)],
             joints=[4_000],
             gap=0,
-            jack_center=5_000,
-            jack_region_id=2,
+            jack_placements=(JackPlacement(0, 5_000, 2),),
             score=10,
             valid=True,
         )
@@ -77,7 +79,7 @@ class OptimizeSupportZoneTests(unittest.TestCase):
         config = support.SupportConfig(
             support_id="S1",
             total_length=10_000,
-            pile_centers=[],
+            pile_centers=[3000],
             waler_centers=[],
             material_spec="H400x400",
             steel_lengths=[4_000, 6_000],
@@ -88,17 +90,7 @@ class OptimizeSupportZoneTests(unittest.TestCase):
             member_ids=("S1",),
         )
         return OptimizeSupportZoneRequest(
-            input=SupportZoneInput(
-                "Z1",
-                (config,),
-                SupportAdjacencyContract(
-                    zoning="Z1",
-                    common_direction=(1.0, 0.0),
-                    row_direction=(0.0, 1.0),
-                    ordered_units=(unit,),
-                    pairs=(),
-                ),
-            ),
+            input=zone_from_configs((config,)),
             material_ratio_targets=MaterialRatioTargets.normalized(50, 50, 0),
             material_ratio_weight=10_000,
         )
@@ -106,11 +98,10 @@ class OptimizeSupportZoneTests(unittest.TestCase):
     def test_execute_owns_candidate_cache_and_global_search(self):
         plan = support.SupportPlan(
             support_id="template",
-            pieces=[("steel", 4_000), ("steel", 6_000)],
+            pieces=[("steel", 4_000), ("jack", 600), ("steel", 6_000)],
             joints=[4_000],
             gap=0,
-            jack_center=5_000,
-            jack_region_id=2,
+            jack_placements=(JackPlacement(1, 4_300, 2),),
             score=10,
             valid=True,
         )
@@ -121,8 +112,11 @@ class OptimizeSupportZoneTests(unittest.TestCase):
         )
         cache = {}
         progress = []
+        solution.search_diagnostics = {"extension": {"nested": [1]}, "support_comparison_semantics": False}
 
         def build_global_solution(**kwargs):
+            solution._adjacency_units = [group[0] for group in kwargs["candidates_by_support"]]
+            solution.plans = [plan for unit in solution._adjacency_units for plan in unit.plans]
             kwargs["diagnostics_out"].update({
                 "final_unique_solution_count": 3,
                 "pruning_was_active": False,
@@ -156,6 +150,8 @@ class OptimizeSupportZoneTests(unittest.TestCase):
             second = use_case.execute(self.request())
 
         self.assertIs(first.solution, solution)
+        self.assertEqual(solution.search_diagnostics["extension"], {"nested": [1]})
+        self.assertEqual(solution.search_diagnostics["support_comparison_semantics"], "projected-spacing-v1")
         self.assertIs(second.solution, solution)
         self.assertTrue(first.diagnostics.legal_solution_found)
         self.assertEqual(generate.call_count, 1)
@@ -205,10 +201,10 @@ class OptimizeSupportZoneTests(unittest.TestCase):
 
     def test_geometry_order_and_cache_hits_produce_same_phase2_result(self):
         def project(rows):
-            return ProjectDataModel(
+            return same_plane_project(
                 walers=[
-                    {"WalerID": "W1", "material_spec": "H400x400"},
-                    {"WalerID": "W2", "material_spec": "H400x400"},
+                    {"WalerID": "W1", "material_spec": "H400x400", 'StartX':0,'EndX':0,'StartY':-10000,'EndY':10000},
+                    {"WalerID": "W2", "material_spec": "H400x400", 'StartX':10000,'EndX':10000,'StartY':-10000,'EndY':10000},
                 ],
                 struts=[
                     {
@@ -231,11 +227,11 @@ class OptimizeSupportZoneTests(unittest.TestCase):
 
         rows = [
             {"StrutID": "S3", "StartX": 0, "StartY": 3000,
-             "EndX": 10000, "EndY": 3000, "ColumnPositions": "300"},
+             "EndX": 10000, "EndY": 3000, "ColumnPositions": "300", "BeamPositions": "300"},
             {"StrutID": "S1", "StartX": 0, "StartY": 0,
-             "EndX": 10000, "EndY": 0, "ColumnPositions": "100"},
+             "EndX": 10000, "EndY": 0, "ColumnPositions": "300", "BeamPositions": "100"},
             {"StrutID": "S2", "StartX": 0, "StartY": 1500,
-             "EndX": 10000, "EndY": 1500, "ColumnPositions": "200"},
+             "EndX": 10000, "EndY": 1500, "ColumnPositions": "300", "BeamPositions": "200"},
         ]
         first_input = SupportInputBuilder().build_zone(project(rows), "Z1")
         second_input = SupportInputBuilder().build_zone(
@@ -260,8 +256,7 @@ class OptimizeSupportZoneTests(unittest.TestCase):
                 pieces=[("steel", 4000), ("jack", 600)],
                 joints=[4000],
                 gap=0,
-                jack_center=centers[config.support_id],
-                jack_region_id=1,
+                jack_placements=(JackPlacement(1, centers[config.support_id], 2),),
                 score=10,
                 valid=True,
                 pile_centers=list(config.pile_centers),

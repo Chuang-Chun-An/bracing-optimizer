@@ -1,0 +1,11 @@
+test_ambiguous_or_unknown_width_is_not_guessed (test_dxf_material_recognition.DxfMaterialRecognitionTests.test_ambiguous_or_unknown_width_is_not_guessed) ... ok
+test_h_section_uses_second_dimension_as_plan_width (test_dxf_material_recognition.DxfMaterialRecognitionTests.test_h_section_uses_second_dimension_as_plan_width) ... ok
+test_hatch_rc_precedence_is_not_overwritten_by_width_match (test_dxf_material_recognition.DxfMaterialRecognitionTests.test_hatch_rc_precedence_is_not_overwritten_by_width_match) ... ok
+test_manual_choice_enters_project_rows_without_changing_geometry (test_dxf_material_recognition.DxfMaterialRecognitionTests.test_manual_choice_enters_project_rows_without_changing_geometry) ... ok
+test_same_source_restores_only_manual_choice_by_source_handle (test_dxf_material_recognition.DxfMaterialRecognitionTests.test_same_source_restores_only_manual_choice_by_source_handle) ... ok
+test_unique_width_match_is_scoped_by_usage (test_dxf_material_recognition.DxfMaterialRecognitionTests.test_unique_width_match_is_scoped_by_usage) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.015s
+
+OK

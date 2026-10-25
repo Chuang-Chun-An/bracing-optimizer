@@ -13,6 +13,7 @@
 下列檔案的 authoritative source 位於 `assets/sample_dxf/`，同時供正式發行包與相關 DXF regression tests 使用；`tests/fixtures/` 不保存副本。
 
 - `Y29_test.dxf`
+- `y29第一層.dxf`
 - `Y1A擋土支撐簡化版.dxf`
 - `670-CO-Y05-FW-圖紙 - 005 - Y05站 安全支撐系統 第一層支撐平面圖.dxf`
 
@@ -31,3 +32,17 @@
 | `project_cases/Y1A第一層支撐1.json` | 無 automated consumer | 移除，不保留 fixture |
 
 Runtime `project_cases/` 由應用程式建立並保存使用者自己的 Project；它不是 repository fixture source。
+
+## 支撐投影間距的實作前基線
+
+- `support_projected_spacing_local_baseline.json`：在改production前，從隔離的當下程式快照產生8組ordinary／shared、1／2Jack、空／非空RequiredJoints候選；保存完整候選、順序、分數與既有cache key。測試以原inputs重新生成，不因新跨支撐規則改寫expected值。
+- `support_projected_spacing_v1_results.json`：由同一未修改快照的真實frame／assembly／complete producer產生6份common-regions-v1／evidence version1快照，含同區、不同區、雙路並列minimum、單unit、零Jack及工程合法成果。保留原valid／reason／score／minimum／raw證據，不手工補新marker或遷移成v2。
+- 原有`support_common_regions_baseline.json`、`support_common_regions_legacy_projects.json`及`support_required_joints_baseline.json`保持原樣，分別保護先前local結果、legacy保存來源與必要接點完成前基線。
+
+捕捉來源為2026-10-18 apply開始時的工作樹（含既有未提交改動），其SHA-256：
+
+| Producer | SHA-256 |
+|---|---|
+| `bracing_optimizer/algorithms/support.py` | `1058fc978889faad28a9c771f1596bb1d6341ccab215da9f5b8b279442dd6e0a` |
+| `bracing_optimizer/application/support_comparison.py` | `8f9b83444af2b660967423bf89fbcec89ff1a46bcb19fef8049d9c3f257a2205` |
+| `bracing_optimizer/domain/support_common_regions.py` | `793eb8dcb78cb2184780d478d9f200986433db44802c9b83b88f578f36651008` |

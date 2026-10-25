@@ -149,7 +149,7 @@ def generate_candidate_joint_points(
 class Config:
     # 幾何需求
     total_length: int
-    support_points: List[int]
+    support_points: List[int | float]
     candidate_joint_points: List[int] = field(default_factory=list)
 
     # 長度限制
@@ -298,8 +298,11 @@ def is_joint_allowed(point: int, cfg: Config) -> bool:
 def _waler_issue(code: str, **facts: object) -> WalerPlanIssue:
     normalized_facts = []
     for name, value in facts.items():
-        if isinstance(value, (tuple, list)):
-            normalized_value: object = tuple(int(item) for item in value)
+        normalized_value: object
+        if name == "forbidden_point":
+            normalized_value = value
+        elif isinstance(value, (tuple, list)):
+            normalized_value = tuple(int(item) for item in value)
         else:
             normalized_value = int(value)
         normalized_facts.append((name, normalized_value))

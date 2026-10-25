@@ -1,0 +1,17 @@
+{
+  "commit": "c95d333dd3d7de2121f9b6cf10f4813c0c4fe5f4",
+  "original_files": {
+    "y05.json.gz": {
+      "path": "assets/project_cases/Y05車站第一層支撐/project.json",
+      "sha256": "0be0a06a14fc3fe1bc8dd1cc909dc04fc4220b950fd8249f2761cd8b810f7e06"
+    },
+    "y29.json.gz": {
+      "path": "assets/project_cases/Y29車站第一層支撐/project.json",
+      "sha256": "4ac312c689f8aef06f7aa6eb631bc2253ac2855050c5631fb36e694b0b18ca44"
+    }
+  },
+  "generated_files": {
+    "results.json": "a639c45cf2af5d90086671a00e179a100da39cad7a3dc4951b9b560e68c7df81",
+    "conflicts.json": "a5583293e9986276b64f11ef7916ced2635506f8d15adb3397f72d0207040b3a"
+  }
+}

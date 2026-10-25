@@ -1,0 +1,27 @@
+.\.venv\Scripts\python.exe : test_legacy_toolbar_hidden_and_original_inputs_remain_editable (tests.test_support_design_
+entry_gui.SupportDesignEntryGuiTests.test_legacy_toolbar_hidden_and_original_inputs_remain_editable) ... ok
+位於 線路:2 字元:184
++ ... ime/tk8.6'; .\.venv\Scripts\python.exe -m unittest tests.test_support ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_legacy_too...ditable) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_main_creates_zone_and_moves_only_selected_member_without_losing_versions (tests.test_support_design_entry_gui.Supp
+ortDesignEntryGuiTests.test_main_creates_zone_and_moves_only_selected_member_without_losing_versions) ... ok
+test_main_material_confirmation_cancel_then_accept_syncs_every_saved_version (tests.test_support_design_entry_gui.Suppo
+rtDesignEntryGuiTests.test_main_material_confirmation_cancel_then_accept_syncs_every_saved_version) ... ok
+test_manual_empty_v1_can_create_catalog_assign_and_prepare_calculation (tests.test_support_design_entry_gui.SupportDesi
+gnEntryGuiTests.test_manual_empty_v1_can_create_catalog_assign_and_prepare_calculation) ... ok
+test_review_engineering_material_and_width_are_projected_without_changing_source (tests.test_support_design_entry_gui.S
+upportDesignEntryGuiTests.test_review_engineering_material_and_width_are_projected_without_changing_source) ... ok
+test_review_uses_same_component_but_never_changes_project_or_confirmation (tests.test_support_design_entry_gui.SupportD
+esignEntryGuiTests.test_review_uses_same_component_but_never_changes_project_or_confirmation) ... ok
+test_toolbar_order_readonly_fields_and_no_dxf_width (tests.test_support_design_entry_gui.SupportDesignEntryGuiTests.tes
+t_toolbar_order_readonly_fields_and_no_dxf_width) ... ok
+test_whole_member_draft_guard_stay_then_discard_precedes_open (tests.test_support_design_entry_gui.SupportDesignEntryGu
+iTests.test_whole_member_draft_guard_stay_then_discard_precedes_open) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 35.824s
+
+OK

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from dxf_import.controllers import SelectionController
-from dxf_import.dialog import DXFImportDialog
+from dxf_import.dialog import DXFImportDialog, recognition_warning_text
 from dxf_import.models import (
     CandidatePoint,
     CoordinateSystem,
@@ -103,6 +103,9 @@ def _candidate(identifier, component_id, point):
 
 
 def _result(*, walers=(), struts=(), double_support_candidates=()):
+    if struts and not walers:
+        walers=tuple(replace(_waler(identifier,handle),start=(x,-2000.),end=(x,2000.))
+                     for identifier,handle,x in (('W1','HW1',0.),('W2','HW2',10000.)))
     return DXFImportResult(
         source_path="settings.dxf",
         layer_names=("WALER", "STRUT"),
@@ -216,7 +219,7 @@ class DxfReviewSettingsTests(unittest.TestCase):
         dialog = DXFImportDialog.__new__(DXFImportDialog)
         dialog.tk = SimpleNamespace(TclError=Exception)
         dialog.layer_use_vars = {"A": _Variable("支撐")}
-        dialog.layer_settings_vars = {"A": _Variable("圍令")}
+        dialog.layer_settings_vars = {"A": _Variable("圍令（第一層）")}
         dialog.layer_settings_window = _Window()
         recognitions = []
         dialog._convert_preview = lambda: recognitions.append(True)
@@ -238,10 +241,10 @@ class DxfReviewSettingsTests(unittest.TestCase):
             {key: value.get() for key, value in dialog.layer_use_vars.items()}
         )
 
-        started = dialog._commit_layer_settings({"A": "圍令", "B": "斜撐"})
+        started = dialog._commit_layer_settings({"A": "圍令（第一層）", "B": "斜撐"})
 
         self.assertTrue(started)
-        self.assertEqual(recognitions, [{"A": "圍令", "B": "斜撐"}])
+        self.assertEqual(recognitions, [{"A": "圍令（第一層）", "B": "斜撐"}])
 
     def test_double_support_cancel_does_not_change_result_or_decisions(self):
         candidate = DoubleSupportCandidate(
@@ -284,8 +287,8 @@ class DxfReviewSettingsTests(unittest.TestCase):
         dialog._show_workflow_confirmation_invalidations = lambda *_args: None
 
         with patch(
-            "dxf_import.review_workflow.rebuild_component_associations",
-            side_effect=lambda staged, _tolerances: staged,
+            "dxf_import.elevation_relations.revalidate_elevation_relations",
+            side_effect=lambda staged, _tolerances, **_options: staged,
         ) as rebuild:
             changed = dialog._commit_double_support_candidates(
                 (replace(candidate, accepted=False),)
@@ -340,8 +343,20 @@ class DxfReviewSettingsTests(unittest.TestCase):
             "警告：圍令待確認",
         )
         detail = dialog._double_support_detail_text(pending)
-        self.assertIn("S1 start", detail)
-        self.assertIn("WA, WB", detail)
+        self.assertIn("支撐 S1 起點", detail)
+        self.assertIn("WA、WB", detail)
+        self.assertNotIn("start", detail)
+        self.assertNotIn(issue.code, detail)
+
+    def test_warning_tokens_use_controlled_chinese_and_safe_unknown_fallback(self):
+        self.assertIn("重複", recognition_warning_text("DUPLICATED_COMPONENT"))
+        self.assertNotIn(
+            "DUPLICATED_COMPONENT",
+            recognition_warning_text("DUPLICATED_COMPONENT"),
+        )
+        unknown = recognition_warning_text("FUTURE_INTERNAL_WARNING")
+        self.assertIn("需要確認", unknown)
+        self.assertNotIn("FUTURE_INTERNAL_WARNING", unknown)
 
     def test_workflow_ignores_pending_candidate_decision_mutation(self):
         struts = (_strut("S1", "HA"), _strut("S2", "HB", 1000.0))
@@ -425,6 +440,7 @@ class DxfReviewSettingsTests(unittest.TestCase):
         )
         dialog = DXFImportDialog.__new__(DXFImportDialog)
         dialog.double_support_settings_candidates = (pending,)
+        dialog.review_workflow = SimpleNamespace(double_support_decision=lambda _identifier:None)
         dialog.double_support_settings_tree = SimpleNamespace(
             selection=lambda: ("DS1",)
         )

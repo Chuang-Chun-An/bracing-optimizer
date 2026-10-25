@@ -1,3 +1,4 @@
+from tests.support_comparison_fixtures import build_declared_solution
 import unittest
 from unittest.mock import patch
 
@@ -10,7 +11,7 @@ def make_config():
         total_length=21300,
         pile_centers=[8550, 12750],
         waler_centers=[8550, 12750],
-        target_jack_region=2,
+        target_jack_regions=(2,),
     )
 
 
@@ -232,8 +233,7 @@ def make_plan(score, jack_center, steel_lengths):
         pieces=[("steel", length) for length in steel_lengths] + [("jack", support.JACK_LENGTH)],
         joints=[],
         gap=0,
-        jack_center=jack_center,
-        jack_region_id=1,
+        jack_placements=(support.JackPlacement(0, jack_center, 1),),
         score=float(score),
         valid=True,
     )
@@ -244,7 +244,7 @@ def plan_signature(plan):
         tuple(plan.pieces),
         tuple(plan.joints),
         plan.gap,
-        plan.jack_center,
+        plan.jack_placements[0].center,
         plan.score,
         plan.valid,
         plan.reason,
@@ -278,7 +278,7 @@ class SelectDiverseTopCandidatesTests(unittest.TestCase):
         )
         bucket_counts = {}
         for plan in selected:
-            bucket = support.jack_center_bucket(plan.jack_center, 50)
+            bucket = support.jack_center_bucket(plan.jack_placements[0].center, 50)
             bucket_counts[bucket] = bucket_counts.get(bucket, 0) + 1
 
         self.assertEqual(bucket_counts, {0: 3, 2: 3, 4: 3})
@@ -393,7 +393,7 @@ class SelectDiverseEligibleLayoutsTests(unittest.TestCase):
             jack_center_bucket_size=50,
         )
         selected_buckets = {
-            support.jack_center_bucket(plan.jack_center, 50)
+            support.jack_center_bucket(plan.jack_placements[0].center, 50)
             for plan in selected
         }
 
@@ -524,14 +524,14 @@ class SupportDiagnosticsInvarianceTests(unittest.TestCase):
             for plan in candidates:
                 plan.support_id = f"S{support_index}"
 
-        without_diagnostics = support.build_global_solution(
+        without_diagnostics = build_declared_solution(
             candidates_by_support,
             beam_width=10,
             material_ratio_targets=support.normalize_material_ratio_targets(38, 40, 22),
             material_ratio_weight=10000,
         )
         diagnostics = {}
-        with_diagnostics = support.build_global_solution(
+        with_diagnostics = build_declared_solution(
             candidates_by_support,
             beam_width=10,
             material_ratio_targets=support.normalize_material_ratio_targets(38, 40, 22),
@@ -553,12 +553,12 @@ class SupportDiagnosticsInvarianceTests(unittest.TestCase):
         ]
         first_diag = {}
         second_diag = {}
-        first = support.build_global_solution(
+        first = build_declared_solution(
             candidates_by_support,
             beam_width=10,
             diagnostics_out=first_diag,
         )
-        second = support.build_global_solution(
+        second = build_declared_solution(
             candidates_by_support,
             beam_width=10,
             diagnostics_out=second_diag,

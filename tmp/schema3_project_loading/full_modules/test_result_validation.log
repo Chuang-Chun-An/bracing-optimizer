@@ -1,0 +1,12 @@
+test_complete_publication_preserves_layouts_selection_batches_and_time (test_result_validation.ResultValidationPublicationTests.test_complete_publication_preserves_layouts_selection_batches_and_time) ... ok
+test_failure_does_not_publish_a_partial_green_or_rollback_adoption (test_result_validation.ResultValidationPublicationTests.test_failure_does_not_publish_a_partial_green_or_rollback_adoption) ... ok
+test_input_snapshot_cannot_be_changed_by_later_edits (test_result_validation.ResultValidationPublicationTests.test_input_snapshot_cannot_be_changed_by_later_edits) ... ok
+test_old_rule_proof_is_pending_but_unknown_signature_format_rejects (test_result_validation.ResultValidationPublicationTests.test_old_rule_proof_is_pending_but_unknown_signature_format_rejects) ... ok
+test_selection_change_does_not_expire_single_plan_verdicts (test_result_validation.ResultValidationPublicationTests.test_selection_change_does_not_expire_single_plan_verdicts) ... ok
+test_selection_input_deletion_and_overwrite_reject_old_worker (test_result_validation.ResultValidationPublicationTests.test_selection_input_deletion_and_overwrite_reject_old_worker) ... ok
+test_stale_proof_is_pending_without_evaluating (test_result_validation.ResultValidationPublicationTests.test_stale_proof_is_pending_without_evaluating) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.126s
+
+OK

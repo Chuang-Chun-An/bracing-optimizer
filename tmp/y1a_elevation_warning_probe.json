@@ -1,0 +1,2076 @@
+{
+  "same_plane": {
+    "counts": {
+      "walers": 4,
+      "struts": 15,
+      "braces": 16,
+      "beams": 20,
+      "corner_braces": 52
+    },
+    "can_import": true,
+    "message_counts": {
+      "TEXT_SKIPPED": 3,
+      "DUPLICATED_COMPONENT": 16
+    },
+    "walers": [
+      {
+        "id": "W1",
+        "handles": [
+          "CE83A"
+        ],
+        "elevation_mm": -3500,
+        "contact_face_state": "formal",
+        "connected_struts": [],
+        "connected_braces": [
+          "B1",
+          "B2",
+          "B3",
+          "B4",
+          "B5",
+          "B6",
+          "B7",
+          "B8"
+        ],
+        "severity": "success",
+        "problems": [],
+        "guidance": []
+      },
+      {
+        "id": "W2",
+        "handles": [
+          "CE83B"
+        ],
+        "elevation_mm": -3500,
+        "contact_face_state": "formal",
+        "connected_struts": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7",
+          "S8",
+          "S9",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S15"
+        ],
+        "connected_braces": [
+          "B5",
+          "B6",
+          "B7",
+          "B8",
+          "B13",
+          "B14",
+          "B15",
+          "B16"
+        ],
+        "severity": "success",
+        "problems": [],
+        "guidance": []
+      },
+      {
+        "id": "W3",
+        "handles": [
+          "CE83C"
+        ],
+        "elevation_mm": -3500,
+        "contact_face_state": "formal",
+        "connected_struts": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7",
+          "S8",
+          "S9",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S15"
+        ],
+        "connected_braces": [
+          "B1",
+          "B2",
+          "B3",
+          "B4",
+          "B9",
+          "B10",
+          "B11",
+          "B12"
+        ],
+        "severity": "success",
+        "problems": [],
+        "guidance": []
+      },
+      {
+        "id": "W4",
+        "handles": [
+          "CE83D"
+        ],
+        "elevation_mm": -3500,
+        "contact_face_state": "formal",
+        "connected_struts": [],
+        "connected_braces": [
+          "B9",
+          "B10",
+          "B11",
+          "B12",
+          "B13",
+          "B14",
+          "B15",
+          "B16"
+        ],
+        "severity": "success",
+        "problems": [],
+        "guidance": []
+      }
+    ],
+    "braces": [
+      {
+        "id": "B1",
+        "elevation_mm": -3500,
+        "from_waler": "W1",
+        "to_waler": "W3",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B1",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CDA17",
+              "CDA1E"
+            ],
+            "member_ids": [
+              "B1"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B2",
+        "elevation_mm": -3500,
+        "from_waler": "W1",
+        "to_waler": "W3",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B2",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CDA1B",
+              "CDA1F"
+            ],
+            "member_ids": [
+              "B2"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B3",
+        "elevation_mm": -3500,
+        "from_waler": "W1",
+        "to_waler": "W3",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B3",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CDA1C",
+              "CDA20"
+            ],
+            "member_ids": [
+              "B3"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B4",
+        "elevation_mm": -3500,
+        "from_waler": "W1",
+        "to_waler": "W3",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B4",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CDA1D",
+              "CDA21"
+            ],
+            "member_ids": [
+              "B4"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B5",
+        "elevation_mm": -3500,
+        "from_waler": "W1",
+        "to_waler": "W2",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B5",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF856",
+              "CF85A"
+            ],
+            "member_ids": [
+              "B5"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B6",
+        "elevation_mm": -3500,
+        "from_waler": "W1",
+        "to_waler": "W2",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B6",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF857",
+              "CF85B"
+            ],
+            "member_ids": [
+              "B6"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B7",
+        "elevation_mm": -3500,
+        "from_waler": "W1",
+        "to_waler": "W2",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B7",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF858",
+              "CF85C"
+            ],
+            "member_ids": [
+              "B7"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B8",
+        "elevation_mm": -3500,
+        "from_waler": "W1",
+        "to_waler": "W2",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B8",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF859",
+              "CF85D"
+            ],
+            "member_ids": [
+              "B8"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B9",
+        "elevation_mm": -3500,
+        "from_waler": "W3",
+        "to_waler": "W4",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B9",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF85E",
+              "CF862"
+            ],
+            "member_ids": [
+              "B9"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B10",
+        "elevation_mm": -3500,
+        "from_waler": "W3",
+        "to_waler": "W4",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B10",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF85F",
+              "CF863"
+            ],
+            "member_ids": [
+              "B10"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B11",
+        "elevation_mm": -3500,
+        "from_waler": "W3",
+        "to_waler": "W4",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B11",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF860",
+              "CF864"
+            ],
+            "member_ids": [
+              "B11"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B12",
+        "elevation_mm": -3500,
+        "from_waler": "W3",
+        "to_waler": "W4",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B12",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF861",
+              "CF865"
+            ],
+            "member_ids": [
+              "B12"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B13",
+        "elevation_mm": -3500,
+        "from_waler": "W2",
+        "to_waler": "W4",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B13",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF866",
+              "CF86A"
+            ],
+            "member_ids": [
+              "B13"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B14",
+        "elevation_mm": -3500,
+        "from_waler": "W2",
+        "to_waler": "W4",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B14",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF867",
+              "CF86B"
+            ],
+            "member_ids": [
+              "B14"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B15",
+        "elevation_mm": -3500,
+        "from_waler": "W2",
+        "to_waler": "W4",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B15",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF868",
+              "CF86C"
+            ],
+            "member_ids": [
+              "B15"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B16",
+        "elevation_mm": -3500,
+        "from_waler": "W2",
+        "to_waler": "W4",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B16",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF869",
+              "CF86D"
+            ],
+            "member_ids": [
+              "B16"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      }
+    ],
+    "beam_elevations": {
+      "BM1": -3500,
+      "BM2": -3500,
+      "BM3": -3500,
+      "BM4": -3500,
+      "BM5": -3500,
+      "BM6": -3500,
+      "BM7": -3500,
+      "BM8": -3500,
+      "BM9": -3500,
+      "BM10": -3500,
+      "BM11": -3500,
+      "BM12": -3500,
+      "BM13": -3500,
+      "BM14": -3500,
+      "BM15": -3500,
+      "BM16": -3500,
+      "BM17": -3500,
+      "BM18": -3500,
+      "BM19": -3500,
+      "BM20": -3500
+    },
+    "strut_elevations": {
+      "S1": -3500,
+      "S2": -3500,
+      "S3": -3500,
+      "S4": -3500,
+      "S5": -3500,
+      "S6": -3500,
+      "S7": -3500,
+      "S8": -3500,
+      "S9": -3500,
+      "S10": -3500,
+      "S11": -3500,
+      "S12": -3500,
+      "S13": -3500,
+      "S14": -3500,
+      "S15": -3500
+    }
+  },
+  "split_plane": {
+    "counts": {
+      "walers": 4,
+      "struts": 15,
+      "braces": 16,
+      "beams": 20,
+      "corner_braces": 52
+    },
+    "can_import": false,
+    "message_counts": {
+      "TEXT_SKIPPED": 3,
+      "DUPLICATED_COMPONENT": 16,
+      "WALER_CONTACT_FACE_UNRESOLVED": 2,
+      "BRACE_NOT_CONNECTED": 16
+    },
+    "walers": [
+      {
+        "id": "W1",
+        "handles": [
+          "CE83A"
+        ],
+        "elevation_mm": -3500,
+        "contact_face_state": "provisional",
+        "connected_struts": [],
+        "connected_braces": [],
+        "severity": "error",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "WALER_CONTACT_FACE_UNRESOLVED",
+            "component": "W1",
+            "description": "圍令的接觸側仍無法確認，尚未確認正式接觸面（來源 W1（CE83A））。",
+            "role": "waler",
+            "source_handles": [
+              "CE83A"
+            ],
+            "member_ids": [
+              "W1"
+            ],
+            "display_type": "圍令接觸位置問題"
+          }
+        ],
+        "guidance": [
+          "請依上方問題內容檢查此構件；目前沒有對應的專用人工修正工具。"
+        ]
+      },
+      {
+        "id": "W2",
+        "handles": [
+          "CE83B"
+        ],
+        "elevation_mm": -3500,
+        "contact_face_state": "formal",
+        "connected_struts": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7",
+          "S8",
+          "S9",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S15"
+        ],
+        "connected_braces": [],
+        "severity": "success",
+        "problems": [],
+        "guidance": []
+      },
+      {
+        "id": "W3",
+        "handles": [
+          "CE83C"
+        ],
+        "elevation_mm": -3500,
+        "contact_face_state": "formal",
+        "connected_struts": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7",
+          "S8",
+          "S9",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S15"
+        ],
+        "connected_braces": [],
+        "severity": "success",
+        "problems": [],
+        "guidance": []
+      },
+      {
+        "id": "W4",
+        "handles": [
+          "CE83D"
+        ],
+        "elevation_mm": -3500,
+        "contact_face_state": "provisional",
+        "connected_struts": [],
+        "connected_braces": [],
+        "severity": "error",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "WALER_CONTACT_FACE_UNRESOLVED",
+            "component": "W4",
+            "description": "圍令的接觸側仍無法確認，尚未確認正式接觸面（來源 W4（CE83D））。",
+            "role": "waler",
+            "source_handles": [
+              "CE83D"
+            ],
+            "member_ids": [
+              "W4"
+            ],
+            "display_type": "圍令接觸位置問題"
+          }
+        ],
+        "guidance": [
+          "請依上方問題內容檢查此構件；目前沒有對應的專用人工修正工具。"
+        ]
+      }
+    ],
+    "braces": [
+      {
+        "id": "B1",
+        "elevation_mm": -4500,
+        "from_waler": "",
+        "to_waler": "",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "BRACE_NOT_CONNECTED",
+            "component": "B1",
+            "description": "B1 兩端皆未連接圍令。",
+            "role": "brace",
+            "source_handles": [
+              "CDA17",
+              "CDA1E"
+            ],
+            "member_ids": [
+              "B1"
+            ],
+            "display_type": "端點連接問題"
+          },
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B1",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CDA17",
+              "CDA1E"
+            ],
+            "member_ids": [
+              "B1"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B2",
+        "elevation_mm": -4500,
+        "from_waler": "",
+        "to_waler": "",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "BRACE_NOT_CONNECTED",
+            "component": "B2",
+            "description": "B2 兩端皆未連接圍令。",
+            "role": "brace",
+            "source_handles": [
+              "CDA1B",
+              "CDA1F"
+            ],
+            "member_ids": [
+              "B2"
+            ],
+            "display_type": "端點連接問題"
+          },
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B2",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CDA1B",
+              "CDA1F"
+            ],
+            "member_ids": [
+              "B2"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B3",
+        "elevation_mm": -4500,
+        "from_waler": "",
+        "to_waler": "",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "BRACE_NOT_CONNECTED",
+            "component": "B3",
+            "description": "B3 兩端皆未連接圍令。",
+            "role": "brace",
+            "source_handles": [
+              "CDA1C",
+              "CDA20"
+            ],
+            "member_ids": [
+              "B3"
+            ],
+            "display_type": "端點連接問題"
+          },
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B3",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CDA1C",
+              "CDA20"
+            ],
+            "member_ids": [
+              "B3"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B4",
+        "elevation_mm": -4500,
+        "from_waler": "",
+        "to_waler": "",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "BRACE_NOT_CONNECTED",
+            "component": "B4",
+            "description": "B4 兩端皆未連接圍令。",
+            "role": "brace",
+            "source_handles": [
+              "CDA1D",
+              "CDA21"
+            ],
+            "member_ids": [
+              "B4"
+            ],
+            "display_type": "端點連接問題"
+          },
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B4",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CDA1D",
+              "CDA21"
+            ],
+            "member_ids": [
+              "B4"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B5",
+        "elevation_mm": -4500,
+        "from_waler": "",
+        "to_waler": "",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "BRACE_NOT_CONNECTED",
+            "component": "B5",
+            "description": "B5 兩端皆未連接圍令。",
+            "role": "brace",
+            "source_handles": [
+              "CF856",
+              "CF85A"
+            ],
+            "member_ids": [
+              "B5"
+            ],
+            "display_type": "端點連接問題"
+          },
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B5",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF856",
+              "CF85A"
+            ],
+            "member_ids": [
+              "B5"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B6",
+        "elevation_mm": -4500,
+        "from_waler": "",
+        "to_waler": "",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "BRACE_NOT_CONNECTED",
+            "component": "B6",
+            "description": "B6 兩端皆未連接圍令。",
+            "role": "brace",
+            "source_handles": [
+              "CF857",
+              "CF85B"
+            ],
+            "member_ids": [
+              "B6"
+            ],
+            "display_type": "端點連接問題"
+          },
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B6",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF857",
+              "CF85B"
+            ],
+            "member_ids": [
+              "B6"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B7",
+        "elevation_mm": -4500,
+        "from_waler": "",
+        "to_waler": "",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "BRACE_NOT_CONNECTED",
+            "component": "B7",
+            "description": "B7 兩端皆未連接圍令。",
+            "role": "brace",
+            "source_handles": [
+              "CF858",
+              "CF85C"
+            ],
+            "member_ids": [
+              "B7"
+            ],
+            "display_type": "端點連接問題"
+          },
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B7",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF858",
+              "CF85C"
+            ],
+            "member_ids": [
+              "B7"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B8",
+        "elevation_mm": -4500,
+        "from_waler": "",
+        "to_waler": "",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "BRACE_NOT_CONNECTED",
+            "component": "B8",
+            "description": "B8 兩端皆未連接圍令。",
+            "role": "brace",
+            "source_handles": [
+              "CF859",
+              "CF85D"
+            ],
+            "member_ids": [
+              "B8"
+            ],
+            "display_type": "端點連接問題"
+          },
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B8",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF859",
+              "CF85D"
+            ],
+            "member_ids": [
+              "B8"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B9",
+        "elevation_mm": -4500,
+        "from_waler": "",
+        "to_waler": "",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "BRACE_NOT_CONNECTED",
+            "component": "B9",
+            "description": "B9 兩端皆未連接圍令。",
+            "role": "brace",
+            "source_handles": [
+              "CF85E",
+              "CF862"
+            ],
+            "member_ids": [
+              "B9"
+            ],
+            "display_type": "端點連接問題"
+          },
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B9",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF85E",
+              "CF862"
+            ],
+            "member_ids": [
+              "B9"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B10",
+        "elevation_mm": -4500,
+        "from_waler": "",
+        "to_waler": "",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "BRACE_NOT_CONNECTED",
+            "component": "B10",
+            "description": "B10 兩端皆未連接圍令。",
+            "role": "brace",
+            "source_handles": [
+              "CF85F",
+              "CF863"
+            ],
+            "member_ids": [
+              "B10"
+            ],
+            "display_type": "端點連接問題"
+          },
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B10",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF85F",
+              "CF863"
+            ],
+            "member_ids": [
+              "B10"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B11",
+        "elevation_mm": -4500,
+        "from_waler": "",
+        "to_waler": "",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "BRACE_NOT_CONNECTED",
+            "component": "B11",
+            "description": "B11 兩端皆未連接圍令。",
+            "role": "brace",
+            "source_handles": [
+              "CF860",
+              "CF864"
+            ],
+            "member_ids": [
+              "B11"
+            ],
+            "display_type": "端點連接問題"
+          },
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B11",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF860",
+              "CF864"
+            ],
+            "member_ids": [
+              "B11"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B12",
+        "elevation_mm": -4500,
+        "from_waler": "",
+        "to_waler": "",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "BRACE_NOT_CONNECTED",
+            "component": "B12",
+            "description": "B12 兩端皆未連接圍令。",
+            "role": "brace",
+            "source_handles": [
+              "CF861",
+              "CF865"
+            ],
+            "member_ids": [
+              "B12"
+            ],
+            "display_type": "端點連接問題"
+          },
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B12",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF861",
+              "CF865"
+            ],
+            "member_ids": [
+              "B12"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B13",
+        "elevation_mm": -4500,
+        "from_waler": "",
+        "to_waler": "",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "BRACE_NOT_CONNECTED",
+            "component": "B13",
+            "description": "B13 兩端皆未連接圍令。",
+            "role": "brace",
+            "source_handles": [
+              "CF866",
+              "CF86A"
+            ],
+            "member_ids": [
+              "B13"
+            ],
+            "display_type": "端點連接問題"
+          },
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B13",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF866",
+              "CF86A"
+            ],
+            "member_ids": [
+              "B13"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B14",
+        "elevation_mm": -4500,
+        "from_waler": "",
+        "to_waler": "",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "BRACE_NOT_CONNECTED",
+            "component": "B14",
+            "description": "B14 兩端皆未連接圍令。",
+            "role": "brace",
+            "source_handles": [
+              "CF867",
+              "CF86B"
+            ],
+            "member_ids": [
+              "B14"
+            ],
+            "display_type": "端點連接問題"
+          },
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B14",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF867",
+              "CF86B"
+            ],
+            "member_ids": [
+              "B14"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B15",
+        "elevation_mm": -4500,
+        "from_waler": "",
+        "to_waler": "",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "BRACE_NOT_CONNECTED",
+            "component": "B15",
+            "description": "B15 兩端皆未連接圍令。",
+            "role": "brace",
+            "source_handles": [
+              "CF868",
+              "CF86C"
+            ],
+            "member_ids": [
+              "B15"
+            ],
+            "display_type": "端點連接問題"
+          },
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B15",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF868",
+              "CF86C"
+            ],
+            "member_ids": [
+              "B15"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B16",
+        "elevation_mm": -4500,
+        "from_waler": "",
+        "to_waler": "",
+        "problems": [
+          {
+            "severity": "error",
+            "code": "BRACE_NOT_CONNECTED",
+            "component": "B16",
+            "description": "B16 兩端皆未連接圍令。",
+            "role": "brace",
+            "source_handles": [
+              "CF869",
+              "CF86D"
+            ],
+            "member_ids": [
+              "B16"
+            ],
+            "display_type": "端點連接問題"
+          },
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B16",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF869",
+              "CF86D"
+            ],
+            "member_ids": [
+              "B16"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      }
+    ],
+    "beam_elevations": {
+      "BM1": -3500,
+      "BM2": -3500,
+      "BM3": -3500,
+      "BM4": -3500,
+      "BM5": -3500,
+      "BM6": -3500,
+      "BM7": -3500,
+      "BM8": -3500,
+      "BM9": -3500,
+      "BM10": -3500,
+      "BM11": -3500,
+      "BM12": -3500,
+      "BM13": -3500,
+      "BM14": -3500,
+      "BM15": -3500,
+      "BM16": -3500,
+      "BM17": -3500,
+      "BM18": -3500,
+      "BM19": -3500,
+      "BM20": -3500
+    },
+    "strut_elevations": {
+      "S1": -3500,
+      "S2": -3500,
+      "S3": -3500,
+      "S4": -3500,
+      "S5": -3500,
+      "S6": -3500,
+      "S7": -3500,
+      "S8": -3500,
+      "S9": -3500,
+      "S10": -3500,
+      "S11": -3500,
+      "S12": -3500,
+      "S13": -3500,
+      "S14": -3500,
+      "S15": -3500
+    }
+  },
+  "issue_panel": {
+    "W1": {
+      "rows": [
+        [
+          "ERROR",
+          "圍令接觸位置問題",
+          "圍令的接觸側仍無法確認，尚未確認正式接觸面（來源 W1（CE83A））。"
+        ]
+      ],
+      "summary": "共 1 項；雙擊問題或按 Enter 可在預覽中定位。",
+      "guidance": "• 請依上方問題內容檢查此構件；目前沒有對應的專用人工修正工具。",
+      "preview_error_color": "#d32f2f"
+    },
+    "W2": {
+      "rows": [],
+      "summary": "✓ 此構件目前沒有檢核問題",
+      "guidance": "目前不需要額外處理。",
+      "preview_error_color": null
+    },
+    "W3": {
+      "rows": [],
+      "summary": "✓ 此構件目前沒有檢核問題",
+      "guidance": "目前不需要額外處理。",
+      "preview_error_color": null
+    },
+    "W4": {
+      "rows": [
+        [
+          "ERROR",
+          "圍令接觸位置問題",
+          "圍令的接觸側仍無法確認，尚未確認正式接觸面（來源 W4（CE83D））。"
+        ]
+      ],
+      "summary": "共 1 項；雙擊問題或按 Enter 可在預覽中定位。",
+      "guidance": "• 請依上方問題內容檢查此構件；目前沒有對應的專用人工修正工具。",
+      "preview_error_color": "#d32f2f"
+    },
+    "B1": {
+      "rows": [
+        [
+          "ERROR",
+          "端點連接問題",
+          "B1 兩端皆未連接圍令。"
+        ],
+        [
+          "WARNING",
+          "重複構件",
+          "重疊的外框與中心線已合併為單一工程構件。"
+        ]
+      ],
+      "summary": "共 2 項；雙擊問題或按 Enter 可在預覽中定位。",
+      "guidance": "• 請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。",
+      "preview_error_color": "#d32f2f"
+    }
+  },
+  "restored_same_plane": {
+    "counts": {
+      "walers": 4,
+      "struts": 15,
+      "braces": 16,
+      "beams": 20,
+      "corner_braces": 52
+    },
+    "can_import": true,
+    "message_counts": {
+      "TEXT_SKIPPED": 3,
+      "DUPLICATED_COMPONENT": 16
+    },
+    "walers": [
+      {
+        "id": "W1",
+        "handles": [
+          "CE83A"
+        ],
+        "elevation_mm": -3500,
+        "contact_face_state": "formal",
+        "connected_struts": [],
+        "connected_braces": [
+          "B1",
+          "B2",
+          "B3",
+          "B4",
+          "B5",
+          "B6",
+          "B7",
+          "B8"
+        ],
+        "severity": "success",
+        "problems": [],
+        "guidance": []
+      },
+      {
+        "id": "W2",
+        "handles": [
+          "CE83B"
+        ],
+        "elevation_mm": -3500,
+        "contact_face_state": "formal",
+        "connected_struts": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7",
+          "S8",
+          "S9",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S15"
+        ],
+        "connected_braces": [
+          "B5",
+          "B6",
+          "B7",
+          "B8",
+          "B13",
+          "B14",
+          "B15",
+          "B16"
+        ],
+        "severity": "success",
+        "problems": [],
+        "guidance": []
+      },
+      {
+        "id": "W3",
+        "handles": [
+          "CE83C"
+        ],
+        "elevation_mm": -3500,
+        "contact_face_state": "formal",
+        "connected_struts": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7",
+          "S8",
+          "S9",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S14",
+          "S15"
+        ],
+        "connected_braces": [
+          "B1",
+          "B2",
+          "B3",
+          "B4",
+          "B9",
+          "B10",
+          "B11",
+          "B12"
+        ],
+        "severity": "success",
+        "problems": [],
+        "guidance": []
+      },
+      {
+        "id": "W4",
+        "handles": [
+          "CE83D"
+        ],
+        "elevation_mm": -3500,
+        "contact_face_state": "formal",
+        "connected_struts": [],
+        "connected_braces": [
+          "B9",
+          "B10",
+          "B11",
+          "B12",
+          "B13",
+          "B14",
+          "B15",
+          "B16"
+        ],
+        "severity": "success",
+        "problems": [],
+        "guidance": []
+      }
+    ],
+    "braces": [
+      {
+        "id": "B1",
+        "elevation_mm": -3500,
+        "from_waler": "W1",
+        "to_waler": "W3",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B1",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CDA17",
+              "CDA1E"
+            ],
+            "member_ids": [
+              "B1"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B2",
+        "elevation_mm": -3500,
+        "from_waler": "W1",
+        "to_waler": "W3",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B2",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CDA1B",
+              "CDA1F"
+            ],
+            "member_ids": [
+              "B2"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B3",
+        "elevation_mm": -3500,
+        "from_waler": "W1",
+        "to_waler": "W3",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B3",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CDA1C",
+              "CDA20"
+            ],
+            "member_ids": [
+              "B3"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B4",
+        "elevation_mm": -3500,
+        "from_waler": "W1",
+        "to_waler": "W3",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B4",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CDA1D",
+              "CDA21"
+            ],
+            "member_ids": [
+              "B4"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B5",
+        "elevation_mm": -3500,
+        "from_waler": "W1",
+        "to_waler": "W2",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B5",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF856",
+              "CF85A"
+            ],
+            "member_ids": [
+              "B5"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B6",
+        "elevation_mm": -3500,
+        "from_waler": "W1",
+        "to_waler": "W2",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B6",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF857",
+              "CF85B"
+            ],
+            "member_ids": [
+              "B6"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B7",
+        "elevation_mm": -3500,
+        "from_waler": "W1",
+        "to_waler": "W2",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B7",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF858",
+              "CF85C"
+            ],
+            "member_ids": [
+              "B7"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B8",
+        "elevation_mm": -3500,
+        "from_waler": "W1",
+        "to_waler": "W2",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B8",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF859",
+              "CF85D"
+            ],
+            "member_ids": [
+              "B8"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B9",
+        "elevation_mm": -3500,
+        "from_waler": "W3",
+        "to_waler": "W4",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B9",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF85E",
+              "CF862"
+            ],
+            "member_ids": [
+              "B9"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B10",
+        "elevation_mm": -3500,
+        "from_waler": "W3",
+        "to_waler": "W4",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B10",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF85F",
+              "CF863"
+            ],
+            "member_ids": [
+              "B10"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B11",
+        "elevation_mm": -3500,
+        "from_waler": "W3",
+        "to_waler": "W4",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B11",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF860",
+              "CF864"
+            ],
+            "member_ids": [
+              "B11"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B12",
+        "elevation_mm": -3500,
+        "from_waler": "W3",
+        "to_waler": "W4",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B12",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF861",
+              "CF865"
+            ],
+            "member_ids": [
+              "B12"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B13",
+        "elevation_mm": -3500,
+        "from_waler": "W2",
+        "to_waler": "W4",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B13",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF866",
+              "CF86A"
+            ],
+            "member_ids": [
+              "B13"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B14",
+        "elevation_mm": -3500,
+        "from_waler": "W2",
+        "to_waler": "W4",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B14",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF867",
+              "CF86B"
+            ],
+            "member_ids": [
+              "B14"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B15",
+        "elevation_mm": -3500,
+        "from_waler": "W2",
+        "to_waler": "W4",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B15",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF868",
+              "CF86C"
+            ],
+            "member_ids": [
+              "B15"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      },
+      {
+        "id": "B16",
+        "elevation_mm": -3500,
+        "from_waler": "W2",
+        "to_waler": "W4",
+        "problems": [
+          {
+            "severity": "warning",
+            "code": "DUPLICATED_COMPONENT",
+            "component": "B16",
+            "description": "重疊的外框與中心線已合併為單一工程構件。",
+            "role": "brace",
+            "source_handles": [
+              "CF869",
+              "CF86D"
+            ],
+            "member_ids": [
+              "B16"
+            ],
+            "display_type": "重複構件"
+          }
+        ],
+        "guidance": [
+          "請在候選點區檢查起點與終點；若需依 CAD 圖面重新指定工程線，可使用修改工具中的「從 CAD 指定工程線」。"
+        ]
+      }
+    ],
+    "beam_elevations": {
+      "BM1": -3500,
+      "BM2": -3500,
+      "BM3": -3500,
+      "BM4": -3500,
+      "BM5": -3500,
+      "BM6": -3500,
+      "BM7": -3500,
+      "BM8": -3500,
+      "BM9": -3500,
+      "BM10": -3500,
+      "BM11": -3500,
+      "BM12": -3500,
+      "BM13": -3500,
+      "BM14": -3500,
+      "BM15": -3500,
+      "BM16": -3500,
+      "BM17": -3500,
+      "BM18": -3500,
+      "BM19": -3500,
+      "BM20": -3500
+    },
+    "strut_elevations": {
+      "S1": -3500,
+      "S2": -3500,
+      "S3": -3500,
+      "S4": -3500,
+      "S5": -3500,
+      "S6": -3500,
+      "S7": -3500,
+      "S8": -3500,
+      "S9": -3500,
+      "S10": -3500,
+      "S11": -3500,
+      "S12": -3500,
+      "S13": -3500,
+      "S14": -3500,
+      "S15": -3500
+    }
+  }
+}

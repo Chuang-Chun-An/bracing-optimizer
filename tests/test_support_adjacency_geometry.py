@@ -95,11 +95,11 @@ class SupportAdjacencyValidationTests(unittest.TestCase):
         accepted = validate_support_axes((
             axis("S1", (0, 0), (10000, 0)),
             axis("S2", (0, 1000), (10005, 1000)),
-        ))
+        ), length_tolerance_mm=5)
         rejected = validate_support_axes((
             axis("S1", (0, 0), (10000, 0)),
             axis("S2", (0, 1000), (10005.01, 1000)),
-        ))
+        ), length_tolerance_mm=5)
 
         self.assertFalse(any(
             issue.code == ZONING_LENGTH_OUT_OF_TOLERANCE
@@ -111,6 +111,12 @@ class SupportAdjacencyValidationTests(unittest.TestCase):
         )
         self.assertEqual(issue.member_ids, ("S1", "S2"))
         self.assertGreater(issue.actual_value, issue.tolerance)
+
+    def test_ordinary_zoning_does_not_impose_equal_lengths(self):
+        self.assertFalse(validate_support_axes((
+            axis("S1", (0,0), (12000,0)),
+            axis("S2", (4000,1000), (10000,1000)),
+        )).issues)
 
 
 class SupportAdjacencyProjectionTests(unittest.TestCase):

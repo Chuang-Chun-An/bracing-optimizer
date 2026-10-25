@@ -1,3 +1,4 @@
+from tests.elevation_fixtures import same_plane_project
 import ast
 import copy
 import unittest
@@ -99,10 +100,10 @@ class InventoryLookupTests(unittest.TestCase):
 class SupportInputBuilderTests(unittest.TestCase):
     @staticmethod
     def model():
-        return ProjectDataModel(
+        return same_plane_project(
             walers=[
-                {"WalerID": "W1", "material_spec": "RC"},
-                {"WalerID": "W2", "material_spec": "H350"},
+                {"WalerID": "W1", "material_spec": "RC", 'StartX': 0, 'EndX': 0, 'StartY': -1000, 'EndY': 10000},
+                {"WalerID": "W2", "material_spec": "H350", 'StartX': 9700, 'EndX': 9700, 'StartY': -1000, 'EndY': 10000},
             ],
             struts=[{
                 "StrutID": "S1",
@@ -114,7 +115,8 @@ class SupportInputBuilderTests(unittest.TestCase):
                 "EndY": 0,
                 "ColumnPositions": "2500, 7200",
                 "BeamPositions": "4800",
-                "TargetJackRegion": 3,
+                "JackCount": 1,
+                "TargetJackRegions": [3],
                 "Zoning": "Z1",
                 "material_spec": "H350",
             }],
@@ -149,7 +151,8 @@ class SupportInputBuilderTests(unittest.TestCase):
         self.assertEqual(config.total_length, 9700)
         self.assertEqual(config.pile_centers, [2500, 7200])
         self.assertEqual(config.waler_centers, [4800])
-        self.assertEqual(config.target_jack_region, 3)
+        self.assertEqual(config.jack_count, 1)
+        self.assertEqual(config.target_jack_regions, (3,))
         self.assertEqual(config.from_waler_type, "RC")
         self.assertEqual(config.to_waler_type, "Steel")
         self.assertEqual(config.steel_lengths, [4500, 5000])
@@ -157,17 +160,15 @@ class SupportInputBuilderTests(unittest.TestCase):
 
     @staticmethod
     def _geometry_model(rows):
-        return ProjectDataModel(
-            walers=[
-                {"WalerID": "W1", "material_spec": "H350"},
-                {"WalerID": "W2", "material_spec": "H350"},
-            ],
+        return same_plane_project(
+            walers=[],
             struts=[
                 {
-                    "FromWaler": "W1",
-                    "ToWaler": "W2",
+                    "FromWaler": "",
+                    "ToWaler": "",
                     "Zoning": "Z1",
                     "material_spec": "H350",
+                    "TargetJackRegions": [1],
                     **row,
                 }
                 for row in rows
@@ -286,9 +287,9 @@ class SupportInputBuilderTests(unittest.TestCase):
                 ZONING_LENGTH_OUT_OF_TOLERANCE,
                 [
                     {"StrutID": "S1", "StartX": 0, "StartY": 0,
-                     "EndX": 10000, "EndY": 0},
+                     "EndX": 10000, "EndY": 0, "SharedLayoutGroup": "G"},
                     {"StrutID": "S2", "StartX": 0, "StartY": 1000,
-                     "EndX": 10006, "EndY": 1000},
+                     "EndX": 10006, "EndY": 1000, "SharedLayoutGroup": "G"},
                 ],
             ),
             (
@@ -305,7 +306,7 @@ class SupportInputBuilderTests(unittest.TestCase):
         for expected_code, rows in cases:
             with self.subTest(expected_code=expected_code):
                 with self.assertRaises(SolverInputBuildError) as caught:
-                    SupportInputBuilder().build_zone(
+                    SupportInputBuilder()._build_zone(
                         self._geometry_model(rows), "Z1"
                     )
                 self.assertIn(
@@ -322,7 +323,7 @@ class SupportInputBuilderTests(unittest.TestCase):
         ]
 
         with self.assertRaises(SolverInputBuildError) as caught:
-            SupportInputBuilder().build_zone(self._geometry_model(rows), "Z1")
+            SupportInputBuilder()._build_zone(self._geometry_model(rows), "Z1")
 
         self.assertIn(
             ZONING_ANGLE_OUT_OF_TOLERANCE,
@@ -331,7 +332,7 @@ class SupportInputBuilderTests(unittest.TestCase):
 
 class WalerInputBuilderTests(unittest.TestCase):
     def test_rc_waler_remains_in_formal_waler_build_output(self):
-        model = ProjectDataModel(walers=[{
+        model = same_plane_project(walers=[{
             "WalerID": "W-RC",
             "StartX": 0,
             "StartY": 0,
@@ -349,7 +350,7 @@ class WalerInputBuilderTests(unittest.TestCase):
         self.assertEqual(result["W-RC"].purchasable_lengths, ())
 
     def test_builds_all_walers_and_projects_forbidden_points(self):
-        model = ProjectDataModel(
+        model = same_plane_project(
             walers=[{
                 "WalerID": "W1",
                 "StartX": 0,
@@ -399,7 +400,7 @@ class WalerInputBuilderTests(unittest.TestCase):
         self.assertEqual(model.to_case_data(), before)
 
     def test_invalid_waler_geometry_reports_builder_error(self):
-        model = ProjectDataModel(walers=[{
+        model = same_plane_project(walers=[{
             "WalerID": "W1",
             "StartX": 0,
             "StartY": 0,

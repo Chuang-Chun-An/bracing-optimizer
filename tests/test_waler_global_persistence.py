@@ -1,9 +1,11 @@
+from tests.elevation_fixtures import same_plane_project
 import copy
 import json
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 from bracing_optimizer.algorithms.waler_global import (
     WalerGlobalDiagnostics,
@@ -109,7 +111,7 @@ class WalerGlobalPersistenceTests(unittest.TestCase):
         app = SupportInputApp.__new__(SupportInputApp)
         app.root = None
         app.project_cases_dir = self.root
-        app.project_data = ProjectDataModel(
+        app.project_data = same_plane_project(
             walers=[
                 {
                     "WalerID": "W1",
@@ -164,6 +166,7 @@ class WalerGlobalPersistenceTests(unittest.TestCase):
         app.dxf_compatibility_checker = DxfCompatibilityChecker()
         app.solver_memory = {}
         app.support_candidate_cache = {}
+        app._schedule_result_validation = Mock()
         app._refresh_tree = lambda _name: None
         app._refresh_results_tree = lambda **_kwargs: None
         app._refresh_project_case_list = lambda **_kwargs: None
@@ -237,10 +240,7 @@ class WalerGlobalPersistenceTests(unittest.TestCase):
             )
             self.assertEqual(
                 restored["selected_plan"]["pieces"],
-                [
-                    list(piece)
-                    for piece in original["selected_plan"]["pieces"]
-                ],
+                original["selected_plan"]["pieces"],
             )
             self.assertEqual(
                 restored["material_spec"],
@@ -251,9 +251,7 @@ class WalerGlobalPersistenceTests(unittest.TestCase):
                 json.loads(json.dumps(original["global_search_diagnostics"])),
             )
 
-        diagnostics = reopened.result_items["W1-方案6"]["result"][
-            "global_search_diagnostics"
-        ]
+        diagnostics = next(iter(reopened._project_results.batches.values())).provenance["diagnostics"]
         self.assertEqual(diagnostics["algorithm_version"], "waler_global_dp_v1")
         self.assertEqual(
             diagnostics["target_ratio"],

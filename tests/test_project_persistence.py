@@ -83,7 +83,7 @@ def payload(state=None, *, result=None):
         }],
     ).to_case_data()
     return {
-        "schema_version": 3,
+        "schema_version": 4,
         "project_information": {"project_name": "測試專案"},
         "input_data": input_data,
         "dxf_import_state": copy.deepcopy(state),
@@ -205,6 +205,7 @@ class ProjectSchemaCompatibilityTests(unittest.TestCase):
                 self.assertIn("dxf_asset", raised.exception.detail)
 
         current_payload = payload()
+        current_payload["schema_version"] = PROJECT_SCHEMA_VERSION
         current_payload.pop("dxf_asset")
         with self.assertRaises(ProjectPersistenceError) as current_error:
             ProjectSerializer.validate_for_load(current_payload)
@@ -267,6 +268,9 @@ class ProjectPersistenceTests(unittest.TestCase):
                 },
             },
         })
+        from bracing_optimizer.application.project_results import ProjectResultModel
+        project_payload["result"] = ProjectResultModel(project_payload["result"]).to_payload([])
+        project_payload["input_data"]["walers"][0]["EndX"] = 16450
 
         self.manager.save_project(
             self.project_path,
@@ -275,12 +279,15 @@ class ProjectPersistenceTests(unittest.TestCase):
             existing_asset=None,
         )
         restored = json.loads(self.project_path.read_text(encoding="utf-8"))
-        restored_plan = restored["result"]["W1-plan"]["result"][
-            "selected_plan"
-        ]
-
+        from bracing_optimizer.application.project_service import ProjectService
+        hydrated = ProjectService().hydrate_project(restored)
+        record = next(iter(hydrated.project_results.plan_records.values()))
         self.assertEqual(restored["schema_version"], PROJECT_SCHEMA_VERSION)
-        self.assertEqual(restored_plan, canonical_plan)
+        self.assertEqual([list(piece) for piece in record.pieces], canonical_plan["pieces"])
+        view = next(iter(hydrated.project_results.result_items.values()))["result"]["selected_plan"]
+        self.assertEqual(view["tail_adjustment"], 300)
+        self.assertEqual(view["gap"], 150)
+        self.assertEqual(hydrated.project_results.current_validation["plans"][record.plan_id]["state"], "pending")
 
     def test_geometry_invalid_shared_zoning_round_trips_as_project_data(self):
         project_payload = payload()
@@ -331,7 +338,7 @@ class ProjectPersistenceTests(unittest.TestCase):
         self.assertTrue(managed.is_file())
         self.assertTrue(result.copied_dxf)
         saved = json.loads(self.project_path.read_text(encoding="utf-8"))
-        self.assertEqual(saved["schema_version"], 3)
+        self.assertEqual(saved["schema_version"], 5)
         self.assertEqual(
             saved["dxf_asset"]["relative_path"],
             MANAGED_DXF_RELATIVE_PATH,
@@ -359,7 +366,7 @@ class ProjectPersistenceTests(unittest.TestCase):
         self.save(state=state)
         saved = json.loads(self.project_path.read_text(encoding="utf-8"))
 
-        self.assertEqual(saved["schema_version"], 3)
+        self.assertEqual(saved["schema_version"], 5)
         self.assertEqual(saved["dxf_import_state"]["source_fingerprint"], self.source.sha256.upper())
         self.assertEqual(
             saved["dxf_import_state"]["excluded_sources"][0]["source_handles"],
@@ -920,7 +927,7 @@ class MainProjectPersistenceIntegrationTests(unittest.TestCase):
 
         app.load_project_case("manual", silent=True)
 
-        self.assertIn("W1-plan-1", app.result_items)
+        self.assertIn(("waler", "W1"), {r.member for r in app._project_results.plan_records.values()})
         self.assertEqual(
             app.dxf_asset_status_report.status,
             DxfStatus.NO_DXF,
@@ -958,7 +965,7 @@ class MainProjectPersistenceIntegrationTests(unittest.TestCase):
                     "id": "W1-plan-1",
                     "type": "waler",
                     "visible": True,
-                    "result": {"waler_id": "W1", "selected_plan": {}},
+                    "result": {"waler_id": "W1", "selected_plan": {"segments": [3000]}},
                 }]
             },
         }
@@ -971,7 +978,7 @@ class MainProjectPersistenceIntegrationTests(unittest.TestCase):
         app.load_project_case("manual", silent=True)
 
         self.assertEqual(app.dxf_asset_status_report.status, DxfStatus.NO_DXF)
-        self.assertIn("W1-plan-1", app.result_items)
+        self.assertIn(("waler", "W1"), {r.member for r in app._project_results.plan_records.values()})
 
     def test_project_missing_required_dxf_state_is_rejected_by_structure(self):
         app = self.app()

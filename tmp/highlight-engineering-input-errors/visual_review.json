@@ -1,0 +1,32 @@
+[
+  {
+    "percent": 100,
+    "tk_pixels_per_point": 1.3333333333333333,
+    "theme": "vista",
+    "screen": [
+      1920,
+      1080
+    ],
+    "window": [
+      1300,
+      900
+    ],
+    "restored_markers": 0,
+    "native_window_dpi": 120
+  },
+  {
+    "percent": 150,
+    "tk_pixels_per_point": 1.99803343166175,
+    "theme": "vista",
+    "screen": [
+      1920,
+      1080
+    ],
+    "window": [
+      1880,
+      990
+    ],
+    "restored_markers": 0,
+    "native_window_dpi": 120
+  }
+]

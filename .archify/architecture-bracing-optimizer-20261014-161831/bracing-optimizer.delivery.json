@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "f3a182b6-e7ca-48ea-ad61-968ce2cdf616",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\ChunAn\\support_distribution_uv\\.archify\\architecture-bracing-optimizer-20261014-161831\\candidate.json",
+  "output": "C:\\Users\\ChunAn\\support_distribution_uv\\.archify\\architecture-bracing-optimizer-20261014-161831\\bracing-optimizer.html",
+  "specification": {
+    "sha256": "88b8e5766a6aa26cbc36048f8b4c318c79610503f32cebeba044b6620f0d12c4",
+    "bytes": 15876
+  },
+  "artifact": {
+    "sha256": "75d41e4264d1dbb8d1c6ab756e8e9ba3e1b3fb73f54b6eca30f577eeb86e741e",
+    "bytes": 773880
+  }
+}

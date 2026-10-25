@@ -1,0 +1,29 @@
+{
+  "comparison": "before snapshot vs current; test-only small GA budget; production tuning unchanged",
+  "runs": [
+    {
+      "seed": 42,
+      "retain_all_final_results": false,
+      "candidate_count": 2,
+      "exact_results_and_history_equal": true
+    },
+    {
+      "seed": 42,
+      "retain_all_final_results": true,
+      "candidate_count": 2,
+      "exact_results_and_history_equal": true
+    },
+    {
+      "seed": 43,
+      "retain_all_final_results": false,
+      "candidate_count": 2,
+      "exact_results_and_history_equal": true
+    },
+    {
+      "seed": 43,
+      "retain_all_final_results": true,
+      "candidate_count": 2,
+      "exact_results_and_history_equal": true
+    }
+  ]
+}

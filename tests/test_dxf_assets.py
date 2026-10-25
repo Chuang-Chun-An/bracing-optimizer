@@ -94,7 +94,7 @@ class DXFAssetTests(unittest.TestCase):
                 self.assertTrue(document.dxfversion)
 
                 loaded = project_service.load_project(project_path)
-                self.assertEqual(3, loaded.payload["schema_version"])
+                self.assertEqual(4, loaded.payload["schema_version"])
                 self.assertEqual(DxfStatus.READY, loaded.dxf_status_report.status)
                 self.assertIsNotNone(loaded.dxf_status_report.active_source)
                 self.assertEqual(

@@ -1,0 +1,231 @@
+{
+  "change": "enforce-same-elevation-connections",
+  "status": "verified: implementation and grouped scenario/test evidence reviewed; full-suite results recorded",
+  "active_requirement_count": 24,
+  "scenario_count": 79,
+  "requirements": [
+    {
+      "capability": "dxf-waler-level-groups",
+      "requirement": "不同組的來源不得被去重合併",
+      "scenarios": [
+        "平面等價但分屬兩組",
+        "同組去重維持原行為",
+        "平面完全重疊的兩組可保留但既有 blocker 仍有效",
+        "跨組等價 HATCH 不 suppression 另一組來源",
+        "組內 LINE 與外框整合不得取用另一組證據",
+        "同組 HATCH boundary evidence 維持原有 suppression",
+        "不以組別解除競爭"
+      ]
+    },
+    {
+      "capability": "member-center-elevations",
+      "requirement": "完成匯入須填妥高程但暫停保存不受阻擋",
+      "scenarios": [
+        "高程未填齊先暫停",
+        "完成前缺值檢查",
+        "全部個別設定從未批次仍可完成",
+        "消失構件的停用歷史不阻擋完成",
+        "高程齊全仍有幾何阻擋"
+      ]
+    },
+    {
+      "capability": "member-center-elevations",
+      "requirement": "高程工程用途須重驗關係與相關成果",
+      "scenarios": [
+        "修改高程重驗關係",
+        "跨組說明跟隨當前事實"
+      ]
+    },
+    {
+      "capability": "member-elevation-connections",
+      "requirement": "同高程是必要條件而非連接保證",
+      "scenarios": [
+        "完全相等與一毫米差",
+        "同高程但幾何不成立",
+        "雙方缺值"
+      ]
+    },
+    {
+      "capability": "member-elevation-connections",
+      "requirement": "中間柱維持原關聯規則",
+      "scenarios": [
+        "不同高程支撐競爭同一柱"
+      ]
+    },
+    {
+      "capability": "member-elevation-connections",
+      "requirement": "不同高程的來源與構件必須在合併前隔離",
+      "scenarios": [
+        "同組來源在不同高程完全重疊",
+        "初次零值後仍可分開來源"
+      ]
+    },
+    {
+      "capability": "member-elevation-connections",
+      "requirement": "候選與方向證據只能使用同高程構件",
+      "scenarios": [
+        "排除其他平面後唯一",
+        "同平面仍兩解"
+      ]
+    },
+    {
+      "capability": "member-elevation-connections",
+      "requirement": "既有關係與預先計算結果也必須重驗",
+      "scenarios": [
+        "既有 BIM crossings 不再同高程",
+        "Brace 只剩一端同高程",
+        "只新增無關圖層仍可準備復原",
+        "相同 handles 但來源幾何改變",
+        "原始來源配對仍須唯一"
+      ]
+    },
+    {
+      "capability": "member-elevation-connections",
+      "requirement": "Review 自動關係可重配但人工指定不得被改選",
+      "scenarios": [
+        "自動連接改配另一圍令",
+        "人工指定失效但存在替代"
+      ]
+    },
+    {
+      "capability": "member-elevation-connections",
+      "requirement": "輔助構件關聯與修補證據須分清權限",
+      "scenarios": [
+        "跨高程模板修補",
+        "雙路接受後一支改高程"
+      ]
+    },
+    {
+      "capability": "member-elevation-connections",
+      "requirement": "Main 指定連接保持 IDs 並回報不符",
+      "scenarios": [
+        "Main 不自動由 W2 換 W7"
+      ]
+    },
+    {
+      "capability": "member-elevation-connections",
+      "requirement": "人工與來源限制必須有可辨認的高程語意",
+      "scenarios": [
+        "人工托梁位置跟隨 host",
+        "DXF 托梁與 host 分離",
+        "舊 scalar 來源不明",
+        "舊輔助條件例外不豁免正式構件高程"
+      ]
+    },
+    {
+      "capability": "member-elevation-connections",
+      "requirement": "全案驗證與所有計算入口必須一致",
+      "scenarios": [
+        "只算 W1 但另一支缺值",
+        "cache 不是豁免"
+      ]
+    },
+    {
+      "capability": "member-elevation-connections",
+      "requirement": "分區不新增同高程限制",
+      "scenarios": [
+        "兩個平面同區"
+      ]
+    },
+    {
+      "capability": "member-elevation-connections",
+      "requirement": "高程修改須依有效相依影響確認及提交",
+      "scenarios": [
+        "同 ID 失去同高程資格",
+        "無關方案與取消"
+      ]
+    },
+    {
+      "capability": "member-elevation-connections",
+      "requirement": "修改造成同高程重複時保留既有身分",
+      "scenarios": [
+        "原上下兩支改成同平面"
+      ]
+    },
+    {
+      "capability": "member-elevation-connections",
+      "requirement": "歷史成果保留但不得冒充已依高程驗證",
+      "scenarios": [
+        "舊檔有成果但高程缺值",
+        "填齊高程但未重新計算"
+      ]
+    },
+    {
+      "capability": "member-elevation-persistence",
+      "requirement": "相同來源重建須恢復個別高程且不得依顯示編號猜配",
+      "scenarios": [
+        "無 cache 的磁碟續作",
+        "雙 Beam 不串值",
+        "人工正式化圍令高程跨暫停與重新辨識保留",
+        "人工 subject 改變或消失不得移轉舊高程",
+        "人工 subject 完全消失只停用舊記錄",
+        "停用記錄保存續作不再造成阻擋",
+        "雙路支撐不串值",
+        "移組或新構件",
+        "排除後原樣還原",
+        "還原 dormant 值與最新組歷史不同",
+        "第二層使用 W1 仍屬第二層",
+        "第一層復原使第二層重新編號",
+        "相同工程角色不代表 cache 用途相容",
+        "高程為空不改寫既有組別確認依據"
+      ]
+    },
+    {
+      "capability": "member-elevation-persistence",
+      "requirement": "構件生命週期須避免遺失或錯誤繼承",
+      "scenarios": [
+        "Main 修改正式 ID",
+        "表格移動與明確替換",
+        "CAD 更新與新增",
+        "刪除後重用代號",
+        "無關 transaction 保留資料",
+        "各種 Solver 結果採用不改工程高程",
+        "舊缺值與真正新建分開"
+      ]
+    },
+    {
+      "capability": "member-elevation-persistence",
+      "requirement": "整合來源須明確綁定唯一高程 owner",
+      "scenarios": [
+        "正式構件與接觸面證據共用高程",
+        "明確來源分離可無 cache 續作"
+      ]
+    },
+    {
+      "capability": "member-elevation-persistence",
+      "requirement": "高程工程事實須納入確認簽章",
+      "scenarios": [
+        "paired Beam 一個 slot 改高程",
+        "只有組歷史更新",
+        "舊簽章續作"
+      ]
+    },
+    {
+      "capability": "paused-dxf-review-source-relink",
+      "requirement": "高程決策必須區分相同內容與內容變更恢復",
+      "scenarios": [
+        "Exact Match 搬移來源",
+        "Changed-content 有唯一關鍵構件配對",
+        "Subject 已不存在",
+        "Exact Match 不恢復不應保存的高程",
+        "使用者拒絕或 stale recovery"
+      ]
+    },
+    {
+      "capability": "project-schema-compatibility",
+      "requirement": "選用高程關聯來源須驗證且不得猜測",
+      "scenarios": [
+        "舊檔無來源區塊",
+        "非法來源區塊"
+      ]
+    },
+    {
+      "capability": "project-schema-compatibility",
+      "requirement": "成果高程規則證據缺省代表未驗證",
+      "scenarios": [
+        "保存不升級舊結果",
+        "只重算部分範圍"
+      ]
+    }
+  ]
+}

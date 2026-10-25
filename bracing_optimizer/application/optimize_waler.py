@@ -13,7 +13,10 @@ from typing import Callable
 
 from bracing_optimizer.algorithms import solver_search, wales
 from bracing_optimizer.algorithms.cancellation import CancellationToken
-from bracing_optimizer.application.solver_input_builder import WalerProblemInput
+from bracing_optimizer.application.solver_input_builder import (
+    WalerProblemInput,
+    validate_waler_forbidden_points,
+)
 from bracing_optimizer.domain.material_rules import MaterialRatioTargets
 
 
@@ -34,6 +37,7 @@ class OptimizeWalerResult:
     solutions: tuple[dict, ...]
     diagnostics: solver_search.SolverDiagnostics
     config: wales.Config
+    search_policy_token: tuple = ()
 
 
 ProgressCallback = Callable[[WalerOptimizationProgress], None]
@@ -78,7 +82,7 @@ def partition_waler_optimization_inputs(
 class OptimizeWaler:
     """Run the complete, GUI-independent Waler optimization workflow."""
 
-    CACHE_SCHEMA = "waler_tail_adjustment_v2"
+    CACHE_SCHEMA = "waler_forbidden_point_precision_v3"
 
     def __init__(
         self,
@@ -97,7 +101,9 @@ class OptimizeWaler:
             *self.search_policy.cache_token,
             request.input.waler_id,
             int(request.input.total_length),
-            tuple(sorted(int(point) for point in request.input.forbidden_points)),
+            tuple(sorted(validate_waler_forbidden_points(
+                request.input.forbidden_points, waler_id=request.input.waler_id,
+            ))),
             float(request.material_ratio_targets.short),
             float(request.material_ratio_targets.mid),
             float(request.material_ratio_targets.long),
@@ -139,7 +145,9 @@ class OptimizeWaler:
         first_stage = self.search_policy.waler_search_stages[0]
         return wales.Config(
             total_length=int(request.input.total_length),
-            support_points=list(request.input.forbidden_points),
+            support_points=list(validate_waler_forbidden_points(
+                request.input.forbidden_points, waler_id=request.input.waler_id,
+            )),
             min_piece_length=1000,
             max_piece_length=10000,
             joint_clearance_to_support=300,
@@ -317,7 +325,7 @@ class OptimizeWaler:
         )
         if cancellation_token is not None:
             cancellation_token.raise_if_cancelled()
-        return OptimizeWalerResult(tuple(results), diagnostics, cfg)
+        return OptimizeWalerResult(tuple(results), diagnostics, cfg, self.search_policy.cache_token)
 
     def _build_diagnostics(
         self,

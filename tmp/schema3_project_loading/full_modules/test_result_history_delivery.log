@@ -1,0 +1,11 @@
+test_current_failed_without_reason_is_explicit_and_available_issues_are_complete (test_result_history_delivery.ResultHistoryDeliveryTests.test_current_failed_without_reason_is_explicit_and_available_issues_are_complete) ... ok
+test_excel_and_dxf_pending_and_missing_status_without_evaluation (test_result_history_delivery.ResultHistoryDeliveryTests.test_excel_and_dxf_pending_and_missing_status_without_evaluation) ... ok
+test_frozen_legacy_retained_source_corruption_is_rejected_before_migration (test_result_history_delivery.ResultHistoryDeliveryTests.test_frozen_legacy_retained_source_corruption_is_rejected_before_migration) ... ok
+test_legacy_conflicts_remain_explicit_through_save_and_user_resolves_one (test_result_history_delivery.ResultHistoryDeliveryTests.test_legacy_conflicts_remain_explicit_through_save_and_user_resolves_one) ... ok
+test_normalized_schema_rejects_unknown_owner_and_duplicate_selection (test_result_history_delivery.ResultHistoryDeliveryTests.test_normalized_schema_rejects_unknown_owner_and_duplicate_selection) ... ok
+test_schema4_sources_import_once_then_schema5_without_retained_field (test_result_history_delivery.ResultHistoryDeliveryTests.test_schema4_sources_import_once_then_schema5_without_retained_field) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.112s
+
+OK

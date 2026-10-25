@@ -473,6 +473,34 @@ class CornerBraceRepairPlanningTests(unittest.TestCase):
                 self.assertEqual(full, expected)
                 self.assertEqual(local, full)
 
+    def test_restored_elevation_preview_and_plane_duplicates_keep_local_full_parity(self):
+        from dxf_import.elevation_context import ElevationContext
+        from dxf_import.member_elevations import ElevationRecord, MemberElevations
+        result, target = _fb7_cb58_result()
+        plan = plan_corner_brace_repair(result,target,base_revision=0,review_items=_items(result,target))
+        self.assertTrue(plan.candidates)
+        candidate = plan.candidates[0]
+        values = MemberElevations()
+        values.reconcile(result)
+        values.initialize_fresh_subjects()
+        restored = replace(result,elevation_context=ElevationContext(tuple(values.records.values())))
+        tolerances = GeometryTolerances()
+        full = corner_brace_repair_module._candidate_passes_full_validation
+        local = corner_brace_repair_module._candidate_passes_local_validation
+        self.assertTrue(full(restored,target,candidate,tolerances))
+        self.assertEqual(local(restored,target,candidate,tolerances),full(restored,target,candidate,tolerances))
+        duplicate = _corner('CB-DUP',candidate.world_start,candidate.world_end,'DUP')
+        for height,expected in ((0,False),(1000,True)):
+            with self.subTest(duplicate_height=height):
+                temporary = corner_brace_repair_module._temporary_corner(restored,target,candidate,'PREVIEW')
+                identity = restored.elevation_context.identity('corner_brace',temporary)
+                records = tuple(record for key,record in values.records.items() if key != identity) + (
+                    ElevationRecord(identity,'corner_brace','corner_brace:'+'|'.join(temporary.source_handles),'primary_support',0),
+                    ElevationRecord('corner_brace:DUP','corner_brace','corner_brace:DUP','primary_support',height))
+                case = replace(restored,corner_braces=(*restored.corner_braces,duplicate),elevation_context=ElevationContext(records))
+                self.assertEqual(full(case,target,candidate,tolerances),expected)
+                self.assertEqual(local(case,target,candidate,tolerances),expected)
+
     def test_every_enumerated_candidate_has_local_full_validation_parity(self):
         result, target = _fb7_cb58_result()
         tolerances = GeometryTolerances()
@@ -2705,8 +2733,8 @@ class CornerBraceRepairPersistenceTests(unittest.TestCase):
             ),
             adopted_world_start=(0.0, 3000.0),
             adopted_world_end=(1000.0, 2000.0),
-            target_waler_identity="waler:R1",
-            target_strut_identity="strut:R1",
+            target_waler_identity="waler:W-W1",
+            target_strut_identity="strut:S-S3",
             automatic_primary_references=(
                 CornerBraceRepairReference(
                     repair_subject_key(result, primary_item),

@@ -242,15 +242,10 @@ class DXFModuleBoundaryTests(unittest.TestCase):
         self.assertNotIn("recognize_component_like_strut", dialog_names)
         self.assertNotIn("BlockMemberRecognitionInput", dialog_names)
 
-    def test_initial_zoning_operation_stays_out_of_recognition_and_presentation(self):
-        imports = imported_roots(DXF_PACKAGE / "initial_zoning.py")
-        dependencies = local_dxf_dependencies(DXF_PACKAGE / "initial_zoning.py")
-
-        self.assertTrue({"tkinter", "ezdxf", "main"}.isdisjoint(imports))
-        self.assertTrue(
-            {"controllers", "dialog", "importer", "preview", "recognition"}
-            .isdisjoint(dependencies)
-        )
+    def test_retired_initial_zoning_has_no_production_entrypoint(self):
+        self.assertFalse((DXF_PACKAGE / "initial_zoning.py").exists())
+        for path in DXF_PACKAGE.glob("*.py"):
+            self.assertNotIn("initial_zoning", local_dxf_dependencies(path))
 
 
 if __name__ == "__main__":

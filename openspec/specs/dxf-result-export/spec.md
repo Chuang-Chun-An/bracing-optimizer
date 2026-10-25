@@ -1,14 +1,14 @@
 # dxf-result-export Specification
 
+## 閱讀導航
+
+- **P0 現在必讀**：本檔 Purpose 與 「匯出模式判定」、「輸出前模式提示」，確認此功能的主要行為。
+- **P1 實作前閱讀**：本檔與修改範圍直接相關的 Requirement 及其 Scenario；成果保存與驗證另見 [成果格式](../project-schema-compatibility/spec.md) 與 [結果驗證](../result-validation/spec.md)。
+- **P2 需要時再讀**：[封存設計](../../changes/archive/2026-10-24-unify-result-history-and-validation/design.md) 與 [驗證紀錄](../../changes/archive/2026-10-24-unify-result-history-and-validation/verification.md)；可先跳過與本次修改無關的情境。
+
 ## Purpose
 
 定義支撐配置成果 DXF 的模式、座標語意、可輸出內容與失敗安全，使有來源圖面的 Project 與純手動 Project 都能得到範圍清楚且可驗證的成果檔。
-
-## 閱讀導航
-
-- **必讀**：匯出模式判定、共同的結果範圍與失敗安全，以及「不合法配置在專用警告圖層標示」。
-- **條件式閱讀**：使用手動 Project 時閱讀 result-only Requirements；使用來源圖面時閱讀來源支援匯出相容性。
-- **可先跳過**：未使用 invalid Support／Waler 結果時，可先跳過 warning 的中文字型與定位細節。
 
 ## Requirements
 
@@ -110,90 +110,87 @@ Source-backed export SHALL 保持既有行為：使用已保存的 Project → W
 
 ### Requirement: 共同的結果範圍與失敗安全
 
-兩種模式 SHALL 只匯出目前可見且每個構件唯一的 Solver 方案，並沿用 R2018、毫米單位、成果長度驗證、磁碟重讀、audit 與原子替換規則。匯出失敗或使用者取消時，系統 MUST preserve 既有目的檔與 Project state，且 MUST NOT 改變 dirty state。
+兩種 DXF 模式 SHALL 只輸出目前每構件唯一勾選方案，沿用 R2018、毫米、座標、暫存重讀、audit 及原子替換。可解析、可定位但工程條件不符、Gap／總長不符、待驗證或組合不完整者 SHALL 允許輸出原排列並附狀態，不因工程不合法本身拒絕；不得縮放、裁切或補料以迎合當前工程線。材料實際長度與目前線長不符時 SHALL 區分標註並附原因，不畫成符合。非有限值、不可定位、壞引用、重複選用及檔案結構／audit 錯誤仍拒絕；取消／失敗保留目的檔與 Project。
+
+#### Scenario: 舊方案比新工程線長
+- **WHEN** 修改輸入後勾選方案材料超出目前線長，但資料可解析且線可定位
+- **THEN** SHALL 以實際材料長度輸出並附待驗證或已知長度違規狀態，不因原總長一致性 gate 拒絕、不縮放排列
+
+#### Scenario: 無法定位
+- **WHEN** 工程線退化成零長度，無法決定方向與標註
+- **THEN** SHALL 明確失敗且不覆寫目的檔，不把允許 invalid 匯出當作猜測方向的授權
 
 #### Scenario: 同一構件有多個可見方案
 - **WHEN** 任一模式下同一構件同時有多個可見方案
-- **THEN** 系統拒絕匯出並要求使用者只保留一個可見方案
+- **THEN** SHALL 拒絕非唯一選用，列出構件與衝突，不取第一案或輸出雙份材料。
 
 #### Scenario: Result-only 驗證失敗
 - **WHEN** result-only 暫存檔未通過結構、座標、成果數量、圖層、block 或 audit 驗證
-- **THEN** 系統不建立或覆寫正式目的檔
-- **THEN** Project input、Solver results、visibility 與 dirty state 維持不變
+- **THEN** SHALL 暫存檔結構／座標／audit 失敗須保留原目的檔與 Project；不是工程不合法就拒絕。
 
 #### Scenario: 使用者取消任一模式匯出
 - **WHEN** 使用者在選擇目的檔時取消
-- **THEN** 系統不寫入成果檔
-- **THEN** Project state 維持不變
+- **THEN** SHALL 不寫入正式目的檔，不改 Project、選用、驗證或 dirty。
 
 ### Requirement: 不合法配置在專用警告圖層標示
 
-DXF 匯出 SHALL 允許工程上不合法的 Support／Waler 結果，並在 `SD_WARNING_INVALID_RESULT` warning layer 以有效紅色文字於對應構件附近標示不合法。每個不合法構件 SHALL 恰好有一筆 warning text；文字 SHALL 至少能辨識構件與全部已知不合法原因。合法構件 SHALL NOT 產生此警告；匯出範圍全部合法時 SHALL NOT 建立空的 warning layer。
+DXF SHALL 附上本次勾選組合的目前狀態、原因及未完成構件清單；每個已輸出構件亦可辨識單支狀態與其適用組合問題。已知單支 invalid 的構件 SHALL 沿 `SD_WARNING_INVALID_RESULT` 建一筆合併全部單支原因的紅色 CJK warning；通過者不得誤標單支 invalid。待驗證／無法驗證／組合違規及缺失 SHALL 以可區分標籤的狀態註記表示，不用單支 invalid 冒充；相同構件的多個原因合併，不重複疊字。全部通過且無警告時不建立空 invalid layer；整體狀態仍可辨識。
+
+#### Scenario: 待驗證不是 invalid
+- **WHEN** 改勾選後尚未重驗
+- **THEN** SHALL 標目前組合待驗證，不沿舊結果畫通過，也不僅因待驗證把每支標成工程不合法
+
+#### Scenario: 未勾 B
+- **WHEN** A／C 有可輸出材料而 B 無勾選
+- **THEN** SHALL 在狀態摘要列 B 未完成、不畫 B 材料、不畫 A–C 間距通過
 
 #### Scenario: 匯出一筆不合法 Support
-
 - **WHEN** 匯出範圍含有不合法 Support 結果
-- **THEN** DXF SHALL 在該 Support 附近建立紅色 warning text
-- **AND** warning SHALL 位於 `SD_WARNING_INVALID_RESULT` 圖層
-- **AND** 文字 SHALL 包含可辨識的不合法原因
+- **THEN** SHALL 輸出實際勾選排列並在該 member 旁建立一筆紅色 CJK 單支 invalid warning，合併全部當前原因。
 
 #### Scenario: 匯出一筆不合法 Waler
-
 - **WHEN** 匯出範圍含有不合法 Waler 結果
-- **THEN** DXF SHALL 在該 Waler 附近建立紅色 warning text
-- **AND** warning SHALL 位於與工程幾何分離的 `SD_WARNING_INVALID_RESULT` 圖層
+- **THEN** SHALL 輸出實際勾選排列與一筆單支 invalid warning，不換尾塊、縮放或補料。
 
 #### Scenario: 不合法配置缺少可顯示原因
-
 - **WHEN** 一筆已 committed 的配置為不合法，但其結果 payload 沒有可顯示的工程違規原因
-- **THEN** warning text SHALL 以「未提供不合法原因」明確標示原因資料缺失
-- **AND** exporter SHALL NOT 重新推導 Solver 合法性或阻擋該筆結果匯出
+- **THEN** SHALL 明示不合法原因缺失並允許可解析成果匯出，不在 exporter 補算或阻擋。
 
 #### Scenario: 匯出合法結果
-
 - **WHEN** 匯出範圍內的構件全部合法
-- **THEN** DXF SHALL NOT 因本 capability 新增 invalid warning text
-- **AND** DXF SHALL NOT 建立 `SD_WARNING_INVALID_RESULT` 圖層
+- **THEN** SHALL 若目前驗證已通過，不建立單支 invalid warning 或空 invalid layer；組合狀態仍另附。
 
 ### Requirement: 兩種 DXF 匯出模式使用相同警告契約
 
-Source-backed 與 result-only DXF 匯出 SHALL 使用相同的 committed validity、warning layer、顏色與文字內容契約。合法性正規化 SHALL 沿用現行結果呈現語意：Support plan 的 `valid` 缺失視為 false，且只有 `valid` 為 true、`reason` 為空時才是合法；Waler plan 明確具有 `legality.valid` 時以該值為準，缺失時才 fallback 至 `plan.valid`，兩者皆缺失時視為 false。合法性狀態 SHALL NOT 改變既有可見方案的匯出範圍。Exporter SHALL NOT 重新推導 Solver 合法性。
+Source-backed 與 result-only SHALL 使用正式成果的相同目前驗證投影，不在 exporter 重跑工程檢核，也不 fallback 舊 valid bool 當目前通過。CJK style、穩定位置、有效顏色及警告檔案驗證沿既有契約擴充狀態註記，不改來源 DXF。缺少目前驗證標待驗證；已知 invalid 卻缺原因明示缺失；多個問題穩定完整顯示。Shared 仍按兩個實體分別輸出材料與自身警告，組合摘要不得省略一 lane 的問題。
+
+#### Scenario: 兩模式輸出相同問題
+- **WHEN** 同一勾選組合分別以兩種模式輸出
+- **THEN** 狀態、原因、成員及 warning identity SHALL 等價，只沿各自座標與背景契約放置
 
 #### Scenario: Support plan 缺少 valid
-
 - **WHEN** 任一模式匯出一筆缺少 `valid` 欄位的可見 Support plan
-- **THEN** DXF SHALL 將該配置視為不合法並建立 warning
-- **AND** 該配置成果 SHALL 仍依既有可見範圍匯出
+- **THEN** SHALL 使用正式目前驗證投影；沒有可靠最新證明時標待驗證，不因舊 valid 缺失宣稱現在已判不合法。
 
 #### Scenario: Support valid 與 reason 不一致
-
 - **WHEN** 任一模式匯出一筆 `valid` 為 true 但 `reason` 非空的可見 Support plan
-- **THEN** DXF SHALL 沿用結果呈現語意將該配置視為不合法
-- **AND** warning SHALL 包含該 `reason`
+- **THEN** SHALL 以目前驗證為準；沒有可靠最新證明則待驗證，不任選矛盾舊 bool／reason、不重驗。
 
 #### Scenario: Waler plan 缺少兩種 valid
-
 - **WHEN** 任一模式匯出一筆同時缺少 `legality.valid` 與 `plan.valid` 的可見 Waler plan
-- **THEN** DXF SHALL 將該配置視為不合法並建立 warning
-- **AND** 該配置成果 SHALL 仍依既有可見範圍匯出
+- **THEN** SHALL 使用目前驗證或待驗證；可解析排列仍輸出，不因舊 bool 缺少阻擋或自動重驗。
 
 #### Scenario: Waler legality 與 plan valid 矛盾
-
 - **WHEN** 任一模式匯出一筆同時具有 `legality.valid` 與 `plan.valid` 且兩者值互相矛盾的 Waler plan
-- **THEN** DXF SHALL 以 `legality.valid` 判定是否建立 warning
-- **AND** SHALL NOT 因矛盾而重新執行 evaluator
+- **THEN** SHALL 只使用目前驗證投影；沒有可靠新證明則 pending，不按舊 legality／plan bool 任選一個。
 
 #### Scenario: Source-backed 模式含不合法結果
-
 - **WHEN** source-backed export 含有不合法結果
-- **THEN** warning SHALL 疊加到輸出副本
-- **AND** SHALL NOT 修改來源 DXF
+- **THEN** SHALL 只在輸出副本加入目前狀態與 warning，來源 DXF 不變。
 
 #### Scenario: Result-only 模式含不合法結果
-
 - **WHEN** result-only export 含有不合法結果
-- **THEN** warning SHALL 與輸出結果幾何一起建立
-- **AND** 內容 SHALL 與 source-backed 模式等價
+- **THEN** SHALL 建立結果幾何及與 source-backed 等價狀態／warning，不補背景或 Project geometry。
 
 ### Requirement: Warning 文字使用可驗證的中文字型與穩定位置
 

@@ -1,0 +1,60 @@
+--- tests\test_dxf_elevation_review_refresh.py
++++ tests\test_dxf_elevation_review_refresh.py
+@@ -129,7 +129,7 @@
+ 
+ 
+ class ElevationSourceReviewRefreshGuiTests(unittest.TestCase):
+-    def test_source_edit_refreshes_split_members_and_their_issue_tables(self):
++    def test_legacy_split_member_edit_refreshes_members_and_their_issue_tables(self):
+         from tests.test_dxf_elevation_sources import ElevationSourcePipelineTests
+ 
+         try:
+@@ -143,6 +143,7 @@
+         fixture = ElevationSourcePipelineTests()
+         fixture.setUp()
+         self.addCleanup(fixture.doCleanups)
++        fixture.restore_legacy_source_elevation(fixture.first, '-1')
+         preferences = fixture.path.parent / 'ui.json'
+         self.enterContext(patch.object(DXFImportDialog, '_ui_state_path', return_value=preferences))
+         dialog = DXFImportDialog(
+@@ -156,31 +157,21 @@
+             for identifier in root.tk.call('after', 'info'):
+                 root.after_cancel(identifier)
+         self.addCleanup(cancel_callbacks)
+-        combined = next(member for member in dialog.result.walers if len(member.source_handles) == 2)
+-        dialog.member_tree.selection_set(dialog.member_tree_iid_by_member_id[combined.id])
++        selected = next(member for member in dialog.result.walers
++                        if member.source_handles == (fixture.first,))
++        dialog.member_tree.selection_set(dialog.member_tree_iid_by_member_id[selected.id])
+         dialog.member_tree.event_generate('<<TreeviewSelect>>')
+         root.update()
+-        self.assertEqual(len(dialog.result.walers), 2)
++        self.assertEqual(len(dialog.result.walers), 3)
+         dialog._open_elevation_settings()
+         widgets = tuple(ElevationReviewRefreshGuiTests.descendants(dialog.elevation_settings_window))
+-        source_box = next(widget for widget in widgets if isinstance(widget, ttk.LabelFrame)
+-                          and str(widget.cget('text')) == '整合前來源的個別高程')
+-        source_widgets = tuple(ElevationReviewRefreshGuiTests.descendants(source_box))
+-        choice = next(widget for widget in source_widgets if isinstance(widget, ttk.Combobox))
+-        index = next(index for index, label in enumerate(choice.cget('values'))
+-                     if str(label).startswith(f'waler:{fixture.first}｜'))
+-        choice.current(index)
+-        choice.event_generate('<<ComboboxSelected>>')
+-        root.update()
+-        entry = next(widget for widget in source_widgets
+-                     if isinstance(widget, ttk.Entry) and not isinstance(widget, ttk.Combobox))
+-        entry.delete(0, 'end')
+-        entry.insert(0, '-1')
+-        next(widget for widget in source_widgets if isinstance(widget, ttk.Button)
+-             and str(widget.cget('text')) == '套用此來源').invoke()
++        self.assertFalse(any(isinstance(widget, (ttk.LabelFrame, ttk.Combobox)) for widget in widgets))
++        dialog._close_settings_window('elevation_settings_window')
++        dialog.center_elevation_var.set('-2')
++        dialog._commit_review_member_elevation()
+         root.update()
+         self.assertFalse(callback_errors)
+-        self.assertIsNone(dialog.elevation_settings_window)
++        self.assertEqual(dialog.review_workflow.elevation('waler', selected.id).value_mm, -2000)
+         self.assertEqual(len(dialog.result.walers), 3)
+         self.assertEqual(set(dialog.review_item_by_key), {item.key for item in dialog.review_items})
+         self.assertEqual(set(dialog.member_tree_iid_by_member_id),

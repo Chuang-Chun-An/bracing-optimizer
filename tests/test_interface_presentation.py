@@ -1,3 +1,7 @@
+import copy
+from bracing_optimizer.application.plan_editing import SupportPlanEditing, WalerPlanEditing
+from bracing_optimizer.application.solver_input_builder import SupportInputBuilder
+from tests.elevation_fixtures import same_plane_project
 import inspect
 import unittest
 from types import SimpleNamespace
@@ -49,6 +53,7 @@ class InterfacePresentationTests(unittest.TestCase):
         }]
         app.ax = Mock()
         app._draw_segment_length_label = Mock()
+        surface = SimpleNamespace(ax=app.ax, disposed=False)
 
         app._draw_single_waler_solution_overlay({
             "waler_id": "W1",
@@ -58,7 +63,7 @@ class InterfacePresentationTests(unittest.TestCase):
                 "tail_adjustment": 300,
                 "gap": 150,
             },
-        })
+        }, surface=surface)
 
         label_lengths = [
             call.args[4]
@@ -75,6 +80,10 @@ class InterfacePresentationTests(unittest.TestCase):
         app = SupportInputApp.__new__(SupportInputApp)
         app.root = object()
         app.project_data = object()
+        app._check_calculation_basics = Mock(return_value=True)
+        app.show_result = Mock()
+        app._check_calculation_preparation = Mock(return_value=True)
+        app._complete_engineering_edits_before_solver = Mock(return_value=True)
         app.validate_data = Mock(return_value=True)
         app._show_waler_solver_busy = Mock()
         app._ensure_waler_solver_guard = Mock(
@@ -103,6 +112,10 @@ class InterfacePresentationTests(unittest.TestCase):
         app = SupportInputApp.__new__(SupportInputApp)
         app.root = object()
         app.project_data = object()
+        app._check_calculation_basics = Mock(return_value=True)
+        app.show_result = Mock()
+        app._check_calculation_preparation = Mock(return_value=True)
+        app._complete_engineering_edits_before_solver = Mock(return_value=True)
         app.validate_data = Mock(return_value=True)
         app.show_result = Mock()
         app._show_waler_solver_busy = Mock()
@@ -162,7 +175,7 @@ class InterfacePresentationTests(unittest.TestCase):
         self.assertIn("_post_ui", support_worker)
         self.assertIn("_post_ui", waler_worker)
 
-    def test_waler_results_are_edited_directly_without_custom_plan_actions(self):
+    def test_waler_editor_stages_draft_and_commits_only_on_confirmation(self):
         results_source = inspect.getsource(SupportInputApp._create_results_tab)
         editor_source = inspect.getsource(SupportInputApp._open_waler_plan_editor)
 
@@ -174,8 +187,13 @@ class InterfacePresentationTests(unittest.TestCase):
         self.assertNotIn('columns = ("segment_index", "kind", "length")', editor_source)
         self.assertIn("if parsed <= 0:", editor_source)
         self.assertIn("if parsed not in allowed_steel_lengths:", editor_source)
-        self.assertIn("manual_modified", editor_source)
-        self.assertIn("_apply_waler_plan_segments", editor_source)
+        self.assertIn("editing_service.stage_edit", editor_source)
+        self.assertIn("editing_service.semantic_baseline", editor_source)
+        self.assertIn("_stage_waler_plan_confirmation", editor_source)
+        self.assertIn("_adopt_waler_plan_edit", editor_source)
+        self.assertIn('text="確認"', editor_source)
+        self.assertIn('text="取消"', editor_source)
+        self.assertNotIn("_apply_waler_plan_segments", editor_source)
 
     def test_excel_export_action_belongs_to_result_export_tab(self):
         results_source = inspect.getsource(SupportInputApp._create_results_tab)
@@ -192,6 +210,8 @@ class InterfacePresentationTests(unittest.TestCase):
             results_source,
         )
         self.assertNotIn("result_action_frame", results_source)
+        self.assertNotIn("將「配置結果」", results_source)
+        self.assertIn("將「構件總覽」中目前選用", results_source)
 
     def test_double_clicking_a_waler_result_opens_the_plan_editor(self):
         class Tree:
@@ -248,9 +268,9 @@ class InterfacePresentationTests(unittest.TestCase):
             with patch("main.WalerGlobalSolverDialog") as dialog_class:
                 app._open_waler_global_solver()
 
-        confirm.assert_called_once()
-        dialog_class.assert_not_called()
-        app.make_waler_global_optimizer.assert_not_called()
+        confirm.assert_not_called()
+        dialog_class.assert_called_once()
+        app.make_waler_global_optimizer.assert_called_once()
         app._apply_waler_global_result.assert_not_called()
 
     def test_global_waler_accepted_overwrite_opens_solver_dialog(self):
@@ -260,7 +280,7 @@ class InterfacePresentationTests(unittest.TestCase):
             with patch("main.WalerGlobalSolverDialog") as dialog_class:
                 app._open_waler_global_solver()
 
-        confirm.assert_called_once()
+        confirm.assert_not_called()
         dialog_class.assert_called_once()
         dialog_class.return_value.open.assert_called_once_with()
 
@@ -320,7 +340,7 @@ class InterfacePresentationTests(unittest.TestCase):
         app._ensure_solver_operation_registry = Mock(return_value=registry)
 
         def select():
-            self.assertEqual(registry.status(handles[0]).state, SnapshotState.OPEN)
+            self.assertFalse(handles)
             return "W1"
 
         with patch("main.WalerSelectionDialog") as selection_class:
@@ -362,7 +382,8 @@ class InterfacePresentationTests(unittest.TestCase):
             selection_class.return_value.open.return_value = None
             app._open_waler_solver()
 
-        self.assertIsNone(registry.status(handles[0]))
+        self.assertFalse(handles)
+        registry.register_snapshot.assert_not_called()
 
     def test_global_waler_passes_one_registered_snapshot_to_dialog(self):
         app = self.make_global_waler_preflight_app(manually_modified=False)
@@ -379,7 +400,7 @@ class InterfacePresentationTests(unittest.TestCase):
     def test_support_passes_one_registered_snapshot_to_dialog(self):
         app = SupportInputApp.__new__(SupportInputApp)
         app.root = object()
-        app.project_data = ProjectDataModel(
+        app.project_data = same_plane_project(
             struts=[{"StrutID": "S1", "Zoning": "Z1"}]
         )
         app.validate_data = Mock(return_value=True)
@@ -399,6 +420,9 @@ class InterfacePresentationTests(unittest.TestCase):
         app._ensure_solver_input_builders = Mock(
             return_value=(builder, Mock())
         )
+        app._check_calculation_basics = Mock(return_value=True)
+        app._check_calculation_preparation = Mock(return_value=True)
+        app._complete_engineering_edits_before_solver = Mock(return_value=True)
         app.support_candidate_cache = {}
         app.make_support_optimizer = Mock(return_value=object())
         app._store_support_solution = Mock()
@@ -460,7 +484,7 @@ class InterfacePresentationTests(unittest.TestCase):
             [item.waler_id for item in dialog_class.call_args.args[1]],
             ["W1"],
         )
-        app._has_modified_waler_results.assert_called_once_with("W1")
+        app._has_modified_waler_results.assert_not_called()
         dialog_class.return_value.open.assert_called_once_with()
 
     def test_global_waler_all_rc_returns_without_dialog_or_state_change(self):
@@ -489,7 +513,7 @@ class InterfacePresentationTests(unittest.TestCase):
 
     def test_applying_waler_segments_updates_the_selected_option_in_place(self):
         app = SupportInputApp.__new__(SupportInputApp)
-        app.project_data = ProjectDataModel(
+        app.project_data = same_plane_project(
             walers=[{
                 "WalerID": "W1",
                 "StartX": 0,
@@ -530,21 +554,114 @@ class InterfacePresentationTests(unittest.TestCase):
         }
         app._mark_results_updated = Mock()
 
-        edited = app._apply_waler_plan_segments("W1-方案2", [4000, 8000])
+        app._project_results.enable_history()
+        key = next(iter(app._project_results.plan_records))
+        before_time = app.last_calculated_time
+        edited = app._apply_waler_plan_segments(key, [4000, 8000])
 
-        result = app.result_items["W1-方案2"]["result"]
-        self.assertEqual(set(app.result_items), {"W1-方案2"})
+        result = app.result_items[key]["result"]
+        self.assertEqual(set(app.result_items), {key})
         self.assertEqual(edited["segments"], [4000, 8000])
         self.assertTrue(edited["legality"]["valid"])
         self.assertTrue(result["manual_modified"])
         self.assertEqual(
             app._get_result_tree_info(
-                "W1-方案2",
-                app.result_items["W1-方案2"],
+                key,
+                app.result_items[key],
             )["child_label"],
-            "方案2 [已修改] ✅",
+            "方案2 [已修改] ✅ [整體判定失效]",
         )
-        app._mark_results_updated.assert_called_once_with()
+        self.assertTrue(app.project_dirty)
+        self.assertEqual(app.last_calculated_time, before_time)
+        self.assertIn("manual_modified_at", app._project_results.plan_records[key].calculation)
+
+    def test_waler_adoption_is_no_op_or_one_formal_mutation(self):
+        app = SupportInputApp.__new__(SupportInputApp)
+        app.project_data = same_plane_project(walers=[{'WalerID':'W1','StartX':0,'StartY':0,'EndX':12000,'EndY':0}])
+        original = {'waler_id':'W1', "selected_plan": {"segments": [8000, 4000]}}
+        changed = {
+            'waler_id':'W1',
+            "manual_modified": True,
+            "selected_plan": {
+                "segments": [4000, 8000],
+                "valid": False,
+            },
+        }
+        item = {"type": "waler", "result": original}
+        app._project_results = ProjectResultModel({"W1-方案1": item})
+        app._project_results.enable_history()
+        key = next(iter(app._project_results.plan_records))
+        before_time = app.last_calculated_time
+        app._mark_results_updated = Mock()
+        app._refresh_results_tree = Mock()
+        app.update_preview = Mock()
+        app.results_tree = Mock()
+        app.results_tree.exists.return_value = False
+
+        adopted = app._adopt_waler_plan_edit(
+            item,
+            SimpleNamespace(changed=False, result=changed),
+            key,
+        )
+
+        self.assertFalse(adopted)
+        self.assertIs(item["result"], original)
+        app._mark_results_updated.assert_not_called()
+        app._refresh_results_tree.assert_not_called()
+
+        adopted = app._adopt_waler_plan_edit(
+            item,
+            SimpleNamespace(changed=True, result=changed),
+            key,
+        )
+
+        self.assertTrue(adopted)
+        self.assertIs(item["result"], original)
+        self.assertEqual(app._project_results.plan_records[key].pieces, (("steel", 4000), ("steel", 8000)))
+        self.assertEqual(app._project_results.plan_records[key].origin, "manual")
+        self.assertTrue(app.project_dirty)
+        self.assertEqual(app.last_calculated_time, before_time)
+        app._refresh_results_tree.assert_called_once_with(
+            selected_id=key
+        )
+        app.update_preview.assert_called_once_with(preserve_view=True)
+
+    def test_manual_edit_projection_failure_does_not_rollback_commit(self):
+        from tests.test_engineering_input_change_impact import project
+        from tests.test_engineering_result_changes import results
+        from tests import test_project_state_transactions as fixtures
+        for kind in ("support", "waler"):
+            with self.subTest(result_type=kind):
+                app = fixtures.ProjectStateTransactionFixture().build_app()
+                app.project_data = project()
+                app._project_results = results(app.project_data)
+                app._project_results.enable_history()
+                app._project_results.refresh_history_projection(app.project_data)
+                record = next(record for record in app._project_results.plan_records.values()
+                              if record.member == (kind, "S1" if kind == "support" else "W1"))
+                key = record.batch_id if kind == "support" else record.plan_id
+                item = app.result_items[key]
+                before = copy.deepcopy(item)
+                if kind == "support":
+                    staged = SupportPlanEditing(app.project_data, SupportInputBuilder()).stage_edit(
+                        item["result"], "S1", [("steel", 5000), ("shim", 300), ("jack", 600), ("steel", 4000)])
+                else:
+                    staged = WalerPlanEditing(app.project_data).stage_edit(item["result"], [4000, 4000])
+                app._refresh_results_tree.side_effect = RuntimeError("refresh failed")
+                app.results_tree = Mock()
+                with self.assertRaisesRegex(RuntimeError, "refresh failed"):
+                    if kind == "support":
+                        app._adopt_support_plan_edit(item, staged, key, "S1")
+                    else:
+                        app._adopt_waler_plan_edit(item, staged, key)
+                self.assertEqual(item, before)
+                current = app._project_results.plan_records[record.plan_id]
+                self.assertEqual(current.origin, "manual")
+                self.assertNotEqual(current.pieces, record.pieces)
+                self.assertTrue(app.projection_stale)
+                self.assertEqual(app.projection_error, "refresh failed")
+                self.assertTrue(app.project_dirty)
+                self.assertEqual(app._project_results.current_validation["combination"]["state"], "pending")
 
     def test_waler_solver_memory_key_contains_policy_and_waler_id(self):
         request = OptimizeWalerRequest(
@@ -639,9 +756,14 @@ class InterfacePresentationTests(unittest.TestCase):
         )
 
         self.assertIn("editing_service.stage_edit", editor_source)
+        self.assertIn("editing_service.semantic_baseline", editor_source)
+        self.assertIn("_stage_support_plan_confirmation", editor_source)
         self.assertIn("self._adopt_support_plan_edit", editor_source)
+        self.assertIn('text="確認"', editor_source)
+        self.assertIn('text="取消"', editor_source)
         self.assertIn("if not staged.changed", adoption_source)
-        self.assertIn('item["result"] = staged.solution', adoption_source)
+        self.assertNotIn('item["result"] =', adoption_source)
+        self.assertIn('_commit_manual_result_outcome', adoption_source)
         self.assertNotIn('item["result"] =', editor_source)
         self.assertIn("SupportPlanEditing.analyze_plan", breakdown_source)
         for hidden_rule in (
@@ -657,6 +779,167 @@ class InterfacePresentationTests(unittest.TestCase):
                 hidden_rule,
                 editor_source + adoption_source + breakdown_source,
             )
+
+    def test_support_confirmation_restages_before_stale_check(self):
+        app = SupportInputApp.__new__(SupportInputApp)
+        current_solution = SimpleNamespace(plans=[], marker="saved")
+        item = {"type": "support", "result": current_solution}
+        app.result_items = {"Z1": item}
+        staged = SimpleNamespace(changed=True)
+        calls = []
+        editing = Mock()
+        editing.stage_edit.side_effect = lambda *args: (
+            calls.append("stage") or staged
+        )
+        editing.semantic_baseline_matches.side_effect = lambda *args: (
+            calls.append("stale") or True
+        )
+        app._support_plan_editing = Mock(return_value=editing)
+
+        current_item, outcome = app._stage_support_plan_confirmation(
+            "Z1",
+            "S1",
+            object(),
+            [("steel", 5000)],
+        )
+
+        self.assertEqual(current_item, item)
+        self.assertIsNot(current_item, item)
+        self.assertIs(outcome, staged)
+        self.assertEqual(calls, ["stage", "stale"])
+        editing.stage_edit.assert_called_once_with(
+            current_solution,
+            "S1",
+            [("steel", 5000)],
+        )
+
+    def test_support_confirmation_rejects_stale_result_without_adoption(self):
+        app = SupportInputApp.__new__(SupportInputApp)
+        current_solution = object()
+        app.result_items = {
+            "Z1": {"type": "support", "result": current_solution}
+        }
+        editing = Mock()
+        editing.stage_edit.return_value = SimpleNamespace(changed=True)
+        editing.semantic_baseline_matches.return_value = False
+        app._support_plan_editing = Mock(return_value=editing)
+        app._adopt_support_plan_edit = Mock()
+
+        with self.assertRaisesRegex(ValueError, "重新開啟"):
+            app._stage_support_plan_confirmation(
+                "Z1",
+                "S1",
+                object(),
+                [("steel", 5000)],
+            )
+
+        editing.stage_edit.assert_called_once()
+        app._adopt_support_plan_edit.assert_not_called()
+
+    def test_waler_confirmation_restages_before_stale_check(self):
+        app = SupportInputApp.__new__(SupportInputApp)
+        current_result = {"selected_plan": {"segments": [6000]}}
+        item = {"type": "waler", "result": current_result}
+        app.result_items = {"W1-方案1": item}
+        staged = SimpleNamespace(changed=True)
+        calls = []
+        editing = Mock()
+        editing.stage_edit.side_effect = lambda *args: (
+            calls.append("stage") or staged
+        )
+        editing.semantic_baseline_matches.side_effect = lambda *args: (
+            calls.append("stale") or True
+        )
+        app._ensure_project_data = Mock(return_value=object())
+
+        with patch("main.WalerPlanEditing", return_value=editing):
+            current_item, outcome = app._stage_waler_plan_confirmation(
+                "W1-方案1",
+                object(),
+                [6000],
+            )
+
+        self.assertIs(current_item, item)
+        self.assertIs(outcome, staged)
+        self.assertEqual(calls, ["stage", "stale"])
+        editing.stage_edit.assert_called_once_with(current_result, [6000])
+
+    def test_confirmation_stage_failure_never_checks_or_adopts_older_draft(self):
+        cases = (
+            ("support", "Z1", "_stage_support_plan_confirmation"),
+            ("waler", "W1-方案1", "_stage_waler_plan_confirmation"),
+        )
+        for result_type, result_id, helper_name in cases:
+            with self.subTest(result_type=result_type):
+                app = SupportInputApp.__new__(SupportInputApp)
+                app.result_items = {
+                    result_id: {"type": result_type, "result": object()}
+                }
+                app._adopt_support_plan_edit = Mock()
+                app._adopt_waler_plan_edit = Mock()
+                editing = Mock()
+                editing.stage_edit.side_effect = ValueError("目前輸入無效")
+                editing.semantic_baseline_matches = Mock()
+                if result_type == "support":
+                    app._support_plan_editing = Mock(return_value=editing)
+                    args = (result_id, "S1", object(), [("steel", 5000)])
+                    patcher = patch("main.WalerPlanEditing")
+                else:
+                    app._ensure_project_data = Mock(return_value=object())
+                    args = (result_id, object(), [6000])
+                    patcher = patch(
+                        "main.WalerPlanEditing",
+                        return_value=editing,
+                    )
+
+                with patcher:
+                    with self.assertRaisesRegex(ValueError, "目前輸入無效"):
+                        getattr(app, helper_name)(*args)
+
+                editing.semantic_baseline_matches.assert_not_called()
+                app._adopt_support_plan_edit.assert_not_called()
+                app._adopt_waler_plan_edit.assert_not_called()
+
+    def test_waler_confirmation_rejects_stale_result_without_adoption(self):
+        app = SupportInputApp.__new__(SupportInputApp)
+        current_result = {"selected_plan": {"segments": [6000]}}
+        app.result_items = {
+            "W1-方案1": {"type": "waler", "result": current_result}
+        }
+        app._ensure_project_data = Mock(return_value=object())
+        app._adopt_waler_plan_edit = Mock()
+        editing = Mock()
+        editing.stage_edit.return_value = SimpleNamespace(changed=True)
+        editing.semantic_baseline_matches.return_value = False
+
+        with patch("main.WalerPlanEditing", return_value=editing):
+            with self.assertRaisesRegex(ValueError, "重新開啟"):
+                app._stage_waler_plan_confirmation(
+                    "W1-方案1",
+                    object(),
+                    [6000],
+                )
+
+        editing.stage_edit.assert_called_once()
+        app._adopt_waler_plan_edit.assert_not_called()
+
+    def test_manual_editor_discard_preserves_dirty_and_newer_committed_state(self):
+        app = SupportInputApp.__new__(SupportInputApp)
+        newer_result = object()
+        app.result_items = {"target": {"result": newer_result}}
+        app.project_dirty = True
+        app.project_dirty_reason = "其他尚未儲存的修改"
+        editor = Mock()
+
+        app._discard_manual_plan_editor(editor)
+
+        editor.destroy.assert_called_once_with()
+        self.assertIs(app.result_items["target"]["result"], newer_result)
+        self.assertTrue(app.project_dirty)
+        self.assertEqual(
+            app.project_dirty_reason,
+            "其他尚未儲存的修改",
+        )
 
     def test_support_plan_no_op_does_not_adopt_or_mutate_result_state(self):
         for initial_dirty, initial_reason in (
@@ -705,57 +988,28 @@ class InterfacePresentationTests(unittest.TestCase):
                 app.results_tree.exists.assert_not_called()
 
     def test_support_plan_changed_result_is_adopted_even_when_invalid(self):
-        app = SupportInputApp.__new__(SupportInputApp)
-        original_solution = SimpleNamespace(plans=[], valid=True)
-        changed_solution = SimpleNamespace(
-            plans=[],
-            valid=False,
-            reason="人工配置不合法",
-        )
-        item = {"type": "support", "result": original_solution}
-        app._project_results = ProjectResultModel(
-            result_items={"Z1": item},
-            last_calculated_time="2000-01-01T00:00:00",
-            persisted_payload={"marker": "before"},
-        )
-        app.project_dirty = False
-        app.project_dirty_reason = ""
-        app._build_material_summary_payload = Mock(return_value=[])
-        app._refresh_project_status_display = Mock()
-        app._refresh_results_tree = Mock()
-        app.update_preview = Mock()
+        from tests.test_engineering_input_change_impact import project
+        from tests.test_engineering_result_changes import results
+        from tests import test_project_state_transactions as fixtures
+        app = fixtures.ProjectStateTransactionFixture().build_app()
+        app.project_data = project()
+        app._project_results = results(app.project_data)
+        app._project_results.enable_history()
+        app._project_results.refresh_history_projection(app.project_data)
+        original = app._project_results.plan_records
+        target = next(record for record in original.values() if record.member == ("support", "S1"))
+        item = app.result_items[target.batch_id]
+        time = app.last_calculated_time
+        staged = SupportPlanEditing(app.project_data, SupportInputBuilder()).stage_edit(
+            item["result"], "S1", [("steel", 3000), ("jack", 600), ("steel", 4000)])
+        self.assertFalse(staged.plan.valid)
         app.results_tree = Mock()
-        app.results_tree.exists.return_value = True
-        app.results_tree.parent.return_value = "support-group"
-        staged = SimpleNamespace(
-            changed=True,
-            solution=changed_solution,
-        )
-
-        adopted = app._adopt_support_plan_edit(
-            item,
-            staged,
-            "Z1",
-            "S1",
-        )
-
-        self.assertTrue(adopted)
-        self.assertIs(item["result"], changed_solution)
-        self.assertNotEqual(
-            app.last_calculated_time,
-            "2000-01-01T00:00:00",
-        )
-        self.assertNotEqual(app.project_result, {"marker": "before"})
+        self.assertTrue(app._adopt_support_plan_edit(item, staged, target.batch_id, "S1"))
+        self.assertEqual(set(app._project_results.plan_records), set(original))
+        self.assertEqual(app._project_results.plan_records[target.plan_id].origin, "manual")
+        self.assertEqual(app._project_results.current_validation["plans"][target.plan_id]["state"], "failed")
+        self.assertEqual(app.last_calculated_time, time)
         self.assertTrue(app.project_dirty)
-        self.assertEqual(app.project_dirty_reason, "成果配置已變更")
-        app._refresh_results_tree.assert_called_once_with(
-            selected_id="__support_plan__:Z1:S1"
-        )
-        app.results_tree.item.assert_called_once_with(
-            "support-group",
-            open=True,
-        )
-        app.update_preview.assert_called_once_with(preserve_view=True)
 
     def test_saved_result_summary_uses_engineering_status_not_algorithm_values(self):
         diagnostics = SolverDiagnostics(
@@ -787,7 +1041,8 @@ class InterfacePresentationTests(unittest.TestCase):
                 "FromWaler",
                 "ToWaler",
                 "material_spec",
-                "TargetJackRegion",
+                "JackCount",
+                "TargetJackRegions",
                 "Zoning",
             ),
         )

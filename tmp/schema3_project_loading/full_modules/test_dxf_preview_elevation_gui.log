@@ -1,0 +1,14 @@
+test_active_pick_candidates_temporary_line_and_escape_keep_original_contract (test_dxf_preview_elevation_gui.ElevationPreviewGuiTests.test_active_pick_candidates_temporary_line_and_escape_keep_original_contract) ... ok
+test_all_real_trees_and_formal_state_survive_every_filter_and_idle_flush (test_dxf_preview_elevation_gui.ElevationPreviewGuiTests.test_all_real_trees_and_formal_state_survive_every_filter_and_idle_flush) ... ok
+test_batch_reintegration_exclusion_cancel_and_failed_edit_refresh_only_adopted_data (test_dxf_preview_elevation_gui.ElevationPreviewGuiTests.test_batch_reintegration_exclusion_cancel_and_failed_edit_refresh_only_adopted_data) ... ok
+test_display_selection_does_not_commit_existing_editor_draft (test_dxf_preview_elevation_gui.ElevationPreviewGuiTests.test_display_selection_does_not_commit_existing_editor_draft) ... ok
+test_hide_reopen_pause_memory_and_disk_resume_keep_only_session_choice (test_dxf_preview_elevation_gui.ElevationPreviewGuiTests.test_hide_reopen_pause_memory_and_disk_resume_keep_only_session_choice) ... ok
+test_member_edit_rebuilds_canvas_without_old_items_or_list_refresh (test_dxf_preview_elevation_gui.ElevationPreviewGuiTests.test_member_edit_rebuilds_canvas_without_old_items_or_list_refresh) ... ok
+test_minimum_window_controls_and_native_keyboard_remain_usable (test_dxf_preview_elevation_gui.ElevationPreviewGuiTests.test_minimum_window_controls_and_native_keyboard_remain_usable) ... ok
+test_old_missing_values_stay_unset_until_original_engineering_command (test_dxf_preview_elevation_gui.ElevationPreviewGuiTests.test_old_missing_values_stay_unset_until_original_engineering_command) ... ok
+test_real_fit_uses_visible_geometry_and_keeps_empty_view_operable (test_dxf_preview_elevation_gui.ElevationPreviewGuiTests.test_real_fit_uses_visible_geometry_and_keeps_empty_view_operable) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 20.639s
+
+OK

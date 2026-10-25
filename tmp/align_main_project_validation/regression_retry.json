@@ -1,0 +1,61 @@
+{
+  "modules": [
+    "tests.test_waler_connection",
+    "tests.test_project_validation",
+    "tests.test_project_validation_rules",
+    "tests.test_project_solver_readiness",
+    "tests.test_main_project_validation",
+    "tests.test_solver_input_builder",
+    "tests.test_main_project_editing",
+    "tests.test_engineering_edit_transactions",
+    "tests.test_engineering_edit_gui",
+    "tests.test_interface_presentation",
+    "tests.test_cad_builder_integration",
+    "tests.test_application_domain_boundaries",
+    "tests.test_presentation_module_boundaries",
+    "tests.test_optimize_support_zone",
+    "tests.test_optimize_waler",
+    "tests.test_optimize_waler_global",
+    "tests.test_support_adjacency_geometry",
+    "tests.test_support_jack_configuration",
+    "tests.test_support_required_joints",
+    "tests.test_support_projected_spacing"
+  ],
+  "tests_run": 336,
+  "failures": [],
+  "errors": [],
+  "skipped": [
+    {
+      "test": "test_cancelled_detail_keeps_draft_and_focusout_does_not_prompt_twice (tests.test_engineering_edit_gui.EngineeringEditGuiTests.test_cancelled_detail_keeps_draft_and_focusout_does_not_prompt_twice)",
+      "reason": "Tk display unavailable: Can't find a usable init.tcl in the following directories: \n    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}\n\n\n\nThis probably means that Tcl wasn't installed properly.\n"
+    },
+    {
+      "test": "test_large_confirmation_has_scrollable_full_summary_and_cancel (tests.test_engineering_edit_gui.EngineeringEditGuiTests.test_large_confirmation_has_scrollable_full_summary_and_cancel)",
+      "reason": "Tk display unavailable: Can't find a usable init.tcl in the following directories: \n    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}\n\n\n\nThis probably means that Tcl wasn't installed properly.\n"
+    },
+    {
+      "test": "test_no_effect_cell_edits_and_pure_rename_never_confirm_or_clear_cache (tests.test_engineering_edit_gui.EngineeringEditGuiTests.test_no_effect_cell_edits_and_pure_rename_never_confirm_or_clear_cache)",
+      "reason": "Tk display unavailable: Can't find a usable init.tcl in the following directories: \n    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}\n\n\n\nThis probably means that Tcl wasn't installed properly.\n"
+    },
+    {
+      "test": "test_partial_hidden_manual_and_running_runtime_commit_refreshes_ui (tests.test_engineering_edit_gui.EngineeringEditGuiTests.test_partial_hidden_manual_and_running_runtime_commit_refreshes_ui)",
+      "reason": "Tk display unavailable: Can't find a usable init.tcl in the following directories: \n    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}\n\n\n\nThis probably means that Tcl wasn't installed properly.\n"
+    },
+    {
+      "test": "test_shared_member_input_clears_both_lanes_and_keeps_other_layout (tests.test_engineering_edit_gui.EngineeringEditGuiTests.test_shared_member_input_clears_both_lanes_and_keeps_other_layout)",
+      "reason": "Tk display unavailable: Can't find a usable init.tcl in the following directories: \n    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}\n\n\n\nThis probably means that Tcl wasn't installed properly.\n"
+    },
+    {
+      "test": "test_standalone_validation_cancel_keeps_real_detail_and_results (tests.test_engineering_edit_gui.EngineeringEditGuiTests.test_standalone_validation_cancel_keeps_real_detail_and_results)",
+      "reason": "Tk display unavailable: Can't find a usable init.tcl in the following directories: \n    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}\n\n\n\nThis probably means that Tcl wasn't installed properly.\n"
+    },
+    {
+      "test": "test_three_columns_two_rows_atomic_apply_and_selection (tests.test_support_required_joints.RequiredJointMainSettingsTests.test_three_columns_two_rows_atomic_apply_and_selection)",
+      "reason": "Can't find a usable init.tcl in the following directories: \n    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}\n\n\n\nThis probably means that Tcl wasn't installed properly.\n"
+    }
+  ],
+  "successful": true,
+  "main_source_hash_before": "94c269197b94099e5b29ce8851b6f8f1a355247f3ac945cf7308f5dd0eaa1676",
+  "main_source_hash_after": "94c269197b94099e5b29ce8851b6f8f1a355247f3ac945cf7308f5dd0eaa1676",
+  "main_source_stable": true
+}

@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 import math
-from typing import Sequence
+from typing import Callable, Sequence
 
 from .beam_contacts import (
     BEAM_MEMBER_PERPENDICULAR_TOLERANCE_DEG,
@@ -24,12 +24,19 @@ from .geometry import (
     _vector,
 )
 from .models import GeometryTolerances
+from bracing_optimizer.domain.auxiliary_constraints import (
+    DEFAULT_AUXILIARY_GEOMETRY_POLICY,
+    joist_endpoint_face_contact,
+    joist_pair_spacing_is_eligible,
+    joist_column_midpoint_is_eligible,
+    qualify_joist_pair_columns,
+)
 
 
-JOIST_PAIR_NOMINAL_STATION_SPACING_MM = 518.0
-JOIST_PAIR_STATION_SPACING_TOLERANCE_MM = 5.0
-JOIST_PAIR_COLUMN_MIDPOINT_TOLERANCE_MM = 2.0
-JOIST_STRUT_FACE_CONTACT_TOLERANCE_MM = 25.0
+JOIST_PAIR_NOMINAL_STATION_SPACING_MM = DEFAULT_AUXILIARY_GEOMETRY_POLICY.joist_pair_spacing_mm
+JOIST_PAIR_STATION_SPACING_TOLERANCE_MM = DEFAULT_AUXILIARY_GEOMETRY_POLICY.joist_pair_spacing_tolerance_mm
+JOIST_PAIR_COLUMN_MIDPOINT_TOLERANCE_MM = DEFAULT_AUXILIARY_GEOMETRY_POLICY.joist_pair_midpoint_tolerance_mm
+JOIST_STRUT_FACE_CONTACT_TOLERANCE_MM = DEFAULT_AUXILIARY_GEOMETRY_POLICY.joist_face_contact_tolerance_mm
 JOIST_COLUMN_TERMINAL_WINDOW_MM = 700.0
 JOIST_TERMINAL_RAIL_BAND_QUORUM = 2
 
@@ -96,6 +103,7 @@ class JoistContextSnapshot:
     struts: tuple[JoistMemberReference, ...] = ()
     braces: tuple[JoistMemberReference, ...] = ()
     column_stations: tuple[JoistColumnStationReference, ...] = ()
+    eligible_contact: Callable[[JoistAxis, JoistMemberReference, str], bool] | None = None
 
 
 @dataclass(frozen=True)
@@ -162,10 +170,7 @@ class _TerminalBandEndpoint:
 
 
 def pair_spacing_is_eligible(actual_spacing: float) -> bool:
-    return (
-        abs(actual_spacing - JOIST_PAIR_NOMINAL_STATION_SPACING_MM)
-        <= JOIST_PAIR_STATION_SPACING_TOLERANCE_MM
-    )
+    return joist_pair_spacing_is_eligible(actual_spacing)
 
 
 def column_midpoint_is_eligible(
@@ -173,11 +178,7 @@ def column_midpoint_is_eligible(
     second_station: float,
     column_station: float,
 ) -> bool:
-    midpoint = (first_station + second_station) / 2.0
-    return (
-        abs(midpoint - column_station)
-        <= JOIST_PAIR_COLUMN_MIDPOINT_TOLERANCE_MM
-    )
+    return joist_column_midpoint_is_eligible(first_station, second_station, column_station)
 
 
 def _canonical_direction(segment: tuple[Point, Point]) -> Point | None:
@@ -670,58 +671,21 @@ def _endpoint_face_contact(
     retained as source-contact provenance.
     """
 
-    if not math.isfinite(member.source_width) or member.source_width <= 0.0:
-        return None
-    member_segment = (member.start, member.end)
-    if (
-        abs(90.0 - _angle_difference_deg(axis.segment, member_segment))
-        > JOIST_PERPENDICULAR_TOLERANCE_DEG
-    ):
-        return None
-    point = _line_segment_intersection_point(axis.segment, member_segment, 1e-6)
-    if point is None:
-        return None
-    direction = _unit(*axis.segment)
-    member_direction = _unit(*member_segment)
-    if direction is None or member_direction is None:
-        return None
-    axis_length = _length(*axis.segment)
-    intersection_station = _dot(_vector(axis.start, point), direction)
-    if endpoint_index == 0:
-        if intersection_station > 1e-6:
-            return None
-        projection_distance = -intersection_station
-        source_point = axis.start
-    else:
-        if intersection_station < axis_length - 1e-6:
-            return None
-        projection_distance = intersection_station - axis_length
-        source_point = axis.end
-    if (
-        abs(projection_distance - member.source_width / 2.0)
-        > JOIST_STRUT_FACE_CONTACT_TOLERANCE_MM
-    ):
-        return None
-    member_station = _dot(_vector(member.start, point), member_direction)
-    member_length = _length(*member_segment)
-    if not (-1e-6 <= member_station <= member_length + 1e-6):
-        return None
-    return (
-        source_point,
-        point,
-        max(0.0, min(member_length, member_station)),
-    )
+    return joist_endpoint_face_contact(axis.segment, (member.start, member.end), member.source_width, endpoint_index)
 
 
 def _contacts(
     axes: Sequence[JoistAxis],
     members: Sequence[JoistMemberReference],
     role: str,
+    eligible_contact: Callable[[JoistAxis, JoistMemberReference, str], bool] | None = None,
 ) -> tuple[tuple[JoistContact, ...], str]:
     results: list[JoistContact] = []
     for axis in axes:
         direct_member_ids: set[str] = set()
         for member in members:
+            if eligible_contact is not None and not eligible_contact(axis, member, role):
+                continue
             contact = _finite_perpendicular_contact(axis, member)
             if contact is None:
                 continue
@@ -744,6 +708,7 @@ def _contacts(
                 (member, contact)
                 for member in members
                 if member.id not in direct_member_ids
+                and (eligible_contact is None or eligible_contact(axis, member, role))
                 and (
                     contact := _endpoint_face_contact(
                         axis,
@@ -803,21 +768,12 @@ def _pair_relations(
         first = axis_contacts[0]
         second = axis_contacts[1]
         spacing = abs(second.member_station - first.member_station)
-        if not pair_spacing_is_eligible(spacing):
-            return (), "BIM_JOIST_PAIR_SPACING_INVALID"
         lower, upper = sorted((first.member_station, second.member_station))
-        eligible_columns = tuple(
-            column
-            for column in context.column_stations
-            if column.strut_id == strut_id
-            and lower < column.station < upper
-            and column_midpoint_is_eligible(lower, upper, column.station)
-        )
-        if not eligible_columns:
-            return (), "BIM_JOIST_PAIR_UNPAIRED"
-        if len(eligible_columns) > 1:
-            return (), "BIM_JOIST_PAIR_AMBIGUOUS"
-        column = eligible_columns[0]
+        column_id, diagnostic = qualify_joist_pair_columns(first.member_station, second.member_station,
+            ((column.id, column.station) for column in context.column_stations if column.strut_id == strut_id))
+        if diagnostic:
+            return (), diagnostic
+        column = next(column for column in context.column_stations if column.strut_id == strut_id and column.id == column_id)
         relations.append(
             JoistPairRelation(
                 strut_id,
@@ -843,10 +799,11 @@ def _evaluate_pair_axes(
         axes,
         context.struts,
         "strut",
+        context.eligible_contact,
     )
     if contact_diagnostic:
         return (), (), contact_diagnostic
-    brace_contacts, _ = _contacts(axes, context.braces, "brace")
+    brace_contacts, _ = _contacts(axes, context.braces, "brace", context.eligible_contact)
     contacts = (*strut_contacts, *brace_contacts)
     relations, relation_diagnostic = _pair_relations(contacts, context)
     return tuple(contacts), relations, relation_diagnostic
@@ -867,6 +824,28 @@ def _pair_identity(
     relations: Sequence[JoistPairRelation],
 ) -> frozenset[tuple[str, str]]:
     return frozenset((item.strut_id, item.column_id) for item in relations)
+
+
+def revalidate_joist_axes(
+    axes: Sequence[JoistAxis], context: JoistContextSnapshot,
+) -> JoistRecognitionOutcome:
+    """Recheck saved engineering axes without generic-gap fallback or recovery."""
+    axes = tuple(sorted(axes, key=lambda axis: axis.slot))
+    if len(axes) == 2 and {axis.slot for axis in axes} == {0, 1}:
+        contacts, relations, diagnostic = _evaluate_pair_axes(axes, context)
+        return JoistRecognitionOutcome(
+            _pair_failure_status(diagnostic) if diagnostic else JoistRecognitionStatus.RECOGNIZED_PAIR,
+            axes, contacts if not diagnostic else (), relations if not diagnostic else (), diagnostic,
+        )
+    if len(axes) != 1:
+        return JoistRecognitionOutcome(JoistRecognitionStatus.FAILED, axes,
+                                       diagnostic_code="BIM_JOIST_PAIR_UNPAIRED")
+    strut_contacts, diagnostic = _contacts(axes, context.struts, "strut", context.eligible_contact)
+    brace_contacts, _ = _contacts(axes, context.braces, "brace", context.eligible_contact)
+    if not diagnostic and brace_contacts and not strut_contacts:
+        return JoistRecognitionOutcome(JoistRecognitionStatus.RECOGNIZED_SINGLE, axes, brace_contacts)
+    return JoistRecognitionOutcome(JoistRecognitionStatus.FAILED, axes, diagnostic_code=diagnostic or (
+        "BIM_JOIST_SINGLE_STRUT_OBLIGATION" if strut_contacts else "BIM_JOIST_SINGLE_NO_BRACE_CONTACT"))
 
 
 def recognize_bim_joist(
@@ -967,6 +946,7 @@ def recognize_bim_joist(
         axes,
         context.struts,
         "strut",
+        context.eligible_contact,
     )
     if contact_diagnostic:
         return JoistRecognitionOutcome(
@@ -974,7 +954,7 @@ def recognize_bim_joist(
             axes,
             diagnostic_code=contact_diagnostic,
         )
-    brace_contacts, _ = _contacts(axes, context.braces, "brace")
+    brace_contacts, _ = _contacts(axes, context.braces, "brace", context.eligible_contact)
     contacts = (*strut_contacts, *brace_contacts)
     if brace_contacts and not strut_contacts:
         return JoistRecognitionOutcome(

@@ -1,0 +1,12 @@
+test_app_constructor_no_longer_constructs_concrete_services (test_app_dependencies.ApplicationDependencyTests.test_app_constructor_no_longer_constructs_concrete_services) ... ok
+test_bootstrap_builds_one_coherent_dependency_graph (test_app_dependencies.ApplicationDependencyTests.test_bootstrap_builds_one_coherent_dependency_graph) ... ok
+test_missing_runtime_project_directory_is_created_and_can_save (test_app_dependencies.ApplicationDependencyTests.test_missing_runtime_project_directory_is_created_and_can_save) ... ok
+test_optimizer_factories_respect_operation_lifetimes (test_app_dependencies.ApplicationDependencyTests.test_optimizer_factories_respect_operation_lifetimes) ... ok
+test_packaged_release_projects_are_listed_and_loadable (test_app_dependencies.ApplicationDependencyTests.test_packaged_release_projects_are_listed_and_loadable) ... ok
+test_solver_dialogs_require_injected_optimizers (test_app_dependencies.ApplicationDependencyTests.test_solver_dialogs_require_injected_optimizers) ... ok
+test_support_input_app_attaches_injected_collaborators_by_identity (test_app_dependencies.ApplicationDependencyTests.test_support_input_app_attaches_injected_collaborators_by_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 12.129s
+
+OK

@@ -1,0 +1,90 @@
+{
+  "ADDWALER": {
+    "event_id": "example-waler-001",
+    "type": "waler",
+    "operation": "add",
+    "coordinate_space": "WCS",
+    "data": {
+      "StartX": 1000,
+      "StartY": 2000,
+      "EndX": 13000,
+      "EndY": 2000
+    }
+  },
+  "UPDWALER": {
+    "event_id": "example-waler-update-001",
+    "type": "waler",
+    "operation": "update",
+    "coordinate_space": "WCS",
+    "target_id": "W3",
+    "data": {
+      "StartX": 1000,
+      "StartY": 2000,
+      "EndX": 13000,
+      "EndY": 2000
+    }
+  },
+  "ADDSTRUT": {
+    "event_id": "example-strut-001",
+    "type": "strut",
+    "operation": "add",
+    "coordinate_space": "WCS",
+    "data": {
+      "StartX": 0,
+      "StartY": 0,
+      "EndX": 12000,
+      "EndY": 0,
+      "BeamPositions": "3500,7000,10500",
+      "ColumnPositions": "5000,10000",
+      "JackCount": 1,
+      "TargetJackRegions": [2]
+    }
+  },
+  "UPDSTRUT": {
+    "event_id": "example-strut-update-001",
+    "type": "strut",
+    "operation": "update",
+    "coordinate_space": "WCS",
+    "target_id": "S5",
+    "data": {
+      "StartX": 100100,
+      "StartY": 200000,
+      "EndX": 112050,
+      "EndY": 200000,
+      "BeamPositions": "3450,6950,10450",
+      "ColumnPositions": "4950,9950"
+    }
+  },
+  "ADDBRACE": {
+    "event_id": "example-brace-001",
+    "type": "brace",
+    "operation": "add",
+    "coordinate_space": "WCS",
+    "data": {
+      "StartX": 2500,
+      "StartY": 1000,
+      "EndX": 6500,
+      "EndY": 4500
+    }
+  },
+  "UPDBRACE": {
+    "event_id": "example-brace-update-001",
+    "type": "brace",
+    "operation": "update",
+    "coordinate_space": "WCS",
+    "target_id": "B2",
+    "data": {
+      "StartX": 2500,
+      "StartY": 1000,
+      "EndX": 6500,
+      "EndY": 4500
+    }
+  },
+  "SUPCLEAR": {
+    "event_id": "cancel-example-001",
+    "type": "control",
+    "operation": "cancel",
+    "coordinate_space": "WCS",
+    "data": {}
+  }
+}

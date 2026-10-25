@@ -33,6 +33,8 @@ Waler、Strut 與 Brace MUST 先各自完成其來源辨識；Waler 接觸面只
 
 完整 envelope 與其最外表面 MUST 只由 Waler 自身來源幾何建立，不得使用 Strut／Brace endpoint 反向決定 Waler 的 source geometry。只有在單一 qualified component scope 內，系統才可沿 transverse direction 選擇 extreme outer faces；不得跨 component 對 raw evidence 取全局 min/max。同一 source scope 或 GeometryGroup 若支持兩個以上不等價的完整 component envelopes，系統 MUST 保留可證明的分離 interpretations，或在無法唯一分離時回報 blocking ambiguity，不得合成一個較寬的假 envelope。對可靠 HATCH RC Waler，HATCH exterior boundary 所支持的兩條最外 longitudinal faces MUST 參與同一 contract。對本來就只以單一正式工程線表達、且沒有可證明寬度的既有 Waler，系統 SHALL 保留該線作為正式接觸線，不得製造虛構 envelope。
 
+依 `dxf-waler-source-topology-recovery` capability 合法建立的唯一 recovered envelope SHALL 視為本 Requirement 的 qualified component envelope，並 MUST 進入與精確閉合 envelope 相同的正交寬度及 downstream contact-face contract。Topology-only virtual closures只證明同一來源外框的boundary continuity；它們 MUST NOT 成為longitudinal outer face、改變原始source extent、參與`source_width`量測或取得獨立source identity。若recovery仍有多解或證據不足，系統 MUST 保留既有blocking ambiguity／unresolved semantics，不得由contact-side evidence反向選擇envelope。
+
 #### Scenario: 四條縱向線保留最外兩側
 - **WHEN** 同一 Waler source scope 具有四條共同支持單一構件的縱向線，其中兩條是完整 envelope 的最外表面、兩條是內部細部線
 - **THEN** 系統 MUST 保留完整 envelope 的最外兩側作為可選接觸面
@@ -72,6 +74,22 @@ Waler、Strut 與 Brace MUST 先各自完成其來源辨識；Waler 接觸面只
 - **WHEN** 一支既有 Waler 只有一條可靠正式工程線，且來源幾何無法證明另一側或實體寬度
 - **THEN** 系統 SHALL 保留該工程線
 - **AND** MUST NOT 因缺少 envelope 而任意 offset 或複製另一條線
+
+#### Scenario: 合法復原 envelope 使用共用 contact-face contract
+- **WHEN** 同一 exact Waler source scope 已依 topology-recovery capability 唯一建立完整 recovered envelope
+- **THEN** 系統 SHALL 以該 envelope 的來源 longitudinal outer faces進行既有正交`source_width`量測
+- **AND** SHALL 依既有 member-to-Waler relation與unique-first precedence選擇正式contact face
+- **AND** MUST NOT建立recovery專用的內外側規則
+
+#### Scenario: 虛擬閉合不得成為實體 face
+- **WHEN** recovered envelope包含一個或多個topology-only virtual closures
+- **THEN** 這些closures MUST NOT成為可選contact face或材料寬度量測基準
+- **AND** 正式outer faces與`source_width` MUST只由Waler來源支持的實體geometry建立
+
+#### Scenario: Contact side 不得解除 recovery ambiguity
+- **WHEN** 同一Waler source scope仍支持多個不等價recovered envelopes，即使Strut／Brace evidence只位於其中一個interpretation的某一側
+- **THEN** 系統 MUST保留blocking envelope ambiguity
+- **AND** MUST NOT使用contact-side evidence選擇source envelope winner
 
 ### Requirement: 接觸面選擇必須先建立 member-to-Waler 關係
 

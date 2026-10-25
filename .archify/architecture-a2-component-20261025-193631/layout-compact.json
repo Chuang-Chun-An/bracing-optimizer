@@ -1,0 +1,1534 @@
+﻿{
+  "ok": true,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "free"
+  },
+  "viewBox": [
+    1350,
+    2198
+  ],
+  "components": [
+    {
+      "id": "main",
+      "type": "frontend",
+      "label": "SupportInputApp",
+      "x": 470,
+      "y": 80,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        470,
+        80
+      ]
+    },
+    {
+      "id": "dialogs",
+      "type": "frontend",
+      "label": "主要 Solver Dialogs",
+      "x": 960,
+      "y": 80,
+      "width": 200,
+      "height": 110,
+      "pos": [
+        960,
+        80
+      ]
+    },
+    {
+      "id": "dxf",
+      "type": "external",
+      "label": "DXF Import & Review",
+      "x": 120,
+      "y": 80,
+      "width": 200,
+      "height": 110,
+      "pos": [
+        120,
+        80
+      ]
+    },
+    {
+      "id": "service",
+      "type": "backend",
+      "label": "ProjectService",
+      "x": 470,
+      "y": 380,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        470,
+        380
+      ]
+    },
+    {
+      "id": "data",
+      "type": "backend",
+      "label": "ProjectDataModel",
+      "x": 900,
+      "y": 380,
+      "width": 210,
+      "height": 110,
+      "pos": [
+        900,
+        380
+      ]
+    },
+    {
+      "id": "material-edit",
+      "type": "backend",
+      "label": "MaterialSpecEditing",
+      "x": 470,
+      "y": 650,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        470,
+        650
+      ]
+    },
+    {
+      "id": "results",
+      "type": "backend",
+      "label": "ProjectResultModel",
+      "x": 900,
+      "y": 650,
+      "width": 210,
+      "height": 110,
+      "pos": [
+        900,
+        650
+      ]
+    },
+    {
+      "id": "manual",
+      "type": "backend",
+      "label": "人工 Support／Waler 方案編輯",
+      "x": 470,
+      "y": 920,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        470,
+        920
+      ]
+    },
+    {
+      "id": "builders",
+      "type": "backend",
+      "label": "SupportInputBuilder / WalerInputBuilder",
+      "x": 900,
+      "y": 920,
+      "width": 260,
+      "height": 110,
+      "pos": [
+        900,
+        920
+      ]
+    },
+    {
+      "id": "opt-waler",
+      "type": "backend",
+      "label": "OptimizeWaler",
+      "x": 470,
+      "y": 1190,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        470,
+        1190
+      ]
+    },
+    {
+      "id": "opt-global",
+      "type": "backend",
+      "label": "OptimizeWalerGlobal",
+      "x": 888,
+      "y": 1190,
+      "width": 210,
+      "height": 110,
+      "pos": [
+        888,
+        1190
+      ]
+    },
+    {
+      "id": "opt-support",
+      "type": "backend",
+      "label": "OptimizeSupportZone",
+      "x": 900,
+      "y": 1460,
+      "width": 210,
+      "height": 110,
+      "pos": [
+        900,
+        1460
+      ]
+    },
+    {
+      "id": "persistence",
+      "type": "backend",
+      "label": "Project Persistence",
+      "x": 120,
+      "y": 380,
+      "width": 200,
+      "height": 110,
+      "pos": [
+        120,
+        380
+      ]
+    },
+    {
+      "id": "cad",
+      "type": "backend",
+      "label": "CAD Event Adapter",
+      "x": 120,
+      "y": 650,
+      "width": 200,
+      "height": 110,
+      "pos": [
+        120,
+        650
+      ]
+    },
+    {
+      "id": "exports",
+      "type": "backend",
+      "label": "Excel / DXF Export",
+      "x": 120,
+      "y": 920,
+      "width": 200,
+      "height": 110,
+      "pos": [
+        120,
+        920
+      ]
+    },
+    {
+      "id": "alg-global",
+      "type": "backend",
+      "label": "Global Waler Solver",
+      "x": 120,
+      "y": 1730,
+      "width": 200,
+      "height": 110,
+      "pos": [
+        120,
+        1730
+      ]
+    },
+    {
+      "id": "alg-waler",
+      "type": "backend",
+      "label": "Waler Solver",
+      "x": 470,
+      "y": 1730,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        470,
+        1730
+      ]
+    },
+    {
+      "id": "alg-support",
+      "type": "backend",
+      "label": "Support Solver",
+      "x": 900,
+      "y": 1730,
+      "width": 210,
+      "height": 110,
+      "pos": [
+        900,
+        1730
+      ]
+    },
+    {
+      "id": "material-rules",
+      "type": "backend",
+      "label": "材料分類與比例政策",
+      "x": 120,
+      "y": 2000,
+      "width": 200,
+      "height": 110,
+      "pos": [
+        120,
+        2000
+      ]
+    },
+    {
+      "id": "domain-model",
+      "type": "backend",
+      "label": "ProjectDomainModel",
+      "x": 470,
+      "y": 2000,
+      "width": 280,
+      "height": 110,
+      "pos": [
+        470,
+        2000
+      ]
+    },
+    {
+      "id": "support-rules",
+      "type": "backend",
+      "label": "Support 工程規則",
+      "x": 900,
+      "y": 2000,
+      "width": 210,
+      "height": 110,
+      "pos": [
+        900,
+        2000
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Presentation / Main",
+      "x": 446,
+      "y": 56,
+      "width": 738,
+      "height": 154,
+      "wraps": [
+        "main",
+        "dialogs"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Application",
+      "x": 446,
+      "y": 356,
+      "width": 738,
+      "height": 1234,
+      "wraps": [
+        "service",
+        "data",
+        "material-edit",
+        "results",
+        "manual",
+        "builders",
+        "opt-waler",
+        "opt-global",
+        "opt-support"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Infrastructure",
+      "x": 96,
+      "y": 356,
+      "width": 248,
+      "height": 694,
+      "wraps": [
+        "persistence",
+        "cad",
+        "exports"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Algorithms",
+      "x": 96,
+      "y": 1706,
+      "width": 1038,
+      "height": 154,
+      "wraps": [
+        "alg-global",
+        "alg-waler",
+        "alg-support"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Domain",
+      "x": 96,
+      "y": 1976,
+      "width": 1038,
+      "height": 154,
+      "wraps": [
+        "material-rules",
+        "domain-model",
+        "support-rules"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "main",
+      "to": "service",
+      "label": "D：Project 操作",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          631,
+          190
+        ],
+        [
+          631,
+          285
+        ],
+        [
+          610,
+          285
+        ],
+        [
+          610,
+          380
+        ]
+      ],
+      "labelAt": [
+        657,
+        359
+      ]
+    },
+    {
+      "from": "main",
+      "to": "dialogs",
+      "label": "D：傳入 snapshot 並開啟",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          750,
+          135
+        ],
+        [
+          774,
+          135
+        ],
+        [
+          774,
+          158
+        ],
+        [
+          936,
+          158
+        ],
+        [
+          936,
+          142
+        ],
+        [
+          960,
+          142
+        ]
+      ],
+      "labelAt": [
+        774,
+        205
+      ]
+    },
+    {
+      "from": "dialogs",
+      "to": "main",
+      "label": "F：guard 後成果 callback",
+      "variant": "dashed",
+      "route": "auto",
+      "points": [
+        [
+          1060,
+          80
+        ],
+        [
+          1060,
+          48
+        ],
+        [
+          774,
+          48
+        ],
+        [
+          774,
+          121
+        ],
+        [
+          750,
+          121
+        ]
+      ],
+      "labelAt": [
+        917,
+        38
+      ]
+    },
+    {
+      "from": "main",
+      "to": "material-edit",
+      "label": "D：材料 definition 編輯",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          617,
+          190
+        ],
+        [
+          617,
+          214
+        ],
+        [
+          835.8000000000001,
+          214
+        ],
+        [
+          835.8000000000001,
+          626
+        ],
+        [
+          610,
+          626
+        ],
+        [
+          610,
+          650
+        ]
+      ],
+      "labelAt": [
+        726,
+        234
+      ]
+    },
+    {
+      "from": "main",
+      "to": "manual",
+      "label": "D：人工方案編輯",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          603,
+          190
+        ],
+        [
+          603,
+          364
+        ],
+        [
+          454,
+          364
+        ],
+        [
+          454,
+          896
+        ],
+        [
+          610,
+          896
+        ],
+        [
+          610,
+          920
+        ]
+      ],
+      "labelAt": [
+        407,
+        633
+      ]
+    },
+    {
+      "from": "main",
+      "to": "cad",
+      "label": "D：讀取／映射／ACK",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          575,
+          190
+        ],
+        [
+          575,
+          348
+        ],
+        [
+          352,
+          348
+        ],
+        [
+          352,
+          626
+        ],
+        [
+          220,
+          626
+        ],
+        [
+          220,
+          650
+        ]
+      ],
+      "labelAt": [
+        464,
+        338
+      ]
+    },
+    {
+      "from": "main",
+      "to": "exports",
+      "label": "D：terminal 匯出",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          610,
+          80
+        ],
+        [
+          610,
+          40
+        ],
+        [
+          104,
+          40
+        ],
+        [
+          104,
+          896
+        ],
+        [
+          220,
+          896
+        ],
+        [
+          220,
+          920
+        ]
+      ],
+      "labelAt": [
+        357,
+        30
+      ]
+    },
+    {
+      "from": "main",
+      "to": "dxf",
+      "label": "D：開啟或繼續 Review",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          470,
+          142
+        ],
+        [
+          320,
+          142
+        ]
+      ],
+      "labelAt": [
+        395,
+        162
+      ]
+    },
+    {
+      "from": "dxf",
+      "to": "main",
+      "label": "F：Review outcome",
+      "variant": "dashed",
+      "route": "auto",
+      "points": [
+        [
+          320,
+          128
+        ],
+        [
+          470,
+          128
+        ]
+      ],
+      "labelAt": [
+        395,
+        118
+      ]
+    },
+    {
+      "from": "main",
+      "to": "data",
+      "label": "F：採用 staged input",
+      "variant": "dashed",
+      "route": "auto",
+      "points": [
+        [
+          750,
+          149
+        ],
+        [
+          876,
+          149
+        ],
+        [
+          876,
+          421
+        ],
+        [
+          900,
+          421
+        ]
+      ],
+      "labelAt": [
+        813,
+        177
+      ]
+    },
+    {
+      "from": "main",
+      "to": "results",
+      "label": "F：guard 後採用成果",
+      "variant": "dashed",
+      "route": "auto",
+      "points": [
+        [
+          645,
+          190
+        ],
+        [
+          645,
+          340
+        ],
+        [
+          868,
+          340
+        ],
+        [
+          868,
+          626
+        ],
+        [
+          1005,
+          626
+        ],
+        [
+          1005,
+          650
+        ]
+      ],
+      "labelAt": [
+        757,
+        330
+      ]
+    },
+    {
+      "from": "service",
+      "to": "data",
+      "label": "D：組裝",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          750,
+          435
+        ],
+        [
+          900,
+          435
+        ]
+      ],
+      "labelAt": [
+        809,
+        470
+      ]
+    },
+    {
+      "from": "service",
+      "to": "persistence",
+      "label": "D：存取",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          470,
+          435
+        ],
+        [
+          320,
+          435
+        ]
+      ],
+      "labelAt": [
+        387,
+        455
+      ]
+    },
+    {
+      "from": "material-edit",
+      "to": "data",
+      "label": "D：複製與引用驗證",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          750,
+          705
+        ],
+        [
+          876,
+          705
+        ],
+        [
+          876,
+          435
+        ],
+        [
+          900,
+          435
+        ]
+      ],
+      "labelAt": [
+        928,
+        573
+      ]
+    },
+    {
+      "from": "material-edit",
+      "to": "results",
+      "label": "D：暫存成果",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          750,
+          705
+        ],
+        [
+          900,
+          705
+        ]
+      ],
+      "labelAt": [
+        818,
+        750
+      ]
+    },
+    {
+      "from": "manual",
+      "to": "alg-support",
+      "label": "D：重評人工 Support",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          617,
+          1030
+        ],
+        [
+          617,
+          1162
+        ],
+        [
+          1142,
+          1162
+        ],
+        [
+          1142,
+          1690
+        ],
+        [
+          998,
+          1690
+        ],
+        [
+          998,
+          1730
+        ]
+      ],
+      "labelAt": [
+        674,
+        1099
+      ]
+    },
+    {
+      "from": "manual",
+      "to": "alg-waler",
+      "label": "D：重評人工 Waler",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          603,
+          1030
+        ],
+        [
+          603,
+          1187
+        ],
+        [
+          753,
+          1187
+        ],
+        [
+          753,
+          1698
+        ],
+        [
+          603,
+          1698
+        ],
+        [
+          603,
+          1730
+        ]
+      ],
+      "labelAt": [
+        551,
+        1112
+      ]
+    },
+    {
+      "from": "builders",
+      "to": "data",
+      "label": "D：讀取 rows 與 Domain",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          1030,
+          920
+        ],
+        [
+          1030,
+          896
+        ],
+        [
+          1134,
+          896
+        ],
+        [
+          1134,
+          435
+        ],
+        [
+          1110,
+          435
+        ]
+      ],
+      "labelAt": [
+        1082,
+        886
+      ]
+    },
+    {
+      "from": "data",
+      "to": "domain-model",
+      "label": "D：經 ProjectRowMapper",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          900,
+          449
+        ],
+        [
+          774,
+          449
+        ],
+        [
+          774,
+          2055
+        ],
+        [
+          750,
+          2055
+        ]
+      ],
+      "labelAt": [
+        710,
+        854
+      ]
+    },
+    {
+      "from": "dialogs",
+      "to": "opt-support",
+      "label": "D：執行 Support",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          1160,
+          135
+        ],
+        [
+          1268.6,
+          135
+        ],
+        [
+          1268.6,
+          1515
+        ],
+        [
+          1110,
+          1515
+        ]
+      ],
+      "labelAt": [
+        1269,
+        815
+      ]
+    },
+    {
+      "from": "dialogs",
+      "to": "opt-waler",
+      "label": "D：執行單根 Waler",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          1053,
+          190
+        ],
+        [
+          1053,
+          348
+        ],
+        [
+          856,
+          348
+        ],
+        [
+          856,
+          1166
+        ],
+        [
+          610,
+          1166
+        ],
+        [
+          610,
+          1190
+        ]
+      ],
+      "labelAt": [
+        955,
+        338
+      ]
+    },
+    {
+      "from": "dialogs",
+      "to": "opt-global",
+      "label": "D：執行全場 Waler",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          1067,
+          190
+        ],
+        [
+          1067,
+          364
+        ],
+        [
+          864,
+          364
+        ],
+        [
+          864,
+          1231
+        ],
+        [
+          888,
+          1231
+        ]
+      ],
+      "labelAt": [
+        1119,
+        280
+      ]
+    },
+    {
+      "from": "opt-support",
+      "to": "alg-support",
+      "label": "D：分區求解協調",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          1012,
+          1570
+        ],
+        [
+          1012,
+          1730
+        ]
+      ],
+      "labelAt": [
+        965,
+        1653
+      ]
+    },
+    {
+      "from": "opt-waler",
+      "to": "alg-waler",
+      "label": "D：候選搜尋",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          617,
+          1300
+        ],
+        [
+          617,
+          1730
+        ]
+      ],
+      "labelAt": [
+        580,
+        1518
+      ]
+    },
+    {
+      "from": "opt-global",
+      "to": "opt-waler",
+      "label": "D：逐根產生候選",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          888,
+          1245
+        ],
+        [
+          750,
+          1245
+        ]
+      ],
+      "labelAt": [
+        819,
+        1235
+      ]
+    },
+    {
+      "from": "opt-global",
+      "to": "alg-global",
+      "label": "D：全場候選選擇",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          888,
+          1259
+        ],
+        [
+          812.1,
+          1259
+        ],
+        [
+          812.1,
+          1714
+        ],
+        [
+          344,
+          1714
+        ],
+        [
+          344,
+          1785
+        ],
+        [
+          320,
+          1785
+        ]
+      ],
+      "labelAt": [
+        859,
+        1376
+      ]
+    },
+    {
+      "from": "alg-support",
+      "to": "support-rules",
+      "label": "D：工程 predicate",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          1005,
+          1840
+        ],
+        [
+          1005,
+          2000
+        ]
+      ],
+      "labelAt": [
+        953,
+        1923
+      ]
+    },
+    {
+      "from": "alg-waler",
+      "to": "material-rules",
+      "label": "D：分類／比例",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          470,
+          1785
+        ],
+        [
+          395,
+          1785
+        ],
+        [
+          395,
+          2055
+        ],
+        [
+          320,
+          2055
+        ]
+      ],
+      "labelAt": [
+        395,
+        1910
+      ]
+    },
+    {
+      "from": "alg-global",
+      "to": "material-rules",
+      "label": "D：分類／比例",
+      "variant": "default",
+      "route": "auto",
+      "points": [
+        [
+          220,
+          1840
+        ],
+        [
+          220,
+          2000
+        ]
+      ],
+      "labelAt": [
+        178,
+        1923
+      ]
+    }
+  ],
+  "labels": [
+    {
+      "text": "D：Project 操作",
+      "x": 616,
+      "y": 349,
+      "width": 82,
+      "height": 14,
+      "labelAt": [
+        657,
+        359
+      ]
+    },
+    {
+      "text": "D：傳入 snapshot 並開啟",
+      "x": 714,
+      "y": 195,
+      "width": 120,
+      "height": 14,
+      "labelAt": [
+        774,
+        205
+      ]
+    },
+    {
+      "text": "F：guard 後成果 callback",
+      "x": 854,
+      "y": 28,
+      "width": 125,
+      "height": 14,
+      "labelAt": [
+        917,
+        38
+      ]
+    },
+    {
+      "text": "D：材料 definition 編輯",
+      "x": 666,
+      "y": 224,
+      "width": 120,
+      "height": 14,
+      "labelAt": [
+        726,
+        234
+      ]
+    },
+    {
+      "text": "D：人工方案編輯",
+      "x": 366,
+      "y": 623,
+      "width": 82,
+      "height": 14,
+      "labelAt": [
+        407,
+        633
+      ]
+    },
+    {
+      "text": "D：讀取／映射／ACK",
+      "x": 415,
+      "y": 328,
+      "width": 96,
+      "height": 14,
+      "labelAt": [
+        464,
+        338
+      ]
+    },
+    {
+      "text": "D：terminal 匯出",
+      "x": 314,
+      "y": 20,
+      "width": 87,
+      "height": 14,
+      "labelAt": [
+        357,
+        30
+      ]
+    },
+    {
+      "text": "D：開啟或繼續 Review",
+      "x": 342,
+      "y": 152,
+      "width": 106,
+      "height": 14,
+      "labelAt": [
+        395,
+        162
+      ]
+    },
+    {
+      "text": "F：Review outcome",
+      "x": 349,
+      "y": 108,
+      "width": 92,
+      "height": 14,
+      "labelAt": [
+        395,
+        118
+      ]
+    },
+    {
+      "text": "F：採用 staged input",
+      "x": 760,
+      "y": 167,
+      "width": 106,
+      "height": 14,
+      "labelAt": [
+        813,
+        177
+      ]
+    },
+    {
+      "text": "F：guard 後採用成果",
+      "x": 706,
+      "y": 320,
+      "width": 101,
+      "height": 14,
+      "labelAt": [
+        757,
+        330
+      ]
+    },
+    {
+      "text": "D：組裝",
+      "x": 787,
+      "y": 460,
+      "width": 44,
+      "height": 14,
+      "labelAt": [
+        809,
+        470
+      ]
+    },
+    {
+      "text": "D：存取",
+      "x": 365,
+      "y": 445,
+      "width": 44,
+      "height": 14,
+      "labelAt": [
+        387,
+        455
+      ]
+    },
+    {
+      "text": "D：複製與引用驗證",
+      "x": 882,
+      "y": 563,
+      "width": 92,
+      "height": 14,
+      "labelAt": [
+        928,
+        573
+      ]
+    },
+    {
+      "text": "D：暫存成果",
+      "x": 787,
+      "y": 740,
+      "width": 63,
+      "height": 14,
+      "labelAt": [
+        818,
+        750
+      ]
+    },
+    {
+      "text": "D：重評人工 Support",
+      "x": 623,
+      "y": 1089,
+      "width": 101,
+      "height": 14,
+      "labelAt": [
+        674,
+        1099
+      ]
+    },
+    {
+      "text": "D：重評人工 Waler",
+      "x": 505,
+      "y": 1102,
+      "width": 92,
+      "height": 14,
+      "labelAt": [
+        551,
+        1112
+      ]
+    },
+    {
+      "text": "D：讀取 rows 與 Domain",
+      "x": 1024,
+      "y": 876,
+      "width": 116,
+      "height": 14,
+      "labelAt": [
+        1082,
+        886
+      ]
+    },
+    {
+      "text": "D：經 ProjectRowMapper",
+      "x": 652,
+      "y": 844,
+      "width": 116,
+      "height": 14,
+      "labelAt": [
+        710,
+        854
+      ]
+    },
+    {
+      "text": "D：執行 Support",
+      "x": 1228,
+      "y": 805,
+      "width": 82,
+      "height": 14,
+      "labelAt": [
+        1269,
+        815
+      ]
+    },
+    {
+      "text": "D：執行單根 Waler",
+      "x": 909,
+      "y": 328,
+      "width": 92,
+      "height": 14,
+      "labelAt": [
+        955,
+        338
+      ]
+    },
+    {
+      "text": "D：執行全場 Waler",
+      "x": 1073,
+      "y": 270,
+      "width": 92,
+      "height": 14,
+      "labelAt": [
+        1119,
+        280
+      ]
+    },
+    {
+      "text": "D：分區求解協調",
+      "x": 924,
+      "y": 1643,
+      "width": 82,
+      "height": 14,
+      "labelAt": [
+        965,
+        1653
+      ]
+    },
+    {
+      "text": "D：候選搜尋",
+      "x": 548,
+      "y": 1508,
+      "width": 63,
+      "height": 14,
+      "labelAt": [
+        580,
+        1518
+      ]
+    },
+    {
+      "text": "D：逐根產生候選",
+      "x": 778,
+      "y": 1225,
+      "width": 82,
+      "height": 14,
+      "labelAt": [
+        819,
+        1235
+      ]
+    },
+    {
+      "text": "D：全場候選選擇",
+      "x": 818,
+      "y": 1366,
+      "width": 82,
+      "height": 14,
+      "labelAt": [
+        859,
+        1376
+      ]
+    },
+    {
+      "text": "D：工程 predicate",
+      "x": 907,
+      "y": 1913,
+      "width": 92,
+      "height": 14,
+      "labelAt": [
+        953,
+        1923
+      ]
+    },
+    {
+      "text": "D：分類／比例",
+      "x": 359,
+      "y": 1900,
+      "width": 72,
+      "height": 14,
+      "labelAt": [
+        395,
+        1910
+      ]
+    },
+    {
+      "text": "D：分類／比例",
+      "x": 142,
+      "y": 1913,
+      "width": 72,
+      "height": 14,
+      "labelAt": [
+        178,
+        1923
+      ]
+    }
+  ]
+}

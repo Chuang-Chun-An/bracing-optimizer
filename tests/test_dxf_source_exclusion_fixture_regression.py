@@ -2,14 +2,17 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 import dxf_import.corner_brace_repair as corner_brace_repair
 from dxf_import.importer import DXFImporter
 from dxf_import.review_workflow import DXFReviewWorkflow
-from dxf_import.source_exclusion import canonical_source_identity
+from dxf_import.source_exclusion import canonical_source_identity, manual_overrides_from_review_state
+from dxf_import.member_elevations import ElevationRecord, MemberElevations, elevation_identity
 from tests.sample_dxf_assets import Y05_DXF_PATH, Y29_DXF_PATH
+from tests.elevation_fixtures import set_review_test_planes
 
 
 PROJECT_CASES = Path(__file__).resolve().parents[1] / "project_cases"
@@ -24,6 +27,22 @@ def _review_state(path: Path) -> dict:
 def _workflow(path: Path, project_path: Path) -> DXFReviewWorkflow:
     state = _review_state(project_path)
     importer = DXFImporter(path).read()
+    # This replay regression supplies the user facts for its planar fixture
+    # before recognition, so missing legacy elevations do not change its IDs.
+    planar = DXFReviewWorkflow(importer, path, initial_world_result=importer.convert(
+        layer_roles=state["layer_classification"]))
+    planar_state = planar.serialize_review_state(layer_roles=state["layer_classification"])
+    for key in ("center_elevations", "elevation_independent_subjects"):
+        state[key] = planar_state[key]
+    elevations = MemberElevations(state["center_elevations"])
+    for override in manual_overrides_from_review_state(state):
+        if override.corner_brace_repair is not None:
+            member = SimpleNamespace(source_handles=override.source_handles,
+                                     repair_provenance=override.corner_brace_repair)
+            identity = elevation_identity("corner_brace", member)
+            elevations.records[identity] = ElevationRecord(identity, "corner_brace",
+                canonical_source_identity("corner_brace", override.source_handles), "primary_support", 0)
+    state["center_elevations"] = elevations.to_data()
     workflow = DXFReviewWorkflow(
         importer,
         path,
@@ -31,6 +50,7 @@ def _workflow(path: Path, project_path: Path) -> DXFReviewWorkflow:
         resume_review=True,
     )
     workflow.recognize(state["layer_classification"])
+    set_review_test_planes(workflow)
     return workflow
 
 

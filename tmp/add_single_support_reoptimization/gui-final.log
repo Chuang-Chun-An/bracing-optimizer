@@ -1,0 +1,38 @@
+test_cad_and_projection_guards_block_run_and_apply (tests.test_single_support_dialog.SingleSupportDialogTests.test_cad_and_projection_guards_block_run_and_apply) ... ok
+test_cancel_discards_draft_and_preserves_all_formal_state (tests.test_single_support_dialog.SingleSupportDialogTests.test_cancel_discards_draft_and_preserves_all_formal_state) ... ok
+test_container_picker_starts_empty_and_cancel_creates_no_worker (tests.test_single_support_dialog.SingleSupportDialogTests.test_container_picker_starts_empty_and_cancel_creates_no_worker) ... ok
+test_entry_requires_container_choice_and_rejects_duplicate_checked_neighbor (tests.test_single_support_dialog.SingleSupportDialogTests.test_entry_requires_container_choice_and_rejects_duplicate_checked_neighbor) ... ok
+test_existing_group_entry_then_partial_reoptimization_save_open_and_exports (tests.test_single_support_dialog.SingleSupportDialogTests.test_existing_group_entry_then_partial_reoptimization_save_open_and_exports) ... ok
+test_projection_failure_keeps_complete_commit_and_sets_guard (tests.test_single_support_dialog.SingleSupportDialogTests.test_projection_failure_keeps_complete_commit_and_sets_guard) ... Single support adoption projection failed after commit
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\main.py", line 10785, in _apply_single_support_result
+    self._project_after_commit(lambda: self._project_result_adoption(
+  File "C:\Users\ChunAn\support_distribution_uv\main.py", line 496, in _project_after_commit
+    return callback()
+           ^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\main.py", line 10785, in <lambda>
+    self._project_after_commit(lambda: self._project_result_adoption(
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\main.py", line 3892, in _project_result_adoption
+    self._refresh_results_tree(selected_id=selected_id)
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1137, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1141, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1196, in _execute_mock_call
+    raise effect
+RuntimeError: injected
+ok
+test_real_worker_preview_and_apply_updates_once (tests.test_single_support_dialog.SingleSupportDialogTests.test_real_worker_preview_and_apply_updates_once) ... ok
+test_shared_unit_preview_and_adoption_preserve_each_lane_visibility (tests.test_single_support_dialog.SingleSupportDialogTests.test_shared_unit_preview_and_adoption_preserve_each_lane_visibility) ... ok
+test_stale_after_completion_rejects_apply_and_cache (tests.test_single_support_dialog.SingleSupportDialogTests.test_stale_after_completion_rejects_apply_and_cache) ... ok
+test_stale_running_ignores_late_progress_completion_and_blocks_close (tests.test_single_support_dialog.SingleSupportDialogTests.test_stale_running_ignores_late_progress_completion_and_blocks_close) ... ok
+test_toolbar_only_in_engineering_struts (tests.test_single_support_dialog.SingleSupportDialogTests.test_toolbar_only_in_engineering_struts) ... ok
+test_zero_candidates_and_error_do_not_offer_apply (tests.test_single_support_dialog.SingleSupportDialogTests.test_zero_candidates_and_error_do_not_offer_apply) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 180.316s
+
+OK

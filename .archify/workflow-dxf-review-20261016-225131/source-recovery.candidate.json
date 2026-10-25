@@ -1,0 +1,376 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "DXF Review｜繼續、快取與來源恢復",
+    "locale": "en",
+    "output": ".archify/workflow-dxf-review-20261016-225131/source-recovery.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Chuang-Chun-An/bracing-optimizer.git",
+      "revision": "52d63b27ec5f6c7b7c1306bfabfe7ae8fa6cc944",
+      "link_mode": "local-only"
+    }
+  },
+  "lanes": [
+    {
+      "id": "continue",
+      "label": "繼續 Review"
+    },
+    {
+      "id": "recover",
+      "label": "來源恢復與確認",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "continue-review",
+    "source-check",
+    "restore-review",
+    "live-review"
+  ],
+  "nodes": [
+    {
+      "id": "continue-review",
+      "lane": "continue",
+      "col": 0,
+      "type": "frontend",
+      "label": "點繼續匯入",
+      "sublabel": "只允許 REVIEW",
+      "width": 180,
+      "height": 76,
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 7649,
+          "end_line": 7658,
+          "label": "繼續入口"
+        }
+      ]
+    },
+    {
+      "id": "source-check",
+      "lane": "continue",
+      "col": 1,
+      "type": "security",
+      "label": "來源存在且相符？",
+      "sublabel": "managed／saved source · SHA-256",
+      "width": 180,
+      "height": 76,
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 7622,
+          "end_line": 7647,
+          "label": "來源與 fingerprint"
+        }
+      ]
+    },
+    {
+      "id": "restore-review",
+      "lane": "continue",
+      "col": 2,
+      "type": "backend",
+      "label": "恢復快取或重辨識",
+      "sublabel": "cache 須同 fingerprint＋layers",
+      "width": 180,
+      "height": 76,
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 7658,
+          "end_line": 7683,
+          "label": "cache gate"
+        },
+        {
+          "path": "dxf_import/dialog.py",
+          "line": 767,
+          "end_line": 771,
+          "label": "快取或辨識"
+        },
+        {
+          "path": "dxf_import/review_workflow.py",
+          "line": 635,
+          "end_line": 666,
+          "label": "重辨識與安全 replay"
+        }
+      ],
+      "tag": "無快取則重辨識＋replay"
+    },
+    {
+      "id": "live-review",
+      "lane": "continue",
+      "col": 3,
+      "type": "frontend",
+      "label": "重新進入人工 Review",
+      "sublabel": "仍須完成檢核才能套用 Project",
+      "width": 180,
+      "height": 76,
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 7677,
+          "end_line": 7683,
+          "label": "回到 Review Dialog"
+        },
+        {
+          "path": "dxf_import/dialog.py",
+          "line": 2404,
+          "end_line": 2414,
+          "label": "還原檢核畫面"
+        }
+      ]
+    },
+    {
+      "id": "preserve",
+      "lane": "recover",
+      "col": 0,
+      "type": "external",
+      "label": "保留原暫停狀態",
+      "sublabel": "取消／拒絕／驗證失敗",
+      "width": 180,
+      "height": 76,
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 3294,
+          "end_line": 3343,
+          "label": "取消／拒絕／失敗"
+        },
+        {
+          "path": "main.py",
+          "line": 3354,
+          "end_line": 3368,
+          "label": "stale plan 不採用"
+        }
+      ],
+      "tag": "可重試；不改 Project／結果"
+    },
+    {
+      "id": "candidate-check",
+      "lane": "recover",
+      "col": 1,
+      "type": "security",
+      "label": "來源恢復子流程",
+      "sublabel": "選檔／驗證／確認／採用",
+      "width": 180,
+      "height": 76,
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 3283,
+          "end_line": 3399,
+          "label": "選檔至採用或退出"
+        },
+        {
+          "path": "bracing_optimizer/application/project_service.py",
+          "line": 626,
+          "end_line": 719,
+          "label": "Exact／隔離 recovery"
+        },
+        {
+          "path": "bracing_optimizer/application/project_service.py",
+          "line": 827,
+          "end_line": 874,
+          "label": "提交前再驗證"
+        }
+      ],
+      "tag": "Exact 直接；不同需相容＋同意"
+    },
+    {
+      "id": "adopted",
+      "lane": "recover",
+      "col": 2,
+      "type": "backend",
+      "label": "恢復已採用",
+      "sublabel": "接回來源與 cache 檢查",
+      "width": 180,
+      "height": 76,
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 3325,
+          "end_line": 3399,
+          "label": "確認與原子採用"
+        },
+        {
+          "path": "bracing_optimizer/application/project_service.py",
+          "line": 827,
+          "end_line": 874,
+          "label": "commit-time guard"
+        }
+      ],
+      "tag": "仍為 REVIEW；未改 Project"
+    }
+  ],
+  "edges": [
+    {
+      "id": "continue-source",
+      "from": "continue-review",
+      "to": "source-check",
+      "role": "main",
+      "variant": "default"
+    },
+    {
+      "id": "source-ok",
+      "from": "source-check",
+      "to": "restore-review",
+      "role": "main",
+      "variant": "default",
+      "label": "相符"
+    },
+    {
+      "id": "open-review",
+      "from": "restore-review",
+      "to": "live-review",
+      "role": "main",
+      "variant": "default"
+    },
+    {
+      "id": "source-invalid",
+      "from": "source-check",
+      "to": "candidate-check",
+      "role": "branch",
+      "variant": "security",
+      "label": "不可用"
+    },
+    {
+      "id": "candidate-accepted",
+      "from": "candidate-check",
+      "to": "adopted",
+      "role": "main",
+      "variant": "emphasis",
+      "label": "已採用"
+    },
+    {
+      "id": "candidate-rejected",
+      "from": "candidate-check",
+      "to": "preserve",
+      "role": "error",
+      "variant": "security",
+      "label": "未採用"
+    },
+    {
+      "id": "recovery-return",
+      "from": "adopted",
+      "to": "source-check",
+      "role": "return",
+      "variant": "dashed",
+      "label": "接回續作"
+    }
+  ],
+  "semanticChecks": {
+    "allowedRoots": [
+      "continue-review"
+    ],
+    "allowedTerminals": [
+      "live-review",
+      "preserve"
+    ]
+  },
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "先讀主線，再看暫停與回復支線",
+      "items": [
+        "此圖接在主圖的暫停後，或主畫面目前為 REVIEW 並點繼續匯入時。",
+        "來源有效時，若 same-session cache 的 fingerprint 與 layers 皆相符，直接恢復；否則重新辨識並安全 replay。",
+        "恢復只回到 Review，不等於完成匯入；回主圖通過完成 gate 後才能改 Project。",
+        "主圖位於同資料夾 dxf-review.html。",
+        "來源恢復子流程已包含重試／取消提示、候選選取、Exact 或 compatible evaluation、必要接受與 commit-time revalidation；失敗與拒絕均走未採用，成功才接回續作。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "完成 gate 的精確意思",
+      "items": [
+        "無待排除來源、result 存在、沒有 error／critical、coordinate_valid=True 才能完成。Warning 與未人工確認構件不一定阻擋，但須使用者同意提示。",
+        "若選取構件的待套用端點不同於正式端點，先詢問是否捨棄本次端點草稿；不同意就留在 Review。這個草稿 gate 不代表所有工具草稿都採相同處理。",
+        "依據：dxf_import/dialog.​py:8325–8374；dxf_import/models.​py:1198–1200。"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "人工操作與來源排除",
+      "items": [
+        "Review 中可調整座標、材料、工程端點、構件關聯或確認狀態；正式資料由 Workflow 擁有，Dialog 保存選取、顯示與待套用草稿。",
+        "來源排除先逐筆標記；執行重新辨識並套用時建立完整 staged result，顯示影響摘要，使用者確認後才提交。失敗或拒絕不替換目前正式 Review。",
+        "無待排除才可執行一般辨識、完成與 Pause；關閉視窗可以先明確捨棄待排除草稿再暫停。",
+        "依據：dxf_import/dialog.​py:4566–4626、8376–8413；dxf_import/review_​workflow.py:635–63​6、1498–1506。"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "暫停、快取與 Source Recovery",
+      "items": [
+        "Pause 會序列化 Review state、驗證 source fingerprint、保存 same-session world_result，標記 Project dirty；這不是自動把 Project 寫入磁碟。Review 可隨後由 Project Save 保存。",
+        "Resume：來源存在且內容相符 → fingerprint／layers 相符的 cache 直接恢復；無有效 cache 則重新辨識，再安全 replay 保存的人工決策。",
+        "來源恢復：Exact SHA-256 只換來源參照、不再確認；不同內容先隔離辨識與安全重綁，顯示 preserved／requires_review／disabled 摘要，使用者接受後才 revalidate／commit。失敗仍可重試。",
+        "依據：main.py:7518–7559、7622–7698、3283–3399；project_service.py​:626–719、827–874。"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Project 採用與失敗邊界",
+      "items": [
+        "Main 對 complete 與 pause outcome 都先 remember；complete 才呼叫 stage_dxf_review_apply。完成 Dialog 本身不等於已更新正式 Project。",
+        "ProjectService 在完成後才建立 initial Zoning suggestion，依 replace／append 映射 rows，保留 inventory／material_specs，回傳新的 ProjectDataModel 與空結果模型。",
+        "Main 採用並刷新成功後才切到 COMPLETED。Staging 失敗不改 Project；採用 try 區塊例外會恢復 Project／results／solver memory／support cache。先前已記住的 Review 保留供重試。",
+        "依據：main.py:7547–7611；bracing_optimizer/​application/projec​t_service.py:281–3​49。"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "版本與驗證範圍",
+      "items": [
+        "依 2026-10-16 的目前 working tree 分析；原 repository HEAD：c95d333dd3d7de2121​f9b6cf10f4813c0c4f​e5f4",
+        "工作目錄已有未提交內容，因此建立僅含已檢視來源的獨立 source-snapshot，並以 local-only 證據驗證；圖內 revision 是快照 commit，並非 GitHub 已發布版本。",
+        "來源快照 revision：52d63b27ec5f6c7b7c​1306bfabfe7ae8fa6c​c944",
+        "snapshot-manifest.json 保存來源檔 SHA-256 與原工作目錄狀態；evidence.json 保存每條關聯的程式碼依據。",
+        "本次是靜態程式碼流程分析及 HTML 產物驗證，未實際操作 Tkinter／工程 DXF，也未驗證個別圖檔的辨識品質。"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "分支依據｜入口與 Review",
+      "items": [
+        "new-import｜NONE 才選取來源並建立新的 Dialog。 依據：main.py:7440–7464",
+        "already-complete｜已完成時提示使用者在主畫面修改，不重新進入 Review。 依據：main.py:7444–7450",
+        "source-ready｜建立 DXFImporter 與 DXFReviewWorkflow，再由 Dialog 設定圖層角色。 依據：dxf_import/dialog.​py:521–531",
+        "read-abort｜選檔取消或 DXF 讀取錯誤，不套用 Project。 依據：main.py:7456–7472",
+        "recognition｜圖層設定改變或尚無結果時進行辨識；相同設定且已有結果時可不重跑。 依據：dxf_import/dialog.​py:1039–1061；dxf_import/dialog.​py:2450–2468",
+        "present-review｜辨識成功顯示工程模型與問題；普通辨識失敗會清 world_result 並停用匯入，仍留在 Dialog 供調整。 依據：dxf_import/dialog.​py:2450–2468；dxf_import/review_​workflow.py:426–46​9",
+        "change-layers｜改圖層後重新辨識並依目前來源安全 replay 人工決策。 依據：dxf_import/dialog.​py:1039–1061；dxf_import/review_​workflow.py:635–66​6",
+        "request-complete｜取代／附加模式在 Review 設定；點完成才檢查 gate 與條件式確認。 依據：dxf_import/dialog.​py:8325–8374",
+        "not-ready｜有待排除來源、error／critical、座標未完成時不得匯入；若拒絕草稿／警告／未確認構件提示，也返回 Review。 依據：dxf_import/dialog.​py:8328–8369",
+        "complete-outcome｜有未套用端點修正須確認捨棄；有 warning 或未確認構件須再次確認。無此情況不額外詢問。 依據：dxf_import/dialog.​py:8335–8374；main.py:7547–7563"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "分支依據｜採用與回復",
+      "items": [
+        "fingerprint-rejected｜serialized state fingerprint 不符合來源時，不記住新狀態也不套用工程資料。 依據：main.py:7522–7528；main.py:7465–7472",
+        "apply-project｜Main 先記住 Review，再請 ProjectService 建立 initial Zoning、Project rows 及 staged state，最後由 Main 採用。 依據：main.py:7553–7563；bracing_optimizer/​application/projec​t_service.py:297–3​49",
+        "commit-success｜替換輸入、清空舊 Solver 結果與快取，刷新畫面並標記 dirty；之後切為 COMPLETED、清 live Review cache。 依據：main.py:7586–7611",
+        "apply-failed｜staging 失敗尚未改 Project；try 區塊採用例外時恢復先前 Project、results 與 caches，不轉為 COMPLETED。 依據：main.py:7576–7608",
+        "retry-after-apply｜原 Review 已記住，可回主畫面後從繼續匯入重新檢查與採用。 依據：main.py:7547–7563；main.py:7649–7683",
+        "pause-review｜一般 Main 開啟的 Dialog allow_pause=True；關閉視窗若仍有待排除來源，須先同意捨棄才轉 pause。Pause 按鈕則要求先自行套用或捨棄。 依據：dxf_import/dialog.​py:8376–8413",
+        "continue-paused｜暫停只保存 Review 與 same-session cache 並標記 dirty，不修改 Project rows 或 Solver results。 依據：main.py:7544–7559；main.py:7649–7658",
+        "existing-review｜目前為 REVIEW 時直接走繼續匯入流程。 依據：main.py:7440–7443"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "分支依據｜暫停與恢復",
+      "items": [
+        "restore-source｜先驗證來源，再檢查同 session cache 的 fingerprint 與 layer_classification。 依據：main.py:7622–7683",
+        "restore-live｜有效 cache 直接還原投影；否則重辨識並安全 replay，開啟 Review 供使用者繼續處理。 依據：dxf_import/dialog.​py:2404–2414；dxf_import/review_​workflow.py:635–66​6",
+        "need-recovery｜來源不存在、不同內容或其他 resume 失敗會提供重試選擇候選來源。 依據：main.py:7684–7698",
+        "resume-cancel｜使用者取消 retry prompt 時保留目前 paused Review。 依據：main.py:7684–7698",
+        "recovery-ok｜Exact Match 不另行確認；不同內容先隔離辨識與 compatibility 檢查，使用者接受摘要後再 revalidate／commit，接回 resume。 依據：main.py:3325–3399",
+        "recovery-not-applied｜拒絕或不成功不採用候選；驗證失敗也可重選候選，不會把候選部分資料寫入 Project。 依據：main.py:3294–3343；main.py:3354–3368"
+      ]
+    }
+  ]
+}

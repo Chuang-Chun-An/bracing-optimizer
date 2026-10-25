@@ -16,6 +16,8 @@ import ezdxf
 from ezdxf.audit import AuditError
 from ezdxf.lldxf import validator
 from ezdxf.math import Matrix44
+from bracing_optimizer.application.support_comparison import ExportSupportProvenance, LEGACY_SOURCE_LABEL
+from bracing_optimizer.application.elevation_rule_evidence import UNVERIFIED_ELEVATION_LABEL
 
 
 APP_ID = "SUPPORT_DISTRIBUTION_UV"
@@ -26,7 +28,9 @@ JACK_BLOCK_NAME = "SUPPORT_JACK"
 RESULT_WALER_LAYER = "SD_RESULT_WALER"
 RESULT_SUPPORT_LAYER = "SD_RESULT_SUPPORT"
 WARNING_INVALID_RESULT_LAYER = "SD_WARNING_INVALID_RESULT"
+RESULT_VALIDATION_STATUS_LAYER = "SD_RESULT_VALIDATION_STATUS"
 WARNING_TEXT_STYLE = "SD_WARNING_CJK"
+SOURCE_TEXT_STYLE = "SD_RESULT_SOURCE_CJK"
 WARNING_FONT_FAMILY = "PMingLiU"
 WARNING_FONT_FILE = "mingliu.ttc"
 PROJECT_WALER_LAYER = "SD_PROJECT_WALER"
@@ -107,6 +111,9 @@ class MemberExportPlan:
     result_id: str = ""
     valid: bool = True
     reasons: tuple[str, ...] = ()
+    comparison_provenance: ExportSupportProvenance | None = None
+    elevation_status: str = UNVERIFIED_ELEVATION_LABEL
+    validation_state: str | None = None
 
 
 @dataclass(frozen=True)
@@ -709,8 +716,6 @@ def _normalize_plans(plans: Iterable[MemberExportPlan]) -> tuple[MemberExportPla
         if any(piece.length <= 0 for piece in normalized_pieces):
             raise DXFResultExportError(f"{member_id} 的分段長度必須大於0")
         gap = _number(plan.gap, f"{member_id} 餘量")
-        if gap < 0:
-            raise DXFResultExportError(f"{member_id} 的餘量不可小於0")
         normalized.append(
             MemberExportPlan(
                 member_id,
@@ -720,6 +725,9 @@ def _normalize_plans(plans: Iterable[MemberExportPlan]) -> tuple[MemberExportPla
                 str(plan.result_id),
                 bool(plan.valid),
                 tuple(str(reason) for reason in plan.reasons),
+                plan.comparison_provenance,
+                plan.elevation_status,
+                plan.validation_state,
             )
         )
     conflicts = [
@@ -740,13 +748,152 @@ def _warning_text(plan: MemberExportPlan) -> str:
     return f"{role_label} {plan.member_id}\n不合法：\n{reasons}"
 
 
+@dataclass(frozen=True)
+class _ExpectedSupportSource:
+    member_id: str
+    result_id: str
+    point: tuple[float, float]
+    text: str
+    role: str = 'strut'
+
+
+def _draw_support_sources(document, plans, bindings) -> tuple[_ExpectedSupportSource, ...]:
+    supports = sorted((plan for plan in plans if plan.role == "strut" or plan.elevation_status),
+                      key=lambda plan: (plan.member_id, plan.result_id))
+    if not supports:
+        return ()
+    style = document.styles.new(SOURCE_TEXT_STYLE, dxfattribs={"font": WARNING_FONT_FILE})
+    style.set_extended_font_data(WARNING_FONT_FAMILY)
+    expected = []
+    occupied = []
+    for plan in supports:
+        binding = bindings[(plan.role, plan.member_id)]
+        dx = binding.world_end[0] - binding.world_start[0]
+        dy = binding.world_end[1] - binding.world_start[1]
+        length = math.hypot(dx, dy)
+        midpoint = tuple((a+b)/2 for a,b in zip(binding.world_start, binding.world_end))
+        offset = WARNING_TEXT_OFFSET_MM
+        while True:
+            point = (midpoint[0]+dy/length*offset, midpoint[1]-dx/length*offset)
+            if all(math.dist(point, other) >= WARNING_TEXT_COLLISION_RADIUS_MM for other in occupied):
+                break
+            offset += WARNING_TEXT_STACK_SPACING_MM
+        occupied.append(point)
+        label = (plan.comparison_provenance.label if plan.comparison_provenance else LEGACY_SOURCE_LABEL) if plan.role == 'strut' else ''
+        text = '\n'.join(value for value in (
+            f"{'支撐' if plan.role == 'strut' else '圍令'} {plan.member_id}", label, plan.elevation_status) if value)
+        layer = RESULT_SUPPORT_LAYER if plan.role == 'strut' else RESULT_WALER_LAYER
+        entity = document.modelspace().add_mtext(text.replace("\n", r"\P"), dxfattribs={
+            "layer": layer, "color": 256, "style": SOURCE_TEXT_STYLE,
+            "char_height": WARNING_TEXT_HEIGHT_MM, "width": WARNING_TEXT_WIDTH_MM})
+        entity.set_location(point, attachment_point=1)
+        _set_result_xdata(entity, plan, "support_semantics", 1)
+        expected.append(_ExpectedSupportSource(plan.member_id, plan.result_id, point, text, plan.role))
+    return tuple(expected)
+
+
+def _validate_support_sources(document, expected: Sequence[_ExpectedSupportSource]) -> None:
+    actual = {}
+    for entity in document.modelspace():
+        values = _xdata_values(entity)
+        if len(values) >= 5 and values[0] == RESULT_EXPORT_MARKER and values[4] == "support_semantics":
+            if len(values) != 6 or values[1] not in {'strut', 'waler'} or values[5] != 1:
+                raise DXFExportValidationError("支撐來源標示身分錯誤")
+            key = (values[1], values[2], values[3])
+            if key in actual:
+                raise DXFExportValidationError("支撐來源標示重複")
+            actual[key] = entity
+    if len(actual) != len(expected):
+        raise DXFExportValidationError("支撐來源標示筆數錯誤")
+    if not expected:
+        return
+    if SOURCE_TEXT_STYLE not in document.styles:
+        raise DXFExportValidationError("缺少支撐來源中文樣式")
+    style = document.styles.get(SOURCE_TEXT_STYLE)
+    if (str(style.dxf.font).casefold() != WARNING_FONT_FILE.casefold()
+            or style.get_extended_font_data()[0] != WARNING_FONT_FAMILY):
+        raise DXFExportValidationError("支撐來源中文字型錯誤")
+    for item in expected:
+        entity = actual.get((item.role, item.member_id, item.result_id))
+        if (entity is None or entity.dxftype() != "MTEXT"
+                or entity.dxf.layer != (RESULT_SUPPORT_LAYER if item.role == 'strut' else RESULT_WALER_LAYER)
+                or entity.dxf.style != SOURCE_TEXT_STYLE or entity.dxf.color != 256
+                or entity.plain_text() != item.text
+                or math.dist(tuple(entity.dxf.insert)[:2], item.point) > WORLD_COORDINATE_TOLERANCE_MM):
+            raise DXFExportValidationError("支撐來源標示內容或位置錯誤")
+
+
+def _known_invalid(plan):
+    return plan.validation_state == "failed" if plan.validation_state is not None else not plan.valid
+
+
+def _draw_validation_status(document, plans, bindings, rows, combination):
+    from bracing_optimizer.application.result_status import STATE_LABELS
+    if combination is None:
+        return ()
+    document.layers.new(RESULT_VALIDATION_STATUS_LAYER, dxfattribs={"color": 30})
+    _ensure_warning_text_style(document)
+    texts = [(f"目前組合：{STATE_LABELS[combination['state']]}\n{combination.get('reason', '')}", None)]
+    texts.extend((f"{row.member_id}：{STATE_LABELS[row.state]}\n{row.reason}",
+                  bindings.get(("strut" if row.member_kind == "support" else "waler", row.member_id)))
+                 for row in rows if row.state not in ("passed", "not_applicable"))
+    for plan in plans:
+        binding = bindings[(plan.role, plan.member_id)]
+        required = math.dist(binding.world_start, binding.world_end)
+        actual = sum(piece.length for piece in plan.pieces)
+        if actual != required:
+            texts.append((f"{plan.member_id}：需求 {required:g} mm／實際材料 {actual:g} mm／餘量 {required - actual:g} mm", binding))
+    occupied = []
+    expected = []
+    minimum_x = min(binding.world_start[0] for binding in bindings.values())
+    maximum_y = max(max(binding.world_start[1], binding.world_end[1]) for binding in bindings.values())
+    for index, (text, binding) in enumerate(texts):
+        if binding is None:
+            point = (minimum_x, maximum_y + WARNING_TEXT_OFFSET_MM + index * WARNING_TEXT_STACK_SPACING_MM)
+        else:
+            dx, dy = binding.world_end[0] - binding.world_start[0], binding.world_end[1] - binding.world_start[1]
+            length = math.hypot(dx, dy)
+            midpoint = ((binding.world_start[0] + binding.world_end[0]) / 2,
+                        (binding.world_start[1] + binding.world_end[1]) / 2)
+            distance = WARNING_TEXT_OFFSET_MM + WARNING_TEXT_STACK_SPACING_MM
+            point = (midpoint[0] - dy / length * distance, midpoint[1] + dx / length * distance)
+            while any(math.dist(point, old) < WARNING_TEXT_COLLISION_RADIUS_MM for old in occupied):
+                distance += WARNING_TEXT_STACK_SPACING_MM
+                point = (midpoint[0] - dy / length * distance, midpoint[1] + dx / length * distance)
+        occupied.append(point)
+        entity = document.modelspace().add_mtext(text.replace("\n", r"\P"), dxfattribs={
+            "layer": RESULT_VALIDATION_STATUS_LAYER, "color": 256, "style": WARNING_TEXT_STYLE,
+            "char_height": WARNING_TEXT_HEIGHT_MM, "width": WARNING_TEXT_WIDTH_MM})
+        entity.set_location(point, attachment_point=1)
+        expected.append((text, point))
+    return tuple(expected)
+
+
+def _validate_status(document, expected):
+    if expected:
+        if RESULT_VALIDATION_STATUS_LAYER not in document.layers or WARNING_TEXT_STYLE not in document.styles:
+            raise DXFExportValidationError("缺少結果驗證狀態圖層或中文字型")
+        style = document.styles.get(WARNING_TEXT_STYLE)
+        if (str(style.dxf.font).casefold() != WARNING_FONT_FILE.casefold()
+                or style.get_extended_font_data()[0] != WARNING_FONT_FAMILY):
+            raise DXFExportValidationError("結果驗證狀態中文字型錯誤")
+    entities = [entity for entity in document.modelspace() if entity.dxf.layer == RESULT_VALIDATION_STATUS_LAYER]
+    if len(entities) != len(expected):
+        raise DXFExportValidationError("結果驗證狀態文字數量錯誤")
+    for entity, (text, point) in zip(entities, expected):
+        if (entity.dxftype() != "MTEXT" or entity.plain_text() != text
+                or entity.dxf.style != WARNING_TEXT_STYLE or entity.dxf.color != 256
+                or math.dist(tuple(entity.dxf.insert)[:2], point) > WARNING_ANCHOR_TOLERANCE_MM):
+            raise DXFExportValidationError("結果驗證狀態文字或位置錯誤")
+
+
 def _draw_invalid_warnings(
     document,
     plans: Sequence[MemberExportPlan],
     bindings: Mapping[tuple[str, str], MemberBinding],
 ) -> tuple[_ExpectedWarning, ...]:
     invalid_plans = sorted(
-        (plan for plan in plans if not plan.valid),
+        (plan for plan in plans if _known_invalid(plan)),
         key=lambda plan: (plan.role, plan.member_id, plan.result_id),
     )
     if not invalid_plans:
@@ -986,6 +1133,7 @@ def _prepare_background_layers(
             PROJECT_STRUT_LAYER.casefold(),
             PROJECT_BRACE_LAYER.casefold(),
             WARNING_INVALID_RESULT_LAYER.casefold(),
+            RESULT_VALIDATION_STATUS_LAYER.casefold(),
         }
     )
     mappings: dict[tuple[str, str], str] = {}
@@ -1005,6 +1153,7 @@ def _prepare_background_layers(
                     RESULT_WALER_LAYER.casefold(),
                     RESULT_SUPPORT_LAYER.casefold(),
                     WARNING_INVALID_RESULT_LAYER.casefold(),
+            RESULT_VALIDATION_STATUS_LAYER.casefold(),
                 }
             )
             if valid:
@@ -1146,7 +1295,7 @@ def _new_clean_document(
             PROJECT_BRACE_LAYER,
             dxfattribs={"color": 5, "linetype": "Continuous"},
         )
-    if any(not plan.valid for plan in plans):
+    if any(_known_invalid(plan) for plan in plans):
         document.layers.new(
             WARNING_INVALID_RESULT_LAYER,
             dxfattribs={"color": 1, "linetype": "Continuous"},
@@ -1489,7 +1638,7 @@ def _validate_invalid_warnings(
             raise DXFExportValidationError(
                 "全合法輸出不應建立 invalid warning 圖層"
             )
-        if WARNING_TEXT_STYLE in document.styles:
+        if WARNING_TEXT_STYLE in document.styles and RESULT_VALIDATION_STATUS_LAYER not in document.layers:
             raise DXFExportValidationError(
                 "全合法輸出不應建立 warning 文字樣式"
             )
@@ -1780,6 +1929,8 @@ def _write_clean_export(
     expected_results: Sequence[_ExpectedResultEntity],
     expected_warnings: Sequence[_ExpectedWarning],
     export_mode: DXFExportMode,
+    expected_sources: Sequence[_ExpectedSupportSource] = (),
+    expected_status=(),
 ) -> _CleanValidationResult:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     temporary_path = _unique_sibling_temp_path(output_path)
@@ -1811,6 +1962,8 @@ def _write_clean_export(
             expected_results,
         )
         _validate_invalid_warnings(reread, expected_warnings)
+        _validate_support_sources(reread, expected_sources)
+        _validate_status(reread, expected_status)
     except Exception as exc:
         raise _validation_failure(
             f"最終驗證失敗：{exc}",
@@ -1845,6 +1998,8 @@ def export_results_to_dxf(
     export_mode: DXFExportMode | str,
     background_state: Mapping[str, Any] | None = None,
     options: DXFExportOptions | None = None,
+    status_rows=(),
+    combination=None,
 ) -> DXFExportReport:
     """Create a clean DXF from current Project geometry and Solver results."""
 
@@ -1884,15 +2039,8 @@ def export_results_to_dxf(
     for plan in normalized_plans:
         binding = bindings[(plan.role, plan.member_id)]
         drawing_length = math.dist(binding.world_start, binding.world_end)
-        configured_length = sum(piece.length for piece in plan.pieces) + plan.gap
-        tolerance = max(2.0, drawing_length * 0.0001)
         if drawing_length <= 1e-9:
             raise DXFResultExportError(f"{plan.member_id} 的工程線長度為0")
-        if abs(configured_length - drawing_length) > tolerance:
-            raise DXFResultExportError(
-                f"{plan.member_id} 的配置總長 {configured_length:g} mm 與 "
-                f"工程線長 {drawing_length:g} mm 不一致，無法正確放置標註"
-            )
 
     if export_mode is DXFExportMode.SOURCE_BACKED:
         background_segments, background_warnings = _extract_background_segments(
@@ -1919,6 +2067,8 @@ def export_results_to_dxf(
         normalized_plans,
         bindings,
     )
+    expected_sources = _draw_support_sources(document, normalized_plans, bindings)
+    expected_status = _draw_validation_status(document, normalized_plans, bindings, status_rows, combination)
     validation = _write_clean_export(
         document,
         output_path,
@@ -1927,6 +2077,8 @@ def export_results_to_dxf(
         expected_results,
         expected_warnings,
         export_mode,
+        expected_sources=expected_sources,
+        expected_status=expected_status,
     )
     background_counts = tuple(
         sorted(Counter(item.role for item in prepared_background).items())

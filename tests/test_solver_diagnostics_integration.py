@@ -2,6 +2,8 @@ import json
 import unittest
 from types import SimpleNamespace
 
+from bracing_optimizer.algorithms.support import SupportConfig
+
 from bracing_optimizer.application.optimize_support_zone import OptimizeSupportZone
 from bracing_optimizer.application.solver_input_builder import SolverInputBuildError
 from bracing_optimizer.algorithms.solver_search import (
@@ -25,7 +27,7 @@ def candidate_status(
     invalid_reasons=None,
 ):
     return {
-        "config": SimpleNamespace(support_id=support_id),
+        "config": SupportConfig(support_id, 10000, [], []),
         "actual_valid_count": actual_count,
         "diagnostics": {
             "diagnostics": {

@@ -1,3 +1,4 @@
+from bracing_optimizer.algorithms.support import JackPlacement
 import unittest
 
 from bracing_optimizer.algorithms.support import SupportConfig
@@ -12,7 +13,7 @@ def config(support_id, *, target_jack_region=2):
         total_length=10_000,
         pile_centers=[2_000, 8_000],
         waler_centers=[0, 10_000],
-        target_jack_region=target_jack_region,
+        target_jack_regions=(target_jack_region,),
         steel_lengths=[4_000, 5_000],
     )
 

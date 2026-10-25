@@ -347,6 +347,32 @@ class DxfReviewWorkflowTests(unittest.TestCase):
         self.assertIs(workflow.world_result, before)
         self.assertEqual(workflow.world_result.walers[0].contact_face_state, "provisional")
 
+    def test_waler_repair_resolver_failure_keeps_all_live_workflow_state(self):
+        workflow = self.provisional_waler_workflow()
+        start_id, end_id, _mutation = workflow.add_cad_candidate_line(
+            "W14", (0.0, 50.0), (1000.0, 50.0)
+        )
+        before_world = workflow.world_result
+        before_result = workflow.result
+        before_revision = workflow.revision
+        before_confirmations = dict(workflow.review_confirmations)
+        before_store = copy.deepcopy(workflow.candidate_point_store.__dict__)
+
+        with patch(
+            "dxf_import.waler_engineering_line_repair.build_manual_member_terminal_evidence",
+            side_effect=RuntimeError("resolver failed"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "resolver failed"):
+                workflow.plan_waler_engineering_line_repair(
+                    "W14", start_id, end_id, "cad_manual"
+                )
+
+        self.assertIs(workflow.world_result, before_world)
+        self.assertIs(workflow.result, before_result)
+        self.assertEqual(workflow.revision, before_revision)
+        self.assertEqual(workflow.review_confirmations, before_confirmations)
+        self.assertEqual(workflow.candidate_point_store.__dict__, before_store)
+
     def test_waler_repair_commit_guards_fingerprint_and_exact_identity(self):
         workflow = self.provisional_waler_workflow()
         start_id, end_id, _mutation = workflow.add_cad_candidate_line(
@@ -643,7 +669,8 @@ class DxfReviewWorkflowTests(unittest.TestCase):
         self.assertEqual(calls, ["pause"])
 
     def test_pause_captures_layer_coordinate_and_mode(self):
-        result = empty_result(self.source)
+        result = replace(empty_result(self.source), layer_names=("0", "GRID"),
+                         layer_classification={"0": "ignore", "GRID": "auxiliary"})
         dialog = DXFImportDialog.__new__(DXFImportDialog)
         dialog.file_path = self.source
         dialog.importer = SimpleNamespace(
@@ -694,6 +721,49 @@ class DxfReviewWorkflowTests(unittest.TestCase):
         app._refresh_dxf_workflow_ui()
         self.assertFalse(app.dxf_start_import_button.managed)
         self.assertFalse(app.dxf_continue_import_button.managed)
+
+    def test_cached_and_disk_resume_create_fresh_collapsed_visibility_state(self):
+        for cached in (True, False):
+            with self.subTest(cached=cached):
+                app = self.app()
+                state = review_state(self.source)
+                result = empty_result(self.source) if cached else None
+                app.dxf_workflow_status = DxfWorkflowStatus.REVIEW
+                app.dxf_last_import_debug = state
+                app.dxf_review_session = (
+                    {"source_fingerprint": state["source_fingerprint"], "world_result": result}
+                    if cached else None
+                )
+                app.dxf_asset_status_report = DxfAssetManager().runtime_report(self.source)
+                instances = []
+                initial_states = []
+
+                class Dialog(DXFImportDialog):
+                    def __init__(self, *_args, **kwargs):
+                        self.tk = SimpleNamespace(BooleanVar=FakeVariable, StringVar=FakeVariable)
+                        self.ui_state = {
+                            "role_visibility": {"brace": False, "auxiliary": False},
+                            "show_source": False,
+                        }
+                        self._initialize_preview_visibility_state()
+                        instances.append(self)
+                        initial_states.append((
+                            self.preview_visibility_expanded,
+                            self.preview_visibility_summary_var.get(),
+                            self.show_source_var.get(),
+                            kwargs["initial_world_result"],
+                        ))
+
+                    def show(self):
+                        self.preview_visibility_expanded = True
+                        return DXFImportDialogOutcome("pause", state, "replace", result, result)
+
+                with patch("main.DXFImportDialog", Dialog):
+                    self.assertEqual(app._continue_dxf_import(), "pause")
+                    self.assertEqual(app._continue_dxf_import(), "pause")
+
+                self.assertIsNot(instances[0], instances[1])
+                self.assertEqual(initial_states, [(False, "已顯示 7/9", False, result)] * 2)
 
     def test_same_session_resume_passes_current_world_result(self):
         app = self.app()
@@ -905,7 +975,7 @@ class DxfReviewWorkflowTests(unittest.TestCase):
             source_file_fingerprint(managed_path),
             source_file_fingerprint(candidate),
         )
-        self.assertEqual(saved["schema_version"], 3)
+        self.assertEqual(saved["schema_version"], 5)
         self.assertEqual(
             saved["dxf_import_state"]["review_state_version"],
             2,

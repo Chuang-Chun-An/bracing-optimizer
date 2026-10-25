@@ -1,4 +1,6 @@
+from bracing_optimizer.algorithms.support import JackPlacement
 import unittest
+from bracing_optimizer.application.support_comparison import export_support_provenance
 from collections import Counter
 
 from bracing_optimizer.algorithms import support
@@ -156,8 +158,7 @@ class ProjectResultModelTests(unittest.TestCase):
             pieces=[("steel", 6000), ("jack", 600)],
             joints=[6000],
             gap=0,
-            jack_center=6300,
-            jack_region_id=2,
+            jack_placements=(JackPlacement(0, 6300, 2),),
             score=10,
             valid=True,
             material_spec="H400",
@@ -214,8 +215,7 @@ class ProjectResultModelTests(unittest.TestCase):
             pieces=[("steel", 8000)],
             joints=[],
             gap=0,
-            jack_center=0,
-            jack_region_id=1,
+            jack_placements=(JackPlacement(0, 0, 1),),
             score=0,
             valid=True,
             material_spec="H400",
@@ -258,8 +258,7 @@ class ProjectResultModelTests(unittest.TestCase):
             pieces=[("steel", 8000)],
             joints=[],
             gap=0,
-            jack_center=0,
-            jack_region_id=1,
+            jack_placements=(JackPlacement(0, 0, 1),),
             score=0,
             valid=True,
             reason="接頭落入禁止區",
@@ -410,8 +409,7 @@ class ProjectResultModelTests(unittest.TestCase):
             pieces=[("steel", 8000)],
             joints=[],
             gap=100,
-            jack_center=0,
-            jack_region_id=1,
+            jack_placements=(JackPlacement(0, 0, 1),),
             score=0,
             valid=True,
             material_spec="H400",
@@ -470,6 +468,7 @@ class ProjectResultModelTests(unittest.TestCase):
                     member_id="S1",
                     zoning="Z1",
                     piece_index=1,
+                    comparison_provenance=export_support_provenance("Z1", "S1", solution),
                     material_type="steel",
                     material_spec="H400",
                     length=6000,
@@ -480,6 +479,7 @@ class ProjectResultModelTests(unittest.TestCase):
                     member_id="S1",
                     zoning="Z1",
                     piece_index=2,
+                    comparison_provenance=export_support_provenance("Z1", "S1", solution),
                     material_type="jack",
                     material_spec="",
                     length=600,

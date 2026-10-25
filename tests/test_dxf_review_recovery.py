@@ -383,6 +383,83 @@ class CriticalMemberMatchingTests(unittest.TestCase):
         self.assertEqual(result.missing_saved_ids, ("S2",))
 
 
+class OriginalSourceMatchingTests(unittest.TestCase):
+    def source_case(self):
+        member = CriticalMemberMatchingTests.member
+        saved = CriticalMemberMatchingTests.saved(walers=(member('W1',handles=('AA',)),))
+        saved['layer_classification'] = {'STRUCTURE':'waler'}
+        saved['source_geometry'] = [
+            {'role':'waler','source_handle':'AA','source_layer':'STRUCTURE','source_entity_type':'HATCH',
+             'closed':False,'points':points}
+            for points in ([(0.,0.),(100.,0.)],[(0.,20.),(100.,20.)])]
+        candidate = CriticalMemberMatchingTests.candidate(walers=(member('NEW',handles=('AA',),
+            start=(0.,175.),end=(100.,175.)),))
+        candidate.layer_classification = dict(saved['layer_classification'])
+        candidate.source_geometry = copy.deepcopy(saved['source_geometry'])
+        return saved,candidate
+
+    def match(self,saved,candidate):
+        return match_critical_members(saved,candidate,geometry_tolerance_mm=1.,ambiguity_tolerance_mm=1.)
+
+    def test_original_sources_prove_identity_with_same_geometry_tolerance_and_no_mutation(self):
+        saved,candidate = self.source_case()
+        before = copy.deepcopy(saved)
+        candidate.source_geometry.reverse()
+        for part in candidate.source_geometry:
+            part['points'].reverse()
+            part['points'] = [(x+1.,y) for x,y in part['points']]
+        result = self.match(saved,candidate)
+        self.assertTrue(result.compatible)
+        self.assertEqual(result.matches[0].match_kind,'source_geometry')
+        self.assertEqual(result.matches[0].geometry_error_mm,1.)
+        self.assertEqual(saved,before)
+        candidate.source_geometry[0]['points'][0] = (102.,20.)
+        self.assertFalse(self.match(saved,candidate).compatible)
+
+    def test_incomplete_changed_or_illegal_source_evidence_cannot_replace_world_line_proof(self):
+        for mutation in ('missing','extra','role','group','layer','entity_type','closed','nonfinite','bool',
+                         'missing_root','subset','reuse_part','no_usage'):
+            saved,candidate = self.source_case()
+            with self.subTest(mutation=mutation):
+                if mutation=='missing':candidate.source_geometry.pop()
+                elif mutation=='extra':candidate.source_geometry.append(copy.deepcopy(candidate.source_geometry[0]))
+                elif mutation=='role':candidate.source_geometry[0]['role']='strut'
+                elif mutation=='group':candidate.layer_classification['STRUCTURE']='waler_secondary'
+                elif mutation=='layer':candidate.source_geometry[0]['source_layer']='OTHER'
+                elif mutation=='entity_type':candidate.source_geometry[0]['source_entity_type']='LINE'
+                elif mutation=='closed':candidate.source_geometry[0]['closed']=True
+                elif mutation=='nonfinite':candidate.source_geometry[0]['points'][0]=(float('nan'),0.)
+                elif mutation=='bool':candidate.source_geometry[0]['points'][0]=(True,0.)
+                elif mutation=='missing_root':
+                    saved['converted']['walers'][0]['source_handles']=['AA','BB']
+                    candidate.walers[0]['source_handles']=['AA','BB']
+                elif mutation=='subset':candidate.walers[0]['source_handles']=['AA','BB']
+                elif mutation=='reuse_part':candidate.source_geometry[1]=copy.deepcopy(candidate.source_geometry[0])
+                else:del saved['layer_classification']
+                self.assertFalse(self.match(saved,candidate).compatible)
+
+    def test_source_proof_keeps_ambiguity_and_candidate_is_never_reused(self):
+        saved,candidate = self.source_case()
+        candidate.walers = (candidate.walers[0],dict(candidate.walers[0],id='ANOTHER'))
+        self.assertEqual(self.match(saved,candidate).ambiguous_saved_ids,('W1',))
+        candidate.walers = candidate.walers[:1]
+        saved['converted']['walers'].append(dict(saved['converted']['walers'][0],id='W2'))
+        result = self.match(saved,candidate)
+        self.assertEqual(len(result.matches),1)
+        self.assertEqual(result.missing_saved_ids,('W2',))
+
+    def test_closed_source_geometry_accepts_rotated_or_reversed_vertex_order(self):
+        saved,candidate = self.source_case()
+        part = saved['source_geometry'][0]
+        part.update(closed=True,points=[(0.,0.),(100.,0.),(100.,20.),(0.,20.)])
+        saved['source_geometry']=[part]
+        other = copy.deepcopy(part)
+        points = list(reversed(other['points']))
+        other['points'] = points[2:]+points[:2]
+        candidate.source_geometry=[other]
+        self.assertTrue(self.match(saved,candidate).compatible)
+
+
 class ManualOverrideRebindTests(unittest.TestCase):
     @staticmethod
     def formal_override(handles=("OLD",)):

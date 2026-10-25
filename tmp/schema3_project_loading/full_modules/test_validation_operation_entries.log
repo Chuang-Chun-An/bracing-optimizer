@@ -1,0 +1,15 @@
+test_basic_errors_block_all_four_entries_without_snapshot (test_validation_operation_entries.ValidationOperationEntryTests.test_basic_errors_block_all_four_entries_without_snapshot) ... ok
+test_fixed_neighbor_target_does_not_block_single_support (test_validation_operation_entries.ValidationOperationEntryTests.test_fixed_neighbor_target_does_not_block_single_support) ... ok
+test_missing_waler_lengths_block_only_selected_or_global (test_validation_operation_entries.ValidationOperationEntryTests.test_missing_waler_lengths_block_only_selected_or_global) ... ok
+test_modal_mutation_is_rechecked_before_snapshot (test_validation_operation_entries.ValidationOperationEntryTests.test_modal_mutation_is_rechecked_before_snapshot) ... ok
+test_other_zone_preparation_does_not_block_selected_zone (test_validation_operation_entries.ValidationOperationEntryTests.test_other_zone_preparation_does_not_block_selected_zone) ... ok
+test_single_support_without_results_opens_initial_session_and_preserves_state (test_validation_operation_entries.ValidationOperationEntryTests.test_single_support_without_results_opens_initial_session_and_preserves_state) ... ok
+test_single_support_without_zoning_shows_preparation_reason (test_validation_operation_entries.ValidationOperationEntryTests.test_single_support_without_zoning_shows_preparation_reason) ... ok
+test_support_target_problem_allows_both_waler_entries_without_mutating_state (test_validation_operation_entries.ValidationOperationEntryTests.test_support_target_problem_allows_both_waler_entries_without_mutating_state) ... ok
+test_target_selection_cancel_creates_no_snapshot (test_validation_operation_entries.ValidationOperationEntryTests.test_target_selection_cancel_creates_no_snapshot) ... ok
+test_valid_input_change_during_waler_selection_requires_reopen (test_validation_operation_entries.ValidationOperationEntryTests.test_valid_input_change_during_waler_selection_requires_reopen) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.709s
+
+OK

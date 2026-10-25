@@ -1,6 +1,9 @@
+from tests.elevation_fixtures import same_plane_project
+from bracing_optimizer.algorithms.support import JackPlacement
 import unittest
 from unittest.mock import patch
 
+from tests.support_comparison_fixtures import make_declared_solution, build_declared_solution
 from bracing_optimizer.algorithms import support, wales
 from bracing_optimizer.application.plan_editing import (
     SupportPlanEditing,
@@ -25,9 +28,16 @@ class PlanEditingTests(unittest.TestCase):
         def build_one(self, _project_data, support_id):
             return self.configs.get(str(support_id))
 
+        def build_zone(self, _project_data, zoning):
+            return self.build_geometry_zone(_project_data,zoning)
+
+        def build_geometry_zone(self, _project_data, zoning):
+            from tests.support_comparison_fixtures import zone_from_configs
+            return zone_from_configs(tuple(self.configs.values()),zoning)
+
     @staticmethod
     def project_data():
-        return ProjectDataModel(
+        return same_plane_project(
             walers=[{
                 "WalerID": "W1",
                 "StartX": 0,
@@ -62,6 +72,154 @@ class PlanEditingTests(unittest.TestCase):
         self.assertTrue(plan["valid"])
         self.assertTrue(plan["legality"]["valid"])
         self.assertNotIn("custom", plan)
+
+    def test_waler_editing_stages_changed_result_without_mutating_source(self):
+        source = {
+            "waler_id": "W1",
+            "option_index": 2,
+            "material_spec": "H400",
+            "required_length": 12000,
+            "ratio_targets": {"short": 0.2, "mid": 0.5, "long": 0.3},
+            "selected_plan": {
+                "segments": [6000, 6000],
+                "custom": True,
+            },
+            "custom": True,
+            "custom_label": "舊標示",
+            "source_result_id": "legacy",
+        }
+
+        staged = WalerPlanEditing(self.project_data()).stage_edit(
+            source,
+            [6000, 6000, 6000],
+        )
+
+        self.assertTrue(staged.changed)
+        self.assertIsNot(staged.result, source)
+        self.assertEqual(source["selected_plan"]["segments"], [6000, 6000])
+        self.assertEqual(staged.plan["segments"], [6000, 6000, 6000])
+        self.assertIs(staged.result["selected_plan"], staged.plan)
+        self.assertTrue(staged.result["manual_modified"])
+        self.assertEqual(staged.result["ratio_targets"], source["ratio_targets"])
+        for key in ("custom", "custom_label", "source_result_id"):
+            self.assertNotIn(key, staged.result)
+        self.assertNotIn("custom", staged.plan)
+
+    def test_waler_editing_same_ordered_segments_is_no_op(self):
+        source = {
+            "waler_id": "W1",
+            "material_spec": "H400",
+            "required_length": 12000,
+            "manual_modified": False,
+            "selected_plan": {
+                "segments": [6000, 6000],
+                "score": 999,
+                "valid": False,
+            },
+        }
+        editing = WalerPlanEditing(self.project_data())
+
+        with patch.object(editing, "recalculate") as recalculate:
+            staged = editing.stage_edit(source, [6000.0, 6000])
+
+        self.assertFalse(staged.changed)
+        self.assertIs(staged.result, source)
+        self.assertIs(staged.plan, source["selected_plan"])
+        recalculate.assert_not_called()
+
+        source["manual_modified"] = True
+        source["selected_plan"]["score"] = -1
+        repeated = editing.stage_edit(source, [6000, 6000])
+        self.assertFalse(repeated.changed)
+
+    def test_waler_editing_stages_engineering_invalid_result(self):
+        source = {
+            "waler_id": "W1",
+            "material_spec": "H400",
+            "required_length": 12000,
+            "selected_plan": {"segments": [6000, 6000]},
+        }
+
+        staged = WalerPlanEditing(self.project_data()).stage_edit(
+            source,
+            [6000],
+        )
+
+        self.assertTrue(staged.changed)
+        self.assertFalse(staged.plan["legality"]["valid"])
+        self.assertTrue(staged.result["manual_modified"])
+        self.assertEqual(source["selected_plan"]["segments"], [6000, 6000])
+
+    def test_waler_editing_stage_failure_does_not_mutate_source(self):
+        source = {
+            "waler_id": "W1",
+            "material_spec": "H400",
+            "required_length": 12000,
+            "selected_plan": {"segments": [6000, 6000]},
+        }
+        editing = WalerPlanEditing(self.project_data())
+
+        with patch.object(
+            editing,
+            "recalculate",
+            side_effect=ValueError("重算失敗"),
+        ):
+            with self.assertRaisesRegex(ValueError, "重算失敗"):
+                editing.stage_edit(source, [6000])
+
+        self.assertEqual(source["selected_plan"]["segments"], [6000, 6000])
+        self.assertNotIn("manual_modified", source)
+
+    def test_waler_semantic_baseline_tracks_only_target_recalculation_state(self):
+        result = {
+            "waler_id": "W1",
+            "option_index": 1,
+            "material_spec": "H400",
+            "required_length": 12000,
+            "forbidden_points": [3000],
+            "selected_plan": {
+                "segments": [6000, 6000],
+                "score": 10,
+                "valid": True,
+            },
+        }
+        editing = WalerPlanEditing(self.project_data())
+        baseline = editing.semantic_baseline("W1-方案1", result)
+
+        metadata_only = {
+            **result,
+            "manual_modified": True,
+            "last_calculated_time": "later",
+            "selected_plan": {
+                **result["selected_plan"],
+                "score": -999,
+                "valid": False,
+                "joints": [1],
+            },
+        }
+        self.assertTrue(editing.semantic_baseline_matches(
+            "W1-方案1",
+            metadata_only,
+            baseline,
+        ))
+
+        for changed in (
+            {**result, "selected_plan": {"segments": [6000, 5000]}},
+            {**result, "forbidden_points": [4000]},
+            {**result, "required_length": 13000},
+        ):
+            with self.subTest(changed=changed):
+                self.assertFalse(editing.semantic_baseline_matches(
+                    "W1-方案1",
+                    changed,
+                    baseline,
+                ))
+
+        self.assertFalse(editing.semantic_baseline_matches(
+            "W1-方案2",
+            dict(result),
+            baseline,
+        ))
 
     def test_waler_recalculation_clears_legacy_tail_adjustment_and_shim(self):
         legacy_plan = {
@@ -128,7 +286,7 @@ class PlanEditingTests(unittest.TestCase):
                 )
 
     def test_waler_manual_and_automatic_share_16450_tail_projection(self):
-        project_data = ProjectDataModel(
+        project_data = same_plane_project(
             walers=[{
                 "WalerID": "W1",
                 "StartX": 0,
@@ -424,8 +582,7 @@ class PlanEditingTests(unittest.TestCase):
             pieces=[("steel", 6000)],
             joints=[],
             gap=0,
-            jack_center=3000,
-            jack_region_id=1,
+            jack_placements=(JackPlacement(0, 3000, 1),),
             score=10,
             valid=True,
         )
@@ -453,7 +610,7 @@ class PlanEditingTests(unittest.TestCase):
             total_length=11600,
             pile_centers=[],
             waler_centers=[],
-            target_jack_region=1,
+            target_jack_regions=(1,),
             material_spec="H400",
             steel_lengths=[5000, 6000],
             shared_layout_group=shared_layout_group,
@@ -468,7 +625,9 @@ class PlanEditingTests(unittest.TestCase):
 
     def support_editing(self, *configs):
         return SupportPlanEditing(
-            project_data=object(),
+            project_data=same_plane_project(struts=[{'StrutID':c.support_id,'Zoning':'Z1','SharedLayoutGroup':c.shared_layout_group,
+                'StartX':0, 'EndX':c.total_length, 'StartY':index*1000, 'EndY':index*1000}
+                for index, c in enumerate(configs)]),
             support_input_builder=self.StaticSupportBuilder(configs),
         )
 
@@ -484,10 +643,74 @@ class PlanEditingTests(unittest.TestCase):
         self.assertEqual(options.default_steel_length, 5000)
         self.assertEqual(options.default_shim_length, 150)
 
+    def test_support_semantic_baseline_tracks_target_and_shared_partner_only(self):
+        first_config = self.support_config("S1", "G1")
+        second_config = self.support_config("S2", "G1")
+        unrelated_config = self.support_config("S3")
+        solution = make_declared_solution([
+            self.support_plan(first_config),
+            self.support_plan(second_config),
+            self.support_plan(unrelated_config),
+        ])
+        editing = self.support_editing(first_config, second_config)
+        baseline = editing.semantic_baseline(solution, "S1")
+
+        unrelated_changed = make_declared_solution([
+            self.support_plan(first_config),
+            self.support_plan(second_config),
+            self.support_plan(
+                unrelated_config,
+                [("steel", 5000), ("jack", 600), ("steel", 6000)],
+            ),
+        ])
+        unrelated_changed.total_score = 12345
+        self.assertTrue(editing.semantic_baseline_matches(
+            unrelated_changed,
+            baseline,
+        ))
+
+        for changed_id in ("S1", "S2"):
+            plans = [
+                self.support_plan(first_config),
+                self.support_plan(second_config),
+                self.support_plan(unrelated_config),
+            ]
+            target = next(
+                plan for plan in plans if plan.support_id == changed_id
+            )
+            target.pieces = [
+                ("steel", 5000),
+                ("jack", 600),
+                ("steel", 6000),
+            ]
+            with self.subTest(changed_id=changed_id):
+                self.assertFalse(editing.semantic_baseline_matches(
+                    make_declared_solution(plans),
+                    baseline,
+                ))
+
+    def test_support_semantic_baseline_detects_group_membership_change(self):
+        first_config = self.support_config("S1", "G1")
+        second_config = self.support_config("S2", "G1")
+        solution = make_declared_solution([
+            self.support_plan(first_config),
+            self.support_plan(second_config),
+        ])
+        editing = self.support_editing(first_config, second_config)
+        baseline = editing.semantic_baseline(solution, "S1")
+
+        replacement_config = self.support_config("S2", "G2")
+        replaced = make_declared_solution([
+            self.support_plan(first_config),
+            self.support_plan(replacement_config),
+        ])
+
+        self.assertFalse(editing.semantic_baseline_matches(replaced, baseline))
+
     def test_support_editing_same_normalized_layout_is_no_op(self):
         config = self.support_config()
         original_plan = self.support_plan(config)
-        solution = support.make_global_solution([original_plan])
+        solution = make_declared_solution([original_plan])
         editing = self.support_editing(config)
 
         with (
@@ -519,8 +742,8 @@ class PlanEditingTests(unittest.TestCase):
         second_config = self.support_config("S2", "G1")
         first_plan = self.support_plan(first_config)
         second_plan = self.support_plan(second_config)
-        solution = support.make_global_solution([first_plan, second_plan])
-        editing = self.support_editing(first_config)
+        solution = make_declared_solution([first_plan, second_plan])
+        editing = self.support_editing(first_config, second_config)
 
         result = editing.stage_edit(solution, "S1", list(first_plan.pieces))
 
@@ -542,7 +765,7 @@ class PlanEditingTests(unittest.TestCase):
             ("jack", 600),
             ("steel", 6000),
         ]
-        solution = support.make_global_solution([
+        solution = make_declared_solution([
             self.support_plan(first_config, requested_pieces),
             self.support_plan(second_config, different_pieces),
         ])
@@ -560,7 +783,7 @@ class PlanEditingTests(unittest.TestCase):
     def test_support_editing_stages_single_plan_without_mutating_source(self):
         config = self.support_config()
         original_plan = self.support_plan(config)
-        solution = support.make_global_solution([original_plan])
+        solution = make_declared_solution([original_plan])
         editing = self.support_editing(config)
         new_pieces = [("steel", 5000), ("jack", 600), ("steel", 6000)]
 
@@ -576,7 +799,7 @@ class PlanEditingTests(unittest.TestCase):
 
     def test_support_editing_applies_invalid_engineering_layout_for_review(self):
         config = self.support_config()
-        solution = support.make_global_solution([self.support_plan(config)])
+        solution = make_declared_solution([self.support_plan(config)])
         editing = self.support_editing(config)
 
         result = editing.stage_edit(
@@ -601,7 +824,7 @@ class PlanEditingTests(unittest.TestCase):
     def test_support_editing_saves_multiple_shims_with_count_only_reason(self):
         config = self.support_config()
         original_plan = self.support_plan(config)
-        solution = support.make_global_solution([original_plan])
+        solution = make_declared_solution([original_plan])
         editing = self.support_editing(config)
         pieces = [
             ("shim", 100),
@@ -624,7 +847,7 @@ class PlanEditingTests(unittest.TestCase):
     def test_support_editing_projects_core_size_issues_and_saves_invalid_plans(self):
         config = self.support_config()
         original_plan = self.support_plan(config)
-        solution = support.make_global_solution([original_plan])
+        solution = make_declared_solution([original_plan])
         editing = self.support_editing(config)
         cases = (
             (
@@ -661,7 +884,7 @@ class PlanEditingTests(unittest.TestCase):
     def test_support_editing_saves_forbidden_joint_as_invalid(self):
         config = self.support_config()
         original_plan = self.support_plan(config)
-        solution = support.make_global_solution([original_plan])
+        solution = make_declared_solution([original_plan])
         editing = self.support_editing(config)
         pieces = [("jack", 600), ("steel", 5000), ("steel", 6000)]
 
@@ -677,7 +900,7 @@ class PlanEditingTests(unittest.TestCase):
         config = self.support_config()
         config.from_waler_type = ""
         original_plan = self.support_plan(config)
-        solution = support.make_global_solution([original_plan])
+        solution = make_declared_solution([original_plan])
         editing = self.support_editing(config)
         pieces = [
             ("shim", 100),
@@ -699,7 +922,7 @@ class PlanEditingTests(unittest.TestCase):
     def test_support_editing_rejects_nonpositive_pieces_transactionally(self):
         config = self.support_config()
         original_plan = self.support_plan(config)
-        solution = support.make_global_solution([original_plan])
+        solution = make_declared_solution([original_plan])
         editing = self.support_editing(config)
 
         for length in (0, -100):
@@ -745,8 +968,7 @@ class PlanEditingTests(unittest.TestCase):
             pieces=legacy_pieces,
             joints=[100, 5100, 5700, 10700],
             gap=800,
-            jack_center=5400,
-            jack_region_id=1,
+            jack_placements=(JackPlacement(0, 5400, 1),),
             score=4800.0,
             valid=True,
             reason="",
@@ -788,7 +1010,7 @@ class PlanEditingTests(unittest.TestCase):
     def test_support_editing_recalculates_every_shared_layout_member(self):
         first_config = self.support_config("S1", "G1")
         second_config = self.support_config("S2", "G1")
-        solution = support.make_global_solution([
+        solution = make_declared_solution([
             self.support_plan(first_config),
             self.support_plan(second_config),
         ])
@@ -812,7 +1034,7 @@ class PlanEditingTests(unittest.TestCase):
     def test_support_editing_detects_each_supported_layout_change(self):
         config = self.support_config()
         original_plan = self.support_plan(config)
-        solution = support.make_global_solution([original_plan])
+        solution = make_declared_solution([original_plan])
         editing = self.support_editing(config)
         cases = {
             "add": [
@@ -859,7 +1081,7 @@ class PlanEditingTests(unittest.TestCase):
             ("jack", 600),
             ("steel", 6000),
         ]
-        solution = support.make_global_solution([
+        solution = make_declared_solution([
             self.support_plan(config, original_pieces)
         ])
         editing = self.support_editing(config)
@@ -885,7 +1107,7 @@ class PlanEditingTests(unittest.TestCase):
     def test_support_editing_rejects_unnormalizable_input_transactionally(self):
         config = self.support_config()
         original_plan = self.support_plan(config)
-        solution = support.make_global_solution([original_plan])
+        solution = make_declared_solution([original_plan])
         editing = self.support_editing(config)
 
         with self.assertRaisesRegex(ValueError, "類型或長度格式錯誤"):
@@ -904,11 +1126,12 @@ class PlanEditingTests(unittest.TestCase):
     def test_support_editing_missing_shared_member_config_is_transactional(self):
         first_config = self.support_config("S1", "G1")
         second_config = self.support_config("S2", "G1")
-        solution = support.make_global_solution([
+        solution = make_declared_solution([
             self.support_plan(first_config),
             self.support_plan(second_config),
         ])
-        editing = self.support_editing(first_config)
+        editing = self.support_editing(first_config, second_config)
+        editing.support_input_builder = self.StaticSupportBuilder([first_config])
         before = [list(plan.pieces) for plan in solution.plans]
 
         with self.assertRaisesRegex(ValueError, "S2"):
@@ -923,7 +1146,7 @@ class PlanEditingTests(unittest.TestCase):
     def test_support_analysis_exposes_rules_without_ui_recalculation(self):
         config = self.support_config()
         plan = self.support_plan(config)
-        solution = support.make_global_solution([plan])
+        solution = make_declared_solution([plan])
 
         analysis = SupportPlanEditing.analyze_plan(plan, [], solution)
         global_analysis = SupportPlanEditing.global_analysis(solution)
@@ -944,18 +1167,15 @@ class PlanEditingTests(unittest.TestCase):
 
     @staticmethod
     def geometry_project(rows):
-        return ProjectDataModel(
-            walers=[
-                {"WalerID": "W1", "material_spec": "H400"},
-                {"WalerID": "W2", "material_spec": "H400"},
-            ],
+        return same_plane_project(
+            walers=[],
             struts=[
                 {
-                    "FromWaler": "W1",
-                    "ToWaler": "W2",
+                    "FromWaler": "",
+                    "ToWaler": "",
                     "Zoning": "Z1",
                     "material_spec": "H400",
-                    "TargetJackRegion": 3,
+                    "JackCount": 1, "TargetJackRegions": [3],
                     **row,
                 }
                 for row in rows
@@ -975,7 +1195,7 @@ class PlanEditingTests(unittest.TestCase):
             total_length=sum(length for _kind, length in pieces),
             pile_centers=[],
             waler_centers=[],
-            target_jack_region=3,
+            target_jack_regions=(3,),
             material_spec="H400",
             steel_lengths=[5000, 6000],
             shared_layout_group=group,
@@ -1007,7 +1227,7 @@ class PlanEditingTests(unittest.TestCase):
             ("jack", 600),
             ("steel", 6000),
         ]
-        solution = support.make_global_solution([
+        solution = make_declared_solution([
             self.manual_plan(row["StrutID"], source_pieces[row["StrutID"]])
             for row in rows
         ])
@@ -1016,16 +1236,13 @@ class PlanEditingTests(unittest.TestCase):
         result = editing.stage_edit(solution, "S1", pieces_by_id["S1"])
 
         self.assertTrue(result.changed)
-        self.assertEqual(
-            [unit.unit_id for unit in result.solution._adjacency_units],
-            ["S1", "S2", "S3"],
-        )
-        self.assertEqual(
-            [item["support_id"] for item in result.neighbor_checks],
-            ["S2"],
-        )
-        self.assertEqual(result.solution.min_jack_distance, 4000)
-        self.assertTrue(result.solution.valid)
+        self.assertEqual(result.updated_support_ids, ("S1",))
+        self.assertEqual(result.neighbor_checks, ())
+        self.assertFalse(result.complete_assessment)
+        self.assertEqual(result.solution.total_score, solution.total_score)
+        self.assertEqual(result.solution.min_jack_distance, solution.min_jack_distance)
+        self.assertEqual(result.solution.plans[0], solution.plans[0])
+        self.assertEqual(result.solution.plans[2], solution.plans[2])
 
     def test_shared_lane_neighbors_are_only_external_units(self):
         rows = [
@@ -1050,20 +1267,17 @@ class PlanEditingTests(unittest.TestCase):
             ),
             self.manual_plan("B", [("steel", 6000), ("jack", 600), ("steel", 5000)]),
         ]
-        solution = support.make_global_solution(plans)
+        solution = make_declared_solution(plans)
         editing = SupportPlanEditing(project, SupportInputBuilder())
 
         result = editing.stage_edit(solution, "G-A", shared_pieces)
 
         self.assertTrue(result.changed)
-        self.assertEqual(
-            {item["support_id"] for item in result.neighbor_checks},
-            {"A", "B"},
-        )
-        self.assertFalse(any(
-            item["support_id"] in {"G-A", "G-B", "G-A、G-B"}
-            for item in result.neighbor_checks
-        ))
+        self.assertEqual(result.neighbor_checks, ())
+        self.assertFalse(result.complete_assessment)
+        self.assertEqual(set(result.updated_support_ids), {"G-A", "G-B"})
+        self.assertEqual(result.solution.plans[0], solution.plans[0])
+        self.assertEqual(result.solution.plans[3], solution.plans[3])
 
     def test_invalid_project_geometry_rejects_staged_edit_transactionally(self):
         rows = [
@@ -1076,7 +1290,7 @@ class PlanEditingTests(unittest.TestCase):
         original = self.manual_plan(
             "S1", [("steel", 5000), ("jack", 600), ("steel", 6000)]
         )
-        solution = support.make_global_solution([original])
+        solution = make_declared_solution([original])
         editing = SupportPlanEditing(project, SupportInputBuilder())
         before = list(solution.plans[0].pieces)
 
@@ -1110,22 +1324,22 @@ class PlanEditingTests(unittest.TestCase):
             "S2", [("steel", 5000), ("jack", 600), ("steel", 6000)],
             group="G1",
         )
-        second.jack_center += 200
+        item = second.jack_placements[0]
+        second.jack_placements = (JackPlacement(item.piece_index, item.center + 200, item.region_id),)
         solution = support.GlobalSolution(
             plans=[normal, first, second], total_score=1, valid=True
         )
         editing = SupportPlanEditing(project, SupportInputBuilder())
 
-        with self.assertRaises(support.SupportUnitAssemblyError) as caught:
-            editing.stage_edit(
-                solution,
-                "A",
-                [("steel", 6000), ("jack", 600), ("steel", 5000)],
-            )
-
-        self.assertEqual(caught.exception.code, "SHARED_JACK_INVARIANT_VIOLATION")
+        result = editing.stage_edit(solution, "A", [("steel", 6000), ("jack", 600), ("steel", 5000)])
+        self.assertTrue(result.changed)
+        self.assertEqual(result.updated_support_ids, ("A",))
+        self.assertFalse(result.complete_assessment)
+        self.assertEqual(result.neighbor_checks, ())
+        self.assertEqual(result.solution.plans[2].jack_placements, second.jack_placements)
         self.assertEqual(solution.total_score, 1)
-        self.assertEqual(solution.plans[0].support_id, "A")
+        self.assertEqual(solution.plans[0].pieces, normal.pieces)
+
 
 
 if __name__ == "__main__":

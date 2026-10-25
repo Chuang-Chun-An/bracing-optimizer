@@ -76,7 +76,7 @@
 
 這些快捷鍵 SHALL只在目前focus widget屬於主視窗root時生效。當DXF Review、Solver或其他child `Toplevel`取得focus時，快捷鍵 MUST NOT觸發主視窗New、Open、Save或Save As。實作 MUST NOT使用`bind_all`或其他process-global binding；主視窗表格的inline editor仍屬主視窗focus範圍。
 
-Save與Save As在進入既有save workflow前 SHALL共用一個active-editor completion gate。若主視窗表格有尚未確認的inline edit，系統 MUST先以既有`_finish_edit()`相同的解析、validation、必要確認、commit與post-processing規則完成編輯；只有提交成功或no-op時才可繼續Save或Save As。實作不得依賴menu或快捷鍵自然觸發`FocusOut`。
+Save與Save As在進入既有save workflow前 SHALL共用active-editor completion gate。工程inline尚未結束時 SHALL 先將輸入帶回同一構件草稿，不逐欄提交；存在未套用工程草稿時 SHALL 明確提供套用後繼續、放棄修改後繼續、留在編輯。選套用須完整驗證及原子採用成功或no-op才繼續，明確放棄則以正式值繼續，留在編輯則停止；不依賴FocusOut隱式提交。材料／庫存等非工程inline仍 SHALL 沿既有解析、驗證與提交規則收尾。選單及快捷鍵 SHALL 共用同一草稿守衛。
 
 #### Scenario: 選單與快捷鍵執行相同 New
 
@@ -98,18 +98,18 @@ Save與Save As在進入既有save workflow前 SHALL共用一個active-editor com
 
 #### Scenario: 合法的未確認值必須納入 Save
 
-- **WHEN** 主視窗表格inline editor含有尚未確認但合法的新值，使用者執行選單Save、選單Save As、`Ctrl+S`或`Ctrl+Shift+S`
-- **THEN** 系統 SHALL先依既有cell-edit規則提交該值並關閉editor
+- **WHEN** 主視窗表格inline editor含有尚未確認但合法的新值，使用者執行選單Save、選單Save As、`Ctrl+S`或`Ctrl+Shift+S`；工程草稿另明確選擇套用後繼續
+- **THEN** 工程欄位 SHALL 先帶回整筆草稿並沿完整套用規則採用及關閉editor；非工程欄位仍依原cell-edit規則提交
 - **AND** 只有完成提交後才可建立save payload或進入Save As命名流程
 - **AND** 本次成功儲存的payload MUST包含剛提交的新值
 
 #### Scenario: 不合法的未確認值必須取消 Save
 
-- **WHEN** active inline editor中的pending值未通過既有cell-edit validation
+- **WHEN** 選擇套用後繼續但完整工程草稿非法，或非工程inline pending值未通過既有cell-edit validation
 - **THEN** 系統 SHALL顯示既有輸入錯誤提示並取消本次Save或Save As
 - **AND** persistence及Save As命名流程 MUST NOT被呼叫
 - **AND** 既有Project檔案、model與進入completion gate前的dirty state MUST維持不變
-- **AND** editor SHALL保留pending文字並繼續可供使用者修正
+- **AND** 工程草稿或非工程editor SHALL 保留pending文字供使用者修正
 
 #### Scenario: Edit 成功但後續 Save 未完成
 
@@ -134,6 +134,10 @@ Save與Save As在進入既有save workflow前 SHALL共用一個active-editor com
 - **WHEN** 目前focus widget的top-level為主視窗root，包括主視窗表格inline editor
 - **THEN** 對應快捷鍵 SHALL依目前command state呼叫與File選單相同的handler
 - **AND** 實作 MUST NOT依賴`bind_all`
+
+#### Scenario: 儲存前明確放棄或留在編輯
+- **WHEN** 工程草稿存在，使用者在Save／Save As守衛選擇放棄修改後繼續或留在編輯
+- **THEN** 放棄 SHALL 清除整筆草稿並以正式資料進入儲存；留在編輯 SHALL 停止，不呼叫persistence或Save As命名，兩者均不自動提交子設定
 
 ### Requirement: Open 必須使用 Project 單選視窗
 

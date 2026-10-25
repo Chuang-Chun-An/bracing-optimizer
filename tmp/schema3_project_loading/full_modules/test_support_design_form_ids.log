@@ -1,0 +1,15 @@
+test_changed_material_membership_catalog_or_geometry_is_not_a_pure_rename (test_support_design_form_ids.FormIdHistoryTests.test_changed_material_membership_catalog_or_geometry_is_not_a_pure_rename) ... ok
+test_current_verdicts_proof_and_all_history_survive_without_evaluation (test_support_design_form_ids.FormIdHistoryTests.test_current_verdicts_proof_and_all_history_survive_without_evaluation) ... ok
+test_main_commit_is_dirty_preserves_cache_and_does_not_schedule_validation (test_support_design_form_ids.FormIdHistoryTests.test_main_commit_is_dirty_preserves_cache_and_does_not_schedule_validation) ... ok
+test_missing_or_stale_proof_never_revalidates_green (test_support_design_form_ids.FormIdHistoryTests.test_missing_or_stale_proof_never_revalidates_green) ... ok
+test_old_validation_worker_and_stale_design_baseline_cannot_commit (test_support_design_form_ids.FormIdHistoryTests.test_old_validation_worker_and_stale_design_baseline_cannot_commit) ... ok
+test_renaming_back_before_commit_is_no_op_and_preserves_dirty_and_cache (test_support_design_form_ids.FormIdHistoryTests.test_renaming_back_before_commit_is_no_op_and_preserves_dirty_and_cache) ... ok
+test_same_material_reference_edge_change_is_still_pending (test_support_design_form_ids.FormIdHistoryTests.test_same_material_reference_edge_change_is_still_pending) ... ok
+test_custom_id_renames_all_references_without_changing_other_data (test_support_design_form_ids.FormIdValueTests.test_custom_id_renames_all_references_without_changing_other_data) ... ok
+test_invalid_ids_do_not_mutate_and_same_id_is_no_op (test_support_design_form_ids.FormIdValueTests.test_invalid_ids_do_not_mutate_and_same_id_is_no_op) ... ok
+test_unused_form_and_case_sensitive_ids_are_independent (test_support_design_form_ids.FormIdValueTests.test_unused_form_and_case_sensitive_ids_are_independent) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.949s
+
+OK

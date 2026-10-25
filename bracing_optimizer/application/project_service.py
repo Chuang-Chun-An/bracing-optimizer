@@ -89,6 +89,7 @@ class ApplyDxfReviewRequest:
     current_workflow_status: DxfWorkflowStatus
     import_mode: str
     review_result: ProjectRowsSource
+    review_state: Mapping[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -100,6 +101,7 @@ class ApplyDxfReviewResult:
     clear_solver_memory: bool
     clear_support_candidate_cache: bool
     dirty_reason: str
+    dxf_import_state: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -302,25 +304,35 @@ class ProjectService:
             raise ValueError(f"不支援的 DXF 匯入方式：{request.import_mode}")
 
         current = request.current_project_data
+        current.validate_support_design_settings()
+        if current.support_design_settings is None and request.review_state and "support_design_settings" in request.review_state:
+            raise ValueError("legacy 專案不能採用新 Review 設計設定，請另案導入。")
         case_data = current.to_case_data()
         existing_rows = current.geometry_rows() if import_mode == "append" else None
         review_result = request.review_result
-        prepare_initial_zoning = getattr(
-            review_result,
-            "with_initial_zoning",
-            None,
-        )
-        if callable(prepare_initial_zoning):
-            existing_zonings = (
-                tuple(
-                    str(row.get("Zoning", "") or "")
-                    for row in case_data["struts"]
-                )
-                if import_mode == "append"
-                else ()
-            )
-            review_result = prepare_initial_zoning(existing_zonings)
-        imported = review_result.to_project_rows(existing_rows)
+        import_projection = getattr(type(review_result), 'project_import_result', None)
+        if import_projection is not None:
+            review_result = review_result.project_import_result()
+        conversion = getattr(type(review_result), "to_project_rows_with_mapping", None)
+        if conversion is not None:
+            imported, id_mapping = review_result.to_project_rows_with_mapping(existing_rows)
+        else:
+            imported, id_mapping = review_result.to_project_rows(existing_rows), {}
+        imported = copy.deepcopy(imported)
+
+        adopted_design = None
+        if current.support_design_settings is not None:
+            from .support_design_settings import SupportDesignSettings
+            from .support_design_import import stage_design_import
+            design_port = getattr(type(review_result), "project_support_design_values", None)
+            if design_port is None:
+                if request.review_state and "support_design_settings" in request.review_state:
+                    raise ValueError("設計分區匯入缺少明確來源 mapping 介面。")
+                incoming, assignments = SupportDesignSettings(), {}
+            else:
+                incoming, assignments = review_result.project_support_design_values(request.review_state or {})
+            adopted_design = stage_design_import(current.support_design_settings, incoming, assignments,
+                id_mapping.get("strut", {}), imported["struts"], append=import_mode == "append")
 
         if import_mode == "append":
             walers = [*case_data["walers"], *imported["walers"]]
@@ -337,7 +349,48 @@ class ProjectService:
             braces=braces,
             inventory=case_data["inventory"],
             material_specs=case_data["material_specs"],
+            support_design_settings=adopted_design,
         )
+        if import_mode == "append":
+            staged_project_data.member_elevations = copy.deepcopy(current.member_elevations)
+        if request.review_state and "center_elevations" in request.review_state:
+            elevation_port = getattr(type(review_result), "project_elevation_values", None)
+            if elevation_port is None:
+                raise ValueError("高程匯入缺少明確的來源→正式 ID mapping 介面。")
+            values = review_result.project_elevation_values(request.review_state)
+            for role, table in (("waler", "walers"), ("strut", "struts"), ("brace", "braces")):
+                for member_id, value in values[role].items():
+                    identifier = id_mapping.get(role, {}).get(member_id)
+                    if identifier is None:
+                        # Only connected formal Braces are emitted by the DXF port.
+                        if role == "brace":
+                            continue
+                        raise ValueError(f"高程無正式 ID 對應：{role}/{member_id}")
+                    staged_project_data.member_elevations[table][identifier] = value
+        staged_project_data.validate_member_elevations()
+        staged_project_data.validate_support_design_settings()
+        constraint_port = getattr(type(review_result), 'project_constraint_sources', None)
+        if constraint_port is not None:
+            from .engineering_constraints import validate_constraint_sources, merge_constraint_sources
+            imported_sources = validate_constraint_sources(review_result.project_constraint_sources(
+                request.review_state or {}, id_mapping, imported), staged_project_data.geometry_rows())
+            staged_project_data.engineering_constraint_sources = merge_constraint_sources(
+                current.engineering_constraint_sources if import_mode == 'append' else None,
+                imported_sources, staged_project_data.geometry_rows())
+            from .engineering_constraint_projection import rebuild_traced_constraints
+            rebuild_traced_constraints(staged_project_data)
+        elif any(str(row.get('BeamPositions', '') or '').strip()
+                 or any(row.get(field, 0) not in (None, '', 0, '0', '0.0') for field in (
+                     'FromBraceToWalerStartLen', 'FromBraceToWalerEndLen',
+                     'ToBraceToWalerStartLen', 'ToBraceToWalerEndLen')) for row in imported['struts']):
+            raise ValueError('新 DXF 衍生條件缺少可追溯來源介面，不能從 scalar 或 Associated IDs 猜配。')
+        staged_dxf_state = copy.deepcopy(request.review_state)
+        if adopted_design is not None and isinstance(staged_dxf_state, dict):
+            converted = staged_dxf_state.get("converted", {})
+            if isinstance(converted, dict):
+                for record in converted.get("struts", ()):
+                    if isinstance(record, dict) and record.get("id") in id_mapping.get("strut", {}):
+                        record["project_id"] = id_mapping["strut"][record["id"]]
         return ApplyDxfReviewResult(
             project_data=staged_project_data,
             project_results=ProjectResultModel(),
@@ -346,6 +399,7 @@ class ProjectService:
             clear_solver_memory=True,
             clear_support_candidate_cache=True,
             dirty_reason="輸入資料已變更",
+            dxf_import_state=staged_dxf_state,
         )
 
     def hydrate_project(
@@ -357,11 +411,31 @@ class ProjectService:
     ) -> HydratedProject:
         """Create all application models before the caller adopts project state."""
 
+        ProjectSerializer.validate_elevations(payload)
+        from .support_result_contract import validate_support_result_contract
+        from .result_lifecycle import validate_lifecycles
+        validate_support_result_contract(payload["input_data"], payload.get("result"))
+        validate_lifecycles(payload["input_data"], payload.get("result"))
+        from .support_design_settings import settings_from_data
         project_data = ProjectDataModel.from_case_data(
             payload["input_data"],
             default_inventory=default_inventory,
+            member_elevations=payload.get("member_elevations"),
+            engineering_constraint_sources=payload.get('engineering_constraint_sources'),
+            support_design_settings=(settings_from_data(payload["support_design_settings"])
+                if "support_design_settings" in payload else None),
         )
+        if "member_elevations" in payload:
+            from .member_elevations import validate_member_elevations
+            validate_member_elevations(payload["member_elevations"], project_data.geometry_rows())
         project_results = ProjectResultModel.from_payload(payload.get("result"))
+        project_results.enable_history()
+        from .result_validation import ensure_validation_fresh
+        from .result_history import ResultHistory
+        from .history_input_changes import owners
+        ResultHistory.from_data(project_results._history.to_data(), owners=owners(project_data))
+        ensure_validation_fresh(project_data, project_results)
+        project_results.refresh_history_projection(project_data)
         import_state = payload.get("dxf_import_state")
         asset = payload.get("dxf_asset")
         return HydratedProject(
@@ -393,14 +467,19 @@ class ProjectService:
     ) -> dict[str, Any]:
         """Build the current persisted project schema from application models."""
 
-        usage = request.project_results.collect_visible_material_usage()
-        inventory = InventoryLookup(request.project_data.inventory)
-        material_summary = ProjectResultModel.build_material_summary(
-            usage,
-            inventory.quantity,
-            unlimited_quantity=UNLIMITED_INVENTORY_QTY,
-        )
-        return {
+        request.project_data.validate_member_elevations()
+        request.project_data.validate_support_design_settings()
+        request.project_data.validate_engineering_constraint_sources()
+        # Saving is a projection: never evaluate or mutate the caller's state.
+        results = copy.deepcopy(request.project_results)
+        results.enable_history()
+        from .result_history import ResultHistory
+        from .history_input_changes import owners
+        ResultHistory.from_data(results._history.to_data(), owners=owners(request.project_data))
+        from .result_validation import ensure_validation_fresh
+        ensure_validation_fresh(request.project_data, results)
+        results.refresh_history_projection(request.project_data)
+        payload = {
             "schema_version": PROJECT_SCHEMA_VERSION,
             "project_information": {
                 "project_name": str(request.project_name),
@@ -411,11 +490,18 @@ class ProjectService:
             "dxf_workflow_status": request.workflow_status.value,
             "dxf_import_state": copy.deepcopy(request.dxf_import_state),
             "dxf_asset": copy.deepcopy(request.dxf_asset),
-            "result": request.project_results.to_payload(
-                material_summary,
+            "result": results.to_payload(
+                [],
                 now=now,
             ),
         }
+        if any(request.project_data.member_elevations[table] for table in ("walers", "struts", "braces")):
+            payload["member_elevations"] = copy.deepcopy(request.project_data.member_elevations)
+        if request.project_data.engineering_constraint_sources is not None:
+            payload['engineering_constraint_sources'] = request.project_data.engineering_constraint_sources.to_data()
+        if request.project_data.support_design_settings is not None:
+            payload["support_design_settings"] = request.project_data.support_design_settings.to_data()
+        return payload
 
     @staticmethod
     def plan_input_change(
@@ -508,12 +594,18 @@ class ProjectService:
         if not path.is_file():
             raise FileNotFoundError(f"找不到專案：{path}")
 
-        payload = json.loads(path.read_text(encoding="utf-8"))
+        raw_payload = json.loads(path.read_text(encoding="utf-8"))
+        payload = ProjectSerializer.prepare_for_load(raw_payload)
         legacy_no_state = (
-            "dxf_asset" not in payload
-            and not isinstance(payload.get("dxf_import_state"), dict)
+            "dxf_asset" not in raw_payload
+            and not isinstance(raw_payload.get("dxf_import_state"), dict)
         )
-        ProjectSerializer.validate_for_load(payload)
+        # Finish all model/contract staging before inspect can repair a DXF.
+        hydrated = self.hydrate_project(
+            payload,
+            project_path=path,
+            default_inventory=default_inventory,
+        )
         status = self.dxf_asset_manager.inspect(
             path,
             payload.get("dxf_asset"),
@@ -521,11 +613,6 @@ class ProjectService:
             has_solver_result=self._payload_has_solver_result(payload),
             legacy_no_state=legacy_no_state,
             repair=True,
-        )
-        hydrated = self.hydrate_project(
-            payload,
-            project_path=path,
-            default_inventory=default_inventory,
         )
         return LoadProjectResult(
             path,
@@ -540,6 +627,8 @@ class ProjectService:
         result = payload.get("result")
         if not isinstance(result, Mapping):
             return False
+        if result.get("format_version") == 1:
+            return bool(result.get("plan_records"))
         best_solution = result.get("best_solution")
         if not isinstance(best_solution, Mapping):
             return False

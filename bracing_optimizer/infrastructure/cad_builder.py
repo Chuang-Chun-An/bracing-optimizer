@@ -10,7 +10,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from bracing_optimizer.application.project_data import TABLE_SPECS, build_input_row
+from bracing_optimizer.application.project_data import (
+    TABLE_SPECS,
+    build_input_row,
+    stage_support_jack_configuration,
+)
 from dxf_import.models import GeometryTolerances
 
 
@@ -437,7 +441,12 @@ class CadEventMapper:
                 positions = _position_values(normalized_values[field], field)
                 _validate_position_range(positions, field, line_length)
                 normalized_values[field] = _position_text(positions)
-        return build_input_row(key, normalized_values, existing_rows)
+        row = build_input_row(key, normalized_values, existing_rows)
+        if key == "struts":
+            row = stage_support_jack_configuration(
+                row, row["JackCount"], row["TargetJackRegions"],
+            )
+        return row
 
     @classmethod
     def map_command(

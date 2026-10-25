@@ -1,0 +1,39 @@
+Global Waler blocked by busy guard
+Single Waler blocked by busy guard
+Global Waler blocked by busy guard
+Support dialog close blocked while calculating
+Single Waler blocked by busy guard
+Global Waler Solver thread start failed
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\bracing_optimizer\presentation\dialogs\waler_global_solver_dialog.py", line 289, in _run
+    worker.start()
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_solver_dialog_close_policy.py", line 76, in start
+    raise RuntimeError("thread start failed")
+RuntimeError: thread start failed
+Support dialog close blocked while calculating
+Single Waler dialog close blocked while calculating
+Global dialog close blocked while calculating
+Support dialog close blocked while calculating
+Support dialog close blocked while calculating
+Single Waler dialog close blocked while calculating
+Single Waler dialog close blocked while calculating
+Global dialog close blocked while calculating
+Global dialog close blocked while calculating
+Single Waler Solver thread start failed
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\bracing_optimizer\presentation\dialogs\waler_solver_dialog.py", line 616, in _run_solver
+    thread.start()
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_solver_dialog_close_policy.py", line 76, in start
+    raise RuntimeError("thread start failed")
+RuntimeError: thread start failed
+Support Solver thread start failed
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\bracing_optimizer\presentation\dialogs\support_solver_dialog.py", line 406, in _run_solver
+    thread.start()
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_solver_dialog_close_policy.py", line 76, in start
+    raise RuntimeError("thread start failed")
+RuntimeError: thread start failed
+----------------------------------------------------------------------
+Ran 39 tests in 5.943s
+
+OK

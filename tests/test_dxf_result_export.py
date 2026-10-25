@@ -1080,8 +1080,11 @@ class DXFResultExportTests(unittest.TestCase):
         short = MemberExportPlan(
             "W1", "waler", (ExportPiece("steel", 2500),), result_id="short"
         )
-        with self.assertRaisesRegex(DXFResultExportError, "配置總長"):
-            export_basic(self.temp_path / "short.dxf", (short,))
+        report = export_basic(self.temp_path / "short.dxf", (short,))
+        self.assertEqual(report.final_audit.error_count, 0)
+        document = ezdxf.readfile(self.temp_path / "short.dxf")
+        dimensions = list(document.modelspace().query("DIMENSION"))
+        self.assertTrue(any(abs(entity.dxf.defpoint3.x - entity.dxf.defpoint2.x) == 2500 for entity in dimensions))
 
     def test_main_collects_only_currently_visible_result_plans(self):
         app = SupportInputApp.__new__(SupportInputApp)

@@ -1,0 +1,41 @@
+{
+  "reviewed_at": "2026-10-25T10:31:25.744117+08:00",
+  "diagram_type": "architecture",
+  "components": 11,
+  "relationships": 15,
+  "regions": 6,
+  "artifact_sha256": "09e22143888c1abdd906aed431275d2acb95c338582c45d073a89e6993dde9b6",
+  "automated_gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass",
+    "visual-check": "pass"
+  },
+  "perceptual_review": {
+    "status": "inspected",
+    "captures": [
+      "1440x900.light",
+      "1440x900.dark",
+      "2048x1320.light",
+      "2048x1320.dark"
+    ],
+    "observations": [
+      "The six regions and all eleven components are visible in the larger desktop capture.",
+      "At 1440x900, the lower Algorithms and Domain regions require page scrolling or viewer zoom.",
+      "Two resolved crossovers remain near Main and Infrastructure; arrow endpoints and labels are traceable.",
+      "Light and dark themes inspected."
+    ]
+  },
+  "snapshot_recheck": {
+    "files": 26,
+    "changed_since_capture": [
+      "docs/ARCHITECTURE.md"
+    ],
+    "interpretation": "Only docs/ARCHITECTURE.md changed concurrently: a persistence flow was expanded to show prepare/validate and managed DXF inspection. This does not alter the high-level components or dependency directions. All captured application source files still match their captured SHA-256."
+  },
+  "scope": "Diagram artifacts only. No application source was edited by this task.",
+  "finalize_receipt": "review-3/bracing-optimizer-architecture.finalize.json",
+  "browser_receipt": "review-3/bracing-optimizer-architecture.browser-check.json",
+  "visual_receipt": "visual-check/bracing-optimizer-architecture.visual-check.json"
+}

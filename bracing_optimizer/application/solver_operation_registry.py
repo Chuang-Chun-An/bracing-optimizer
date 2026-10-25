@@ -16,6 +16,7 @@ from bracing_optimizer.algorithms.cancellation import (
 
 class SolverKind(str, Enum):
     SUPPORT = "support"
+    SINGLE_SUPPORT = "single_support"
     SINGLE_WALER = "single_waler"
     GLOBAL_WALER = "global_waler"
 
@@ -79,6 +80,28 @@ class _SnapshotRecord:
     stale_listener: Callable[[str], None] | None = None
 
 
+@dataclass(frozen=True)
+class SolverInvalidationBatch:
+    invalidated: tuple[InvalidatedSnapshot, ...]
+    sources: tuple[CancellationSource, ...]
+    listeners: tuple[tuple[Callable[[str], None], str], ...]
+
+    def notify(self) -> tuple[Exception, ...]:
+        """Finish every cancellation/notification even if a UI listener fails."""
+        errors = []
+        for source in self.sources:
+            try:
+                source.cancel()
+            except Exception as exc:
+                errors.append(exc)
+        for listener, reason in self.listeners:
+            try:
+                listener(reason)
+            except Exception as exc:
+                errors.append(exc)
+        return tuple(errors)
+
+
 class SolverOperationRegistry:
     """Thread-safe source of truth for Solver snapshot operation lifecycles."""
 
@@ -127,17 +150,25 @@ class SolverOperationRegistry:
         self,
         reason: str,
     ) -> tuple[InvalidatedSnapshot, ...]:
+        batch = self.stage_invalidation_barrier(reason)
+        errors = batch.notify()
+        if errors:
+            raise errors[0]
+        return batch.invalidated
+
+    def stage_invalidation_barrier(self, reason: str) -> SolverInvalidationBatch:
+        """Revoke all adoption eligibility; caller commits before notifying UI."""
         invalidated: list[InvalidatedSnapshot] = []
         sources: list[CancellationSource] = []
         listeners: list[tuple[Callable[[str], None], str]] = []
         normalized_reason = str(reason or "stale")
         with self._lock:
+            records = []
             for handle, record in self._records.items():
                 if record.state not in (SnapshotState.OPEN, SnapshotState.RUNNING):
                     continue
                 was_running = record.state is SnapshotState.RUNNING
-                record.state = SnapshotState.STALE
-                record.stale_reason = normalized_reason
+                records.append(record)
                 invalidated.append(
                     InvalidatedSnapshot(
                         handle=handle,
@@ -150,11 +181,16 @@ class SolverOperationRegistry:
                     sources.append(record.cancellation_source)
                 if record.stale_listener is not None:
                     listeners.append((record.stale_listener, normalized_reason))
-        for source in sources:
-            source.cancel()
-        for listener, stale_reason in listeners:
-            listener(stale_reason)
-        return tuple(invalidated)
+            batch = SolverInvalidationBatch(tuple(invalidated), tuple(sources), tuple(listeners))
+            for record in records:
+                record.state = SnapshotState.STALE
+                record.stale_reason = normalized_reason
+        return batch
+
+    def has_current_snapshots(self) -> bool:
+        with self._lock:
+            return any(record.state in (SnapshotState.OPEN, SnapshotState.RUNNING)
+                       for record in self._records.values())
 
     def can_adopt(
         self,

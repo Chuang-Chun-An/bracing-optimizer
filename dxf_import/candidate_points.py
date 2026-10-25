@@ -5,9 +5,16 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass, replace
 import math
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, Iterable, Mapping, Sequence, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .elevation_context import ElevationContext
 
 from .beam_contacts import finite_perpendicular_contact
+from bracing_optimizer.domain.auxiliary_constraints import (
+    AuxiliaryGeometryPolicy, CornerAttachmentHost, choose_corner_attachment, unique_auxiliary_stations,
+    beam_host_contacts,
+)
 from .geometry import (
     Point,
     _closest_points_between_segments,
@@ -227,10 +234,13 @@ class CandidatePointBuilder:
         source_geometry: Sequence[SourceGeometry],
         walers: Sequence[Waler],
         tolerances: GeometryTolerances,
+        *,
+        elevation_context: ElevationContext | None = None,
     ) -> None:
         self.source_geometry = tuple(source_geometry)
         self.walers = tuple(walers)
         self.tolerances = tolerances
+        self.elevation_context = elevation_context
 
     @staticmethod
     def _role(member: Waler | Strut | Brace | AuxiliaryComponent) -> str:
@@ -262,6 +272,9 @@ class CandidatePointBuilder:
         world_start = member.world_start or member.start
         world_end = member.world_end or member.end
         role = self._role(member)
+        eligible_walers = tuple(waler for waler in self.walers
+                                if self.elevation_context is None
+                                or self.elevation_context.compatible(role, member, "waler", waler))
         formal_brace = not isinstance(member, Brace) or member.has_formal_connection
         if isinstance(member, Waler):
             start_meta = end_meta = (
@@ -278,7 +291,7 @@ class CandidatePointBuilder:
                 tuple[str, ...],
             ]:
                 waler = next(
-                    (candidate for candidate in self.walers if candidate.id == waler_id),
+                    (candidate for candidate in eligible_walers if candidate.id == waler_id),
                     None,
                 )
                 if waler is None:
@@ -426,7 +439,7 @@ class CandidatePointBuilder:
             )
 
         if isinstance(member, Strut) and axis is not None:
-            for waler in self.walers:
+            for waler in eligible_walers:
                 direct = _segment_intersection_point(
                     (world_start, world_end),
                     (waler.world_start or waler.start, waler.world_end or waler.end),
@@ -474,7 +487,7 @@ class CandidatePointBuilder:
                 )
 
         if isinstance(member, Brace) and axis is not None and formal_brace:
-            for waler in self.walers:
+            for waler in eligible_walers:
                 direct = _segment_intersection_point(
                     (world_start, world_end),
                     (waler.world_start or waler.start, waler.world_end or waler.end),
@@ -551,7 +564,7 @@ class CandidatePointBuilder:
                     for intersection in outward_waler_intersections(
                         origin,
                         direction,
-                        self.walers,
+                        eligible_walers,
                         self.tolerances,
                     ):
                         store.add(
@@ -610,6 +623,7 @@ def build_candidate_points(
         engineering_source_geometry,
         result.walers,
         tolerances,
+        elevation_context=result.elevation_context,
     )
     return replace(
         result,
@@ -629,7 +643,7 @@ def rebuild_candidate_points_for_components(
     component_ids: Sequence[str],
     tolerances: GeometryTolerances | None = None,
     *,
-    selection_source: str = "geometry_adjustment",
+    selection_source: str | None = "geometry_adjustment",
 ) -> DXFImportResult:
     """Rebuild only changed members and leave every unrelated choice untouched."""
 
@@ -646,6 +660,7 @@ def rebuild_candidate_points_for_components(
         engineering_source_geometry,
         result.walers,
         tolerances,
+        elevation_context=result.elevation_context,
     )
 
     def rebuild(member: Waler | Strut | Brace | AuxiliaryComponent):
@@ -654,10 +669,10 @@ def rebuild_candidate_points_for_components(
         rebuilt = builder.build(member)
         retained_selection_source = (
             member.selection_source
-            if isinstance(member, Brace)
+            if selection_source is None or (isinstance(member, Brace)
             and selection_source == "waler_contact_adjustment"
             and member.selection_source
-            in {"manual_candidate_points", "cad_manual"}
+            in {"manual_candidate_points", "cad_manual"})
             else selection_source
         )
         return replace(rebuilt, selection_source=retained_selection_source)
@@ -682,6 +697,7 @@ def connect_components_to_walers(
     committed_connections: Mapping[str, tuple[str, str]] | None = None,
     blocked_connection_members: frozenset[str] = frozenset(),
     atomic_brace_connections: bool = False,
+    elevation_context: ElevationContext | None = None,
 ) -> tuple[tuple[Strut, ...], tuple[Brace, ...], tuple[ValidationMessage, ...]]:
     """Connect endpoints, preferring a committed recognition resolution.
 
@@ -693,7 +709,7 @@ def connect_components_to_walers(
     tolerances = tolerances or GeometryTolerances()
     messages: list[ValidationMessage] = []
 
-    def connect(point: Point, role: str, handles: tuple[str, ...]) -> tuple[str, Point]:
+    def connect(point: Point, role: str, member: Strut) -> tuple[str, Point]:
         distances = sorted(
             (
                 _segment_distance(point, waler.start, waler.end),
@@ -701,6 +717,7 @@ def connect_components_to_walers(
                 _project_onto_segment(point, waler.start, waler.end),
             )
             for waler in walers
+            if elevation_context is None or elevation_context.compatible(role, member, "waler", waler)
         )
         if not distances or distances[0][0] > tolerances.connection_tolerance_mm:
             return "", point
@@ -716,17 +733,26 @@ def connect_components_to_walers(
                     "AMBIGUOUS_WALER_CONNECTION",
                     f"端點同時接近 {nearest[1]} 與 {distances[1][1]}，採用距離較近的 {nearest[1]}。",
                     role,
-                    handles,
+                    member.source_handles,
                 )
             )
         return nearest[1], nearest[2]
 
     connected_struts = []
+    def qualified_committed(role: str, member: Strut | Brace,
+                            committed: tuple[str, str] | None) -> tuple[str, str] | None:
+        if committed is None or elevation_context is None:
+            return committed
+        by_id = {waler.id: waler for waler in walers}
+        pair = tuple(identifier if identifier in by_id and elevation_context.compatible(
+            role, member, "waler", by_id[identifier]) else "" for identifier in committed)
+        return ("", "") if role == "brace" and not all(pair) else pair
+
     for member in struts:
-        committed = (committed_connections or {}).get(member.id)
+        committed = qualified_committed("strut", member, (committed_connections or {}).get(member.id))
         if committed is None:
-            from_waler, start = connect(member.start, "strut", member.source_handles)
-            to_waler, end = connect(member.end, "strut", member.source_handles)
+            from_waler, start = connect(member.start, "strut", member)
+            to_waler, end = connect(member.end, "strut", member)
         else:
             from_waler, to_waler = committed
             start, end = member.start, member.end
@@ -750,7 +776,7 @@ def connect_components_to_walers(
 
     connected_braces = []
     for member in braces:
-        committed = (committed_connections or {}).get(member.id)
+        committed = qualified_committed("brace", member, (committed_connections or {}).get(member.id))
         if committed is not None:
             from_waler, to_waler = committed
             connected = replace(
@@ -777,7 +803,9 @@ def connect_components_to_walers(
                 elif count == 1:
                     messages.append(ValidationMessage("error", "BRACE_ONE_END_NOT_CONNECTED", f"{member.id} 僅一端連接圍令。", "brace", member.source_handles))
             continue
-        resolution = resolve_brace_waler_connection(member, walers, tolerances)
+        eligible_walers = tuple(waler for waler in walers if elevation_context is None
+                                or elevation_context.compatible("brace", member, "waler", waler))
+        resolution = resolve_brace_waler_connection(member, eligible_walers, tolerances)
 
         def report_endpoint(endpoint: BraceEndpointResolution) -> None:
             endpoint_label = "起點" if endpoint.endpoint_name == "start" else "終點"
@@ -1050,6 +1078,7 @@ def _beam_brace_contacts(
     path: Sequence[Point],
     braces: Sequence[Brace],
     tolerances: GeometryTolerances,
+    elevation_context: ElevationContext | None = None,
 ) -> tuple[BeamBraceContact, ...]:
     """Build order-independent direct contacts against formal Brace geometry."""
 
@@ -1059,6 +1088,8 @@ def _beam_brace_contacts(
             continue
         segment_key = _canonical_segment_key(segment)
         for brace in braces:
+            if elevation_context is not None and not elevation_context.compatible("beam", beam, "brace", brace):
+                continue
             if not brace.has_formal_connection:
                 continue
             brace_segment = (
@@ -1110,6 +1141,15 @@ def _beam_brace_contacts(
     )
 
 
+def auxiliary_geometry_policy(tolerances: GeometryTolerances) -> AuxiliaryGeometryPolicy:
+    return AuxiliaryGeometryPolicy(
+        connection_tolerance_mm=tolerances.connection_tolerance_mm,
+        beam_crossing_tolerance_mm=tolerances.beam_crossing_tolerance_mm,
+        parallel_angle_tolerance_deg=tolerances.parallel_angle_tolerance_deg,
+        station_duplicate_tolerance_mm=tolerances.beam_crossing_duplicate_tolerance_mm,
+    )
+
+
 def associate_components_to_struts(
     struts: Sequence[Strut],
     columns: Sequence[Column],
@@ -1120,6 +1160,7 @@ def associate_components_to_struts(
     double_support_candidates: Sequence[DoubleSupportCandidate] = (),
     column_decisions: Sequence[ColumnAssociationDecision] = (),
     source_fingerprint: str = "",
+    elevation_context: ElevationContext | None = None,
 ) -> tuple[
     tuple[Strut, ...],
     tuple[Column, ...],
@@ -1315,17 +1356,32 @@ def associate_components_to_struts(
             path,
             braces,
             tolerances,
+            elevation_context,
         )
         if component.joist_assembly_key:
             # BIM Joist crossings have already passed the pure finite-contact
             # and pair eligibility rules.  Re-project their stored engineering
             # points only to refresh stations against the current Strut start;
             # never send them through the generic nearest-gap recognizer.
+            stored_crossings = component.crossings
+            if elevation_context is not None:
+                contacts = current_joist_contacts.get(component.id)
+                if contacts is None:
+                    brace_contacts = ()
+                    stored_crossings = ()
+                else:
+                    stored_crossings = tuple(BeamCrossing(
+                        component.id, contact.member_id, contact.point, contact.point,
+                        contact.member_station, 0, _distance(contact.point, contact.source_contact_point),
+                        contact.recognition_method, contact.source_contact_point, contact.source_contact_point,
+                    ) for contact in contacts if contact.member_role == "strut")
             struts_by_id = {strut.id: strut for strut in struts}
             crossings: list[BeamCrossing] = []
-            for crossing in component.crossings:
+            for crossing in stored_crossings:
                 strut = struts_by_id.get(crossing.strut_id)
                 if strut is None:
+                    continue
+                if elevation_context is not None and not elevation_context.compatible("beam", component, "strut", strut):
                     continue
                 strut_start = strut.world_start or strut.start
                 strut_end = strut.world_end or strut.end
@@ -1410,67 +1466,25 @@ def associate_components_to_struts(
             if _length(*beam_segment) <= 1e-9:
                 continue
             for strut in struts:
+                if elevation_context is not None and not elevation_context.compatible("beam", component, "strut", strut):
+                    continue
                 strut_start = strut.world_start or strut.start
                 strut_end = strut.world_end or strut.end
                 strut_segment = (strut_start, strut_end)
-                strut_axis = _unit(*strut_segment)
-                strut_length = _length(*strut_segment)
-                if strut_axis is None or strut_length <= 1e-9:
-                    continue
-                point = _segment_intersection_point(
-                    beam_segment,
-                    strut_segment,
-                    1e-6,
-                )
-                distance = 0.0
-                method = "segment_intersection"
-                if point is None:
-                    beam_point, strut_point, distance = (
-                        _closest_points_between_segments(
-                            beam_segment,
-                            strut_segment,
-                        )
-                    )
-                    if _segments_have_parallel_overlap(
-                        beam_segment,
-                        strut_segment,
-                        tolerances.parallel_angle_tolerance_deg,
-                    ):
-                        if (
-                            distance <= tolerances.beam_crossing_tolerance_mm
-                            and strut.id not in overlap_struts
-                        ):
-                            overlap_struts.add(strut.id)
-                            messages.append(
-                                ValidationMessage(
-                                    "warning",
-                                    "BEAM_OVERLAPS_STRUT",
-                                    f"{component.id} 與 {strut.id} 平行重疊，沒有唯一交點，請人工確認。",
-                                    "beam",
-                                    component.source_handles,
-                                )
-                            )
-                        continue
-                    if distance > tolerances.beam_crossing_tolerance_mm:
-                        continue
-                    point = strut_point
-                    method = "gap_snapped_intersection"
-                    snapped_pairs.add((strut.id, segment_index))
-                station = _dot(_vector(strut_start, point), strut_axis)
-                if not (-1e-6 <= station <= strut_length + 1e-6):
-                    continue
-                raw_crossings.append(
-                    BeamCrossing(
-                        component.id,
-                        strut.id,
-                        point,
-                        point,
-                        max(0.0, min(strut_length, station)),
-                        segment_index,
-                        distance,
-                        method,
-                    )
-                )
+                contacts, overlaps = beam_host_contacts(tuple(beam_segment), strut_segment,
+                                                         policy=auxiliary_geometry_policy(tolerances))
+                if overlaps and strut.id not in overlap_struts:
+                    overlap_struts.add(strut.id)
+                    messages.append(ValidationMessage(
+                        "warning", "BEAM_OVERLAPS_STRUT",
+                        f"{component.id} 與 {strut.id} 平行重疊，沒有唯一交點，請人工確認。",
+                        "beam", component.source_handles,
+                    ))
+                for contact in contacts:
+                    if contact.method == "gap_snapped_intersection":
+                        snapped_pairs.add((strut.id, segment_index))
+                    raw_crossings.append(BeamCrossing(component.id, strut.id, contact.point, contact.point,
+                        contact.station_mm, segment_index, contact.distance_mm, contact.method))
 
         crossings: list[BeamCrossing] = []
         for crossing in sorted(
@@ -1555,6 +1569,41 @@ def associate_components_to_struts(
         )
 
     associated_columns = tuple(associate_column(item) for item in columns)
+    current_joist_contacts = {}
+    if elevation_context is not None:
+        from .joist_recognition import (JoistAxis, JoistColumnStationReference, JoistContextSnapshot,
+                                       JoistMemberReference, revalidate_joist_axes)
+        assemblies = defaultdict(list)
+        for beam in beams:
+            if beam.joist_assembly_key:
+                assemblies[(tuple(sorted(beam.source_handles)), beam.joist_assembly_key)].append(beam)
+        for members in assemblies.values():
+            by_slot = {beam.joist_axis_slot: beam for beam in members}
+            def eligible(axis, member, role):
+                beam = by_slot.get(axis.slot)
+                return beam is not None and elevation_context.compatible("beam", beam, role, member)
+            context = JoistContextSnapshot(
+                tuple(JoistMemberReference(member.id, member.world_start or member.start,
+                                           member.world_end or member.end, member.source_handles, member.source_width)
+                      for member in struts),
+                tuple(JoistMemberReference(member.id, member.world_start or member.start,
+                                           member.world_end or member.end, member.source_handles, member.source_width)
+                      for member in braces if member.has_formal_connection),
+                tuple(JoistColumnStationReference(identifier, strut.id, station)
+                      for strut in struts for station, identifier in assignments[strut.id]["column"]),
+                eligible,
+            )
+            axes = tuple(JoistAxis(beam.world_start or beam.start, beam.world_end or beam.end,
+                                   beam.source_width, beam.joist_axis_slot) for beam in members)
+            outcome = revalidate_joist_axes(axes, context)
+            if outcome.diagnostic_code:
+                messages.append(ValidationMessage("error", outcome.diagnostic_code,
+                                                  "BIM 托梁現有關係未通過目前高程及配對檢核。",
+                                                  "beam", members[0].source_handles,
+                                                  tuple(beam.id for beam in members)))
+            for beam in members:
+                current_joist_contacts[beam.id] = None if outcome.diagnostic_code else tuple(
+                    contact for contact in outcome.contacts if contact.axis_slot == beam.joist_axis_slot)
     associated_beams = tuple(associate_beam(item) for item in beams)
     for source, decision in decisions_by_column.items():
         if source not in columns_by_source:
@@ -1565,15 +1614,8 @@ def associate_components_to_struts(
             ))
 
     def unique_stations(values: Sequence[tuple[float, str]]) -> tuple[float, ...]:
-        stations: list[float] = []
-        for station, _identifier in sorted(values):
-            if not any(
-                abs(station - existing)
-                <= tolerances.beam_crossing_duplicate_tolerance_mm
-                for existing in stations
-            ):
-                stations.append(station)
-        return tuple(stations)
+        return unique_auxiliary_stations((station for station, _identifier in values),
+            tolerance_mm=tolerances.beam_crossing_duplicate_tolerance_mm)
 
     associated_struts = tuple(
         replace(
@@ -1641,6 +1683,7 @@ def rebuild_component_associations(
         double_support_candidates=world_result.double_support_candidates,
         column_decisions=column_decisions,
         source_fingerprint=world_result.source_fingerprint,
+        elevation_context=world_result.elevation_context,
     )
     retained_messages = tuple(
         message
@@ -1667,6 +1710,8 @@ def attach_corner_braces_to_struts(
     walers: Sequence[Waler],
     corner_braces: Sequence[CornerBrace],
     tolerances: GeometryTolerances | None = None,
+    *,
+    elevation_context: ElevationContext | None = None,
 ) -> tuple[Strut, ...]:
     """Map confirmed corner-brace geometry onto associated Strut fields."""
 
@@ -1675,59 +1720,38 @@ def attach_corner_braces_to_struts(
     waler_by_id = {member.id: member for member in walers}
     corner_values: dict[str, dict[str, tuple[float, float]]] = defaultdict(dict)
     for corner in corner_braces:
-        best: tuple[float, Strut, str, Waler, Point] | None = None
+        hosts = []
         for strut in struts:
+            provenance = corner.repair_provenance
+            if provenance is not None:
+                from .source_exclusion import canonical_source_identity
+                if canonical_source_identity("strut", strut.source_handles) != provenance.target_strut_identity:
+                    continue
+            if elevation_context is not None and not elevation_context.compatible("corner_brace", corner, "strut", strut):
+                continue
             endpoint_options = (
                 ("from", strut.start, strut.from_waler),
                 ("to", strut.end, strut.to_waler),
             )
+            eligible_walers = []
             for endpoint_name, _base_point, waler_id in endpoint_options:
                 waler = waler_by_id.get(waler_id)
                 if waler is None:
                     continue
-                for waler_point, support_point in (
-                    (corner.start, corner.end),
-                    (corner.end, corner.start),
-                ):
-                    waler_distance = _segment_distance(
-                        waler_point,
-                        waler.start,
-                        waler.end,
-                    )
-                    support_distance = _segment_distance(
-                        support_point,
-                        strut.start,
-                        strut.end,
-                    )
-                    if max(waler_distance, support_distance) > tolerances.connection_tolerance_mm:
-                        continue
-                    score = waler_distance + support_distance
-                    option = (score, strut, endpoint_name, waler, waler_point)
-                    if best is None:
-                        best = option
-                    elif score < best[0]:
-                        best = option
-        if best is None:
+                if provenance is not None and canonical_source_identity("waler", waler.source_handles) != provenance.target_waler_identity:
+                    continue
+                if elevation_context is not None and not elevation_context.compatible("corner_brace", corner, "waler", waler):
+                    continue
+                eligible_walers.append((endpoint_name, waler.id, (waler.start, waler.end)))
+            hosts.append(CornerAttachmentHost(strut.id, (strut.start, strut.end), tuple(eligible_walers)))
+        attachment = choose_corner_attachment((corner.start, corner.end), hosts,
+                                               tolerance_mm=tolerances.connection_tolerance_mm)
+        if attachment is None:
             continue
-        score, strut, endpoint_name, waler, waler_point = best
-        axis = _unit(waler.start, waler.end)
-        if axis is None:
-            continue
-        base_point = strut.start if endpoint_name == "from" else strut.end
-        projected_waler_point = _project_onto_segment(
-            waler_point,
-            waler.start,
-            waler.end,
-        )
-        delta = _dot(_vector(base_point, projected_waler_point), axis)
-        direction_name = "start" if delta < 0 else "end"
-        field_name = f"{endpoint_name}_brace_to_waler_{direction_name}_len"
-        previous = corner_values[strut.id].get(field_name)
-        if previous is None or score < previous[0]:
-            # Project dimensions are expressed in whole millimetres.  DXF
-            # intersections commonly retain sub-millimetre transform residue
-            # (for example 1499.936 mm for a nominal 1500 mm station).
-            corner_values[strut.id][field_name] = (score, round(abs(delta)))
+        field_name = f"{attachment.endpoint}_brace_to_waler_{attachment.direction}_len"
+        previous = corner_values[attachment.host_id].get(field_name)
+        if previous is None or attachment.distance_error_mm < previous[0]:
+            corner_values[attachment.host_id][field_name] = (attachment.distance_error_mm, attachment.length_mm)
 
     attached = []
     for strut in struts:
@@ -1815,6 +1839,7 @@ def apply_candidate_point_selection(
         end_point_id,
         tolerances,
         result.walers,
+        elevation_context=result.elevation_context,
     )
     errors = [item for item in validations if item.severity in ERROR_SEVERITIES]
     if errors:
@@ -1907,11 +1932,12 @@ def apply_candidate_point_selection(
             walers,
             tolerances,
             atomic_brace_connections=True,
+            elevation_context=result.elevation_context,
         )
     )
     double_support_candidates = preserve_double_support_decisions(
         result.double_support_candidates,
-        detect_double_support_candidates(connected_struts, tolerances),
+        detect_double_support_candidates(connected_struts, tolerances, elevation_context=result.elevation_context),
     )
     (
         connected_struts,
@@ -1926,12 +1952,14 @@ def apply_candidate_point_selection(
         tolerances,
         braces=connected_braces,
         double_support_candidates=double_support_candidates,
+        elevation_context=result.elevation_context,
     )
     connected_struts = attach_corner_braces_to_struts(
         connected_struts,
         walers,
         corner_braces,
         tolerances,
+        elevation_context=result.elevation_context,
     )
     duplicate_messages = validate_duplicate_engineering_members(
         (
@@ -1943,6 +1971,7 @@ def apply_candidate_point_selection(
             corner_braces,
         ),
         tolerances,
+        elevation_context=result.elevation_context,
     )
     base_messages = tuple(
         message
@@ -2011,6 +2040,9 @@ def apply_candidate_point_selection(
         ),
         double_support_candidates=double_support_candidates,
     )
+    from .source_exclusion import resolve_pending_manual_input
+    world_result = resolve_pending_manual_input(world_result, _member_model_role(target), target.source_handles,
+                                                 geometry=True)
     return apply_coordinate_system(world_result, result.coordinate_system)
 
 

@@ -17,6 +17,8 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
 from bracing_optimizer.application.project_results import MaterialDetailRow
+from bracing_optimizer.application.result_status import STATE_LABELS
+from bracing_optimizer.application.support_comparison import LEGACY_SOURCE_LABEL
 
 
 DETAIL_SHEET_NAME = "材料明細"
@@ -34,6 +36,11 @@ DETAIL_HEADERS = (
     "數量",
     "是否合法",
     "不合法原因",
+    "比較語意",
+    "高程規則驗證",
+    "單支目前狀態",
+    "組合目前狀態",
+    "組合原因",
 )
 SUMMARY_HEADERS = (
     "材料用途",
@@ -94,6 +101,12 @@ def _signed_finite_number(value, *, field_name: str):
     if not math.isfinite(number):
         raise ExcelResultExportError(f"{field_name}不是有效數字：{value!r}")
     return int(number) if number.is_integer() else number
+
+
+def _source_label(row: MaterialDetailRow) -> str | None:
+    if row.usage != "支撐":
+        return None
+    return row.comparison_provenance.label if row.comparison_provenance else LEGACY_SOURCE_LABEL
 
 
 def _display_material_spec(value) -> str:
@@ -230,8 +243,13 @@ def _write_detail_sheet(
             _display_material_spec(row.material_spec),
             length,
             quantity,
-            "合法" if row.valid else "不合法",
+            STATE_LABELS[row.validation_state] if row.validation_state else ("合法" if row.valid else "不合法"),
             None if row.valid else "\n".join(row.reasons),
+            _source_label(row),
+            (row.elevation_status or '已依高程規則驗證') if row.validation_state is None else "統一結果驗證",
+            STATE_LABELS.get(row.validation_state, "舊版判定"),
+            STATE_LABELS.get(row.combination_state, "舊版判定"),
+            row.combination_reason or None,
         ])
 
     _style_header(
@@ -256,10 +274,11 @@ def _write_detail_sheet(
         data_row[8].alignment = Alignment(horizontal="right", vertical="center")
         data_row[9].alignment = Alignment(horizontal="right", vertical="center")
         data_row[11].alignment = Alignment(vertical="center", wrap_text=True)
+        data_row[12].alignment = Alignment(vertical="center", wrap_text=True)
         data_row[8].number_format = "#,##0.##"
         data_row[9].number_format = "#,##0.##"
 
-    widths = (8, 12, 18, 22, 14, 12, 14, 22, 14, 10, 12, 36)
+    widths = (8, 12, 18, 22, 14, 12, 14, 22, 14, 10, 18, 36, 48, 30, 20, 20, 80)
     for index, width in enumerate(widths, start=1):
         worksheet.column_dimensions[get_column_letter(index)].width = width
     _add_table(
@@ -363,12 +382,23 @@ def _validate_staged_workbook(
     *,
     expected_details: Sequence[MaterialDetailRow],
     expected_summary_rows: int,
+    expected_status_rows=(),
+    combination=None,
 ) -> None:
     try:
         workbook = load_workbook(staged_path, read_only=True, data_only=False)
         try:
-            if workbook.sheetnames != [DETAIL_SHEET_NAME, SUMMARY_SHEET_NAME]:
+            if workbook.sheetnames != [DETAIL_SHEET_NAME, SUMMARY_SHEET_NAME] + (["成果狀態"] if combination is not None else []):
                 raise ExcelResultExportError("Excel 工作表結構不完整。")
+            if combination is not None:
+                status_sheet = workbook["成果狀態"]
+                if (status_sheet.max_row != len(expected_status_rows) + 2
+                        or status_sheet.cell(1, 2).value != STATE_LABELS[combination["state"]]):
+                    raise ExcelResultExportError("成果狀態摘要驗證失敗。")
+                for index, row in enumerate(expected_status_rows, 3):
+                    if tuple(status_sheet.cell(index, col).value for col in range(1, 6)) != (
+                            row.member_kind, row.member_id, row.plan_id, STATE_LABELS[row.state], row.reason or None):
+                        raise ExcelResultExportError("構件成果狀態內容驗證失敗。")
             detail_sheet = workbook[DETAIL_SHEET_NAME]
             summary_sheet = workbook[SUMMARY_SHEET_NAME]
             detail_headers = tuple(
@@ -388,13 +418,15 @@ def _validate_staged_workbook(
             for row_index, expected in enumerate(expected_details, start=5):
                 actual_validity = detail_sheet.cell(row_index, 11).value
                 actual_reasons = detail_sheet.cell(row_index, 12).value
-                expected_validity = "合法" if expected.valid else "不合法"
+                expected_validity = STATE_LABELS[expected.validation_state] if expected.validation_state else ("合法" if expected.valid else "不合法")
                 expected_reasons = (
                     None if expected.valid else "\n".join(expected.reasons)
                 )
                 if (
                     actual_validity != expected_validity
                     or actual_reasons != expected_reasons
+                    or detail_sheet.cell(row_index, 13).value != _source_label(expected)
+                    or detail_sheet.cell(row_index, 14).value != ((expected.elevation_status or '已依高程規則驗證') if expected.validation_state is None else '統一結果驗證')
                 ):
                     raise ExcelResultExportError(
                         "Excel 合法性欄位內容驗證失敗。"
@@ -418,6 +450,8 @@ class ExcelResultExporter:
         *,
         project_name: str,
         exported_at: datetime | None = None,
+        status_rows=(),
+        combination=None,
     ) -> ExcelResultExportReport:
         details = tuple(detail_rows)
         summaries = tuple(summary_rows)
@@ -451,6 +485,18 @@ class ExcelResultExporter:
             exported_at=exported_at,
         )
 
+        if combination is not None:
+            status_sheet = workbook.create_sheet("成果狀態")
+            status_sheet.append(["目前組合", STATE_LABELS[combination["state"]], combination.get("reason", "")])
+            status_sheet.append(["構件類型", "編號", "方案", "目前狀態", "原因"])
+            for row in status_rows:
+                status_sheet.append([row.member_kind, row.member_id, row.plan_id, STATE_LABELS[row.state], row.reason])
+            for column, width in zip("ABCDE", (16, 20, 42, 24, 100)):
+                status_sheet.column_dimensions[column].width = width
+            for row in status_sheet:
+                for cell in row:
+                    cell.alignment = Alignment(vertical="top", wrap_text=True)
+
         staged_path = None
         try:
             with tempfile.NamedTemporaryFile(
@@ -467,6 +513,7 @@ class ExcelResultExporter:
                 staged_path,
                 expected_details=details,
                 expected_summary_rows=len(summaries),
+                expected_status_rows=status_rows, combination=combination,
             )
             os.replace(staged_path, destination)
             staged_path = None

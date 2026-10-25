@@ -9,13 +9,17 @@ from __future__ import annotations
 
 import copy
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from uuid import uuid4
 from typing import Callable, MutableMapping
 
 from bracing_optimizer.algorithms import solver_search, support
 from bracing_optimizer.algorithms.cancellation import CancellationToken
 from bracing_optimizer.application.solver_input_builder import SupportZoneInput
+from bracing_optimizer.application.support_candidate_pool import load_support_candidate_pool
 from bracing_optimizer.domain.material_rules import MaterialRatioTargets
+from bracing_optimizer.domain.support_projection_numeric import ProjectionNumericUnresolved
+from bracing_optimizer.application.support_comparison import complete_common_result
 
 
 @dataclass(frozen=True)
@@ -37,6 +41,7 @@ class OptimizeSupportZoneResult:
     solution: support.GlobalSolution | None
     diagnostics: solver_search.SolverDiagnostics
     candidate_cache_updates: dict[object, object]
+    adoption_event_id: str = field(default_factory=lambda: str(uuid4()), compare=False)
 
 
 ProgressCallback = Callable[[OptimizationProgress], None]
@@ -99,6 +104,10 @@ class OptimizeSupportZone:
                 staged_cache_updates,
                 cancellation_token,
             )
+            if any(support.has_required_joint_constraints(config) for config in request.input.configs):
+                if solution is None or not solution.valid:
+                    solution = None
+                    staged_cache_updates.clear()
             if cancellation_token is not None:
                 cancellation_token.raise_if_cancelled()
             return OptimizeSupportZoneResult(
@@ -106,6 +115,15 @@ class OptimizeSupportZone:
                 diagnostics=diagnostics,
                 candidate_cache_updates=copy.deepcopy(staged_cache_updates),
             )
+        except ProjectionNumericUnresolved as exc:
+            return OptimizeSupportZoneResult(None,solver_search.SolverDiagnostics(
+                solver_type="support",legal_solution_found=False,result_is_stable=False,
+                search_status="validation_failed",search_stage="COMMON_EVALUATION",
+                main_issue_category=solver_search.ENGINEERING_CONSTRAINT_LIMITED,
+                main_issue_message="共同投影數值無法判定，保留原成果。",
+                validation_issues=[{"code":exc.code,"precision_digits":exc.outcome.precision_digits}],
+                phase2_executed=bool(getattr(exc,"phase2_executed",False)),
+            ),{})
         finally:
             support.set_logger(None)
 
@@ -185,11 +203,67 @@ class OptimizeSupportZone:
         target_valid_candidate_count = policy.support_phase1_retained_candidate_count
         candidates_by_support = []
         candidate_statuses = []
+        contract = request.input.adjacency_contract
+        if contract is None or contract.common_frame is None:
+            return None,solver_search.SolverDiagnostics(
+                solver_type="support",legal_solution_found=False,search_status="validation_failed",
+                search_stage="PREFLIGHT",main_issue_message="缺少投影間距比較幾何，未開始求解。",
+                validation_issues=[{"code":"COMMON_COMPARISON_CONTRACT_MISSING"}],phase2_executed=False,
+            )
         ordered_configs = tuple(
             config
             for unit in request.input.units
             for config in unit.configs
         )
+        required_preflight = [issue for config in ordered_configs
+                              for issue in support.preflight_required_joints(config, cancellation_token, required_positions=tuple(
+                                  item.position for member in config.required_joint_contexts or (config,)
+                                  for item in member.required_joints if item.position is not None))]
+        if required_preflight:
+            direction_failed = any(
+                issue.code == support.REQUIRED_JOINT_SIDE_TARGET_CONFLICT
+                for issue in required_preflight
+            )
+            message = "；".join(issue.message for issue in required_preflight)
+            support.log(message)
+            return None, solver_search.SolverDiagnostics(
+                solver_type="support", legal_solution_found=False, result_is_stable=False,
+                search_status="validation_failed" if direction_failed else "candidate_insufficient",
+                search_stage="PREFLIGHT",
+                main_issue_category=solver_search.ENGINEERING_CONSTRAINT_LIMITED,
+                main_issue_message=message,
+                affected_component_ids=sorted({issue.facts["support_id"] for issue in required_preflight}),
+                stopping_reason=("斷點側別與目標區域的設定衝突，Phase 1／cache／Phase 2 未執行"
+                                 if direction_failed else
+                                 "必要斷點／側別的已證明衝突，Phase 1／cache／Phase 2 未執行"),
+                policy_id=policy.policy_id, policy_version=policy.policy_version,
+                validation_issues=[{"code": issue.code, "message": issue.message, "facts": issue.facts} for issue in required_preflight],
+                phase2_executed=False,
+            )
+        unreachable = [
+            {"support_id": config.support_id, "target_slot": ordinal, "region_id": region,
+             "maximum_region": support.get_jack_region_count(config.pile_centers)}
+            for config in ordered_configs
+            for ordinal, region in enumerate(config.target_jack_regions, start=1)
+            if region > support.get_jack_region_count(config.pile_centers)
+        ]
+        if unreachable:
+            message = "；".join(
+                f"支撐 {item['support_id']} 目標區域 {item['target_slot']}：區{item['region_id']}不可達"
+                f"（目前只有1～{item['maximum_region']}區）" for item in unreachable
+            )
+            support.log(message)
+            return None, solver_search.SolverDiagnostics(
+                solver_type="support", legal_solution_found=False, result_is_stable=False,
+                search_status="candidate_insufficient",
+                main_issue_category=solver_search.ENGINEERING_CONSTRAINT_LIMITED,
+                main_issue_message=message,
+                affected_component_ids=sorted({item["support_id"] for item in unreachable}),
+                stopping_reason="目標區域不可達，候選生成及Phase 2未執行",
+                policy_id=policy.policy_id, policy_version=policy.policy_version,
+                validation_issues=[{"code": "SUPPORT_TARGET_REGION_UNREACHABLE", "targets": unreachable}],
+                phase2_executed=False,
+            )
 
         for config in ordered_configs:
             if cancellation_token is not None:
@@ -200,113 +274,10 @@ class OptimizeSupportZone:
                 f"正在產生支撐 {config.support_id} 的候選方案……",
                 config.support_id,
             )
-            diagnostic_record = {}
-            phase1_beam_width = support.SUPPORT_PHASE1_LAYOUT_BEAM_WIDTH
-            max_layouts_per_combo = support.SUPPORT_PHASE1_MAX_LAYOUTS_PER_COMBO
-            min_processed_steel_combinations = (
-                support.SUPPORT_DEFAULT_MIN_PROCESSED_STEEL_COMBINATIONS
+            candidates, diagnostic_record = load_support_candidate_pool(
+                config, working_cache, staged_cache_updates,
+                policy=policy, cancellation_token=cancellation_token,
             )
-            min_candidate_pool_size = support.SUPPORT_DEFAULT_MIN_CANDIDATE_POOL_SIZE
-            min_unique_jack_centers = support.SUPPORT_DEFAULT_MIN_UNIQUE_JACK_CENTERS
-            min_no_under_4000_candidates = (
-                support.SUPPORT_DEFAULT_MIN_NO_UNDER_4000_CANDIDATES
-            )
-            min_unique_material_styles = (
-                support.SUPPORT_DEFAULT_MIN_UNIQUE_MATERIAL_STYLES
-            )
-            jack_center_bucket_size = policy.support_phase1_jack_bucket_size
-            min_candidates_per_jack_bucket = (
-                policy.support_phase1_candidates_per_jack_bucket
-            )
-            min_candidates_per_material_style = (
-                support.SUPPORT_DEFAULT_MIN_CANDIDATES_PER_MATERIAL_STYLE
-            )
-            min_retained_no_under_4000_candidates = (
-                support.SUPPORT_DEFAULT_MIN_RETAINED_NO_UNDER_4000_CANDIDATES
-            )
-            final_candidate_count = target_valid_candidate_count
-            cache_key = support.build_support_candidate_cache_key(
-                config,
-                max_length_combinations=max_steel_combination_count,
-                final_candidate_count=final_candidate_count,
-                beam_width=phase1_beam_width,
-                max_layouts_per_combo=max_layouts_per_combo,
-                min_processed_steel_combinations=min_processed_steel_combinations,
-                min_candidate_pool_size=min_candidate_pool_size,
-                min_unique_jack_centers=min_unique_jack_centers,
-                min_no_under_4000_candidates=min_no_under_4000_candidates,
-                min_unique_material_styles=min_unique_material_styles,
-                jack_center_bucket_size=jack_center_bucket_size,
-                min_candidates_per_jack_bucket=min_candidates_per_jack_bucket,
-                min_candidates_per_material_style=min_candidates_per_material_style,
-                min_retained_no_under_4000_candidates=(
-                    min_retained_no_under_4000_candidates
-                ),
-                solver_search_policy_id=policy.policy_id,
-                solver_search_policy_version=policy.policy_version,
-            )
-            if cache_key not in working_cache:
-                support.log(f"產生支撐 {config.support_id} 候選解...")
-                generated_candidates = support.generate_single_support_candidates(
-                    config=config,
-                    min_candidates=final_candidate_count,
-                    final_candidate_count=final_candidate_count,
-                    max_length_combinations=max_steel_combination_count,
-                    beam_width=phase1_beam_width,
-                    max_layouts_per_combo=max_layouts_per_combo,
-                    min_processed_steel_combinations=min_processed_steel_combinations,
-                    min_candidate_pool_size=min_candidate_pool_size,
-                    min_unique_jack_centers=min_unique_jack_centers,
-                    min_no_under_4000_candidates=min_no_under_4000_candidates,
-                    min_unique_material_styles=min_unique_material_styles,
-                    jack_center_bucket_size=jack_center_bucket_size,
-                    min_candidates_per_jack_bucket=min_candidates_per_jack_bucket,
-                    min_candidates_per_material_style=(
-                        min_candidates_per_material_style
-                    ),
-                    min_retained_no_under_4000_candidates=(
-                        min_retained_no_under_4000_candidates
-                    ),
-                    diagnostics_out=diagnostic_record,
-                    cancellation_token=cancellation_token,
-                )
-                cache_entry = {
-                    "candidates": generated_candidates,
-                    "diagnostics": diagnostic_record,
-                }
-                working_cache[cache_key] = cache_entry
-                staged_cache_updates[cache_key] = copy.deepcopy(cache_entry)
-                candidates = generated_candidates
-            else:
-                support.log(f"支撐 {config.support_id} 使用本次候選快取。")
-                cache_entry = working_cache[cache_key]
-                if isinstance(cache_entry, dict):
-                    candidates = cache_entry.get("candidates", [])
-                    diagnostic_record = cache_entry.get("diagnostics") or {}
-                    if diagnostic_record:
-                        diagnostic_record.setdefault(
-                            "max_steel_combination_count",
-                            max_steel_combination_count,
-                        )
-                        diagnostic_record.setdefault(
-                            "target_valid_candidate_count",
-                            target_valid_candidate_count,
-                        )
-                        diagnostic_record.setdefault(
-                            "final_candidate_count",
-                            final_candidate_count,
-                        )
-                        diagnostic_record.setdefault(
-                            "min_candidate_pool_size",
-                            min_candidate_pool_size,
-                        )
-                        support.log_support_candidate_diagnostics(
-                            config,
-                            diagnostic_record,
-                        )
-                else:
-                    candidates = cache_entry
-                    diagnostic_record = {}
 
             valid_candidates = [
                 plan
@@ -345,6 +316,7 @@ class OptimizeSupportZone:
             for unit in request.input.units:
                 if cancellation_token is not None:
                     cancellation_token.raise_if_cancelled()
+                projection_counts = {}
                 unit_candidates = support.assemble_support_unit_candidates(
                     unit.unit_id,
                     {
@@ -352,7 +324,11 @@ class OptimizeSupportZone:
                         for config in unit.configs
                     },
                     require_shared_layout=unit.require_shared_layout,
+                    common_frame=contract.common_frame,
+                    projection_diagnostics=projection_counts,
                 )
+                for member in unit.member_ids:
+                    status_by_id[member]["projection"] = dict(projection_counts)
                 candidates_by_unit.append(unit_candidates)
                 if unit.require_shared_layout:
                     for config in unit.configs:
@@ -385,11 +361,15 @@ class OptimizeSupportZone:
                     "unit_ids": [exc.unit_id],
                     "member_ids": list(exc.member_ids),
                     "jack_centers": list(exc.jack_centers),
+                    "jack_placement_sequences": [
+                        [{"piece_index": item.piece_index, "center": item.center, "region_id": item.region_id}
+                         for item in sequence] for sequence in exc.placement_sequences
+                    ],
+                    "jack_placement_mismatches": list(exc.placement_mismatches),
                     "actual_value": (
-                        max(exc.jack_centers) - min(exc.jack_centers)
-                        if exc.jack_centers else None
+                        exc.jack_station_difference
                     ),
-                    "tolerance": 0.0,
+                    "tolerance": support.SUPPORT_PLACEMENT_CENTER_ABS_TOLERANCE_MM,
                 }],
                 phase2_executed=False,
             )
@@ -458,22 +438,28 @@ class OptimizeSupportZone:
             )
             support.log(f"Beam Width：{stage.beam_width}")
             phase2_diagnostics = {}
-            stage_solution = support.build_global_solution(
-                candidates_by_support=candidates_by_unit,
-                beam_width=stage.beam_width,
-                material_ratio_targets=request.material_ratio_targets.as_dict(),
-                material_ratio_weight=request.material_ratio_weight,
-                diagnostics_out=phase2_diagnostics,
-                cancellation_token=cancellation_token,
-            )
-            stage_solution.search_diagnostics = {
+            try:
+                stage_solution = support.build_global_solution(
+                    candidates_by_support=candidates_by_unit,
+                    beam_width=stage.beam_width,
+                    material_ratio_targets=request.material_ratio_targets.as_dict(),
+                    material_ratio_weight=request.material_ratio_weight,
+                    diagnostics_out=phase2_diagnostics,
+                    cancellation_token=cancellation_token,
+                )
+            except ProjectionNumericUnresolved as exc:
+                exc.phase2_executed = True
+                raise
+            stage_metadata = copy.deepcopy(getattr(stage_solution, "search_diagnostics", {}) or {})
+            stage_metadata.update({
                 "adjacency_units": list(
                     phase2_diagnostics.get("adjacency_units", []) or []
                 ),
                 "adjacency_pairs": list(
                     phase2_diagnostics.get("adjacency_pairs", []) or []
                 ),
-            }
+            })
+            stage_solution.search_diagnostics = stage_metadata
             solutions.append(stage_solution)
             if stage_solution.valid:
                 stage_scores.append(float(stage_solution.total_score))
@@ -544,11 +530,11 @@ class OptimizeSupportZone:
             zoning=request.input.zoning,
         )
         solution.candidate_diagnostics = candidate_statuses
-        adjacency_snapshots = dict(
-            getattr(solution, "search_diagnostics", {}) or {}
-        )
-        solution.search_diagnostics = diagnostics.to_dict()
-        solution.search_diagnostics.update(adjacency_snapshots)
+        current_metadata=copy.deepcopy(getattr(solution,"search_diagnostics",{}) or {})
+        current_metadata.update(diagnostics.to_dict())
+        solution.search_diagnostics = current_metadata
+        if solution.valid or not any(support.has_required_joint_constraints(config) for config in ordered_configs):
+            complete_common_result(solution,getattr(solution,"_adjacency_units",None))
         self._emit_progress(
             on_progress,
             "finalizing",
@@ -638,6 +624,17 @@ class OptimizeSupportZone:
         if missing_ids:
             main_issue = solver_search.ENGINEERING_CONSTRAINT_LIMITED
             issue_message = "部分支撐在目前工程條件下沒有合法單體候選。"
+            constrained_missing = [status["config"] for status in candidate_statuses
+                                   if status["config"].support_id in missing_ids
+                                   and support.has_required_joint_constraints(status["config"])]
+            if constrained_missing:
+                main_issue = solver_search.SEARCH_INSUFFICIENT
+                conditions = "；".join(
+                    f"{config.support_id}: " + ", ".join(
+                        f"槽{slot+1} {item.position} mm/{item.jack_side}"
+                        for slot, item in enumerate(config.required_joints) if item.position is not None)
+                    for config in constrained_missing)
+                issue_message = f"本輪未找到符合必要斷點／側別的候選（{conditions}）；有限搜尋未證明無解。"
             secondary.append(solver_search.CANDIDATE_INSUFFICIENT)
         elif insufficient_ids:
             main_issue = solver_search.CANDIDATE_INSUFFICIENT
@@ -688,6 +685,23 @@ class OptimizeSupportZone:
             for pair in adjacency_pairs
             if not bool(pair.get("valid", False))
         ]
+        required_diagnostics = []
+        for status in candidate_statuses:
+            if not support.has_required_joint_constraints(status["config"]):
+                continue
+            phase1 = (status.get("diagnostics", {}) or {}).get("diagnostics", {}) or {}
+            required_diagnostics.append({
+                "code": "REQUIRED_JOINT_PHASE1_DIAGNOSTICS",
+                "support_id": status["config"].support_id,
+                "required_joint_rule_version": phase1.get("required_joint_rule_version"),
+                "contexts": phase1.get("required_joint_contexts", []),
+                "effective_positions": phase1.get("effective_required_positions", []),
+                "side_evaluations": phase1.get("required_joint_evaluations", []),
+                "counts": {name: value for name, value in phase1.items() if type(value) is int},
+                "prefix_bucket_semantics": phase1.get("prefix_bucket_semantics"),
+                "shared_candidate_count": status.get("shared_candidate_count"),
+                "phase2_failed": bool(stage_records and not legal_found),
+            })
         return solver_search.SolverDiagnostics(
             solver_type="support",
             search_status=(
@@ -749,7 +763,7 @@ class OptimizeSupportZone:
             policy_id=policy.policy_id,
             policy_version=policy.policy_version,
             stage_records=stage_records,
-            validation_issues=pair_issues or None,
+            validation_issues=(pair_issues + required_diagnostics) or None,
             adjacency_units=adjacency_units or None,
             adjacency_pairs=adjacency_pairs or None,
             phase2_executed=bool(stage_records),

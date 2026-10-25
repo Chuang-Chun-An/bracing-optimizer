@@ -1,0 +1,13 @@
+test_append_uses_same_conversion_mapping_and_replace_retires_formal_values (test_project_member_elevations.ProjectElevationTests.test_append_uses_same_conversion_mapping_and_replace_retires_formal_values) ... ok
+test_completed_auxiliary_values_survive_save_as_load (test_project_member_elevations.ProjectElevationTests.test_completed_auxiliary_values_survive_save_as_load) ... ok
+test_explicit_new_rows_default_to_zero_without_filling_loaded_rows (test_project_member_elevations.ProjectElevationTests.test_explicit_new_rows_default_to_zero_without_filling_loaded_rows) ... ok
+test_explicit_rename_delete_reuse_and_reorder (test_project_member_elevations.ProjectElevationTests.test_explicit_rename_delete_reuse_and_reorder) ... ok
+test_individual_edit_stages_full_aggregate_and_rows_do_not_change (test_project_member_elevations.ProjectElevationTests.test_individual_edit_stages_full_aggregate_and_rows_do_not_change) ... ok
+test_invalid_references_refuse_save_before_files_or_directories (test_project_member_elevations.ProjectElevationTests.test_invalid_references_refuse_save_before_files_or_directories) ... ok
+test_main_unidentified_new_row_keeps_creation_through_staging (test_project_member_elevations.ProjectElevationTests.test_main_unidentified_new_row_keeps_creation_through_staging) ... ok
+test_payload_hydrate_optional_block_and_strict_invalid_metadata (test_project_member_elevations.ProjectElevationTests.test_payload_hydrate_optional_block_and_strict_invalid_metadata) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.447s
+
+OK

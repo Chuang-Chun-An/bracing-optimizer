@@ -1,3 +1,4 @@
+from tests.elevation_fixtures import same_plane_project
 import copy
 import tempfile
 import unittest
@@ -6,6 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from bracing_optimizer.application.project_data import ProjectDataModel
+from bracing_optimizer.application.plan_editing import WalerPlanEditing
 from bracing_optimizer.application.project_results import ProjectResultModel
 from bracing_optimizer.infrastructure.project_persistence import (
     DxfWorkflowStatus,
@@ -29,7 +31,7 @@ class ProjectNavigationFixture(unittest.TestCase):
         app = SupportInputApp.__new__(SupportInputApp)
         app.root = Mock()
         app.project_cases_dir = self.project_cases_dir
-        app.project_data = ProjectDataModel(
+        app.project_data = same_plane_project(
             walers=[{
                 "WalerID": "W1",
                 "StartX": 0,
@@ -42,7 +44,7 @@ class ProjectNavigationFixture(unittest.TestCase):
             result_items={
                 "W1-方案1": {
                     "type": "waler",
-                    "result": {"waler_id": "W1", "manual_modified": True},
+                    "result": {"waler_id": "W1", "manual_modified": True, "selected_plan": {"segments": [1000]}},
                 }
             },
             persisted_payload={"best_solution": {"result_items": ["kept"]}},
@@ -362,11 +364,84 @@ class ProjectLifecycleCharacterizationTests(ProjectNavigationFixture):
         self.assertIs(app._project_results, result_model)
         self.assertIsNot(app.project_result, before_payload)
         self.assertEqual(
-            app.result_items["W1-方案1"]["result"]["selected_plan"]["segments"],
-            [400, 600],
+            next(iter(app._project_results.plan_records.values())).pieces,
+            (("steel", 400), ("steel", 600)),
         )
         self.assertTrue(app.project_dirty)
         self.assertEqual(app.project_dirty_reason, "成果配置已變更")
+
+    def test_waler_draft_does_not_change_committed_projection_before_adoption(self):
+        app = self.build_app()
+        app.project_data.inventory = [{
+            "ItemCode": "W-1000",
+            "Spec": "H400",
+            "Usage": "圍令",
+            "Length": 1000,
+            "Qty": 2,
+        }]
+        committed = {
+            "waler_id": "W1",
+            "material_spec": "H400",
+            "required_length": 1000,
+            "selected_plan": {"segments": [1000]},
+        }
+        app.result_items["W1-方案1"]["result"] = committed
+        before_projection = copy.deepcopy(app.project_result)
+        before_time = app.last_calculated_time
+        editing = WalerPlanEditing(app.project_data)
+
+        staged = editing.stage_edit(committed, [1000, 1000])
+
+        self.assertTrue(staged.changed)
+        self.assertIs(app.result_items["W1-方案1"]["result"], committed)
+        self.assertEqual(committed["selected_plan"]["segments"], [1000])
+        self.assertEqual(app.project_result, before_projection)
+        self.assertEqual(app.last_calculated_time, before_time)
+        self.assertEqual(app.project_dirty_reason, "manual edit")
+
+    def test_nonmodal_waler_confirmation_rejects_replacement_and_removal(self):
+        app = self.build_app()
+        app.project_data.inventory = [{
+            "ItemCode": "W-1000",
+            "Spec": "H400",
+            "Usage": "圍令",
+            "Length": 1000,
+            "Qty": 2,
+        }]
+        original = {
+            "waler_id": "W1",
+            "option_index": 1,
+            "material_spec": "H400",
+            "required_length": 1000,
+            "selected_plan": {"segments": [1000]},
+        }
+        app.result_items["W1-方案1"]["result"] = original
+        baseline = WalerPlanEditing(app.project_data).semantic_baseline(
+            "W1-方案1",
+            original,
+        )
+
+        replacement = copy.deepcopy(original)
+        replacement["selected_plan"]["segments"] = [1000, 1000]
+        app.result_items["W1-方案1"]["result"] = replacement
+        with self.assertRaisesRegex(ValueError, "重新開啟"):
+            app._stage_waler_plan_confirmation(
+                "W1-方案1",
+                baseline,
+                [1000],
+            )
+        self.assertIs(
+            app.result_items["W1-方案1"]["result"],
+            replacement,
+        )
+
+        del app.result_items["W1-方案1"]
+        with self.assertRaisesRegex(ValueError, "重新開啟"):
+            app._stage_waler_plan_confirmation(
+                "W1-方案1",
+                baseline,
+                [1000],
+            )
 
 
 class MainWindowCloseOutcomeTests(ProjectNavigationFixture):

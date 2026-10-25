@@ -1,0 +1,9 @@
+{
+  "tests": 235,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "seconds": 92.704,
+  "successful": true,
+  "log": "tmp\\schema3_project_loading\\focused.log"
+}

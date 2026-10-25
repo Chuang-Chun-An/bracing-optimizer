@@ -1,0 +1,14 @@
+test_current_validation_must_cover_exact_current_records (test_engineering_result_lifecycle.EngineeringResultLifecycleTests.test_current_validation_must_cover_exact_current_records) ... ok
+test_global_provenance_renames_once_per_batch_and_all_history_roundtrips (test_engineering_result_lifecycle.EngineeringResultLifecycleTests.test_global_provenance_renames_once_per_batch_and_all_history_roundtrips) ... ok
+test_malformed_global_producer_never_becomes_adoptable (test_engineering_result_lifecycle.EngineeringResultLifecycleTests.test_malformed_global_producer_never_becomes_adoptable) ... ok
+test_new_solver_adoption_preserves_manual_history_and_adds_automatic_batch (test_engineering_result_lifecycle.EngineeringResultLifecycleTests.test_new_solver_adoption_preserves_manual_history_and_adds_automatic_batch) ... ok
+test_partial_manual_edit_uses_target_only_and_preserves_other_origins (test_engineering_result_lifecycle.EngineeringResultLifecycleTests.test_partial_manual_edit_uses_target_only_and_preserves_other_origins) ... ok
+test_present_null_origins_or_malformed_global_provenance_rejected (test_engineering_result_lifecycle.EngineeringResultLifecycleTests.test_present_null_origins_or_malformed_global_provenance_rejected) ... ok
+test_shared_manual_adoption_marks_only_both_updated_members (test_engineering_result_lifecycle.EngineeringResultLifecycleTests.test_shared_manual_adoption_marks_only_both_updated_members) ... ok
+test_unselected_waler_manual_overwrite_keeps_selection_batch_and_combination (test_engineering_result_lifecycle.EngineeringResultLifecycleTests.test_unselected_waler_manual_overwrite_keeps_selection_batch_and_combination) ... ok
+test_unzoned_retained_layout_edit_does_not_claim_complete_zone (test_engineering_result_lifecycle.EngineeringResultLifecycleTests.test_unzoned_retained_layout_edit_does_not_claim_complete_zone) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.503s
+
+OK

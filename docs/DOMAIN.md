@@ -28,7 +28,8 @@ Project
 │  ├─ Column / Beam stations
 │  ├─ Zoning
 │  ├─ SharedLayoutGroup
-│  ├─ TargetJackRegion
+│  ├─ JackCount
+│  ├─ TargetJackRegions
 │  └─ Support material layout
 ├─ Brace（斜撐）
 │  └─ Waler connection
@@ -50,11 +51,25 @@ Project 以 Waler、Strut 與 Brace 表達正式工程幾何；材料與庫存�
 
 軸線方向會影響 station 的量測基準；幾何長度則是材料配置與 Solver input 的基礎。
 
+### 3.1.1 構件中心高程
+
+中心高程是相對專案共同工程基準的絕對數值，以 m 輸入與顯示、解析度 0.001 m，保存為整數 mm；正值、零及負值皆合法。「未設定」與 0.000 m 不同，不從 DXF Z、材料、XY 原點或圖層組別推定。適用 Waler、Strut、Brace、CornerBrace、Beam；Column 不設定。
+
+Review 的「第一層圍令／支撐／角撐」、「第二層圍令」、「斜撐」、「托梁」是四個明確批次操作範圍。第一組可一次同設，但個別例外仍合法，不要求永久相等，也不限制第二層一定較高或較低。
+
+同高程是連接／關聯的必要 Engineering Hard Constraint：兩個有效的整數 mm 必須完全相等，之後仍須符合原幾何規則。不使用平面距離容差，不增加 RC／鋼材或構件種類配對限制。Column 不設高程，維持原有關聯與競爭規則；跨高程角撐模板及遮蔽證據也不等於准許實際連接。不同高程的平面重疊構件分別保留，不互相合併、連接或產生跨平面 duplicate／competition blocker。同高程後重複者保留原 ID 與資料，由驗證阻擋計算。
+
+Main／CAD 新建及全新 DXF 首次形成的合格構件預設 0 mm；舊檔載入、續作缺值或來源失配不補零。正式 Waler／Strut／Brace 任一缺值、指定關係不同高程或同高程重複時，全案資料驗證與所有計算入口均阻擋；開啟、保存、檢視及匯出舊成果仍可使用。高程不參與 Solver 評分或搜尋參數。
+
+Main 的托梁 station／四個角撐長度是輔助條件：舊 scalar 未附來源時保留原值，照既有數值與範圍規則計算，不要求來源或輔助高程。新 DXF 匯入記錄可追溯來源；只有這些自動 contribution 依目前宿主幾何、高程及固定圍令引用重建。人工修改該欄位會取代其自動條件，相同數值提交維持 no-op。
+
 ### 3.2 Waler（圍令）
 
 Waler 是沿工程邊界配置的構件，以軸線、識別碼及材料規格表示，也是 Strut／Brace 的正式連接對象。RC Waler 仍完整保留幾何與連接關係，並提供 Support Solver 判定 RC／Steel 接觸面；但 RC 不是鋼圍令材料分段與接頭配置的計算對象。
 
 對參與 Waler 材料配置的 non-RC Waler，接頭必須避開由 Strut 或 Brace 連接位置形成的 forbidden point，且每一段材料必須符合對應材料規格的可購買料長。所有 Steel segments 之後可使用零或一塊 `100／150／200／300 mm` 尾端調整塊，再保留 `0～150 mm` Gap；完成長度必須等於 required length。調整塊不形成 joint，也不參與 Steel allocation、材料分類、ratio 或 scoring。`not RC` 只是最佳化排除判斷，不取代既有材料規格與資料合法性驗證。
+
+DXF Waler 外框辨識允許在同一 exact source scope 內，以最多 `5.0 mm` 的有限虛擬 closure 補足唯一完整外框拓撲。closure 只能連接既有 rail endpoint 與 terminal-boundary endpoint（包含等價的 open polyline 首尾 corner junction），不得投影到長邊中段、連接兩條 rail、連接兩段 terminal、補造缺少的端板，或跨 source／component 合併。多解、branch、self-intersection 或證據不足時維持 ambiguous／unresolved。虛擬 closure 只屬 recognition provenance，不修改原始 DXF、不成為 physical outer/contact face，也不進入 Project 或 Solver。此 `5.0 mm` 是 Engineering Policy／DXF recognition tuning，不是 Solver tolerance。
 
 ### 3.3 Strut（支撐）
 
@@ -157,15 +172,17 @@ Strut 兩端各 `1600 mm` 內不得配置 Support material joint。`1600 mm` 是
 
 Support gap 與 Waler 尾端 Gap 是不同概念；兩者目前雖同為 `0～150 mm`，Support 另有 `80 mm` preference，而 Waler 尾端 Gap 不進 scoring。
 
+Support 的正式材料 station 是 normalized Steel／Jack／Shim 長度由 FromWaler 起逐段累加的整數 mm。令 S 為材料總長，Gap = L_nom − S；Gap 不平移內部接點，不加入 Jack 長度，材料外端 S、To 端點與 Gap 區間均不形成接點。L_geom 的既有 rounding 只用於取得 L_nom，不用於修正指定位置。例如 L_nom10780、S10700、尾端 Shim100 時，其內側接點為10600，並非10680。Terminal 描述材料序位與 placement，不單憑非零 Gap 或渲染投影推論物理接觸。
+
 ### 4.5 Jack、Jack center 與 Jack region
 
 Jack 是 Support piece sequence 中的調整構件。`Jack center` 是 Jack 在 Strut 軸線上的中心位置；`Jack region` 用來描述其所在區域。
 
-`TargetJackRegion` 是使用者指定的 Jack 配置偏好／自動搜尋條件，不是人工方案合法性的 hard constraint。自動 Solver 可以依此限制或引導候選搜尋，但 Jack 位於其他 region 本身不使人工方案失效。
+`JackCount` 可設定 1 或 2；每支 Jack 固定 600 mm，兩支間至少有一段正長且可購買 Steel，不能只隔 Shim。`TargetJackRegions` 是依編號排序、保留重複的目標 multiset，個數必須等於 JackCount（例如 `[2,2]` 合法）。它是自動候選 filter，不是人工 hard constraint；人工離開目標區本身不使方案失效。數量與完整目標分區一次套用，不建立永久 Jack ID。
 
-同一 Zoning 中，相鄰且不屬於雙路支撐的 Strut，其 Jack center 最小間距為 `500 mm`。小於 `500 mm` 不合法；這是固定 Engineering Hard Constraint。
+同一Zoning中，幾何相鄰units的全部physical Jack取Cartesian pairs，按實際世界中心在共同支撐方向上的投影差比較，不受local region／target／ordinal限制。每pair間距至少`500 mm`；499.9不合法、500合法。區域差異懲罰固定0，不比較非相鄰units或shared內部兩lane。完整評估後只有無neighbor或某側零actual Jack才可沒有pair，min distance為None；歷史成果的None不代表已依新規則完成評估。
 
-此處距離是兩支幾何相鄰 Strut 各自從起點量測之 `jack_center` station 的縱向差，不是平面上的二維 Jack 距離。
+對每支i，實際中心`P_i(t)=From_i+t*u_i`、共同投影`q_i=(P_i-O)·d`，間距為`abs(q_i-q_j)`；u_i是自己的From→To單位方向，d由完整群組確定。不是local center直接相減、長度比例縮放或平面二維距離。各支local region／center／pieces／必要接頭保留原定義；不要求共同重疊、不建立共同區域、不裁切Jack可用位置。
 
 ### 4.6 Shim placement
 
@@ -186,11 +203,23 @@ Shim 的配置依 Strut 兩端接觸的 Waler 類型決定：
 
 - 固定代表兩支並列 Strut。
 - 兩支在 canonical direction 下的同端必須連接相同的精確 Waler ID；僅位於同一 Waler chain 或具有相同 Waler 類型並不足夠。
-- 兩支必須使用相同 ordered piece layout。
+- 兩支必須使用相同 JackCount、完整 TargetJackRegions 與 ordered piece layout；完整 Jack centers 逐項一致。
 - 材料數量仍按兩支 Strut 分別計算。
 - Column 與 Beam constraint 在工程概念上都必須讓兩支共同避讓。
 
 目前 Beam station 未額外跨 lane 合併，是因既有工程／辨識規則下，托梁會通過雙路支撐的兩支 Strut，使兩支各自取得相對應 crossing；這不表示 Beam 不需共同避讓。
+
+#### 4.7.1 必要斷點與同區 Jack 側別
+
+每支 Strut 的 `RequiredJoints` 固定三槽，槽位保存 position／jack_side 配對，不排序或壓縮。空槽為 null／any；啟用位置須為排除 bool 的正整數 mm、小於 L_nom 且不得重複。斷點用途不限交維。必要接點屬 Engineering Hard Constraint：須精確命中內部材料交界，至少一側為 Steel，允許 Steel／Steel、Steel／Jack、Steel／Shim 及相反順序，不允許 Jack／Shim。既有禁區、Jack 數量及最多一塊 Shim 的規則同時適用。
+
+`inside` 是 From 側、`outside` 是 To 側、`any` 不限制側別但仍要求接點。側別只適用於斷點所在有效 local column region 中的全部實際 Jack；inside 要求 Jack end ≤ position，outside 要求 Jack start ≥ position，允許貼齊及隔著 Steel。其他區域或無適用 Jack 為不適用，不新增缺 Jack、強制交錯或相鄰同側警告。多點條件取 AND；自動 target 仍是候選 filter，人工按實際 region 判斷。
+
+輸入另有側別與自動目標的設定一致性檢查：令斷點區域為 c，只計入存在的目標區域 t；每槽 inside 至少一個 t≤c、outside 至少一個 t≥c 即通過，存在目標非空且全部反向才回報該槽一筆設定錯誤。槽內為 OR、三槽之間為 AND；各槽可由不同目標滿足，不要求永久 Jack 配對或一定同區。例如第 2 區／inside、targets `[1,3]` 通過方向檢查，第 1 區／inside、targets `[2,2]` 則回報一筆錯誤並列出兩個第 2 區目標。空槽、any 或沒有任何存在目標不新增方向錯誤；不存在的目標仍由原有求解準備及自動 gate 拒絕。普通支撐用 own rounded 柱位，雙路用正式有效聯集；r 恰在柱位時沿既有公式歸後方區域。
+
+此檢查是設定一致性，與實際布局 Engineering Hard Constraint 分開。同區全構件側別、算術及禁區仍獨立檢查，方向通過不保證有解。目標不因此成為人工布局硬限制；純布局評估的跨區不適用及歷史 verdict 不變，但使用全案基本驗證的人工入口須先修正正式設定錯誤。格式合法的矛盾設定仍可保存、載入及修改。
+
+SharedLayoutGroup 兩 lane 保留各自三槽／側別。通過既有正式 geometry／group gates 後，同一 ordered layout 的材料 boundary 累加函數相同，故搜尋可取最多六個 local positions 的聯集；這不要求世界原點相同，也不代表世界共線。各 lane 的 Gap、端型、禁區及側別仍分別評估，聯集不寫回輸入。
 
 ### 4.8 Zoning 與 adjacent Strut
 
@@ -203,14 +232,19 @@ Shim 的配置依 Strut 兩端接觸的 Waler 類型決定：
 進入 Support Phase 2 前，同一 Zoning 的 physical Struts 必須符合：
 
 - 任兩支無向軸線的方向差 `<= 5°`。
-- 任兩支長度差 `<= 5 mm`。
+- 普通支撐允許長短、兩端錯開、端點接觸或完全分離，不要求共同縱向交集；SharedLayoutGroup內部原有`<= 5 mm`長度差限制保留。
+- 所有 physical Struts（含 shared lanes）的 From→To 有向 axis 對 common direction 的 dot 符號一致。全正或全負接受；混向以 `ZONING_DIRECTION_INCONSISTENT` 在 Phase1／cache 前拒絕，待使用者統一，不自動 reversal 或做 station／region mapping。此 gate 不限制 Save／Open。
 - 以全組幾何建立共同 Strut direction，再以垂直方向投影各 adjacency unit；任兩個 unit 的投影差 `<= 1 mm` 時無法建立唯一線性順序，視為 invalid。
 
-一般 Strut 的代表位置是軸線 midpoint。已確認的 `SharedLayoutGroup` 在排序及對外 adjacency 中是一個 unit，其代表位置是兩 lane midpoint 的中心；兩支 physical Struts 與材料數量仍分別保留，組內不套用一般 500 mm spacing。共同 Jack station 必須一致，group-level Jack region 仍以該 station 與兩 lane 合併後的 Column stations 套用既有規則。
+一般Strut的排序代表位置是軸線midpoint；SharedLayoutGroup是兩lane midpoint的中心，僅供相鄰排序。對外保留每lane每actual Jack自己的投影位置，不能取代表線／平均。雙路仍共用ordered pieces與全部local centers（absolute tolerance 1e-9mm、relative tolerance0），局部merged piles與RequiredJoints各lane contexts不變；材料計兩份，內部不套一般500mm。
+
+自動候選只須符合每支自己的canonical local target multiset，不要求ordinary相鄰支撐count／targets相同。不存在的local target由自動use case在cache使用前拒絕；人工重算不套此gate。Shared兩lane仍須相同count／canonical local targets。共同柱列matching、canonical planes、boundary snapping、唯一local→common map、strict common targets及候選後common filter已退役；各自local柱位的round-to-int與shared既有1mm dedup保持，缺柱或舊column chain不形成新的群組gate。
+
+`SupportProjectionNumericPolicy`的1e-9mm只是高精度重算trigger，spacing仍為≥500。計算使用共同平移原點、exact-source expression與完整誤差界，必要時Decimal80／160／320位；仍無法認證就停止整次操作，保留舊成果及cache。新frame不做overlap認證；1mm local dedup／橫向tie均不是spacing容差。minimum、diagnostics及formatter讀同一批certified pair結果，不以四捨五入距離重新判定。
 
 上述 tolerance 是 Solver 前置驗證，不限制 Main 編輯或保存。使用者可保留 invalid Zoning；求解時系統回報錯誤、不自動拆組、改名或覆寫 Zoning，且不進入 Phase 2。
 
-DXF Review 完成並匯入 Main 時，系統會依最終 reviewed Waler／Strut world geometry、連續 Waler chain topology 與橫向空間連續性建立 deterministic initial Zoning suggestion。這只設定新匯入 rows 的初始值；進入 Main 後，Project Zoning 由使用者控制。Append 不重新分組或覆寫既有 Project rows。
+DXF 匯入的新 Strut 的 Zoning 留白，使用者依設計圖、材料與斷面設計指定群組。Append 不重新分組或覆寫既有 Project rows；未指定分組時 Main 提示先設定。
 
 ### 4.9 CornerBrace 本體 rail 寬度
 
@@ -297,6 +331,12 @@ longitudinal bands，或能同時支持主要方向、可靠 terminal extent 與
 
 Waler axis 定義 Waler 的起終點、方向與總長度。Strut 與具有完整正式 connection 的 Brace 才會把連接位置投影為沿 Waler 軸線量測的 forbidden point；unresolved Brace 不產生 forbidden point。
 
+Main 的指定端點平面檢查沿用距 Waler **有限線段 `<= 50 mm`** 的容許值，
+由 Domain 的 `waler_connection_station` 與具名
+`MAIN_WALER_CONNECTION_TOLERANCE_MM` 共用。通過其他連接資格的端點，
+在驗證與圍令輸入使用同一有限投影；station 限制在圍令兩端內，再依既有規則取整數 mm。
+此投影不改寫 Project XY，也不放寬 DXF 辨識、正式連接或高程資格。
+
 ### 5.2 Forbidden point 與 Waler joint
 
 Waler joint 是兩段 Waler 材料的接合位置。每一 joint 與任一 forbidden point 的最小避讓距離為 `300 mm`：
@@ -339,6 +379,10 @@ Material Spec 識別構件使用的材料規格。它決定該 Usage 下可取�
 `Purchasable Length` 表示特定 Usage／Material Spec 允許取得或購買的標準料長，是材料合法性條件。
 
 `Inventory Qty` 表示該標準料長目前的庫存數量。即使某料長 Qty 為零，只要它仍在 Purchasable Length 集合中，就仍是合法且可採購的材料。
+
+Main 基本資料驗證要求庫存料長為正整數 mm、數量為非負整數；非整數、布林值與
+非有限數字均拒絕，不自動取整。`6000.0` 等整數值表示可接受，`6000.4` 不可接受。
+此檢查不自動改寫輸入，也不新增未完成資料的保存 gate。
 
 因此：
 
@@ -394,7 +438,8 @@ DXF Import／Review 負責把圖面來源轉成可確認的工程資訊。以下
 - Waler、Strut、Brace 的正式軸線與連接關係。
 - Strut 上的 Column／Beam station。
 - 由 Corner Brace 推導並保留的端部限制資訊。
-- Material Spec、Zoning、SharedLayoutGroup 與 TargetJackRegion。
+- Material Spec、Zoning、SharedLayoutGroup 與 TargetJackRegions。
+- Waler、Strut、Brace 的可持久化中心高程（獨立 metadata）；CornerBrace／Beam 高程隨 DXF state 保存。
 
 Solver input 會再把 Project 資訊整理成特定求解問題，例如 Strut 總長、forbidden zones、可購買料長、庫存項目及 Waler forbidden points。這些 Solver DTO 不應反向成為 Project 的資料定義。
 
@@ -406,17 +451,19 @@ Solver input 會再把 Project 資訊整理成特定求解問題，例如 Strut 
 | --- | --- | --- | --- |
 | Point | 點位 | Project 平面座標中的位置 | Core Domain |
 | Axis | 軸線 | 構件起終點、方向與長度基準 | Core Domain |
+| Member center elevation | 構件中心高程 | 專案共同工程基準下的絕對中心高程，m 顯示、整數 mm 保存；未設定不等於零 | Engineering Data / Project Metadata |
 | Waler | 圍令 | 與 Strut／Brace 連接的正式構件；non-RC 可進行鋼材分段，RC 保留連接與 Support 接觸語意 | Core Domain |
 | Strut | 支撐 | 主要支撐構件及 Support layout 的幾何主體 | Core Domain |
 | Brace | 斜撐 | 連接 Waler，並形成 Waler 避讓位置的構件 | Core Domain |
 | SupportGroup | 支撐群組 | 必須共用 ordered piece layout 的 Strut 集合 | Core Domain |
 | Column station | 中間柱樁號 | Column 與 Strut 交會的軸向位置 | Project/Application Model |
 | Beam station | 托梁樁號 | Beam 與 Strut 交會的軸向位置 | Project/Application Model |
-| Zoning | 支撐最佳化分區 | 同一排且需共同協調 Jack 的 Strut 群組 | Project/Application Model |
+| Zoning | 支撐計算／設計分區 | v1 由設計清冊指定；legacy 沿原自由分組。與 TargetJackRegions 無關 | Project/Application Model |
 | SharedLayoutGroup | 雙路支撐群組 | 兩支並列且共用材料排列的 Strut | Project/Application Model |
 | CornerBrace rail separation | 角撐本體寬度 | selected body rail supporting lines 的正交間距，正式值須嚴格大於 `250.0 mm` | Engineering Policy / DXF Recognition |
 | Brace body width | 斜撐本體寬度 | body-derived Brace 兩側 outer supporting sides 的正交間距，正式值須嚴格大於 `250.0 mm`；centerline-only 為 unknown | Engineering Policy / DXF Recognition |
-| TargetJackRegion | 目標千斤頂區域 | 使用者指定的搜尋／配置偏好 | Solver Preference |
+| JackCount | 千斤頂數量 | 1 或 2，每支 600 mm | Engineering Hard Constraint |
+| TargetJackRegions | 目標千斤頂分區 multiset | 使用者指定的搜尋／配置偏好 | Solver Preference |
 | Piece sequence | 構件排列 | 沿 Strut 依序配置的 Steel、Jack、Shim | Solver Concept |
 | Joint | 接頭 | 相鄰材料 piece 的交界位置 | Core Domain |
 | Support gap | 支撐餘量 | 合法 `0～150 mm`，偏好接近 `80 mm` | Core Domain / Solver Preference |
@@ -443,10 +490,10 @@ Solver input 會再把 Project 資訊整理成特定求解問題，例如 Strut 
 | Beam exclusion `±550 mm` | Engineering Hard Constraint | Beam 附近不得配置 Support material joint |
 | Support gap `0～150 mm` | Engineering Hard Constraint | 超出範圍的 Support layout 不合法 |
 | Support gap 目標 `80 mm` | Solver Preference | 合法範圍內偏好接近此值 |
-| 非雙路相鄰 Jack center 間距 `≥ 500 mm` | Engineering Hard Constraint | 同一 Zoning 的相鄰 Strut 必須維持最小間距 |
-| Zoning 方向差 `<= 5°`、長度差 `<= 5 mm` | Engineering Hard Constraint | 求解前驗證同一排的 physical Struts；超出時不進入 Phase 2 |
+| 相鄰unit全部physical Jack Cartesian投影間距 `≥ 500 mm` | Engineering Hard Constraint | 不分區域；非相鄰與shared內部不比較 |
+| Zoning方向差 `<= 5°`、From→To同向 | Engineering Hard Constraint | 不要求重疊；普通長差不限，shared內部仍限制5mm；求解前驗證 |
 | Zoning unit 投影差 `> 1 mm` | Engineering Hard Constraint | `<= 1 mm` 無法建立唯一幾何順序，求解前拒絕 |
-| TargetJackRegion | User / Solver Preference | 引導自動搜尋，不單獨決定人工方案合法性 |
+| TargetJackRegions | User / Solver Preference | 引導自動搜尋，不單獨決定人工方案合法性 |
 | SharedLayoutGroup 共用排列 | Engineering Hard Constraint | 雙路支撐兩支 Strut 必須使用相同 ordered layout |
 | CornerBrace rail separation `> 250.0 mm` | Engineering Hard Constraint | 以 selected rail supporting lines 的正交間距判斷；`= 250.0 mm` 不合格，端板長度與有限端點平均不得替代 |
 | Body-derived Brace width `> 250.0 mm` | Engineering Hard Constraint | 先由 outer supporting sides 可靠量寬再做嚴格比較；`= 250.0 mm` 不合格，centerline-only unknown 不套用 |
@@ -498,3 +545,19 @@ Known Gap 表示 Domain 已確認，但目前程式尚未完全符合；它不�
 - DXF Import／Review 的操作流程與 recognition implementation。
 
 Solver 搜尋與評分細節屬於 `SOLVER.md`；使用流程屬於 `WORKFLOW.md`；模組責任、資料流與 persistence boundary 屬於 `ARCHITECTURE.md`。
+
+## 單支重算的已勾鄰接範圍
+
+單支重算先以同一非空 Zoning 的完整幾何建立共同方向與單位排序，再在目標兩側選最近具有正式已勾布局的單位。未勾單位會略過；最近已勾單位沒有實際 Jack 時不繼續找更遠者。最近同一實體若勾選多個來源，必須先保留一個方案。此契約只決定本輪局部比較範圍，不改變完整分區的 consecutive-unit 規則。
+
+SharedLayoutGroup 目標包含完整兩支，鄰支則僅以已勾實體 lanes 提供 Jack facts；兩 lane 都勾時必須共用完整排列。與每側鄰支的全部實體 Jack Cartesian pairs 都沿共同支撐方向比較實際中心投影，使用既有 certified predicate，要求 >=500 mm。無鄰支及沒有適用實際配對均顯示不適用，不能以零距離替代。
+
+局部通過與完整分區工程判定各有範圍。完整容器中未勾布局仍參與完整工程檢核，故局部候選可通過而完整結果仍不合法；部分成果不重接成完整鄰接。單支重算不構成整組最佳化完成。
+
+## 設計分區與支撐型式（v1）
+
+分區身分在專案內穩定，名稱去頭尾空白後依 casefold 唯一；每區最多指定一個型式，不同區可共用型式。型式識別碼可自行設定及修改，去頭尾空白後非空、在該清冊依區分大小寫的精確字串唯一；改號一次同步全部分區引用，畫面不再要求或顯示另一個型式名稱。設定 v1 的舊 name 只保留相容資料，不作引用或合併依據。型式只集中指定支撐材料，不共用長度、柱位、Jack 或其他逐支工程設定；不同識別碼可共用同一材料。正式歸屬仍只在 Strut 的 Zoning，材料欄位是分區→型式的投影，不另存一份成員清單。
+
+未分區或未選型式可編輯與保存，但相關支撐計算尚未準備完成。已選型式的空白材料仍用原備援。雙路兩 lane 必須同區，因而取得同型式；只移一 lane 不會自動帶動另一支，跨區問題在驗證／計算前提示，必須由使用者修正。既有方向、橫向排序、Jack 間距與高程規則維持。
+
+來源辨識寬度來自 DXF；設計寬度是 HxB 的第二尺寸 B。只有兩值皆為可靠有限正數才比較，未取整差值 >1 mm 為非阻擋提醒，等於 1 mm 不警告。它不改來源幾何、成果合法性或千斤頂位置。缺設定區塊的 legacy 專案保留原自由 Zoning／逐支材料，沒有隱含模式轉換。

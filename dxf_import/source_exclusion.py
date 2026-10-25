@@ -25,6 +25,7 @@ from .models import (
     ReviewItem,
     SourceManualOverride,
     Strut,
+    ValidationMessage,
     Waler,
     apply_coordinate_system,
 )
@@ -655,11 +656,71 @@ def capture_member_manual_override(
 def capture_manual_overrides(
     result: DXFImportResult,
 ) -> tuple[SourceManualOverride, ...]:
-    return tuple(
+    active = tuple(
         override
         for member in _all_members(result)
         if (override := capture_member_manual_override(result, member)) is not None
     )
+    merged = {}
+    def key(override):
+        repair = override.corner_brace_repair
+        return (override.role, override.source_handles, repair.subject_key if repair else None)
+    active_counts = Counter(key(override) for override in active)
+    pending_counts = Counter(key(override) for override in result.pending_manual_overrides)
+    ambiguous = {identity for identity, count in active_counts.items() if count > 1} | {
+        identity for identity, count in pending_counts.items() if count > 1}
+    collisions = []
+    for override in (*result.pending_manual_overrides, *active):
+        identity = key(override)
+        if identity in ambiguous:
+            collisions.append(override)
+            continue
+        previous = merged.get(identity)
+        if previous is None:
+            merged[identity] = override
+            continue
+        changes = {"display_id": override.display_id or previous.display_id}
+        for enabled, fields in (
+            (override.has_material_spec, ("has_material_spec", "material_spec")),
+            (bool(override.geometry_selection_source), ("geometry_selection_source", "geometry_coordinate_space",
+                                                       "world_start", "world_end", "waler_engineering_line_formalized")),
+            (override.has_waler_contact_input, ("has_waler_contact_input", "original_backfill_mm",
+                                               "adopted_backfill_mm", "original_waler_width_mm", "adopted_waler_width_mm")),
+            (override.corner_brace_repair is not None, ("corner_brace_repair",)),
+        ):
+            if enabled:
+                changes.update((field, getattr(override, field)) for field in fields)
+        merged[identity] = replace(previous, **changes)
+    return (*merged.values(), *collisions)
+
+
+def resolve_pending_manual_input(
+    result: DXFImportResult, role: str, handles: Sequence[str], *,
+    geometry: bool = False, contact: bool = False,
+    corner_subject: CornerBraceRepairSubjectKey | None = None,
+) -> DXFImportResult:
+    """Replace only the explicit input the user has successfully re-specified."""
+    identity = canonical_source_identity(role, handles)
+    pending = []
+    for override in result.pending_manual_overrides:
+        if canonical_source_identity(override.role, override.source_handles) == identity:
+            changes = {}
+            if geometry:
+                changes.update(geometry_selection_source="", geometry_coordinate_space="",
+                               world_start=None, world_end=None, waler_engineering_line_formalized=False)
+            if contact:
+                changes.update(has_waler_contact_input=False, original_backfill_mm=None, adopted_backfill_mm=None,
+                               original_waler_width_mm=None, adopted_waler_width_mm=None)
+            if corner_subject is not None and override.corner_brace_repair is not None and override.corner_brace_repair.subject_key == corner_subject:
+                changes["corner_brace_repair"] = None
+            override = replace(override, **changes)
+        if override.geometry_selection_source or override.has_waler_contact_input or override.corner_brace_repair:
+            pending.append(override)
+    unresolved = {canonical_source_identity(override.role, override.source_handles) for override in pending}
+    messages = tuple(message for message in result.messages if not (
+        message.code == "ELEVATION_RELATION_REQUIRES_REVIEW"
+        and canonical_source_identity(message.role, message.source_handles) == identity and identity not in unresolved))
+    return replace(result, pending_manual_overrides=tuple(pending), messages=messages)
 
 
 def excluded_source_from_review_item(
@@ -940,6 +1001,13 @@ def replay_manual_overrides(
         if member is None or override.world_start is None or override.world_end is None:
             needs_review.append(label)
             return
+        fresh_topology_recovery = bool(
+            override.waler_engineering_line_formalized
+            and isinstance(member, Waler)
+            and member.contact_face_state == "formal"
+            and member.engineering_line_authority == "automatic"
+            and member.recognition_method == "waler_source_topology_recovery"
+        )
         if (
             isinstance(member, Brace)
             and override.geometry_coordinate_space != "baseline_wcs"
@@ -959,6 +1027,7 @@ def replay_manual_overrides(
                     override.world_end,
                     input_kind=override.geometry_selection_source,
                     tolerances=tolerances,
+                    allow_automatic_replacement=True,
                 )
             elif override.geometry_selection_source == "cad_manual":
                 staged = set_cad_engineering_line(
@@ -987,6 +1056,28 @@ def replay_manual_overrides(
         except (DXFImportError, ValueError):
             needs_review.append(label)
             return
+        if fresh_topology_recovery:
+            hint_code = "WALER_MANUAL_REPAIR_PRESERVED_AUTO_RECOGNIZABLE"
+            hint = ValidationMessage(
+                "info",
+                hint_code,
+                "此圍令現已可自動辨識；目前仍保留先前人工正式化結果。",
+                "waler",
+                override.source_handles,
+            )
+            staged = replace(
+                staged,
+                messages=tuple(
+                    message
+                    for message in staged.messages
+                    if not (
+                        message.code == hint_code
+                        and normalize_source_handles(message.source_handles)
+                        == override.source_handles
+                    )
+                )
+                + (hint,),
+            )
         current = staged
         preserved.append(label)
 
@@ -1096,7 +1187,7 @@ def replay_manual_overrides(
                     if text.endswith("CornerBrace repair")
                 )
                 projected = apply_coordinate_system(current, coordinate_system)
-                records = build_problem_records(projected)
+                records = build_problem_records(projected, tolerances)
                 items = build_review_items(projected, records)
                 targets = []
                 for item in items:
@@ -1254,7 +1345,11 @@ def replay_manual_overrides(
                     needs_review.append(label)
                     continue
                 current = replayed_current
-                preserved.append(label)
+                if current.elevation_context is not None and not any(
+                        connection.corner_brace_id == repaired_id for connection in current.corner_brace_connections):
+                    needs_review.append(label)
+                else:
+                    preserved.append(label)
                 made_progress = True
             if not deferred:
                 break
@@ -1271,6 +1366,11 @@ def replay_manual_overrides(
     def unique(values: Sequence[str]) -> tuple[str, ...]:
         return tuple(dict.fromkeys(values))
 
+    if result.elevation_context is not None:
+        unresolved_labels = set(needs_review)
+        current = replace(current, pending_manual_overrides=tuple(
+            override for override in overrides if unresolved_labels.intersection(_override_labels(override))
+            and (override.geometry_selection_source or override.has_waler_contact_input or override.corner_brace_repair)))
     return current, ManualReplayReport(
         preserved=unique(preserved),
         needs_review=unique(needs_review),

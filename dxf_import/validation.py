@@ -5,7 +5,10 @@ from __future__ import annotations
 import math
 import re
 from collections import defaultdict
-from typing import Sequence
+from typing import Sequence, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .elevation_context import ElevationContext
 
 from .geometry import (
     _angle_difference_deg,
@@ -45,6 +48,7 @@ PROBLEM_SEVERITY_RANK = {
 # guesses whether an arbitrary message is already suitable for users.
 PRESERVE_MESSAGE_CODES = frozenset(
     {
+        "ELEVATION_RELATION_REQUIRES_REVIEW",
         "AMBIGUOUS_CENTERLINE",
         "AMBIGUOUS_INNER_LINE",
         "BEAM_CROSSING_SNAPPED",
@@ -79,7 +83,6 @@ PRESERVE_MESSAGE_CODES = frozenset(
         "COLUMN_ASSOCIATION_REQUIRES_REVIEW",
         "COLUMN_NOT_ASSOCIATED",
         "COMPONENT_TOO_SHORT",
-        "CORNER_BRACE_CONNECTION_INVALID",
         "CORNER_BRACE_CONNECTION_POINT_FAILED",
         "CORNER_BRACE_DERIVED_FIELD_CONFLICT",
         "CORNER_BRACE_INTERSECTION_AMBIGUOUS",
@@ -103,6 +106,8 @@ PRESERVE_MESSAGE_CODES = frozenset(
         "ZERO_LENGTH_CANDIDATE_LINE",
         "ZERO_LENGTH_COMPONENT",
         "WALER_ENGINEERING_LINE_FAILED",
+        "WALER_MANUAL_REPAIR_PRESERVED_AUTO_RECOGNIZABLE",
+        "WALER_TOPOLOGY_RECOVERED",
         "STRUT_CENTERLINE_FAILED",
         "BRACE_CENTERLINE_FAILED",
         "CORNER_BRACE_CENTERLINE_FAILED",
@@ -119,6 +124,7 @@ FORMATTER_DESCRIPTION_CODES = frozenset(
         "BIM_JOIST_DETAIL_IGNORED",
         "BRACE_RIGID_TRANSLATION_UNRESOLVED",
         "CORNER_BRACE_BODY_UNRESOLVED",
+        "CORNER_BRACE_CONNECTION_INVALID",
         "CORNER_BRACE_RAIL_CANDIDATE_UNRESOLVED",
         "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
         "HATCH_WALER_AMBIGUOUS_BOUNDARY",
@@ -214,6 +220,7 @@ _SEVERITY_LABELS = {
 }
 
 _PROBLEM_DISPLAY_TYPE_BY_CODE = {
+    "ELEVATION_RELATION_REQUIRES_REVIEW": "人工關係需重新確認",
     **dict.fromkeys(
         {
             "WALER_RECOGNITION_FAILED",
@@ -298,7 +305,11 @@ _PROBLEM_DISPLAY_TYPE_BY_CODE = {
     ),
     "COLUMN_ASSOCIATION_REQUIRES_REVIEW": "中間柱關聯需確認",
     **dict.fromkeys(
-        {"CAD_MANUAL_LINE_SELECTION", "MANUAL_POINT_SELECTION"},
+        {
+            "CAD_MANUAL_LINE_SELECTION",
+            "MANUAL_POINT_SELECTION",
+            "WALER_MANUAL_REPAIR_PRESERVED_AUTO_RECOGNIZABLE",
+        },
         "人工指定結果",
     ),
     **dict.fromkeys(
@@ -333,6 +344,7 @@ _PROBLEM_DISPLAY_TYPE_BY_CODE = {
         {
             "WALER_ENVELOPE_AMBIGUOUS",
             "WALER_ENVELOPE_UNRESOLVED",
+            "WALER_TOPOLOGY_RECOVERED",
         },
         "圍令外框問題",
     ),
@@ -749,6 +761,180 @@ def _format_corner_relationship_unresolved(message: object) -> str:
     )
 
 
+def _format_corner_connection_fallback(message: object) -> str:
+    """Keep a same-code non-initial producer honest when no typed match exists."""
+
+    original = str(getattr(message, "message", "")).strip()
+    if original:
+        return _with_location(original, message)
+    return _with_location("角撐連接無法完成，請檢查相關構件與幾何。", message)
+
+
+def _candidate_location(candidate: object) -> str:
+    identifier = str(getattr(candidate, "waler_id", "")).strip()
+    handles = tuple(getattr(candidate, "source_handles", ()))
+    source = "／".join(str(value) for value in handles if str(value))
+    if identifier and source:
+        return f"{identifier}（來源 {source}）"
+    return identifier or (f"來源 {source}" if source else "未命名圍令")
+
+
+def _format_terminal_projection(message: object, projection: object) -> str:
+    terminal = "起點" if getattr(projection, "terminal_name", "") == "start" else "終點"
+    candidates = []
+    for candidate in getattr(projection, "candidates", ()):
+        label = _candidate_location(candidate)
+        distance = getattr(candidate, "distance_mm", None)
+        if distance is not None and math.isfinite(float(distance)):
+            label += f"，距離 {float(distance):.1f} mm"
+        candidates.append(label)
+    candidate_text = "；".join(candidates) or "可定位的候選圍令"
+    adopted = str(getattr(projection, "adopted_waler_id", "")).strip()
+    if adopted and getattr(projection, "formal_connection_exists", False):
+        outcome = f"目前暫採 {adopted}，請確認候選與暫採結果"
+    else:
+        outcome = "尚未建立正式連接，請確認應採用的圍令"
+    return _with_location(
+        f"{getattr(projection, 'member_id', '構件')} {terminal}同時符合：{candidate_text}；{outcome}。",
+        message,
+    )
+
+
+def _format_legacy_terminal_message(message: object) -> str:
+    """Use producer facts without extracting identity from its prose."""
+
+    original = str(getattr(message, "message", "")).strip()
+    if not re.search(r"[\u3400-\u9fff]", original):
+        return _with_location(
+            "構件端點同時符合多支圍令；目前無法安全重建完整歷史候選，請確認正式連接。",
+            message,
+        )
+    replacements = (
+        ("terminal identity", "端點關係"),
+        ("terminal start", "起點"),
+        ("terminal end", "終點"),
+        ("terminal", "端點"),
+        ("axis_extension", "軸線延伸"),
+        ("direct", "直接連接"),
+        ("Waler identities", "圍令來源"),
+        ("identity", "關係"),
+        ("provisional", "暫定"),
+    )
+    for internal, translated in replacements:
+        original = original.replace(internal, translated)
+    if not original:
+        original = "構件端點同時符合多支圍令，請確認正式連接。"
+    if "無法唯一決定" in original:
+        original = original.replace("無法唯一決定", "無法唯一確認正式連接")
+    if (
+        str(getattr(message, "severity", "")).lower() == "warning"
+        and "採用" in original
+        and "暫採" not in original
+    ):
+        original = f"{original.rstrip('。')}；此為目前暫採結果，請確認候選與連接。"
+    if (
+        str(getattr(message, "severity", "")).lower() in {"error", "critical"}
+        and "無法唯一" in original
+        and "尚未建立正式連接" not in original
+    ):
+        original = f"{original.rstrip('。')}；尚未建立正式連接。"
+    return _with_location(original, message)
+
+
+def _format_column_projection(message: object, projection: object) -> str:
+    options = "、".join(
+        f"{item.strut_id}（距離 {item.distance_mm:.1f} mm）"
+        for item in getattr(projection, "candidates", ())
+    )
+    adopted = str(getattr(projection, "adopted_strut_id", "")).strip()
+    if adopted:
+        authority = "人工選定" if getattr(projection, "manually_selected", False) else "目前暫採"
+        outcome = f"{authority} {adopted}，請確認此關聯"
+    else:
+        outcome = "尚未建立正式關聯，請確認應採用的支撐"
+    return _with_location(
+        f"{getattr(projection, 'column_id', '中間柱')} 同時接近 {options}；{outcome}。",
+        message,
+    )
+
+
+def _format_waler_competition(
+    message: object,
+    authority: object | None,
+) -> str:
+    original = str(getattr(message, "message", "")).strip()
+    for internal, translated in (
+        ("unique 構件來源", "已採用的一致構件來源"),
+        ("忽略的 competing 構件來源", "已忽略的競爭構件來源"),
+        ("unique 側向證據", "唯一一致的側向證據"),
+        ("competing 證據", "競爭證據"),
+    ):
+        original = original.replace(internal, translated)
+    if not original:
+        original = "圍令已採用一致的側向證據，並忽略方向相反的競爭證據。"
+    if authority is not None:
+        labels = {
+            "automatic": "自動辨識",
+            "manual_repair": "人工正式化",
+            "formal": "正式",
+            "provisional": "暫定",
+        }
+        states = "、".join(
+            f"{waler_id}：{labels.get(source, '既有')}／{labels.get(state, '既有')}"
+            for waler_id, source, state in zip(
+                authority.waler_ids,
+                authority.authorities,
+                authority.contact_face_states,
+            )
+        )
+        if states:
+            original = f"{original.rstrip('。')}；目前權限與接觸面為 {states}。"
+    return _with_location(original, message)
+
+
+def _format_overlap_projection(message: object, projection: object) -> str:
+    ids = "／".join(value for value in projection.waler_ids if value)
+    located = f"圍令 {ids} " if ids else "兩個圍令來源"
+    return _with_location(
+        f"{located}有重大共線重疊；重疊長度 {projection.overlap_length_mm:.3f} mm，"
+        f"占較短圍令 {projection.overlap_ratio:.1%}。",
+        message,
+    )
+
+
+def _format_corner_connection_evaluation(message: object, evaluation: object) -> str:
+    from .waler_contact_adjustment import CornerBraceConnectionFailureReason
+
+    corner_id = str(getattr(evaluation, "corner_brace_id", "角撐"))
+    reason = getattr(evaluation, "reason", None)
+    if reason is CornerBraceConnectionFailureReason.NO_QUALIFIED_PAIR:
+        text = f"{corner_id} 找不到合格的圍令與支撐配對，請檢查接點幾何。"
+    elif reason is CornerBraceConnectionFailureReason.AMBIGUOUS_PAIRING:
+        pairs = "、".join(
+            f"支撐 {strut_id}／圍令 {waler_id}"
+            for strut_id, waler_id in getattr(evaluation, "candidate_pairs", ())
+        )
+        text = f"{corner_id} 存在多組合格配對"
+        if pairs:
+            text += f"：{pairs}"
+        text += "，請確認應採用的連接。"
+    elif reason is CornerBraceConnectionFailureReason.ZERO_LENGTH_RELATED_MEMBER:
+        ids = "、".join(getattr(evaluation, "zero_length_member_ids", ()))
+        text = f"{corner_id} 的相關構件{f' {ids}' if ids else ''}為零長度，無法建立連接。"
+    elif reason is CornerBraceConnectionFailureReason.HOLE_STATION_OUT_OF_RANGE:
+        text = (
+            f"{corner_id} 在支撐 {evaluation.selected_strut_id} 的孔位 "
+            f"{evaluation.hole_station_mm:.1f} mm 超出可用範圍。"
+        )
+    elif reason is CornerBraceConnectionFailureReason.INVALID_MEASURED_LENGTH:
+        value = getattr(evaluation, "fixed_length_mm", None)
+        measurement = f"（{value:.1f} mm）" if value is not None and math.isfinite(value) else ""
+        text = f"{corner_id} 的實測固定長度無效{measurement}，無法建立連接。"
+    else:
+        return _format_corner_connection_fallback(message)
+    return _with_location(text, message)
+
+
 def _static_formatter(text: str):
     def formatter(message: object) -> str:
         return _with_location(text, message)
@@ -773,6 +959,7 @@ _PROBLEM_DESCRIPTION_FORMATTERS = {
         "斜撐調整後無法確認兩端正式圍令或原始調整基準，未套用新的斜撐位置。"
     ),
     "CORNER_BRACE_BODY_UNRESOLVED": _format_corner_body_unresolved,
+    "CORNER_BRACE_CONNECTION_INVALID": _format_corner_connection_fallback,
     "CORNER_BRACE_RAIL_CANDIDATE_UNRESOLVED": _format_corner_rail_unresolved,
     "CORNER_BRACE_RELATIONSHIP_UNRESOLVED": _format_corner_relationship_unresolved,
     "HATCH_WALER_AMBIGUOUS_BOUNDARY": _static_formatter(
@@ -817,10 +1004,62 @@ def _fallback_problem_description(message: object) -> str:
     )
 
 
-def _project_problem_description(message: object) -> str:
+def _project_problem_description(
+    message: object,
+    result: DXFImportResult | None = None,
+    tolerances: GeometryTolerances | None = None,
+) -> str:
     code = str(getattr(message, "code", ""))
     if code in PRESERVE_MESSAGE_CODES:
         return str(getattr(message, "message", ""))
+    if result is not None and tolerances is not None:
+        from .diagnostic_projection import (
+            project_column_association,
+            project_current_waler_overlap,
+            project_strut_terminal_ambiguity,
+            project_waler_authority,
+        )
+
+        if code == "AMBIGUOUS_WALER_CONNECTION":
+            projection = project_strut_terminal_ambiguity(
+                result, message, tolerances
+            )
+            if projection is not None:
+                return _format_terminal_projection(message, projection)
+        elif code == "AMBIGUOUS_COMPONENT_ASSOCIATION":
+            projection = project_column_association(result, message, tolerances)
+            if projection is not None:
+                return _format_column_projection(message, projection)
+        elif code == "WALER_COMPETING_SIDE_EVIDENCE_IGNORED":
+            return _format_waler_competition(
+                message,
+                project_waler_authority(result, message),
+            )
+        elif code == "WALER_SOURCE_OVERLAP":
+            projection = project_current_waler_overlap(
+                result, message, tolerances
+            )
+            if projection is not None:
+                return _format_overlap_projection(message, projection)
+        elif code == "CORNER_BRACE_CONNECTION_INVALID":
+            from .waler_contact_adjustment import evaluate_corner_brace_connections
+
+            matches = tuple(
+                evaluation
+                for evaluation in evaluate_corner_brace_connections(
+                    result, tolerances
+                )
+                if evaluation.message == message
+            )
+            if len(matches) == 1:
+                return _format_corner_connection_evaluation(message, matches[0])
+    if code in {
+        "AMBIGUOUS_WALER_CONNECTION",
+        "AMBIGUOUS_BRACE_AXIS_WALER_CONNECTION",
+    }:
+        return _format_legacy_terminal_message(message)
+    if code == "WALER_COMPETING_SIDE_EVIDENCE_IGNORED":
+        return _format_waler_competition(message, None)
     formatter = _PROBLEM_DESCRIPTION_FORMATTERS.get(code)
     if formatter is not None:
         return formatter(message)
@@ -833,7 +1072,10 @@ def problem_severity_rank(severity: str) -> int:
     return PROBLEM_SEVERITY_RANK.get(str(severity).lower(), 0)
 
 
-def build_problem_records(result: DXFImportResult) -> tuple[ProblemRecord, ...]:
+def build_problem_records(
+    result: DXFImportResult,
+    tolerances: GeometryTolerances | None = None,
+) -> tuple[ProblemRecord, ...]:
     """Convert validation messages into concise, component-oriented UI rows."""
 
     members: tuple[Waler | Strut | Brace | AuxiliaryComponent, ...] = (
@@ -916,7 +1158,7 @@ def build_problem_records(result: DXFImportResult) -> tuple[ProblemRecord, ...]:
                 message.code,
                 component or "—",
                 _format_problem_description(
-                    _project_problem_description(message),
+                    _project_problem_description(message, result, tolerances),
                     message,
                     owners_by_handle,
                 ),
@@ -1231,9 +1473,19 @@ def build_validation_overview(result: DXFImportResult) -> tuple[ValidationOvervi
             )
         )
     if result.beams:
+        beam_levels = tuple(
+            message.severity
+            for message in result.messages
+            if message.code == "BEAM_NOT_ASSOCIATED"
+        )
+        beam_level = (
+            max(beam_levels, key=problem_severity_rank)
+            if beam_levels
+            else "warning"
+        )
         items.append(
             ValidationOverviewItem(
-                "error" if unassociated_beams else "success",
+                beam_level if unassociated_beams else "success",
                 (
                     f"{unassociated_beams} 根托梁尚未連接支撐或斜撐"
                     if unassociated_beams
@@ -1294,6 +1546,8 @@ def validate_duplicate_engineering_members(
         Sequence[Waler | Strut | Brace | AuxiliaryComponent]
     ],
     tolerances: GeometryTolerances,
+    *,
+    elevation_context: ElevationContext | None = None,
 ) -> tuple[ValidationMessage, ...]:
     """Detect duplicates introduced by manual endpoint combinations."""
 
@@ -1305,6 +1559,9 @@ def validate_duplicate_engineering_members(
                 first.world_end or first.end,
             )
             for second in members[index + 1 :]:
+                role = _member_model_role(first)
+                if elevation_context is not None and not elevation_context.compatible(role, first, role, second):
+                    continue
                 second_line = (
                     second.world_start or second.start,
                     second.world_end or second.end,
@@ -1376,6 +1633,8 @@ def validate_candidate_point_pair(
     end_point_id: str,
     tolerances: GeometryTolerances | None = None,
     walers: Sequence[Waler] = (),
+    *,
+    elevation_context: ElevationContext | None = None,
 ) -> tuple[ValidationMessage, ...]:
     """Validate one pending pair without changing the formal engineering model."""
 
@@ -1383,6 +1642,8 @@ def validate_candidate_point_pair(
     start_point = candidate_point_by_id(member, start_point_id)
     end_point = candidate_point_by_id(member, end_point_id)
     role = _member_model_role(member)
+    if elevation_context is not None:
+        walers = tuple(waler for waler in walers if elevation_context.compatible(role, member, "waler", waler))
     if start_point is None or end_point is None:
         return (
             ValidationMessage(
@@ -1502,7 +1763,7 @@ def validate_candidate_point_pair(
                     ValidationMessage(
                         "warning",
                         "CANDIDATE_ENDPOINT_NOT_NEAR_WALER",
-                        f"{member.id} {endpoint_name}距圍令內側線 {nearest:.1f}，套用後可能無法連接。",
+                        f"{member.id} {endpoint_name}距圍令內側線 {nearest:.1f} mm，套用後可能無法連接。",
                         role,
                         member.source_handles,
                     )

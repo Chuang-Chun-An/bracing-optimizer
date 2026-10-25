@@ -1,3 +1,5 @@
+from tests.elevation_fixtures import same_plane_project
+from bracing_optimizer.algorithms.support import JackPlacement
 import unittest
 import copy
 from dataclasses import replace
@@ -5,6 +7,7 @@ import math
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from tests.support_comparison_fixtures import make_declared_solution, build_declared_solution, zone_from_configs
 from bracing_optimizer.algorithms import solver_search, support
 from bracing_optimizer.application.optimize_support_zone import (
     OptimizeSupportZone,
@@ -30,6 +33,7 @@ from dxf_import.models import (
     Column,
     ColumnAssociationDecision,
     DoubleSupportCandidate,
+    DoubleSupportQualificationIssue,
     DXFImportResult,
     ExcludedSource,
     GeometryTolerances,
@@ -66,8 +70,8 @@ def support_plan(
         pieces=list(pieces),
         joints=[],
         gap=0,
-        jack_center=jack_center,
-        jack_region_id=1,
+        jack_placements=tuple(JackPlacement(index, jack_center, 1)
+                              for index,piece in enumerate(pieces) if piece[0]=="jack"),
         score=score,
         valid=True,
         material_spec="H350",
@@ -143,7 +147,7 @@ class DoubleSupportSolverTests(unittest.TestCase):
             shared_layout_group="G1",
         )
 
-        solution = support.build_global_solution([[first], [second]])
+        solution = build_declared_solution([[first], [second]])
 
         self.assertTrue(solution.valid)
         self.assertEqual(len(solution.plans), 2)
@@ -167,7 +171,7 @@ class DoubleSupportSolverTests(unittest.TestCase):
             shared_layout_group="G1",
         )
 
-        solution = support.build_global_solution([[first], [second]])
+        solution = build_declared_solution([[first], [second]])
 
         self.assertFalse(solution.valid)
 
@@ -179,13 +183,16 @@ class DoubleSupportSolverTests(unittest.TestCase):
             shared_layout_group="G1",
         )
 
-        self.assertFalse(support.make_global_solution([plan]).valid)
+        self.assertFalse(make_declared_solution([plan]).valid)
 
     def test_ordinary_supports_still_obey_jack_spacing(self):
         first = support_plan("S1", pieces=(("jack", 600),), jack_center=300)
         second = support_plan("S2", pieces=(("jack", 600),), jack_center=300)
 
-        self.assertFalse(support.pair_penalty(first, second)[0])
+        from tests.support_comparison_fixtures import declared_units
+        self.assertFalse(support.evaluate_support_unit_pair(*declared_units([first,second])).valid)
+        with self.assertRaises(support.SupportUnitAssemblyError):
+            support.pair_penalty(first, second)
 
     def test_use_case_keeps_only_layouts_shared_by_both_group_members(self):
         configs = tuple(
@@ -196,6 +203,7 @@ class DoubleSupportSolverTests(unittest.TestCase):
                 waler_centers=[],
                 material_spec="H350",
                 steel_lengths=[4_000, 4_400, 5_000, 5_400],
+                target_jack_regions=(1,),
                 shared_layout_group="G1",
             )
             for support_id in ("S1-A", "S1-B")
@@ -236,17 +244,7 @@ class DoubleSupportSolverTests(unittest.TestCase):
             member_ids=tuple(config.support_id for config in configs),
         )
         request = OptimizeSupportZoneRequest(
-            input=SupportZoneInput(
-                "Z1",
-                configs,
-                SupportAdjacencyContract(
-                    zoning="Z1",
-                    common_direction=(1.0, 0.0),
-                    row_direction=(0.0, 1.0),
-                    ordered_units=(unit,),
-                    pairs=(),
-                ),
-            ),
+            input=zone_from_configs(configs),
             material_ratio_targets=MaterialRatioTargets.normalized(1, 0, 0),
             material_ratio_weight=0,
         )
@@ -278,10 +276,10 @@ class DoubleSupportSolverTests(unittest.TestCase):
 
 class DoubleSupportInputTests(unittest.TestCase):
     def test_builder_groups_members_with_one_shared_direction(self):
-        project = ProjectDataModel(
+        project = same_plane_project(
             walers=[
-                {"WalerID": "W1", "material_spec": "RC"},
-                {"WalerID": "W2", "material_spec": "H350"},
+                {"WalerID": "W1", "material_spec": "RC", 'StartX':0,'EndX':0,'StartY':-1000,'EndY':5000},
+                {"WalerID": "W2", "material_spec": "H350", 'StartX':10000,'EndX':10000,'StartY':-1000,'EndY':5000},
             ],
             struts=[
                 {
@@ -333,10 +331,10 @@ class DoubleSupportInputTests(unittest.TestCase):
         self.assertEqual(result.configs[1].to_waler_type, "Steel")
 
     def test_builder_unions_group_columns_without_mutating_project(self):
-        project = ProjectDataModel(
+        project = same_plane_project(
             walers=[
-                {"WalerID": "W1", "material_spec": "RC"},
-                {"WalerID": "W2", "material_spec": "H350"},
+                {"WalerID": "W1", "material_spec": "RC", 'StartX':0,'EndX':0,'StartY':-1000,'EndY':5000},
+                {"WalerID": "W2", "material_spec": "H350", 'StartX':10000,'EndX':10000,'StartY':-1000,'EndY':5000},
             ],
             struts=[
                 {
@@ -389,7 +387,7 @@ class DoubleSupportInputTests(unittest.TestCase):
         self.assertEqual(project.to_case_data(), before)
 
     def test_builder_does_not_union_columns_across_ordinary_supports(self):
-        project = ProjectDataModel(
+        project = same_plane_project(
             struts=[
                 {
                     "StrutID": "S1",
@@ -412,7 +410,7 @@ class DoubleSupportInputTests(unittest.TestCase):
             ],
         )
 
-        result = SupportInputBuilder().build_zone(project, "Z1")
+        result = SupportInputBuilder().build_geometry_zone(project, "Z1")
 
         self.assertEqual(
             [config.pile_centers for config in result.configs],
@@ -442,12 +440,19 @@ class DoubleSupportInputTests(unittest.TestCase):
             detect_double_support_candidates((first, second)),
         )
         rows = import_result.to_project_rows()["struts"]
-        project = ProjectDataModel(
-            walers=[{"WalerID": "W1"}, {"WalerID": "W2"}],
+        self.assertTrue(all(row["Zoning"]=="" for row in rows))
+        for row in rows:
+            row["Zoning"]="DESIGN"
+        self.assertTrue(all(row["JackCount"] == 1 for row in rows))
+        self.assertTrue(all(row["TargetJackRegions"] == [2] for row in rows))
+        self.assertTrue(all("TargetJackRegion" not in row for row in rows))
+        project = same_plane_project(
+            walers=[{'WalerID':identifier,'StartX':x,'EndX':x,'StartY':-1000,'EndY':5000}
+                    for identifier,x in (('W1',0),('W2',10000))],
             struts=rows,
         )
 
-        result = SupportInputBuilder().build_zone(project, "DXF")
+        result = SupportInputBuilder().build_zone(project, "DESIGN")
 
         self.assertEqual(
             [config.pile_centers for config in result.configs],
@@ -455,7 +460,7 @@ class DoubleSupportInputTests(unittest.TestCase):
         )
 
     def test_builder_rejects_opposite_group_directions(self):
-        project = ProjectDataModel(
+        project = same_plane_project(
             walers=[
                 {"WalerID": "W1", "material_spec": "RC"},
                 {"WalerID": "W2", "material_spec": "H350"},
@@ -493,6 +498,72 @@ class DoubleSupportInputTests(unittest.TestCase):
 
 
 class DoubleSupportDXFTests(unittest.TestCase):
+    def test_review_text_covers_pending_ineligible_reminder_and_unknown_reason_without_mutation(self):
+        pending_issue = DoubleSupportQualificationIssue(
+            "AMBIGUOUS_WALER_CONNECTION",
+            "S1",
+            ("HS1",),
+            "start",
+            (("HW1",), ("HW2",)),
+            "支撐端點存在多個候選圍令，尚未唯一。",
+        )
+        incompatible_issue = DoubleSupportQualificationIssue(
+            "DOUBLE_SUPPORT_WALER_PAIR_INCOMPATIBLE",
+            "S1/S2",
+            ("HS1", "HS2"),
+            "",
+            (("HW1",), ("HW3",)),
+            "兩支支撐的唯一圍令組合不同。",
+        )
+        unknown_issue = replace(
+            pending_issue,
+            code="FUTURE_INTERNAL_REASON",
+            message="FUTURE_INTERNAL_REASON",
+            terminal_name="end",
+        )
+        cases = (
+            DoubleSupportCandidate(
+                "DS-P", "S1", "S2", 1000.0, 0.0, 1.0, 0.0, 1.0,
+                qualification_status="pending_waler",
+                issues=(pending_issue,),
+            ),
+            DoubleSupportCandidate(
+                "DS-I", "S1", "S2", 1000.0, 0.0, 1.0, 0.0, 1.0,
+                qualification_status="incompatible_waler",
+                issues=(incompatible_issue,),
+            ),
+            DoubleSupportCandidate(
+                "DS-E", "S1", "S2", 1000.0, 0.0, 1.0, 0.0, 1.0,
+                warnings=("DUPLICATED_COMPONENT",),
+            ),
+            DoubleSupportCandidate(
+                "DS-U", "S1", "S2", 1000.0, 0.0, 1.0, 0.0, 1.0,
+                qualification_status="pending_waler",
+                issues=(unknown_issue,),
+            ),
+        )
+        before = copy.deepcopy(cases)
+
+        projected = tuple(
+            (
+                DXFImportDialog._double_support_status_text(candidate),
+                DXFImportDialog._double_support_detail_text(candidate),
+            )
+            for candidate in cases
+        )
+
+        self.assertEqual(cases, before)
+        self.assertIn("起點", projected[0][1])
+        self.assertIn("HW1、HW2", projected[0][1])
+        self.assertIn("圍令不相容", projected[1][0])
+        self.assertIn("符合資格", projected[2][0])
+        self.assertIn("重複", projected[2][1])
+        self.assertIn("終點", projected[3][1])
+        self.assertNotIn("FUTURE_INTERNAL_REASON", projected[3][1])
+        for _status, detail in projected:
+            self.assertNotIn(" start", detail)
+            self.assertNotIn(" end", detail)
+
     def test_column_decision_uses_exact_source_identities(self):
         decision = ColumnAssociationDecision(
             column_source_handles=("c25",),

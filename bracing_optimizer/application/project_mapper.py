@@ -4,6 +4,13 @@ from __future__ import annotations
 
 import math
 from typing import Any, Mapping, Sequence
+from bracing_optimizer.domain.support_required_joints import empty_required_joint_data, required_joints_from_data
+
+from bracing_optimizer.domain.support_jack_configuration import (
+    canonical_jack_regions,
+    DEFAULT_JACK_COUNT,
+    DEFAULT_TARGET_JACK_REGIONS,
+)
 
 from bracing_optimizer.domain.project_domain import (
     Brace,
@@ -85,7 +92,20 @@ class ProjectRowMapper:
 
     @staticmethod
     def strut(row: Mapping[str, Any]) -> Strut:
-        target = _number(row.get("TargetJackRegion"))
+        jack_count = row.get("JackCount", DEFAULT_JACK_COUNT)
+        try:
+            axis = _axis(row)
+            required_joints = required_joints_from_data(
+                row.get("RequiredJoints", empty_required_joint_data()),
+                total_length=int(round(axis.length)) if axis and round(axis.length) > 0 else None,
+            )
+            target_regions = canonical_jack_regions(
+                jack_count,
+                row.get("TargetJackRegions", DEFAULT_TARGET_JACK_REGIONS),
+                require_canonical=True,
+            )
+        except ValueError as exc:
+            raise ProjectDomainMappingError((str(exc),)) from exc
         column_positions, column_error = _position_list(
             row.get("ColumnPositions")
         )
@@ -104,7 +124,9 @@ class ProjectRowMapper:
             from_waler_id=_text(row.get("FromWaler")),
             to_waler_id=_text(row.get("ToWaler")),
             material_spec=_text(row.get("material_spec")),
-            target_jack_region=int(target) if target is not None else 2,
+            jack_count=jack_count,
+            target_jack_regions=target_regions,
+            required_joints=required_joints,
             zoning=_text(row.get("Zoning")),
             from_brace_to_waler_start_len=_numeric(
                 row.get("FromBraceToWalerStartLen")

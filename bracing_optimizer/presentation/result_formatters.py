@@ -29,7 +29,9 @@ def format_waler_score_breakdown(
     option_index=None,
     ratio_targets=None,
     segment_counts=None,
-):
+    *,
+    include_breakdown: bool = True,
+) -> str:
     plan = plan or {}
     segments = list(plan.get("segments", []) or [])
     joints = list(plan.get("joints", []) or [])
@@ -168,11 +170,16 @@ def format_waler_score_breakdown(
             "總分：無法計算（材料配置未完成）",
             f"分段長度：{segments}",
         ])
-    return "\n".join([
+    summary_lines = [
         option_title,
         *tail_lines,
         f"總分：{score_text(total_score)}",
         f"分段長度：{segments}",
+    ]
+    if not include_breakdown:
+        return "\n".join(summary_lines)
+    return "\n".join([
+        *summary_lines,
         "評分拆解",
         compact_score_line("購買數", f"{buy_count} ×100000", buy_score),
         compact_score_line("比例偏差", f"{ratio_deviation_for_score:.4f}×100000", ratio_score),

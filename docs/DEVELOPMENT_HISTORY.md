@@ -7,6 +7,336 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-10-25-support-schema3-project-loading" -->
+### 2026-10-25｜`support-schema3-project-loading`
+
+- Archive：[openspec/changes/archive/2026-10-25-support-schema3-project-loading](../openspec/changes/archive/2026-10-25-support-schema3-project-loading)
+- 完成內容：明確支援 `schema_version: 3` 的既有正式輸入及支撐／圍令成果結構，以及既有允許的「標籤為 3、內容已符合較新結構」相容檔。；版本專用的輸入轉換、成果歷史適配、選用／衝突保留及現行結構再驗證。；高程、新設計設定、輔助限制來源缺省語意；Project 資訊、既有 Zoning／材料、DXF workflow／來源資料保留。
+- Capabilities：`project-input-row-schema`、`project-schema-compatibility`
+- 驗證：All 4 artifacts done; 21/21 tasks complete; implementation verification records 2867 tests across 167 modules, 0 failures, 0 errors, 1 known missing DXF fixture skip; change strict validation passed.
+- Specs：Both delta specs synced and compared: 5 modified and 3 added requirements, 56 scenarios; 20 unrelated requirements preserved; main specs strict validation passed 59/59.
+<!-- codex-archive-log:entry-end key="2026-10-25-support-schema3-project-loading" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-25-simplify-single-member-solver-dialogs" -->
+### 2026-10-25｜`simplify-single-member-solver-dialogs`
+
+- Archive：[openspec/changes/archive/2026-10-25-simplify-single-member-solver-dialogs](../openspec/changes/archive/2026-10-25-simplify-single-member-solver-dialogs)
+- 完成內容：單支圍令採方案 B 的版面、工程摘要／評分拆解及唯讀執行紀錄檢視。；進度、錯誤、搜尋不足、未找到方案、記憶載入及失效狀態的可見性與紀錄保留。；單支支撐的前後側顯示映射，涵蓋上方鄰支摘要及每案局部檢核明細。
+- Capabilities：`single-support-reoptimization`、`single-waler-candidate-selection`
+- 驗證：All 4 planning artifacts done; 15/15 tasks checked; implementation verification records 2839 passed, 1 external fixture skipped, 0 failures; Windows OS DPI manual visual review remains a documented environment limitation.
+- Specs：Both delta specs synced and compared: 1 modified and 6 added requirements, 24 scenarios; 14 unrelated requirements preserved; main specs strict validation passed 59/59; change strict validation passed.
+<!-- codex-archive-log:entry-end key="2026-10-25-simplify-single-member-solver-dialogs" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-24-flatten-analysis-result-tabs" -->
+### 2026-10-24｜`flatten-analysis-result-tabs`
+
+- Archive：[openspec/changes/archive/2026-10-24-flatten-analysis-result-tabs](../openspec/changes/archive/2026-10-24-flatten-analysis-result-tabs)
+- 完成內容：取消「配置結果」容器與其內層頁籤，建立固定順序的五個同層分析頁。；調整既有跳轉結果入口、目前區域文字、兩個歷史頁的刷新與驗證提示。；更新匯出等頁面的導覽說明，避免指向已移除的「配置結果」頁籤。
+- Capabilities：`result-history-selection`
+- 驗證：All 4 artifacts complete; 12/12 tasks complete; implementation verification passed; observed logs: 105 regression, 13 history UI and 14 boundary tests passed.
+- Specs：result-history-selection synced: 1 modified, 2 added; all 59 main specs validated successfully.
+<!-- codex-archive-log:entry-end key="2026-10-24-flatten-analysis-result-tabs" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-24-improve-support-design-zone-editing" -->
+### 2026-10-24｜`improve-support-design-zone-editing`
+
+- Archive：[openspec/changes/archive/2026-10-24-improve-support-design-zone-editing](../openspec/changes/archive/2026-10-24-improve-support-design-zone-editing)
+- 完成內容：新增／修改型式的自訂識別碼、唯一性驗證、引用同步與取消／失敗保護。；純改號的完整工程等價檢查、有效驗證證據轉接及 cache 保留；同次真實工程修改仍走統一 pending，不能只跳過 dirty 或 cache 判斷而留下失效驗證。；移除管理視窗、Main 型式欄位及 Review 工程資訊中的型式名稱顯示；保留識別碼與材料資訊。
+- Capabilities：`support-design-zone-settings`
+- 驗證：Artifacts 4/4 done；tasks 20/20。實作紀錄：164 項 focused 通過；完整回歸 2804 項，2799 通過、4 項同步改檔來源檢查失敗已用 52 項完整模組重跑通過、1 項缺外部圖面跳過。本次封存未重跑程式測試。
+- Specs：support-design-zone-settings 已補齊前置八條需求並同步本次兩條新增、三條修改；最終 13 條，原主規格三條成果歷史規則完整保留。59 份主規格 strict 驗證全通過，本 change strict valid 且無 issues。
+<!-- codex-archive-log:entry-end key="2026-10-24-improve-support-design-zone-editing" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-24-unify-result-history-and-validation" -->
+### 2026-10-24｜`unify-result-history-and-validation`
+
+- Archive：[openspec/changes/archive/2026-10-24-unify-result-history-and-validation](../openspec/changes/archive/2026-10-24-unify-result-history-and-validation)
+- 完成內容：上述候選介面、雙頁籤、逐構件方案／批次／唯一勾選、人工覆寫、刪除與改名引用一致性。；**BREAKING（成果政策）**：以保留方案＋待驗證取代工程／材料／高程／分區等輸入修改後的布局清除及破壞性覆蓋；適用所有可開啟專案，不依設計分區 v1 與否維持兩套清除規則。；統一驗證的觸發、完整性、目前輸入與選用版本檢查、目前狀態／全部原因、無法評估與不合法的區分。
+- Capabilities：`dxf-result-export`、`engineering-input-change-impact`、`excel-result-export`、`global-waler-result-adoption`、`member-elevation-connections`、`partial-result-lifecycle`、`project-schema-compatibility`、`rc-waler-optimization-exclusion`、`result-history-selection`、`result-validation`、`single-support-reoptimization`、`single-waler-candidate-selection`、`support-design-zone-settings`、`support-editor-result-mutation`、`waler-editor-result-mutation`
+- 驗證：全部 artifacts 完成；tasks 50/50；既有完整測試紀錄為 2777 tests、2776 passed、1 skipped；本次封存未重跑程式測試。
+- Specs：15 個 capability 已同步並逐條核對（新增 31、修改 40、移除 1）；openspec validate --specs：59 passed、0 failed；change strict 驗證通過。
+<!-- codex-archive-log:entry-end key="2026-10-24-unify-result-history-and-validation" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-23-fix-waler-forbidden-point-consistency" -->
+### 2026-10-23｜`fix-waler-forbidden-point-consistency`
+
+- Archive：[openspec/changes/archive/2026-10-23-fix-waler-forbidden-point-consistency](../openspec/changes/archive/2026-10-23-fix-waler-forbidden-point-consistency)
+- 完成內容：明定 Waler 禁接點接受有限 `int／float`，保留實際數值，拒絕 bool、字串、null、NaN 與無限值。；修正全域來源驗證與保存／載入的數值契約，保持 version 1 格式與 schema 4。；移除人工計算、編輯基準及單支快取鍵對禁接點的有損整數轉換；更新快取版本隔離舊鍵。
+- Capabilities：`global-waler-result-adoption`、`project-schema-compatibility`、`waler-editor-result-mutation`、`waler-plan-evaluation`
+- 驗證：All artifacts complete; 15/15 tasks complete; implementation verification recorded as passed; Y1A DXF rerun passed.
+- Specs：Four delta specs synced to main specs; openspec validate --specs passed 55/55.
+<!-- codex-archive-log:entry-end key="2026-10-23-fix-waler-forbidden-point-consistency" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-23-allow-initial-single-support-calculation" -->
+### 2026-10-23｜`allow-initial-single-support-calculation`
+
+- Archive：[openspec/changes/archive/2026-10-23-allow-initial-single-support-calculation](../openspec/changes/archive/2026-10-23-allow-initial-single-support-calculation)
+- 完成內容：沒有可接續分區成果時允許首次單支計算，沿用目前同一非空分區的完整幾何與驗證。；首次套用原子建立成果與既有 lifecycle（涵蓋範圍、工程／最佳化判定適用性及逐支來源）；保存目前實際布局，不補出未計算支撐。；正確處理首次快照中的「尚無成果」、套用前出現新成果或 ID 衝突，以及逐支接續、單一完整單位及雙路首次套用。
+- Capabilities：`single-support-reoptimization`
+- 驗證：All 4 planning artifacts complete; 17/17 tasks complete; implementation verification report present
+- Specs：single-support-reoptimization synced: 4 modified and 1 added requirements; 55 main specs validated, 0 failed
+<!-- codex-archive-log:entry-end key="2026-10-23-allow-initial-single-support-calculation" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-22-highlight-engineering-input-errors" -->
+### 2026-10-22｜`highlight-engineering-input-errors`
+
+- Archive：[openspec/changes/archive/2026-10-22-highlight-engineering-input-errors](../openspec/changes/archive/2026-10-22-highlight-engineering-input-errors)
+- 完成內容：Main 圍令／支撐／斜撐詳情、Jack 設定與三槽斷點的欄位／區塊顏色及文字原因。；最小、向後相容的結構化問題定位；支援多欄、槽位及跨構件關聯，不以解析中文訊息猜欄位。；草稿套用、明確全案驗證與既有求解前檢查的共用顯示；問題解決／資料改變後的清除與重檢。
+- Capabilities：`engineering-input-error-presentation`
+- 驗證：Artifacts 4/4 done; tasks 14/14 complete. Implementation verification reviewed (recorded main regression 150 passed; later focused fixes passed); no production tests rerun during archive. Change strict validation and main specs strict validation 55/55 passed. User accepted 100%/150% Tk font-scale screenshots; native Windows DPI 125%, native 100%/150% and multi-monitor DPI untested.
+- Specs：Created engineering-input-error-presentation main spec: 6 added requirements and 16 scenarios; all requirement bodies and Purpose match the delta exactly. Main specs strict validation 55 passed, 0 failed. Archived links rebased and verified.
+<!-- codex-archive-log:entry-end key="2026-10-22-highlight-engineering-input-errors" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-20-separate-member-and-project-validation" -->
+### 2026-10-20｜`separate-member-and-project-validation`
+
+- Archive：[openspec/changes/archive/2026-10-20-separate-member-and-project-validation](../openspec/changes/archive/2026-10-20-separate-member-and-project-validation)
+- 完成內容：**BREAKING（編輯操作契約）**：非空且可判定的零長構件、負柱位／托梁位置及超長位置，提前到單筆套用拒絕；使用同次新座標，不猜缺漏值。；共用本構件規則與明確的編輯／全案模式，避免兩套公式或全案必填規則反向阻止逐步編輯。；共用全案檢查報告與操作適用範圍，整合單支／全部圍令、單支／分區支撐四個自動計算入口。
+- Capabilities：`engineering-member-draft-editing`、`main-project-validation`
+- 驗證：Artifacts 4/4 done; tasks 16/16; implementation verification maps 5 requirements and 29 scenarios. Recorded core 267 passed, final focused 97 passed, real Tk 30 passed; expanded GUI 43/44 with one keyboard timeout, unchanged isolated retry 4/4 passed; no production tests rerun during archive. Archive-time strict change validation and main specs 54/54 passed.
+- Specs：Synced both capabilities: 2 modified and 3 added requirements, all 29 delta scenarios matched; 13 unrelated requirements and original Purpose preserved; main specs strict validation 54 passed, 0 failed.
+<!-- codex-archive-log:entry-end key="2026-10-20-separate-member-and-project-validation" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-20-edit-engineering-members-atomically" -->
+### 2026-10-20｜`edit-engineering-members-atomically`
+
+- Archive：[openspec/changes/archive/2026-10-20-edit-engineering-members-atomically](../openspec/changes/archive/2026-10-20-edit-engineering-members-atomically)
+- 完成內容：**BREAKING（操作契約）**：Main 三類工程資料由逐欄立即提交改為整筆套用；表格欄位編輯也進同一構件草稿，不能繞過。；統一詳情套用／取消修改、待套用狀態及離開守衛；整合斷點與 Jack 子視窗。；完整草稿編輯驗證、同一 baseline／stale 檢查，以及既有 Application 交易的一次採用。
+- Capabilities：`engineering-input-change-impact`、`engineering-member-draft-editing`、`main-project-validation`、`main-window-project-controls`、`support-jack-configuration`、`support-required-joints`、`unsaved-changes-navigation-guard`
+- 驗證：20/20 tasks complete; prior implementation verification and Windows 100%/150% DPI acceptance passed; archive-time main specs strict validation 54/54 passed; change strict validation passed
+- Specs：Synced all 7 capabilities: 6 requirements added, 9 modified; all delta requirements/scenarios match; unrelated main-spec content preserved
+<!-- codex-archive-log:entry-end key="2026-10-20-edit-engineering-members-atomically" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-20-validate-support-jack-side-targets" -->
+### 2026-10-20｜`validate-support-jack-side-targets`
+
+- Archive：[openspec/changes/archive/2026-10-20-validate-support-jack-side-targets](../openspec/changes/archive/2026-10-20-validate-support-jack-side-targets)
+- 完成內容：新增可重用的斷點側別／目標區域方向判定，以及普通／雙路支撐的一致有效柱位置來源。；接入 `ProjectDataValidator` 與整體／單支支撐自動預檢；四個 GUI 求解入口、公開 builders 及既有基本驗證呼叫者沿同一 gate 生效。；可定位錯誤訊息、唯讀失敗語意、直接 use case／warm cache 防繞過、回歸測試及實作後的 Domain／Solver／Workflow 文件更新。
+- Capabilities：`main-project-validation`、`support-required-joints`
+- 驗證：Artifacts complete; tasks 17/17; 6 requirements and 26 scenarios verified; focused 271 tests (1 skipped), boundary 14 tests passed. Full suite 2475 tests: 1 pre-existing DXF mappingproxy error reproduced on preapply modules, 57 environment/fixture skips; repository suite is not fully green. Change strict validation passed.
+- Specs：Synced main-project-validation and support-required-joints: 6 added requirements, 26 scenarios; original requirements preserved; openspec validate --specs --strict: 53 passed, 0 failed.
+<!-- codex-archive-log:entry-end key="2026-10-20-validate-support-jack-side-targets" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-20-polish-support-jack-settings" -->
+### 2026-10-20｜`polish-support-jack-settings`
+
+- Archive：[openspec/changes/archive/2026-10-20-polish-support-jack-settings](../openspec/changes/archive/2026-10-20-polish-support-jack-settings)
+- 完成內容：支撐詳情的合併摘要、選取／未選取狀態及單一設定入口。；設定彈窗的緊湊版面、支撐識別、單選數量、條件式第二欄、短說明與錯誤呈現。；套用、取消、鍵盤操作、stale 及 no-op 與既有提交流程的整合驗證。
+- Capabilities：`support-jack-configuration`
+- 驗證：4/4 artifacts and 14/14 tasks complete; implementation verification recorded 164 related tests passed, 0 skipped; user manual UI acceptance, no screenshots; no production tests rerun during archive.
+- Specs：Synced support-jack-configuration: 4 added requirements and 13 scenarios; original 8 requirements preserved; main specs validation 53/53 passed; strict change validation passed.
+<!-- codex-archive-log:entry-end key="2026-10-20-polish-support-jack-settings" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-19-remove-dxf-source-elevation-editing" -->
+### 2026-10-19｜`remove-dxf-source-elevation-editing`
+
+- Archive：[openspec/changes/archive/2026-10-19-remove-dxf-source-elevation-editing](../openspec/changes/archive/2026-10-19-remove-dxf-source-elevation-editing)
+- 完成內容：**BREAKING（操作契約）**：取消整合前來源的個別高程設定及藉此拆分構件的使用者命令；包括高程視窗與工程資料面板兩處入口。；保留正式 Review 構件的個別編輯及批次設定；來源識別碼不能再作為使用者個別編輯目標。；以新的來源整合 requirement 取代現行 `member-elevation-connections` 中含「初次零值後仍可分開來源」承諾的 requirement，明確撤銷該操作，完整保留不同有效高程的來源隔離及圍令分組保護。
+- Capabilities：`member-center-elevations`、`member-elevation-connections`
+- 驗證：11/11 tasks complete; implementation verification passed; recorded 248 related cases passed
+- Specs：Synced both delta specs and verified exact requirements; main specs validation 53 passed, 0 failed
+<!-- codex-archive-log:entry-end key="2026-10-19-remove-dxf-source-elevation-editing" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-19-remove-dxf-review-member-list-filter" -->
+### 2026-10-19｜`remove-dxf-review-member-list-filter`
+
+- Archive：[openspec/changes/archive/2026-10-19-remove-dxf-review-member-list-filter](../openspec/changes/archive/2026-10-19-remove-dxf-review-member-list-filter)
+- 完成內容：移除構件檢核上方的四選一篩選下拉選單及僅供其使用的 UI 狀態與判斷。；清單固定採用原「全部構件」語意，保留角色分類、組別標示、已排除來源與選取定位。；修改對應規格，並在實作驗證後更新 `docs/WORKFLOW.md` 的清單操作說明。
+- Capabilities：`dxf-waler-level-groups`
+- 驗證：4/4 artifacts and 7/7 tasks complete; recorded implementation verification passed; full run 323/324 with old test premise, latest 31 tests passed; no product tests rerun during archive.
+- Specs：Synced dxf-waler-level-groups: 1 modified requirement, 7 scenarios; 53/53 main specs validated; strict change validation passed.
+<!-- codex-archive-log:entry-end key="2026-10-19-remove-dxf-review-member-list-filter" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-19-add-dxf-elevation-display-filter" -->
+### 2026-10-19｜`add-dxf-elevation-display-filter`
+
+- Archive：[openspec/changes/archive/2026-10-19-add-dxf-elevation-display-filter](../openspec/changes/archive/2026-10-19-add-dxf-elevation-display-filter)
+- 完成內容：在 Preview 顯示控制附近提供唯讀單選高程下拉選單，以整數 mm 精確篩選並以 m 顯示三位小數。；統一工程構件、標籤、來源外框／文字與圖面命中的高程顯示投影，保留最小 focus 及既有工具例外。；正式高程或目前構件集合更新時，刷新衍生選項與圖面；新增選項不由清單可見性或角色開關決定。
+- Capabilities：`dxf-review-layer-visibility`
+- 驗證：Artifacts 4/4 done; tasks 20/20 complete; implementation review covers 7 requirements and 32 scenarios. Recorded Preview regression: 63 passed including 9 real Tk cases. Full DXF batch: 1150 tests, 1148 passed, 1 pre-existing mappingproxy deepcopy error reproduced before apply, 1 missing-fixture skip; not fully green. Archive workflow did not rerun production tests; change strict validation passed.
+- Specs：Synced dxf-review-layer-visibility: 6 added and 1 modified requirement; all 32 delta scenarios matched; 11 unrelated requirement blocks and Purpose preserved. Main specs strict validation: 53 passed, 0 failed.
+<!-- codex-archive-log:entry-end key="2026-10-19-add-dxf-elevation-display-filter" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-19-enforce-same-elevation-connections" -->
+### 2026-10-19｜`enforce-same-elevation-connections`
+
+- Archive：[openspec/changes/archive/2026-10-19-enforce-same-elevation-connections](../openspec/changes/archive/2026-10-19-enforce-same-elevation-connections)
+- 完成內容：**BREAKING（工程驗證）**：缺高程的舊 Project 不再可直接通過驗證／求解；Open／Save 仍可用且不補值。；新增同高程必要條件、早期來源保護、候選／接觸／雙路／托梁／角撐關聯重驗與全案驗證。；改為新建預設零；把高程有效值與工程關係納入確認及有效相依事實，取代前置功能「高程不影響工程」的限定。
+- Capabilities：`dxf-waler-level-groups`、`member-center-elevations`、`member-elevation-connections`、`member-elevation-persistence`、`paused-dxf-review-source-relink`、`project-schema-compatibility`
+- 驗證：Artifacts 全部完成，41/41 tasks；封存前 change strict validation 通過；實作驗證紀錄為 2384 tests：2361 pass、22 skip、0 failure、1 個前置 mappingproxy deepcopy error，未宣稱全綠；Y1A 未提供實際雙高程設定，不宣稱真實雙層驗證。封存流程未重跑程式測試。
+- Specs：6 個 capability 已同步，新增 19、修改 5、移除 2 項 requirement；全部 delta 逐項核對一致，保留未提及的既有情境；openspec validate --specs --strict：53/53 通過。
+<!-- codex-archive-log:entry-end key="2026-10-19-enforce-same-elevation-connections" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-18-align-main-project-validation" -->
+### 2026-10-18｜`align-main-project-validation`
+
+- Archive：[openspec/changes/archive/2026-10-18-align-main-project-validation](../openspec/changes/archive/2026-10-18-align-main-project-validation)
+- 完成內容：共用有具名 50 mm 容許值的有限線段投影，涵蓋 Strut／Brace 的 Waler 禁接點。；驗證按鈕新增既有編輯收尾，基本 validator 補雙路 Jack 契約。；新增唯讀求解準備報告，沿用既有 builders／local region helper，不呼叫搜尋、不清成果或快取。
+- Capabilities：`main-project-validation`
+- 驗證：Artifacts 4/4; tasks 9/9. Recorded regression: 336 tests, 329 passed, 7 GUI skipped (Tcl initialization), 0 failures/errors. No production tests rerun during archive.
+- Specs：Created main-project-validation; all 6 added requirements and 12 scenarios matched. Main specs strict validation: 52 passed, 0 failed; change strict validation passed.
+<!-- codex-archive-log:entry-end key="2026-10-18-align-main-project-validation" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-18-add-single-support-reoptimization" -->
+### 2026-10-18｜`add-single-support-reoptimization`
+
+- Archive：[openspec/changes/archive/2026-10-18-add-single-support-reoptimization](../openspec/changes/archive/2026-10-18-add-single-support-reoptimization)
+- 完成內容：在「工程配置 → 支撐」並列新增獨立單支重算按鈕，開啟單支／雙路單位的搜尋、局部鄰支篩選、前五名及預覽套用流程。；新增勾選集合的局部鄰接契約；局部檢核只在 Dialog 顯示，不寫入 diagnostics、metadata、保存檔或 Excel／DXF。；將成功採用的目標布局記為自動產生；其餘布局原樣保留，衍生整體資訊按目前完整性重建。
+- Capabilities：`single-support-reoptimization`、`support-adjacency`
+- 驗證：Artifacts 4/4 done; tasks 24/24 complete; change strict validation passed. Reviewed implementation verification: 13 requirements / 46 scenarios, required regression 322 passed / 1 environment skip, 13 distinct real Tk GUI cases passed. Full repository is not fully green: 10 unrelated DXF issues and one extra predecessor GUI failure recorded; independent reproduction documented. No production tests rerun during archive.
+- Specs：Synced both capabilities: 13 added requirements and 46 scenarios matched exactly; all 19 existing support-adjacency requirement blocks and its Purpose preserved. Main specs strict validation: 51 passed, 0 failed. Archived files verified against pre-move SHA-256 manifest, including .openspec.yaml.
+<!-- codex-archive-log:entry-end key="2026-10-18-add-single-support-reoptimization" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-18-scope-engineering-result-invalidation" -->
+### 2026-10-18｜`scope-engineering-result-invalidation`
+
+- Archive：[openspec/changes/archive/2026-10-18-scope-engineering-result-invalidation](../openspec/changes/archive/2026-10-18-scope-engineering-result-invalidation)
+- 完成內容：新增 Application 主持的工程資訊修改影響計畫與確認交易；Main 只呈現計畫及採用結果。；分開管理單支布局、支撐分區評估、全域圍令選擇的目前適用狀態，支援部分成果而不捏造缺失方案。；Runtime 採保守範圍：接受且有成果 effects 時，全部 snapshots 失效、取消 running executions，清空 Support Phase1 cache 與 Waler memory，沿用 stale completion guard；沒有成果 effects 不動 Solver／cache。
+- Capabilities：`engineering-input-change-impact`、`global-waler-result-adoption`、`partial-result-lifecycle`、`project-schema-compatibility`、`support-editor-result-mutation`
+- 驗證：Artifacts 4/4; tasks 34/34; implementation verification recorded. Focused and Solver regression passed; real Tk GUI 5/5 passed. Full suite: 2229 tests, 2220 passed, 8 skipped, 1 pre-existing DXF mappingproxy deepcopy error reproduced before apply; suite is not fully green.
+- Specs：Synced all 26 added requirements across 5 capabilities (2 new, 3 updated); all existing requirement blocks preserved; main-spec validation 50/50 passed; change strict validation passed.
+<!-- codex-archive-log:entry-end key="2026-10-18-scope-engineering-result-invalidation" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-18-add-member-center-elevations" -->
+### 2026-10-18｜`add-member-center-elevations`
+
+- Archive：[openspec/changes/archive/2026-10-18-add-member-center-elevations](../openspec/changes/archive/2026-10-18-add-member-center-elevations)
+- 完成內容：新增中心高程值、四組選取套用、Review 個別編輯、完成條件與 Main 三類構件個別編輯。；取消討論早期的全案共用值、持續繼承預設、保留個別例外及首次自動勾選方案；批次高程是明確覆蓋操作。；新增選用 Project 高程資料及 Review 高程決策保存／重建；不變更既有 `input_data` row shape，不提供舊結構 migration。
+- Capabilities：`member-center-elevations`、`member-elevation-persistence`、`paused-dxf-review-source-relink`、`project-schema-compatibility`
+- 驗證：Artifacts done; 32/32 tasks complete; strict change validation passed. Recorded implementation verification passed; 1 Tk smoke skipped due to missing init.tcl. No production tests rerun during archive.
+- Specs：Synced all 4 capabilities: 19 added requirements and 73 scenarios matched; 21 existing requirements preserved. Main specs strict validation: 48 passed, 0 failed.
+<!-- codex-archive-log:entry-end key="2026-10-18-add-member-center-elevations" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-18-simplify-support-projected-spacing" -->
+### 2026-10-18｜`simplify-support-projected-spacing`
+
+- Archive：[openspec/changes/archive/2026-10-18-simplify-support-projected-spacing](../openspec/changes/archive/2026-10-18-simplify-support-projected-spacing)
+- 完成內容：**BREAKING（比較語意）**：取消同共同區域篩選，跨區Jack也須滿足500 mm；同一局部布局的新全域valid／minimum／選中方案可能與舊結果不同。；取消整組重疊gate、共同柱列matching／boundary對齊、strict common targets及候選後common target filter。局部target本身仍須存在且候選符合。；自動、人工、Phase2、minimum及顯示共用無區域篩選的physical pair集合；空pair只可能源自沒有鄰居或某側沒有實際Jack，不因區域不同。
+- Capabilities：`support-adjacency`、`support-common-regions`、`support-jack-configuration`
+- 驗證：spec-driven artifacts done；25/25 tasks；既有 implementation verification 無 critical。全量 2110 項：2106 pass、3 skip、1 fixture error 已修正，57 項重跑通過；修正後未再次全量重跑。
+- Specs：三份主規格已同步：新增10、修改18、移除14條；逐條合併核對一致，openspec validate --specs：46 passed、0 failed。
+<!-- codex-archive-log:entry-end key="2026-10-18-simplify-support-projected-spacing" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-17-add-dxf-waler-level-groups" -->
+### 2026-10-17｜`add-dxf-waler-level-groups`
+
+- Archive：[openspec/changes/archive/2026-10-17-add-dxf-waler-level-groups](../openspec/changes/archive/2026-10-17-add-dxf-waler-level-groups)
+- 完成內容：以「圍令（第一層）」取代用途清單中的「圍令」，新增「圍令（第二層）」；原有 `waler` 資料與程式入口繼續代表第一層。；兩組共用 Waler 工程角色；辨識結果、Review 來源與重建流程能依來源圖層查回組別。；所有 destructive source consolidation 都以組別隔離，包含 HATCH 等價外框 suppression、LINE 群組合併、outline／centerline 整合及 candidate 去重；工程驗證仍在兩組聯集上進行。
+- Capabilities：`dxf-review-layer-visibility`、`dxf-waler-level-groups`
+- 驗證：All artifacts complete; 23/23 tasks complete. Recorded implementation verification passed; one existing missing-fixture skip. Strict change validation passed; no production tests rerun during archive.
+- Specs：Synced both delta specs: 9 added requirements, 8 modified requirements including 1 rename; 17 delta requirements and 91 scenarios matched, 4 unaffected visibility requirements preserved. Main specs strict validation: 46 passed, 0 failed.
+<!-- codex-archive-log:entry-end key="2026-10-17-add-dxf-waler-level-groups" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-17-revise-support-zoning-common-regions" -->
+### 2026-10-17｜`revise-support-zoning-common-regions`
+
+- Archive：[openspec/changes/archive/2026-10-17-revise-support-zoning-common-regions](../openspec/changes/archive/2026-10-17-revise-support-zoning-common-regions)
+- 完成內容：**BREAKING（行為，非新增檔案版本）**：移除 DXF initial Zoning 建議及 `"DXF"` fallback；新匯入支撐需由使用者指定分區才能參與該分區求解。；解除一般 Zoning 的 5 mm 長度差限制，新增全組共同重疊及共同柱列區域。；嚴格檢查自動目標唯一對應與全組 multiset／subset；局部長支撐可使用共同重疊外、但仍在其正確目標柱列區域內的 Jack 位置。
+- Capabilities：`support-adjacency`、`support-common-regions`、`support-jack-configuration`
+- 驗證：All artifacts complete; 50/50 tasks complete. No tests rerun during archive.
+- Specs：All 3 delta specs already synced; main specs validation: 45 passed, 0 failed.
+<!-- codex-archive-log:entry-end key="2026-10-17-revise-support-zoning-common-regions" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-17-add-required-support-joints" -->
+### 2026-10-17｜`add-required-support-joints`
+
+- Archive：[openspec/changes/archive/2026-10-17-add-required-support-joints](../openspec/changes/archive/2026-10-17-add-required-support-joints)
+- 完成內容：每支固定三組一般斷點，以位置及可留白的 Jack 側別成對設定；所有啟用位置及適用側別同時成立。；主畫面 Strut detail 直接呈現三欄兩列，透過 Application 一次採用；未選支撐停用，不新增整排統一設定或只在結果 Editor 設定。；正式共用驗證增加側別 facts／issues；生成、shared、cache、diagnostics 與人工 stale 同步承接。
+- Capabilities：`project-input-row-schema`、`support-editor-result-mutation`、`support-required-joints`、`support-shim-joint-validation`
+- 驗證：Artifacts done; tasks 29/29; recorded implementation verification passed; unittest 2017 OK (1 existing fixture skip)
+- Specs：Synced all 4 capabilities; 19 requirements and 96 scenarios matched; main specs validation 44 passed, 0 failed; strict change validation passed
+<!-- codex-archive-log:entry-end key="2026-10-17-add-required-support-joints" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-14-compact-dxf-preview-visibility" -->
+### 2026-10-14｜`compact-dxf-preview-visibility`
+
+- Archive：[openspec/changes/archive/2026-10-14-compact-dxf-preview-visibility](../openspec/changes/archive/2026-10-14-compact-dxf-preview-visibility)
+- 完成內容：增加單行摘要、可收合分組面板與角色批次操作。；將「疊加工程原始外框」簡稱為「原始外框」，展開面板提供完整用途說明。；改用留白與分隔線，不增加圖示系統、配色設定或新顯示分類。
+- Capabilities：`dxf-review-layer-visibility`
+- 驗證：All 4 artifacts complete; 19/19 tasks complete; strict change validation passed. Implementation verification recorded: DXF regression 1038 passed and 1 existing fixture skip; six native Windows Tk layout cases passed. See tasks.md verification evidence and known limitations.
+- Specs：Synced dxf-review-layer-visibility: 3 added requirements, 2 modified requirements, 7 unchanged requirements preserved; all 31 delta scenarios verified against main spec. Strict validation passed for all 43 main specs.
+<!-- codex-archive-log:entry-end key="2026-10-14-compact-dxf-preview-visibility" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-14-add-independent-support-jacks" -->
+### 2026-10-14｜`add-independent-support-jacks`
+
+- Archive：[openspec/changes/archive/2026-10-14-add-independent-support-jacks](../openspec/changes/archive/2026-10-14-add-independent-support-jacks)
+- 完成內容：新增每支 Strut 的數量及複數區域設定、完整 Jack facts、雙 Jack 分離檢核與候選生成。；同區域 spacing 統一供自動求解、人工重算、shared units、最小距離與診斷使用，且適用單 Jack 與雙 Jack 的混合分區。；明確擴充接頭計數與端部 preference 至全部實體 Jack；實際恰一支的單 Jack Phase 1 scores／候選保持既有行為。使用者選擇 A：數量不符的人工布局也按實際 Jack 計算端部分數，actual 0 時為 0，不沿用舊缺值 -1 造成的 5000 分；仍為 invalid，其他權重／公式不變。Phase 2 跨區語意依本次需求改變。
+- Capabilities：`project-input-row-schema`、`project-schema-compatibility`、`support-adjacency`、`support-jack-configuration`、`support-shim-joint-validation`
+- 驗證：Artifacts 4/4 done; tasks 40/40 complete; strict change validation passed. Implementation verification and regression evidence retained in archived tasks.md; no implementation tests rerun during archive.
+- Specs：Five delta specs synced and verified: 32 requirements and 153 scenarios match, unrelated requirements/scenarios preserved; 13 added, 19 modified, 1 renamed. openspec validate --specs --strict: 43 passed, 0 failed.
+<!-- codex-archive-log:entry-end key="2026-10-14-add-independent-support-jacks" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-13-rebuild-waler-formalization-diagnostics" -->
+### 2026-10-13｜`rebuild-waler-formalization-diagnostics`
+
+- Archive：[openspec/changes/archive/2026-10-13-rebuild-waler-formalization-diagnostics](../openspec/changes/archive/2026-10-13-rebuild-waler-formalization-diagnostics)
+- 完成內容：明定legacy message disposition與current-state diagnostic rebuild的責任邊界；前者不得冒充後者。；對四個allowlisted codes建立producer／cause contract：Waler-role automatic envelope/contact outcome可在唯一歸屬且cause被取代時解除；member-role terminal problem不可因同code被清除。；明定人工正式化後必須依A2重建structured terminal topology：抽出中性pure terminal relation core，由automatic／manual adapters共用；人工線不偽裝成envelope，也不進入automatic face selection。
+- Capabilities：`dxf-waler-engineering-line-repair`
+- 驗證：OpenSpec strict validation passed; focused and expanded suites passed; full regression 1910 passed, 2 skipped
+- Specs：Synced two MODIFIED requirements to dxf-waler-engineering-line-repair; openspec validate --specs: 42 passed, 0 failed
+<!-- codex-archive-log:entry-end key="2026-10-13-rebuild-waler-formalization-diagnostics" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-11-use-single-active-main-preview" -->
+### 2026-10-11｜`use-single-active-main-preview`
+
+- Archive：[openspec/changes/archive/2026-10-11-use-single-active-main-preview](../openspec/changes/archive/2026-10-11-use-single-active-main-preview)
+- 完成內容：popout 必須先以最新正式 state 完成 staged render 與 final commit validation；first render 後若正式 preview input、shared selection 或 canonical target projection 改變，必須在 commit 前合併並重新 render，直到 staged surface 對應最新 generation。；popout 成功 commit 後，embedded SHALL 設為 inactive 後完整 dispose，並解除其 Tk／Matplotlib UI 資源；主畫面原區域改為不含工程圖面的輕量 placeholder。；placeholder SHALL 提供叫回既有 popout、恢復 embedded 的操作；recovery placeholder 另提供重試 embedded、重新開啟 popout與圖片匯出，不得建立隱藏 preview。
+- Capabilities：`main-preview-popout`
+- 驗證：Artifacts 4/4 done; tasks 28/28 complete; strict validation passed; affected tests 182/182 passed; full suite 1890 tests had 1 unrelated DXF layer-default failure and 1 missing-fixture skip, archived after explicit user confirmation
+- Specs：Synced main-preview-popout: 5/5 requirements and 41/41 scenarios matched delta; openspec validate --specs passed 42/42
+<!-- codex-archive-log:entry-end key="2026-10-11-use-single-active-main-preview" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-10-enrich-dxf-review-diagnostic-details" -->
+### 2026-10-10｜`enrich-dxf-review-diagnostic-details`
+
+- Archive：[openspec/changes/archive/2026-10-10-enrich-dxf-review-diagnostic-details](../openspec/changes/archive/2026-10-10-enrich-dxf-review-diagnostic-details)
+- 完成內容：補強 warning 顯示 contract：所有可取得的正式構件 ID、候選／競爭對象、端別、採用結果、量測值與單位都必須保留，且不得以通用文案抹除關鍵差異。；明定顯示補強不得修改 `source_handles` 或 `member_ids`；候選、競爭、暫採與忽略對象只能來自既有 candidate outcome、terminal topology、association result、producer message，或既有 helper 的唯讀重算結果。；中間柱候選使用既有 `column_association_options()`、`ambiguous_column_repair_options()`、`plan_column_association_repair()`；authoritative Strut 距離／投影與 Corner Brace 初始連接原因也必須從既有 helper 取得，formatter 不自行複製幾何規則。
+- Capabilities：`dxf-double-support-recognition`、`dxf-review-engineering-data-presentation`
+- 驗證：OpenSpec strict valid；focused 528 passed、1 個使用者核准忽略的 Y29 mapping mismatch；full 1881 passed、1 skipped、同一個已核准 mismatch；boundary 13 passed；core 168 passed
+- Specs：2 份 delta specs 已同步；openspec validate --specs：42 passed、0 failed
+<!-- codex-archive-log:entry-end key="2026-10-10-enrich-dxf-review-diagnostic-details" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-09-unify-dxf-preview-visibility-controls" -->
+### 2026-10-09｜`unify-dxf-preview-visibility-controls`
+
+- Archive：[openspec/changes/archive/2026-10-09-unify-dxf-preview-visibility-controls](../openspec/changes/archive/2026-10-09-unify-dxf-preview-visibility-controls)
+- 完成內容：在 DXF 圖面預覽提供一致的「顯示項目」控制區。；提供圍令、支撐、斜撐、中間柱、托梁、角撐、連續壁與輔助線八個獨立開關；預設全部顯示。；保留原始來源外框的疊加總開關，並使其與各角色開關有明確、可測試的組合規則。
+- Capabilities：`dxf-review-layer-visibility`
+- 驗證：artifacts 4/4 complete; tasks 15/15 complete; OpenSpec strict validation passed; main specs validation passed; relevant test run retained 1 pre-existing unrelated Y29 mapping failure explicitly accepted for archive
+- Specs：dxf-review-layer-visibility synced to main specs and verified: 9 requirements, 32 scenarios
+<!-- codex-archive-log:entry-end key="2026-10-09-unify-dxf-preview-visibility-controls" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-09-add-detachable-main-preview" -->
+### 2026-10-09｜`add-detachable-main-preview`
+
+- Archive：[openspec/changes/archive/2026-10-09-add-detachable-main-preview](../openspec/changes/archive/2026-10-09-add-detachable-main-preview)
+- 完成內容：在主畫面 Preview navigation toolbar 新增「另開視窗」按鈕。；提供可調整大小、非模態且同時間僅一個實例的主畫面預覽視窗。；讓獨立視窗依目前 Project input、committed results、可見狀態與選取狀態顯示最新預覽；主畫面重畫時同步刷新已開啟的獨立視窗。
+- Capabilities：`main-preview-popout`
+- 驗證：All 4 artifacts complete; all 15 tasks complete; strict change validation passed; focused preview and affected regression suites passed; full suite ran 1850 tests with 1847 passed, 1 unrelated pre-existing DXF layer-mapping failure, and 2 environment/fixture skips.
+- Specs：Synced main-preview-popout to main specs: created canonical spec with 5 requirements and 19 scenarios; exact delta merge comparison passed; openspec validate --specs passed 41 specs with 0 failures.
+<!-- codex-archive-log:entry-end key="2026-10-09-add-detachable-main-preview" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-09-recover-waler-source-topology" -->
+### 2026-10-09｜`recover-waler-source-topology`
+
+- Archive：[openspec/changes/archive/2026-10-09-recover-waler-source-topology](../openspec/changes/archive/2026-10-09-recover-waler-source-topology)
+- 完成內容：新增 Waler source-topology recovery authority tier，適用於一般 `LINE` group、open／closed `LWPOLYLINE` 與 Waler-role root `INSERT` 的來源內幾何。；新增具名 `waler_topology_recovery_gap_mm = 5.0` recognition boundary；每個必要虛擬閉合距離 `<= 5.0 mm` 才可參與復原，且不得取代數值精度常數或共用 endpoint tolerance。；以 whole-source evidence 產生、去重並驗證 envelope hypotheses；只有唯一完整、無衝突的 component envelope 才可自動採用。
+- Capabilities：`dxf-waler-contact-face-recognition`、`dxf-waler-source-topology-recovery`
+- 驗證：22/22 tasks complete; strict change validation passed; focused tests passed; full suite ran 1835 tests with one user-accepted scope-external known exception for ES-圍令RC mapping expectation
+- Specs：Synced and verified: dxf-waler-contact-face-recognition modified; dxf-waler-source-topology-recovery created; openspec validate --specs passed 40/40
+<!-- codex-archive-log:entry-end key="2026-10-09-recover-waler-source-topology" -->
+
+<!-- codex-archive-log:entry-start key="2026-10-09-confirm-manual-result-edits" -->
+### 2026-10-09｜`confirm-manual-result-edits`
+
+- Archive：[openspec/changes/archive/2026-10-09-confirm-manual-result-edits](../openspec/changes/archive/2026-10-09-confirm-manual-result-edits)
+- 完成內容：Support 與 Waler 編輯器改為 session-local draft，不在每次表格操作後修改正式 result state。；兩個編輯器新增「確認」，用來重新 staging 並一次提交確認當下的完整輸入；最近一次 successful draft 只供 Editor 顯示與繼續修正，不得在目前輸入失敗時作為 fallback 提交來源。；原「關閉」改為「取消」；取消與視窗關閉共用 discard semantics。
+- Capabilities：`support-editor-result-mutation`、`waler-editor-result-mutation`
+- 驗證：Artifacts 4/4 done, tasks 15/15 complete, strict validation passed, focused regression 196 passed, unrelated DXF failure recorded
+- Specs：Synced and verified, support spec updated, waler spec created, openspec validate specs 39/39 passed
+<!-- codex-archive-log:entry-end key="2026-10-09-confirm-manual-result-edits" -->
+
 <!-- codex-archive-log:entry-start key="2026-10-07-fix-project-menu-label-and-tab-colors" -->
 ### 2026-10-07｜`fix-project-menu-label-and-tab-colors`
 

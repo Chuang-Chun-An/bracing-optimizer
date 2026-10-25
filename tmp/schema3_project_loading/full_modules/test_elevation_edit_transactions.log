@@ -1,0 +1,10 @@
+test_elevation_accept_clears_only_related_layouts_and_all_runtime (test_elevation_edit_transactions.ElevationEditTransactionsTests.test_elevation_accept_clears_only_related_layouts_and_all_runtime) ... ok
+test_elevation_confirmation_precedes_all_mutations_and_cancel_is_atomic (test_elevation_edit_transactions.ElevationEditTransactionsTests.test_elevation_confirmation_precedes_all_mutations_and_cancel_is_atomic) ... ok
+test_elevation_does_not_stale_dxf_xy_binding (test_elevation_edit_transactions.ElevationEditTransactionsTests.test_elevation_does_not_stale_dxf_xy_binding) ... ok
+test_elevation_number_only_with_no_effects_preserves_results_and_runtime (test_elevation_edit_transactions.ElevationEditTransactionsTests.test_elevation_number_only_with_no_effects_preserves_results_and_runtime) ... ok
+test_equal_numeric_auxiliary_submission_is_a_true_noop_without_dirty_or_metadata (test_elevation_edit_transactions.ElevationEditTransactionsTests.test_equal_numeric_auxiliary_submission_is_a_true_noop_without_dirty_or_metadata) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.251s
+
+OK

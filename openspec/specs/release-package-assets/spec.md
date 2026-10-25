@@ -2,25 +2,25 @@
 
 ## 閱讀導航
 
-- **現在必讀（P0）**：「正式發行包只預置核准 Project 與 runtime 資產」、「正式發行包提供兩個 Project 案例」及「正式 Project 素材來源必須可重現」；它們規範正式發行邊界、兩案內容與 build source。
+- **現在必讀（P0）**：「正式發行包只預置核准 Project 與 runtime 資產」、「正式發行包提供兩個 Project 案例」、「正式 Project 素材來源必須可重現」及「正式發行包提供四份 DXF 使用者素材」；它們規範正式發行邊界、兩案內容、build source 與正式範例 DXF allowlist。
 - **條件式閱讀（P1）**：「Runtime Project 目錄可由正式案例建立或按需建立」與「Repository 只保留正式發行 Project 素材而不保留 regression Project case」；調整 Project persistence、fixture 或 asset ownership 時必讀。
-- **可先跳過（P2）**：「正式發行包提供三份 DXF 使用者素材」及 Solver、Domain、DXF recognition 細部規則；本次同步未修改這些行為。
+- **可先跳過（P2）**：Solver、Domain 與 DXF recognition 細部規則；本次變更未修改這些行為。
 
 ## Purpose
 
-定義正式發行包、兩個核准 Project、可交付 DXF 使用者素材與開發回歸資料的可驗證邊界，使成品只附核准 Project、repository 不保留額外 Project case，並固定提供三份 DXF 素材。
+定義正式發行包、兩個核准 Project、可交付 DXF 使用者素材與開發回歸資料的可驗證邊界，使成品只附核准 Project、repository 不保留額外 Project case，並固定提供四份 DXF 素材。
 
 ## Requirements
 
 ### Requirement: 正式發行包只預置核准 Project 與 runtime 資產
 
-正式 build output SHALL NOT 預置任何未核准 Project payload，也 SHALL NOT 包含 regression-only fixture directory。Release resource list MUST 只包含應用程式 runtime 必要資產、軟體資訊視窗所需的「起始歷史紀錄」精確投影、「三份 DXF 使用者素材」Requirement 指定的檔案，以及「正式發行包提供兩個 Project 案例」Requirement 指定的兩個 Project。該歷程 resource SHALL 完整對應 `docs/DEVELOPMENT_HISTORY.md` 的「起始歷史紀錄（截至 2026/09/28 早上）」表格，且 MUST NOT 包含其他 Project payload、regression fixture、OpenSpec artifact 集合、完整 `docs/DEVELOPMENT_HISTORY.md` 或其他 repository 文件樹。
+正式 build output SHALL NOT 預置任何未核准 Project payload，也 SHALL NOT 包含 regression-only fixture directory。Release resource list MUST 只包含應用程式 runtime 必要資產、軟體資訊視窗所需的「起始歷史紀錄」精確投影、「四份 DXF 使用者素材」Requirement 指定的檔案，以及「正式發行包提供兩個 Project 案例」Requirement 指定的兩個 Project。該歷程 resource SHALL 完整對應 `docs/DEVELOPMENT_HISTORY.md` 的「起始歷史紀錄（截至 2026/09/28 早上）」表格，且 MUST NOT 包含其他 Project payload、regression fixture、OpenSpec artifact 集合、完整 `docs/DEVELOPMENT_HISTORY.md` 或其他 repository 文件樹。
 
 #### Scenario: 檢查乾淨 checkout 的正式 build output
 
 - **WHEN** 從只含 tracked files 的乾淨 checkout 建立正式發行包
 - **THEN** package SHALL 只在 `project_cases/` 預置兩個指定案例，且不含 `tests/fixtures/`、`test_cases/` 或其他 Project
-- **AND** package SHALL 保留應用程式啟動、inventory、圖片、DXF symbol、CAD bridge、軟體資訊視窗的起始歷史紀錄投影與三份指定使用者素材
+- **AND** package SHALL 保留應用程式啟動、inventory、圖片、DXF symbol、CAD bridge、軟體資訊視窗的起始歷史紀錄投影與四份指定使用者素材
 
 #### Scenario: 首次開啟 Project 清單
 
@@ -99,21 +99,28 @@
 - **THEN** 每個來源案例 SHALL 恰好包含 `project.json` 與 `source/source.dxf`
 - **AND** 任一 `.bak`、temporary、rollback 或額外 Project 檔案 SHALL 使 allowlist verification 失敗
 
-### Requirement: 正式發行包提供三份 DXF 使用者素材
+### Requirement: 正式發行包提供四份 DXF 使用者素材
 
-正式 build output SHALL 在 `sample_dxf/` 直接包含且僅包含下列三份 DXF，檔名 MUST 保持不變：
+正式 build output SHALL 在 `sample_dxf/` 直接包含且僅包含下列四份 DXF，檔名 MUST 保持不變：
 
 - `Y29_test.dxf`
+- `y29第一層.dxf`
 - `Y1A擋土支撐簡化版.dxf`
 - `670-CO-Y05-FW-圖紙 - 005 - Y05站 安全支撐系統 第一層支撐平面圖.dxf`
 
-這三份檔案屬於正式 user materials，不得被歸類為 regression-only fixture；使用者 SHALL 能以既有 DXF 匯入流程自行選取它們。
+這四份檔案屬於正式 user materials，不得被歸類為 regression-only fixture；使用者 SHALL 能以既有 DXF 匯入流程自行選取它們。`y29第一層.dxf` SHALL 使用獨立的檔名限定圖層預設，不得覆寫或改變 `Y29_test.dxf` 的既有圖層預設。
 
 #### Scenario: 檢查 sample_dxf 內容
 
 - **WHEN** 正式 build 成功完成
-- **THEN** `sample_dxf/` SHALL 存在且恰好包含上述三個檔名
-- **AND** 三份檔案 SHALL 可作為 DXF 開啟，不得是 placeholder、捷徑或缺漏副本
+- **THEN** `sample_dxf/` SHALL 存在且恰好包含上述四個檔名
+- **AND** 四份檔案 SHALL 可作為 DXF 開啟，不得是 placeholder、捷徑或缺漏副本
+
+#### Scenario: 同站不同圖使用獨立圖層預設
+
+- **WHEN** 使用者分別匯入 `y29第一層.dxf` 與 `Y29_test.dxf`
+- **THEN** 系統 SHALL 依各自精確檔名套用各自的圖層預設
+- **AND** `y29第一層.dxf` 的新增預設 MUST NOT 覆寫 `Y29_test.dxf` 的既有預設
 
 #### Scenario: 指定素材來源缺少
 

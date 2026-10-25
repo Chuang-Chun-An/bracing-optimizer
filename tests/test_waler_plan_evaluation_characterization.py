@@ -1,3 +1,4 @@
+from tests.elevation_fixtures import same_plane_project
 import unittest
 from unittest.mock import patch
 
@@ -36,7 +37,7 @@ class WalerPlanEvaluationCharacterizationTests(unittest.TestCase):
 
     @classmethod
     def project_data(cls, inventory_rows=None):
-        return ProjectDataModel(
+        return same_plane_project(
             walers=[{
                 "WalerID": "W1",
                 "StartX": 0,

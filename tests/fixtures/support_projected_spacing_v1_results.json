@@ -1,0 +1,3524 @@
+[
+  {
+    "name": "same-region",
+    "input": {
+      "walers": [],
+      "struts": [
+        {
+          "StrutID": "S0",
+          "SharedLayoutGroup": "",
+          "FromWaler": "",
+          "ToWaler": "",
+          "StartX": 0,
+          "StartY": 0,
+          "EndX": 10000,
+          "EndY": 0,
+          "material_spec": "",
+          "BeamPositions": "",
+          "ColumnPositions": "",
+          "AssociatedColumnIDs": "",
+          "AssociatedBeamIDs": "",
+          "FromBraceToWalerStartLen": 0,
+          "FromBraceToWalerEndLen": 0,
+          "ToBraceToWalerStartLen": 0,
+          "ToBraceToWalerEndLen": 0,
+          "JackCount": 1,
+          "TargetJackRegions": [
+            1
+          ],
+          "RequiredJoints": [
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            }
+          ],
+          "Zoning": "Z"
+        },
+        {
+          "StrutID": "S1",
+          "SharedLayoutGroup": "",
+          "FromWaler": "",
+          "ToWaler": "",
+          "StartX": 0,
+          "StartY": 1000,
+          "EndX": 10000,
+          "EndY": 1000,
+          "material_spec": "",
+          "BeamPositions": "",
+          "ColumnPositions": "",
+          "AssociatedColumnIDs": "",
+          "AssociatedBeamIDs": "",
+          "FromBraceToWalerStartLen": 0,
+          "FromBraceToWalerEndLen": 0,
+          "ToBraceToWalerStartLen": 0,
+          "ToBraceToWalerEndLen": 0,
+          "JackCount": 1,
+          "TargetJackRegions": [
+            1
+          ],
+          "RequiredJoints": [
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            }
+          ],
+          "Zoning": "Z"
+        }
+      ],
+      "braces": [],
+      "inventory": [],
+      "material_specs": [
+        {
+          "Usage": "圍令",
+          "Spec": "RC"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H300x300"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H350x350"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H400x400"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H400x408"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H414x405"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H428x407"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H458x417"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H300x300"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H350x350"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H400x400"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H400x408"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H414x405"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H428x407"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H458x417"
+        }
+      ]
+    },
+    "result_item": {
+      "id": "Z",
+      "type": "support",
+      "visible": true,
+      "result": {
+        "total_score": 2530000.0,
+        "valid": false,
+        "reason": "",
+        "single_score_total": 2517600.0,
+        "jack_region_penalty": 0.0,
+        "material_ratio_penalty": 12400.0,
+        "material_ratio_analysis": {
+          "counts": {
+            "short": 4,
+            "mid": 0,
+            "long": 0
+          },
+          "ratios": {
+            "short": 1.0,
+            "mid": 0.0,
+            "long": 0.0
+          },
+          "targets": {
+            "short": 0.38,
+            "mid": 0.4,
+            "long": 0.22
+          },
+          "ratio_deviation": 1.24,
+          "penalty": 12400.0,
+          "weight": 10000.0,
+          "classified_total": 4,
+          "total_steel_count": 4,
+          "out_count": 0
+        },
+        "material_ratio_targets": {
+          "short": 0.38,
+          "mid": 0.4,
+          "long": 0.22
+        },
+        "material_ratio_weight": 10000.0,
+        "min_jack_distance": 1000.0,
+        "search_diagnostics": {
+          "adjacency_units": [
+            {
+              "unit_id": "S0",
+              "member_ids": [
+                "S0"
+              ],
+              "shared_layout_group": "",
+              "jack_placements": [
+                {
+                  "unit_id": "S0",
+                  "member_id": "S0",
+                  "piece_index": 1,
+                  "local_center": 4300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    4300.0,
+                    0.0
+                  ],
+                  "common_center": 4300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                }
+              ]
+            },
+            {
+              "unit_id": "S1",
+              "member_ids": [
+                "S1"
+              ],
+              "shared_layout_group": "",
+              "jack_placements": [
+                {
+                  "unit_id": "S1",
+                  "member_id": "S1",
+                  "piece_index": 1,
+                  "local_center": 5300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    5300.0,
+                    1000.0
+                  ],
+                  "common_center": 5300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                }
+              ]
+            }
+          ],
+          "adjacency_pairs": [
+            {
+              "first_unit_id": "S0",
+              "second_unit_id": "S1",
+              "first_member_ids": [
+                "S0"
+              ],
+              "second_member_ids": [
+                "S1"
+              ],
+              "first_jack_placements": [
+                {
+                  "unit_id": "S0",
+                  "member_id": "S0",
+                  "piece_index": 1,
+                  "local_center": 4300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    4300.0,
+                    0.0
+                  ],
+                  "common_center": 4300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                }
+              ],
+              "second_jack_placements": [
+                {
+                  "unit_id": "S1",
+                  "member_id": "S1",
+                  "piece_index": 1,
+                  "local_center": 5300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    5300.0,
+                    1000.0
+                  ],
+                  "common_center": 5300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                }
+              ],
+              "shared_context": {
+                "first": "",
+                "second": ""
+              },
+              "skipped_pairs": [],
+              "distance": 1000.0,
+              "minimum_distance": 500,
+              "valid": true,
+              "region_difference": 0,
+              "region_penalty": 0.0,
+              "status": "applicable_comparisons",
+              "comparisons": [
+                {
+                  "first_piece_index": 1,
+                  "second_piece_index": 1,
+                  "region_id": 1,
+                  "distance": 1000.0,
+                  "first_center": 4300.0,
+                  "second_center": 5300.0,
+                  "valid": true,
+                  "first_member_id": "S0",
+                  "second_member_id": "S1",
+                  "first_local_center": 4300.0,
+                  "second_local_center": 5300.0,
+                  "first_local_region": 1,
+                  "second_local_region": 1,
+                  "predicate": {
+                    "raw_value": 1000.0,
+                    "refined_value": "1000",
+                    "error_bound_mm": 0.0,
+                    "method": "exact-identity",
+                    "precision_digits": 0,
+                    "verdict": true
+                  }
+                }
+              ]
+            }
+          ],
+          "support_common_assessment": {
+            "evidence_version": 1,
+            "complete": true,
+            "unit_records": [
+              {
+                "unit_id": "S0",
+                "member_ids": [
+                  "S0"
+                ],
+                "jack_facts": [
+                  {
+                    "unit_id": "S0",
+                    "member_id": "S0",
+                    "piece_index": 1,
+                    "local_center": 4300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      4300.0,
+                      0.0
+                    ],
+                    "common_center": 4300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  }
+                ]
+              },
+              {
+                "unit_id": "S1",
+                "member_ids": [
+                  "S1"
+                ],
+                "jack_facts": [
+                  {
+                    "unit_id": "S1",
+                    "member_id": "S1",
+                    "piece_index": 1,
+                    "local_center": 5300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      5300.0,
+                      1000.0
+                    ],
+                    "common_center": 5300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  }
+                ]
+              }
+            ],
+            "boundary_records": [
+              {
+                "first_unit_id": "S0",
+                "second_unit_id": "S1",
+                "first_member_ids": [
+                  "S0"
+                ],
+                "second_member_ids": [
+                  "S1"
+                ],
+                "first_jack_placements": [
+                  {
+                    "unit_id": "S0",
+                    "member_id": "S0",
+                    "piece_index": 1,
+                    "local_center": 4300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      4300.0,
+                      0.0
+                    ],
+                    "common_center": 4300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  }
+                ],
+                "second_jack_placements": [
+                  {
+                    "unit_id": "S1",
+                    "member_id": "S1",
+                    "piece_index": 1,
+                    "local_center": 5300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      5300.0,
+                      1000.0
+                    ],
+                    "common_center": 5300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  }
+                ],
+                "shared_context": {
+                  "first": "",
+                  "second": ""
+                },
+                "skipped_pairs": [],
+                "distance": 1000.0,
+                "minimum_distance": 500,
+                "valid": true,
+                "region_difference": 0,
+                "region_penalty": 0.0,
+                "status": "applicable_comparisons",
+                "comparisons": [
+                  {
+                    "first_piece_index": 1,
+                    "second_piece_index": 1,
+                    "region_id": 1,
+                    "distance": 1000.0,
+                    "first_center": 4300.0,
+                    "second_center": 5300.0,
+                    "valid": true,
+                    "first_member_id": "S0",
+                    "second_member_id": "S1",
+                    "first_local_center": 4300.0,
+                    "second_local_center": 5300.0,
+                    "first_local_region": 1,
+                    "second_local_region": 1,
+                    "predicate": {
+                      "raw_value": 1000.0,
+                      "refined_value": "1000",
+                      "error_bound_mm": 0.0,
+                      "method": "exact-identity",
+                      "precision_digits": 0,
+                      "verdict": true
+                    }
+                  }
+                ]
+              }
+            ],
+            "applicable_pair_count": 1,
+            "minimum_mm": 1000.0,
+            "minimum_pair_ids": [
+              [
+                [
+                  "S0",
+                  "S0",
+                  1
+                ],
+                [
+                  "S1",
+                  "S1",
+                  1
+                ]
+              ]
+            ]
+          },
+          "support_comparison_semantics": "common-regions-v1"
+        },
+        "plans": [
+          {
+            "support_id": "S0",
+            "pieces": [
+              [
+                "steel",
+                4000
+              ],
+              [
+                "jack",
+                600
+              ],
+              [
+                "steel",
+                5000
+              ]
+            ],
+            "joints": [
+              4000,
+              4600
+            ],
+            "gap": 400,
+            "jack_placements": [
+              {
+                "piece_index": 1,
+                "center": 4300.0,
+                "region_id": 1
+              }
+            ],
+            "validation_issues": [
+              {
+                "code": "invalid_gap",
+                "message": "餘長(mm) 不合法: 400",
+                "facts": {
+                  "gap": 400
+                }
+              }
+            ],
+            "not_evaluable_checks": [],
+            "score": 1258800.0,
+            "valid": false,
+            "pile_centers": [],
+            "waler_centers": [],
+            "reason": "餘長(mm) 不合法: 400",
+            "breakdown": {
+              "short_penalty": 0.0,
+              "joint_penalty": 2400.0,
+              "gap_penalty": 6400.0,
+              "jack_edge_penalty": 0.0,
+              "invalid_penalty": 1250000.0
+            },
+            "material_spec": "",
+            "shared_layout_group": ""
+          },
+          {
+            "support_id": "S1",
+            "pieces": [
+              [
+                "steel",
+                5000
+              ],
+              [
+                "jack",
+                600
+              ],
+              [
+                "steel",
+                4000
+              ]
+            ],
+            "joints": [
+              5000,
+              5600
+            ],
+            "gap": 400,
+            "jack_placements": [
+              {
+                "piece_index": 1,
+                "center": 5300.0,
+                "region_id": 1
+              }
+            ],
+            "validation_issues": [
+              {
+                "code": "invalid_gap",
+                "message": "餘長(mm) 不合法: 400",
+                "facts": {
+                  "gap": 400
+                }
+              }
+            ],
+            "not_evaluable_checks": [],
+            "score": 1258800.0,
+            "valid": false,
+            "pile_centers": [],
+            "waler_centers": [],
+            "reason": "餘長(mm) 不合法: 400",
+            "breakdown": {
+              "short_penalty": 0.0,
+              "joint_penalty": 2400.0,
+              "gap_penalty": 6400.0,
+              "jack_edge_penalty": 0.0,
+              "invalid_penalty": 1250000.0
+            },
+            "material_spec": "",
+            "shared_layout_group": ""
+          }
+        ]
+      }
+    },
+    "saved_status": "applicable-comparisons",
+    "minimum": 1000.0
+  },
+  {
+    "name": "different-regions",
+    "input": {
+      "walers": [],
+      "struts": [
+        {
+          "StrutID": "S0",
+          "SharedLayoutGroup": "",
+          "FromWaler": "",
+          "ToWaler": "",
+          "StartX": 0,
+          "StartY": 0,
+          "EndX": 10000,
+          "EndY": 0,
+          "material_spec": "",
+          "BeamPositions": "",
+          "ColumnPositions": "4500",
+          "AssociatedColumnIDs": "",
+          "AssociatedBeamIDs": "",
+          "FromBraceToWalerStartLen": 0,
+          "FromBraceToWalerEndLen": 0,
+          "ToBraceToWalerStartLen": 0,
+          "ToBraceToWalerEndLen": 0,
+          "JackCount": 1,
+          "TargetJackRegions": [
+            1
+          ],
+          "RequiredJoints": [
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            }
+          ],
+          "Zoning": "Z"
+        },
+        {
+          "StrutID": "S1",
+          "SharedLayoutGroup": "",
+          "FromWaler": "",
+          "ToWaler": "",
+          "StartX": 0,
+          "StartY": 1000,
+          "EndX": 10000,
+          "EndY": 1000,
+          "material_spec": "",
+          "BeamPositions": "",
+          "ColumnPositions": "4500",
+          "AssociatedColumnIDs": "",
+          "AssociatedBeamIDs": "",
+          "FromBraceToWalerStartLen": 0,
+          "FromBraceToWalerEndLen": 0,
+          "ToBraceToWalerStartLen": 0,
+          "ToBraceToWalerEndLen": 0,
+          "JackCount": 1,
+          "TargetJackRegions": [
+            1
+          ],
+          "RequiredJoints": [
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            }
+          ],
+          "Zoning": "Z"
+        }
+      ],
+      "braces": [],
+      "inventory": [],
+      "material_specs": [
+        {
+          "Usage": "圍令",
+          "Spec": "RC"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H300x300"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H350x350"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H400x400"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H400x408"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H414x405"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H428x407"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H458x417"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H300x300"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H350x350"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H400x400"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H400x408"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H414x405"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H428x407"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H458x417"
+        }
+      ]
+    },
+    "result_item": {
+      "id": "Z",
+      "type": "support",
+      "visible": true,
+      "result": {
+        "total_score": 2830000.0,
+        "valid": false,
+        "reason": "",
+        "single_score_total": 2817600.0,
+        "jack_region_penalty": 0.0,
+        "material_ratio_penalty": 12400.0,
+        "material_ratio_analysis": {
+          "counts": {
+            "short": 4,
+            "mid": 0,
+            "long": 0
+          },
+          "ratios": {
+            "short": 1.0,
+            "mid": 0.0,
+            "long": 0.0
+          },
+          "targets": {
+            "short": 0.38,
+            "mid": 0.4,
+            "long": 0.22
+          },
+          "ratio_deviation": 1.24,
+          "penalty": 12400.0,
+          "weight": 10000.0,
+          "classified_total": 4,
+          "total_steel_count": 4,
+          "out_count": 0
+        },
+        "material_ratio_targets": {
+          "short": 0.38,
+          "mid": 0.4,
+          "long": 0.22
+        },
+        "material_ratio_weight": 10000.0,
+        "min_jack_distance": null,
+        "search_diagnostics": {
+          "adjacency_units": [
+            {
+              "unit_id": "S0",
+              "member_ids": [
+                "S0"
+              ],
+              "shared_layout_group": "",
+              "jack_placements": [
+                {
+                  "unit_id": "S0",
+                  "member_id": "S0",
+                  "piece_index": 1,
+                  "local_center": 4300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    4300.0,
+                    0.0
+                  ],
+                  "common_center": 4300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                }
+              ]
+            },
+            {
+              "unit_id": "S1",
+              "member_ids": [
+                "S1"
+              ],
+              "shared_layout_group": "",
+              "jack_placements": [
+                {
+                  "unit_id": "S1",
+                  "member_id": "S1",
+                  "piece_index": 1,
+                  "local_center": 5300.0,
+                  "local_region": 2,
+                  "world_point": [
+                    5300.0,
+                    1000.0
+                  ],
+                  "common_center": 5300.0,
+                  "common_region": 2,
+                  "outside_physical_coverage": false
+                }
+              ]
+            }
+          ],
+          "adjacency_pairs": [
+            {
+              "first_unit_id": "S0",
+              "second_unit_id": "S1",
+              "first_member_ids": [
+                "S0"
+              ],
+              "second_member_ids": [
+                "S1"
+              ],
+              "first_jack_placements": [
+                {
+                  "unit_id": "S0",
+                  "member_id": "S0",
+                  "piece_index": 1,
+                  "local_center": 4300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    4300.0,
+                    0.0
+                  ],
+                  "common_center": 4300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                }
+              ],
+              "second_jack_placements": [
+                {
+                  "unit_id": "S1",
+                  "member_id": "S1",
+                  "piece_index": 1,
+                  "local_center": 5300.0,
+                  "local_region": 2,
+                  "world_point": [
+                    5300.0,
+                    1000.0
+                  ],
+                  "common_center": 5300.0,
+                  "common_region": 2,
+                  "outside_physical_coverage": false
+                }
+              ],
+              "shared_context": {
+                "first": "",
+                "second": ""
+              },
+              "skipped_pairs": [
+                {
+                  "first_piece_index": 1,
+                  "second_piece_index": 1,
+                  "first_member_id": "S0",
+                  "second_member_id": "S1",
+                  "status": "not_applicable",
+                  "first_region": 1,
+                  "second_region": 2
+                }
+              ],
+              "distance": null,
+              "minimum_distance": 500,
+              "valid": true,
+              "region_difference": 0,
+              "region_penalty": 0.0,
+              "status": "no_common_actual_region",
+              "comparisons": []
+            }
+          ],
+          "support_common_assessment": {
+            "evidence_version": 1,
+            "complete": true,
+            "unit_records": [
+              {
+                "unit_id": "S0",
+                "member_ids": [
+                  "S0"
+                ],
+                "jack_facts": [
+                  {
+                    "unit_id": "S0",
+                    "member_id": "S0",
+                    "piece_index": 1,
+                    "local_center": 4300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      4300.0,
+                      0.0
+                    ],
+                    "common_center": 4300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  }
+                ]
+              },
+              {
+                "unit_id": "S1",
+                "member_ids": [
+                  "S1"
+                ],
+                "jack_facts": [
+                  {
+                    "unit_id": "S1",
+                    "member_id": "S1",
+                    "piece_index": 1,
+                    "local_center": 5300.0,
+                    "local_region": 2,
+                    "world_point": [
+                      5300.0,
+                      1000.0
+                    ],
+                    "common_center": 5300.0,
+                    "common_region": 2,
+                    "outside_physical_coverage": false
+                  }
+                ]
+              }
+            ],
+            "boundary_records": [
+              {
+                "first_unit_id": "S0",
+                "second_unit_id": "S1",
+                "first_member_ids": [
+                  "S0"
+                ],
+                "second_member_ids": [
+                  "S1"
+                ],
+                "first_jack_placements": [
+                  {
+                    "unit_id": "S0",
+                    "member_id": "S0",
+                    "piece_index": 1,
+                    "local_center": 4300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      4300.0,
+                      0.0
+                    ],
+                    "common_center": 4300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  }
+                ],
+                "second_jack_placements": [
+                  {
+                    "unit_id": "S1",
+                    "member_id": "S1",
+                    "piece_index": 1,
+                    "local_center": 5300.0,
+                    "local_region": 2,
+                    "world_point": [
+                      5300.0,
+                      1000.0
+                    ],
+                    "common_center": 5300.0,
+                    "common_region": 2,
+                    "outside_physical_coverage": false
+                  }
+                ],
+                "shared_context": {
+                  "first": "",
+                  "second": ""
+                },
+                "skipped_pairs": [
+                  {
+                    "first_piece_index": 1,
+                    "second_piece_index": 1,
+                    "first_member_id": "S0",
+                    "second_member_id": "S1",
+                    "status": "not_applicable",
+                    "first_region": 1,
+                    "second_region": 2
+                  }
+                ],
+                "distance": null,
+                "minimum_distance": 500,
+                "valid": true,
+                "region_difference": 0,
+                "region_penalty": 0.0,
+                "status": "no_common_actual_region",
+                "comparisons": []
+              }
+            ],
+            "applicable_pair_count": 0,
+            "minimum_mm": null,
+            "minimum_pair_ids": []
+          },
+          "support_comparison_semantics": "common-regions-v1"
+        },
+        "plans": [
+          {
+            "support_id": "S0",
+            "pieces": [
+              [
+                "steel",
+                4000
+              ],
+              [
+                "jack",
+                600
+              ],
+              [
+                "steel",
+                5000
+              ]
+            ],
+            "joints": [
+              4000,
+              4600
+            ],
+            "gap": 400,
+            "jack_placements": [
+              {
+                "piece_index": 1,
+                "center": 4300.0,
+                "region_id": 1
+              }
+            ],
+            "validation_issues": [
+              {
+                "code": "invalid_gap",
+                "message": "餘長(mm) 不合法: 400",
+                "facts": {
+                  "gap": 400
+                }
+              },
+              {
+                "code": "forbidden_joint",
+                "message": "2 個接頭落入禁止區",
+                "facts": {
+                  "count": 2,
+                  "hits": [
+                    [
+                      4000,
+                      3670,
+                      5330,
+                      "pile"
+                    ],
+                    [
+                      4600,
+                      3670,
+                      5330,
+                      "pile"
+                    ]
+                  ]
+                }
+              }
+            ],
+            "not_evaluable_checks": [],
+            "score": 1458800.0,
+            "valid": false,
+            "pile_centers": [
+              4500
+            ],
+            "waler_centers": [],
+            "reason": "餘長(mm) 不合法: 400; 2 個接頭落入禁止區",
+            "breakdown": {
+              "short_penalty": 0.0,
+              "joint_penalty": 2400.0,
+              "gap_penalty": 6400.0,
+              "jack_edge_penalty": 0.0,
+              "invalid_penalty": 1450000.0
+            },
+            "material_spec": "",
+            "shared_layout_group": ""
+          },
+          {
+            "support_id": "S1",
+            "pieces": [
+              [
+                "steel",
+                5000
+              ],
+              [
+                "jack",
+                600
+              ],
+              [
+                "steel",
+                4000
+              ]
+            ],
+            "joints": [
+              5000,
+              5600
+            ],
+            "gap": 400,
+            "jack_placements": [
+              {
+                "piece_index": 1,
+                "center": 5300.0,
+                "region_id": 2
+              }
+            ],
+            "validation_issues": [
+              {
+                "code": "invalid_gap",
+                "message": "餘長(mm) 不合法: 400",
+                "facts": {
+                  "gap": 400
+                }
+              },
+              {
+                "code": "forbidden_joint",
+                "message": "1 個接頭落入禁止區",
+                "facts": {
+                  "count": 1,
+                  "hits": [
+                    [
+                      5000,
+                      3670,
+                      5330,
+                      "pile"
+                    ]
+                  ]
+                }
+              }
+            ],
+            "not_evaluable_checks": [],
+            "score": 1358800.0,
+            "valid": false,
+            "pile_centers": [
+              4500
+            ],
+            "waler_centers": [],
+            "reason": "餘長(mm) 不合法: 400; 1 個接頭落入禁止區",
+            "breakdown": {
+              "short_penalty": 0.0,
+              "joint_penalty": 2400.0,
+              "gap_penalty": 6400.0,
+              "jack_edge_penalty": 0.0,
+              "invalid_penalty": 1350000.0
+            },
+            "material_spec": "",
+            "shared_layout_group": ""
+          }
+        ]
+      }
+    },
+    "saved_status": "no-applicable-pairs",
+    "minimum": null
+  },
+  {
+    "name": "shared-minimum-ties",
+    "input": {
+      "walers": [],
+      "struts": [
+        {
+          "StrutID": "S0",
+          "SharedLayoutGroup": "G1",
+          "FromWaler": "",
+          "ToWaler": "",
+          "StartX": 0,
+          "StartY": 0,
+          "EndX": 10000,
+          "EndY": 0,
+          "material_spec": "",
+          "BeamPositions": "",
+          "ColumnPositions": "",
+          "AssociatedColumnIDs": "",
+          "AssociatedBeamIDs": "",
+          "FromBraceToWalerStartLen": 0,
+          "FromBraceToWalerEndLen": 0,
+          "ToBraceToWalerStartLen": 0,
+          "ToBraceToWalerEndLen": 0,
+          "JackCount": 1,
+          "TargetJackRegions": [
+            1
+          ],
+          "RequiredJoints": [
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            }
+          ],
+          "Zoning": "Z"
+        },
+        {
+          "StrutID": "S1",
+          "SharedLayoutGroup": "G1",
+          "FromWaler": "",
+          "ToWaler": "",
+          "StartX": 0,
+          "StartY": 1000,
+          "EndX": 10000,
+          "EndY": 1000,
+          "material_spec": "",
+          "BeamPositions": "",
+          "ColumnPositions": "",
+          "AssociatedColumnIDs": "",
+          "AssociatedBeamIDs": "",
+          "FromBraceToWalerStartLen": 0,
+          "FromBraceToWalerEndLen": 0,
+          "ToBraceToWalerStartLen": 0,
+          "ToBraceToWalerEndLen": 0,
+          "JackCount": 1,
+          "TargetJackRegions": [
+            1
+          ],
+          "RequiredJoints": [
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            }
+          ],
+          "Zoning": "Z"
+        },
+        {
+          "StrutID": "S2",
+          "SharedLayoutGroup": "G2",
+          "FromWaler": "",
+          "ToWaler": "",
+          "StartX": 0,
+          "StartY": 2000,
+          "EndX": 10000,
+          "EndY": 2000,
+          "material_spec": "",
+          "BeamPositions": "",
+          "ColumnPositions": "",
+          "AssociatedColumnIDs": "",
+          "AssociatedBeamIDs": "",
+          "FromBraceToWalerStartLen": 0,
+          "FromBraceToWalerEndLen": 0,
+          "ToBraceToWalerStartLen": 0,
+          "ToBraceToWalerEndLen": 0,
+          "JackCount": 1,
+          "TargetJackRegions": [
+            1
+          ],
+          "RequiredJoints": [
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            }
+          ],
+          "Zoning": "Z"
+        },
+        {
+          "StrutID": "S3",
+          "SharedLayoutGroup": "G2",
+          "FromWaler": "",
+          "ToWaler": "",
+          "StartX": 0,
+          "StartY": 3000,
+          "EndX": 10000,
+          "EndY": 3000,
+          "material_spec": "",
+          "BeamPositions": "",
+          "ColumnPositions": "",
+          "AssociatedColumnIDs": "",
+          "AssociatedBeamIDs": "",
+          "FromBraceToWalerStartLen": 0,
+          "FromBraceToWalerEndLen": 0,
+          "ToBraceToWalerStartLen": 0,
+          "ToBraceToWalerEndLen": 0,
+          "JackCount": 1,
+          "TargetJackRegions": [
+            1
+          ],
+          "RequiredJoints": [
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            }
+          ],
+          "Zoning": "Z"
+        }
+      ],
+      "braces": [],
+      "inventory": [],
+      "material_specs": [
+        {
+          "Usage": "圍令",
+          "Spec": "RC"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H300x300"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H350x350"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H400x400"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H400x408"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H414x405"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H428x407"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H458x417"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H300x300"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H350x350"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H400x400"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H400x408"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H414x405"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H428x407"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H458x417"
+        }
+      ]
+    },
+    "result_item": {
+      "id": "Z",
+      "type": "support",
+      "visible": true,
+      "result": {
+        "total_score": 5047600.0,
+        "valid": false,
+        "reason": "",
+        "single_score_total": 5035200.0,
+        "jack_region_penalty": 0.0,
+        "material_ratio_penalty": 12400.0,
+        "material_ratio_analysis": {
+          "counts": {
+            "short": 8,
+            "mid": 0,
+            "long": 0
+          },
+          "ratios": {
+            "short": 1.0,
+            "mid": 0.0,
+            "long": 0.0
+          },
+          "targets": {
+            "short": 0.38,
+            "mid": 0.4,
+            "long": 0.22
+          },
+          "ratio_deviation": 1.24,
+          "penalty": 12400.0,
+          "weight": 10000.0,
+          "classified_total": 8,
+          "total_steel_count": 8,
+          "out_count": 0
+        },
+        "material_ratio_targets": {
+          "short": 0.38,
+          "mid": 0.4,
+          "long": 0.22
+        },
+        "material_ratio_weight": 10000.0,
+        "min_jack_distance": 1000.0,
+        "search_diagnostics": {
+          "adjacency_units": [
+            {
+              "unit_id": "G1",
+              "member_ids": [
+                "S0",
+                "S1"
+              ],
+              "shared_layout_group": "G1",
+              "jack_placements": [
+                {
+                  "unit_id": "G1",
+                  "member_id": "S0",
+                  "piece_index": 1,
+                  "local_center": 4300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    4300.0,
+                    0.0
+                  ],
+                  "common_center": 4300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                },
+                {
+                  "unit_id": "G1",
+                  "member_id": "S1",
+                  "piece_index": 1,
+                  "local_center": 4300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    4300.0,
+                    1000.0
+                  ],
+                  "common_center": 4300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                }
+              ]
+            },
+            {
+              "unit_id": "G2",
+              "member_ids": [
+                "S2",
+                "S3"
+              ],
+              "shared_layout_group": "G2",
+              "jack_placements": [
+                {
+                  "unit_id": "G2",
+                  "member_id": "S2",
+                  "piece_index": 1,
+                  "local_center": 5300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    5300.0,
+                    2000.0
+                  ],
+                  "common_center": 5300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                },
+                {
+                  "unit_id": "G2",
+                  "member_id": "S3",
+                  "piece_index": 1,
+                  "local_center": 5300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    5300.0,
+                    3000.0
+                  ],
+                  "common_center": 5300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                }
+              ]
+            }
+          ],
+          "adjacency_pairs": [
+            {
+              "first_unit_id": "G1",
+              "second_unit_id": "G2",
+              "first_member_ids": [
+                "S0",
+                "S1"
+              ],
+              "second_member_ids": [
+                "S2",
+                "S3"
+              ],
+              "first_jack_placements": [
+                {
+                  "unit_id": "G1",
+                  "member_id": "S0",
+                  "piece_index": 1,
+                  "local_center": 4300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    4300.0,
+                    0.0
+                  ],
+                  "common_center": 4300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                },
+                {
+                  "unit_id": "G1",
+                  "member_id": "S1",
+                  "piece_index": 1,
+                  "local_center": 4300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    4300.0,
+                    1000.0
+                  ],
+                  "common_center": 4300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                }
+              ],
+              "second_jack_placements": [
+                {
+                  "unit_id": "G2",
+                  "member_id": "S2",
+                  "piece_index": 1,
+                  "local_center": 5300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    5300.0,
+                    2000.0
+                  ],
+                  "common_center": 5300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                },
+                {
+                  "unit_id": "G2",
+                  "member_id": "S3",
+                  "piece_index": 1,
+                  "local_center": 5300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    5300.0,
+                    3000.0
+                  ],
+                  "common_center": 5300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                }
+              ],
+              "shared_context": {
+                "first": "G1",
+                "second": "G2"
+              },
+              "skipped_pairs": [],
+              "distance": 1000.0,
+              "minimum_distance": 500,
+              "valid": true,
+              "region_difference": 0,
+              "region_penalty": 0.0,
+              "status": "applicable_comparisons",
+              "comparisons": [
+                {
+                  "first_piece_index": 1,
+                  "second_piece_index": 1,
+                  "region_id": 1,
+                  "distance": 1000.0,
+                  "first_center": 4300.0,
+                  "second_center": 5300.0,
+                  "valid": true,
+                  "first_member_id": "S0",
+                  "second_member_id": "S2",
+                  "first_local_center": 4300.0,
+                  "second_local_center": 5300.0,
+                  "first_local_region": 1,
+                  "second_local_region": 1,
+                  "predicate": {
+                    "raw_value": 1000.0,
+                    "refined_value": "1000",
+                    "error_bound_mm": 0.0,
+                    "method": "exact-identity",
+                    "precision_digits": 0,
+                    "verdict": true
+                  }
+                },
+                {
+                  "first_piece_index": 1,
+                  "second_piece_index": 1,
+                  "region_id": 1,
+                  "distance": 1000.0,
+                  "first_center": 4300.0,
+                  "second_center": 5300.0,
+                  "valid": true,
+                  "first_member_id": "S0",
+                  "second_member_id": "S3",
+                  "first_local_center": 4300.0,
+                  "second_local_center": 5300.0,
+                  "first_local_region": 1,
+                  "second_local_region": 1,
+                  "predicate": {
+                    "raw_value": 1000.0,
+                    "refined_value": "1000",
+                    "error_bound_mm": 0.0,
+                    "method": "exact-identity",
+                    "precision_digits": 0,
+                    "verdict": true
+                  }
+                },
+                {
+                  "first_piece_index": 1,
+                  "second_piece_index": 1,
+                  "region_id": 1,
+                  "distance": 1000.0,
+                  "first_center": 4300.0,
+                  "second_center": 5300.0,
+                  "valid": true,
+                  "first_member_id": "S1",
+                  "second_member_id": "S2",
+                  "first_local_center": 4300.0,
+                  "second_local_center": 5300.0,
+                  "first_local_region": 1,
+                  "second_local_region": 1,
+                  "predicate": {
+                    "raw_value": 1000.0,
+                    "refined_value": "1000",
+                    "error_bound_mm": 0.0,
+                    "method": "exact-identity",
+                    "precision_digits": 0,
+                    "verdict": true
+                  }
+                },
+                {
+                  "first_piece_index": 1,
+                  "second_piece_index": 1,
+                  "region_id": 1,
+                  "distance": 1000.0,
+                  "first_center": 4300.0,
+                  "second_center": 5300.0,
+                  "valid": true,
+                  "first_member_id": "S1",
+                  "second_member_id": "S3",
+                  "first_local_center": 4300.0,
+                  "second_local_center": 5300.0,
+                  "first_local_region": 1,
+                  "second_local_region": 1,
+                  "predicate": {
+                    "raw_value": 1000.0,
+                    "refined_value": "1000",
+                    "error_bound_mm": 0.0,
+                    "method": "exact-identity",
+                    "precision_digits": 0,
+                    "verdict": true
+                  }
+                }
+              ]
+            }
+          ],
+          "support_common_assessment": {
+            "evidence_version": 1,
+            "complete": true,
+            "unit_records": [
+              {
+                "unit_id": "G1",
+                "member_ids": [
+                  "S0",
+                  "S1"
+                ],
+                "jack_facts": [
+                  {
+                    "unit_id": "G1",
+                    "member_id": "S0",
+                    "piece_index": 1,
+                    "local_center": 4300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      4300.0,
+                      0.0
+                    ],
+                    "common_center": 4300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  },
+                  {
+                    "unit_id": "G1",
+                    "member_id": "S1",
+                    "piece_index": 1,
+                    "local_center": 4300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      4300.0,
+                      1000.0
+                    ],
+                    "common_center": 4300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  }
+                ]
+              },
+              {
+                "unit_id": "G2",
+                "member_ids": [
+                  "S2",
+                  "S3"
+                ],
+                "jack_facts": [
+                  {
+                    "unit_id": "G2",
+                    "member_id": "S2",
+                    "piece_index": 1,
+                    "local_center": 5300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      5300.0,
+                      2000.0
+                    ],
+                    "common_center": 5300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  },
+                  {
+                    "unit_id": "G2",
+                    "member_id": "S3",
+                    "piece_index": 1,
+                    "local_center": 5300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      5300.0,
+                      3000.0
+                    ],
+                    "common_center": 5300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  }
+                ]
+              }
+            ],
+            "boundary_records": [
+              {
+                "first_unit_id": "G1",
+                "second_unit_id": "G2",
+                "first_member_ids": [
+                  "S0",
+                  "S1"
+                ],
+                "second_member_ids": [
+                  "S2",
+                  "S3"
+                ],
+                "first_jack_placements": [
+                  {
+                    "unit_id": "G1",
+                    "member_id": "S0",
+                    "piece_index": 1,
+                    "local_center": 4300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      4300.0,
+                      0.0
+                    ],
+                    "common_center": 4300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  },
+                  {
+                    "unit_id": "G1",
+                    "member_id": "S1",
+                    "piece_index": 1,
+                    "local_center": 4300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      4300.0,
+                      1000.0
+                    ],
+                    "common_center": 4300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  }
+                ],
+                "second_jack_placements": [
+                  {
+                    "unit_id": "G2",
+                    "member_id": "S2",
+                    "piece_index": 1,
+                    "local_center": 5300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      5300.0,
+                      2000.0
+                    ],
+                    "common_center": 5300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  },
+                  {
+                    "unit_id": "G2",
+                    "member_id": "S3",
+                    "piece_index": 1,
+                    "local_center": 5300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      5300.0,
+                      3000.0
+                    ],
+                    "common_center": 5300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  }
+                ],
+                "shared_context": {
+                  "first": "G1",
+                  "second": "G2"
+                },
+                "skipped_pairs": [],
+                "distance": 1000.0,
+                "minimum_distance": 500,
+                "valid": true,
+                "region_difference": 0,
+                "region_penalty": 0.0,
+                "status": "applicable_comparisons",
+                "comparisons": [
+                  {
+                    "first_piece_index": 1,
+                    "second_piece_index": 1,
+                    "region_id": 1,
+                    "distance": 1000.0,
+                    "first_center": 4300.0,
+                    "second_center": 5300.0,
+                    "valid": true,
+                    "first_member_id": "S0",
+                    "second_member_id": "S2",
+                    "first_local_center": 4300.0,
+                    "second_local_center": 5300.0,
+                    "first_local_region": 1,
+                    "second_local_region": 1,
+                    "predicate": {
+                      "raw_value": 1000.0,
+                      "refined_value": "1000",
+                      "error_bound_mm": 0.0,
+                      "method": "exact-identity",
+                      "precision_digits": 0,
+                      "verdict": true
+                    }
+                  },
+                  {
+                    "first_piece_index": 1,
+                    "second_piece_index": 1,
+                    "region_id": 1,
+                    "distance": 1000.0,
+                    "first_center": 4300.0,
+                    "second_center": 5300.0,
+                    "valid": true,
+                    "first_member_id": "S0",
+                    "second_member_id": "S3",
+                    "first_local_center": 4300.0,
+                    "second_local_center": 5300.0,
+                    "first_local_region": 1,
+                    "second_local_region": 1,
+                    "predicate": {
+                      "raw_value": 1000.0,
+                      "refined_value": "1000",
+                      "error_bound_mm": 0.0,
+                      "method": "exact-identity",
+                      "precision_digits": 0,
+                      "verdict": true
+                    }
+                  },
+                  {
+                    "first_piece_index": 1,
+                    "second_piece_index": 1,
+                    "region_id": 1,
+                    "distance": 1000.0,
+                    "first_center": 4300.0,
+                    "second_center": 5300.0,
+                    "valid": true,
+                    "first_member_id": "S1",
+                    "second_member_id": "S2",
+                    "first_local_center": 4300.0,
+                    "second_local_center": 5300.0,
+                    "first_local_region": 1,
+                    "second_local_region": 1,
+                    "predicate": {
+                      "raw_value": 1000.0,
+                      "refined_value": "1000",
+                      "error_bound_mm": 0.0,
+                      "method": "exact-identity",
+                      "precision_digits": 0,
+                      "verdict": true
+                    }
+                  },
+                  {
+                    "first_piece_index": 1,
+                    "second_piece_index": 1,
+                    "region_id": 1,
+                    "distance": 1000.0,
+                    "first_center": 4300.0,
+                    "second_center": 5300.0,
+                    "valid": true,
+                    "first_member_id": "S1",
+                    "second_member_id": "S3",
+                    "first_local_center": 4300.0,
+                    "second_local_center": 5300.0,
+                    "first_local_region": 1,
+                    "second_local_region": 1,
+                    "predicate": {
+                      "raw_value": 1000.0,
+                      "refined_value": "1000",
+                      "error_bound_mm": 0.0,
+                      "method": "exact-identity",
+                      "precision_digits": 0,
+                      "verdict": true
+                    }
+                  }
+                ]
+              }
+            ],
+            "applicable_pair_count": 4,
+            "minimum_mm": 1000.0,
+            "minimum_pair_ids": [
+              [
+                [
+                  "G1",
+                  "S0",
+                  1
+                ],
+                [
+                  "G2",
+                  "S2",
+                  1
+                ]
+              ],
+              [
+                [
+                  "G1",
+                  "S0",
+                  1
+                ],
+                [
+                  "G2",
+                  "S3",
+                  1
+                ]
+              ],
+              [
+                [
+                  "G1",
+                  "S1",
+                  1
+                ],
+                [
+                  "G2",
+                  "S2",
+                  1
+                ]
+              ],
+              [
+                [
+                  "G1",
+                  "S1",
+                  1
+                ],
+                [
+                  "G2",
+                  "S3",
+                  1
+                ]
+              ]
+            ]
+          },
+          "support_comparison_semantics": "common-regions-v1"
+        },
+        "plans": [
+          {
+            "support_id": "S0",
+            "pieces": [
+              [
+                "steel",
+                4000
+              ],
+              [
+                "jack",
+                600
+              ],
+              [
+                "steel",
+                5000
+              ]
+            ],
+            "joints": [
+              4000,
+              4600
+            ],
+            "gap": 400,
+            "jack_placements": [
+              {
+                "piece_index": 1,
+                "center": 4300.0,
+                "region_id": 1
+              }
+            ],
+            "validation_issues": [
+              {
+                "code": "invalid_gap",
+                "message": "餘長(mm) 不合法: 400",
+                "facts": {
+                  "gap": 400
+                }
+              }
+            ],
+            "not_evaluable_checks": [],
+            "score": 1258800.0,
+            "valid": false,
+            "pile_centers": [],
+            "waler_centers": [],
+            "reason": "餘長(mm) 不合法: 400",
+            "breakdown": {
+              "short_penalty": 0.0,
+              "joint_penalty": 2400.0,
+              "gap_penalty": 6400.0,
+              "jack_edge_penalty": 0.0,
+              "invalid_penalty": 1250000.0
+            },
+            "material_spec": "",
+            "shared_layout_group": "G1"
+          },
+          {
+            "support_id": "S1",
+            "pieces": [
+              [
+                "steel",
+                4000
+              ],
+              [
+                "jack",
+                600
+              ],
+              [
+                "steel",
+                5000
+              ]
+            ],
+            "joints": [
+              4000,
+              4600
+            ],
+            "gap": 400,
+            "jack_placements": [
+              {
+                "piece_index": 1,
+                "center": 4300.0,
+                "region_id": 1
+              }
+            ],
+            "validation_issues": [
+              {
+                "code": "invalid_gap",
+                "message": "餘長(mm) 不合法: 400",
+                "facts": {
+                  "gap": 400
+                }
+              }
+            ],
+            "not_evaluable_checks": [],
+            "score": 1258800.0,
+            "valid": false,
+            "pile_centers": [],
+            "waler_centers": [],
+            "reason": "餘長(mm) 不合法: 400",
+            "breakdown": {
+              "short_penalty": 0.0,
+              "joint_penalty": 2400.0,
+              "gap_penalty": 6400.0,
+              "jack_edge_penalty": 0.0,
+              "invalid_penalty": 1250000.0
+            },
+            "material_spec": "",
+            "shared_layout_group": "G1"
+          },
+          {
+            "support_id": "S2",
+            "pieces": [
+              [
+                "steel",
+                5000
+              ],
+              [
+                "jack",
+                600
+              ],
+              [
+                "steel",
+                4000
+              ]
+            ],
+            "joints": [
+              5000,
+              5600
+            ],
+            "gap": 400,
+            "jack_placements": [
+              {
+                "piece_index": 1,
+                "center": 5300.0,
+                "region_id": 1
+              }
+            ],
+            "validation_issues": [
+              {
+                "code": "invalid_gap",
+                "message": "餘長(mm) 不合法: 400",
+                "facts": {
+                  "gap": 400
+                }
+              }
+            ],
+            "not_evaluable_checks": [],
+            "score": 1258800.0,
+            "valid": false,
+            "pile_centers": [],
+            "waler_centers": [],
+            "reason": "餘長(mm) 不合法: 400",
+            "breakdown": {
+              "short_penalty": 0.0,
+              "joint_penalty": 2400.0,
+              "gap_penalty": 6400.0,
+              "jack_edge_penalty": 0.0,
+              "invalid_penalty": 1250000.0
+            },
+            "material_spec": "",
+            "shared_layout_group": "G2"
+          },
+          {
+            "support_id": "S3",
+            "pieces": [
+              [
+                "steel",
+                5000
+              ],
+              [
+                "jack",
+                600
+              ],
+              [
+                "steel",
+                4000
+              ]
+            ],
+            "joints": [
+              5000,
+              5600
+            ],
+            "gap": 400,
+            "jack_placements": [
+              {
+                "piece_index": 1,
+                "center": 5300.0,
+                "region_id": 1
+              }
+            ],
+            "validation_issues": [
+              {
+                "code": "invalid_gap",
+                "message": "餘長(mm) 不合法: 400",
+                "facts": {
+                  "gap": 400
+                }
+              }
+            ],
+            "not_evaluable_checks": [],
+            "score": 1258800.0,
+            "valid": false,
+            "pile_centers": [],
+            "waler_centers": [],
+            "reason": "餘長(mm) 不合法: 400",
+            "breakdown": {
+              "short_penalty": 0.0,
+              "joint_penalty": 2400.0,
+              "gap_penalty": 6400.0,
+              "jack_edge_penalty": 0.0,
+              "invalid_penalty": 1250000.0
+            },
+            "material_spec": "",
+            "shared_layout_group": "G2"
+          }
+        ]
+      }
+    },
+    "saved_status": "applicable-comparisons",
+    "minimum": 1000.0
+  },
+  {
+    "name": "single-unit",
+    "input": {
+      "walers": [],
+      "struts": [
+        {
+          "StrutID": "S0",
+          "SharedLayoutGroup": "",
+          "FromWaler": "",
+          "ToWaler": "",
+          "StartX": 0,
+          "StartY": 0,
+          "EndX": 10000,
+          "EndY": 0,
+          "material_spec": "",
+          "BeamPositions": "",
+          "ColumnPositions": "",
+          "AssociatedColumnIDs": "",
+          "AssociatedBeamIDs": "",
+          "FromBraceToWalerStartLen": 0,
+          "FromBraceToWalerEndLen": 0,
+          "ToBraceToWalerStartLen": 0,
+          "ToBraceToWalerEndLen": 0,
+          "JackCount": 1,
+          "TargetJackRegions": [
+            1
+          ],
+          "RequiredJoints": [
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            }
+          ],
+          "Zoning": "Z"
+        }
+      ],
+      "braces": [],
+      "inventory": [],
+      "material_specs": [
+        {
+          "Usage": "圍令",
+          "Spec": "RC"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H300x300"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H350x350"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H400x400"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H400x408"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H414x405"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H428x407"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H458x417"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H300x300"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H350x350"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H400x400"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H400x408"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H414x405"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H428x407"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H458x417"
+        }
+      ]
+    },
+    "result_item": {
+      "id": "Z",
+      "type": "support",
+      "visible": true,
+      "result": {
+        "total_score": 1271200.0,
+        "valid": false,
+        "reason": "",
+        "single_score_total": 1258800.0,
+        "jack_region_penalty": 0.0,
+        "material_ratio_penalty": 12400.0,
+        "material_ratio_analysis": {
+          "counts": {
+            "short": 2,
+            "mid": 0,
+            "long": 0
+          },
+          "ratios": {
+            "short": 1.0,
+            "mid": 0.0,
+            "long": 0.0
+          },
+          "targets": {
+            "short": 0.38,
+            "mid": 0.4,
+            "long": 0.22
+          },
+          "ratio_deviation": 1.24,
+          "penalty": 12400.0,
+          "weight": 10000.0,
+          "classified_total": 2,
+          "total_steel_count": 2,
+          "out_count": 0
+        },
+        "material_ratio_targets": {
+          "short": 0.38,
+          "mid": 0.4,
+          "long": 0.22
+        },
+        "material_ratio_weight": 10000.0,
+        "min_jack_distance": null,
+        "search_diagnostics": {
+          "adjacency_units": [
+            {
+              "unit_id": "S0",
+              "member_ids": [
+                "S0"
+              ],
+              "shared_layout_group": "",
+              "jack_placements": [
+                {
+                  "unit_id": "S0",
+                  "member_id": "S0",
+                  "piece_index": 1,
+                  "local_center": 4300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    4300.0,
+                    0.0
+                  ],
+                  "common_center": 4300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                }
+              ]
+            }
+          ],
+          "adjacency_pairs": [],
+          "support_common_assessment": {
+            "evidence_version": 1,
+            "complete": true,
+            "unit_records": [
+              {
+                "unit_id": "S0",
+                "member_ids": [
+                  "S0"
+                ],
+                "jack_facts": [
+                  {
+                    "unit_id": "S0",
+                    "member_id": "S0",
+                    "piece_index": 1,
+                    "local_center": 4300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      4300.0,
+                      0.0
+                    ],
+                    "common_center": 4300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  }
+                ]
+              }
+            ],
+            "boundary_records": [
+              {
+                "first_unit_id": "S0",
+                "second_unit_id": null,
+                "status": "no_neighbor",
+                "comparisons": [],
+                "distance": null,
+                "valid": true
+              }
+            ],
+            "applicable_pair_count": 0,
+            "minimum_mm": null,
+            "minimum_pair_ids": []
+          },
+          "support_comparison_semantics": "common-regions-v1"
+        },
+        "plans": [
+          {
+            "support_id": "S0",
+            "pieces": [
+              [
+                "steel",
+                4000
+              ],
+              [
+                "jack",
+                600
+              ],
+              [
+                "steel",
+                5000
+              ]
+            ],
+            "joints": [
+              4000,
+              4600
+            ],
+            "gap": 400,
+            "jack_placements": [
+              {
+                "piece_index": 1,
+                "center": 4300.0,
+                "region_id": 1
+              }
+            ],
+            "validation_issues": [
+              {
+                "code": "invalid_gap",
+                "message": "餘長(mm) 不合法: 400",
+                "facts": {
+                  "gap": 400
+                }
+              }
+            ],
+            "not_evaluable_checks": [],
+            "score": 1258800.0,
+            "valid": false,
+            "pile_centers": [],
+            "waler_centers": [],
+            "reason": "餘長(mm) 不合法: 400",
+            "breakdown": {
+              "short_penalty": 0.0,
+              "joint_penalty": 2400.0,
+              "gap_penalty": 6400.0,
+              "jack_edge_penalty": 0.0,
+              "invalid_penalty": 1250000.0
+            },
+            "material_spec": "",
+            "shared_layout_group": ""
+          }
+        ]
+      }
+    },
+    "saved_status": "no-applicable-pairs",
+    "minimum": null
+  },
+  {
+    "name": "zero-jacks",
+    "input": {
+      "walers": [],
+      "struts": [
+        {
+          "StrutID": "S0",
+          "SharedLayoutGroup": "",
+          "FromWaler": "",
+          "ToWaler": "",
+          "StartX": 0,
+          "StartY": 0,
+          "EndX": 10000,
+          "EndY": 0,
+          "material_spec": "",
+          "BeamPositions": "",
+          "ColumnPositions": "",
+          "AssociatedColumnIDs": "",
+          "AssociatedBeamIDs": "",
+          "FromBraceToWalerStartLen": 0,
+          "FromBraceToWalerEndLen": 0,
+          "ToBraceToWalerStartLen": 0,
+          "ToBraceToWalerEndLen": 0,
+          "JackCount": 1,
+          "TargetJackRegions": [
+            1
+          ],
+          "RequiredJoints": [
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            }
+          ],
+          "Zoning": "Z"
+        },
+        {
+          "StrutID": "S1",
+          "SharedLayoutGroup": "",
+          "FromWaler": "",
+          "ToWaler": "",
+          "StartX": 0,
+          "StartY": 1000,
+          "EndX": 10000,
+          "EndY": 1000,
+          "material_spec": "",
+          "BeamPositions": "",
+          "ColumnPositions": "",
+          "AssociatedColumnIDs": "",
+          "AssociatedBeamIDs": "",
+          "FromBraceToWalerStartLen": 0,
+          "FromBraceToWalerEndLen": 0,
+          "ToBraceToWalerStartLen": 0,
+          "ToBraceToWalerEndLen": 0,
+          "JackCount": 1,
+          "TargetJackRegions": [
+            1
+          ],
+          "RequiredJoints": [
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            }
+          ],
+          "Zoning": "Z"
+        }
+      ],
+      "braces": [],
+      "inventory": [],
+      "material_specs": [
+        {
+          "Usage": "圍令",
+          "Spec": "RC"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H300x300"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H350x350"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H400x400"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H400x408"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H414x405"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H428x407"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H458x417"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H300x300"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H350x350"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H400x400"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H400x408"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H414x405"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H428x407"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H458x417"
+        }
+      ]
+    },
+    "result_item": {
+      "id": "Z",
+      "type": "support",
+      "visible": true,
+      "result": {
+        "total_score": 3140800.0,
+        "valid": false,
+        "reason": "",
+        "single_score_total": 3128400.0,
+        "jack_region_penalty": 0.0,
+        "material_ratio_penalty": 12400.0,
+        "material_ratio_analysis": {
+          "counts": {
+            "short": 4,
+            "mid": 0,
+            "long": 0
+          },
+          "ratios": {
+            "short": 1.0,
+            "mid": 0.0,
+            "long": 0.0
+          },
+          "targets": {
+            "short": 0.38,
+            "mid": 0.4,
+            "long": 0.22
+          },
+          "ratio_deviation": 1.24,
+          "penalty": 12400.0,
+          "weight": 10000.0,
+          "classified_total": 4,
+          "total_steel_count": 4,
+          "out_count": 0
+        },
+        "material_ratio_targets": {
+          "short": 0.38,
+          "mid": 0.4,
+          "long": 0.22
+        },
+        "material_ratio_weight": 10000.0,
+        "min_jack_distance": null,
+        "search_diagnostics": {
+          "adjacency_units": [
+            {
+              "unit_id": "S0",
+              "member_ids": [
+                "S0"
+              ],
+              "shared_layout_group": "",
+              "jack_placements": []
+            },
+            {
+              "unit_id": "S1",
+              "member_ids": [
+                "S1"
+              ],
+              "shared_layout_group": "",
+              "jack_placements": [
+                {
+                  "unit_id": "S1",
+                  "member_id": "S1",
+                  "piece_index": 1,
+                  "local_center": 4300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    4300.0,
+                    1000.0
+                  ],
+                  "common_center": 4300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                }
+              ]
+            }
+          ],
+          "adjacency_pairs": [
+            {
+              "first_unit_id": "S0",
+              "second_unit_id": "S1",
+              "first_member_ids": [
+                "S0"
+              ],
+              "second_member_ids": [
+                "S1"
+              ],
+              "first_jack_placements": [],
+              "second_jack_placements": [
+                {
+                  "unit_id": "S1",
+                  "member_id": "S1",
+                  "piece_index": 1,
+                  "local_center": 4300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    4300.0,
+                    1000.0
+                  ],
+                  "common_center": 4300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                }
+              ],
+              "shared_context": {
+                "first": "",
+                "second": ""
+              },
+              "skipped_pairs": [],
+              "distance": null,
+              "minimum_distance": 500,
+              "valid": true,
+              "region_difference": 0,
+              "region_penalty": 0.0,
+              "status": "no_common_actual_region",
+              "comparisons": []
+            }
+          ],
+          "support_common_assessment": {
+            "evidence_version": 1,
+            "complete": true,
+            "unit_records": [
+              {
+                "unit_id": "S0",
+                "member_ids": [
+                  "S0"
+                ],
+                "jack_facts": []
+              },
+              {
+                "unit_id": "S1",
+                "member_ids": [
+                  "S1"
+                ],
+                "jack_facts": [
+                  {
+                    "unit_id": "S1",
+                    "member_id": "S1",
+                    "piece_index": 1,
+                    "local_center": 4300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      4300.0,
+                      1000.0
+                    ],
+                    "common_center": 4300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  }
+                ]
+              }
+            ],
+            "boundary_records": [
+              {
+                "first_unit_id": "S0",
+                "second_unit_id": "S1",
+                "first_member_ids": [
+                  "S0"
+                ],
+                "second_member_ids": [
+                  "S1"
+                ],
+                "first_jack_placements": [],
+                "second_jack_placements": [
+                  {
+                    "unit_id": "S1",
+                    "member_id": "S1",
+                    "piece_index": 1,
+                    "local_center": 4300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      4300.0,
+                      1000.0
+                    ],
+                    "common_center": 4300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  }
+                ],
+                "shared_context": {
+                  "first": "",
+                  "second": ""
+                },
+                "skipped_pairs": [],
+                "distance": null,
+                "minimum_distance": 500,
+                "valid": true,
+                "region_difference": 0,
+                "region_penalty": 0.0,
+                "status": "no_common_actual_region",
+                "comparisons": []
+              }
+            ],
+            "applicable_pair_count": 0,
+            "minimum_mm": null,
+            "minimum_pair_ids": []
+          },
+          "support_comparison_semantics": "common-regions-v1"
+        },
+        "plans": [
+          {
+            "support_id": "S0",
+            "pieces": [
+              [
+                "steel",
+                4000
+              ],
+              [
+                "steel",
+                5000
+              ]
+            ],
+            "joints": [
+              4000
+            ],
+            "gap": 1000,
+            "jack_placements": [],
+            "validation_issues": [
+              {
+                "code": "invalid_jack_count",
+                "message": "千斤頂數量不是 1",
+                "facts": {
+                  "expected_count": 1,
+                  "actual_count": 0
+                }
+              },
+              {
+                "code": "invalid_gap",
+                "message": "餘長(mm) 不合法: 1000",
+                "facts": {
+                  "gap": 1000
+                }
+              }
+            ],
+            "not_evaluable_checks": [
+              "jack_separation"
+            ],
+            "score": 1869600.0,
+            "valid": false,
+            "pile_centers": [],
+            "waler_centers": [],
+            "reason": "千斤頂數量不是 1",
+            "breakdown": {
+              "short_penalty": 0.0,
+              "joint_penalty": 1200.0,
+              "gap_penalty": 18400.0,
+              "jack_edge_penalty": 0.0,
+              "invalid_penalty": 1850000.0
+            },
+            "material_spec": "",
+            "shared_layout_group": ""
+          },
+          {
+            "support_id": "S1",
+            "pieces": [
+              [
+                "steel",
+                4000
+              ],
+              [
+                "jack",
+                600
+              ],
+              [
+                "steel",
+                5000
+              ]
+            ],
+            "joints": [
+              4000,
+              4600
+            ],
+            "gap": 400,
+            "jack_placements": [
+              {
+                "piece_index": 1,
+                "center": 4300.0,
+                "region_id": 1
+              }
+            ],
+            "validation_issues": [
+              {
+                "code": "invalid_gap",
+                "message": "餘長(mm) 不合法: 400",
+                "facts": {
+                  "gap": 400
+                }
+              }
+            ],
+            "not_evaluable_checks": [],
+            "score": 1258800.0,
+            "valid": false,
+            "pile_centers": [],
+            "waler_centers": [],
+            "reason": "餘長(mm) 不合法: 400",
+            "breakdown": {
+              "short_penalty": 0.0,
+              "joint_penalty": 2400.0,
+              "gap_penalty": 6400.0,
+              "jack_edge_penalty": 0.0,
+              "invalid_penalty": 1250000.0
+            },
+            "material_spec": "",
+            "shared_layout_group": ""
+          }
+        ]
+      }
+    },
+    "saved_status": "no-applicable-pairs",
+    "minimum": null
+  },
+  {
+    "name": "engineering-valid-v1",
+    "input": {
+      "walers": [],
+      "struts": [
+        {
+          "StrutID": "S0",
+          "SharedLayoutGroup": "",
+          "FromWaler": "",
+          "ToWaler": "",
+          "StartX": 0,
+          "StartY": 0,
+          "EndX": 9680,
+          "EndY": 0,
+          "material_spec": "X",
+          "BeamPositions": "",
+          "ColumnPositions": "",
+          "AssociatedColumnIDs": "",
+          "AssociatedBeamIDs": "",
+          "FromBraceToWalerStartLen": 0,
+          "FromBraceToWalerEndLen": 0,
+          "ToBraceToWalerStartLen": 0,
+          "ToBraceToWalerEndLen": 0,
+          "JackCount": 1,
+          "TargetJackRegions": [
+            1
+          ],
+          "RequiredJoints": [
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            }
+          ],
+          "Zoning": "Z"
+        },
+        {
+          "StrutID": "S1",
+          "SharedLayoutGroup": "",
+          "FromWaler": "",
+          "ToWaler": "",
+          "StartX": 0,
+          "StartY": 1000,
+          "EndX": 9680,
+          "EndY": 1000,
+          "material_spec": "X",
+          "BeamPositions": "",
+          "ColumnPositions": "",
+          "AssociatedColumnIDs": "",
+          "AssociatedBeamIDs": "",
+          "FromBraceToWalerStartLen": 0,
+          "FromBraceToWalerEndLen": 0,
+          "ToBraceToWalerStartLen": 0,
+          "ToBraceToWalerEndLen": 0,
+          "JackCount": 1,
+          "TargetJackRegions": [
+            1
+          ],
+          "RequiredJoints": [
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            },
+            {
+              "position": null,
+              "jack_side": "any"
+            }
+          ],
+          "Zoning": "Z"
+        }
+      ],
+      "braces": [],
+      "inventory": [
+        {
+          "ItemCode": "",
+          "Spec": "X",
+          "Usage": "支撐",
+          "Length": 4000,
+          "Qty": 99
+        },
+        {
+          "ItemCode": "",
+          "Spec": "X",
+          "Usage": "支撐",
+          "Length": 5000,
+          "Qty": 99
+        }
+      ],
+      "material_specs": [
+        {
+          "Usage": "圍令",
+          "Spec": "RC"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H300x300"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H350x350"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H400x400"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H400x408"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H414x405"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H428x407"
+        },
+        {
+          "Usage": "圍令",
+          "Spec": "H458x417"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H300x300"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H350x350"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H400x400"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H400x408"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H414x405"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H428x407"
+        },
+        {
+          "Usage": "支撐",
+          "Spec": "H458x417"
+        }
+      ]
+    },
+    "result_item": {
+      "id": "Z",
+      "type": "support",
+      "visible": true,
+      "result": {
+        "total_score": 17200.0,
+        "valid": true,
+        "reason": "",
+        "single_score_total": 4800.0,
+        "jack_region_penalty": 0.0,
+        "material_ratio_penalty": 12400.0,
+        "material_ratio_analysis": {
+          "counts": {
+            "short": 4,
+            "mid": 0,
+            "long": 0
+          },
+          "ratios": {
+            "short": 1.0,
+            "mid": 0.0,
+            "long": 0.0
+          },
+          "targets": {
+            "short": 0.38,
+            "mid": 0.4,
+            "long": 0.22
+          },
+          "ratio_deviation": 1.24,
+          "penalty": 12400.0,
+          "weight": 10000.0,
+          "classified_total": 4,
+          "total_steel_count": 4,
+          "out_count": 0
+        },
+        "material_ratio_targets": {
+          "short": 0.38,
+          "mid": 0.4,
+          "long": 0.22
+        },
+        "material_ratio_weight": 10000.0,
+        "min_jack_distance": 1000.0,
+        "search_diagnostics": {
+          "adjacency_units": [
+            {
+              "unit_id": "S0",
+              "member_ids": [
+                "S0"
+              ],
+              "shared_layout_group": "",
+              "jack_placements": [
+                {
+                  "unit_id": "S0",
+                  "member_id": "S0",
+                  "piece_index": 1,
+                  "local_center": 4300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    4300.0,
+                    0.0
+                  ],
+                  "common_center": 4300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                }
+              ]
+            },
+            {
+              "unit_id": "S1",
+              "member_ids": [
+                "S1"
+              ],
+              "shared_layout_group": "",
+              "jack_placements": [
+                {
+                  "unit_id": "S1",
+                  "member_id": "S1",
+                  "piece_index": 1,
+                  "local_center": 5300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    5300.0,
+                    1000.0
+                  ],
+                  "common_center": 5300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                }
+              ]
+            }
+          ],
+          "adjacency_pairs": [
+            {
+              "first_unit_id": "S0",
+              "second_unit_id": "S1",
+              "first_member_ids": [
+                "S0"
+              ],
+              "second_member_ids": [
+                "S1"
+              ],
+              "first_jack_placements": [
+                {
+                  "unit_id": "S0",
+                  "member_id": "S0",
+                  "piece_index": 1,
+                  "local_center": 4300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    4300.0,
+                    0.0
+                  ],
+                  "common_center": 4300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                }
+              ],
+              "second_jack_placements": [
+                {
+                  "unit_id": "S1",
+                  "member_id": "S1",
+                  "piece_index": 1,
+                  "local_center": 5300.0,
+                  "local_region": 1,
+                  "world_point": [
+                    5300.0,
+                    1000.0
+                  ],
+                  "common_center": 5300.0,
+                  "common_region": 1,
+                  "outside_physical_coverage": false
+                }
+              ],
+              "shared_context": {
+                "first": "",
+                "second": ""
+              },
+              "skipped_pairs": [],
+              "distance": 1000.0,
+              "minimum_distance": 500,
+              "valid": true,
+              "region_difference": 0,
+              "region_penalty": 0.0,
+              "status": "applicable_comparisons",
+              "comparisons": [
+                {
+                  "first_piece_index": 1,
+                  "second_piece_index": 1,
+                  "region_id": 1,
+                  "distance": 1000.0,
+                  "first_center": 4300.0,
+                  "second_center": 5300.0,
+                  "valid": true,
+                  "first_member_id": "S0",
+                  "second_member_id": "S1",
+                  "first_local_center": 4300.0,
+                  "second_local_center": 5300.0,
+                  "first_local_region": 1,
+                  "second_local_region": 1,
+                  "predicate": {
+                    "raw_value": 1000.0,
+                    "refined_value": "1000",
+                    "error_bound_mm": 0.0,
+                    "method": "exact-identity",
+                    "precision_digits": 0,
+                    "verdict": true
+                  }
+                }
+              ]
+            }
+          ],
+          "support_common_assessment": {
+            "evidence_version": 1,
+            "complete": true,
+            "unit_records": [
+              {
+                "unit_id": "S0",
+                "member_ids": [
+                  "S0"
+                ],
+                "jack_facts": [
+                  {
+                    "unit_id": "S0",
+                    "member_id": "S0",
+                    "piece_index": 1,
+                    "local_center": 4300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      4300.0,
+                      0.0
+                    ],
+                    "common_center": 4300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  }
+                ]
+              },
+              {
+                "unit_id": "S1",
+                "member_ids": [
+                  "S1"
+                ],
+                "jack_facts": [
+                  {
+                    "unit_id": "S1",
+                    "member_id": "S1",
+                    "piece_index": 1,
+                    "local_center": 5300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      5300.0,
+                      1000.0
+                    ],
+                    "common_center": 5300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  }
+                ]
+              }
+            ],
+            "boundary_records": [
+              {
+                "first_unit_id": "S0",
+                "second_unit_id": "S1",
+                "first_member_ids": [
+                  "S0"
+                ],
+                "second_member_ids": [
+                  "S1"
+                ],
+                "first_jack_placements": [
+                  {
+                    "unit_id": "S0",
+                    "member_id": "S0",
+                    "piece_index": 1,
+                    "local_center": 4300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      4300.0,
+                      0.0
+                    ],
+                    "common_center": 4300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  }
+                ],
+                "second_jack_placements": [
+                  {
+                    "unit_id": "S1",
+                    "member_id": "S1",
+                    "piece_index": 1,
+                    "local_center": 5300.0,
+                    "local_region": 1,
+                    "world_point": [
+                      5300.0,
+                      1000.0
+                    ],
+                    "common_center": 5300.0,
+                    "common_region": 1,
+                    "outside_physical_coverage": false
+                  }
+                ],
+                "shared_context": {
+                  "first": "",
+                  "second": ""
+                },
+                "skipped_pairs": [],
+                "distance": 1000.0,
+                "minimum_distance": 500,
+                "valid": true,
+                "region_difference": 0,
+                "region_penalty": 0.0,
+                "status": "applicable_comparisons",
+                "comparisons": [
+                  {
+                    "first_piece_index": 1,
+                    "second_piece_index": 1,
+                    "region_id": 1,
+                    "distance": 1000.0,
+                    "first_center": 4300.0,
+                    "second_center": 5300.0,
+                    "valid": true,
+                    "first_member_id": "S0",
+                    "second_member_id": "S1",
+                    "first_local_center": 4300.0,
+                    "second_local_center": 5300.0,
+                    "first_local_region": 1,
+                    "second_local_region": 1,
+                    "predicate": {
+                      "raw_value": 1000.0,
+                      "refined_value": "1000",
+                      "error_bound_mm": 0.0,
+                      "method": "exact-identity",
+                      "precision_digits": 0,
+                      "verdict": true
+                    }
+                  }
+                ]
+              }
+            ],
+            "applicable_pair_count": 1,
+            "minimum_mm": 1000.0,
+            "minimum_pair_ids": [
+              [
+                [
+                  "S0",
+                  "S0",
+                  1
+                ],
+                [
+                  "S1",
+                  "S1",
+                  1
+                ]
+              ]
+            ]
+          },
+          "support_comparison_semantics": "common-regions-v1"
+        },
+        "plans": [
+          {
+            "support_id": "S0",
+            "pieces": [
+              [
+                "steel",
+                4000
+              ],
+              [
+                "jack",
+                600
+              ],
+              [
+                "steel",
+                5000
+              ]
+            ],
+            "joints": [
+              4000,
+              4600
+            ],
+            "gap": 80,
+            "jack_placements": [
+              {
+                "piece_index": 1,
+                "center": 4300.0,
+                "region_id": 1
+              }
+            ],
+            "validation_issues": [],
+            "not_evaluable_checks": [],
+            "score": 2400.0,
+            "valid": true,
+            "pile_centers": [],
+            "waler_centers": [],
+            "reason": "",
+            "breakdown": {
+              "short_penalty": 0.0,
+              "joint_penalty": 2400.0,
+              "gap_penalty": 0.0,
+              "jack_edge_penalty": 0.0,
+              "invalid_penalty": 0.0
+            },
+            "material_spec": "X",
+            "shared_layout_group": ""
+          },
+          {
+            "support_id": "S1",
+            "pieces": [
+              [
+                "steel",
+                5000
+              ],
+              [
+                "jack",
+                600
+              ],
+              [
+                "steel",
+                4000
+              ]
+            ],
+            "joints": [
+              5000,
+              5600
+            ],
+            "gap": 80,
+            "jack_placements": [
+              {
+                "piece_index": 1,
+                "center": 5300.0,
+                "region_id": 1
+              }
+            ],
+            "validation_issues": [],
+            "not_evaluable_checks": [],
+            "score": 2400.0,
+            "valid": true,
+            "pile_centers": [],
+            "waler_centers": [],
+            "reason": "",
+            "breakdown": {
+              "short_penalty": 0.0,
+              "joint_penalty": 2400.0,
+              "gap_penalty": 0.0,
+              "jack_edge_penalty": 0.0,
+              "invalid_penalty": 0.0
+            },
+            "material_spec": "X",
+            "shared_layout_group": ""
+          }
+        ]
+      }
+    },
+    "saved_status": "applicable-comparisons",
+    "minimum": 1000.0
+  }
+]

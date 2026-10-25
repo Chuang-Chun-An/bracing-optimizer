@@ -1,0 +1,37 @@
+{
+  "reviewed_at": "2026-10-25T19:57:56.909638+08:00",
+  "diagram_type": "architecture",
+  "components": 21,
+  "relationships": 29,
+  "artifact_sha256": "cd4ed5949e372caa02ea07e3d8151b638abe93b71b3786a933e0fe3c66431733",
+  "automated_gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass",
+    "visual-check": "pass"
+  },
+  "perceptual_review": {
+    "status": "desktop captures inspected",
+    "inspected_captures": [
+      "1440x900.light",
+      "2048x1320.dark"
+    ],
+    "observations": [
+      "The D dependency and F data-flow styles are visually distinct.",
+      "Both Project state owners are explicitly labeled.",
+      "The diagram is tall and requires scrolling to reach the lower Algorithms and Domain regions.",
+      "Resolved route crossings and long dependencies remain. Use viewer zoom and component inspection for individual relationships.",
+      "Captures were inspected; not every lower-page region was separately captured for perceptual review."
+    ]
+  },
+  "source_recheck": {
+    "files": 33,
+    "changed_since_capture": []
+  },
+  "scope": "Only this diagram and its evidence/QA artifacts were created. No application source or project document was modified by this task.",
+  "specification": "candidate.json",
+  "finalize_receipt": "review-3/a2-component-architecture.finalize.json",
+  "browser_receipt": "review-3/a2-component-architecture.browser-check.json",
+  "capture_receipt": "visual-check/a2-component-architecture.visual-check.json"
+}

@@ -1,0 +1,11 @@
+test_dialog_does_not_control_solver_search (test_optimize_support_zone.OptimizeSupportZoneArchitectureTests.test_dialog_does_not_control_solver_search) ... ok
+test_use_case_has_no_gui_or_main_dependency (test_optimize_support_zone.OptimizeSupportZoneArchitectureTests.test_use_case_has_no_gui_or_main_dependency) ... ok
+test_cancelled_operation_does_not_generate_or_commit_cache (test_optimize_support_zone.OptimizeSupportZoneTests.test_cancelled_operation_does_not_generate_or_commit_cache) ... ok
+test_execute_owns_candidate_cache_and_global_search (test_optimize_support_zone.OptimizeSupportZoneTests.test_execute_owns_candidate_cache_and_global_search) ... ok
+test_geometry_order_and_cache_hits_produce_same_phase2_result (test_optimize_support_zone.OptimizeSupportZoneTests.test_geometry_order_and_cache_hits_produce_same_phase2_result) ... ok
+test_missing_candidates_returns_diagnostics_without_global_search (test_optimize_support_zone.OptimizeSupportZoneTests.test_missing_candidates_returns_diagnostics_without_global_search) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.321s
+
+OK

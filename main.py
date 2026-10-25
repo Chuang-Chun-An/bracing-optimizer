@@ -2,9 +2,11 @@ import copy
 import json
 import logging
 import math
+from bracing_optimizer.presentation.support_facts import format_jack_placements, format_support_issue_details
 import os
 import shutil
 import sys
+import threading
 from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
@@ -68,6 +70,15 @@ from bracing_optimizer.application.waler_solver_guard import WalerSolverBusyGuar
 from bracing_optimizer.application.solver_operation_registry import (
     SolverKind,
     SolverOperationRegistry,
+    SnapshotState,
+)
+from bracing_optimizer.application.optimize_single_support import OptimizeSingleSupport, preflight_single_support
+from bracing_optimizer.application.single_support_input import (
+    SingleSupportInputBuilder, SupportSourceSelectionRequired,
+)
+from bracing_optimizer.application.single_support_adoption import stage_single_support_adoption
+from bracing_optimizer.presentation.dialogs.single_support_solver_dialog import (
+    SingleSupportSelectionDialog, SingleSupportSolverDialog,
 )
 from bracing_optimizer.presentation.cad_view_interaction import (
     CADViewInteractionController,
@@ -104,6 +115,9 @@ from bracing_optimizer.application.project_service import (
     SaveProjectRequest,
 )
 from bracing_optimizer.application.plan_editing import SupportPlanEditing, WalerPlanEditing
+from bracing_optimizer.application.support_comparison import (
+    export_support_provenance, support_comparison_view, SupportComparisonSemantics,
+)
 from bracing_optimizer.application.project_results import (
     MaterialDetailBuildError,
     ProjectResultModel,
@@ -117,11 +131,17 @@ from bracing_optimizer.application.optimize_waler import (
     partition_waler_optimization_inputs,
 )
 from bracing_optimizer.application.project_validation import ProjectDataValidator
+from bracing_optimizer.presentation.member_draft import EngineeringMemberEditing, member_source_facts
+from bracing_optimizer.application.project_solver_readiness import ProjectSolverReadiness
+from bracing_optimizer.application.project_checks import ProjectCheckReport, check_project
+from bracing_optimizer.application.project_solver_readiness import CalculationOperation
 from bracing_optimizer.application.software_information import SoftwareInformation
 from bracing_optimizer.infrastructure.software_history import SoftwareHistoryRepository
 from bracing_optimizer.product_metadata import PRODUCT_IDENTITY
 from bracing_optimizer.presentation import (
+    MainPreviewSurface,
     PreviewNavigationToolbar,
+    PreviewTargetKey,
     ProjectSelectionDialog,
     SolverDialogThreadBridge,
     SoftwareInformationDialog,
@@ -280,12 +300,18 @@ def calculate_ascii_art_font_size(line_count, max_width):
     return max(3, font_size)
 
 
-class SupportInputApp:
+class SupportInputApp(EngineeringMemberEditing):
     WINDOW_TITLE = "開挖支撐系統幾何資料輸入介面"
     EXPORT_BASE_FIGSIZE = (16, 10)
     EXPORT_DPI = 100
     EXPORT_SCALE_OPTIONS = (100, 200, 400, 800)
     PREVIEW_SCROLL_DEBOUNCE_MS = 60
+    PREVIEW_EMBEDDED_ACTIVE = "EMBEDDED_ACTIVE"
+    PREVIEW_POPOUT_STAGING = "POPOUT_STAGING"
+    PREVIEW_POPOUT_ACTIVE = "POPOUT_ACTIVE"
+    PREVIEW_EMBEDDED_STAGING = "EMBEDDED_STAGING"
+    PREVIEW_RECOVERY_PLACEHOLDER = "RECOVERY_PLACEHOLDER"
+    PREVIEW_CLOSING = "CLOSING"
     TABLE_COLUMNS = PROJECT_TABLE_COLUMNS
     STRUT_BRACE_LENGTH_FIELDS = (
         ("FromBraceToWalerStartLen", "起點角撐長度(往圍令起點)"),
@@ -300,7 +326,8 @@ class SupportInputApp:
         "FromWaler",
         "ToWaler",
         "material_spec",
-        "TargetJackRegion",
+        "JackCount",
+        "TargetJackRegions",
         "Zoning",
     )
     GEOMETRY_SUMMARY_COLUMNS = {
@@ -484,6 +511,11 @@ class SupportInputApp:
             raise RuntimeError(
                 "畫面尚未完整重新整理；請先按「重新整理全部畫面」。"
             )
+
+    def _ensure_calculation_allowed(self):
+        self._ensure_mutation_allowed()
+        from bracing_optimizer.application.elevation_validation import require_valid_project
+        require_valid_project(self._ensure_project_data())
 
     def _project_all_runtime_state(self):
         for table_name in (
@@ -720,7 +752,7 @@ class SupportInputApp:
             resource_dir=RESOURCE_DIR,
             app_dir=APP_DIR,
         )
-        self.project_data = ProjectDataModel()
+        self.project_data = ProjectDataModel.new_project()
         self._project_results = ProjectResultModel()
         self._apply_dependencies(dependencies)
         self.current_project_path = None
@@ -786,7 +818,7 @@ class SupportInputApp:
                 "FromBraceToWalerEndLen",
                 "ToBraceToWalerStartLen",
                 "ToBraceToWalerEndLen",
-                "TargetJackRegion",
+                "JackCount",
             ],
             "braces": ["StartX", "StartY", "EndX", "EndY"],
             "inventory": ["Length", "Qty"],
@@ -797,6 +829,24 @@ class SupportInputApp:
         self.current_table = "walers"
         self.editing_entry = None
         self.editing_context = None
+        self._preview_project_scope = 0
+        self._preview_selected_key = None
+        self._preview_host_mode = self.PREVIEW_EMBEDDED_ACTIVE
+        self._preview_transition_generation = 0
+        self._preview_transition_source = None
+        self._preview_transition_origin_mode = None
+        self._preview_projection_generation = 0
+        self._preview_pending_refresh = False
+        self._preview_last_committed_snapshot = None
+        self._active_preview_surface = None
+        self._preview_staged_surface = None
+        self._preview_staged_window = None
+        self._preview_host = None
+        self._preview_placeholder = None
+        self._embedded_preview_surface = None
+        self._preview_popout_window = None
+        self._preview_popout_surface = None
+        self._preview_failure_reported_generation = None
 
         self._build_ui()
         self._load_initial_data()
@@ -916,15 +966,17 @@ class SupportInputApp:
         add_context_button("down", "下移", lambda: self._move_current_table_row(1))
         add_context_button("validate", "驗證資料", self.validate_data)
         add_context_button("redraw", "更新圖面", self.update_preview)
-        add_context_button("waler_solver", "執行圍令配置", self._open_waler_solver)
+        add_context_button("waler_solver", "單支圍令配置", self._open_waler_solver)
         add_context_button(
             "waler_global_solver",
-            "全部圍令最佳化",
+            "全部圍令配置",
             self._open_waler_global_solver,
         )
+        add_context_button("support_design", "設計分區與型式", self._open_support_design_settings)
+        add_context_button("single_support_solver", "單支支撐配置", self._open_single_support_solver)
         self.run_support_solver_button = ttk.Button(
             self.context_toolbar,
-            text="支撐配置",
+            text="分區支撐配置",
             command=self._open_support_solver,
         )
         self.context_toolbar_buttons["support_solver"] = self.run_support_solver_button
@@ -1103,6 +1155,7 @@ class SupportInputApp:
         )
         self.treeviews[table_name] = tree
 
+        self._create_member_draft_actions(detail_outer, table_name)
         detail_frame = ttk.Frame(detail_outer, padding=(8, 6))
         detail_frame.pack(fill="both", expand=True)
         detail_frame.columnconfigure(1, weight=1)
@@ -1170,7 +1223,7 @@ class SupportInputApp:
             )
             widget.bind(
                 "<FocusOut>",
-                lambda _event, name=table_name, field=column: self._commit_geometry_detail_field(name, field),
+                lambda _event, name=table_name, field=column: self._commit_geometry_detail_field(name, field, automatic=True),
             )
             widget.bind(
                 "<Escape>",
@@ -1183,6 +1236,8 @@ class SupportInputApp:
                 )
             detail_vars[column] = variable
             detail_widgets[column] = widget
+            widget.bind("<FocusIn>", lambda _event, table=table_name, field=column:
+                        setattr(self, "_active_engineering_detail", (table, field)))
 
         status_var = tk.StringVar(value="")
         status_label = ttk.Label(
@@ -1201,17 +1256,19 @@ class SupportInputApp:
         )
         ttk.Label(
             detail_frame,
-            text="輸入後按 Enter 或移開游標即可儲存；按 Esc 還原目前欄位。",
+            text="修改先保留為草稿；按「套用」整筆更新，按「取消修改」或 Esc 放棄整筆草稿。",
             foreground="#555555",
             wraplength=360,
             justify="left",
         ).grid(row=len(fields) + 2, column=0, columnspan=2, sticky="ew")
+        self._create_member_elevation_editor(detail_frame, table_name, grid_row=len(fields) + 3)
 
         self.geometry_detail_vars[table_name] = detail_vars
         self.geometry_detail_widgets[table_name] = detail_widgets
         self.geometry_detail_status_vars[table_name] = status_var
         self.geometry_detail_status_labels[table_name] = status_label
         self.selected_geometry_indices[table_name] = None
+        self._bind_member_draft_variables(table_name)
         self._set_geometry_detail_enabled(table_name, False)
 
     def _create_strut_tab(self, parent_notebook=None):
@@ -1254,7 +1311,8 @@ class SupportInputApp:
             "FromWaler": (82, True),
             "ToWaler": (82, True),
             "material_spec": (110, True),
-            "TargetJackRegion": (86, False),
+            "JackCount": (65, False),
+            "TargetJackRegions": (115, False),
             "Zoning": (72, True),
         }
         for column in columns:
@@ -1282,8 +1340,8 @@ class SupportInputApp:
             command=detail_canvas.yview,
         )
         detail_canvas.configure(yscrollcommand=detail_scroll.set)
-        detail_canvas.pack(side="left", fill="both", expand=True)
         detail_scroll.pack(side="right", fill="y")
+        detail_canvas.pack(side="left", fill="both", expand=True)
 
         detail_frame = ttk.Frame(detail_canvas, padding=(6, 4))
         detail_window = detail_canvas.create_window(
@@ -1333,6 +1391,30 @@ class SupportInputApp:
                     padx=(7, 5),
                     pady=3,
                 )
+                if kind == "jack":
+                    host = ttk.Frame(section)
+                    host.grid(row=row_index, column=1, sticky="ew", padx=(0, 7), pady=5)
+                    host.columnconfigure(0, weight=1)
+                    self.strut_jack_summary_var = tk.StringVar(value="尚未選取支撐")
+                    summary_label = ttk.Label(
+                        host, textvariable=self.strut_jack_summary_var,
+                        wraplength=210, justify="left",
+                    )
+                    summary_label.grid(row=0, column=0, sticky="ew", padx=(0, 8))
+                    self.strut_jack_summary_label = summary_label
+                    self.strut_jack_settings_button = ttk.Button(
+                        host, text="設定…", width=7,
+                        command=lambda: self._open_strut_jack_settings(self.selected_strut_index),
+                    )
+                    self.strut_jack_settings_button.grid(row=0, column=1, sticky="e")
+                    def layout_jack_summary(event, summary=summary_label, button=self.strut_jack_settings_button):
+                        available = event.width - button.winfo_reqwidth() - 8
+                        stacked = available < tkfont.nametofont("TkDefaultFont").measure("目標第99區")
+                        summary.grid_configure(row=0, column=0, columnspan=2 if stacked else 1)
+                        button.grid_configure(row=1 if stacked else 0, column=1)
+                        summary.configure(wraplength=max(48, event.width if stacked else available))
+                    host.bind("<Configure>", layout_jack_summary)
+                    continue
                 variable = tk.StringVar()
                 self.strut_detail_vars[column] = variable
                 if kind == "material":
@@ -1341,18 +1423,13 @@ class SupportInputApp:
                         textvariable=variable,
                         state="readonly",
                     )
+                elif kind == "zoning":
+                    widget = ttk.Combobox(section, textvariable=variable, state="normal")
                 elif kind == "waler":
                     widget = ttk.Combobox(
                         section,
                         textvariable=variable,
                         state="readonly",
-                    )
-                elif kind == "jack":
-                    widget = ttk.Spinbox(
-                        section,
-                        from_=1,
-                        to=99,
-                        textvariable=variable,
                     )
                 else:
                     widget = ttk.Entry(section, textvariable=variable)
@@ -1369,7 +1446,7 @@ class SupportInputApp:
                 )
                 widget.bind(
                     "<FocusOut>",
-                    lambda _event, field=column: self._commit_strut_detail_field(field),
+                    lambda _event, field=column: self._commit_strut_detail_field(field, automatic=True),
                 )
                 widget.bind(
                     "<Escape>",
@@ -1381,18 +1458,26 @@ class SupportInputApp:
                         lambda _event, field=column: self._commit_strut_detail_field(field),
                     )
                 self.strut_detail_widgets[column] = widget
+                if column not in ("JackCount", "TargetJackRegions"):
+                    widget.bind("<FocusIn>", lambda _event, field=column:
+                                setattr(self, "_active_engineering_detail", ("struts", field)))
             return section
 
-        add_section(
+        basic_section = add_section(
             "基本資訊",
             (
                 ("StrutID", "支撐編號", "entry"),
                 ("SharedLayoutGroup", "雙路共用配置群組", "entry"),
                 ("material_spec", "材料規格", "material"),
-                ("TargetJackRegion", "目標千斤頂區域", "jack"),
-                ("Zoning", "分區", "entry"),
+                ("JackConfiguration", "千斤頂配置", "jack"),
+                ("Zoning", "設計分區", "zoning"),
             ),
         )
+        self.strut_design_form_var = tk.StringVar(value="")
+        self.strut_design_form_label = ttk.Label(basic_section, text="支撐型式")
+        self.strut_design_form_label.grid(row=5, column=0, sticky="e", padx=7, pady=3)
+        self.strut_design_form_value = ttk.Label(basic_section, textvariable=self.strut_design_form_var)
+        self.strut_design_form_value.grid(row=5, column=1, sticky="w", padx=7, pady=3)
         geometry = add_section(
             "幾何資訊",
             (
@@ -1437,6 +1522,9 @@ class SupportInputApp:
             ),
         )
 
+        self._create_required_joint_settings(detail_frame)
+        self._create_member_elevation_editor(detail_frame, "struts")
+
         self.strut_detail_status_var = tk.StringVar(value="")
         self.strut_detail_status_label = ttk.Label(
             detail_frame,
@@ -1448,21 +1536,80 @@ class SupportInputApp:
         self.strut_detail_status_label.pack(fill="x", pady=(0, 5))
         ttk.Label(
             detail_frame,
-            text="每個欄位在按 Enter、選擇完成或離開欄位時立即儲存；按 Esc 可還原目前欄位。",
+            text="修改先保留為草稿；按「套用」一次更新全部工程資訊、千斤頂與斷點。按「取消修改」或 Esc 放棄整筆草稿。",
             foreground="#555555",
             wraplength=330,
             justify="left",
         ).pack(fill="x")
+        self._create_member_draft_actions(detail_frame, "struts")
+        self._bind_member_draft_variables("struts")
         self._set_strut_detail_enabled(False)
 
     def _set_strut_detail_enabled(self, enabled):
+        self._set_member_draft_actions_enabled("struts", enabled)
+        self._set_member_elevation_enabled("struts", enabled)
+        self._set_required_joint_settings_enabled(enabled)
+        if hasattr(self, "strut_jack_settings_button"):
+            self.strut_jack_settings_button.configure(state="normal" if enabled else "disabled")
+        if not enabled:
+            self._update_strut_jack_summary()
+            self._update_support_design_detail()
         for column, widget in getattr(self, "strut_detail_widgets", {}).items():
             if not enabled:
                 widget.configure(state="disabled")
+            elif column == "material_spec" and self._ensure_project_data().support_design_settings is not None:
+                widget.configure(state="disabled")
+            elif column == "Zoning" and self._ensure_project_data().support_design_settings is not None:
+                widget.configure(state="readonly")
             elif column in ("material_spec", "FromWaler", "ToWaler"):
                 widget.configure(state="readonly")
             else:
                 widget.configure(state="normal")
+
+    def _update_support_design_detail(self, row=None):
+        settings = self._ensure_project_data().support_design_settings
+        for name in ("strut_design_form_label", "strut_design_form_value"):
+            widget = getattr(self, name, None)
+            if widget is not None:
+                widget.grid() if settings is not None else widget.grid_remove()
+        variable = getattr(self, "strut_design_form_var", None)
+        if variable is not None:
+            from bracing_optimizer.application.support_design_settings import resolve_design
+            design = resolve_design(settings, str(row.get("Zoning", "") or "")) if settings is not None and row else None
+            variable.set(design.form_id if design is not None and design.form_id else "")
+
+    def _project_support_design_draft(self):
+        settings = self._ensure_project_data().support_design_settings
+        variables = getattr(self, "strut_detail_vars", {})
+        if settings is None or "Zoning" not in variables or "material_spec" not in variables:
+            return
+        from bracing_optimizer.application.support_design_settings import resolve_design
+        try:
+            design = resolve_design(settings, variables["Zoning"].get())
+        except ValueError:
+            return
+        if variables["material_spec"].get() != design.material_spec:
+            variables["material_spec"].set(design.material_spec)
+        draft = getattr(self, "_member_draft", None)
+        if draft is not None and draft.table == "struts":
+            draft.values["material_spec"] = design.material_spec
+        if hasattr(self, "strut_design_form_var"):
+            self.strut_design_form_var.set(design.form_id if design.form_id else "")
+
+    def _update_strut_jack_summary(self, row=None):
+        """Project committed settings without introducing an editable field."""
+        variable = getattr(self, "strut_jack_summary_var", None)
+        if variable is None:
+            return
+        if row is None:
+            variable.set("尚未選取支撐")
+            return
+        regions = "、".join(str(region) for region in row["TargetJackRegions"])
+        draft = getattr(self, "_member_draft", None)
+        pending = draft is not None and draft.table == "struts" and (
+            row["JackCount"], row["TargetJackRegions"]) != (
+                draft.baseline["JackCount"], draft.baseline["TargetJackRegions"])
+        variable.set(f"{row['JackCount']} 支 · 目標第 {regions} 區" + ("（尚未套用）" if pending else ""))
 
     def _on_strut_tree_select(self, _event=None):
         tree = self.treeviews.get("struts")
@@ -1478,12 +1625,17 @@ class SupportInputApp:
                     self._commit_strut_detail_field(column)
                     break
         if index is None or not (0 <= index < len(self.struts)):
+            if not self._clear_member_selection("struts"):
+                return
             self.selected_strut_index = None
             self._set_strut_detail_enabled(False)
             self.strut_detail_empty_var.set("請先從左側列表選取一支支撐。")
             self.strut_length_var.set("—")
+            self._apply_preview_selection(None)
             return
         self._load_strut_detail(index)
+        if self.selected_strut_index != index:
+            return
         self._sync_preview_to_strut_selection(index)
 
     def _sync_preview_to_strut_selection(self, index):
@@ -1501,15 +1653,20 @@ class SupportInputApp:
             has_detail and rows is not None and not (0 <= index < len(rows))
         )
         if invalid_index:
+            if not self._clear_member_selection(table_name):
+                return
             if table_name in getattr(self, "geometry_detail_widgets", {}):
                 self.selected_geometry_indices[table_name] = None
                 self._set_geometry_detail_enabled(table_name, False)
                 self.geometry_detail_headers[table_name].set(
                     f"請先從左側列表選取一筆{self._table_label(table_name)}。"
                 )
+            self._apply_preview_selection(None)
             return
         if rows is not None and has_detail:
             self._load_geometry_detail(table_name, index)
+            if self.selected_geometry_indices.get(table_name) != index:
+                return
         kind = {
             "walers": "waler",
             "struts": "strut",
@@ -1519,6 +1676,8 @@ class SupportInputApp:
             self._sync_preview_to_geometry_selection(table_name, kind, index)
 
     def _set_geometry_detail_enabled(self, table_name, enabled):
+        self._set_member_draft_actions_enabled(table_name, enabled)
+        self._set_member_elevation_enabled(table_name, enabled)
         for column, widget in self.geometry_detail_widgets.get(table_name, {}).items():
             if not enabled:
                 widget.configure(state="disabled")
@@ -1530,6 +1689,8 @@ class SupportInputApp:
     def _load_geometry_detail(self, table_name, index):
         rows = getattr(self, table_name, ())
         if not (0 <= index < len(rows)):
+            return
+        if not self._prepare_member_detail_load(table_name, index):
             return
         row = rows[index]
         self.selected_geometry_indices[table_name] = index
@@ -1571,21 +1732,11 @@ class SupportInputApp:
             foreground="#2e7d32"
         )
         self._set_geometry_detail_enabled(table_name, True)
+        self._load_member_elevation(table_name, index)
+        self._restore_member_draft_controls(table_name, index)
 
     def _reload_geometry_detail_field(self, table_name, column):
-        index = self.selected_geometry_indices.get(table_name)
-        rows = getattr(self, table_name, ())
-        if index is None or not (0 <= index < len(rows)):
-            return "break"
-        self._loading_geometry_detail = True
-        try:
-            self.geometry_detail_vars[table_name][column].set(
-                self._format_display_value(rows[index].get(column, ""))
-            )
-        finally:
-            self._loading_geometry_detail = False
-        self.geometry_detail_status_vars[table_name].set("")
-        return "break"
+        return self._cancel_engineering_draft()
 
     def _validate_geometry_detail_value(
         self,
@@ -1617,47 +1768,20 @@ class SupportInputApp:
                 return "起點圍令與終點圍令不可相同。"
         return ""
 
-    def _commit_geometry_detail_field(self, table_name, column):
-        if getattr(self, "_loading_geometry_detail", False):
-            return
-        index = self.selected_geometry_indices.get(table_name)
-        rows = getattr(self, table_name, ())
-        if index is None or not (0 <= index < len(rows)):
-            return
-        raw_value = self.geometry_detail_vars[table_name][column].get().strip()
-        changed, value, error = self._commit_project_field_edit(
-            table_name,
-            index,
-            column,
-            raw_value,
-        )
-        status_label = self.geometry_detail_status_labels[table_name]
-        status_var = self.geometry_detail_status_vars[table_name]
-        if error:
-            status_label.configure(foreground="#b71c1c")
-            status_var.set(error + " 已保留原值；按 Esc 可還原欄位。")
-            return
-        if not changed:
-            status_var.set("")
-            return
-
-        tree = self.treeviews[table_name]
-        row_id = f"{table_name}_{index}"
-        if row_id in tree.get_children() and column in tree["columns"]:
-            tree.set(row_id, column, self._format_display_value(value))
-        self._load_geometry_detail(table_name, index)
-        status_label.configure(foreground="#2e7d32")
-        status_var.set(f"已儲存：{self._field_label(table_name, column)}")
-        kind = "waler" if table_name == "walers" else "brace"
-        self._sync_preview_to_geometry_selection(table_name, kind, index)
+    def _commit_geometry_detail_field(self, table_name, column, *, automatic=False):
+        self._stage_member_detail_field(table_name, self.selected_geometry_indices.get(table_name), column)
 
     def _sync_preview_to_geometry_selection(self, table_name, kind, index):
-        if not hasattr(self, "canvas"):
-            return
+        embedded = self._resolve_preview_surface()
+        targets = (
+            embedded.selection_targets
+            if embedded is not None
+            else getattr(self, "_preview_selection_targets", ())
+        )
         target = next(
             (
                 item
-                for item in getattr(self, "_preview_selection_targets", ())
+                for item in targets
                 if item.get("table_name") == table_name
                 and item.get("row_index") == index
                 and item.get("kind") == kind
@@ -1666,12 +1790,42 @@ class SupportInputApp:
         )
         if target is None:
             return
-        self._preview_selected_key = target["key"]
-        self._draw_preview_selection_highlight()
-        self.canvas.draw_idle()
+        self._apply_preview_selection(target["key"])
+
+    def _apply_preview_selection(self, key):
+        self._preview_selected_key = key
+        self._note_preview_projection_change()
+        self._redraw_preview_selection_overlays()
+
+    def _note_preview_projection_change(self):
+        self._preview_projection_generation = int(
+            getattr(self, "_preview_projection_generation", 0)
+        ) + 1
+        if getattr(
+            self,
+            "_preview_host_mode",
+            self.PREVIEW_EMBEDDED_ACTIVE,
+        ) in {
+            self.PREVIEW_POPOUT_STAGING,
+            self.PREVIEW_EMBEDDED_STAGING,
+        }:
+            self._preview_pending_refresh = True
+
+    def _reset_preview_selection_scope(self):
+        self._preview_project_scope = int(
+            getattr(self, "_preview_project_scope", 0)
+        ) + 1
+        self._preview_selected_key = None
+        self._preview_last_committed_snapshot = None
+        self._note_preview_projection_change()
+        for surface in self._active_preview_surfaces():
+            self._draw_preview_selection_highlight(surface)
+            surface.canvas.draw_idle()
 
     def _load_strut_detail(self, index):
         if not (0 <= index < len(self.struts)):
+            return
+        if not self._prepare_member_detail_load("struts", index):
             return
         row = self.struts[index]
         self.selected_strut_index = index
@@ -1689,6 +1843,10 @@ class SupportInputApp:
             self.strut_detail_widgets["material_spec"].configure(
                 values=("", *material_options)
             )
+            settings = self._ensure_project_data().support_design_settings
+            zoning_widget = self.strut_detail_widgets.get("Zoning")
+            if isinstance(zoning_widget, ttk.Combobox):
+                zoning_widget.configure(values=("", *(zone.name for zone in settings.zones)) if settings is not None else ())
             for column in ("FromWaler", "ToWaler"):
                 current = str(row.get(column, "") or "").strip()
                 choices = waler_ids
@@ -1705,7 +1863,147 @@ class SupportInputApp:
         self.strut_detail_status_var.set("")
         self.strut_detail_status_label.configure(foreground="#2e7d32")
         self._set_strut_detail_enabled(True)
+        self._update_support_design_detail(row)
+        self._update_strut_jack_summary(row)
+        self._load_member_elevation("struts", index)
+        self._reload_required_joint_settings()
         self._update_strut_detail_length(row)
+        self._restore_member_draft_controls("struts", index)
+
+    def _create_member_elevation_editor(self, parent, table_name, *, grid_row=None):
+        if not hasattr(self, "member_elevation_vars"):
+            self.member_elevation_vars = {}
+            self.member_elevation_entries = {}
+            self.member_elevation_status_vars = {}
+            self.member_elevation_contexts = {}
+        host = ttk.Frame(parent)
+        if grid_row is None:
+            host.pack(fill="x", pady=6)
+        else:
+            host.grid(row=grid_row, column=0, columnspan=2, sticky="ew", pady=6)
+        ttk.Label(host, text="中心高程（m）：").grid(row=0, column=0, sticky="w")
+        value = tk.StringVar(value="")
+        status = tk.StringVar(value="未設定")
+        entry = ttk.Entry(host, textvariable=value, width=15, state="disabled")
+        entry.grid(row=0, column=1, sticky="ew")
+        host.columnconfigure(1, weight=1)
+        ttk.Label(host, textvariable=status, foreground="#607d8b", wraplength=320).grid(
+            row=1, column=0, columnspan=2, sticky="w")
+        self.member_elevation_vars[table_name] = value
+        self.member_elevation_entries[table_name] = entry
+        self.member_elevation_status_vars[table_name] = status
+        entry.bind("<FocusIn>", lambda _event: setattr(self, "_active_member_elevation_table", table_name))
+        entry.bind("<Return>", lambda _event: self._commit_member_elevation_editor(table_name))
+        entry.bind("<FocusOut>", lambda _event: self._commit_member_elevation_editor(table_name))
+        entry.bind("<Escape>", lambda _event: self._reload_member_elevation_editor(table_name))
+
+    def _set_member_elevation_enabled(self, table_name, enabled):
+        entry = getattr(self, "member_elevation_entries", {}).get(table_name)
+        if entry is not None:
+            entry.configure(state="normal" if enabled else "disabled")
+        if not enabled and table_name in getattr(self, "member_elevation_vars", {}):
+            self.member_elevation_vars[table_name].set("")
+            self.member_elevation_status_vars[table_name].set("未設定")
+            self.member_elevation_contexts.pop(table_name, None)
+
+    def _load_member_elevation(self, table_name, index):
+        from bracing_optimizer.application.member_elevations import ID_FIELDS, project_member_elevation
+        from bracing_optimizer.domain.member_elevation import format_elevation_m
+        if table_name not in getattr(self, "member_elevation_vars", {}):
+            return
+        data = self._ensure_project_data()
+        identifier = str(data.rows(table_name)[index].get(ID_FIELDS[table_name], "")).strip()
+        reading = project_member_elevation(data, table_name, identifier)
+        self.member_elevation_vars[table_name].set(format_elevation_m(reading.value_mm, unset=""))
+        self.member_elevation_status_vars[table_name].set("未設定" if reading.value_mm is None else "")
+        self.member_elevation_contexts[table_name] = (index, identifier)
+
+    def _reload_member_elevation_editor(self, table_name):
+        return self._cancel_engineering_draft()
+
+    def _commit_member_center_elevation(self, table_name, index, text, *, expected_id=None):
+        from bracing_optimizer.application.member_elevations import ID_FIELDS
+        from bracing_optimizer.domain.member_elevation import parse_elevation_m
+        self._ensure_mutation_allowed()
+        if table_name not in ID_FIELDS:
+            raise ValueError("此構件不提供正式高程欄位。")
+        data = self._ensure_project_data()
+        if not 0 <= index < len(data.rows(table_name)):
+            raise ValueError("高程編輯的構件已不存在，請重新選取。")
+        identifier = str(data.rows(table_name)[index].get(ID_FIELDS[table_name], "")).strip()
+        if expected_id is not None and identifier != expected_id:
+            raise ValueError("高程編輯的構件已變更，請重新選取。")
+        value = parse_elevation_m(text)
+        if value is None or data.member_elevations[table_name].get(identifier) == value:
+            return False
+        changed = self._commit_engineering_row(table_name, index, dict(data.rows(table_name)[index]), elevation_mm=value)
+        if not changed:
+            return False
+        def project_elevation():
+            self._load_member_elevation(table_name, index)
+            self._refresh_project_status_display()
+            self._update_window_title()
+
+        self._project_after_commit(project_elevation)
+        return True
+
+    def _commit_member_elevation_editor(self, table_name):
+        context = getattr(self, "member_elevation_contexts", {}).get(table_name)
+        if context is not None:
+            self._stage_member_detail_field(table_name, context[0], "CenterElevation")
+        return True
+
+    def _create_required_joint_settings(self, parent):
+        section = ttk.LabelFrame(parent, text="斷點設定")
+        section.pack(fill="x", pady=(0, 7))
+        self.required_joint_vars = []
+        self.required_joint_widgets = []
+        ttk.Label(section, text="位置 (mm)").grid(row=1, column=0, padx=4)
+        ttk.Label(section, text="Jack 側別").grid(row=2, column=0, padx=4)
+        for slot in range(3):
+            section.columnconfigure(slot + 1, weight=1)
+            ttk.Label(section, text=f"斷點 {slot + 1}").grid(row=0, column=slot + 1)
+            position = tk.StringVar()
+            side = tk.StringVar(value="不限")
+            entry = ttk.Entry(section, textvariable=position, width=7)
+            combo = ttk.Combobox(section, textvariable=side, values=("不限", "以內", "以外"), width=5, state="readonly")
+            entry.grid(row=1, column=slot + 1, padx=2, pady=3, sticky="ew")
+            combo.grid(row=2, column=slot + 1, padx=2, pady=3, sticky="ew")
+            self.required_joint_vars.append((position, side))
+            self.required_joint_widgets.append((entry, combo))
+            for event_name in ("<KeyRelease>", "<FocusOut>"):
+                entry.bind(event_name, lambda _event: self._set_required_joint_settings_enabled(self.selected_strut_index is not None))
+            entry.bind("<<Paste>>", lambda _event: self.root.after_idle(
+                lambda: self._set_required_joint_settings_enabled(self.selected_strut_index is not None)))
+            for widget in (entry, combo):
+                widget.bind("<Return>", lambda _event: self._commit_required_joint_settings())
+                widget.bind("<Escape>", lambda _event: self._cancel_engineering_draft())
+        ttk.Label(section, text="斷點與本支撐其餘工程資訊一起套用。", foreground="#555555").grid(
+            row=3, column=1, columnspan=3, sticky="e", padx=4, pady=4)
+        ttk.Label(section, text="從 FromWaler 起算；以內朝 From、以外朝 To。\n只限制該點所在分區的 Jack；不限仍須有接點。", wraplength=330, foreground="#555555").grid(row=4, column=0, columnspan=4, sticky="w", padx=4, pady=4)
+
+    def _set_required_joint_settings_enabled(self, enabled):
+        for (position, _side), (entry, combo) in zip(getattr(self, "required_joint_vars", ()), getattr(self, "required_joint_widgets", ())):
+            entry.configure(state="normal" if enabled else "disabled")
+            combo.configure(state="readonly" if enabled and position.get().strip() else "disabled")
+        if hasattr(self, "required_joint_apply_button"):
+            self.required_joint_apply_button.configure(state="normal" if enabled else "disabled")
+
+    def _reload_required_joint_settings(self):
+        from bracing_optimizer.domain.support_required_joints import empty_required_joint_data
+        index = getattr(self, "selected_strut_index", None)
+        if index is None or not (0 <= index < len(self.struts)):
+            return
+        values = self.struts[index].get("RequiredJoints", empty_required_joint_data())
+        labels = {"any": "不限", "inside": "以內", "outside": "以外"}
+        for (position, side), setting in zip(getattr(self, "required_joint_vars", ()), values):
+            position.set("" if setting["position"] is None else str(setting["position"]))
+            side.set(labels[setting["jack_side"]])
+        self._set_required_joint_settings_enabled(True)
+
+    def _commit_required_joint_settings(self):
+        self._member_draft_control_changed("struts")
+        return False
 
     def _update_strut_detail_length(self, row=None):
         if row is None:
@@ -1725,18 +2023,7 @@ class SupportInputApp:
         self.strut_length_var.set(f"{length:,.1f} mm")
 
     def _reload_strut_detail_field(self, column):
-        index = getattr(self, "selected_strut_index", None)
-        if index is None or not (0 <= index < len(self.struts)):
-            return "break"
-        self._loading_strut_detail = True
-        try:
-            self.strut_detail_vars[column].set(
-                self._format_display_value(self.struts[index].get(column, ""))
-            )
-        finally:
-            self._loading_strut_detail = False
-        self.strut_detail_status_var.set("")
-        return "break"
+        return self._cancel_engineering_draft()
 
     def _validate_strut_detail_value(self, index, column, raw_value, value):
         label = self._field_label("struts", column)
@@ -1761,7 +2048,7 @@ class SupportInputApp:
                 return f"{label}必須是有限數字。"
             if column in dict(self.STRUT_BRACE_LENGTH_FIELDS) and float(value) < 0:
                 return f"{label}不可為負數。"
-            if column == "TargetJackRegion":
+            if column == "JackCount":
                 if not float(value).is_integer() or value <= 0:
                     return "目標千斤頂區域必須是大於 0 的整數。"
         if column in ("FromWaler", "ToWaler") and raw_value:
@@ -1797,21 +2084,228 @@ class SupportInputApp:
             )
         return ""
 
+    def _engineering_impact_summary(self, prepared):
+        available = {**self.result_items, **prepared.project_results.result_items}
+        def scope_label(key):
+            item = available.get(key, {})
+            if item.get("type") == "support":
+                return item.get("lifecycle", {}).get("scope_key", key) or "未分區的保留成果"
+            return key
+        labels = {"manual": "人工修改", "automatic": "自動產生", "unknown": "來源未知，可能含人工修改"}
+        lines = ["以下成果將清除或變更狀態："]
+        design_change = getattr(prepared, "support_design_change", False)
+        if design_change:
+            lines = ["將保留既有排列，同步材料或更新分區成果適用性：", *prepared.status_changes]
+        if prepared.plan.rename:
+            table, old_id, new_id = prepared.plan.rename
+            lines.append(f"構件改名：{table} / {old_id} → {new_id}")
+        hidden_states = {(key, identifier): hidden for key, identifier, hidden in prepared.removed_hidden}
+        for key, identifier, origin in prepared.removed_plans:
+            hidden = hidden_states.get((key, identifier), False)
+            lines.append(f"清除：{scope_label(key)} / {identifier}（{labels[origin]}{'；隱藏' if hidden else ''}）")
+        for status in (() if design_change else prepared.status_changes):
+            key, assessment = status.rsplit(":", 1)
+            label = "工程檢核" if assessment == "engineering" else "最佳化判定"
+            lines.append(f"原整體{label}不再適用：{scope_label(key)}")
+        from bracing_optimizer.application.result_lifecycle import retained_ids
+        for kind, label in (("waler", "圍令"), ("support", "支撐")):
+            identifiers = sorted({identifier for item in prepared.project_results.result_items.values()
+                                  if item.get("type") == kind for identifier in retained_ids(item)})
+            if identifiers:
+                lines.append(f"保留{label}布局：" + "、".join(identifiers))
+        if prepared.plan.rename:
+            _, old_id, new_id = prepared.plan.rename
+            lines.extend(f"引用同步：{table} / {identifier}.{field}：{old_id} → {new_id}"
+                         for table, identifier, field in prepared.plan.reference_updates)
+        lines.extend(["保留的布局不會自動重新計算。",
+                      "全部已開啟 Solver 將失效，執行中的計算將停止；支撐候選快取與圍令運算記憶會清空。", "是否繼續？"])
+        return "\n".join(lines)
+
+    def _open_support_design_settings(self):
+        from bracing_optimizer.application.support_design_editing import SupportDesignEditRequest, support_design_baseline
+        from bracing_optimizer.application.support_design_settings import resolve_design, source_width_for_strut
+        from bracing_optimizer.presentation.dialogs.support_design_settings_dialog import (
+            DesignDialogContext, DesignDialogMember, SupportDesignSettingsDialog,
+        )
+        self._ensure_mutation_allowed()
+        previous = getattr(self, "_support_design_dialog", None)
+        if previous is not None and previous.window.winfo_exists():
+            previous.window.lift()
+            previous.window.focus_force()
+            return previous
+        if not self._resolve_pending_engineering_draft():
+            return None
+        data = self._ensure_project_data()
+        if data.support_design_settings is None:
+            messagebox.showinfo("設計分區與型式", "此專案使用舊版設定模式；請建立新專案使用此功能。", parent=self.root)
+            return None
+        if self._ensure_solver_operation_registry().has_current_snapshots():
+            messagebox.showwarning("設計分區與型式", "請先關閉目前 Solver 視窗，再編輯設定。", parent=self.root)
+            return None
+        baseline = support_design_baseline(data, self._ensure_project_results())
+        members = tuple(DesignDialogMember(row["StrutID"], row["StrutID"],
+            resolve_design(data.support_design_settings, row.get("Zoning", "")).zone_id,
+            source_width=source_width_for_strut(getattr(self, "dxf_last_import_debug", None), row["StrutID"]),
+            shared_group=str(row.get("SharedLayoutGroup", "") or ""))
+            for row in data.struts if str(row.get("StrutID", "") or "").strip())
+        context = DesignDialogContext(data.support_design_settings, members, tuple(self._material_spec_options("支撐")), "目前工程")
+        self._support_design_dialog = SupportDesignSettingsDialog(self.root, context,
+            lambda settings, assignments: self._commit_support_design_edit(SupportDesignEditRequest(baseline, settings, assignments)),
+            on_close=lambda: setattr(self, "_support_design_dialog", None))
+        return self._support_design_dialog
+
+    def _commit_support_design_edit(self, request):
+        """Commit a prepared whole-Project design edit; Review stays independent."""
+        from bracing_optimizer.application.support_design_editing import (
+            SupportDesignEditing, validate_prepared_design_edit,
+        )
+        self._ensure_mutation_allowed()
+        if getattr(self, "_pending_engineering_edit", False):
+            return False
+        self._pending_engineering_edit = True
+        try:
+            prepared = SupportDesignEditing().prepare(self._ensure_project_data(), self._ensure_project_results(), request)
+            if not prepared.changed:
+                return False
+            registry = self._ensure_solver_operation_registry()
+            if not prepared.has_result_effects and registry.has_current_snapshots():
+                raise ValueError("Solver 已開啟；請關閉後重新提交設計分區設定。原資料保持不變。")
+            validate_prepared_design_edit(prepared, self._ensure_project_data(), self._ensure_project_results())
+            outcome = replace(self._current_runtime_outcome(), project_data=prepared.project_data,
+                project_results=prepared.project_results,
+                solver_memory={} if prepared.has_result_effects else getattr(self, "solver_memory", {}),
+                support_candidate_cache={} if prepared.has_result_effects else getattr(self, "support_candidate_cache", {}),
+                project_dirty=True, project_dirty_reason="設計分區與型式已變更")
+            batch = registry.stage_invalidation_barrier("support_design_change") if prepared.has_result_effects else None
+            self._commit_runtime_outcome(outcome)
+            errors = batch.notify() if batch is not None else ()
+            if errors:
+                self._mark_projection_stale(errors[0])
+            def refresh():
+                self._refresh_tree("struts")
+                self._refresh_results_tree()
+                self._update_material_summary()
+                self.update_preview(preserve_view=True)
+                self._mark_project_dirty("設計分區與型式已變更")
+            try:
+                self._project_after_commit(refresh)
+            except Exception:
+                LOGGER.exception("Support design edit committed; projection failed")
+            return True
+        finally:
+            self._pending_engineering_edit = False
+
+    def _confirm_engineering_impact(self, message):
+        parent = getattr(self, "root", None)
+        if parent is not None and hasattr(parent, "grab_current"):
+            active = parent.grab_current()
+            if active is not None:
+                parent = active.winfo_toplevel()
+        if len(message.splitlines()) > 40 or len(message) > 6000:
+            from bracing_optimizer.presentation.dialogs.engineering_impact_dialog import EngineeringImpactDialog
+            return EngineeringImpactDialog(parent, message).open()
+        return messagebox.askyesno("確認工程修改影響", message, parent=parent, default=messagebox.NO)
+
+    def _commit_engineering_row(self, table_name, index, proposed_row, *, elevation_mm=None,
+                                expected_row=None, expected_elevation_mm=None, expected_source_facts=None):
+        """Confirm one immutable request, rebase current state, then commit once."""
+        from bracing_optimizer.application.engineering_input_editing import (
+            EngineeringEditRequest, EngineeringInputEditing,
+        )
+        from bracing_optimizer.application.engineering_dxf_binding import stage_engineering_dxf_binding
+        self._ensure_mutation_allowed()
+        self._last_engineering_edit_status = "noop"
+        if getattr(self, "_pending_engineering_edit", False):
+            return False
+        has_baseline = expected_row is not None
+        baseline = expected_row if has_baseline else getattr(self, table_name)[index]
+        baseline_id = str(baseline.get({'walers':'WalerID','struts':'StrutID','braces':'BraceID'}[table_name], '')).strip()
+        request = EngineeringEditRequest(table_name, index, copy.deepcopy(baseline),
+                                         copy.deepcopy(proposed_row), elevation_mm,
+                                         expected_elevation_mm if has_baseline else
+                                         self._ensure_project_data().member_elevations[table_name].get(baseline_id))
+        editor = EngineeringInputEditing()
+        self._pending_engineering_edit = True
+        acknowledged = None
+        try:
+            while True:
+                if has_baseline and self._ensure_project_data().member_elevations[table_name].get(baseline_id) != expected_elevation_mm:
+                    raise ValueError("中心高程已變更，請取消修改後重新載入。")
+                if expected_source_facts is not None and member_source_facts(self._ensure_project_data(), table_name, baseline_id) != expected_source_facts:
+                    raise ValueError("工程限制來源已變更，請取消修改後重新載入。")
+                prepared = editor.prepare(self._ensure_project_data(), self._ensure_project_results(), request)
+                if not prepared.plan.changed:
+                    return False
+                registry = self._ensure_solver_operation_registry()
+                input_change = bool(prepared.plan.rename or prepared.plan.engineering_changed)
+                if input_change and not prepared.has_result_effects and registry.has_current_snapshots():
+                    self._last_engineering_edit_status = "deferred"
+                    raise ValueError("Solver 已開啟；請關閉後重新提交此工程修改。原資料保持不變。")
+                binding_changed = any(self._project_field_affects_dxf_binding(table_name, field)
+                                      for field in prepared.plan.changed_fields) or prepared.plan.rename is not None
+                dxf_state = stage_engineering_dxf_binding(getattr(self, "dxf_last_import_debug", None),
+                                                          prepared.plan, binding_changed=binding_changed)
+                outcome = replace(
+                    self._current_runtime_outcome(), project_data=prepared.plan.project_data,
+                    project_results=(self._ensure_project_results() if elevation_mm is not None
+                                     and not prepared.has_result_effects and prepared.plan.rename is None
+                                     else prepared.project_results),
+                    solver_memory={} if prepared.has_result_effects else getattr(self, "solver_memory", {}),
+                    support_candidate_cache={} if prepared.has_result_effects else getattr(self, "support_candidate_cache", {}),
+                    dxf_last_import_debug=dxf_state,
+                    last_dxf_compatibility_report=None if binding_changed else getattr(self, "last_dxf_compatibility_report", None),
+                    last_dxf_recovery_summary=None if binding_changed else getattr(self, "last_dxf_recovery_summary", None),
+                    project_dirty=True, project_dirty_reason="工程資訊已變更",
+                )
+                batch = registry.stage_invalidation_barrier("engineering_input_change") if prepared.has_result_effects else None
+                self._commit_runtime_outcome(outcome)
+                self._last_engineering_edit_status = "committed"
+                errors = batch.notify() if batch is not None else ()
+                if errors:
+                    self._mark_projection_stale(errors[0])
+                def refresh():
+                    self._refresh_results_tree()
+                    self._update_material_summary()
+                    self.update_preview(preserve_view=True)
+                    self._mark_project_dirty("工程資訊已變更")
+                    if prepared.plan.reference_updates:
+                        for table in ("struts", "braces"):
+                            if table in getattr(self, "treeviews", {}):
+                                self._refresh_tree(table)
+                        if hasattr(self, "result_text"):
+                            _, old_id, new_id = prepared.plan.rename
+                            self.show_result("引用已同步：\n" + "\n".join(
+                                f"{table} / {identifier}.{field}：{old_id} → {new_id}"
+                                for table, identifier, field in prepared.plan.reference_updates))
+                try:
+                    self._project_after_commit(refresh)
+                except Exception:
+                    LOGGER.exception("Engineering edit committed; projection failed")
+                return True
+        finally:
+            self._pending_engineering_edit = False
+
     def _commit_project_field_edit(
         self,
         table_name,
         index,
         column,
         raw_value,
+        *,
+        automatic=False,
     ):
         """Parse, locally validate, commit, and run shared post-processing."""
 
         self._ensure_mutation_allowed()
-
+        self._last_engineering_edit_status = "noop"
         rows = getattr(self, table_name, ())
         if not (0 <= index < len(rows)):
             return False, None, "找不到要修改的資料列。"
         raw_value = "" if raw_value is None else str(raw_value).strip()
+        if table_name == "struts" and column in ("JackCount", "TargetJackRegions"):
+            return False, None, "請使用千斤頂設定一次套用數量與完整目標分區。"
+        if table_name == "struts" and column == "RequiredJoints":
+            return False, None, "請在主畫面斷點設定區完整套用三組設定。"
         value = self._parse_cell_value(table_name, column, raw_value)
         error = self._validate_project_field_value(
             table_name,
@@ -1821,48 +2315,311 @@ class SupportInputApp:
             value,
         )
         if error:
+            self._last_engineering_edit_status = "invalid"
             return False, value, error
         if value == rows[index].get(column, ""):
             return False, value, ""
 
-        rows[index][column] = value
-        self._handle_input_data_changed(
-            preserve_view=True,
-            table_name=table_name,
-            field_name=column,
-        )
-        return True, value, ""
+        identity = (table_name, index, str(rows[index].get({"walers": "WalerID", "struts": "StrutID", "braces": "BraceID"}[table_name], "")), column, value)
+        if automatic and getattr(self, "_cancelled_engineering_field", None) == identity:
+            self._last_engineering_edit_status = "cancelled"
+            return False, value, ""
 
-    def _commit_strut_detail_field(self, column):
-        if getattr(self, "_loading_strut_detail", False):
-            return
-        index = getattr(self, "selected_strut_index", None)
+        try:
+            changed = self._commit_engineering_row(table_name, index, {**rows[index], column: value})
+        except ValueError as exc:
+            if getattr(self, "_last_engineering_edit_status", "") != "deferred":
+                self._last_engineering_edit_status = "invalid"
+            return False, value, str(exc)
+        if not changed and getattr(self, "_last_engineering_edit_status", "") == "cancelled":
+            self._cancelled_engineering_field = identity
+            root = getattr(self, "root", None)
+            if root is not None and hasattr(root, "after_idle"):
+                self._engineering_cancelled_idle = True
+                root.after_idle(lambda: setattr(self, "_engineering_cancelled_idle", False))
+        elif changed:
+            self._cancelled_engineering_field = None
+        return changed, value, ""
+
+    def _commit_strut_jack_settings(self, index, count, regions):
+        """Complete the Jack child form into its parent member draft."""
+        from bracing_optimizer.application.project_data import stage_support_jack_configuration
+        self._ensure_mutation_allowed()
+        draft = self._ensure_member_draft("struts", index)
+        if draft is None:
+            return False
+        self._capture_member_draft()
+        staged = stage_support_jack_configuration(draft.values, count, regions)
+        changed = (draft.values["JackCount"], draft.values["TargetJackRegions"]) != (staged["JackCount"], staged["TargetJackRegions"])
+        draft.values.update(JackCount=staged["JackCount"], TargetJackRegions=staged["TargetJackRegions"])
+        draft.version += 1
+        self._last_engineering_edit_status = "draft" if changed else "noop"
+        self._draft_restoring = True
+        self._restore_member_draft_controls("struts", index)
+        self._queue_engineering_problem_refresh()
+        return changed
+
+    def _open_strut_jack_settings(self, index):
         if index is None or not (0 <= index < len(self.struts)):
             return
-        raw_value = self.strut_detail_vars[column].get().strip()
-        changed, value, error = self._commit_project_field_edit(
-            "struts",
-            index,
-            column,
-            raw_value,
-        )
-        if error:
-            self.strut_detail_status_label.configure(foreground="#b71c1c")
-            self.strut_detail_status_var.set(error + " 已保留原值；按 Esc 可還原欄位。")
+        self._ensure_mutation_allowed()
+        draft = self._ensure_member_draft("struts", index)
+        if draft is None:
             return
+        self._capture_member_draft()
+        baseline = copy.deepcopy(draft.values)
+        expected_version = draft.version
+        dialog = tk.Toplevel(self.root)
+        self._member_jack_dialog = dialog
+        dialog.title("千斤頂設定")
+        dialog.transient(self.root)
+        spacing, padding, label_width = 8, 16, 12
+        default_font = tkfont.nametofont("TkDefaultFont")
+        bold_font = (default_font.cget("family"), default_font.cget("size"), "bold")
+        wrap_width = default_font.measure("0" * 52)
+        count = tk.StringVar(dialog, value=str(baseline["JackCount"]))
+        first_region = tk.StringVar(dialog, value=str(baseline["TargetJackRegions"][0]))
+        second_region = tk.StringVar(dialog, value=str(baseline["TargetJackRegions"][1]) if baseline["JackCount"] == 2 else "")
+        content = ttk.Frame(dialog, padding=padding)
+        content.pack(fill="both", expand=True)
+        content.columnconfigure(0, weight=1)
+        ttk.Label(content, text="千斤頂設定", font=bold_font).grid(row=0, column=0, sticky="w")
+        strut_id = str(baseline.get("StrutID", "")).strip() or "未命名支撐"
+        ttk.Label(content, text=f"支撐 {strut_id}", foreground="#555555",
+                  wraplength=wrap_width, justify="left").grid(row=1, column=0, sticky="w", pady=(4, padding))
+        form = ttk.Frame(content)
+        form.grid(row=2, column=0, sticky="ew")
+        form.columnconfigure(1, weight=1)
+        ttk.Label(form, text="數量", width=label_width).grid(row=0, column=0, sticky="w")
+        choices = ttk.Frame(form)
+        choices.grid(row=0, column=1, sticky="w", pady=(0, spacing))
+        ttk.Label(form, text="目標區域 1", width=label_width).grid(row=1, column=0, sticky="w")
+        first_entry = ttk.Entry(form, textvariable=first_region, width=16)
+        first_entry.grid(row=1, column=1, sticky="ew", pady=(0, spacing))
+        second_row = ttk.Frame(form)
+        second_row.grid(row=2, column=0, columnspan=2, sticky="ew")
+        second_row.columnconfigure(1, weight=1)
+        ttk.Label(second_row, text="目標區域 2", width=label_width).grid(row=0, column=0, sticky="w")
+        second_entry = ttk.Entry(second_row, textvariable=second_region, width=16)
+        second_entry.grid(row=0, column=1, sticky="ew", pady=(0, spacing))
+        ttk.Label(content, text="可填寫相同區域，完成設定時依區域編號排序；整筆套用後才更新專案。",
+                  foreground="#555555", wraplength=wrap_width, justify="left").grid(
+                      row=3, column=0, sticky="w", pady=(spacing, padding))
+        error_text = tk.StringVar(dialog)
+        error_label = ttk.Label(content, textvariable=error_text, foreground="#b71c1c",
+                                wraplength=wrap_width, justify="left")
 
-        row = self.struts[index]
-        if not changed:
-            self.strut_detail_status_var.set("")
-            return
-        tree = self.treeviews["struts"]
-        row_id = f"struts_{index}"
-        if row_id in tree.get_children() and column in tree["columns"]:
-            tree.set(row_id, column, self._format_display_value(value))
-        self._update_strut_detail_length(row)
-        self.strut_detail_status_label.configure(foreground="#2e7d32")
-        self.strut_detail_status_var.set(f"已儲存：{self._field_label('struts', column)}")
-        self._sync_preview_to_strut_selection(index)
+        def fit_dialog(*, initial=False):
+            dialog.update_idletasks()
+            width, height = dialog.winfo_reqwidth(), dialog.winfo_reqheight()
+            screen_width, screen_height = dialog.winfo_screenwidth(), dialog.winfo_screenheight()
+            width = min(width, screen_width - padding * 2)
+            height = min(height, screen_height - padding * 4)
+            x, y = dialog.winfo_x(), dialog.winfo_y()
+            if initial:
+                x = self.root.winfo_rootx() + (self.root.winfo_width() - width) // 2
+                y = self.root.winfo_rooty() + (self.root.winfo_height() - height) // 2
+            x = max(padding, min(x, screen_width - width - padding))
+            y = max(padding, min(y, screen_height - height - padding * 3))
+            dialog.minsize(width, height)
+            dialog.geometry(f"{width}x{height}+{x}+{y}")
+
+        def update_count():
+            if count.get() == "2":
+                second_row.grid()
+            else:
+                if dialog.focus_get() is second_entry:
+                    first_entry.focus_set()
+                second_row.grid_remove()
+            fit_dialog()
+            review_child()
+
+        quantity_buttons = {}
+        for number in ("1", "2"):
+            button = ttk.Radiobutton(choices, text=f"{number} 支", value=number,
+                                     variable=count, command=update_count)
+            button.pack(side="left", padx=(0, spacing))
+            quantity_buttons[number] = button
+
+        def move_quantity(_event):
+            target = quantity_buttons["2" if count.get() == "1" else "1"]
+            target.invoke()
+            target.focus_set()
+            return "break"
+
+        for button in quantity_buttons.values():
+            for key in ("<Left>", "<Right>", "<Up>", "<Down>"):
+                button.bind(key, move_quantity)
+
+        def show_error(message):
+            error_text.set(message)
+            error_label.grid(row=4, column=0, sticky="ew", pady=(0, padding))
+            fit_dialog()
+
+        from bracing_optimizer.presentation.input_problems import ProblemMarker
+        from bracing_optimizer.domain.support_jack_configuration import JackConfigurationInputError
+        child_markers = []
+        child_error_visible = False
+        child_completing = False
+
+        def clear_child_markers():
+            for marker in child_markers:
+                marker.clear()
+            child_markers.clear()
+
+        def mark_child(slots, severity="error", *, quantity=False):
+            clear_child_markers()
+            entries = (first_entry, second_entry)[:int(count.get())]
+            for slot in slots:
+                if 0 <= slot < len(entries):
+                    child_markers.append(ProblemMarker(entries[slot], severity))
+            if quantity:
+                child_markers.extend(ProblemMarker(button, severity) for button in quantity_buttons.values())
+
+        def read_child_regions():
+            regions = []
+            raw_regions = [first_region.get()] + ([second_region.get()] if count.get() == "2" else [])
+            for ordinal, raw in enumerate(raw_regions, start=1):
+                if not raw.strip():
+                    raise JackConfigurationInputError(f"請填寫目標區域 {ordinal}。", "TargetJackRegions", (ordinal - 1,))
+                try:
+                    regions.append(int(raw.strip()))
+                except ValueError as exc:
+                    raise JackConfigurationInputError(f"目標區域 {ordinal} 必須是正整數。", "TargetJackRegions", (ordinal - 1,)) from exc
+            return regions
+
+        def show_child_error(exc):
+            nonlocal child_error_visible
+            child_error_visible = True
+            error_label.configure(foreground="#b71c1c")
+            slots = getattr(exc, "slot_indices", ())
+            if isinstance(exc, JackConfigurationInputError):
+                mark_child(slots or range(int(count.get())), quantity=exc.field == "JackCount")
+            else:
+                clear_child_markers()
+            show_error(str(exc).replace("TargetJackRegions", "目標區域").replace("JackCount", "千斤頂數量"))
+
+        def review_child(_event=None):
+            if not child_error_visible:
+                return
+            from bracing_optimizer.application.project_data import stage_support_jack_configuration
+            try:
+                stage_support_jack_configuration(baseline, int(count.get()), read_child_regions())
+            except ValueError as exc:
+                show_child_error(exc)
+            else:
+                clear_child_markers()
+                if inherited:
+                    error_text.set("[尚待正式檢查] 千斤頂設定已修改，套用後需重新檢查。")
+                    error_label.configure(foreground="#9a5b00")
+                else:
+                    error_text.set("")
+                    error_label.grid_remove()
+                fit_dialog()
+
+        for entry in (first_entry, second_entry):
+            entry.bind("<FocusOut>", review_child, add="+")
+        for button in quantity_buttons.values():
+            button.bind("<ButtonRelease-1>", lambda _event: dialog.after_idle(review_child), add="+")
+
+        # Keep formal facts explicitly distinct from this child draft's parsing.
+        inherited = []
+        inherited_slots = set()
+        inherited_severity = "readiness"
+        for problem in (*self._formal_problems_current(), *getattr(self, "_draft_input_problems", ())):
+            relevant = [loc for loc in problem.locations if loc.table == "struts" and
+                        (loc.row_index == index + 1 or problem.source == "draft" and loc.row_index == 0)
+                        and loc.field in ("JackCount", "TargetJackRegions")]
+            if not relevant or (problem.source == "draft" and getattr(self, "_draft_problem_owner", None) is not draft):
+                continue
+            if problem.source == "formal" and any(draft.values[name] != draft.baseline[name]
+                                                   for name in ("JackCount", "TargetJackRegions")):
+                inherited.append("[尚待正式檢查] 千斤頂設定已修改，套用後需重新檢查。")
+                continue
+            origin = "草稿問題" if problem.source == "draft" else "已套用資料問題"
+            kind = {"error": "錯誤", "warning": "警告", "readiness": "計算準備"}.get(problem.issue.severity, "提示")
+            scope = f"（影響 {problem.scope_label}）" if problem.scope_label else ""
+            inherited.append(f"[{origin}／{kind}] {problem.issue.message}{scope}")
+            if inherited_severity != "error" and problem.issue.severity != "readiness":
+                inherited_severity = problem.issue.severity
+            for loc in relevant:
+                inherited_slots.update(range(int(count.get())) if loc.slot is None else (loc.slot,))
+        if inherited:
+            show_error("\n".join(dict.fromkeys(inherited)))
+            error_label.configure(foreground="#b71c1c" if inherited_severity == "error" else "#9a5b00")
+            mark_child(inherited_slots, inherited_severity)
+
+        def withdraw_inherited(*_args):
+            if inherited and not child_error_visible:
+                clear_child_markers()
+                show_error("[尚待正式檢查] 千斤頂設定已修改，套用後需重新檢查。")
+                error_label.configure(foreground="#9a5b00")
+        for variable in (first_region, second_region, count):
+            variable.trace_add("write", withdraw_inherited)
+
+        def withdraw_stale_child():
+            if child_completing:
+                return
+            if (getattr(self, "_member_draft", None) is not draft or draft.version != expected_version
+                    or not 0 <= index < len(self.struts) or self.struts[index] != draft.baseline
+                    or self.project_data.member_elevations["struts"].get(draft.identifier) != draft.elevation_mm):
+                clear_child_markers()
+                show_error("資料已變更，請取消後重新開啟設定。")
+        self._jack_problem_refresh = withdraw_stale_child
+
+        def close_dialog(_event=None):
+            self._jack_problem_refresh = None
+            clear_child_markers()
+            self._member_jack_dialog = None
+            dialog.destroy()
+            return "break"
+
+        def apply_draft():
+            nonlocal child_completing
+            try:
+                if (getattr(self, "_member_draft", None) is not draft or draft.version != expected_version
+                        or not 0 <= index < len(self.struts) or self.struts[index] != draft.baseline
+                        or self.project_data.member_elevations["struts"].get(draft.identifier) != draft.elevation_mm):
+                    raise ValueError("資料已變更，請取消後重新開啟設定。")
+                regions = read_child_regions()
+                child_completing = True
+                try:
+                    changed = self._commit_strut_jack_settings(index, int(count.get()), regions)
+                finally:
+                    child_completing = False
+            except (ValueError, IndexError) as exc:
+                show_child_error(exc)
+                return
+            if not changed and getattr(self, "_last_engineering_edit_status", "") == "cancelled":
+                show_error("修改未提交；可繼續編輯或取消。")
+                return
+            close_dialog()
+
+        footer = ttk.Frame(content)
+        footer.grid(row=5, column=0, sticky="e")
+        cancel_button = ttk.Button(footer, text="取消", command=close_dialog)
+        cancel_button.grid(row=0, column=0, padx=(0, spacing))
+        ttk.Style(dialog).configure("JackSettings.Primary.TButton", font=bold_font)
+        ttk.Button(footer, text="完成設定", command=apply_draft, style="JackSettings.Primary.TButton",
+                   default="active").grid(row=0, column=1)
+
+        def apply_from_entry(_event):
+            apply_draft()
+            return "break"
+
+        for entry in (first_entry, second_entry):
+            entry.bind("<Return>", apply_from_entry)
+        cancel_button.bind("<Return>", close_dialog)
+        dialog.bind("<Escape>", close_dialog)
+        dialog.protocol("WM_DELETE_WINDOW", close_dialog)
+        if count.get() == "1":
+            second_row.grid_remove()
+        fit_dialog(initial=True)
+        dialog.grab_set()
+        first_entry.focus_set()
+
+    def _commit_strut_detail_field(self, column, *, automatic=False):
+        self._stage_member_detail_field("struts", getattr(self, "selected_strut_index", None), column)
 
     def _build_project_menu_and_toolbar(self):
         """Expose Project operations through the native application menu."""
@@ -2251,8 +3008,11 @@ class SupportInputApp:
         )
 
         frame = ttk.Frame(self.analysis_notebook)
-        self.configuration_results_tab = frame
-        self.analysis_notebook.add(frame, text="配置結果")
+        self.member_results_tab = frame
+        self.analysis_notebook.add(frame, text="構件總覽")
+        batch_tab = ttk.Frame(self.analysis_notebook)
+        self.batch_results_tab = batch_tab
+        self.analysis_notebook.add(batch_tab, text="計算紀錄")
         material_tab = ttk.Frame(self.analysis_notebook)
         self.material_results_tab = material_tab
         self.analysis_notebook.add(material_tab, text="材料統計")
@@ -2263,87 +3023,49 @@ class SupportInputApp:
         self.result_export_tab = export_tab
         self.analysis_notebook.add(export_tab, text="成果匯出")
 
-        container = ttk.Frame(frame)
-        container.pack(fill="both", expand=True, padx=4, pady=4)
-        container.rowconfigure(0, weight=1)
-        container.columnconfigure(0, weight=1)
-
-        columns = ("Visible", "Type", "ID", "Description")
-        self.results_tree = ttk.Treeview(
-            container,
-            columns=columns,
-            show="tree headings",
-            selectmode="browse",
+        from bracing_optimizer.presentation.result_history_panel import ResultHistoryPanel
+        self.history_panel = ResultHistoryPanel(frame, self, view="members")
+        self.history_panel.pack(fill="both", expand=True, padx=4, pady=4)
+        self.batch_history_panel = ResultHistoryPanel(batch_tab, self, view="batches")
+        self.batch_history_panel.pack(fill="both", expand=True, padx=4, pady=4)
+        self.results_tree = self.history_panel.members
+        self.results_footer = ttk.Frame(parent)
+        validation_bar = ttk.Frame(self.results_footer)
+        validation_bar.pack(fill="x", padx=6, pady=5)
+        self.result_validation_var = tk.StringVar(value="請執行結果驗證")
+        self.result_validation_label = ttk.Label(
+            validation_bar, textvariable=self.result_validation_var,
+            wraplength=850, foreground="#8a5300",
         )
-        self.results_tree.grid(row=0, column=0, sticky="nsew")
-
-        y_scroll = ttk.Scrollbar(
-            container,
-            orient="vertical",
-            command=self.results_tree.yview,
-        )
-        x_scroll = ttk.Scrollbar(
-            container,
-            orient="horizontal",
-            command=self.results_tree.xview,
-        )
-        self.results_tree.configure(
-            yscrollcommand=y_scroll.set,
-            xscrollcommand=x_scroll.set,
-        )
-        y_scroll.grid(row=0, column=1, sticky="ns")
-        x_scroll.grid(row=1, column=0, sticky="ew")
-
-        self.results_tree.heading("#0", text="項目")
-        self.results_tree.column("#0", width=130, minwidth=100, anchor="w", stretch=False)
-        result_column_labels = {
-            "Visible": "顯示",
-            "Type": "類型",
-            "ID": "編號",
-            "Description": "摘要",
-        }
-        for column in columns:
-            self.results_tree.heading(column, text=result_column_labels.get(column, column))
-        self.results_tree.column("Visible", width=70, minwidth=70, anchor="center", stretch=False)
-        self.results_tree.column("Type", width=90, minwidth=80, anchor="center", stretch=False)
-        self.results_tree.column("ID", width=110, minwidth=80, anchor="center", stretch=False)
-        self.results_tree.column("Description", width=430, minwidth=220, anchor="w")
-
-        self.results_tree.bind("<ButtonRelease-1>", self._on_results_tree_click)
-        self.results_tree.bind("<space>", self._on_results_tree_space)
-        self.results_tree.bind("<Double-1>", self._on_results_tree_double_click)
-        self.results_tree.bind(
-            "<<TreeviewSelect>>",
-            self._update_result_action_states,
-        )
-
-        ttk.Label(
-            frame,
-            text=(
-                "點選「顯示」欄切換結果顯示；雙擊群組可展開/收合；"
-                "雙擊圍令方案可直接編輯，雙擊支撐方案可編輯配置。"
-                "可同時統計多筆圍令與支撐結果。"
-            ),
-        ).pack(fill="x", padx=6, pady=(0, 4))
+        self.result_validation_label.pack(side="left", fill="x", expand=True)
+        self.result_validate_button = ttk.Button(validation_bar, text="結果驗證", command=self._validate_current_results)
+        self.result_validate_button.pack(side="right")
+        self.result_details_button = ttk.Button(validation_bar, text="驗證明細", command=self._show_current_validation_details)
+        self.result_details_button.pack(side="right", padx=6)
 
         self.result_scope_var = tk.StringVar(value="目前沒有顯示中的配置成果。")
         self.result_scope_label = ttk.Label(
-            frame,
+            self.results_footer,
             textvariable=self.result_scope_var,
             foreground="#37474f",
             wraplength=900,
             justify="left",
         )
         self.result_scope_label.pack(fill="x", padx=6, pady=(0, 5))
+        self.results_footer.bind("<Configure>", self._resize_results_footer)
+        self.analysis_notebook.select(self.member_results_tab)
+        self._sync_results_footer()
 
         material_frame = ttk.LabelFrame(material_tab, text="目前顯示方案的材料用量與庫存比較")
         material_frame.pack(fill="both", expand=True, padx=8, pady=8)
         material_frame.rowconfigure(1, weight=1)
         material_frame.columnconfigure(0, weight=1)
+        self.material_assessment_var = tk.StringVar(value="統計範圍：目前顯示方案")
         ttk.Label(
             material_frame,
-            text="統計範圍：目前顯示方案",
+            textvariable=self.material_assessment_var,
             foreground="#455a64",
+            wraplength=900,
         ).grid(row=0, column=0, columnspan=2, sticky="w", padx=6, pady=(4, 2))
 
         material_columns = (
@@ -2398,7 +3120,7 @@ class SupportInputApp:
         ttk.Label(
             excel_export_frame,
             text=(
-                "將「配置結果」中目前勾選顯示的圍令與支撐方案，"
+                "將「構件總覽」中目前選用的圍令與支撐方案，"
                 "匯出為逐根材料明細與材料彙總 Excel。"
             ),
             wraplength=900,
@@ -2416,7 +3138,7 @@ class SupportInputApp:
         ttk.Label(
             dxf_export_frame,
             text=(
-                "將「配置結果」中目前勾選顯示的圍令與支撐方案寫回 DXF。"
+                "將「構件總覽」中目前選用的圍令與支撐方案寫回 DXF。"
                 "右側共用預覽圖仍顯示相同的最終工程模型與配置結果。"
             ),
             wraplength=900,
@@ -2737,6 +3459,9 @@ class SupportInputApp:
             return False
         target_path, is_managed = validated
 
+        if not self._complete_active_edit_before_save():
+            return False
+
         try:
             self._ensure_mutation_allowed()
         except RuntimeError as exc:
@@ -2820,7 +3545,7 @@ class SupportInputApp:
         return True
 
     def _prepare_blank_project_runtime_outcome(self):
-        project_data = ProjectDataModel(
+        project_data = ProjectDataModel.new_project(
             inventory=self._load_default_inventory()
         )
         project_results = ProjectResultModel()
@@ -2911,6 +3636,8 @@ class SupportInputApp:
     def _guard_unsaved_project_changes(self):
         """Resolve dirty state without invoking the requested destination."""
 
+        if not self._complete_active_edit_before_save():
+            return NavigationGuardOutcome.CANCELLED
         if not getattr(self, "project_dirty", False):
             return NavigationGuardOutcome.PROCEED
         decision = messagebox.askyesnocancel(
@@ -2944,9 +3671,10 @@ class SupportInputApp:
         """Perform the destructive New-project continuation."""
 
         self._ensure_mutation_allowed()
+        self._member_draft = None
 
-        self.project_data = ProjectDataModel(inventory=self._load_default_inventory())
-        self.result_items.clear()
+        self.project_data = ProjectDataModel.new_project(inventory=self._load_default_inventory())
+        self._ensure_project_results().clear()
         self.project_result = None
         self.last_calculated_time = None
         self.current_project_path = None
@@ -2961,6 +3689,8 @@ class SupportInputApp:
         self.last_dxf_recovery_summary = None
         self.solver_memory.clear()
         self.support_candidate_cache.clear()
+        self._reset_preview_selection_scope()
+        self._reset_result_history_views()
         for table_name in (
             "walers",
             "struts",
@@ -3365,21 +4095,91 @@ class SupportInputApp:
             unlimited_quantity=UNLIMITED_INVENTORY_QTY,
         )
 
-    def _stage_result_items_outcome(self, result_items):
-        staged_results = copy.deepcopy(self._ensure_project_results())
-        staged_results.result_items = copy.deepcopy(result_items)
-        staged_results.mark_updated(
-            self._build_material_summary_payload(
-                staged_results,
-                self._ensure_project_data(),
-            )
-        )
-        return replace(
-            self._current_runtime_outcome(),
-            project_results=staged_results,
-            project_dirty=True,
-            project_dirty_reason="成果配置已變更",
-        )
+    def _commit_manual_result_outcome(self, outcome):
+        """Adopt prepared fields while preserving the established result owner."""
+        owner = self._ensure_project_results()
+        prepared = outcome.project_results
+        owner_outcome = replace(outcome, project_results=owner)
+        # Everything fallible precedes these plain assignments; no Tk callbacks
+        # or serialization run between layout, metadata, time and dirty commit.
+        owner._legacy_result_items = prepared._legacy_result_items
+        owner._history = prepared._history
+        owner._history_projection_context = prepared._history_projection_context
+        owner.last_calculated_time = prepared.last_calculated_time
+        owner.persisted_payload = prepared.persisted_payload
+        self._commit_runtime_outcome(owner_outcome)
+
+    def _stage_result_model_outcome(self, staged_results):
+        """Prepare canonical result state without copying a mutable UI projection."""
+        from bracing_optimizer.application.result_history import ResultHistory
+        from bracing_optimizer.application.history_input_changes import owners
+        ResultHistory.from_data(staged_results.enable_history().to_data(), owners=owners(self._ensure_project_data()))
+        staged_results.refresh_history_projection(self._ensure_project_data())
+        staged_results.persisted_payload = staged_results.to_payload([])
+        return replace(self._current_runtime_outcome(), project_results=staged_results,
+                       project_dirty=True, project_dirty_reason="成果配置已變更")
+
+    def _show_current_validation_details(self):
+        from bracing_optimizer.application.result_status import validation_details
+        dialog = tk.Toplevel(self.root)
+        dialog.title("目前結果驗證明細")
+        dialog.geometry("900x650")
+        details = scrolledtext.ScrolledText(dialog, wrap="word")
+        details.pack(fill="both", expand=True, padx=12, pady=12)
+        details.insert("1.0", validation_details(self._ensure_project_results()))
+        details.configure(state="disabled")
+
+    def _validate_current_results(self) -> None:
+        """Resolve visible engineering edits before explicit result validation."""
+        if not self._complete_engineering_edits_before_solver():
+            return
+        self._schedule_result_validation()
+
+    def _schedule_result_validation(self):
+        """Run one explicit/adoption validation; late snapshots never self-retry."""
+        from bracing_optimizer.application.result_validation import ValidateProjectResults
+        try:
+            self._ensure_mutation_allowed()
+        except RuntimeError as exc:
+            self.show_result(str(exc))
+            return
+        if hasattr(self, "result_validation_var"):
+            self.result_validation_var.set("結果驗證中；目前方案與勾選保持。")
+        use_case = ValidateProjectResults()
+        try:
+            snapshot = use_case.snapshot(self._ensure_project_data(), self._ensure_project_results())
+        except Exception as exc:
+            LOGGER.exception("Result validation snapshot failed")
+            self.show_result(f"成果已保留，結果驗證無法開始：{exc}")
+            return
+
+        def finish(outcome, error):
+            if error is not None:
+                if hasattr(self, "result_validation_var"):
+                    self.result_validation_var.set("結果驗證執行失敗，請再次執行結果驗證。")
+                self.show_result(f"成果已保留，結果驗證執行失敗：{error}；請再次執行結果驗證。")
+                return
+            if not use_case.commit(self._ensure_project_data(), self._ensure_project_results(), outcome):
+                return
+            self._mark_project_dirty("結果驗證已更新")
+            self._project_after_commit(lambda: self._project_result_adoption())
+
+        def worker():
+            try:
+                outcome, error = use_case.evaluate(snapshot), None
+            except Exception as exc:
+                LOGGER.exception("Result validation failed")
+                outcome, error = None, exc
+            try:
+                self.root.after(0, lambda: finish(outcome, error))
+            except (RuntimeError, tk.TclError):
+                LOGGER.info("Result validation discarded after window close")
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except Exception as exc:
+            LOGGER.exception("Could not start result validation worker")
+            self.show_result(f"成果已保留，結果驗證無法開始：{exc}")
 
     def _project_result_adoption(self, *, selected_id=None, message=None):
         self._refresh_results_tree(selected_id=selected_id)
@@ -3451,6 +4251,7 @@ class SupportInputApp:
         """Adopt an already validated application state, then refresh the UI."""
 
         self._ensure_mutation_allowed()
+        self._member_draft = None
 
         outcome = replace(
             self._current_runtime_outcome(),
@@ -3475,7 +4276,13 @@ class SupportInputApp:
             project_dirty_reason="",
         )
         self._commit_runtime_outcome(outcome)
-        self._project_after_commit(self._project_all_runtime_state)
+        self._reset_preview_selection_scope()
+
+        def refresh_project():
+            self._reset_result_history_views()
+            self._project_all_runtime_state()
+
+        self._project_after_commit(refresh_project)
 
     def _on_results_tree_click(self, event):
         if self.results_tree.identify_region(event.x, event.y) != "cell":
@@ -3645,7 +4452,7 @@ class SupportInputApp:
         ).pack(anchor="e", padx=8, pady=(4, 8))
 
     def _visible_dxf_export_plans(self, legality_rows=None):
-        result_model = ProjectResultModel(result_items=self.result_items)
+        result_model = self._ensure_project_results()
         if legality_rows is None:
             legality_rows = result_model.collect_visible_export_legality()
         legality_by_member = {
@@ -3693,6 +4500,8 @@ class SupportInputApp:
                             str(result_id),
                             legality.valid,
                             legality.reasons,
+                            elevation_status=legality.elevation_status,
+                            validation_state=legality.validation_state,
                         )
                     )
                 continue
@@ -3724,6 +4533,9 @@ class SupportInputApp:
                             str(result_id),
                             legality.valid,
                             legality.reasons,
+                            result_model.support_export_provenance(str(result_id), member_id, result),
+                            legality.elevation_status,
+                            validation_state=legality.validation_state,
                         )
                     )
         return plans
@@ -3754,7 +4566,7 @@ class SupportInputApp:
             return
 
         try:
-            result_model = ProjectResultModel(result_items=self.result_items)
+            result_model = self._ensure_project_results()
             legality_rows = result_model.collect_visible_export_legality()
             detail_rows = result_model.collect_visible_material_details(
                 legality_rows
@@ -3792,11 +4604,14 @@ class SupportInputApp:
             return
 
         try:
+            from bracing_optimizer.application.result_status import status_rows
             report = self.excel_result_exporter.export(
                 output_path,
                 detail_rows,
                 summary_rows,
                 project_name=project_name,
+                status_rows=status_rows(self._ensure_project_data(), result_model),
+                combination=result_model.current_validation["combination"],
             )
         except (ExcelResultExportError, OSError) as exc:
             messagebox.showerror(
@@ -3931,6 +4746,8 @@ class SupportInputApp:
             return
 
         try:
+            from bracing_optimizer.application.result_status import status_rows
+            model = self._ensure_project_results()
             report = export_results_to_dxf(
                 output_path,
                 plans,
@@ -3939,6 +4756,8 @@ class SupportInputApp:
                 self.braces,
                 coordinate_system,
                 export_mode=export_mode,
+                status_rows=status_rows(self._ensure_project_data(), model),
+                combination=model.current_validation["combination"],
                 background_state=(
                     dxf_state if isinstance(dxf_state, Mapping) else None
                 ),
@@ -4068,6 +4887,7 @@ class SupportInputApp:
                 if part:
                     lines.append(f"❌ {part}")
 
+        lines.extend(format_support_issue_details(plan))
         zone_hit = self._find_support_forbidden_zone_hit(plan, config)
         if zone_hit:
             joint, zone_start, zone_end, zone_type = zone_hit
@@ -4087,7 +4907,10 @@ class SupportInputApp:
         neighbor_checks=None,
         solution=None,
         analysis=None,
+        lifecycle=None,
     ):
+        if lifecycle and lifecycle.get("engineering_assessment") == "invalidated":
+            neighbor_checks = ()
         breakdown = dict(getattr(plan, "breakdown", {}) or {})
         short_penalty = breakdown.get("short_penalty", 0.0)
         joint_penalty = breakdown.get("joint_penalty", 0.0)
@@ -4102,12 +4925,11 @@ class SupportInputApp:
         lines = [
             f"支撐：{getattr(plan, 'support_id', '')}",
             f"總長：{self._format_result_value(getattr(config, 'total_length', '無資料'))} mm",
-            f"目標千斤頂區域：{getattr(config, 'target_jack_region', '無資料')}",
+            f"目標千斤頂區域：{config.target_jack_regions}",
             "",
             self._format_support_status(plan, config),
             "",
-            f"千斤頂中心：{self._format_result_value(getattr(plan, 'jack_center', '無資料'))}",
-            f"千斤頂區域：{getattr(plan, 'jack_region_id', '無資料')}",
+            f"千斤頂完整位置：{format_jack_placements(plan)}",
             f"接頭位置：{self._format_result_list(getattr(plan, 'joints', []))}",
             f"餘長(mm)：{self._format_result_value(getattr(plan, 'gap', '無資料'))}",
             "",
@@ -4124,18 +4946,34 @@ class SupportInputApp:
         if neighbor_checks:
             for item in neighbor_checks:
                 relation = item.get("relation", "相鄰支撐")
+                historical_common = item.get("comparison_semantics") is SupportComparisonSemantics.COMMON_REGIONS_V1
+                empty_pair_text = "保存評估無同共同區域配對" if historical_common else "無實際 Jack 配對"
                 lines.extend([
                     f"與{relation}：{item.get('support_id', '')}",
-                    f"千斤頂距離：{self._format_result_value(item.get('distance', '無資料'))} mm",
-                    "✅ 合法" if item.get("ok") else f"❌ 小於規定 {self._format_result_value(item.get('minimum_distance', analysis.minimum_jack_distance))} mm",
+                    "比較資料：已保存快照" if item.get("comparison_source") == "saved" else "比較資料：本次完整投影評估",
+                    f"千斤頂投影間距：{self._format_result_value(item['distance']) + ' mm' if item['distance'] is not None else '不適用（' + empty_pair_text + '）'}",
+                    "不適用：" + empty_pair_text if item["distance"] is None else "✅ 合法" if item.get("ok") else f"❌ 小於規定 {self._format_result_value(item.get('minimum_distance', analysis.minimum_jack_distance))} mm",
                     (
-                        f"區域差異：|{item.get('current_region')} - {item.get('neighbor_region')}| × {self._format_result_value(item.get('region_penalty_weight', analysis.jack_region_penalty_weight))} "
-                        f"= {self._format_result_value(item.get('region_penalty', 0))}"
+                        "歷史共同區域配對；新投影間距規則未重算" if historical_common
+                        else "不分區域比較全部實際 Jack 投影間距；區域差異懲罰：0"
                     ),
                     "",
                 ])
+                for comparison in item.get("comparisons", ()):
+                    lines.append(
+                        f"投影配對：{comparison.first_member_id} piece_index={comparison.first_piece_index}"
+                        f"（局部區{comparison.first_local_region}／{comparison.first_local_center:g} mm；投影{comparison.first_center:g} mm）"
+                        f" ↔ {comparison.second_member_id} piece_index={comparison.second_piece_index}"
+                        f"（局部區{comparison.second_local_region}／{comparison.second_local_center:g} mm；投影{comparison.second_center:g} mm），距離 {comparison.distance:g} mm，"
+                        f"{'合法' if comparison.valid else '不合法'}"
+                    )
         else:
-            lines.append("無相鄰支撐")
+            saved_view = support_comparison_view("", solution, lifecycle=lifecycle)
+            if saved_view is not None and saved_view.spacing_status in ("unassessed", "saved_assessment_inconsistent", "assessment_invalidated"):
+                lines.append("相鄰投影比較未重算或保存證據不足；請參閱比較來源。")
+            else:
+                lines.append("無相鄰支撐")
+                lines.append("Jack 距離：不適用")
             lines.append("")
         lines.extend([
             "【求解器排序分數】",
@@ -4147,8 +4985,11 @@ class SupportInputApp:
             "-" * 50,
             f"排序用總分：{self._format_result_value(analysis.ranking_score)}",
         ])
+        if lifecycle and lifecycle.get("engineering_assessment") == "invalidated":
+            if "【求解器排序分數】" in lines:
+                lines = lines[:lines.index("【求解器排序分數】")]
         if solution is not None:
-            lines.extend(self._format_support_global_analysis_lines(solution))
+            lines.extend(self._format_support_global_analysis_lines(solution, lifecycle=lifecycle))
         return "\n".join(lines)
 
     def _adopt_support_plan_edit(self, item, staged, zoning, support_id):
@@ -4158,26 +4999,65 @@ class SupportInputApp:
         if not staged.changed:
             return False
 
-        item["result"] = staged.solution
-        self._mark_results_updated()
-        selected_id = self._support_plan_iid(zoning, support_id)
-        self._refresh_results_tree(selected_id=selected_id)
-        parent_id = (
-            self.results_tree.parent(selected_id)
-            if self.results_tree.exists(selected_id)
-            else ""
-        )
-        if parent_id:
-            self.results_tree.item(parent_id, open=True)
-        self.update_preview(preserve_view=True)
+        from bracing_optimizer.application.manual_result_history import stage_support_history_edit
+        prepared = stage_support_history_edit(self._ensure_project_data(), self._ensure_project_results(), zoning, staged)
+        if not prepared.changed:
+            return False
+        self._commit_manual_result_outcome(self._stage_result_model_outcome(prepared.project_results))
+        selected_id = self._support_plan_iid(prepared.view_key, support_id)
+
+        def refresh_projection():
+            self._refresh_results_tree(selected_id=selected_id)
+            parent_id = (
+                self.results_tree.parent(selected_id)
+                if self.results_tree.exists(selected_id)
+                else ""
+            )
+            if parent_id:
+                self.results_tree.item(parent_id, open=True)
+            self.update_preview(preserve_view=True)
+
+        self._project_after_commit(refresh_projection)
         return True
 
+    def _stage_support_plan_confirmation(
+        self,
+        zoning,
+        support_id,
+        baseline,
+        pieces,
+    ):
+        """Re-stage current Support input and reject a stale editor session."""
+
+        current_item = self._ensure_project_results().support_item_view(zoning)
+        if not current_item or current_item.get("type") != "support":
+            raise ValueError("正式支撐結果已移除或變更，請重新開啟編輯器。")
+        current_solution = current_item.get("result")
+        current_editing_service = self._support_plan_editing()
+        staged = current_editing_service.stage_edit(current_solution, support_id, pieces)
+        if not current_editing_service.semantic_baseline_matches(
+            current_solution,
+            baseline,
+        ):
+            raise ValueError("正式支撐結果已變更，請重新開啟編輯器。")
+        return current_item, staged
+
+    @staticmethod
+    def _discard_manual_plan_editor(editor):
+        """Close an editor without touching any committed project state."""
+
+        editor.destroy()
+
     def _open_support_plan_editor(self, zoning, support_id):
-        item = self.result_items.get(zoning)
+        item = self._ensure_project_results().support_item_view(zoning)
         solution = item.get("result") if isinstance(item, dict) else None
         editing_service = self._support_plan_editing()
         try:
             context = editing_service.edit_context(solution, support_id)
+            baseline = editing_service.semantic_baseline(
+                solution,
+                support_id,
+            )
         except ValueError as exc:
             messagebox.showwarning("支撐編輯器", str(exc))
             return
@@ -4199,20 +5079,13 @@ class SupportInputApp:
         )
         footer_frame = ttk.Frame(editor)
         footer_frame.pack(side="bottom", fill="x", padx=10, pady=(0, 10))
-        ttk.Button(
-            footer_frame,
-            text="關閉",
-            command=editor.destroy,
-        ).pack(side="right")
-        editor.protocol("WM_DELETE_WINDOW", editor.destroy)
-
         status_var = tk.StringVar(value="狀態：檢查中...")
         ttk.Label(
             editor,
             text=(
                 f"支撐：{support_id}\n"
                 f"總長：{config.total_length} mm\n"
-                f"目標千斤頂區域：{config.target_jack_region}"
+                f"目標千斤頂區域：{config.target_jack_regions}"
             ),
             font=("Microsoft JhengHei", 10, "bold"),
             justify="left",
@@ -4262,7 +5135,14 @@ class SupportInputApp:
         )
         summary_text.pack(fill="both", padx=10, pady=(0, 8))
 
-        editing_entry = {"widget": None}
+        editing_entry = {
+            "widget": None,
+            "row_id": None,
+            "column": None,
+        }
+        input_state = {"valid": True, "committing": False}
+        latest_successful = {"staged": None}
+        action_buttons = []
 
         def normalize_kind(value):
             return self._support_kind_key(value)
@@ -4293,16 +5173,19 @@ class SupportInputApp:
             for index, child in enumerate(tree.get_children(""), start=1):
                 tree.set(child, "index", index)
 
+        def show_error(message):
+            status_var.set(f"狀態：❌ {message}")
+            summary_text.configure(state="normal")
+            summary_text.delete("1.0", "end")
+            summary_text.insert("1.0", str(message))
+            summary_text.configure(state="disabled")
+
         def evaluate_and_refresh():
-            nonlocal solution, plan
             piece_rows = rows()
             if piece_rows is None:
-                status_var.set("狀態：❌ 類型或長度格式錯誤")
-                summary_text.configure(state="normal")
-                summary_text.delete("1.0", "end")
-                summary_text.insert("1.0", "❌ 類型或長度格式錯誤，請修正表格內容。")
-                summary_text.configure(state="disabled")
-                return
+                input_state["valid"] = False
+                show_error("類型或長度格式錯誤，請修正表格內容。")
+                return False
             try:
                 staged = editing_service.stage_edit(
                     solution,
@@ -4310,21 +5193,12 @@ class SupportInputApp:
                     piece_rows,
                 )
             except ValueError as exc:
-                status_var.set(f"狀態：❌ {exc}")
-                summary_text.configure(state="normal")
-                summary_text.delete("1.0", "end")
-                summary_text.insert("1.0", str(exc))
-                summary_text.configure(state="disabled")
-                return
+                input_state["valid"] = False
+                show_error(exc)
+                return False
 
-            solution = staged.solution
-            plan = staged.plan
-            self._adopt_support_plan_edit(
-                item,
-                staged,
-                zoning,
-                support_id,
-            )
+            input_state["valid"] = True
+            latest_successful["staged"] = staged
             new_plan = staged.plan
             input_error = (
                 None
@@ -4346,10 +5220,12 @@ class SupportInputApp:
                 new_plan,
                 config,
                 neighbor_checks,
-                solution=solution,
+                solution=staged.solution,
                 analysis=staged.analysis,
+                lifecycle=item.get("lifecycle") if not staged.changed or not staged.complete_assessment else None,
             ))
             summary_text.configure(state="disabled")
+            return True
 
         def add_piece(kind, length):
             index = len(tree.get_children("")) + 1
@@ -4381,28 +5257,61 @@ class SupportInputApp:
             evaluate_and_refresh()
 
         default_steel_length = options.default_steel_length
-        ttk.Button(
+        add_steel_button = ttk.Button(
             button_frame,
             text="新增鋼材",
             command=lambda: add_piece("steel", default_steel_length),
-        ).pack(side="left", padx=(0, 5))
-        ttk.Button(button_frame, text="新增調整塊", command=lambda: add_piece("shim", options.default_shim_length)).pack(side="left", padx=5)
-        ttk.Button(button_frame, text="新增千斤頂", command=lambda: add_piece("jack", options.jack_length)).pack(side="left", padx=5)
-        ttk.Button(button_frame, text="刪除構件", command=delete_piece).pack(side="left", padx=5)
-        ttk.Button(button_frame, text="上移", command=lambda: move_piece(-1)).pack(side="left", padx=5)
-        ttk.Button(button_frame, text="下移", command=lambda: move_piece(1)).pack(side="left", padx=5)
+        )
+        add_steel_button.pack(side="left", padx=(0, 5))
+        add_shim_button = ttk.Button(
+            button_frame,
+            text="新增調整塊",
+            command=lambda: add_piece("shim", options.default_shim_length),
+        )
+        add_shim_button.pack(side="left", padx=5)
+        add_jack_button = ttk.Button(
+            button_frame,
+            text="新增千斤頂",
+            command=lambda: add_piece("jack", options.jack_length),
+        )
+        add_jack_button.pack(side="left", padx=5)
+        delete_button = ttk.Button(
+            button_frame,
+            text="刪除構件",
+            command=delete_piece,
+        )
+        delete_button.pack(side="left", padx=5)
+        move_up_button = ttk.Button(
+            button_frame,
+            text="上移",
+            command=lambda: move_piece(-1),
+        )
+        move_up_button.pack(side="left", padx=5)
+        move_down_button = ttk.Button(
+            button_frame,
+            text="下移",
+            command=lambda: move_piece(1),
+        )
+        move_down_button.pack(side="left", padx=5)
+        action_buttons.extend([
+            add_steel_button,
+            add_shim_button,
+            add_jack_button,
+            delete_button,
+            move_up_button,
+            move_down_button,
+        ])
 
         def finish_edit(row_id, column, widget):
             if not widget.winfo_exists():
-                return
+                return input_state["valid"]
             value = widget.get().strip()
-            widget.destroy()
-            editing_entry["widget"] = None
             if column == "type":
                 normalized = normalize_kind(value)
                 if normalized not in ("steel", "shim", "jack"):
+                    input_state["valid"] = False
                     messagebox.showerror("輸入錯誤", "類型必須是鋼材、調整塊或千斤頂。", parent=editor)
-                    return
+                    return False
                 tree.set(row_id, "type", self._support_kind_label(normalized))
                 if normalized == "jack":
                     tree.set(row_id, "length", options.jack_length)
@@ -4414,32 +5323,50 @@ class SupportInputApp:
                 kind = normalize_kind(tree.set(row_id, "type"))
                 if kind == "jack":
                     tree.set(row_id, "length", options.jack_length)
-                    evaluate_and_refresh()
-                    return
                 try:
                     length = int(round(float(value)))
                 except ValueError:
+                    input_state["valid"] = False
                     messagebox.showerror("輸入錯誤", "長度(mm) 必須是數字。", parent=editor)
-                    return
+                    return False
                 if length <= 0:
+                    input_state["valid"] = False
                     messagebox.showerror("輸入錯誤", "長度(mm) 必須大於 0。", parent=editor)
-                    return
+                    return False
                 if kind == "steel" and length not in allowed_steel_lengths:
+                    input_state["valid"] = False
                     messagebox.showerror(
                         "輸入錯誤",
                         f"鋼材長度必須存在於可用鋼材長度：{allowed_steel_lengths}",
                         parent=editor,
                     )
-                    return
+                    return False
                 if kind == "shim" and length not in options.shim_lengths:
+                    input_state["valid"] = False
                     messagebox.showerror(
                         "輸入錯誤",
                         f"調整塊長度必須存在於可用調整塊長度：{list(options.shim_lengths)}",
                         parent=editor,
                     )
-                    return
+                    return False
                 tree.set(row_id, "length", length)
-            evaluate_and_refresh()
+            widget.destroy()
+            editing_entry.update({
+                "widget": None,
+                "row_id": None,
+                "column": None,
+            })
+            return evaluate_and_refresh()
+
+        def finish_active_edit():
+            widget = editing_entry["widget"]
+            if widget is None or not widget.winfo_exists():
+                return input_state["valid"]
+            return finish_edit(
+                editing_entry["row_id"],
+                editing_entry["column"],
+                widget,
+            )
 
         def start_edit(event):
             if tree.identify_region(event.x, event.y) != "cell":
@@ -4456,7 +5383,8 @@ class SupportInputApp:
             if not bbox:
                 return
             if editing_entry["widget"] is not None and editing_entry["widget"].winfo_exists():
-                editing_entry["widget"].destroy()
+                if not finish_active_edit():
+                    return
             x, y, width, height = bbox
             if column == "type":
                 widget = ttk.Combobox(tree, values=("鋼材", "調整塊", "千斤頂"), state="readonly")
@@ -4473,11 +5401,84 @@ class SupportInputApp:
             widget.bind("<FocusOut>", lambda _event: finish_edit(row_id, column, widget))
             if isinstance(widget, ttk.Combobox):
                 widget.bind("<<ComboboxSelected>>", lambda _event: finish_edit(row_id, column, widget))
-            editing_entry["widget"] = widget
+            editing_entry.update({
+                "widget": widget,
+                "row_id": row_id,
+                "column": column,
+            })
+
+        def discard():
+            self._discard_manual_plan_editor(editor)
+
+        def confirm():
+            if input_state["committing"]:
+                return
+            if not finish_active_edit():
+                return
+            piece_rows = rows()
+            if piece_rows is None:
+                input_state["valid"] = False
+                show_error("類型或長度格式錯誤，請修正表格內容。")
+                return
+            try:
+                current_item, staged = self._stage_support_plan_confirmation(
+                    zoning,
+                    support_id,
+                    baseline,
+                    piece_rows,
+                )
+            except ValueError as exc:
+                show_error(exc)
+                messagebox.showwarning("無法確認支撐修改", str(exc), parent=editor)
+                return
+            if not staged.changed:
+                editor.destroy()
+                return
+
+            input_state["committing"] = True
+            for button in action_buttons:
+                button.configure(state="disabled")
+            try:
+                self._adopt_support_plan_edit(
+                    current_item,
+                    staged,
+                    zoning,
+                    support_id,
+                )
+            except Exception as exc:
+                if current_item.get("result") is staged.solution:
+                    editor.destroy()
+                    messagebox.showerror(
+                        "結果已提交但畫面更新失敗",
+                        str(exc),
+                        parent=self.root,
+                    )
+                else:
+                    input_state["committing"] = False
+                    for button in action_buttons:
+                        button.configure(state="normal")
+                    show_error(exc)
+                return
+            editor.destroy()
 
         tree.bind("<Double-1>", start_edit)
         refresh_rows(self._support_plan_piece_rows(plan))
         evaluate_and_refresh()
+
+        cancel_button = ttk.Button(
+            footer_frame,
+            text="取消",
+            command=discard,
+        )
+        cancel_button.pack(side="right")
+        confirm_button = ttk.Button(
+            footer_frame,
+            text="確認",
+            command=confirm,
+        )
+        confirm_button.pack(side="right", padx=(0, 8))
+        action_buttons.extend([confirm_button, cancel_button])
+        editor.protocol("WM_DELETE_WINDOW", discard)
 
     def _open_waler_plan_editor(self, result_id):
         item = self.result_items.get(result_id)
@@ -4486,6 +5487,12 @@ class SupportInputApp:
 
         result = item.get("result") or {}
         plan = result.get("selected_plan") or {}
+        editing_service = WalerPlanEditing(self._ensure_project_data())
+        try:
+            baseline = editing_service.semantic_baseline(result_id, result)
+        except (TypeError, ValueError) as exc:
+            messagebox.showwarning("圍令方案編輯", str(exc), parent=self.root)
+            return
         waler_id = str(result.get("waler_id", "")).strip()
         option_index = result.get("option_index")
         option_label = (
@@ -4519,18 +5526,12 @@ class SupportInputApp:
         )
         footer_frame = ttk.Frame(editor)
         footer_frame.pack(side="bottom", fill="x", padx=10, pady=(0, 10))
-        ttk.Button(
-            footer_frame,
-            text="關閉",
-            command=editor.destroy,
-        ).pack(side="right")
-        editor.protocol("WM_DELETE_WINDOW", editor.destroy)
-
         ttk.Label(
             editor,
             text=(
                 "雙擊「料長(mm)」可更換鋼材；也可新增、刪除、上移或下移。"
-                "每次修改都會立即檢查接頭禁止區、完成長度與庫存，並重新計分及更新預覽。"
+                "每次修改都會在編輯器內檢查接頭禁止區、完成長度與庫存並重新計分；"
+                "按下確認後才會更新正式結果與預覽。"
             ),
             wraplength=660,
         ).pack(fill="x", padx=10, pady=(10, 6))
@@ -4571,7 +5572,10 @@ class SupportInputApp:
         )
         summary_text.pack(fill="both", padx=10, pady=(0, 8))
 
-        editing_entry = {"widget": None}
+        editing_entry = {"widget": None, "row_id": None}
+        input_state = {"valid": True, "committing": False}
+        latest_successful = {"staged": None}
+        action_buttons = []
 
         def current_segments():
             values = []
@@ -4595,9 +5599,7 @@ class SupportInputApp:
             for index, child_id in enumerate(tree.get_children(""), start=1):
                 tree.set(child_id, "segment_index", index)
 
-        def update_summary():
-            latest_result = self.result_items.get(result_id, {}).get("result") or {}
-            latest_plan = latest_result.get("selected_plan") or {}
+        def update_summary(latest_result, latest_plan):
             legality = latest_plan.get("legality") or {}
             if legality.get("summary"):
                 status_summary = legality["summary"]
@@ -4650,23 +5652,33 @@ class SupportInputApp:
             summary_text.insert("1.0", "\n".join(lines))
             summary_text.configure(state="disabled")
 
-        def apply_segments(segments):
-            self._apply_waler_plan_segments(result_id, segments)
-            self._refresh_results_tree(selected_id=result_id)
-            parent_id = (
-                self.results_tree.parent(result_id)
-                if self.results_tree.exists(result_id)
-                else ""
-            )
-            if parent_id:
-                self.results_tree.item(parent_id, open=True)
-            self.update_preview(preserve_view=True)
-            update_summary()
+        def show_error(message):
+            status_var.set(f"方案狀態：❌ {message}")
+            status_label.configure(foreground="#c62828")
+            summary_text.configure(state="normal")
+            summary_text.delete("1.0", "end")
+            summary_text.insert("1.0", str(message))
+            summary_text.configure(state="disabled")
+
+        def stage_segments(segments):
+            try:
+                staged = editing_service.stage_edit(result, segments)
+            except ValueError as exc:
+                input_state["valid"] = False
+                show_error(exc)
+                return False
+            input_state["valid"] = True
+            latest_successful["staged"] = staged
+            update_summary(staged.result, staged.plan)
+            return True
 
         def apply_tree_segments():
             segments = current_segments()
-            if segments is not None:
-                apply_segments(segments)
+            if segments is None:
+                input_state["valid"] = False
+                show_error("料長格式錯誤，請修正表格內容。")
+                return False
+            return stage_segments(segments)
 
         def add_segment():
             try:
@@ -4730,54 +5742,70 @@ class SupportInputApp:
             width=10,
         )
         length_selector.pack(side="left", padx=(0, 5))
-        ttk.Button(
+        add_button = ttk.Button(
             button_frame,
             text="新增鋼材",
             command=add_segment,
             state="normal" if allowed_steel_lengths else "disabled",
-        ).pack(side="left", padx=(0, 5))
-        ttk.Button(
+        )
+        add_button.pack(side="left", padx=(0, 5))
+        delete_button = ttk.Button(
             button_frame,
             text="刪除鋼材",
             command=delete_segment,
-        ).pack(side="left", padx=5)
-        ttk.Button(
+        )
+        delete_button.pack(side="left", padx=5)
+        move_up_button = ttk.Button(
             button_frame,
             text="上移",
             command=lambda: move_segment(-1),
-        ).pack(side="left", padx=5)
-        ttk.Button(
+        )
+        move_up_button.pack(side="left", padx=5)
+        move_down_button = ttk.Button(
             button_frame,
             text="下移",
             command=lambda: move_segment(1),
-        ).pack(side="left", padx=5)
+        )
+        move_down_button.pack(side="left", padx=5)
+        action_buttons.extend([
+            add_button,
+            delete_button,
+            move_up_button,
+            move_down_button,
+        ])
 
         def finish_edit(row_id, widget):
             if not widget.winfo_exists():
-                return
+                return input_state["valid"]
             new_value = widget.get().strip()
-            widget.destroy()
-            editing_entry["widget"] = None
             try:
                 parsed = int(round(float(new_value)))
             except ValueError:
+                input_state["valid"] = False
                 messagebox.showerror("輸入錯誤", "料長(mm) 必須是大於 0 的數字", parent=editor)
-                return
+                return False
             if parsed <= 0:
+                input_state["valid"] = False
                 messagebox.showerror("輸入錯誤", "料長(mm) 必須大於 0", parent=editor)
-                return
+                return False
             if parsed not in allowed_steel_lengths:
+                input_state["valid"] = False
                 messagebox.showerror(
                     "輸入錯誤",
                     f"鋼材料長必須存在於可用庫存料長：{allowed_steel_lengths}",
                     parent=editor,
                 )
-                return
-            current_value = int(round(float(tree.set(row_id, "length"))))
-            if parsed == current_value:
-                return
+                return False
             tree.set(row_id, "length", parsed)
-            apply_tree_segments()
+            widget.destroy()
+            editing_entry.update({"widget": None, "row_id": None})
+            return apply_tree_segments()
+
+        def finish_active_edit():
+            widget = editing_entry["widget"]
+            if widget is None or not widget.winfo_exists():
+                return input_state["valid"]
+            return finish_edit(editing_entry["row_id"], widget)
 
         def start_edit(event):
             if tree.identify_region(event.x, event.y) != "cell":
@@ -4790,7 +5818,8 @@ class SupportInputApp:
             if not bbox:
                 return
             if editing_entry["widget"] is not None and editing_entry["widget"].winfo_exists():
-                editing_entry["widget"].destroy()
+                if not finish_active_edit():
+                    return
             x, y, width, height = bbox
             widget = ttk.Combobox(
                 tree,
@@ -4806,11 +5835,78 @@ class SupportInputApp:
                 "<<ComboboxSelected>>",
                 lambda _event: finish_edit(row_id, widget),
             )
-            editing_entry["widget"] = widget
+            editing_entry.update({"widget": widget, "row_id": row_id})
+
+        def discard():
+            self._discard_manual_plan_editor(editor)
+
+        def confirm():
+            if input_state["committing"]:
+                return
+            if not finish_active_edit():
+                return
+            segments = current_segments()
+            if segments is None:
+                input_state["valid"] = False
+                show_error("料長格式錯誤，請修正表格內容。")
+                return
+            try:
+                current_item, staged = self._stage_waler_plan_confirmation(
+                    result_id,
+                    baseline,
+                    segments,
+                )
+            except ValueError as exc:
+                show_error(exc)
+                messagebox.showwarning("無法確認圍令修改", str(exc), parent=editor)
+                return
+            if not staged.changed:
+                editor.destroy()
+                return
+
+            input_state["committing"] = True
+            for button in action_buttons:
+                button.configure(state="disabled")
+            try:
+                self._adopt_waler_plan_edit(
+                    current_item,
+                    staged,
+                    result_id,
+                )
+            except Exception as exc:
+                if current_item.get("result") is staged.result:
+                    editor.destroy()
+                    messagebox.showerror(
+                        "結果已提交但畫面更新失敗",
+                        str(exc),
+                        parent=self.root,
+                    )
+                else:
+                    input_state["committing"] = False
+                    for button in action_buttons:
+                        button.configure(state="normal")
+                    show_error(exc)
+                return
+            editor.destroy()
 
         tree.bind("<Double-1>", start_edit)
         refresh_table(plan.get("segments", []) or [])
-        update_summary()
+        stage_segments(plan.get("segments", []) or [])
+
+        cancel_button = ttk.Button(
+            footer_frame,
+            text="取消",
+            command=discard,
+        )
+        cancel_button.pack(side="right")
+        confirm_button = ttk.Button(
+            footer_frame,
+            text="確認",
+            command=confirm,
+        )
+        confirm_button.pack(side="right", padx=(0, 8))
+        action_buttons.extend([confirm_button, cancel_button])
+        editor.protocol("WM_DELETE_WINDOW", discard)
 
     @staticmethod
     def _result_group_iid(result_type, group_id):
@@ -4863,6 +5959,8 @@ class SupportInputApp:
                 legality = plan.get("legality") or {}
                 is_valid = legality.get("valid", plan.get("valid", False))
                 child_label += f" [已修改] {'✅' if is_valid else '❌'}"
+            if item.get("lifecycle", {}).get("optimization_assessment") == "invalidated":
+                child_label += " [整體判定失效]"
             try:
                 option_sort = int(option_index)
             except (TypeError, ValueError):
@@ -4894,7 +5992,8 @@ class SupportInputApp:
         return {
             "group_iid": self._result_group_iid(result_type or "support", group_id),
             "group_id": group_id,
-            "group_label": group_id,
+            "group_label": (item.get("lifecycle", {}).get("scope_key") or "未分區的保留成果")
+                           if "lifecycle" in item else group_id,
             "child_label": child_label,
             "type_label": "支撐" if result_type == "support" else str(result_type),
             "sort_key": (
@@ -4938,11 +6037,7 @@ class SupportInputApp:
         ]
 
     def _support_plan_visible(self, item, support_id):
-        if not isinstance(item, dict):
-            return False
-        visibility = item.get("support_visibility") or {}
-        support_id = str(support_id)
-        return bool(visibility.get(support_id, item.get("visible", True)))
+        return ProjectResultModel.support_plan_visible(item, support_id)
 
     def _support_group_visible_mark(self, group_items):
         visible_states = []
@@ -4956,6 +6051,28 @@ class SupportInputApp:
         if not any(visible_states):
             return "☐"
         return "▣"
+
+    def _select_history_plan(self, plan_id):
+        self._ensure_mutation_allowed()
+        staged = copy.deepcopy(self._ensure_project_results())
+        record = staged.enable_history().plan_records[plan_id]
+        selected = staged.selected_plan_ids.get(record.member)
+        if not staged.select_plan(*record.member, None if selected == plan_id else plan_id):
+            return
+        outcome = self._stage_result_model_outcome(staged)
+        self._ensure_mutation_allowed()
+        self._commit_runtime_outcome(outcome)
+        self._project_after_commit(lambda: (self._refresh_results_tree(), self.update_preview(preserve_view=True)))
+
+    def _select_history_batch(self, batch_id):
+        self._ensure_mutation_allowed()
+        staged = copy.deepcopy(self._ensure_project_results())
+        if not staged.select_batch(batch_id):
+            return
+        outcome = self._stage_result_model_outcome(staged)
+        self._ensure_mutation_allowed()
+        self._commit_runtime_outcome(outcome)
+        self._project_after_commit(lambda: (self._refresh_results_tree(), self.update_preview(preserve_view=True)))
 
     def _toggle_result_group_visibility(self, group_iid):
         self._ensure_mutation_allowed()
@@ -4992,6 +6109,9 @@ class SupportInputApp:
 
     def _toggle_result_visibility(self, result_id):
         self._ensure_mutation_allowed()
+        model = self._ensure_project_results()
+        if model._history is not None and result_id in model.plan_records:
+            return self._select_history_plan(result_id)
         item = self.result_items.get(result_id)
         if item is None:
             return
@@ -5003,6 +6123,11 @@ class SupportInputApp:
 
     def _toggle_support_plan_visibility(self, zoning, support_id):
         self._ensure_mutation_allowed()
+        model = self._ensure_project_results()
+        if model._history is not None:
+            record = next((record for record in model.plan_records.values()
+                           if record.batch_id == zoning and record.member == ("support", str(support_id))), None)
+            return self._select_history_plan(record.plan_id) if record else None
         item = self.result_items.get(zoning)
         if not item or item.get("type") != "support":
             return
@@ -5043,8 +6168,67 @@ class SupportInputApp:
             result_context=result_context,
         )
 
-    def _apply_waler_plan_segments(self, result_id, segments):
+    def _stage_waler_plan_confirmation(
+        self,
+        result_id,
+        baseline,
+        segments,
+    ):
+        """Re-stage current Waler input and reject a stale editor session."""
+
+        current_item = self.result_items.get(result_id)
+        if not current_item or current_item.get("type") != "waler":
+            raise ValueError("正式圍令結果已移除或變更，請重新開啟編輯器。")
+        current_result = current_item.get("result")
+        current_editing_service = WalerPlanEditing(
+            self._ensure_project_data()
+        )
+        staged = current_editing_service.stage_edit(current_result, segments)
+        if not current_editing_service.semantic_baseline_matches(
+            result_id,
+            current_result,
+            baseline,
+        ):
+            raise ValueError("正式圍令結果已變更，請重新開啟編輯器。")
+        return current_item, staged
+
+    def _adopt_waler_plan_edit(
+        self,
+        item,
+        staged,
+        result_id,
+        *,
+        refresh=True,
+    ):
+        """Commit one changed Waler edit and optionally refresh formal views."""
+
         self._ensure_mutation_allowed()
+        if not staged.changed:
+            return False
+        from bracing_optimizer.application.manual_result_history import stage_waler_history_edit
+        prepared = stage_waler_history_edit(self._ensure_project_data(), self._ensure_project_results(), result_id, staged)
+        if not prepared.changed:
+            return False
+        result_id = prepared.view_key
+        self._commit_manual_result_outcome(self._stage_result_model_outcome(prepared.project_results))
+        if not refresh:
+            return True
+
+        def refresh_projection():
+            self._refresh_results_tree(selected_id=result_id)
+            parent_id = (
+                self.results_tree.parent(result_id)
+                if self.results_tree.exists(result_id)
+                else ""
+            )
+            if parent_id:
+                self.results_tree.item(parent_id, open=True)
+            self.update_preview(preserve_view=True)
+
+        self._project_after_commit(refresh_projection)
+        return True
+
+    def _apply_waler_plan_segments(self, result_id, segments):
         item = self.result_items.get(result_id)
         if not item or item.get("type") != "waler":
             raise ValueError("找不到要修改的圍令方案")
@@ -5052,24 +6236,16 @@ class SupportInputApp:
         if not isinstance(result, dict):
             raise ValueError("圍令方案資料格式不正確")
 
-        waler_id = str(result.get("waler_id", "") or "").strip()
-        base_plan = result.get("selected_plan") or {}
-        ratio_targets = result.get("ratio_targets") or base_plan.get("ratio_targets")
-        edited_plan = self._recalculate_waler_plan(
-            base_plan,
-            segments,
-            ratio_targets=ratio_targets,
-            waler_id=waler_id,
-            result_context=result,
+        staged = WalerPlanEditing(
+            self._ensure_project_data()
+        ).stage_edit(result, segments)
+        self._adopt_waler_plan_edit(
+            item,
+            staged,
+            result_id,
+            refresh=False,
         )
-        edited_plan.pop("custom", None)
-        result["selected_plan"] = edited_plan
-        result["ratio_targets"] = ratio_targets or edited_plan.get("ratio_targets")
-        result["manual_modified"] = True
-        for legacy_key in ("custom", "custom_label", "source_result_id"):
-            result.pop(legacy_key, None)
-        self._mark_results_updated()
-        return edited_plan
+        return staged.plan
 
     def _get_waler_required_length(self, waler_id, result=None):
         return WalerPlanEditing(self._ensure_project_data()).required_length(
@@ -5093,7 +6269,16 @@ class SupportInputApp:
         )
 
     @staticmethod
-    def _format_support_global_analysis_lines(solution):
+    def _format_support_global_analysis_lines(solution, *, lifecycle=None):
+        if solution is None:
+            return ["無支撐成果"]
+        if lifecycle and lifecycle.get("engineering_assessment") == "invalidated":
+            if not lifecycle.get("evaluated_member_ids"):
+                return ["", "完整分區工程檢核不適用；尚無完整分區評估。"]
+            return ["", "原分區整體工程檢核與最佳化判定不再適用；逐支布局保留。",
+                    "原評估涵蓋構件：" + "、".join(lifecycle.get("evaluated_member_ids", ())),
+                    "修改前歷史總分：" + str(getattr(solution, "total_score", "無資料")),
+                    "修改前歷史最小 Jack 間距：" + str(getattr(solution, "min_jack_distance", "無資料"))]
         analysis = SupportPlanEditing.global_analysis(solution)
         counts = analysis.counts
         ratios = analysis.ratios
@@ -5110,13 +6295,28 @@ class SupportInputApp:
         min_distance_text = (
             SupportInputApp._format_result_value(min_distance)
             if min_distance is not None
-            else "無資料"
+            else "不適用"
         )
+        comparison_view = support_comparison_view("", solution)
+        saved_projected = comparison_view.semantics is SupportComparisonSemantics.PROJECTED_SPACING_V1
+        status_text = {
+            "unassessed": "未重算",
+            "historical_common_regions": "歷史共同區域判定；新投影間距規則未重算",
+            "saved_assessment_inconsistent": "保存評估證據不足或矛盾",
+            "no_neighbor": "不適用（無相鄰支撐）",
+            "no_actual_jack_pairs": "不適用（無實際 Jack 配對）",
+            "applicable_comparisons": "合法" if analysis.jack_distance_ok else "不合法",
+        }[analysis.spacing_status]
         lines = [
             "",
+            f"比較來源：{comparison_view.label if comparison_view is not None else '無支撐成果'}",
             "材料比例",
             "類別　實際比例　　　　　　目標比例",
         ]
+        if lifecycle and lifecycle.get("optimization_assessment") == "invalidated":
+            lines.insert(1, "原整體最佳化判定已失效；工程檢核與逐支布局保留。")
+        if not saved_projected:
+            lines.insert(2, "新投影間距規則未重算；以下距離為歷史保存值。")
         for key, label in (("short", "短料"), ("mid", "中料"), ("long", "長料")):
             lines.append(
                 f"{label}　{percent(ratios.get(key, 0.0))}"
@@ -5139,10 +6339,10 @@ class SupportInputApp:
             f"材料比例懲罰：{SupportInputApp._format_result_value(penalty, decimals=2)}",
             f"群組懲罰合計：{SupportInputApp._format_result_value(analysis.jack_region_penalty + penalty, decimals=2)}",
             "",
-            "Jack 距離檢查：",
-            f"最小相鄰 Jack 距離：{min_distance_text} mm",
+            "Jack 投影間距檢查（已保存判定）：" if saved_projected else "Jack 距離檢查（歷史保存值）：",
+            f"最小相鄰 Jack 距離：{min_distance_text + ' mm' if min_distance is not None else min_distance_text}",
             f"規定最小距離：{SupportInputApp._format_result_value(analysis.minimum_jack_distance)} mm",
-            f"狀態：{'合法' if analysis.jack_distance_ok else '不合法'}",
+            f"狀態：{status_text}",
             f"Material Ratio Weight：{weight:.0f}",
         ])
         return lines
@@ -5181,6 +6381,8 @@ class SupportInputApp:
     @classmethod
     def _format_result_details(cls, result_id, item):
         result = item.get("result")
+        from bracing_optimizer.application.result_lifecycle import assessment_view
+        assessment = assessment_view(item)
         if item.get("type") == "waler":
             plan = (result.get("selected_plan") or {}) if isinstance(result, dict) else {}
             option_index = result.get("option_index") if isinstance(result, dict) else None
@@ -5189,6 +6391,8 @@ class SupportInputApp:
             lines = [
                 f"圍令：{result.get('waler_id', result_id) if isinstance(result, dict) else result_id}",
             ]
+            if assessment.label:
+                lines.append(assessment.label)
             lines.extend(cls._solver_diagnostic_summary_lines(
                 result.get("search_diagnostics") if isinstance(result, dict) else None
             ))
@@ -5222,13 +6426,20 @@ class SupportInputApp:
             f"總分：{cls._format_result_value(getattr(result, 'total_score', '無資料'), decimals=2)}",
             f"整體是否合法：{'是' if getattr(result, 'valid', False) else '否'}",
         ]
-        lines.extend(cls._solver_diagnostic_summary_lines(
-            getattr(result, "search_diagnostics", None)
-        ))
+        if assessment.label:
+            lines = [f"分區：{item.get('lifecycle', {}).get('scope_key', result_id) or '未分區的保留成果'}",
+                     f"保留支撐數量：{len(plans)}", assessment.label]
+            if assessment.engineering_applicable:
+                lines.extend([
+                    f"完整分區工程檢核：{'合法' if getattr(result, 'valid', False) else '不合法'}",
+                    f"保存總分（尚未重新最佳化）：{cls._format_result_value(getattr(result, 'total_score', 0), decimals=2)}",
+                ])
+        if assessment.optimization_applicable:
+            lines.extend(cls._solver_diagnostic_summary_lines(getattr(result, "search_diagnostics", None)))
         reason = str(getattr(result, "reason", "") or "").strip()
         if reason:
-            lines.append(f"說明：{reason}")
-        lines.extend(cls._format_support_global_analysis_lines(result))
+            lines.append(f"{'說明' if assessment.engineering_applicable else '修改前歷史說明'}：{reason}")
+        lines.extend(cls._format_support_global_analysis_lines(result, lifecycle=item.get("lifecycle")))
 
         piece_names = {"steel": "鋼材", "shim": "調整塊", "jack": "千斤頂"}
         for index, plan in enumerate(plans, start=1):
@@ -5246,22 +6457,41 @@ class SupportInputApp:
                 "",
                 "-" * 56,
                 f"支撐 {index}：{getattr(plan, 'support_id', '')}",
+                f"材料規格：{getattr(plan, 'material_spec', '') or '空白（原備援）'}",
                 f"鋼材排列：{arrangement}",
                 f"鋼材 (mm)：{cls._format_result_list(steel_lengths)}",
                 f"調整塊 (mm)：{cls._format_result_list(shim_lengths)}",
                 f"千斤頂 (mm)：{cls._format_result_list(jack_lengths)}",
                 f"接頭位置 (mm)：{cls._format_result_list(getattr(plan, 'joints', []))}",
-                f"分數：{cls._format_result_value(getattr(plan, 'score', '無資料'), decimals=2)}",
+                f"{'分數' if assessment.optimization_applicable else '保存分數（尚未重新最佳化）'}：{cls._format_result_value(getattr(plan, 'score', '無資料'), decimals=2)}",
                 f"是否合法：{'是' if plan_valid else '否'}",
-                f"千斤頂區域：{getattr(plan, 'jack_region_id', '無資料')}",
+                f"千斤頂完整位置：{format_jack_placements(plan)}",
             ])
+            from bracing_optimizer.application.elevation_rule_evidence import elevation_status
+            lines.append(elevation_status(item, getattr(plan, 'support_id', '')) or '已依高程規則驗證')
             plan_reason = str(getattr(plan, "reason", "") or "").strip()
+            origin = dict(assessment.origins).get(getattr(plan, "support_id", ""), "unknown")
+            lines.append("來源：" + {"manual": "人工修改", "automatic": "自動產生", "unknown": "來源未知"}[origin])
             if plan_reason:
                 lines.append(f"不合法原因：{plan_reason}")
+            lines.extend(format_support_issue_details(plan))
         return "\n".join(lines)
 
     def _refresh_results_tree(self, selected_id=None):
         if not hasattr(self, "results_tree"):
+            return
+
+        if hasattr(self, "history_panel"):
+            model = self._ensure_project_results()
+            model.enable_history()
+            model.refresh_history_projection(self._ensure_project_data())
+            self.history_panel.refresh()
+            self.batch_history_panel.refresh()
+            from bracing_optimizer.application.result_status import status_text
+            combination = model.current_validation["combination"]
+            self.result_validation_var.set(f"目前組合：{status_text(combination)}　{combination.get('reason', '')}")
+            self._update_material_summary()
+            self._update_result_action_states()
             return
 
         open_groups = {
@@ -5319,6 +6549,10 @@ class SupportInputApp:
                     for item in group_items
                 )
                 description = f"{support_count} 支支撐"
+                from bracing_optimizer.application.result_lifecycle import assessment_view
+                scope_states = [assessment_view(item).label for item in group_items if assessment_view(item).label]
+                if scope_states:
+                    description += "；" + "；".join(dict.fromkeys(scope_states))
                 visible_mark = self._support_group_visible_mark(group_items)
             else:
                 visible_mark = self._result_group_visible_mark(group_items)
@@ -5347,19 +6581,22 @@ class SupportInputApp:
                         if not support_id:
                             continue
                         plan_valid = bool(getattr(plan, "valid", False)) and not getattr(plan, "reason", "")
+                        from bracing_optimizer.application.elevation_rule_evidence import elevation_status
+                        elevation_label = elevation_status(item, support_id)
                         self.results_tree.insert(
                             group_iid,
                             "end",
                             iid=self._support_plan_iid(result_id, support_id),
-                            text=support_id,
+                            text=support_id + (" [人工修改]" if item.get("lifecycle", {}).get("support_plan_origins", {}).get(support_id) == "manual" else ""),
                             values=(
                                 "☑" if self._support_plan_visible(item, support_id) else "☐",
                                 info["type_label"],
                                 support_id,
                                 (
                                     f"單體分數：{self._format_result_value(getattr(plan, 'score', '無資料'), decimals=2)}；"
-                                    f"千斤頂：{self._format_result_value(getattr(plan, 'jack_center', '無資料'))}；"
+                                    f"千斤頂：{format_jack_placements(plan)}；"
                                     f"合法：{'是' if plan_valid else '否'}"
+                                    + ('；' + elevation_label if elevation_label else '')
                                 ),
                             ),
                         )
@@ -5410,12 +6647,20 @@ class SupportInputApp:
             self.notebook.select(self.results_tab)
         if hasattr(self, "analysis_notebook") and hasattr(
             self,
-            "configuration_results_tab",
+            "member_results_tab",
         ):
-            self.analysis_notebook.select(self.configuration_results_tab)
+            self.analysis_notebook.select(self.member_results_tab)
+
+    def _reset_result_history_views(self):
+        for name in ("history_panel", "batch_history_panel"):
+            panel = getattr(self, name, None)
+            if panel is not None:
+                panel.reset_view()
 
     def _describe_result_item(self, item):
         result = item.get("result")
+        from bracing_optimizer.application.result_lifecycle import assessment_view
+        assessment = assessment_view(item)
         if item.get("type") == "waler":
             plan = (result.get("selected_plan") or {}) if isinstance(result, dict) else {}
             score = self._format_result_value(plan.get("score", "無資料"), decimals=2)
@@ -5449,9 +6694,12 @@ class SupportInputApp:
             return (
                 f"{modified_text}總分：{score}；接頭：{joint_count}；"
                 f"材料種類：{distinct_groups}；購買數：{buy_count}{search_text}"
+                + ("；" + assessment.label if assessment.label else "")
             )
 
         plans = getattr(result, "plans", [])
+        if assessment.partial or not assessment.engineering_applicable or not assessment.optimization_applicable:
+            return f"保留支撐數量={len(plans)}；{assessment.label}"
         total_score = getattr(result, "total_score", 0.0)
         valid = getattr(result, "valid", False)
         diagnostics = ProjectResultModel.solver_diagnostic_view(
@@ -5467,6 +6715,7 @@ class SupportInputApp:
         return (
             f"支撐數量={len(plans)}；總分={total_score:.1f}；"
             f"合法={'是' if valid else '否'}{search_text}"
+            + ('；' + assessment.elevation_status if assessment.elevation_status else '')
         )
 
     _material_length_key = staticmethod(
@@ -5474,9 +6723,7 @@ class SupportInputApp:
     )
 
     def _collect_visible_material_usage(self):
-        return ProjectResultModel(
-            result_items=self.result_items,
-        ).collect_visible_material_usage()
+        return self._ensure_project_results().collect_visible_material_usage()
 
     def _collect_inventory_quantities(self):
         return ProjectResultModel.collect_inventory_quantities(self.inventory)
@@ -5491,6 +6738,15 @@ class SupportInputApp:
     def _update_material_summary(self):
         if not hasattr(self, "material_summary_tree"):
             return
+
+        if hasattr(self, "material_assessment_var"):
+            model = self._ensure_project_results()
+            if model._history is not None:
+                from bracing_optimizer.application.result_status import status_text
+                combo = model.current_validation["combination"]
+                self.material_assessment_var.set(f"統計範圍：目前勾選方案；組合 {status_text(combo)}\n{combo.get('reason', '')}")
+            else:
+                self.material_assessment_var.set("統計範圍：目前顯示方案；舊版結果，請執行結果驗證。")
 
         children = self.material_summary_tree.get_children()
         if children:
@@ -5527,122 +6783,281 @@ class SupportInputApp:
                 tags=tags,
             )
 
-    def _store_result_item(self, result_id, result_type, result, *, message=None):
-        self._ensure_mutation_allowed()
+    def _store_result_item(self, result_id, result_type, result, *, message=None, adoption_event_id=None):
+        self._ensure_calculation_allowed()
         staged_results = copy.deepcopy(self._ensure_project_results())
-        if not staged_results.store_item(
-            result_id,
-            result_type,
-            result,
-        ):
+        if not staged_results.store_item(result_id, result_type, result, adoption_event_id=adoption_event_id):
             return False
-        result_id = str(result_id).strip()
-        outcome = self._stage_result_items_outcome(staged_results.result_items)
-        item = outcome.project_results.result_items[result_id]
-        group_iid = self._get_result_tree_info(result_id, item)["group_iid"]
+        outcome = self._stage_result_model_outcome(staged_results)
+        batch = max(staged_results.batches.values(), key=lambda value: value.sequence)
+        view_key = batch.batch_id if result_type == "support" else batch.plan_ids[0]
+        item = staged_results.result_items[view_key]
+        group_iid = self._get_result_tree_info(view_key, item)["group_iid"]
         self._commit_runtime_outcome(outcome)
-        self._project_after_commit(
-            lambda: self._project_result_adoption(
-                selected_id=group_iid,
-                message=message,
-            )
-        )
+        self._schedule_result_validation()
+        self._project_after_commit(lambda: self._project_result_adoption(selected_id=group_iid, message=message))
         return True
 
     def _build_preview(self, parent):
-        self._preview_scroll_after_id = None
-        self._preview_interaction_artist_states = None
-        self.preview_interaction = CADViewInteractionController()
-        self._preview_pan_pixels_per_data = None
-        self._preview_selection_targets = []
-        self._preview_selected_key = ""
-        self._preview_selection_overlay = []
-        self.figure = Figure(figsize=(7, 6), dpi=100)
-        self.ax = self.figure.add_subplot(111)
-        self.ax.set_title("開挖支撐系統輸入預覽")
-        self.ax.set_xlabel("X")
-        self.ax.set_ylabel("Y")
-        self.ax.grid(True)
-        self.ax.set_aspect("equal", adjustable="datalim")
-        self.ax.format_coord = self._format_preview_coordinates
+        self._preview_host = ttk.Frame(parent)
+        self._preview_host.pack(fill="both", expand=True)
+        surface = self._create_preview_surface(
+            self._preview_host,
+            owner=self.root,
+            figsize=(7, 6),
+            include_open_button=True,
+            pack_surface=True,
+            active=True,
+        )
+        self._embedded_preview_surface = surface
+        self._active_preview_surface = surface
+        self._preview_host_mode = self.PREVIEW_EMBEDDED_ACTIVE
+        self._bind_preview_aliases(surface)
 
-        self.preview_counts_text = self.ax.text(
+    def _create_preview_surface(
+        self,
+        parent,
+        *,
+        owner,
+        figsize,
+        include_open_button=False,
+        pack_surface=True,
+        active=False,
+        generation=None,
+    ):
+        container = ttk.Frame(parent)
+        if pack_surface:
+            container.pack(fill="both", expand=True)
+        figure = Figure(figsize=(7, 6), dpi=100)
+        figure.set_size_inches(*figsize, forward=False)
+        ax = figure.add_subplot(111)
+        ax.set_title("開挖支撐系統輸入預覽")
+        ax.set_xlabel("X")
+        ax.set_ylabel("Y")
+        ax.grid(True)
+        ax.set_aspect("equal", adjustable="box")
+        ax.format_coord = self._format_preview_coordinates
+        counts_text = ax.text(
             0.01,
             0.99,
             "",
-            transform=self.ax.transAxes,
+            transform=ax.transAxes,
             verticalalignment="top",
             horizontalalignment="left",
             fontsize=10,
             bbox={"facecolor": "white", "alpha": 0.8, "edgecolor": "black"},
         )
-
-        self.canvas = FigureCanvasTkAgg(self.figure, master=parent)
-        self.ax.plot([0, 100], [0, 100], color="red")
-        self.canvas.draw()
-        self._capture_preview_home_view()
-        self.preview_toolbar = PreviewNavigationToolbar(
-            self.canvas,
-            parent,
-            pack_toolbar=False,
-            export_callback=self._export_preview_image,
-            zoom_getter=self._get_preview_zoom_percent,
+        canvas = FigureCanvasTkAgg(figure, master=container)
+        surface = MainPreviewSurface(
+            figure=figure,
+            ax=ax,
+            canvas=canvas,
+            owner=owner,
+            container=container,
+            active=active,
+            staged=not active,
         )
-        self.preview_toolbar.update()
-        self.preview_toolbar.pack(side="bottom", fill="x", padx=8, pady=(0, 4))
-        self.canvas.get_tk_widget().pack(
+        if generation is not None:
+            surface.generation = generation
+        surface.counts_text = counts_text
+        toolbar = PreviewNavigationToolbar(
+            canvas,
+            container,
+            pack_toolbar=False,
+            export_callback=lambda: self._export_preview_image(surface),
+            zoom_getter=surface.zoom_percent,
+            open_window_callback=(
+                self._open_preview_popout if include_open_button else None
+            ),
+        )
+        surface.toolbar = toolbar
+        toolbar.update()
+        toolbar.pack(side="bottom", fill="x", padx=8, pady=(0, 4))
+        canvas.get_tk_widget().pack(
             side="top",
             fill="both",
             expand=True,
             padx=8,
             pady=(8, 4),
         )
-        self.canvas.mpl_connect("scroll_event", self._on_preview_scroll)
-        self.canvas.mpl_connect("button_press_event", self._on_preview_button_press)
-        self.canvas.mpl_connect("motion_notify_event", self._on_preview_motion)
-        self.canvas.mpl_connect("button_release_event", self._on_preview_button_release)
-        self.preview_toolbar.push_current()
+        canvas.draw()
+        surface.set_home(surface.current_viewport())
+        surface.connect(
+            "scroll_event",
+            lambda event, callback_generation=surface.generation: self._on_preview_scroll(
+                event,
+                surface,
+                generation=callback_generation,
+            ),
+        )
+        surface.connect(
+            "button_press_event",
+            lambda event, callback_generation=surface.generation: self._on_preview_button_press(
+                event,
+                surface,
+                generation=callback_generation,
+            ),
+        )
+        surface.connect(
+            "motion_notify_event",
+            lambda event, callback_generation=surface.generation: self._on_preview_motion(
+                event,
+                surface,
+                generation=callback_generation,
+            ),
+        )
+        surface.connect(
+            "button_release_event",
+            lambda event, callback_generation=surface.generation: self._on_preview_button_release(
+                event,
+                surface,
+                generation=callback_generation,
+            ),
+        )
+        toolbar.push_current()
+        return surface
+
+    def _sync_embedded_preview_aliases(self):
+        """Compatibility hook retained for older call sites.
+
+        Aliases follow the committed active surface, not the embedded slot.
+        """
+
+        self._bind_preview_aliases(self._resolve_preview_surface())
+
+    def _bind_preview_aliases(self, surface):
+        if surface is None or surface.disposed:
+            values = (None,) * 13
+        else:
+            values = (
+                surface.figure,
+                surface.ax,
+                surface.canvas,
+                surface.toolbar,
+                surface.interaction,
+                surface.counts_text,
+                surface.home_xlim,
+                surface.home_ylim,
+                surface.selection_targets,
+                surface.selection_overlay,
+                surface.interaction_artist_states,
+                surface.pan_pixels_per_data,
+                surface.after_ids.get("scroll"),
+            )
+        (
+            self.figure,
+            self.ax,
+            self.canvas,
+            self.preview_toolbar,
+            self.preview_interaction,
+            self.preview_counts_text,
+            self._preview_home_xlim,
+            self._preview_home_ylim,
+            self._preview_selection_targets,
+            self._preview_selection_overlay,
+            self._preview_interaction_artist_states,
+            self._preview_pan_pixels_per_data,
+            self._preview_scroll_after_id,
+        ) = values
+
+    def _active_preview_surfaces(self):
+        surface = getattr(self, "_active_preview_surface", None)
+        if surface is None or surface.disposed or not surface.active:
+            return ()
+        return (surface,)
+
+    def _resolve_preview_surface(self, surface=None):
+        if surface is not None:
+            return None if surface.disposed else surface
+        return self._resolve_active_preview_surface()
+
+    def _resolve_active_preview_surface(self):
+        surfaces = self._active_preview_surfaces()
+        return surfaces[0] if surfaces else None
+
+    def _preview_surface_is_committed(self, surface):
+        return (
+            surface is not None
+            and surface is getattr(self, "_active_preview_surface", None)
+            and surface.active
+            and not surface.disposed
+            and self._preview_host_mode != self.PREVIEW_CLOSING
+        )
+
+    def _capture_preview_snapshot(self, surface=None):
+        resolved = self._resolve_preview_surface(surface)
+        if resolved is None or resolved.disposed:
+            return None
+        try:
+            return self._validated_preview_snapshot(resolved.current_viewport())
+        except Exception:
+            return None
+
+    @staticmethod
+    def _validated_preview_snapshot(viewport):
+        try:
+            xlim = tuple(float(value) for value in viewport[0])
+            ylim = tuple(float(value) for value in viewport[1])
+        except (IndexError, TypeError, ValueError):
+            return None
+        values = (*xlim, *ylim)
+        if (
+            len(xlim) != 2
+            or len(ylim) != 2
+            or not all(math.isfinite(value) for value in values)
+            or math.isclose(xlim[0], xlim[1])
+            or math.isclose(ylim[0], ylim[1])
+        ):
+            return None
+        return xlim, ylim
+
+    def _remember_committed_preview_snapshot(self, surface=None):
+        resolved = self._resolve_preview_surface(surface)
+        if not self._preview_surface_is_committed(resolved):
+            return
+        snapshot = self._capture_preview_snapshot(resolved)
+        if snapshot is not None:
+            self._preview_last_committed_snapshot = snapshot
 
     @staticmethod
     def _format_preview_coordinates(x, y):
         return f"X={x:.0f}  Y={y:.0f}"
 
-    def _capture_preview_home_view(self):
-        self._preview_home_xlim = tuple(self.ax.get_xlim())
-        self._preview_home_ylim = tuple(self.ax.get_ylim())
+    def _capture_preview_home_view(self, surface=None):
+        resolved = self._resolve_preview_surface(surface)
+        if resolved is None or not self._preview_surface_is_committed(resolved):
+            return
+        resolved.set_home(resolved.current_viewport())
+        self._bind_preview_aliases(resolved)
+        self._remember_committed_preview_snapshot(resolved)
 
-    def _get_preview_zoom_percent(self):
-        home_xlim = getattr(self, "_preview_home_xlim", self.ax.get_xlim())
-        home_ylim = getattr(self, "_preview_home_ylim", self.ax.get_ylim())
-        current_xlim = self.ax.get_xlim()
-        current_ylim = self.ax.get_ylim()
+    def _get_preview_zoom_percent(self, surface=None):
+        resolved = self._resolve_preview_surface(surface)
+        if resolved is not None:
+            return resolved.zoom_percent()
+        return 100.0
 
-        home_width = abs(home_xlim[1] - home_xlim[0])
-        home_height = abs(home_ylim[1] - home_ylim[0])
-        current_width = abs(current_xlim[1] - current_xlim[0])
-        current_height = abs(current_ylim[1] - current_ylim[0])
-        if min(home_width, home_height, current_width, current_height) <= 0:
-            return 100.0
-        return math.sqrt(
-            (home_width / current_width) * (home_height / current_height)
-        ) * 100.0
-
-    def _begin_preview_interaction(self):
+    def _begin_preview_interaction(self, surface=None):
         """互動期間暫時隱藏文字、標註框與圖例以降低重畫成本。"""
-        if self._preview_interaction_artist_states is not None:
+        resolved = self._resolve_preview_surface(surface)
+        if not self._preview_surface_is_committed(resolved):
+            return
+        ax = resolved.ax
+        existing = resolved.interaction_artist_states
+        if existing is not None:
             return
 
-        artists = list(self.ax.texts)
+        artists = list(ax.texts)
         artists.extend([
-            self.ax.title,
-            self.ax.xaxis.label,
-            self.ax.yaxis.label,
-            self.ax.xaxis.get_offset_text(),
-            self.ax.yaxis.get_offset_text(),
+            ax.title,
+            ax.xaxis.label,
+            ax.yaxis.label,
+            ax.xaxis.get_offset_text(),
+            ax.yaxis.get_offset_text(),
         ])
-        artists.extend(self.ax.get_xticklabels())
-        artists.extend(self.ax.get_yticklabels())
-        legend = self.ax.get_legend()
+        artists.extend(ax.get_xticklabels())
+        artists.extend(ax.get_yticklabels())
+        legend = ax.get_legend()
         if legend is not None:
             artists.append(legend)
 
@@ -5655,29 +7070,39 @@ class SupportInputApp:
             seen.add(artist_id)
             states.append((artist, artist.get_visible()))
             artist.set_visible(False)
-        self._preview_interaction_artist_states = states
+        resolved.interaction_artist_states = states
+        self._bind_preview_aliases(resolved)
 
-    def _begin_preview_pan_interaction(self):
+    def _begin_preview_pan_interaction(self, surface=None):
         """開始平移時接管尚未結束的滾輪互動，避免計時器提早恢復標註。"""
-        self._cancel_preview_scroll_redraw()
-        self._begin_preview_interaction()
+        self._cancel_preview_scroll_redraw(surface)
+        self._begin_preview_interaction(surface)
 
-    def _end_preview_interaction(self, redraw=True):
-        states = self._preview_interaction_artist_states
+    def _end_preview_interaction(self, redraw=True, surface=None):
+        resolved = self._resolve_preview_surface(surface)
+        if resolved is None or resolved.disposed:
+            return
+        states = resolved.interaction_artist_states
         if states is None:
             return
-        self._preview_interaction_artist_states = None
+        resolved.interaction_artist_states = None
         for artist, was_visible in states:
-            artist.set_visible(was_visible)
+            try:
+                artist.set_visible(was_visible)
+            except Exception:
+                pass
         if redraw:
-            self.canvas.draw_idle()
+            resolved.canvas.draw_idle()
+        if self._preview_surface_is_committed(resolved):
+            self._bind_preview_aliases(resolved)
 
-    def _ask_export_scale(self):
+    def _ask_export_scale(self, parent=None):
+        parent = parent or self.root
         selected = {"scale": None}
-        dialog = tk.Toplevel(self.root)
+        dialog = tk.Toplevel(parent)
         dialog.title("匯出圖片")
         dialog.resizable(False, False)
-        dialog.transient(self.root)
+        dialog.transient(parent)
 
         content = ttk.Frame(dialog, padding=14)
         content.pack(fill="both", expand=True)
@@ -5731,13 +7156,19 @@ class SupportInputApp:
         dialog.wait_window()
         return selected["scale"]
 
-    def _export_preview_image(self):
-        scale_percent = self._ask_export_scale()
+    def _export_preview_image(self, source_surface=None):
+        source_surface = self._resolve_preview_surface(source_surface)
+        dialog_parent = (
+            source_surface.owner
+            if source_surface is not None and source_surface.owner is not None
+            else self.root
+        )
+        scale_percent = self._ask_export_scale(dialog_parent)
         if scale_percent is None:
             return
 
         file_path = filedialog.asksaveasfilename(
-            parent=self.root,
+            parent=dialog_parent,
             title="匯出完整配置圖",
             defaultextension=".png",
             filetypes=[
@@ -5749,33 +7180,31 @@ class SupportInputApp:
         if not file_path:
             return
 
-        original_size = tuple(self.figure.get_size_inches())
-        original_xlim = self.ax.get_xlim()
-        original_ylim = self.ax.get_ylim()
         scale = scale_percent / 100.0
         base_width, base_height = self.EXPORT_BASE_FIGSIZE
         export_size = (base_width * scale, base_height * scale)
+        export_surface = MainPreviewSurface.create_export(
+            export_size,
+            self.EXPORT_DPI,
+        )
 
         try:
-            # 先重建完整圖面，確保匯出不受目前 Pan／Zoom 視窗影響。
-            self.update_preview()
-            self.figure.set_size_inches(*export_size, forward=False)
-            self.figure.savefig(
+            self._render_preview_surface(export_surface, preserve_view=False)
+            export_surface.figure.savefig(
                 file_path,
                 dpi=self.EXPORT_DPI,
                 bbox_inches=None,
-                facecolor=self.figure.get_facecolor(),
+                facecolor=export_surface.figure.get_facecolor(),
             )
         except Exception as exc:
-            messagebox.showerror("匯出失敗", f"無法匯出圖片：\n{exc}")
+            messagebox.showerror(
+                "匯出失敗",
+                f"無法匯出圖片：\n{exc}",
+                parent=dialog_parent,
+            )
             return
         finally:
-            self.figure.set_size_inches(*original_size, forward=False)
-            self.ax.set_xlim(original_xlim)
-            self.ax.set_ylim(original_ylim)
-            self.canvas.draw_idle()
-            self.preview_toolbar.push_current()
-            self.preview_toolbar.set_zoom_percent(self._get_preview_zoom_percent())
+            export_surface.dispose()
 
         pixel_width = int(round(export_size[0] * self.EXPORT_DPI))
         pixel_height = int(round(export_size[1] * self.EXPORT_DPI))
@@ -5783,6 +7212,7 @@ class SupportInputApp:
             "匯出完成",
             f"已匯出完整配置圖。\n倍率：{scale_percent}%\n尺寸："
             f"{pixel_width} × {pixel_height} px",
+            parent=dialog_parent,
         )
 
     def _register_preview_segment(
@@ -5795,9 +7225,22 @@ class SupportInputApp:
         table_name=None,
         row_index=None,
         key=None,
+        surface=None,
+        result_scope="",
+        zoning="",
     ):
-        target_key = key or f"{kind}:{identifier}"
-        self._preview_selection_targets.append(
+        resolved = self._resolve_preview_surface(surface)
+        if resolved is None:
+            return
+        targets = resolved.selection_targets
+        target_key = key or PreviewTargetKey(
+            int(getattr(self, "_preview_project_scope", 0)),
+            str(kind),
+            str(identifier),
+            str(result_scope or ""),
+            str(zoning or ""),
+        )
+        targets.append(
             {
                 "key": target_key,
                 "kind": kind,
@@ -5819,9 +7262,22 @@ class SupportInputApp:
         table_name=None,
         row_index=None,
         key=None,
+        surface=None,
+        result_scope="",
+        zoning="",
     ):
-        target_key = key or f"{kind}:{identifier}"
-        self._preview_selection_targets.append(
+        resolved = self._resolve_preview_surface(surface)
+        if resolved is None:
+            return
+        targets = resolved.selection_targets
+        target_key = key or PreviewTargetKey(
+            int(getattr(self, "_preview_project_scope", 0)),
+            str(kind),
+            str(identifier),
+            str(result_scope or ""),
+            str(zoning or ""),
+        )
+        targets.append(
             {
                 "key": target_key,
                 "kind": kind,
@@ -5844,24 +7300,30 @@ class SupportInputApp:
             "jack": "Jack",
         }.get(kind, str(kind))
 
-    def _preview_target_at_event(self, event):
-        if event.inaxes is not self.ax:
+    def _preview_target_at_event(self, event, surface=None):
+        resolved = self._resolve_preview_surface(surface)
+        if not self._preview_surface_is_committed(resolved):
+            return None
+        ax = resolved.ax
+        targets = resolved.selection_targets
+        interaction = resolved.interaction
+        if event.inaxes is not ax:
             return None
         screen_point = float(event.x), float(event.y)
         point_targets = []
         segment_targets = []
         target_by_key = {
-            target["key"]: target for target in self._preview_selection_targets
+            target["key"]: target for target in targets
         }
-        for target in self._preview_selection_targets:
+        for target in targets:
             if target["geometry"] == "point":
-                screen = self.ax.transData.transform(target["point"])
+                screen = ax.transData.transform(target["point"])
                 point_targets.append(
                     (target["key"], (float(screen[0]), float(screen[1])))
                 )
             else:
-                start = self.ax.transData.transform(target["start"])
-                end = self.ax.transData.transform(target["end"])
+                start = ax.transData.transform(target["start"])
+                end = ax.transData.transform(target["end"])
                 segment_targets.append(
                     (
                         target["key"],
@@ -5869,42 +7331,48 @@ class SupportInputApp:
                         (float(end[0]), float(end[1])),
                     )
                 )
-        point_hits = self.preview_interaction.point_hits(
+        point_hits = interaction.point_hits(
             screen_point,
             point_targets,
             10.0,
         )
         if point_hits:
             return target_by_key.get(point_hits[0])
-        segment_key = self.preview_interaction.nearest_segment(
+        segment_key = interaction.nearest_segment(
             screen_point,
             segment_targets,
             10.0,
         )
         return target_by_key.get(segment_key)
 
-    def _draw_preview_selection_highlight(self):
-        for artist in getattr(self, "_preview_selection_overlay", ()):
+    def _draw_preview_selection_highlight(self, surface=None, *, clear_missing=False):
+        resolved = self._resolve_preview_surface(surface)
+        if resolved is None or resolved.ax is None:
+            return
+        ax = resolved.ax
+        overlays = resolved.selection_overlay
+        targets = resolved.selection_targets
+        for artist in tuple(overlays):
             try:
                 artist.remove()
             except (ValueError, AttributeError):
                 pass
-        self._preview_selection_overlay = []
-        selected_key = getattr(self, "_preview_selected_key", "")
+        overlays.clear()
+        selected_key = getattr(self, "_preview_selected_key", None)
         target = next(
             (
                 item
-                for item in self._preview_selection_targets
+                for item in targets
                 if item["key"] == selected_key
             ),
             None,
         )
         if target is None:
-            if selected_key:
-                self._preview_selected_key = ""
+            if selected_key is not None and clear_missing:
+                self._preview_selected_key = None
             return
         if target["geometry"] == "point":
-            artist = self.ax.scatter(
+            artist = ax.scatter(
                 [target["point"][0]],
                 [target["point"][1]],
                 s=150,
@@ -5913,9 +7381,9 @@ class SupportInputApp:
                 linewidths=3,
                 zorder=30,
             )
-            self._preview_selection_overlay.append(artist)
+            overlays.append(artist)
         else:
-            artist, = self.ax.plot(
+            artist, = ax.plot(
                 [target["start"][0], target["end"][0]],
                 [target["start"][1], target["end"][1]],
                 color="#1565c0",
@@ -5924,10 +7392,27 @@ class SupportInputApp:
                 solid_capstyle="round",
                 zorder=30,
             )
-            self._preview_selection_overlay.append(artist)
+            overlays.append(artist)
+        if self._preview_surface_is_committed(resolved):
+            self._bind_preview_aliases(resolved)
 
-    def _select_preview_target(self, target):
-        self._preview_selected_key = target["key"] if target is not None else ""
+    def _redraw_preview_selection_overlays(self):
+        surfaces = self._active_preview_surfaces()
+        if not surfaces:
+            return
+        for surface in surfaces:
+            self._draw_preview_selection_highlight(surface)
+            if surface.active:
+                surface.canvas.draw_idle()
+
+    def _select_preview_target(self, target, surface=None):
+        selected_key = (
+            target["key"]
+            if target is not None
+            else (None if self._active_preview_surfaces() else "")
+        )
+        self._preview_selected_key = selected_key
+        self._note_preview_projection_change()
         if target is None:
             for table_name in ("walers", "struts", "braces"):
                 tree = self.treeviews.get(table_name)
@@ -5936,7 +7421,7 @@ class SupportInputApp:
                 selection = tree.selection()
                 if selection:
                     tree.selection_remove(*selection)
-            self.preview_toolbar.set_message("左鍵選取｜中鍵平移｜滾輪縮放")
+            message = "左鍵選取｜中鍵平移｜滾輪縮放"
         else:
             table_name = target.get("table_name")
             row_index = target.get("row_index")
@@ -5955,84 +7440,122 @@ class SupportInputApp:
                             break
                 self._select_input_row(table_name, row_index)
             label = self._preview_kind_label(target["kind"])
-            self.preview_toolbar.set_message(
-                f"已選取 {label} {target['identifier']}｜中鍵平移｜滾輪縮放"
-            )
-        self._draw_preview_selection_highlight()
-        self.canvas.draw_idle()
+            message = f"已選取 {label} {target['identifier']}｜中鍵平移｜滾輪縮放"
+        surfaces = self._active_preview_surfaces()
+        if surfaces:
+            for active_surface in surfaces:
+                if active_surface.toolbar is not None:
+                    active_surface.toolbar.set_message(message)
+        self._redraw_preview_selection_overlays()
 
-    def _on_preview_button_press(self, event):
-        if self.preview_interaction.is_select_button(event.button):
+    def _on_preview_button_press(self, event, surface=None, *, generation=None):
+        resolved = self._resolve_preview_surface(surface)
+        if not self._preview_surface_is_committed(resolved):
+            return
+        if generation is not None and generation != resolved.generation:
+            return
+        ax = resolved.ax
+        interaction = resolved.interaction
+        if interaction.is_select_button(event.button):
             target = (
-                self._preview_target_at_event(event)
-                if event.inaxes is self.ax
+                self._preview_target_at_event(event, resolved)
+                if event.inaxes is ax
                 else None
             )
-            self._select_preview_target(target)
+            self._select_preview_target(target, resolved)
             return
-        if event.inaxes is not self.ax:
+        if event.inaxes is not ax:
             return
-        if not self.preview_interaction.is_pan_button(event.button):
+        if not interaction.is_pan_button(event.button):
             return
         if getattr(event, "dblclick", False):
             return
-        self.preview_interaction.begin_pan(
+        interaction.begin_pan(
             (float(event.x), float(event.y)),
             (
-                *self.ax.get_xlim(),
-                *self.ax.get_ylim(),
+                *ax.get_xlim(),
+                *ax.get_ylim(),
             ),
         )
-        x_limits = self.ax.get_xlim()
-        y_limits = self.ax.get_ylim()
-        self._preview_pan_pixels_per_data = (
+        x_limits = ax.get_xlim()
+        y_limits = ax.get_ylim()
+        pan_scale = (
             max(
-                float(self.ax.bbox.width)
+                float(ax.bbox.width)
                 / max(abs(x_limits[1] - x_limits[0]), 1e-12),
                 1e-12,
             ),
             max(
-                float(self.ax.bbox.height)
+                float(ax.bbox.height)
                 / max(abs(y_limits[1] - y_limits[0]), 1e-12),
                 1e-12,
             ),
         )
-        self._begin_preview_pan_interaction()
+        resolved.pan_pixels_per_data = pan_scale
+        self._begin_preview_pan_interaction(resolved)
         try:
-            self.canvas.get_tk_widget().configure(cursor="fleur")
+            resolved.canvas.get_tk_widget().configure(cursor="fleur")
         except tk.TclError:
             pass
 
-    def _on_preview_motion(self, event):
-        if not self.preview_interaction.pan_active:
+    def _on_preview_motion(self, event, surface=None, *, generation=None):
+        resolved = self._resolve_preview_surface(surface)
+        if not self._preview_surface_is_committed(resolved):
             return
-        bounds = self.preview_interaction.pan_to(
+        if generation is not None and generation != resolved.generation:
+            return
+        ax = resolved.ax
+        canvas = resolved.canvas
+        interaction = resolved.interaction
+        pan_scale = resolved.pan_pixels_per_data
+        if not interaction.pan_active:
+            return
+        bounds = interaction.pan_to(
             (float(event.x), float(event.y)),
-            self._preview_pan_pixels_per_data,
+            pan_scale,
             y_axis_screen_down=False,
         )
         if bounds is None:
             return
-        self.ax.set_xlim(bounds[0], bounds[1])
-        self.ax.set_ylim(bounds[2], bounds[3])
-        self.canvas.draw_idle()
+        ax.set_xlim(bounds[0], bounds[1])
+        ax.set_ylim(bounds[2], bounds[3])
+        canvas.draw_idle()
 
-    def _on_preview_button_release(self, event):
-        if not self.preview_interaction.pan_active:
-            self.preview_toolbar.sync_zoom_display()
+    def _on_preview_button_release(self, event, surface=None, *, generation=None):
+        resolved = self._resolve_preview_surface(surface)
+        if not self._preview_surface_is_committed(resolved):
             return
-        self.preview_interaction.end_pan()
-        self._preview_pan_pixels_per_data = None
+        if generation is not None and generation != resolved.generation:
+            return
+        interaction = resolved.interaction
+        toolbar = resolved.toolbar
+        canvas = resolved.canvas
+        if not interaction.pan_active:
+            if toolbar is not None:
+                toolbar.sync_zoom_display()
+            return
+        interaction.end_pan()
+        resolved.pan_pixels_per_data = None
         try:
-            self.canvas.get_tk_widget().configure(cursor="arrow")
+            canvas.get_tk_widget().configure(cursor="arrow")
         except tk.TclError:
             pass
-        self._end_preview_interaction()
-        self.preview_toolbar.push_current()
-        self.preview_toolbar.sync_zoom_display()
+        self._end_preview_interaction(surface=resolved)
+        if toolbar is not None:
+            toolbar.push_current()
+            toolbar.sync_zoom_display()
+        self._remember_committed_preview_snapshot(resolved)
 
-    def _on_preview_scroll(self, event):
-        if event.inaxes is not self.ax:
+    def _on_preview_scroll(self, event, surface=None, *, generation=None):
+        resolved = self._resolve_preview_surface(surface)
+        if not self._preview_surface_is_committed(resolved):
+            return
+        if generation is not None and generation != resolved.generation:
+            return
+        ax = resolved.ax
+        canvas = resolved.canvas
+        interaction = resolved.interaction
+        if event.inaxes is not ax:
             return
         if event.xdata is None or event.ydata is None:
             return
@@ -6040,53 +7563,612 @@ class SupportInputApp:
         direction = getattr(event, "step", 0)
         if not direction:
             direction = 1 if event.button == "up" else -1 if event.button == "down" else 0
-        scale_factor = self.preview_interaction.scroll_factor(direction)
+        scale_factor = interaction.scroll_factor(direction)
         if scale_factor is None:
             return
 
-        self._begin_preview_interaction()
+        self._begin_preview_interaction(resolved)
 
-        x_min, x_max = self.ax.get_xlim()
-        y_min, y_max = self.ax.get_ylim()
+        x_min, x_max = ax.get_xlim()
+        y_min, y_max = ax.get_ylim()
         mouse_x = event.xdata
         mouse_y = event.ydata
 
-        bounds = self.preview_interaction.zoom_bounds(
+        bounds = interaction.zoom_bounds(
             (x_min, x_max, y_min, y_max),
             (mouse_x, mouse_y),
             scale_factor,
         )
-        self.ax.set_xlim(bounds[0], bounds[1])
-        self.ax.set_ylim(bounds[2], bounds[3])
-        self.canvas.draw_idle()
-        self._schedule_preview_scroll_redraw()
+        ax.set_xlim(bounds[0], bounds[1])
+        ax.set_ylim(bounds[2], bounds[3])
+        canvas.draw_idle()
+        self._schedule_preview_scroll_redraw(resolved)
 
-    def _schedule_preview_scroll_redraw(self):
-        if self._preview_scroll_after_id is not None:
-            try:
-                self.root.after_cancel(self._preview_scroll_after_id)
-            except tk.TclError:
-                pass
-        self._preview_scroll_after_id = self.root.after(
+    def _schedule_preview_scroll_redraw(self, surface=None):
+        resolved = self._resolve_preview_surface(surface)
+        if not self._preview_surface_is_committed(resolved):
+            return
+        resolved.schedule_after(
+            "scroll",
             self.PREVIEW_SCROLL_DEBOUNCE_MS,
-            self._flush_preview_scroll_redraw,
+            lambda: self._flush_preview_scroll_redraw(resolved),
+        )
+        self._bind_preview_aliases(resolved)
+
+    def _flush_preview_scroll_redraw(self, surface=None):
+        resolved = self._resolve_preview_surface(surface)
+        if not self._preview_surface_is_committed(resolved):
+            return
+        resolved.after_ids.pop("scroll", None)
+        self._end_preview_interaction(redraw=False, surface=resolved)
+        resolved.canvas.draw_idle()
+        if resolved.toolbar is not None:
+            resolved.toolbar.push_current()
+            resolved.toolbar.set_zoom_percent(resolved.zoom_percent())
+        self._bind_preview_aliases(resolved)
+        self._remember_committed_preview_snapshot(resolved)
+
+    def _cancel_preview_scroll_redraw(self, surface=None):
+        resolved = self._resolve_preview_surface(surface)
+        if resolved is None or resolved.disposed:
+            return
+        resolved.cancel_after("scroll")
+        if self._preview_surface_is_committed(resolved):
+            self._bind_preview_aliases(resolved)
+
+    @staticmethod
+    def _preview_window_exists(window):
+        if window is None:
+            return False
+        try:
+            return bool(window.winfo_exists())
+        except (AttributeError, tk.TclError):
+            return False
+
+    # Single-active preview host lifecycle.
+    def _next_preview_transition(self, mode, *, source=None, origin_mode=None):
+        self._preview_transition_generation += 1
+        generation = self._preview_transition_generation
+        self._preview_host_mode = mode
+        self._preview_pending_refresh = False
+        self._preview_transition_source = source
+        self._preview_transition_origin_mode = origin_mode
+        return generation
+
+    def _preview_transition_is_current(self, generation, mode):
+        return (
+            self._preview_host_mode == mode
+            and self._preview_transition_generation == generation
+            and mode != self.PREVIEW_CLOSING
         )
 
-    def _flush_preview_scroll_redraw(self):
-        self._preview_scroll_after_id = None
-        self._end_preview_interaction(redraw=False)
-        self.canvas.draw_idle()
-        self.preview_toolbar.push_current()
-        self.preview_toolbar.set_zoom_percent(self._get_preview_zoom_percent())
+    def _safe_destroy_preview_window(self, window):
+        if self._preview_window_exists(window):
+            try:
+                window.destroy()
+            except (AttributeError, tk.TclError):
+                pass
 
-    def _cancel_preview_scroll_redraw(self):
-        if self._preview_scroll_after_id is None:
+    def _hide_preview_placeholder(self):
+        placeholder = getattr(self, "_preview_placeholder", None)
+        if placeholder is None:
             return
         try:
-            self.root.after_cancel(self._preview_scroll_after_id)
+            placeholder.destroy()
+        except (AttributeError, tk.TclError):
+            pass
+        self._preview_placeholder = None
+
+    def _show_preview_placeholder(self, *, recovery=False):
+        self._hide_preview_placeholder()
+        host = getattr(self, "_preview_host", None)
+        if host is None or self._preview_host_mode == self.PREVIEW_CLOSING:
+            return
+        placeholder = ttk.Frame(host, padding=24)
+        placeholder.pack(fill="both", expand=True)
+        self._preview_placeholder = placeholder
+        if recovery:
+            title = "預覽暫時無法顯示"
+            detail = "工程資料仍保留；可重試主畫面、重新開啟大圖或直接匯出圖片。"
+        else:
+            title = "預覽已在獨立視窗中開啟"
+            detail = "主畫面不再保留第二份繪圖資源。"
+        ttk.Label(
+            placeholder,
+            text=title,
+            font=("Microsoft JhengHei", 13, "bold"),
+        ).pack(pady=(30, 8))
+        ttk.Label(placeholder, text=detail).pack(pady=(0, 18))
+        actions = ttk.Frame(placeholder)
+        actions.pack()
+        if recovery:
+            buttons = (
+                ("重試主畫面預覽", self._restore_embedded_preview),
+                ("重新開啟獨立預覽", self._open_preview_popout),
+                ("匯出圖片", lambda: self._export_preview_image(None)),
+            )
+        else:
+            buttons = (
+                ("叫回獨立預覽", self._recall_preview_popout),
+                ("恢復主畫面預覽", self._restore_embedded_preview),
+            )
+        for text, command in buttons:
+            ttk.Button(actions, text=text, command=command).pack(
+                side="left",
+                padx=4,
+            )
+
+    def _recall_preview_popout(self):
+        if self._preview_host_mode not in {
+            self.PREVIEW_POPOUT_ACTIVE,
+            self.PREVIEW_POPOUT_STAGING,
+        }:
+            return None
+        window = (
+            self._preview_popout_window
+            if self._preview_host_mode == self.PREVIEW_POPOUT_ACTIVE
+            else self._preview_staged_window
+        )
+        if not self._preview_window_exists(window):
+            return None
+        try:
+            window.deiconify()
+            window.lift()
+            window.focus_force()
         except tk.TclError:
             pass
-        self._preview_scroll_after_id = None
+        return window
+
+    @staticmethod
+    def _reset_preview_toolbar_history(surface):
+        toolbar = surface.toolbar
+        if toolbar is None:
+            return
+        nav_stack = getattr(toolbar, "_nav_stack", None)
+        if nav_stack is not None:
+            try:
+                nav_stack.clear()
+            except Exception:
+                pass
+        toolbar.update()
+        toolbar.push_current()
+        toolbar.set_zoom_percent(surface.zoom_percent())
+
+    def _render_staged_preview(
+        self,
+        surface,
+        *,
+        generation,
+        mode,
+        viewport_snapshot,
+    ):
+        if (
+            surface is None
+            or surface.disposed
+            or surface.figure is None
+            or surface.ax is None
+            or surface.canvas is None
+            or surface.toolbar is None
+        ):
+            raise RuntimeError("Staged preview surface is not ready")
+        viewport_snapshot = self._validated_preview_snapshot(viewport_snapshot)
+        while self._preview_transition_is_current(generation, mode):
+            projection_generation = self._preview_projection_generation
+            self._preview_pending_refresh = False
+            self._render_preview_surface(
+                surface,
+                preserve_view=False,
+                allow_inactive=True,
+                clear_missing=False,
+            )
+            if viewport_snapshot is not None:
+                surface.set_viewport(surface.aspect_fit_viewport(viewport_snapshot))
+                surface.canvas.draw()
+            if not self._preview_transition_is_current(generation, mode):
+                return False
+            if (
+                not self._preview_pending_refresh
+                and projection_generation == self._preview_projection_generation
+            ):
+                break
+        else:
+            return False
+
+        selected_key = self._preview_selected_key
+        if selected_key is not None and not any(
+            target.get("key") == selected_key for target in surface.selection_targets
+        ):
+            self._preview_selected_key = None
+        self._draw_preview_selection_highlight(surface, clear_missing=False)
+        surface.canvas.draw()
+        self._reset_preview_toolbar_history(surface)
+        return self._preview_transition_is_current(generation, mode)
+
+    def _report_preview_failure_once(self, generation, error):
+        if generation == self._preview_failure_reported_generation:
+            return
+        self._preview_failure_reported_generation = generation
+        LOGGER.error("Preview lifecycle failed: %s", error)
+        if self._preview_host_mode == self.PREVIEW_CLOSING:
+            return
+        try:
+            messagebox.showerror(
+                "預覽視窗錯誤",
+                f"無法完成預覽視窗切換：\n{error}",
+                parent=self.root,
+            )
+        except (AttributeError, tk.TclError):
+            pass
+
+    def _rollback_preview_transition(self, generation, mode, error=None):
+        if not self._preview_transition_is_current(generation, mode):
+            return
+        target = self._preview_staged_surface
+        window = self._preview_staged_window
+        self._preview_staged_surface = None
+        self._preview_staged_window = None
+        if target is not None:
+            target.dispose()
+        if window is not getattr(self, "_preview_popout_window", None):
+            self._safe_destroy_preview_window(window)
+        source = getattr(self, "_preview_transition_source", None)
+        origin = getattr(
+            self,
+            "_preview_transition_origin_mode",
+            self.PREVIEW_RECOVERY_PLACEHOLDER,
+        )
+        self._preview_transition_source = None
+        self._preview_transition_origin_mode = None
+        if source is not None and source.active and not source.disposed:
+            self._active_preview_surface = source
+            self._preview_host_mode = origin
+            self._bind_preview_aliases(source)
+            if origin == self.PREVIEW_POPOUT_ACTIVE:
+                self._show_preview_placeholder(recovery=False)
+            else:
+                self._hide_preview_placeholder()
+        else:
+            self._active_preview_surface = None
+            self._preview_host_mode = self.PREVIEW_RECOVERY_PLACEHOLDER
+            self._bind_preview_aliases(None)
+            self._show_preview_placeholder(recovery=True)
+        if error is not None:
+            self._report_preview_failure_once(generation, error)
+
+    def _open_preview_popout(self):
+        mode = getattr(
+            self,
+            "_preview_host_mode",
+            self.PREVIEW_EMBEDDED_ACTIVE,
+        )
+        if mode in {self.PREVIEW_POPOUT_ACTIVE, self.PREVIEW_POPOUT_STAGING}:
+            return self._recall_preview_popout()
+        if mode in {self.PREVIEW_EMBEDDED_STAGING, self.PREVIEW_CLOSING}:
+            return None
+        source = self._resolve_preview_surface()
+        if mode == self.PREVIEW_EMBEDDED_ACTIVE and source is None:
+            return None
+        snapshot = self._capture_preview_snapshot(source) or self._validated_preview_snapshot(
+            self._preview_last_committed_snapshot
+        )
+        generation = self._next_preview_transition(
+            self.PREVIEW_POPOUT_STAGING,
+            source=source,
+            origin_mode=mode,
+        )
+        window = None
+        surface = None
+        try:
+            window = tk.Toplevel(self.root)
+            window.withdraw()
+            window.title("獨立預覽")
+            window.transient(self.root)
+            configure_responsive_dialog(
+                window,
+                self.root,
+                preferred_width=1200,
+                preferred_height=850,
+                minimum_width=720,
+                minimum_height=520,
+            )
+            surface = self._create_preview_surface(
+                window,
+                owner=window,
+                figsize=(10, 7),
+                pack_surface=True,
+                active=False,
+                generation=generation,
+            )
+            self._preview_staged_surface = surface
+            self._preview_staged_window = window
+            window.protocol(
+                "WM_DELETE_WINDOW",
+                lambda: self._cancel_staged_popout(generation),
+            )
+            surface.bind_tk(
+                surface.canvas.get_tk_widget(),
+                "<Configure>",
+                lambda event: self._on_preview_surface_resize(
+                    event,
+                    surface,
+                    generation=generation,
+                ),
+            )
+            window.update_idletasks()
+            if not self._render_staged_preview(
+                surface,
+                generation=generation,
+                mode=self.PREVIEW_POPOUT_STAGING,
+                viewport_snapshot=snapshot,
+            ):
+                return None
+            if source is not None:
+                source.active = False
+            surface.staged = False
+            surface.active = True
+            self._active_preview_surface = surface
+            self._preview_popout_surface = surface
+            self._preview_popout_window = window
+            self._embedded_preview_surface = None
+            self._preview_staged_surface = None
+            self._preview_staged_window = None
+            self._preview_host_mode = self.PREVIEW_POPOUT_ACTIVE
+            self._preview_transition_source = None
+            self._preview_transition_origin_mode = None
+            self._bind_preview_aliases(surface)
+            self._show_preview_placeholder(recovery=False)
+            self._remember_committed_preview_snapshot(surface)
+            window.protocol(
+                "WM_DELETE_WINDOW",
+                lambda: self._request_preview_popout_close(
+                    surface,
+                    window,
+                    generation,
+                ),
+            )
+            if source is not None:
+                source.dispose()
+            window.deiconify()
+            window.lift()
+            window.focus_force()
+            return window
+        except Exception as exc:
+            if surface is not None and self._preview_staged_surface is None:
+                self._preview_staged_surface = surface
+            if window is not None and self._preview_staged_window is None:
+                self._preview_staged_window = window
+            self._rollback_preview_transition(
+                generation,
+                self.PREVIEW_POPOUT_STAGING,
+                exc,
+            )
+            return None
+
+    def _cancel_staged_popout(self, generation):
+        if not self._preview_transition_is_current(
+            generation,
+            self.PREVIEW_POPOUT_STAGING,
+        ):
+            return
+        self._rollback_preview_transition(
+            generation,
+            self.PREVIEW_POPOUT_STAGING,
+        )
+
+    def _request_preview_popout_close(self, surface, window, generation):
+        if (
+            generation != surface.generation
+            or self._preview_host_mode != self.PREVIEW_POPOUT_ACTIVE
+            or surface is not self._active_preview_surface
+        ):
+            return
+        self._restore_embedded_preview()
+
+    def _on_preview_surface_resize(self, event, surface, *, generation=None):
+        if not self._preview_surface_is_committed(surface):
+            return
+        if generation is not None and generation != surface.generation:
+            return
+        try:
+            if event.widget is not surface.canvas.get_tk_widget():
+                return
+            if int(event.width) <= 1 or int(event.height) <= 1:
+                return
+        except (AttributeError, TypeError, ValueError, tk.TclError):
+            return
+        surface.schedule_after(
+            "resize",
+            80,
+            lambda: self._flush_preview_surface_resize(surface),
+        )
+
+    def _flush_preview_surface_resize(self, surface):
+        if not self._preview_surface_is_committed(surface):
+            return
+        current = surface.current_viewport()
+        surface.set_viewport(surface.aspect_fit_viewport(current))
+        if surface.content_viewport is not None:
+            surface.set_home(surface.aspect_fit_viewport(surface.content_viewport))
+        surface.canvas.draw_idle()
+        if surface.toolbar is not None:
+            surface.toolbar.set_zoom_percent(surface.zoom_percent())
+        self._bind_preview_aliases(surface)
+        self._remember_committed_preview_snapshot(surface)
+
+    def _close_preview_popout(self, *, surface=None, window=None):
+        if self._preview_host_mode == self.PREVIEW_POPOUT_ACTIVE:
+            return self._restore_embedded_preview()
+        return None
+
+    def _restore_embedded_preview(self):
+        mode = self._preview_host_mode
+        if mode == self.PREVIEW_EMBEDDED_ACTIVE:
+            return self._active_preview_surface
+        if mode in {
+            self.PREVIEW_EMBEDDED_STAGING,
+            self.PREVIEW_POPOUT_STAGING,
+            self.PREVIEW_CLOSING,
+        }:
+            return None
+        source = self._resolve_preview_surface()
+        source_window = self._preview_popout_window if source is not None else None
+        snapshot = self._capture_preview_snapshot(source) or self._validated_preview_snapshot(
+            self._preview_last_committed_snapshot
+        )
+        return self._stage_embedded_preview(
+            source=source,
+            source_window=source_window,
+            viewport_snapshot=snapshot,
+            origin_mode=mode,
+        )
+
+    def _stage_embedded_preview(
+        self,
+        *,
+        source,
+        source_window,
+        viewport_snapshot,
+        origin_mode,
+        failure_error=None,
+        dispose_source_on_failure=False,
+    ):
+        generation = self._next_preview_transition(
+            self.PREVIEW_EMBEDDED_STAGING,
+            source=source,
+            origin_mode=origin_mode,
+        )
+        surface = None
+        try:
+            surface = self._create_preview_surface(
+                self._preview_host,
+                owner=self.root,
+                figsize=(7, 6),
+                include_open_button=True,
+                pack_surface=False,
+                active=False,
+                generation=generation,
+            )
+            self._preview_staged_surface = surface
+            if not self._render_staged_preview(
+                surface,
+                generation=generation,
+                mode=self.PREVIEW_EMBEDDED_STAGING,
+                viewport_snapshot=viewport_snapshot,
+            ):
+                return None
+            if source is not None:
+                source.active = False
+            surface.staged = False
+            surface.active = True
+            self._active_preview_surface = surface
+            self._embedded_preview_surface = surface
+            self._preview_popout_surface = None
+            self._preview_popout_window = None
+            self._preview_staged_surface = None
+            self._preview_host_mode = self.PREVIEW_EMBEDDED_ACTIVE
+            self._preview_transition_source = None
+            self._preview_transition_origin_mode = None
+            self._hide_preview_placeholder()
+            surface.container.pack(fill="both", expand=True)
+            self._bind_preview_aliases(surface)
+            self._remember_committed_preview_snapshot(surface)
+            if source is not None:
+                source.dispose()
+            self._safe_destroy_preview_window(source_window)
+            if failure_error is not None:
+                self._report_preview_failure_once(generation, failure_error)
+            return surface
+        except Exception as exc:
+            if surface is not None and self._preview_staged_surface is None:
+                self._preview_staged_surface = surface
+            if dispose_source_on_failure and source is not None:
+                source.dispose()
+                self._preview_popout_surface = None
+                self._preview_popout_window = None
+                self._safe_destroy_preview_window(source_window)
+            combined_error = failure_error or exc
+            if failure_error is not None:
+                combined_error = RuntimeError(
+                    f"{failure_error}; embedded fallback: {exc}"
+                )
+            self._rollback_preview_transition(
+                generation,
+                self.PREVIEW_EMBEDDED_STAGING,
+                combined_error,
+            )
+            return None
+
+    def _handle_preview_popout_failure(
+        self,
+        error,
+        surface=None,
+        *,
+        window=None,
+        generation=None,
+    ):
+        surface = surface or getattr(self, "_preview_popout_surface", None)
+        window = window or getattr(self, "_preview_popout_window", None)
+        if (
+            self._preview_host_mode != self.PREVIEW_POPOUT_ACTIVE
+            or surface is None
+            or surface is not self._active_preview_surface
+            or surface.disposed
+        ):
+            return
+        surface.active = False
+        surface.generation += 1
+        for name in tuple(surface.after_ids):
+            surface.cancel_after(name)
+        snapshot = self._capture_preview_snapshot(surface)
+        if snapshot is not None:
+            self._preview_last_committed_snapshot = snapshot
+        self._active_preview_surface = None
+        self._bind_preview_aliases(None)
+        self._stage_embedded_preview(
+            source=surface,
+            source_window=window,
+            viewport_snapshot=snapshot or self._validated_preview_snapshot(
+                self._preview_last_committed_snapshot
+            ),
+            origin_mode=self.PREVIEW_RECOVERY_PLACEHOLDER,
+            failure_error=error,
+            dispose_source_on_failure=True,
+        )
+
+    def _shutdown_preview_surfaces(self):
+        self._preview_transition_generation = int(
+            getattr(self, "_preview_transition_generation", 0)
+        ) + 1
+        self._preview_host_mode = self.PREVIEW_CLOSING
+        self._preview_pending_refresh = False
+        self._preview_transition_source = None
+        self._preview_transition_origin_mode = None
+        surfaces = {
+            id(surface): surface
+            for surface in (
+                getattr(self, "_active_preview_surface", None),
+                getattr(self, "_preview_staged_surface", None),
+                getattr(self, "_embedded_preview_surface", None),
+                getattr(self, "_preview_popout_surface", None),
+            )
+            if surface is not None
+        }
+        self._active_preview_surface = None
+        self._preview_staged_surface = None
+        self._embedded_preview_surface = None
+        self._preview_popout_surface = None
+        for surface in surfaces.values():
+            surface.active = False
+            surface.dispose()
+        windows = (
+            getattr(self, "_preview_staged_window", None),
+            getattr(self, "_preview_popout_window", None),
+        )
+        self._preview_staged_window = None
+        self._preview_popout_window = None
+        for window in windows:
+            self._safe_destroy_preview_window(window)
+        self._bind_preview_aliases(None)
 
     def _schedule_cad_event_poll(self):
         if getattr(self, "cad_ack_unresolved_event_id", None) is not None:
@@ -6216,6 +8298,7 @@ class SupportInputApp:
                 restore_saved_layer_classification=(True if resume_review else None),
                 resume_review=resume_review,
                 initial_world_result=initial_world_result,
+                support_design_enabled=self._ensure_project_data().support_design_settings is not None,
             ).show()
         finally:
             self.dxf_dialog_active = False
@@ -6271,6 +8354,8 @@ class SupportInputApp:
             return None
         if outcome.action not in {"pause", "complete"}:
             return None
+        if outcome.action == "complete" and not self._complete_active_edit_before_save():
+            return None
         self._remember_dxf_review(outcome, file_path)
         if outcome.action == "pause":
             self._set_dxf_import_status(
@@ -6284,6 +8369,9 @@ class SupportInputApp:
         return "complete"
 
     def _complete_dxf_review(self, outcome, file_path):
+        if not self._complete_active_edit_before_save():
+            return
+        self._member_draft = None
         self._ensure_mutation_allowed()
         result = outcome.result
         previous_project_data = self._ensure_project_data()
@@ -6300,13 +8388,17 @@ class SupportInputApp:
                 current_workflow_status=self._current_dxf_workflow_status(),
                 import_mode=outcome.import_mode,
                 review_result=result,
+                review_state=outcome.review_state,
             )
         )
         imported = transition.imported_rows
 
+        previous_dxf_state = getattr(self, "dxf_last_import_debug", None)
         try:
             self.project_data = transition.project_data
             self._project_results = transition.project_results
+            if transition.dxf_import_state is not None:
+                self.dxf_last_import_debug = transition.dxf_import_state
             if transition.clear_solver_memory:
                 self.solver_memory.clear()
             if transition.clear_support_candidate_cache:
@@ -6315,11 +8407,12 @@ class SupportInputApp:
                 self._refresh_tree(table_name)
             self._refresh_results_tree()
             if had_result and hasattr(self, "result_text"):
-                self.show_result("結果已失效，請重新計算")
+                self.show_result("輸入條件已變更，方案與勾選已保留；請執行結果驗證。")
             self._mark_project_dirty(transition.dirty_reason)
             self.update_preview(preserve_view=False)
         except Exception:
             self.project_data = previous_project_data
+            self.dxf_last_import_debug = previous_dxf_state
             self._project_results = previous_results
             self.solver_memory = previous_solver_memory
             self.support_candidate_cache = previous_support_cache
@@ -6492,16 +8585,25 @@ class SupportInputApp:
 
     def _invalidate_solver_state_after_input_change(self):
         result_model = self._ensure_project_results()
-        had_result = (
-            bool(result_model.result_items)
-            or result_model.persisted_payload is not None
-        )
-        result_model.clear()
-        self.solver_memory.clear()
-        self.support_candidate_cache.clear()
+        if result_model._history is not None and not result_model.plan_records:
+            return
+        if not result_model.result_items and result_model.persisted_payload is None:
+            return
+        staged = copy.deepcopy(result_model)
+        staged.mark_validation_pending()
+        staged.refresh_history_projection(self._ensure_project_data())
+        staged.persisted_payload = staged.to_payload([])
+        registry = self._ensure_solver_operation_registry()
+        batch = registry.stage_invalidation_barrier("engineering_input_change")
+        outcome = replace(self._current_runtime_outcome(), project_results=staged,
+                          solver_memory={}, support_candidate_cache={})
+        self._commit_runtime_outcome(outcome)
+        errors = batch.notify()
+        if errors:
+            self._mark_projection_stale(errors[0])
         self._refresh_results_tree()
-        if had_result and hasattr(self, "result_text"):
-            self.show_result("結果已失效，請重新計算")
+        if hasattr(self, "result_text"):
+            self.show_result("輸入條件已變更，方案與勾選已保留；請執行結果驗證。")
 
     def _handle_input_data_changed(
         self,
@@ -6517,7 +8619,7 @@ class SupportInputApp:
             if staged_change.clear_solver_memory:
                 self._refresh_results_tree()
                 if had_result and hasattr(self, "result_text"):
-                    self.show_result("結果已失效，請重新計算")
+                    self.show_result("輸入條件已變更，方案與勾選已保留；請執行結果驗證。")
             if staged_change.update_material_summary:
                 self._update_material_summary()
             self._mark_project_dirty(staged_change.dirty_reason)
@@ -6578,6 +8680,10 @@ class SupportInputApp:
                 f"CAD add 已新增 {table_name}，尚無對應的 DXF binding",
             )
             rows.append(copy.deepcopy(mapped.row))
+            if table_name == "struts" and staged_project.support_design_settings is not None:
+                rows[-1]["Zoning"] = ""
+                rows[-1]["material_spec"] = ""
+            staged_project.initialize_new_member_elevation(table_name, rows[-1])
             committed_index = len(rows) - 1
         else:
             if mapped.row_index is None:
@@ -6657,6 +8763,14 @@ class SupportInputApp:
                 committed_index,
                 mapped.row,
             )
+            if table_name == 'struts':
+                from bracing_optimizer.application.engineering_constraints import mark_constraint_fields_manual, CORNER_FIELDS
+                geometry_changed = any(old_row.get(field) != mapped.row.get(field) for field in ('StartX', 'StartY', 'EndX', 'EndY', 'FromWaler', 'ToWaler'))
+                fields = ('BeamPositions', *CORNER_FIELDS) if geometry_changed else ('BeamPositions',)
+                mark_constraint_fields_manual(staged_project, str(mapped.row['StrutID']).strip(),
+                    {field: mapped.row[field] for field in fields}, force=True)
+            from bracing_optimizer.application.engineering_constraint_projection import rebuild_traced_constraints
+            rebuild_traced_constraints(staged_project)
             validation_report = ProjectDataValidator().validate(staged_project)
 
         committed_row = copy.deepcopy(rows[committed_index])
@@ -6665,10 +8779,13 @@ class SupportInputApp:
             current_results.result_items
             or current_results.persisted_payload is not None
         )
+        from bracing_optimizer.application.history_input_changes import stage_history_input_change
+        retained_results, _statuses, _removed = stage_history_input_change(
+            self._ensure_project_data(), staged_project, current_results)
         runtime_outcome = replace(
             self._current_runtime_outcome(),
             project_data=staged_project,
-            project_results=ProjectResultModel(),
+            project_results=retained_results,
             solver_memory={},
             support_candidate_cache={},
             dxf_last_import_debug=staged_state,
@@ -6811,7 +8928,7 @@ class SupportInputApp:
             self._refresh_results_tree()
             self._update_material_summary()
             if had_result and hasattr(self, "result_text"):
-                self.show_result("結果已失效，請重新計算")
+                self.show_result("輸入條件已變更，方案與勾選已保留；請執行結果驗證。")
             self.update_preview(preserve_view=False)
             self._update_window_title()
             self._set_cad_import_status(status, event=event)
@@ -6953,6 +9070,8 @@ class SupportInputApp:
             pass
 
     def _on_main_window_close(self):
+        if not self._complete_active_edit_before_save():
+            return
         if getattr(self, "project_dirty", False):
             decision = messagebox.askyesnocancel(
                 "尚未儲存",
@@ -6971,14 +9090,19 @@ class SupportInputApp:
             except tk.TclError:
                 pass
             self._cad_poll_after_id = None
+        self._shutdown_preview_surfaces()
         self._save_main_ui_state()
         self.root.destroy()
 
     def _on_tab_changed(self, event):
+        if not self._guard_member_notebook_change(self.notebook, "_member_last_workspace_tab"):
+            return
         self._sync_current_table_from_active_tabs()
         self._update_context_toolbar()
 
     def _on_engineering_tab_changed(self, _event=None):
+        if not self._guard_member_notebook_change(self.engineering_notebook, "_member_last_engineering_tab"):
+            return
         self._sync_current_table_from_active_tabs()
         self._update_context_toolbar()
 
@@ -6987,8 +9111,28 @@ class SupportInputApp:
         self._update_context_toolbar()
 
     def _on_analysis_tab_changed(self, _event=None):
+        self._sync_results_footer()
         self._sync_current_table_from_active_tabs()
         self._update_context_toolbar()
+
+    def _sync_results_footer(self):
+        if not hasattr(self, "results_footer"):
+            return
+        selected = self.analysis_notebook.select()
+        if selected in (str(self.member_results_tab), str(self.batch_results_tab)):
+            self.results_footer.pack(
+                side="bottom", fill="x", before=self.analysis_notebook,
+            )
+        else:
+            self.results_footer.pack_forget()
+
+    def _resize_results_footer(self, event):
+        button_width = (
+            self.result_validate_button.winfo_reqwidth()
+            + self.result_details_button.winfo_reqwidth() + 30
+        )
+        self.result_validation_label.configure(wraplength=max(100, event.width - button_width))
+        self.result_scope_label.configure(wraplength=max(100, event.width - 16))
 
     @staticmethod
     def _selected_notebook_text(notebook):
@@ -7060,6 +9204,11 @@ class SupportInputApp:
             "material_specs": ("add", "delete", "validate"),
             "inventory": ("add", "delete", "validate"),
         }.get(self.current_table, ())
+        if (selected == self.workspace_tab_labels["engineering"]
+                and self.current_table == "struts"
+                and child_name == self.table_tab_labels["struts"]):
+            design = (("support_design",) if self._ensure_project_data().support_design_settings is not None else ())
+            actions = (*actions[:-1], *design, "single_support_solver", actions[-1])
         for button in self.context_toolbar_buttons.values():
             button.pack_forget()
         for name in actions:
@@ -7110,10 +9259,14 @@ class SupportInputApp:
             tree.focus(item_id)
         if table_name == "struts":
             self._on_strut_tree_select()
+            if hasattr(self, "context_toolbar_buttons"):
+                self._update_context_toolbar()
         elif table_name in ("walers", "braces"):
             self._on_geometry_tree_select(table_name)
+        self._mark_member_draft_row()
         if table_name == "inventory":
             self._update_material_summary()
+        self._render_engineering_problems()
 
     @staticmethod
     def _format_display_value(value):
@@ -7122,29 +9275,8 @@ class SupportInputApp:
         return str(value)
 
     def _parse_position_list(self, value):
-        if value is None:
-            return [], None
-
-        text = str(value).strip().replace("，", ",")
-        if text == "":
-            return [], None
-
-        parts = text.split(",")
-        if any(part.strip() == "" for part in parts):
-            return [], "位置格式錯誤"
-
-        positions = []
-        for part in parts:
-            token = part.strip()
-            try:
-                number = float(token)
-            except ValueError:
-                return [], f"{token} 不是有效數字"
-            if not math.isfinite(number):
-                return [], f"{token} 不是有效數字"
-            positions.append(int(number) if number.is_integer() else number)
-
-        return positions, None
+        from bracing_optimizer.application.project_validation import parse_position_list
+        return parse_position_list(value)
 
     def _table_label(self, table_name):
         return self.table_tab_labels.get(table_name, table_name)
@@ -7176,6 +9308,7 @@ class SupportInputApp:
             f"庫存：{len(values('inventory'))} 筆\n"
             f"圍令：{len(values('walers'))} 筆\n"
             f"支撐：{len(values('struts'))} 筆"
+            + (f"\n支撐型式：{len(values('forms'))} 筆" if values('forms') else "")
         )
 
     @staticmethod
@@ -7312,7 +9445,7 @@ class SupportInputApp:
             if outcome.clear_solver_memory:
                 self._refresh_results_tree()
                 if had_result and hasattr(self, "result_text"):
-                    self.show_result("結果已失效，請重新計算")
+                    self.show_result("輸入條件已變更，方案與勾選已保留；請執行結果驗證。")
             if outcome.update_material_summary:
                 self._update_material_summary()
             self.update_preview(preserve_view=preserve_view)
@@ -7322,6 +9455,12 @@ class SupportInputApp:
 
     def _cell_editor_options(self, table_name, column, index):
         """Return (choices, state) for table cells with controlled values."""
+
+        if table_name == "struts" and self._ensure_project_data().support_design_settings is not None:
+            if column == "Zoning":
+                return ("", *(zone.name for zone in self._ensure_project_data().support_design_settings.zones)), "readonly"
+            if column == "material_spec":
+                return None, "disabled"
 
         if table_name == "material_specs" and column == "Usage":
             return ("支撐", "圍令"), "readonly"
@@ -7354,12 +9493,32 @@ class SupportInputApp:
     def _begin_cell_edit(self, table_name, index, column, *, row_id=None):
         """Open the shared in-place editor for mouse and programmatic use."""
 
+        if table_name == "struts" and column == "material_spec" and self._ensure_project_data().support_design_settings is not None:
+            return False
+
         tree = self.treeviews.get(table_name)
         rows = getattr(self, table_name, None)
         if tree is None or rows is None or not (0 <= index < len(rows)):
             return False
         if column in (None, "No"):
             return False
+        if table_name in GEOMETRY_TABLES:
+            active = getattr(self, "editing_context", None)
+            if active and not self._complete_cell_edit(*active, preserve_editor_on_failure=True):
+                return False
+            if self._ensure_member_draft(table_name, index) is None:
+                return False
+            if table_name == "struts":
+                self._load_strut_detail(index)
+            else:
+                self._load_geometry_detail(table_name, index)
+        if table_name == "struts" and column in ("JackCount", "TargetJackRegions"):
+            self._open_strut_jack_settings(index)
+            return True
+        if table_name == "struts" and column == "RequiredJoints":
+            self._load_strut_detail(index)
+            self.required_joint_widgets[0][0].focus_set()
+            return True
         row_id = row_id or f"{table_name}_{index}"
         if (
             table_name == "material_specs"
@@ -7380,6 +9539,8 @@ class SupportInputApp:
 
         x, y, width, height = bbox
         current_value = tree.set(row_id, column)
+        if table_name in GEOMETRY_TABLES:
+            current_value = self._format_display_value(self._member_draft.values.get(column, ""))
 
         if self.editing_entry is not None:
             self.editing_entry.destroy()
@@ -7405,9 +9566,12 @@ class SupportInputApp:
         entry.focus_set()
 
         def save_edit(event=None):
-            self._finish_edit(tree, row_id, column, entry)
+            automatic = event is not None and event.type == tk.EventType.FocusOut
+            self._finish_edit(tree, row_id, column, entry, automatic=automatic)
 
         entry.bind("<Return>", save_edit)
+        if table_name in GEOMETRY_TABLES:
+            entry.bind("<Escape>", lambda _event: self._cancel_engineering_draft())
         if isinstance(entry, ttk.Combobox):
             entry.bind("<<ComboboxSelected>>", save_edit)
         entry.bind("<FocusOut>", save_edit)
@@ -7415,7 +9579,9 @@ class SupportInputApp:
         self.editing_context = (tree, row_id, column, entry)
         return True
 
-    def _finish_edit(self, tree, row_id, column, entry_widget):
+    def _finish_edit(self, tree, row_id, column, entry_widget, *, automatic=False):
+        if getattr(self, "_pending_engineering_edit", False):
+            return False
         try:
             return self._complete_cell_edit(
                 tree,
@@ -7423,26 +9589,23 @@ class SupportInputApp:
                 column,
                 entry_widget,
                 preserve_editor_on_failure=False,
+                automatic=automatic,
             )
         except Exception:
             self._close_cell_editor(entry_widget)
             raise
 
     def _complete_active_edit_before_save(self):
-        entry = getattr(self, "editing_entry", None)
-        if entry is None:
-            return True
-        context = getattr(self, "editing_context", None)
-        if context is None or len(context) != 4 or context[3] is not entry:
+        if getattr(self, "_pending_engineering_edit", False):
             return False
-        tree, row_id, column, entry_widget = context
-        return self._complete_cell_edit(
-            tree,
-            row_id,
-            column,
-            entry_widget,
-            preserve_editor_on_failure=True,
-        )
+        entry = getattr(self, "editing_entry", None)
+        if entry is not None:
+            context = getattr(self, "editing_context", None)
+            if context is None or len(context) != 4 or context[3] is not entry:
+                return False
+            if not self._complete_cell_edit(*context, preserve_editor_on_failure=True):
+                return False
+        return self._resolve_pending_engineering_draft()
 
     def _close_cell_editor(self, entry_widget):
         try:
@@ -7461,6 +9624,7 @@ class SupportInputApp:
         entry_widget,
         *,
         preserve_editor_on_failure,
+        automatic=False,
     ):
         if not entry_widget.winfo_exists():
             self._close_cell_editor(entry_widget)
@@ -7487,26 +9651,13 @@ class SupportInputApp:
         rows = getattr(self, table_name)
         project_field_committed = table_name in GEOMETRY_TABLES
         if project_field_committed:
-            changed, value, error = self._commit_project_field_edit(
-                table_name,
-                index,
-                column,
-                new_value,
-            )
-            if error:
-                messagebox.showwarning(
-                    "輸入錯誤",
-                    error + " 已保留原值。",
-                    parent=self.root,
-                )
-                return abort()
-            if not changed:
-                return complete()
-        else:
-            value = self._parse_cell_value(table_name, column, new_value)
-            old_value = rows[index].get(column, "")
-            if value == old_value:
-                return complete()
+            if not self._stage_member_inline(table_name, index, column, new_value):
+                return False
+            return complete()
+        value = self._parse_cell_value(table_name, column, new_value)
+        old_value = rows[index].get(column, "")
+        if value == old_value:
+            return complete()
 
         if table_name == "material_specs":
             row = self.material_specs[index]
@@ -7638,17 +9789,24 @@ class SupportInputApp:
         return value
 
     def add_row(self):
+        if not self._complete_active_edit_before_save():
+            return
+        self._member_draft = None
         table_name = self.current_table
         if table_name not in self.table_columns:
             return
         new_row = {col: "" for col in self.table_columns[table_name]}
         if table_name == "struts":
-            new_row["TargetJackRegion"] = 2
+            new_row["JackCount"] = 1
+            new_row["TargetJackRegions"] = [2]
+            from bracing_optimizer.domain.support_required_joints import empty_required_joint_data
+            new_row["RequiredJoints"] = empty_required_joint_data()
         elif table_name == "material_specs":
             new_row["Usage"] = "支撐"
         elif table_name == "inventory":
             new_row["Usage"] = "支撐"
         getattr(self, table_name).append(new_row)
+        self._ensure_project_data().initialize_new_member_elevation(table_name, new_row)
         self._refresh_tree(table_name)
         new_index = len(getattr(self, table_name)) - 1
         self._select_input_row(table_name, new_index)
@@ -7664,6 +9822,9 @@ class SupportInputApp:
             self.root.after_idle(edit_new_material_spec)
 
     def delete_row(self):
+        if not self._complete_active_edit_before_save():
+            return
+        self._member_draft = None
         table_name = self.current_table
         if table_name not in self.treeviews:
             return
@@ -7706,7 +9867,10 @@ class SupportInputApp:
             )
             return
 
-        getattr(self, table_name).pop(index)
+        rows = getattr(self, table_name)
+        if table_name in GEOMETRY_TABLES:
+            return self._delete_engineering_member(table_name, index)
+        rows.pop(index)
         self._refresh_tree(table_name)
         self._handle_input_data_changed(
             preserve_view=True,
@@ -7714,7 +9878,48 @@ class SupportInputApp:
             dxf_binding_changed=table_name in GEOMETRY_TABLES,
         )
 
+    def _delete_engineering_member(self, table_name, index):
+        from bracing_optimizer.application.history_input_changes import prepare_member_deletion, deletion_token
+        self._ensure_mutation_allowed()
+        field = {"walers": "WalerID", "struts": "StrutID", "braces": "BraceID"}[table_name]
+        identifier = self._ensure_project_data().rows(table_name)[index][field]
+        while True:
+            prepared = prepare_member_deletion(self._ensure_project_data(), self._ensure_project_results(), table_name, identifier)
+            registry = self._ensure_solver_operation_registry()
+            if not prepared.has_result_effects and registry.has_current_snapshots():
+                raise ValueError("請先關閉 Solver 視窗，再刪除構件。")
+            message = (f"刪除構件 {identifier}？\n"
+                       + f"將刪除該構件全部 {len(prepared.removed_plans)} 個歷史方案（人工 {prepared.manual_count} 個，包含未勾選方案）。\n"
+                       + "其他構件的方案會保留並標待驗證。")
+            if not self._confirm_engineering_impact(message):
+                return False
+            if deletion_token(self._ensure_project_data(), self._ensure_project_results(), table_name, identifier) != prepared.token:
+                continue
+            staged_dxf = self._stage_stale_dxf_state(getattr(self, "dxf_last_import_debug", None), f"{identifier} 已刪除")
+            outcome = replace(self._current_runtime_outcome(), project_data=prepared.project_data,
+                project_results=prepared.project_results,
+                solver_memory={} if prepared.has_result_effects else getattr(self, "solver_memory", {}),
+                support_candidate_cache={} if prepared.has_result_effects else getattr(self, "support_candidate_cache", {}),
+                dxf_last_import_debug=staged_dxf, last_dxf_compatibility_report=None,
+                last_dxf_recovery_summary=None, project_dirty=True, project_dirty_reason="工程構件已刪除")
+            batch = registry.stage_invalidation_barrier("engineering_input_change") if prepared.has_result_effects else None
+            self._commit_runtime_outcome(outcome)
+            errors = batch.notify() if batch is not None else ()
+            if errors:
+                self._mark_projection_stale(errors[0])
+            def refresh():
+                self._refresh_tree(table_name)
+                self._refresh_results_tree()
+                self._update_material_summary()
+                self.update_preview(preserve_view=True)
+                self._update_window_title()
+            self._project_after_commit(refresh)
+            return True
+
     def _move_current_table_row(self, direction):
+        if not self._complete_active_edit_before_save():
+            return
+        self._member_draft = None
         if self.current_table not in ("walers", "struts", "braces"):
             return
 
@@ -7756,25 +9961,29 @@ class SupportInputApp:
         return target_index
 
     def validate_data(self):
+        if not self._complete_engineering_edits_before_solver():
+            return False
         self._clear_error_tags()
-        report = ProjectDataValidator(
-            field_label=self._field_label,
-        ).validate(self._ensure_project_data())
+        checked = self._current_project_check()
+        report = checked.basic
 
         tagged_rows = set()
         for issue in report.errors:
             key = (issue.table, issue.row_index)
-            if key not in tagged_rows:
+            if key not in tagged_rows and issue.row_index > 0:
                 self._tag_error_row(issue.table, issue.row_index - 1)
                 tagged_rows.add(key)
 
         def report_lines(title, issues):
             lines = [title]
             for issue in issues:
-                lines.append(
-                    f"{self._table_label(issue.table)} "
-                    f"第 {issue.row_index} 列：{issue.message}"
-                )
+                if issue.table:
+                    lines.append(
+                        f"{self._table_label(issue.table)} "
+                        f"第 {issue.row_index} 列：{issue.message}"
+                    )
+                else:
+                    lines.append(issue.message)
             return lines
 
         if report.errors:
@@ -7783,23 +9992,64 @@ class SupportInputApp:
                 messages.extend(["", *report_lines("【警告】", report.warnings)])
             messagebox.showerror("驗證失敗", "\n".join(messages))
             return False
-        if report.warnings:
-            messages = report_lines("【警告】", report.warnings)
+        readiness = checked.preparation
+        if report.warnings or readiness:
+            messages = ["基本資料皆通過驗證。"]
+            if report.warnings:
+                messages.extend(["", *report_lines("【警告】", report.warnings)])
+            if readiness:
+                messages.extend(["", "【求解準備】下列操作尚未就緒，不代表全部計算可執行：",
+                                 *(f"{item.issue.message}（影響 {item.scope_label}）" for item in readiness)])
             messagebox.showwarning("驗證完成", "\n".join(messages))
             return True
-        messagebox.showinfo("驗證成功", "所有資料皆通過驗證。")
+        messagebox.showinfo("驗證成功", "所有基本資料皆通過驗證。")
         return True
+
+    def _current_project_check(self) -> ProjectCheckReport:
+        report = check_project(self._ensure_project_data(), validator=ProjectDataValidator(field_label=self._field_label))
+        self._publish_project_problems(report)
+        return report
+
+    def _check_calculation_basics(self) -> bool:
+        checked = self._current_project_check()
+        if checked.basic_valid:
+            return True
+        self._clear_error_tags()
+        for issue in checked.basic.errors:
+            if issue.row_index > 0:
+                self._tag_error_row(issue.table, issue.row_index - 1)
+        self._render_engineering_problems()
+        messagebox.showerror("驗證失敗", "【錯誤：阻擋全部計算】\n" + "\n".join(
+            f"{self._table_label(issue.table)} 第 {issue.row_index} 列：{issue.message}"
+            for issue in checked.basic.errors))
+        return False
+
+    def _check_calculation_preparation(self, operation: CalculationOperation, target: str = "") -> bool:
+        # Target selection/confirmation can dispatch external callbacks. Never
+        # carry a previous successful verdict across those modal boundaries.
+        checked = self._current_project_check()
+        blockers = checked.blockers(operation, target)
+        if not blockers:
+            return True
+        message = "無法開始本次計算：\n" + "\n".join(issue.message for issue in blockers)
+        self.show_result(message)
+        if operation == CalculationOperation.SINGLE_SUPPORT:
+            messagebox.showwarning("無法開始單支支撐配置", message, parent=self.root)
+        return False
 
     def _clear_error_tags(self):
         for tree in self.treeviews.values():
             for item in tree.get_children():
-                tree.item(item, tags=())
+                tree.item(item, tags=tuple(tag for tag in tree.item(item, "tags")
+                                          if tag not in ("error", "engineering_error", "engineering_warning")))
 
     def _tag_error_row(self, table_name, index):
         tree = self.treeviews[table_name]
         item_id = f"{table_name}_{index}"
         if item_id in tree.get_children():
-            tree.item(item_id, tags=("error",))
+            tags = tuple(tag for tag in tree.item(item_id, "tags") if tag not in ("error", "engineering_error"))
+            tree.tag_configure("engineering_error", background="#ffdddd")
+            tree.item(item_id, tags=("engineering_error", *tags))
 
     def _waler_coords(self, waler_row):
         x1 = self._to_number(waler_row.get("StartX"))
@@ -7853,11 +10103,18 @@ class SupportInputApp:
         color,
         fontsize=8,
         zorder=11,
+        *,
+        ax=None,
     ):
+        if ax is None:
+            surface = self._resolve_preview_surface()
+            if surface is None:
+                return None
+            ax = surface.ax
         center_x = (start_x + end_x) / 2
         center_y = (start_y + end_y) / 2
         angle = self._readable_line_angle(start_x, start_y, end_x, end_y)
-        return self.ax.annotate(
+        return ax.annotate(
             f"{length:g}",
             (center_x, center_y),
             xytext=(0, -14),
@@ -7901,7 +10158,14 @@ class SupportInputApp:
         plotted_labels,
         all_x,
         all_y,
+        *,
+        ax=None,
     ):
+        if ax is None:
+            surface = self._resolve_preview_surface()
+            if surface is None:
+                return
+            ax = surface.ax
         if length is None or length <= 0:
             return
         waler_unit = self._waler_direction_unit(waler_row)
@@ -7932,7 +10196,7 @@ class SupportInputApp:
         direction = -1 if toward_start else 1
         waler_x = waler_base_x + waler_ux * direction * length
         waler_y = waler_base_y + waler_uy * direction * length
-        self.ax.plot(
+        ax.plot(
             [support_x, waler_x],
             [support_y, waler_y],
             color="#1565c0",
@@ -7946,30 +10210,76 @@ class SupportInputApp:
         all_y.extend([support_y, waler_y])
 
     def update_preview(self, preserve_view=False):
-        self._cancel_preview_scroll_redraw()
-        self._end_preview_interaction(redraw=False)
-        if hasattr(self, "preview_interaction"):
-            self.preview_interaction.end_pan()
-        self._preview_pan_pixels_per_data = None
+        self._note_preview_projection_change()
+        mode = getattr(
+            self,
+            "_preview_host_mode",
+            self.PREVIEW_EMBEDDED_ACTIVE,
+        )
+        if mode in {
+            self.PREVIEW_POPOUT_STAGING,
+            self.PREVIEW_EMBEDDED_STAGING,
+        }:
+            self._preview_pending_refresh = True
+            return
+        if mode in {self.PREVIEW_RECOVERY_PLACEHOLDER, self.PREVIEW_CLOSING}:
+            return
+        surface = self._resolve_preview_surface()
+        if surface is None:
+            return
+        try:
+            self._render_preview_surface(
+                surface,
+                preserve_view=preserve_view,
+                clear_missing=True,
+            )
+        except Exception as exc:
+            if mode == self.PREVIEW_POPOUT_ACTIVE:
+                self._handle_preview_popout_failure(exc, surface)
+                return
+            raise
+
+    def _render_preview_surface(
+        self,
+        surface,
+        *,
+        preserve_view,
+        allow_inactive=False,
+        clear_missing=None,
+    ):
+        resolved = self._resolve_preview_surface(surface)
+        if resolved is None or resolved.disposed:
+            return
+        if resolved.interactive and not resolved.active and not allow_inactive:
+            return
+        ax = resolved.ax
+        canvas = resolved.canvas
+        toolbar = resolved.toolbar
+        if ax is None or canvas is None:
+            raise RuntimeError("Preview surface resources are unavailable")
+        self._cancel_preview_scroll_redraw(resolved)
+        self._end_preview_interaction(redraw=False, surface=resolved)
+        resolved.interaction.end_pan()
+        resolved.pan_pixels_per_data = None
         preserved_xlim = None
         preserved_ylim = None
         if preserve_view:
             try:
-                preserved_xlim = tuple(self.ax.get_xlim())
-                preserved_ylim = tuple(self.ax.get_ylim())
+                preserved_xlim = tuple(ax.get_xlim())
+                preserved_ylim = tuple(ax.get_ylim())
             except Exception:
                 preserved_xlim = None
                 preserved_ylim = None
 
-        self.ax.clear()
-        self._preview_selection_targets = []
-        self._preview_selection_overlay = []
-        self.ax.set_title("開挖支撐系統輸入預覽")
-        self.ax.set_xlabel("X")
-        self.ax.set_ylabel("Y")
-        self.ax.grid(True)
-        self.ax.set_aspect("equal", adjustable="datalim")
-        self.ax.format_coord = self._format_preview_coordinates
+        ax.clear()
+        resolved.selection_targets.clear()
+        resolved.selection_overlay.clear()
+        ax.set_title("開挖支撐系統輸入預覽")
+        ax.set_xlabel("X")
+        ax.set_ylabel("Y")
+        ax.grid(True)
+        ax.set_aspect("equal", adjustable="box")
+        ax.format_coord = self._format_preview_coordinates
 
         legend_handles = []
         plotted_labels = set()
@@ -7989,7 +10299,7 @@ class SupportInputApp:
             y2 = self._to_number(row.get("EndY"))
             if None in (x1, y1, x2, y2):
                 continue
-            line, = self.ax.plot([x1, x2], [y1, y2], color="black", linewidth=3, label="圍令" if "圍令" not in plotted_labels else None)
+            ax.plot([x1, x2], [y1, y2], color="black", linewidth=3, label="圍令" if "圍令" not in plotted_labels else None)
             waler_id = str(row.get("WalerID", "") or f"W{row_index + 1}")
             self._register_preview_segment(
                 "waler",
@@ -7998,11 +10308,12 @@ class SupportInputApp:
                 (x2, y2),
                 table_name="walers",
                 row_index=row_index,
+                surface=resolved,
             )
             plotted_labels.add("圍令")
             mid_x = (x1 + x2) / 2
             mid_y = (y1 + y2) / 2
-            self.ax.text(mid_x, mid_y, str(row.get("WalerID", "")), color="black", fontsize=9, verticalalignment="center", horizontalalignment="center")
+            ax.text(mid_x, mid_y, str(row.get("WalerID", "")), color="black", fontsize=9, verticalalignment="center", horizontalalignment="center")
             all_x.extend([x1, x2])
             all_y.extend([y1, y2])
 
@@ -8017,7 +10328,7 @@ class SupportInputApp:
             y2 = self._to_number(row.get("EndY"))
             if None in (x1, y1, x2, y2):
                 continue
-            line, = self.ax.plot([x1, x2], [y1, y2], color="black", linewidth=3, label="支撐" if "支撐" not in plotted_labels else None)
+            ax.plot([x1, x2], [y1, y2], color="black", linewidth=3, label="支撐" if "支撐" not in plotted_labels else None)
             strut_id = str(row.get("StrutID", "") or f"S{row_index + 1}")
             self._register_preview_segment(
                 "strut",
@@ -8026,11 +10337,12 @@ class SupportInputApp:
                 (x2, y2),
                 table_name="struts",
                 row_index=row_index,
+                surface=resolved,
             )
             plotted_labels.add("支撐")
             mid_x = (x1 + x2) / 2
             mid_y = (y1 + y2) / 2
-            self.ax.text(mid_x, mid_y, str(row.get("StrutID", "")), color="black", fontsize=9, verticalalignment="bottom", horizontalalignment="center")
+            ax.text(mid_x, mid_y, str(row.get("StrutID", "")), color="black", fontsize=9, verticalalignment="bottom", horizontalalignment="center")
             all_x.extend([x1, x2])
             all_y.extend([y1, y2])
 
@@ -8057,9 +10369,9 @@ class SupportInputApp:
                         (px, py),
                         table_name="struts",
                         row_index=row_index,
-                        key=f"{point_kind}:{strut_id}:{station_num:g}",
+                        surface=resolved,
                     )
-                    self.ax.text(px, py, label_name, color=color, fontsize=8, verticalalignment="bottom", horizontalalignment="left")
+                    ax.text(px, py, label_name, color=color, fontsize=8, verticalalignment="bottom", horizontalalignment="left")
                     all_x.append(px)
                     all_y.append(py)
 
@@ -8078,6 +10390,7 @@ class SupportInputApp:
                     plotted_labels,
                     all_x,
                     all_y,
+                    ax=ax,
                 )
                 self._draw_strut_angle_brace(
                     x1,
@@ -8091,6 +10404,7 @@ class SupportInputApp:
                     plotted_labels,
                     all_x,
                     all_y,
+                    ax=ax,
                 )
             if to_waler in waler_by_id:
                 self._draw_strut_angle_brace(
@@ -8105,6 +10419,7 @@ class SupportInputApp:
                     plotted_labels,
                     all_x,
                     all_y,
+                    ax=ax,
                 )
                 self._draw_strut_angle_brace(
                     x1,
@@ -8118,10 +10433,11 @@ class SupportInputApp:
                     plotted_labels,
                     all_x,
                     all_y,
+                    ax=ax,
                 )
 
         if beam_x:
-            self.ax.scatter(
+            ax.scatter(
                 beam_x,
                 beam_y,
                 color="purple",
@@ -8131,7 +10447,7 @@ class SupportInputApp:
             )
             plotted_labels.add("托梁")
         if column_x:
-            self.ax.scatter(
+            ax.scatter(
                 column_x,
                 column_y,
                 color="green",
@@ -8148,7 +10464,7 @@ class SupportInputApp:
             y2 = self._to_number(row.get("EndY"))
             if None in (x1, y1, x2, y2):
                 continue
-            line, = self.ax.plot([x1, x2], [y1, y2], color="orange", linestyle="--", linewidth=2, label="斜撐" if "斜撐" not in plotted_labels else None)
+            ax.plot([x1, x2], [y1, y2], color="orange", linestyle="--", linewidth=2, label="斜撐" if "斜撐" not in plotted_labels else None)
             brace_id = str(row.get("BraceID", "") or f"B{row_index + 1}")
             self._register_preview_segment(
                 "brace",
@@ -8157,66 +10473,114 @@ class SupportInputApp:
                 (x2, y2),
                 table_name="braces",
                 row_index=row_index,
+                surface=resolved,
             )
             plotted_labels.add("斜撐")
             mid_x = (x1 + x2) / 2
             mid_y = (y1 + y2) / 2
-            self.ax.text(mid_x, mid_y, str(row.get("BraceID", "")), color="orange", fontsize=9, verticalalignment="center", horizontalalignment="center")
+            ax.text(mid_x, mid_y, str(row.get("BraceID", "")), color="orange", fontsize=9, verticalalignment="center", horizontalalignment="center")
             all_x.extend([x1, x2])
             all_y.extend([y1, y2])
 
-        self._draw_result_overlays()
+        if resolved is None:
+            self._draw_result_overlays()
+        else:
+            self._draw_result_overlays(resolved)
 
         if all_x and all_y:
             padding_x = (max(all_x) - min(all_x)) * 0.05 if max(all_x) != min(all_x) else 100
             padding_y = (max(all_y) - min(all_y)) * 0.05 if max(all_y) != min(all_y) else 100
-            self.ax.set_xlim(min(all_x) - padding_x, max(all_x) + padding_x)
-            self.ax.set_ylim(min(all_y) - padding_y, max(all_y) + padding_y)
+            content_viewport = (
+                (min(all_x) - padding_x, max(all_x) + padding_x),
+                (min(all_y) - padding_y, max(all_y) + padding_y),
+            )
+        else:
+            content_viewport = (tuple(ax.get_xlim()), tuple(ax.get_ylim()))
+        home_viewport = resolved.aspect_fit_viewport(content_viewport)
+        ax.set_xlim(home_viewport[0])
+        ax.set_ylim(home_viewport[1])
 
-        home_xlim = tuple(self.ax.get_xlim())
-        home_ylim = tuple(self.ax.get_ylim())
-
-        legend_handles, _legend_labels = self.ax.get_legend_handles_labels()
+        legend_handles, _legend_labels = ax.get_legend_handles_labels()
         if legend_handles:
-            self.ax.legend()
-        self.preview_counts_text = self.ax.text(
+            ax.legend()
+        counts_text = ax.text(
             0.01,
             0.99,
             f"圍令：{len(self.walers)}\n支撐：{len(self.struts)}\n斜撐：{len(self.braces)}",
-            transform=self.ax.transAxes,
+            transform=ax.transAxes,
             verticalalignment="top",
             horizontalalignment="left",
             fontsize=10,
             bbox={"facecolor": "white", "alpha": 0.8, "edgecolor": "black"},
         )
-        self._preview_home_xlim = home_xlim
-        self._preview_home_ylim = home_ylim
+        resolved.content_viewport = content_viewport
+        resolved.counts_text = counts_text
+        resolved.set_home(home_viewport)
         if preserve_view and preserved_xlim is not None and preserved_ylim is not None:
-            self.ax.set_xlim(preserved_xlim)
-            self.ax.set_ylim(preserved_ylim)
+            ax.set_xlim(preserved_xlim)
+            ax.set_ylim(preserved_ylim)
 
-        self._draw_preview_selection_highlight()
-        self.canvas.draw()
-        if hasattr(self, "preview_toolbar"):
-            self.preview_toolbar.update()
-            self.preview_toolbar.push_current()
+        if clear_missing is None:
+            clear_missing = self._preview_surface_is_committed(resolved)
+        self._draw_preview_selection_highlight(
+            resolved,
+            clear_missing=False,
+        )
+        canvas.draw()
+        if toolbar is not None:
             if preserve_view and preserved_xlim is not None and preserved_ylim is not None:
-                self.preview_toolbar.set_zoom_percent(self._get_preview_zoom_percent())
+                toolbar.set_zoom_percent(
+                    resolved.zoom_percent()
+                )
             else:
-                self.preview_toolbar.set_zoom_percent(100)
+                toolbar.update()
+                toolbar.push_current()
+                toolbar.set_zoom_percent(100)
+        if (
+            clear_missing
+            and self._preview_selected_key is not None
+            and not any(
+                target.get("key") == self._preview_selected_key
+                for target in resolved.selection_targets
+            )
+        ):
+            self._preview_selected_key = None
+        if self._preview_surface_is_committed(resolved):
+            self._bind_preview_aliases(resolved)
+            self._remember_committed_preview_snapshot(resolved)
 
-    def _draw_result_overlays(self):
+    def _draw_result_overlays(self, surface=None):
+        resolved = self._resolve_preview_surface(surface)
+        model = self._ensure_project_results()
+        if model._history is not None and resolved is not None:
+            from bracing_optimizer.application.result_status import status_text, status_rows, STATE_LABELS
+            combo = model.current_validation["combination"]
+            lines = [f"目前組合：{status_text(combo)}　{combo.get('reason', '')}"]
+            lines.extend(f"{row.member_id}：{STATE_LABELS[row.state]} {row.reason}"
+                         for row in status_rows(self._ensure_project_data(), model) if row.state != "passed")
+            resolved.ax.text(.01, .98, "\n".join(lines), transform=resolved.ax.transAxes,
+                fontsize=9, color="#8a5300", va="top",
+                bbox={"facecolor": "white", "alpha": .85, "edgecolor": "none"})
         for result_id, item in self.result_items.items():
             if not item.get("visible", True):
                 continue
             result_type = item.get("type")
             result = item.get("result")
             if result_type == "waler":
-                self._draw_single_waler_solution_overlay(result)
+                self._draw_single_waler_solution_overlay(result, surface=surface)
             elif result_type == "support":
-                self._draw_support_solution_overlay(result_id, result, item)
+                self._draw_support_solution_overlay(
+                    result_id,
+                    result,
+                    item,
+                    surface=surface,
+                )
 
-    def _draw_single_waler_solution_overlay(self, result):
+    def _draw_single_waler_solution_overlay(self, result, *, surface=None):
+        resolved = self._resolve_preview_surface(surface)
+        if resolved is None:
+            return
+        ax = resolved.ax
         plan = result.get("selected_plan")
         waler_id = str(result.get("waler_id", "")).strip()
         if not plan or not waler_id:
@@ -8266,7 +10630,7 @@ class SupportInputApp:
             ex = x1 + (x2 - x1) * frac_end
             ey = y1 + (y2 - y1) * frac_end
             color = colors[idx % len(colors)]
-            self.ax.plot([sx, ex], [sy, ey], color=color, linewidth=6, alpha=0.7, solid_capstyle="round")
+            ax.plot([sx, ex], [sy, ey], color=color, linewidth=6, alpha=0.7, solid_capstyle="round")
             self._draw_segment_length_label(
                 sx,
                 sy,
@@ -8275,6 +10639,7 @@ class SupportInputApp:
                 seg_len,
                 color=color,
                 fontsize=9,
+                ax=ax,
             )
 
         tail_adjustment = int(round(float(plan.get("tail_adjustment", 0) or 0)))
@@ -8292,7 +10657,7 @@ class SupportInputApp:
             shim_end = steel_length + tail_adjustment
             sx, sy = point_at(shim_start)
             ex, ey = point_at(shim_end)
-            self.ax.plot(
+            ax.plot(
                 [sx, ex],
                 [sy, ey],
                 color="#f9a825",
@@ -8309,6 +10674,7 @@ class SupportInputApp:
                 tail_adjustment,
                 color="#9a6700",
                 fontsize=9,
+                ax=ax,
             )
 
         if tail_gap > 0:
@@ -8316,7 +10682,7 @@ class SupportInputApp:
             gap_end = gap_start + tail_gap
             sx, sy = point_at(gap_start)
             ex, ey = point_at(gap_end)
-            self.ax.plot(
+            ax.plot(
                 [sx, ex],
                 [sy, ey],
                 color="#616161",
@@ -8333,6 +10699,7 @@ class SupportInputApp:
                 tail_gap,
                 color="#424242",
                 fontsize=9,
+                ax=ax,
             )
 
         direction_x = (x2 - x1) / total_length
@@ -8344,7 +10711,7 @@ class SupportInputApp:
             frac = joint_pos / total_length
             jx = x1 + (x2 - x1) * frac
             jy = y1 + (y2 - y1) * frac
-            self.ax.plot(
+            ax.plot(
                 [
                     jx - normal_x * joint_half_length,
                     jx + normal_x * joint_half_length,
@@ -8359,7 +10726,18 @@ class SupportInputApp:
                 zorder=13,
             )
 
-    def _draw_support_solution_overlay(self, zoning, solution, item=None):
+    def _draw_support_solution_overlay(
+        self,
+        zoning,
+        solution,
+        item=None,
+        *,
+        surface=None,
+    ):
+        resolved = self._resolve_preview_surface(surface)
+        if resolved is None:
+            return
+        ax = resolved.ax
         plans = getattr(solution, "plans", None)
         if not plans:
             return
@@ -8398,7 +10776,7 @@ class SupportInputApp:
                     y1 + (y2 - y1) * ratio,
                 )
 
-            self.ax.plot(
+            ax.plot(
                 [x1, x2],
                 [y1, y2],
                 color="#607d8b",
@@ -8425,7 +10803,7 @@ class SupportInputApp:
                 segment_end = point_at_station(next_station)
                 color = piece_colors.get(piece_type, "#7f7f7f")
                 text_color = piece_text_colors.get(piece_type, "#444444")
-                self.ax.plot(
+                ax.plot(
                     [segment_start[0], segment_end[0]],
                     [segment_start[1], segment_end[1]],
                     color=color,
@@ -8444,6 +10822,7 @@ class SupportInputApp:
                     color=text_color,
                     fontsize=8,
                     zorder=11,
+                    ax=ax,
                 )
                 station = next_station
 
@@ -8454,7 +10833,7 @@ class SupportInputApp:
             joint_half_length = max(80.0, line_length * 0.008)
             for joint_position in plan.joints:
                 jx, jy = point_at_station(joint_position)
-                self.ax.plot(
+                ax.plot(
                     [
                         jx - normal_x * joint_half_length,
                         jx + normal_x * joint_half_length,
@@ -8469,45 +10848,47 @@ class SupportInputApp:
                     zorder=13,
                 )
 
-            jack_center = plan.jack_center
-            if jack_center < 0:
-                continue
-            jack_x, jack_y = point_at_station(jack_center)
-            strut_index = next(
-                (
-                    index
-                    for index, row in enumerate(self.struts)
-                    if str(row.get("SupportID") or row.get("StrutID") or "").strip()
-                    == support_id
-                ),
-                None,
-            )
-            self._register_preview_point(
-                "jack",
-                support_id,
-                (jack_x, jack_y),
-                table_name="struts",
-                row_index=strut_index,
-                key=f"jack:{zoning}:{support_id}",
-            )
-            self.ax.annotate(
-                f"★{jack_center:.0f}",
-                (jack_x, jack_y),
-                xytext=(0, 18),
-                textcoords="offset points",
-                color="#7a5b00",
-                fontsize=8,
-                fontweight="bold",
-                horizontalalignment="center",
-                verticalalignment="bottom",
-                bbox={
-                    "facecolor": "white",
-                    "alpha": 0.78,
-                    "edgecolor": "none",
-                    "pad": 1.2,
-                },
-                zorder=15,
-            )
+            for placement in plan.jack_placements:
+                jack_center = placement.center
+                if jack_center < 0:
+                    continue
+                jack_x, jack_y = point_at_station(jack_center)
+                strut_index = next(
+                    (
+                        index
+                        for index, row in enumerate(self.struts)
+                        if str(row.get("SupportID") or row.get("StrutID") or "").strip()
+                        == support_id
+                    ),
+                    None,
+                )
+                self._register_preview_point(
+                    "jack",
+                    support_id,
+                    (jack_x, jack_y),
+                    table_name="struts",
+                    row_index=strut_index,
+                    surface=resolved,
+                    zoning=zoning,
+                )
+                ax.annotate(
+                    f"★{jack_center:.0f}（#{placement.piece_index}）",
+                    (jack_x, jack_y),
+                    xytext=(0, 18),
+                    textcoords="offset points",
+                    color="#7a5b00",
+                    fontsize=8,
+                    fontweight="bold",
+                    horizontalalignment="center",
+                    verticalalignment="bottom",
+                    bbox={
+                        "facecolor": "white",
+                        "alpha": 0.78,
+                        "edgecolor": "none",
+                        "pad": 1.2,
+                    },
+                    zorder=15,
+                )
 
     def _has_modified_waler_results(self, waler_id, *, include_global=True):
         return any(
@@ -8523,12 +10904,24 @@ class SupportInputApp:
             for result_id, item in self.result_items.items()
         )
 
+    def _complete_engineering_edits_before_solver(self):
+        """Drain normal editing before any builder/handle can observe inputs."""
+        if getattr(self, "_pending_engineering_edit", False) or getattr(self, "_solver_edit_preflight", False):
+            return False
+        self._solver_edit_preflight = True
+        try:
+            return self._complete_active_edit_before_save()
+        finally:
+            self._solver_edit_preflight = False
+
     def _open_waler_solver(self):
+        if not self._complete_engineering_edits_before_solver():
+            return
         waler_solver_guard = self._ensure_waler_solver_guard()
         if waler_solver_guard.is_busy:
             self._show_waler_solver_busy("Single")
             return
-        if not self.validate_data():
+        if not self._check_calculation_basics():
             return
 
         _, waler_builder = self._ensure_solver_input_builders()
@@ -8537,12 +10930,7 @@ class SupportInputApp:
         except SolverInputBuildError as exc:
             self.show_result(f"無法建立圍令 Solver 輸入：\n{exc}")
             return
-        operation_registry = self._ensure_solver_operation_registry()
-        snapshot_handle = operation_registry.register_snapshot(
-            SolverKind.SINGLE_WALER
-        )
         if not waler_inputs:
-            operation_registry.close_snapshot(snapshot_handle)
             self.show_result("錯誤：找不到圍令輸入資料")
             return
 
@@ -8550,7 +10938,6 @@ class SupportInputApp:
             tuple(waler_inputs.values())
         )
         if not eligible_inputs:
-            operation_registry.close_snapshot(snapshot_handle)
             self.show_result("沒有可進行材料配置的 non-RC 圍令。")
             return
 
@@ -8559,33 +10946,27 @@ class SupportInputApp:
         dialog = WalerSelectionDialog(self.root, waler_ids)
         selected_waler = dialog.open()
         if selected_waler is None:
-            operation_registry.close_snapshot(snapshot_handle)
             return
-        if self._has_modified_waler_results(
-            selected_waler,
-            include_global=False,
-        ):
-            confirmed = messagebox.askyesno(
-                "重新計算圍令",
-                (
-                    f"圍令 {selected_waler} 有已修改的方案。\n"
-                    "重新計算會以新的五個方案取代先前的單支方案；"
-                    "全域方案會保留。是否繼續？"
-                ),
-                parent=self.root,
-            )
-            if not confirmed:
-                operation_registry.close_snapshot(snapshot_handle)
-                return
+        if not self._check_calculation_preparation(CalculationOperation.SINGLE_WALER, selected_waler):
+            return
+        try:
+            waler_input = waler_builder.build_all(self._ensure_project_data())[selected_waler]
+        except (SolverInputBuildError, KeyError) as exc:
+            self.show_result(f"無法建立目前圍令輸入：{exc}")
+            return
+        if waler_input != eligible_by_id[selected_waler]:
+            self.show_result("圍令輸入已在選取或確認期間變更，請重新開啟計算。")
+            return
+        operation_registry = self._ensure_solver_operation_registry()
+        snapshot_handle = operation_registry.register_snapshot(
+            SolverKind.SINGLE_WALER
+        )
+        def current_waler_guard():
+            self._ensure_calculation_allowed()
+            current = waler_builder.build_all(self._ensure_project_data()).get(selected_waler)
+            if current != waler_input:
+                raise ValueError("圍令工程或材料條件已改變，請重新開啟計算。")
 
-        waler_input = eligible_by_id[selected_waler]
-        if waler_input.material_spec and not waler_input.purchasable_lengths:
-            operation_registry.close_snapshot(snapshot_handle)
-            self.show_result(
-                f"錯誤：圍令 {selected_waler} 所選規格 "
-                f"{waler_input.material_spec} 沒有可用庫存料長"
-            )
-            return
         try:
             solver_dialog = WalerSolverDialog(
                 self.root,
@@ -8596,7 +10977,7 @@ class SupportInputApp:
                 waler_solver_guard=waler_solver_guard,
                 operation_registry=operation_registry,
                 snapshot_handle=snapshot_handle,
-                adoption_guard=self._ensure_mutation_allowed,
+                adoption_guard=current_waler_guard,
             )
             solver_dialog.open()
         finally:
@@ -8604,12 +10985,13 @@ class SupportInputApp:
 
     def _open_waler_global_solver(self):
         """Open the project-wide exact selector without changing local scoring."""
-
+        if not self._complete_engineering_edits_before_solver():
+            return
         waler_solver_guard = self._ensure_waler_solver_guard()
         if waler_solver_guard.is_busy:
             self._show_waler_solver_busy("Global")
             return
-        if not self.validate_data():
+        if not self._check_calculation_basics():
             return
 
         _, waler_builder = self._ensure_solver_input_builders()
@@ -8618,12 +11000,7 @@ class SupportInputApp:
         except SolverInputBuildError as exc:
             self.show_result(f"無法建立全部圍令最佳化輸入：\n{exc}")
             return
-        operation_registry = self._ensure_solver_operation_registry()
-        snapshot_handle = operation_registry.register_snapshot(
-            SolverKind.GLOBAL_WALER
-        )
         if not waler_inputs:
-            operation_registry.close_snapshot(snapshot_handle)
             self.show_result("錯誤：找不到圍令輸入資料")
             return
 
@@ -8631,44 +11008,25 @@ class SupportInputApp:
             tuple(waler_inputs.values())
         )
         if not eligible_inputs:
-            operation_registry.close_snapshot(snapshot_handle)
             self.show_result("沒有可進行材料配置的 non-RC 圍令。")
             return
         eligible_by_id = {item.waler_id: item for item in eligible_inputs}
 
-        missing_inventory = [
-            waler_id
-            for waler_id, waler_input in eligible_by_id.items()
-            if waler_input.material_spec and not waler_input.purchasable_lengths
-        ]
-        if missing_inventory:
-            operation_registry.close_snapshot(snapshot_handle)
-            self.show_result(
-                "錯誤：下列圍令所選規格沒有可用庫存料長："
-                + "、".join(missing_inventory)
-            )
+        if not self._check_calculation_preparation(CalculationOperation.GLOBAL_WALER):
             return
-
-        modified_waler_ids = [
-            waler_id
-            for waler_id in eligible_by_id
-            if self._has_modified_waler_results(waler_id)
-        ]
-        if modified_waler_ids:
-            confirmed = messagebox.askyesno(
-                "全部圍令最佳化",
-                (
-                    "下列圍令有已人工修改的成果方案：\n"
-                    + "、".join(modified_waler_ids)
-                    + "\n\n開始計算後，合法的全域結果會自動採用並取代"
-                    "這些方案，是否繼續計算？"
-                ),
-                parent=self.root,
-            )
-            if not confirmed:
-                operation_registry.close_snapshot(snapshot_handle)
-                return
-
+        try:
+            eligible_inputs, _excluded_inputs = partition_waler_optimization_inputs(
+                tuple(waler_builder.build_all(self._ensure_project_data()).values()))
+        except SolverInputBuildError as exc:
+            self.show_result(f"無法建立目前全部圍令輸入：{exc}")
+            return
+        if {item.waler_id: item for item in eligible_inputs} != eligible_by_id:
+            self.show_result("圍令輸入已在確認期間變更，請重新開啟計算。")
+            return
+        operation_registry = self._ensure_solver_operation_registry()
+        snapshot_handle = operation_registry.register_snapshot(
+            SolverKind.GLOBAL_WALER
+        )
         try:
             dialog = WalerGlobalSolverDialog(
                 self.root,
@@ -8678,7 +11036,7 @@ class SupportInputApp:
                 waler_solver_guard=waler_solver_guard,
                 operation_registry=operation_registry,
                 snapshot_handle=snapshot_handle,
-                adoption_guard=self._ensure_mutation_allowed,
+                adoption_guard=self._ensure_calculation_allowed,
             )
             dialog.open()
         finally:
@@ -8696,47 +11054,17 @@ class SupportInputApp:
                 error=str(exc),
             )
 
-        excluded_rc_waler_ids = tuple(
-            str(row.get("WalerID", "") or "").strip()
-            for row in self._ensure_project_data().walers
-            if is_rc_waler_material(row.get("material_spec"))
-            and str(row.get("WalerID", "") or "").strip()
-        )
         try:
-            staged = self._ensure_project_results().stage_waler_global_result(
-                global_result,
-                excluded_waler_ids=excluded_rc_waler_ids,
-            )
+            staged = self._ensure_project_results().stage_waler_global_result(global_result)
+            self._ensure_calculation_allowed()
+            if not staged.changed:
+                return WalerGlobalApplyOutcome(committed=True, refreshed=True)
+            outcome = self._stage_result_model_outcome(staged.project_results)
         except Exception as exc:
             LOGGER.exception("Global Waler apply staging failed")
-            return WalerGlobalApplyOutcome(
-                committed=False,
-                refreshed=False,
-                error=str(exc),
-            )
-
-        previous_items = copy.deepcopy(self.result_items)
-        previous_project_result = copy.deepcopy(self.project_result)
-        previous_calculated_time = self.last_calculated_time
-        previous_dirty = bool(getattr(self, "project_dirty", False))
-        previous_dirty_reason = str(
-            getattr(self, "project_dirty_reason", "") or ""
-        )
-        try:
-            self.result_items = staged.result_items
-            self._mark_results_updated()
-        except Exception as exc:
-            self.result_items = previous_items
-            self.project_result = previous_project_result
-            self.last_calculated_time = previous_calculated_time
-            self.project_dirty = previous_dirty
-            self.project_dirty_reason = previous_dirty_reason
-            LOGGER.exception("Global Waler apply commit failed")
-            return WalerGlobalApplyOutcome(
-                committed=False,
-                refreshed=False,
-                error=str(exc),
-            )
+            return WalerGlobalApplyOutcome(committed=False, refreshed=False, error=str(exc))
+        self._commit_runtime_outcome(outcome)
+        self._schedule_result_validation()
 
         LOGGER.info("Global Waler apply commit success")
         try:
@@ -8768,6 +11096,7 @@ class SupportInputApp:
             )
         except Exception as exc:
             LOGGER.exception("Global Waler apply UI refresh failed")
+            self._mark_projection_stale(exc)
             return WalerGlobalApplyOutcome(
                 committed=True,
                 refreshed=False,
@@ -8776,8 +11105,82 @@ class SupportInputApp:
 
         return WalerGlobalApplyOutcome(committed=True, refreshed=True)
 
+    def _open_single_support_solver(self):
+        try:
+            self._ensure_mutation_allowed()
+        except RuntimeError as exc:
+            self.show_result(str(exc))
+            return
+        if not self._complete_engineering_edits_before_solver():
+            return
+        if not self._check_calculation_basics():
+            return
+        choices = {
+            f"{row['StrutID']}（分區 {str(row.get('Zoning', '') or '').strip() or '未分區'}）": row["StrutID"]
+            for row in self.struts
+        }
+        if not choices:
+            self.show_result("請先建立支撐並指定分區，再執行單支支撐配置。")
+            return
+        label = SingleSupportSelectionDialog(self.root, choices).open()
+        if label is None:
+            return
+        if not self._check_calculation_preparation(CalculationOperation.SINGLE_SUPPORT, choices[label]):
+            return
+        builder = SingleSupportInputBuilder()
+        try:
+            self._ensure_project_results().enable_history()
+            request = builder.build(self.project_data, self._ensure_project_results(), choices[label])
+            # Validate target automatic gates before allocating a runtime snapshot.
+            preflight_single_support(request)
+        except ValueError as exc:
+            message = f"無法開始單支支撐重算：{exc}"
+            self.show_result(message)
+            messagebox.showwarning("無法開始單支支撐配置", message, parent=self.root)
+            return
+        registry = self._ensure_solver_operation_registry()
+        handle = registry.register_snapshot(SolverKind.SINGLE_SUPPORT)
+        try:
+            SingleSupportSolverDialog(
+                self.root, request, OptimizeSingleSupport(self.support_candidate_cache),
+                self._apply_single_support_result, operation_registry=registry,
+                snapshot_handle=handle, adoption_guard=self._ensure_calculation_allowed,
+            ).open()
+        finally:
+            registry.close_snapshot(handle)
+
+    def _apply_single_support_result(self, search, index, handle):
+        self._ensure_mutation_allowed()
+        status = self._ensure_solver_operation_registry().status(handle)
+        if status is None or status.state is not SnapshotState.OPEN:
+            raise ValueError("單支重算快照已失效，請關閉後重新計算。")
+        staged = stage_single_support_adoption(self.project_data, self._ensure_project_results(), search, index)
+        if not staged.changed:
+            return
+        cache = copy.deepcopy(self.support_candidate_cache)
+        cache.update(copy.deepcopy(search.candidate_cache_updates))
+        outcome = replace(self._current_runtime_outcome(), project_results=staged.project_results,
+                          support_candidate_cache=cache, project_dirty=True,
+                          project_dirty_reason="單支支撐自動布局已變更")
+        # All validation/serialization has finished. No event-loop yield before commit.
+        self._commit_manual_result_outcome(outcome)
+        self._schedule_result_validation()
+        try:
+            self._project_after_commit(lambda: self._project_result_adoption(
+                selected_id=self._get_result_tree_info(
+                    staged.batch_id, self.result_items[staged.batch_id],
+                )["group_iid"],
+                message="已套用單支自動布局：" + "、".join(staged.changed_member_ids) +
+                        "。分區最佳化結論不適用；完整工程檢核請查看成果詳細資訊。",
+            ))
+        except Exception:
+            LOGGER.exception("Single support adoption projection failed after commit")
+            return "新布局已完整套用，但畫面尚未完成重新整理。請關閉後按「重新整理全部畫面」。"
+
     def _open_support_solver(self):
-        if not self.validate_data():
+        if not self._complete_engineering_edits_before_solver():
+            return
+        if not self._check_calculation_basics():
             return
 
         zonings = sorted({
@@ -8786,7 +11189,7 @@ class SupportInputApp:
             if str(row.get("Zoning", "") or "").strip()
         })
         if not zonings:
-            self.show_result("錯誤：支撐表中沒有可選取的分區")
+            self.show_result("請先依設計圖在支撐表指定分區，再開啟支撐求解。")
             return
 
         dialog = ZoningSelectionDialog(self.root, zonings)
@@ -8794,6 +11197,8 @@ class SupportInputApp:
         if selected_zoning is None:
             return
 
+        if not self._check_calculation_preparation(CalculationOperation.SUPPORT_ZONE, selected_zoning):
+            return
         support_builder, _ = self._ensure_solver_input_builders()
         try:
             support_input = support_builder.build_zone(
@@ -8807,25 +11212,7 @@ class SupportInputApp:
             )
             return
         operation_registry = self._ensure_solver_operation_registry()
-        snapshot_handle = operation_registry.register_snapshot(
-            SolverKind.SUPPORT
-        )
-        if not support_input.configs:
-            operation_registry.close_snapshot(snapshot_handle)
-            self.show_result(f"錯誤：分區 {selected_zoning} 沒有可供計算的支撐")
-            return
-        missing_inventory = [
-            config.support_id
-            for config in support_input.configs
-            if config.material_spec and not config.steel_lengths
-        ]
-        if missing_inventory:
-            operation_registry.close_snapshot(snapshot_handle)
-            self.show_result(
-                "錯誤：下列支撐所選規格沒有可用庫存料長："
-                + ", ".join(missing_inventory)
-            )
-            return
+        snapshot_handle = operation_registry.register_snapshot(SolverKind.SUPPORT)
 
         try:
             solver_dialog = SupportSolverDialog(
@@ -8837,13 +11224,13 @@ class SupportInputApp:
                 ),
                 operation_registry=operation_registry,
                 snapshot_handle=snapshot_handle,
-                adoption_guard=self._ensure_mutation_allowed,
+                adoption_guard=self._ensure_calculation_allowed,
             )
             solver_dialog.open()
         finally:
             operation_registry.close_snapshot(snapshot_handle)
 
-    def _store_support_solution(self, zoning, solution):
+    def _store_support_solution(self, zoning, solution, *, adoption_event_id=None):
         diagnostics = ProjectResultModel.solver_diagnostic_view(
             getattr(solution, "search_diagnostics", None)
         )
@@ -8864,45 +11251,30 @@ class SupportInputApp:
             "support",
             solution,
             message=message,
+            adoption_event_id=adoption_event_id,
         )
 
     def _store_waler_result(self, result):
-        self._ensure_mutation_allowed()
+        self._ensure_calculation_allowed()
         try:
-            staged = self._ensure_project_results().stage_single_waler_result(
-                result,
-                self.walers,
-            )
+            staged = self._ensure_project_results().stage_single_waler_result(result, self.walers)
+            self._ensure_calculation_allowed()
+            if not staged.changed:
+                return True
+            outcome = self._stage_result_model_outcome(staged.project_results)
         except ValueError as exc:
             self.show_result(str(exc))
-            return
-
-        waler_id = staged.waler_id
-        stored_diagnostics = ProjectResultModel.solver_diagnostic_view(
-            staged.search_diagnostics
-        )
-        message = (
-            f"已產生 {waler_id} 前 {staged.result_count} 名單支方案並加入結果。"
-            + (
-                "原全域方案已保留。"
-                if staged.preserved_global_result
-                else ""
-            )
-            + (
-                "搜尋已穩定。"
-                if stored_diagnostics and stored_diagnostics.result_is_stable
-                else ""
-            )
-            + "請在結果頁勾選方案查看圖面，雙擊方案可直接修改鋼材配置。"
-        )
-        outcome = self._stage_result_items_outcome(staged.result_items)
+            return False
         self._commit_runtime_outcome(outcome)
-        self._project_after_commit(
-            lambda: self._project_result_adoption(
-                selected_id=self._result_group_iid("waler", waler_id),
-                message=message,
-            )
-        )
+        self._schedule_result_validation()
+        try:
+            self._project_after_commit(lambda: self._project_result_adoption(
+                selected_id=self._result_group_iid("waler", staged.waler_id),
+                message=f"已加入並勾選 {staged.waler_id} 所選方案，舊方案已保留。"))
+        except Exception:
+            LOGGER.exception("Single Waler projection failed after adoption")
+            return "所選方案已加入並勾選，畫面尚待重新整理。"
+        return True
 
     def show_result(self, text):
         message = str(text or "").rstrip()

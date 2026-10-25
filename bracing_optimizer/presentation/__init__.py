@@ -18,11 +18,14 @@ from .result_formatters import (
     format_result_value,
     format_waler_score_breakdown,
 )
+from .main_preview_surface import MainPreviewSurface, PreviewTargetKey
 from .widgets.preview_toolbar import PreviewNavigationToolbar
 
 
 __all__ = [
     "PreviewNavigationToolbar",
+    "MainPreviewSurface",
+    "PreviewTargetKey",
     "ProjectSelectionDialog",
     "SolverDialogThreadBridge",
     "SoftwareInformationDialog",

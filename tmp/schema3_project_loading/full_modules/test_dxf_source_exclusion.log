@@ -1,0 +1,200 @@
+test_brace_baseline_coordinate_marker_is_optional_in_version_two (test_dxf_source_exclusion.ExplicitReviewOverridePersistenceTests.test_brace_baseline_coordinate_marker_is_optional_in_version_two) ... ok
+test_capture_and_replay_preserve_explicit_waler_formalization (test_dxf_source_exclusion.ExplicitReviewOverridePersistenceTests.test_capture_and_replay_preserve_explicit_waler_formalization) ... ok
+test_excluded_waler_disables_formalization_replay (test_dxf_source_exclusion.ExplicitReviewOverridePersistenceTests.test_excluded_waler_disables_formalization_replay) ... ok
+test_explicit_manual_override_is_preferred_over_derived_snapshot (test_dxf_source_exclusion.ExplicitReviewOverridePersistenceTests.test_explicit_manual_override_is_preferred_over_derived_snapshot) ... ok
+test_invalid_saved_manual_repair_does_not_replace_fresh_automatic_result (test_dxf_source_exclusion.ExplicitReviewOverridePersistenceTests.test_invalid_saved_manual_repair_does_not_replace_fresh_automatic_result) ... ok
+test_legacy_geometry_override_does_not_gain_formal_authority (test_dxf_source_exclusion.ExplicitReviewOverridePersistenceTests.test_legacy_geometry_override_does_not_gain_formal_authority) ... ok
+test_saved_manual_repair_overrides_fresh_topology_recovery_with_review_hint (test_dxf_source_exclusion.ExplicitReviewOverridePersistenceTests.test_saved_manual_repair_overrides_fresh_topology_recovery_with_review_hint) ... ok
+test_saved_recovery_projection_is_not_replayed_when_fresh_source_is_unresolved (test_dxf_source_exclusion.ExplicitReviewOverridePersistenceTests.test_saved_recovery_projection_is_not_replayed_when_fresh_source_is_unresolved) ... ok
+test_waler_formalization_flag_requires_complete_manual_waler_line (test_dxf_source_exclusion.ExplicitReviewOverridePersistenceTests.test_waler_formalization_flag_requires_complete_manual_waler_line) ... ok
+test_waler_formalization_flag_round_trips_through_mapping (test_dxf_source_exclusion.ExplicitReviewOverridePersistenceTests.test_waler_formalization_flag_round_trips_through_mapping) ... ok
+test_aggregate_impact_format_failure_keeps_draft_and_cancels_plan (test_dxf_source_exclusion.SourceExclusionTests.test_aggregate_impact_format_failure_keeps_draft_and_cancels_plan) ... ok
+test_cancelled_aggregate_impact_keeps_draft_and_cancels_plan (test_dxf_source_exclusion.SourceExclusionTests.test_cancelled_aggregate_impact_keeps_draft_and_cancels_plan) ... ok
+test_cancelled_pending_plan_cannot_commit_and_reapply_builds_new_plan (test_dxf_source_exclusion.SourceExclusionTests.test_cancelled_pending_plan_cannot_commit_and_reapply_builds_new_plan) ... ok
+test_close_requires_explicit_discard_before_pause (test_dxf_source_exclusion.SourceExclusionTests.test_close_requires_explicit_discard_before_pause) ... ok
+test_confirmed_aggregate_impact_commits_the_same_plan_once (test_dxf_source_exclusion.SourceExclusionTests.test_confirmed_aggregate_impact_commits_the_same_plan_once) ... ok
+test_corner_brace_exclusion_clears_rebuilt_derived_lengths (test_dxf_source_exclusion.SourceExclusionTests.test_corner_brace_exclusion_clears_rebuilt_derived_lengths) ... ok
+test_debug_failure_does_not_change_committed_workflow_and_stays_dirty (test_dxf_source_exclusion.SourceExclusionTests.test_debug_failure_does_not_change_committed_workflow_and_stays_dirty) ... ok
+test_debug_payload_is_built_for_current_revision_and_cached (test_dxf_source_exclusion.SourceExclusionTests.test_debug_payload_is_built_for_current_revision_and_cached) ... ok
+test_debug_payload_retries_if_revision_changes_while_serializing (test_dxf_source_exclusion.SourceExclusionTests.test_debug_payload_retries_if_revision_changes_while_serializing) ... ok
+test_debug_state_round_trips_fingerprint_exclusions_and_snapshot (test_dxf_source_exclusion.SourceExclusionTests.test_debug_state_round_trips_fingerprint_exclusions_and_snapshot) ... ok
+test_dialog_discard_clears_only_pending_intent (test_dxf_source_exclusion.SourceExclusionTests.test_dialog_discard_clears_only_pending_intent) ... ok
+test_dialog_shared_handle_reason_lists_real_handle_and_owner (test_dxf_source_exclusion.SourceExclusionTests.test_dialog_shared_handle_reason_lists_real_handle_and_owner) ... ok
+test_display_candidate_handle_must_not_enter_source_exclusion_identity (test_dxf_source_exclusion.SourceExclusionTests.test_display_candidate_handle_must_not_enter_source_exclusion_identity) ... ok
+test_duplicate_source_validation_is_rebuilt_after_exclusion (test_dxf_source_exclusion.SourceExclusionTests.test_duplicate_source_validation_is_rebuilt_after_exclusion) ... ok
+test_exact_same_role_and_handle_set_is_a_conflict (test_dxf_source_exclusion.SourceExclusionTests.test_exact_same_role_and_handle_set_is_a_conflict) ... ok
+test_exclude_restore_never_writes_original_dxf (test_dxf_source_exclusion.SourceExclusionTests.test_exclude_restore_never_writes_original_dxf) ... ok
+test_excluded_review_items_are_projected_into_dedicated_tree_group (test_dxf_source_exclusion.SourceExclusionTests.test_excluded_review_items_are_projected_into_dedicated_tree_group) ... ok
+test_excluded_source_is_muted_drawable_and_focusable_when_source_hidden (test_dxf_source_exclusion.SourceExclusionTests.test_excluded_source_is_muted_drawable_and_focusable_when_source_hidden) ... ok
+test_excluded_unresolved_source_is_removed_from_click_hit_index (test_dxf_source_exclusion.SourceExclusionTests.test_excluded_unresolved_source_is_removed_from_click_hit_index) ... ok
+test_excluding_one_invalid_source_does_not_suppress_another (test_dxf_source_exclusion.SourceExclusionTests.test_excluding_one_invalid_source_does_not_suppress_another) ... ok
+test_fingerprint_mismatch_notice_is_shown_once (test_dxf_source_exclusion.SourceExclusionTests.test_fingerprint_mismatch_notice_is_shown_once) ... ok
+test_formal_member_exclusion_filters_recognition_but_keeps_source_geometry (test_dxf_source_exclusion.SourceExclusionTests.test_formal_member_exclusion_filters_recognition_but_keeps_source_geometry) ... ok
+test_handle_normalization_and_identity_are_deterministic (test_dxf_source_exclusion.SourceExclusionTests.test_handle_normalization_and_identity_are_deterministic) ... ok
+test_hidden_debug_invalidation_does_not_serialize (test_dxf_source_exclusion.SourceExclusionTests.test_hidden_debug_invalidation_does_not_serialize) ... ok
+test_independent_handle_set_can_be_excluded (test_dxf_source_exclusion.SourceExclusionTests.test_independent_handle_set_can_be_excluded) ... ok
+test_invalid_manual_geometry_is_reported_not_silently_replayed (test_dxf_source_exclusion.SourceExclusionTests.test_invalid_manual_geometry_is_reported_not_silently_replayed) ... ok
+test_manual_waler_formalization_is_inactive_while_excluded_and_revalidated_on_restore (test_dxf_source_exclusion.SourceExclusionTests.test_manual_waler_formalization_is_inactive_while_excluded_and_revalidated_on_restore) ... ok
+test_marking_exception_does_not_commit_or_change_exclusions (test_dxf_source_exclusion.SourceExclusionTests.test_marking_exception_does_not_commit_or_change_exclusions) ... ok
+test_material_and_cad_geometry_replay_by_exact_source_not_old_id (test_dxf_source_exclusion.SourceExclusionTests.test_material_and_cad_geometry_replay_by_exact_source_not_old_id) ... ok
+test_one_exclusion_uses_one_recognition_and_one_revision_increment (test_dxf_source_exclusion.SourceExclusionTests.test_one_exclusion_uses_one_recognition_and_one_revision_increment) ... ok
+test_override_snapshot_is_disabled_while_source_is_excluded (test_dxf_source_exclusion.SourceExclusionTests.test_override_snapshot_is_disabled_while_source_is_excluded) ... ok
+test_paired_joist_manual_replay_is_not_guessed_by_member_order (test_dxf_source_exclusion.SourceExclusionTests.test_paired_joist_manual_replay_is_not_guessed_by_member_order) ... ok
+test_paired_joist_siblings_are_one_source_not_an_ownership_conflict (test_dxf_source_exclusion.SourceExclusionTests.test_paired_joist_siblings_are_one_source_not_an_ownership_conflict) ... ok
+test_pending_aggregate_impact_uses_final_plan_and_required_guidance (test_dxf_source_exclusion.SourceExclusionTests.test_pending_aggregate_impact_uses_final_plan_and_required_guidance) ... ok
+test_pending_apply_uses_one_recognition_and_one_replay_for_all_sources (test_dxf_source_exclusion.SourceExclusionTests.test_pending_apply_uses_one_recognition_and_one_replay_for_all_sources) ... ok
+test_pending_commit_failure_rolls_back_and_keeps_draft (test_dxf_source_exclusion.SourceExclusionTests.test_pending_commit_failure_rolls_back_and_keeps_draft) ... ok
+test_pending_draft_becomes_stale_and_only_discard_clears_it (test_dxf_source_exclusion.SourceExclusionTests.test_pending_draft_becomes_stale_and_only_discard_clears_it) ... ok
+test_pending_draft_blocks_pause_and_complete_actions (test_dxf_source_exclusion.SourceExclusionTests.test_pending_draft_blocks_pause_and_complete_actions) ... ok
+test_pending_draft_blocks_restore_but_empty_keeps_single_restore (test_dxf_source_exclusion.SourceExclusionTests.test_pending_draft_blocks_restore_but_empty_keeps_single_restore) ... ok
+test_pending_draft_mark_is_immutable_and_does_not_recognize (test_dxf_source_exclusion.SourceExclusionTests.test_pending_draft_mark_is_immutable_and_does_not_recognize) ... ok
+test_pending_mark_rejects_missing_mismatched_or_excluded_item (test_dxf_source_exclusion.SourceExclusionTests.test_pending_mark_rejects_missing_mismatched_or_excluded_item) ... ok
+test_pending_mark_rejects_shared_handle_without_partial_draft (test_dxf_source_exclusion.SourceExclusionTests.test_pending_mark_rejects_shared_handle_without_partial_draft) ... ok
+test_pending_mutation_guard_blocks_workflow_mutation_commands (test_dxf_source_exclusion.SourceExclusionTests.test_pending_mutation_guard_blocks_workflow_mutation_commands) ... ok
+test_pending_paired_joist_siblings_share_one_atomic_identity (test_dxf_source_exclusion.SourceExclusionTests.test_pending_paired_joist_siblings_share_one_atomic_identity) ... ok
+test_pending_plan_build_failures_keep_committed_snapshot_and_draft (test_dxf_source_exclusion.SourceExclusionTests.test_pending_plan_build_failures_keep_committed_snapshot_and_draft) ... ok
+test_pending_plan_rejects_changed_draft_without_live_mutation (test_dxf_source_exclusion.SourceExclusionTests.test_pending_plan_rejects_changed_draft_without_live_mutation) ... ok
+test_pending_read_only_queries_and_serialization_keep_draft_ephemeral (test_dxf_source_exclusion.SourceExclusionTests.test_pending_read_only_queries_and_serialization_keep_draft_ephemeral) ... ok
+test_pending_source_uses_distinct_overlay_without_changing_result (test_dxf_source_exclusion.SourceExclusionTests.test_pending_source_uses_distinct_overlay_without_changing_result) ... ok
+test_pending_unmark_discard_and_noop_generation (test_dxf_source_exclusion.SourceExclusionTests.test_pending_unmark_discard_and_noop_generation) ... ok
+test_replace_and_append_project_rows_follow_existing_import_semantics (test_dxf_source_exclusion.SourceExclusionTests.test_replace_and_append_project_rows_follow_existing_import_semantics) ... ok
+test_restore_is_staged_without_changing_current_result (test_dxf_source_exclusion.SourceExclusionTests.test_restore_is_staged_without_changing_current_result) ... ok
+test_restore_recreates_formal_or_unresolved_source (test_dxf_source_exclusion.SourceExclusionTests.test_restore_recreates_formal_or_unresolved_source) ... ok
+test_same_sha_restores_across_paths_and_different_sha_does_not (test_dxf_source_exclusion.SourceExclusionTests.test_same_sha_restores_across_paths_and_different_sha_does_not) ... ok
+test_shared_handle_conflicts_cover_all_review_item_combinations (test_dxf_source_exclusion.SourceExclusionTests.test_shared_handle_conflicts_cover_all_review_item_combinations) ... ok
+test_single_item_plan_commit_characterization_stays_canonical (test_dxf_source_exclusion.SourceExclusionTests.test_single_item_plan_commit_characterization_stays_canonical) ... ok
+test_single_source_action_marks_without_recognition_or_confirmation (test_dxf_source_exclusion.SourceExclusionTests.test_single_source_action_marks_without_recognition_or_confirmation) ... ok
+test_source_exclusion_commit_rejects_stale_or_invalid_plan_atomically (test_dxf_source_exclusion.SourceExclusionTests.test_source_exclusion_commit_rejects_stale_or_invalid_plan_atomically) ... ok
+test_source_exclusion_commit_rolls_back_unexpected_adoption_failure (test_dxf_source_exclusion.SourceExclusionTests.test_source_exclusion_commit_rolls_back_unexpected_adoption_failure) ... ok
+test_source_exclusion_effects_choose_partial_layers_and_preserve_viewport (test_dxf_source_exclusion.SourceExclusionTests.test_source_exclusion_effects_choose_partial_layers_and_preserve_viewport) ... ok
+test_source_exclusion_plan_is_not_persisted_and_commit_uses_existing_schema (test_dxf_source_exclusion.SourceExclusionTests.test_source_exclusion_plan_is_not_persisted_and_commit_uses_existing_schema) ... ok
+test_source_exclusion_plan_prebuild_failure_keeps_live_snapshot (test_dxf_source_exclusion.SourceExclusionTests.test_source_exclusion_plan_prebuild_failure_keeps_live_snapshot) ... ok
+test_source_partial_refresh_falls_back_when_visible_handle_index_is_missing (test_dxf_source_exclusion.SourceExclusionTests.test_source_partial_refresh_falls_back_when_visible_handle_index_is_missing) ... ok
+test_source_style_patch_matches_full_draw_without_rebuilding_other_source (test_dxf_source_exclusion.SourceExclusionTests.test_source_style_patch_matches_full_draw_without_rebuilding_other_source) ... ok
+test_staging_accepts_validation_errors_and_commit_is_atomic (test_dxf_source_exclusion.SourceExclusionTests.test_staging_accepts_validation_errors_and_commit_is_atomic) ... ok
+test_step5_geometry_replays_real_world_points_and_rebuilds_relations (test_dxf_source_exclusion.SourceExclusionTests.test_step5_geometry_replays_real_world_points_and_rebuilds_relations) ... ok
+test_strut_exclusion_rebuilds_column_and_beam_associations (test_dxf_source_exclusion.SourceExclusionTests.test_strut_exclusion_rebuilds_column_and_beam_associations) ... ok
+test_unresolved_exclusion_removes_only_its_active_problems (test_dxf_source_exclusion.SourceExclusionTests.test_unresolved_exclusion_removes_only_its_active_problems) ... ok
+test_waler_contact_replays_input_parameters_not_saved_output_geometry (test_dxf_source_exclusion.SourceExclusionTests.test_waler_contact_replays_input_parameters_not_saved_output_geometry) ... ok
+test_waler_exclusion_rebuilds_connections_and_validation (test_dxf_source_exclusion.SourceExclusionTests.test_waler_exclusion_rebuilds_connections_and_validation) ... ok
+test_warm_resume_without_fresh_recognition_does_not_invent_auto_hint (test_dxf_source_exclusion.SourceExclusionTests.test_warm_resume_without_fresh_recognition_does_not_invent_auto_hint) ... ok
+test_w3_exclusion_and_restore_recompute_recovery_from_active_source (test_dxf_source_exclusion.Y29FirstFloorRecoveredSourceLifecycleTests.test_w3_exclusion_and_restore_recompute_recovery_from_active_source) ... copy process ignored FIELD(#16DAA6) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DAE0) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC80) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DB92) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DB58) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DB1A) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DCCC) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DCBE) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC3A) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC2C) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC1E) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC10) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC02) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBF4) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBE6) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBD8) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBCA) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBBC) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBAE) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBA0) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D6C8) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D67E) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D75C) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D71A) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D7D4) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D79A) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D518) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D4CE) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D5B0) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D55E) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D634) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D5EE) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D878) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D82A) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D900) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D8B6) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16E398) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16E2FE) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DAA6) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DAE0) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC80) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DB92) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DB58) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DB1A) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DCCC) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DCBE) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC3A) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC2C) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC1E) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC10) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC02) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBF4) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBE6) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBD8) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBCA) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBBC) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBAE) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBA0) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D6C8) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D67E) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D75C) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D71A) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D7D4) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D79A) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D518) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D4CE) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D5B0) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D55E) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D634) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D5EE) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D878) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D82A) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D900) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D8B6) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16E398) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16E2FE) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DAA6) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DAE0) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC80) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DB92) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DB58) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DB1A) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DCCC) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DCBE) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC3A) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC2C) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC1E) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC10) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DC02) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBF4) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBE6) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBD8) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBCA) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBBC) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBAE) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16DBA0) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D6C8) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D67E) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D75C) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D71A) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D7D4) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D79A) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D518) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D4CE) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D5B0) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D55E) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D634) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D5EE) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D878) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D82A) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D900) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16D8B6) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16E398) - this may cause problems in AutoCAD
+copy process ignored FIELD(#16E2FE) - this may cause problems in AutoCAD
+ok
+
+----------------------------------------------------------------------
+Ran 81 tests in 408.827s
+
+OK

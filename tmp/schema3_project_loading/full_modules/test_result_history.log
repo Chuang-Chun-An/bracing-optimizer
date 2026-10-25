@@ -1,0 +1,14 @@
+test_bad_batch_does_not_leave_partial_history_or_selection (test_result_history.ResultHistoryTests.test_bad_batch_does_not_leave_partial_history_or_selection) ... ok
+test_corrupt_references_ids_owner_and_layout_are_rejected (test_result_history.ResultHistoryTests.test_corrupt_references_ids_owner_and_layout_are_rejected) ... ok
+test_delete_one_lane_keeps_partner_and_prunes_empty_batches (test_result_history.ResultHistoryTests.test_delete_one_lane_keeps_partner_and_prunes_empty_batches) ... ok
+test_every_new_event_keeps_history_and_selects_covered_members (test_result_history.ResultHistoryTests.test_every_new_event_keeps_history_and_selects_covered_members) ... ok
+test_manual_overwrite_is_same_history_and_keeps_selection (test_result_history.ResultHistoryTests.test_manual_overwrite_is_same_history_and_keeps_selection) ... ok
+test_roundtrip_does_not_require_historical_context_to_match_current_owner (test_result_history.ResultHistoryTests.test_roundtrip_does_not_require_historical_context_to_match_current_owner) ... ok
+test_select_zero_or_one_rejects_foreign_plan_atomically (test_result_history.ResultHistoryTests.test_select_zero_or_one_rejects_foreign_plan_atomically) ... ok
+test_split_legacy_sources_normalize_once_and_projection_is_detached (test_result_history.ResultHistoryTests.test_split_legacy_sources_normalize_once_and_projection_is_detached) ... ok
+test_waler_projection_keeps_actual_tail_and_manual_identity (test_result_history.ResultHistoryTests.test_waler_projection_keeps_actual_tail_and_manual_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.064s
+
+OK

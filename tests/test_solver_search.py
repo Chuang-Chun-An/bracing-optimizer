@@ -1,3 +1,4 @@
+from bracing_optimizer.algorithms.support import JackPlacement
 import unittest
 from types import SimpleNamespace
 
@@ -140,11 +141,11 @@ class SolverSearchResultMergeTests(unittest.TestCase):
     def test_best_legal_support_solution_is_retained_across_stages(self):
         plan_a = SimpleNamespace(
             support_id="S1", pieces=[("steel", 10000)], joints=[], gap=0,
-            jack_center=1000, jack_region_id=1,
+            jack_placements=(JackPlacement(0, 1000, 1),),
         )
         plan_b = SimpleNamespace(
             support_id="S1", pieces=[("steel", 9000)], joints=[], gap=0,
-            jack_center=1100, jack_region_id=1,
+            jack_placements=(JackPlacement(0, 1100, 1),),
         )
         earlier = SimpleNamespace(plans=[plan_a], total_score=10, valid=True)
         later = SimpleNamespace(plans=[plan_b], total_score=20, valid=True)

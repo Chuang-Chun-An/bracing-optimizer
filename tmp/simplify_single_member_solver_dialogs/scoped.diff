@@ -1,0 +1,638 @@
+--- before/bracing_optimizer\application\single_support_input.py
++++ bracing_optimizer\application\single_support_input.py
+@@ -16,6 +16,7 @@
+ from bracing_optimizer.application.solver_input_builder import (
+     SupportInputBuilder, SupportOptimizationUnit, SupportZoneInput,
+ )
++from bracing_optimizer.domain.support_adjacency import NUMERIC_EPSILON
+ 
+ 
+ class SupportSourceSelectionRequired(ValueError):
+@@ -56,10 +57,19 @@
+     source_result_id: str | None
+     uses_history: bool = False
+     target_has_history: bool = False
++    neighbor_display_order: tuple[str, str] = ("前側", "後側")
+ 
+     @property
+     def is_initial(self) -> bool:
+         return not self.target_has_history if self.uses_history else self.source_result_id is None
++
++
++def support_neighbor_display_order(row_direction: tuple[float, float]) -> tuple[str, str]:
++    """Return internal side keys in left-to-right (or bottom-to-top) display order."""
++    x, y = row_direction
++    if x > NUMERIC_EPSILON or (abs(x) <= NUMERIC_EPSILON and y > 0):
++        return ("前側", "後側")
++    return ("後側", "前側")
+ 
+ 
+ def _checked_plan(config: support.SupportConfig, plan: support.SupportPlan) -> support.SupportPlan:
+@@ -177,7 +187,9 @@
+         return SingleSupportInput(zoning, support_id, result_id, copy.deepcopy(zone),
+                                   copy.deepcopy(target), tuple(neighbors), baseline, source_result_id,
+                                   canonical, any(record.member_kind == "support" and record.member_id in target.member_ids
+-                                                 for record in results.plan_records.values()))
++                                                 for record in results.plan_records.values()),
++                                  neighbor_display_order=support_neighbor_display_order(
++                                      zone.adjacency_contract.row_direction))
+ 
+     @staticmethod
+     def _new_result_id(results: ProjectResultModel, zoning: str) -> str:
+--- before/bracing_optimizer\presentation\dialogs\single_support_solver_dialog.py
++++ bracing_optimizer\presentation\dialogs\single_support_solver_dialog.py
+@@ -3,6 +3,7 @@
+ 
+ import threading
+ import tkinter as tk
++from typing import Iterable, Protocol, TypeVar
+ from tkinter import messagebox, scrolledtext, ttk
+ 
+ from bracing_optimizer.algorithms.cancellation import SolverCancelled
+@@ -16,6 +17,20 @@
+ 
+ 
+ PIECE_LABELS = {"steel": "鋼材", "jack": "Jack", "shim": "調整塊"}
++
++
++class _Sided(Protocol):
++    relation: str
++
++
++_SidedItem = TypeVar("_SidedItem", bound=_Sided)
++
++
++def _display_sides(items: Iterable[_SidedItem], order: tuple[str, str]) -> Iterable[tuple[str, _SidedItem]]:
++    """Label existing neighbor/check records without changing their internal side or evidence."""
++    by_relation = {item.relation: item for item in items}
++    return ((label, by_relation[key]) for label, key in zip(("前側", "後側"), order)
++            if key in by_relation)
+ 
+ 
+ def _piece_text(pieces):
+@@ -75,10 +90,12 @@
+         source_label = "新增歷史方案"
+         ttk.Label(frame, text=f"分區：{request.zoning}　{source_label}：{request.result_id}　"
+                   f"更新：{'、'.join(request.target.member_ids)}").pack(anchor="w")
+-        scope = "；".join(f"{n.relation}：" +
++        scope = "；".join(f"{label}：" +
+                          ("、".join(f"{member}（{source}）" for source, member in n.sources)
+-                          if n.unit else "無鄰支／不適用") for n in request.neighbors)
+-        ttk.Label(frame, text=scope, wraplength=940).pack(anchor="w", pady=6)
++                          if n.unit else "無鄰支／不適用")
++                         for label, n in _display_sides(request.neighbors, request.neighbor_display_order))
++        self.neighbor_label = ttk.Label(frame, text=scope, wraplength=940)
++        self.neighbor_label.pack(anchor="w", pady=6)
+         ttk.Label(frame, text="局部已勾鄰支檢核；不是整組最佳化。切換預覽不會修改正式成果。"
+                   "局部明細僅於本視窗顯示。", wraplength=940).pack(anchor="w")
+         self.summary_var = tk.StringVar(self.dialog, "每支沿原流程保留最多 100 個候選，再篩選鄰支投影間距。")
+@@ -197,12 +214,12 @@
+             for placement in plan.jack_placements:
+                 self.preview.create_text(75 + placement.center * scale, y + 33,
+                                          text=f"J {placement.center:g}", fill="#875100")
+-        for check in candidate.checks:
++        for label, check in _display_sides(candidate.checks, self.request.neighbor_display_order):
+             status = {"no_neighbor": "不適用（無已勾鄰支）",
+                       "no_actual_jack_pairs": "不適用（無實際 Jack 配對）",
+                       "applicable_comparisons": "全部配對通過" if check.valid else "有配對未通過"}[check.status]
+             sources = "、".join(f"{member}（成果 {source}）" for source, member in check.sources) or "無"
+-            lines.append(f"{check.relation} {'、'.join(check.member_ids)}：{status}；"
++            lines.append(f"{label} {'、'.join(check.member_ids)}：{status}；"
+                          f"來源={sources}；最小間距=" +
+                          ("不適用" if check.distance is None else f"{check.distance:g} mm"))
+             for pair in check.comparisons:
+--- before/bracing_optimizer\presentation\dialogs\waler_solver_dialog.py
++++ bracing_optimizer\presentation\dialogs\waler_solver_dialog.py
+@@ -26,7 +26,6 @@
+ 
+ from .solver_dialog_base import (
+     SolverDialogThreadBridge,
+-    TextRedirector,
+     _text_is_at_bottom,
+ )
+ from ..result_formatters import format_waler_score_breakdown
+@@ -83,6 +82,10 @@
+         self.solver_key = None
+         self._calculation_running = False
+         self._snapshot_stale = False
++        self._log_messages: list[str] = []
++        self._log_generation = 0
++        self._log_window: tk.Toplevel | None = None
++        self._log_text: scrolledtext.ScrolledText | None = None
+ 
+         waler_id = self.waler_id
+         start_point = self.start_point
+@@ -137,14 +140,33 @@
+         header_frame.columnconfigure(0, weight=1)
+         ttk.Label(header_frame, text=f"圍令 {waler_id}　長度 {rounded_length:,} mm　材料 {waler_input.material_spec}").grid(
+             row=0, column=0, sticky="w")
+-        info_frame = ttk.LabelFrame(header_frame, text="固定資訊與設定")
+-        info_frame.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(6, 0))
++        info_container = ttk.Frame(header_frame)
++        info_container.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(6, 0))
++        info_container.columnconfigure(0, weight=1)
++        input_canvas = tk.Canvas(info_container, highlightthickness=0, height=130)
++        input_canvas.grid(row=0, column=0, sticky="ew")
++        input_scroll = ttk.Scrollbar(info_container, orient="vertical", command=input_canvas.yview)
++        input_scroll.grid(row=0, column=1, sticky="ns")
++        input_canvas.configure(yscrollcommand=input_scroll.set)
++        info_frame = ttk.LabelFrame(input_canvas, text="固定資訊與設定")
++        input_window = input_canvas.create_window((0, 0), window=info_frame, anchor="nw")
++
++        def resize_inputs(_event=None):
++            input_canvas.configure(
++                scrollregion=input_canvas.bbox("all"),
++                height=min(info_frame.winfo_reqheight(), max(80, self.dialog.winfo_height() // 5)),
++            )
++
++        info_frame.bind("<Configure>", resize_inputs)
++        input_canvas.bind("<Configure>", lambda event: input_canvas.itemconfigure(input_window, width=event.width))
++        self.dialog.bind("<Configure>", resize_inputs, add="+")
++
+         def toggle_inputs():
+-            if info_frame.winfo_manager():
+-                info_frame.grid_remove()
++            if info_container.winfo_manager():
++                info_container.grid_remove()
+                 input_button.configure(text="顯示輸入條件")
+             else:
+-                info_frame.grid()
++                info_container.grid()
+                 input_button.configure(text="收合輸入條件")
+         input_button = ttk.Button(header_frame, text="顯示輸入條件", command=toggle_inputs)
+         input_button.grid(row=0, column=1, sticky="e")
+@@ -241,35 +263,43 @@
+             pady=(2, 7),
+         )
+ 
+-        log_frame = ttk.LabelFrame(frame, text="求解執行資訊")
+-        log_frame.grid(row=1, column=0, sticky="nsew", pady=(0, 10))
+-        log_frame.rowconfigure(2, weight=1)
+-        log_frame.columnconfigure(0, weight=1)
++        body_frame = ttk.Frame(frame)
++        body_frame.grid(row=1, column=0, sticky="nsew", pady=(0, 10))
++        body_frame.rowconfigure(1, weight=1)
++        body_frame.columnconfigure(0, weight=1)
+ 
+         self.summary_var = tk.StringVar(value="尚未開始計算。")
+-        summary_frame = ttk.LabelFrame(log_frame, text="一般摘要")
+-        summary_frame.grid(row=0, column=0, sticky="ew", padx=4, pady=(4, 2))
++        summary_frame = ttk.Frame(body_frame)
++        summary_frame.grid(row=0, column=0, sticky="ew", pady=(0, 8))
+         summary_frame.columnconfigure(0, weight=1)
+-        ttk.Label(
++        self.status_label = ttk.Label(
+             summary_frame,
+             textvariable=self.summary_var,
+             justify="left",
+             wraplength=830,
+-            padding=(8, 6),
+-        ).grid(row=0, column=0, sticky="ew")
+-        candidate_frame = ttk.Frame(log_frame)
++        )
++        self.status_label.grid(row=0, column=0, sticky="ew")
++        self.log_button = ttk.Button(
++            summary_frame, text="查看執行紀錄", command=self._show_log,
++        )
++        self.log_button.grid(row=0, column=1, sticky="ne", padx=6, pady=6)
++        summary_frame.bind("<Configure>", lambda event: self.status_label.configure(
++            wraplength=max(120, event.width - self.log_button.winfo_reqwidth() - 16)))
++        candidate_frame = ttk.Frame(body_frame)
+         candidate_frame.grid(row=1, column=0, sticky="nsew")
+-        log_frame.rowconfigure(1, weight=1)
+         build_candidate_panel(self, candidate_frame, (
+             ("score", "分數", 120), ("gap", "Gap (mm)", 120), ("pieces", "材料順序", 650)))
+-        self.result_text = scrolledtext.ScrolledText(log_frame, height=3, wrap="word", state="disabled")
+-        self.result_text.grid(row=2, column=0, sticky="ew")
+-        self.text_writer = TextRedirector(self.result_text)
++        self.show_score_breakdown = tk.BooleanVar(self.dialog, value=False)
++        self.breakdown_button = ttk.Checkbutton(
++            candidate_frame, text="顯示評分拆解", variable=self.show_score_breakdown,
++            command=self._show_candidate,
++        )
++        self.breakdown_button.pack(anchor="w", before=self.details.frame)
+         button_frame = ttk.Frame(frame)
+         button_frame.grid(row=2, column=0, sticky="ew")
+         build_candidate_buttons(self, button_frame, self._run_solver, self._apply, self._on_close)
+         self.dialog.bind("<Escape>", lambda _event: self._on_close())
+-        info_frame.grid_remove()
++        info_container.grid_remove()
+         self.dialog.protocol("WM_DELETE_WINDOW", self._on_close)
+         self._initialize_ui_bridge()
+         self.operation_registry.set_stale_listener(
+@@ -277,13 +307,69 @@
+             self._on_snapshot_stale,
+         )
+ 
+-    def _append_message(self, text):
+-        follow_new_output = _text_is_at_bottom(self.result_text)
+-        self.result_text.configure(state="normal")
+-        self.result_text.insert("end", text)
++    def _append_message(self, text: str) -> None:
++        if not text:
++            return
++        if not hasattr(self, "_log_messages"):
++            self._log_messages = []
++        self._log_messages.append(text)
++        view = getattr(self, "_log_text", None)
++        if view is None:
++            return
++        follow_new_output = _text_is_at_bottom(view)
++        view.configure(state="normal")
++        view.insert("end", text)
+         if follow_new_output:
+-            self.result_text.see("end")
+-        self.result_text.configure(state="disabled")
++            view.see("end")
++        view.configure(state="disabled")
++
++    def _reset_log(self) -> None:
++        self._log_generation = getattr(self, "_log_generation", 0) + 1
++        self._log_messages = []
++        view = getattr(self, "_log_text", None)
++        if view is not None:
++            view.configure(state="normal")
++            view.delete("1.0", "end")
++            view.configure(state="disabled")
++
++    def _set_status(self, message: str) -> None:
++        self.summary_var.set(message)
++        self._append_message(message + "\n")
++
++    def _append_log_if_current(self, message: str, generation: int) -> None:
++        if generation == getattr(self, "_log_generation", 0):
++            self._append_message(message)
++
++    def _show_log(self) -> None:
++        if self._log_window is not None:
++            self._log_window.deiconify()
++            self._log_window.lift()
++            self._log_window.focus_set()
++            return
++        window = tk.Toplevel(self.dialog)
++        self._log_window = window
++        window.title(f"圍令 {self.waler_id} — 執行紀錄")
++        window.transient(self.dialog)
++        configure_responsive_dialog(
++            window, self.dialog, preferred_width=850, preferred_height=480,
++            minimum_width=480, minimum_height=260,
++        )
++        view = scrolledtext.ScrolledText(window, wrap="word", state="normal")
++        view.pack(fill="both", expand=True, padx=8, pady=8)
++        view.insert("end", "".join(self._log_messages))
++        view.see("end")
++        view.configure(state="disabled")
++        self._log_text = view
++        ttk.Button(window, text="關閉", command=self._close_log).pack(pady=(0, 8))
++        window.protocol("WM_DELETE_WINDOW", self._close_log)
++        window.bind("<Escape>", lambda _event: self._close_log())
++
++    def _close_log(self) -> None:
++        window = getattr(self, "_log_window", None)
++        self._log_window = None
++        self._log_text = None
++        if window is not None:
++            window.destroy()
+ 
+     @staticmethod
+     def _format_solver_number(value):
+@@ -395,16 +481,18 @@
+         if self._calculation_running or getattr(self, "_snapshot_stale", False):
+             return
+         self._clear_candidates()
++        self._reset_log()
+         try:
+             self.adoption_guard()
+         except (ValueError, RuntimeError) as exc:
+-            self.summary_var.set(f'目前資料無法計算：{exc}')
++            self._set_status(f'目前資料無法計算：{exc}')
+             return
+         try:
+             short_ratio = float(self.short_ratio_var.get())
+             mid_ratio = float(self.mid_ratio_var.get())
+             long_ratio = float(self.long_ratio_var.get())
+         except ValueError:
++            self._set_status("輸入錯誤：段長比例必須為數字。")
+             messagebox.showerror("輸入錯誤", "段長比例必須為數字")
+             return
+ 
+@@ -415,6 +503,7 @@
+                 long_ratio,
+             )
+         except ValueError as exc:
++            self._set_status(f"輸入錯誤：{exc}")
+             messagebox.showerror("輸入錯誤", str(exc), parent=self.dialog)
+             return
+         self.material_ratio_targets = material_ratio_targets
+@@ -422,7 +511,7 @@
+         try:
+             length = self.length
+             if length <= 0:
+-                self._append_message("錯誤：這個圍令長度無效，請檢查圍令座標。\n")
++                self._set_status("錯誤：這個圍令長度無效，請檢查圍令座標。")
+                 return
+ 
+             purchasable_lengths = sorted({
+@@ -431,7 +520,7 @@
+                 if item is not None
+             })
+             if not purchasable_lengths:
+-                self._append_message("錯誤：庫存表中沒有可購買長度。\n")
++                self._set_status("錯誤：庫存表中沒有可購買長度。")
+                 return
+ 
+             request = OptimizeWalerRequest(
+@@ -439,7 +528,7 @@
+                 material_ratio_targets=material_ratio_targets,
+             )
+         except Exception as exc:
+-            self._append_message(f"錯誤：無法建立求解請求：{exc}\n")
++            self._set_status(f"錯誤：無法建立求解請求：{exc}")
+             return
+ 
+         solver_key = self.optimize_waler.build_cache_key(request)
+@@ -459,16 +548,14 @@
+                 return
+ 
+         if memory_entry is not None and self._ask_use_memory_result(solver_key):
+-            self.result_text.configure(state="normal")
+-            self.result_text.delete("1.0", "end")
+-            self.result_text.configure(state="disabled")
+             (
+                 restored_results,
+                 restored_diagnostics,
+                 self.cfg,
+             ) = self._restore_solver_memory(memory_entry)
+             self.current_results = None
+-            self._append_message("已直接載入本次執行期間的相同條件結果。\n")
++            memory_message = "已直接載入本次執行期間的相同條件結果。"
++            self._set_status(memory_message)
+             disposition = CompletionDisposition.ADOPTABLE
+             if execution is not None:
+                 disposition = self.operation_registry.complete_execution(
+@@ -488,16 +575,17 @@
+                 try:
+                     self.adoption_guard()
+                 except (ValueError, RuntimeError):
+-                    self.summary_var.set(ADOPTION_BLOCKED_MESSAGE)
++                    self._set_status(ADOPTION_BLOCKED_MESSAGE)
+                     return
+             try:
+                 self._display_results(
+                     restored_results,
+                     diagnostics=restored_diagnostics,
+                 )
++                self.summary_var.set(memory_message + "\n" + self.summary_var.get())
+             except Exception:
+                 LOGGER.exception("Single Waler memory result adoption failed")
+-                self.summary_var.set(
++                self._set_status(
+                     "計算結果處理發生錯誤；請查看詳細執行訊息。"
+                 )
+             return
+@@ -525,6 +613,7 @@
+                 and self.operation_registry.has_stale_running_waler()
+                 else WALER_SOLVER_BUSY_MESSAGE
+             )
++            self._set_status(busy_message)
+             messagebox.showwarning(
+                 "圍令計算中",
+                 busy_message,
+@@ -534,11 +623,8 @@
+ 
+         LOGGER.info("Single Waler Solver start: %s", self.waler_id)
+         try:
+-            self.result_text.configure(state="normal")
+-            self.result_text.delete("1.0", "end")
+-            self.result_text.configure(state="disabled")
+             self.current_results = None
+-            self.summary_var.set(
++            self._set_status(
+                 "正在建立配置候選並檢查工程合法性……"
+                 "系統會自動判斷是否需要加強搜尋。"
+             )
+@@ -552,7 +638,7 @@
+             )
+             self._calculation_running = True
+             thread.start()
+-        except Exception:
++        except Exception as exc:
+             lease.release()
+             if execution is not None:
+                 self.operation_registry.abort_execution(
+@@ -568,6 +654,7 @@
+                 )
+             )
+             LOGGER.exception("Single Waler Solver thread start failed")
++            self._set_status(f"無法啟動圍令計算背景工作：{exc}")
+             messagebox.showerror(
+                 "圍令計算失敗",
+                 "無法啟動圍令計算背景工作。",
+@@ -581,11 +668,16 @@
+         lease,
+         execution: SolverExecution | None = None,
+     ):
++        log_generation = getattr(self, "_log_generation", 0)
++
++        def post_log(message: str) -> None:
++            self._post_ui(lambda: self._append_log_if_current(message, log_generation))
++
+         def gui_logger(*args):
+             message = " ".join(str(arg) for arg in args)
+             if not message.endswith("\n"):
+                 message += "\n"
+-            self.text_writer.write(message)
++            post_log(message)
+ 
+         results = None
+         diagnostics = None
+@@ -617,7 +709,7 @@
+ 
+             worker_error = exc
+             msg = traceback.format_exc()
+-            self.text_writer.write(msg)
++            post_log(msg)
+         finally:
+             lease.release()
+             LOGGER.info("Single Waler Solver finish: %s", self.waler_id)
+@@ -640,7 +732,8 @@
+             self.snapshot_handle,
+             execution.identity,
+         ):
+-            self.summary_var.set(message)
++            if not getattr(self, "_snapshot_stale", False):
++                self._set_status(message)
+ 
+     def _finish_worker(
+         self,
+@@ -666,19 +759,17 @@
+                 False,
+             ):
+                 self._snapshot_stale = True
+-                self.summary_var.set(solver_stale_message(getattr(self, "_snapshot_stale_reason", "cad_update"), running=False, finished=True))
++                self._set_status(solver_stale_message(getattr(self, "_snapshot_stale_reason", "cad_update"), running=False, finished=True))
+             elif isinstance(error, SolverCancelled):
+-                self.summary_var.set("計算已取消。")
++                self._set_status("計算已取消。")
+             elif error is not None:
+-                self.summary_var.set(
+-                    "計算發生錯誤；這不代表工程條件無解，請查看詳細執行訊息。"
+-                )
++                self._set_status(f"計算發生錯誤：{error}；這不代表工程條件無解，請查看執行紀錄。")
+             elif results is not None:
+                 if execution is not None:
+                     try:
+                         self.adoption_guard()
+                     except (ValueError, RuntimeError):
+-                        self.summary_var.set(ADOPTION_BLOCKED_MESSAGE)
++                        self._set_status(ADOPTION_BLOCKED_MESSAGE)
+                         return
+                 if config is not None:
+                     self.cfg = config
+@@ -686,12 +777,10 @@
+                 if execution is not None:
+                     self._save_solver_memory(results, diagnostics)
+             else:
+-                self.summary_var.set("計算發生錯誤；Solver 未回傳結果。")
+-        except Exception:
++                self._set_status("計算發生錯誤；Solver 未回傳結果。")
++        except Exception as exc:
+             LOGGER.exception("Single Waler result UI callback failed")
+-            self.summary_var.set(
+-                "計算結果處理發生錯誤；請查看詳細執行訊息。"
+-            )
++            self._set_status(f"計算結果處理發生錯誤：{exc}；請查看執行紀錄。")
+         finally:
+             self._calculation_running = False
+             self.run_button.configure(
+@@ -707,7 +796,7 @@
+         self._snapshot_stale = True
+         self._clear_candidates()
+         self.run_button.configure(state="disabled")
+-        self.summary_var.set(
++        self._set_status(
+             solver_stale_message(self._snapshot_stale_reason, running=self._calculation_running)
+         )
+ 
+@@ -741,9 +830,9 @@
+         if diagnostics.legal_solution_found:
+             lines.append("計算完成｜✓ 已找到合法方案")
+             if diagnostics.search_was_escalated:
+-                lines.append("ℹ 初始搜尋尚未穩定，系統已自動增加計算強度。")
++                lines.append("系統已自動加強搜尋。")
+             if diagnostics.result_is_stable:
+-                lines.append("✓ 加強後結果已穩定。")
++                lines[0] += "｜結果已穩定"
+             elif diagnostics.search_limit_reached:
+                 lines.append("⚠ 已使用最大搜尋強度，結果尚未完全穩定，可比較其他合法方案。")
+         else:
+@@ -759,19 +848,15 @@
+     def _display_results(self, results, previous_results=None, diagnostics=None):
+         self._clear_candidates()
+         diagnostics = diagnostics or None
+-        self.summary_var.set(self._format_waler_engineer_summary(diagnostics))
++        self._set_status(self._format_waler_engineer_summary(diagnostics))
+         if not results:
+-            self._append_message("找不到可顯示的方案。\n")
++            self._set_status("找不到可顯示的方案。\n" + self.summary_var.get())
+             return
+ 
+         display_results = [
+             self._with_waler_display_metadata(item)
+             for item in list(results or [])[:5]
+         ]
+-
+-        self._append_message("\n=== 前 5 名方案 ===\n")
+-        for idx, item in enumerate(display_results, start=1):
+-            self._append_message(self._format_plan_summary(idx, item))
+ 
+         self.current_results = display_results
+         self._candidate_payload = {
+@@ -800,7 +885,6 @@
+                     " → ".join(f"{'鋼材' if kind == 'steel' else '調整塊'} {length:g}" for kind, length in pieces)))
+             self.candidate_tree.selection_set("0")
+             self._show_candidate()
+-        self._append_message("\n請比較候選，按「套用選中方案」加入一案。\n")
+ 
+     def _clear_candidates(self):
+         self.current_results = None
+@@ -836,7 +920,11 @@
+             self.preview.create_line(x, 25, x, 70, fill="#b83b32")
+         self.details.configure(state="normal")
+         self.details.delete("1.0", "end")
+-        self.details.insert("end", self._format_plan_summary(index + 1, item) +
++        self.details.insert("end", self._format_plan_summary(
++            index + 1, item, include_breakdown=self.show_score_breakdown.get()) +
++                            "材料順序：" + " → ".join(
++                                f"{'鋼材' if kind == 'steel' else '調整塊'} {length:g}"
++                                for kind, length in pieces) + "\n" +
+                             f"接點：{item.get('joints', [])} mm\n尾端調整塊：{item.get('tail_adjustment', 0)} mm\n" +
+                             "\n".join(str(value) for value in item.get("errors", [])))
+         self.details.configure(state="disabled")
+@@ -859,22 +947,23 @@
+             payload.pop("top_results", None)
+             feedback = self.callback(payload)
+         except Exception as exc:
+-            self.summary_var.set(f"未套用：{exc}")
++            self._set_status(f"未套用：{exc}")
+             return
+         if feedback is False:
+-            self.summary_var.set("未套用，請確認目前輸入及候選條件。")
++            self._set_status("未套用，請確認目前輸入及候選條件。")
+             return
+         if isinstance(feedback, str) and feedback:
+             messagebox.showwarning("已套用，畫面待更新", feedback, parent=self.dialog)
+         self._on_close()
+ 
+-    def _format_plan_summary(self, index, item):
++    def _format_plan_summary(self, index: int, item: dict, *, include_breakdown: bool = True) -> str:
+         return (
+             format_waler_score_breakdown(
+                 item,
+                 option_index=index,
+                 ratio_targets=item.get("ratio_targets"),
+                 segment_counts=item.get("segment_counts"),
++                include_breakdown=include_breakdown,
+             )
+             + "\n\n"
+         )
+@@ -895,6 +984,8 @@
+             )
+             self.operation_registry.close_snapshot(self.snapshot_handle)
+         self._close_ui_bridge()
++        self._close_log()
++        self._log_messages = []
+         self._clear_candidates()
+         self.dialog.destroy()
+ 
+--- before/bracing_optimizer\presentation\result_formatters.py
++++ bracing_optimizer\presentation\result_formatters.py
+@@ -29,7 +29,9 @@
+     option_index=None,
+     ratio_targets=None,
+     segment_counts=None,
+-):
++    *,
++    include_breakdown: bool = True,
++) -> str:
+     plan = plan or {}
+     segments = list(plan.get("segments", []) or [])
+     joints = list(plan.get("joints", []) or [])
+@@ -168,11 +170,16 @@
+             "總分：無法計算（材料配置未完成）",
+             f"分段長度：{segments}",
+         ])
+-    return "\n".join([
++    summary_lines = [
+         option_title,
+         *tail_lines,
+         f"總分：{score_text(total_score)}",
+         f"分段長度：{segments}",
++    ]
++    if not include_breakdown:
++        return "\n".join(summary_lines)
++    return "\n".join([
++        *summary_lines,
+         "評分拆解",
+         compact_score_line("購買數", f"{buy_count} ×100000", buy_score),
+         compact_score_line("比例偏差", f"{ratio_deviation_for_score:.4f}×100000", ratio_score),

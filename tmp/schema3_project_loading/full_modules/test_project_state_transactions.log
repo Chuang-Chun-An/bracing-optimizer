@@ -1,0 +1,38 @@
+test_commit_helper_contains_only_plain_self_assignments (test_project_state_transactions.CommitSurfaceTests.test_commit_helper_contains_only_plain_self_assignments) ... ok
+test_main_commit_targets_have_no_tk_trace (test_project_state_transactions.CommitSurfaceTests.test_main_commit_targets_have_no_tk_trace) ... ok
+test_snapshot_helper_detects_mixed_old_and_new_state (test_project_state_transactions.FormalStateSnapshotTests.test_snapshot_helper_detects_mixed_old_and_new_state) ... ok
+test_load_projection_failure_keeps_new_clean_project (test_project_state_transactions.MutationFailureBoundaryTests.test_load_projection_failure_keeps_new_clean_project) ... ok
+test_material_cache_staging_failure_keeps_formal_state_unchanged (test_project_state_transactions.MutationFailureBoundaryTests.test_material_cache_staging_failure_keeps_formal_state_unchanged) ... ok
+test_single_waler_projection_failure_keeps_complete_result_metadata (test_project_state_transactions.MutationFailureBoundaryTests.test_single_waler_projection_failure_keeps_complete_result_metadata) ... Single Waler projection failed after adoption
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\main.py", line 11271, in _store_waler_result
+    self._project_after_commit(lambda: self._project_result_adoption(
+  File "C:\Users\ChunAn\support_distribution_uv\main.py", line 500, in _project_after_commit
+    return callback()
+           ^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\main.py", line 11271, in <lambda>
+    self._project_after_commit(lambda: self._project_result_adoption(
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\main.py", line 4185, in _project_result_adoption
+    self._refresh_results_tree(selected_id=selected_id)
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1137, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1141, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1196, in _execute_mock_call
+    raise effect
+RuntimeError: tree failed
+ok
+test_support_projection_failure_keeps_complete_committed_result (test_project_state_transactions.MutationFailureBoundaryTests.test_support_projection_failure_keeps_complete_committed_result) ... ok
+test_support_stage_failure_leaves_formal_state_unchanged (test_project_state_transactions.MutationFailureBoundaryTests.test_support_stage_failure_leaves_formal_state_unchanged) ... ok
+test_full_reprojection_unlocks_only_after_every_step_succeeds (test_project_state_transactions.ProjectionRecoveryTests.test_full_reprojection_unlocks_only_after_every_step_succeeds) ... ok
+test_recovery_menu_remains_after_failure_and_is_removed_after_success (test_project_state_transactions.ProjectionRecoveryTests.test_recovery_menu_remains_after_failure_and_is_removed_after_success) ... ok
+test_stale_projection_blocks_manual_edit (test_project_state_transactions.ProjectionRecoveryTests.test_stale_projection_blocks_manual_edit) ... ok
+test_stale_projection_blocks_result_visibility_mutation (test_project_state_transactions.ProjectionRecoveryTests.test_stale_projection_blocks_result_visibility_mutation) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 5.513s
+
+OK

@@ -1,0 +1,9 @@
+test_all_analysis_tabs_can_be_clicked_and_history_content_fits_supported_sizes (test_main_window_layout_smoke.MainWindowLayoutSmokeTests.test_all_analysis_tabs_can_be_clicked_and_history_content_fits_supported_sizes) ... ok
+test_analysis_pages_are_direct_siblings_with_default_and_explicit_navigation (test_main_window_layout_smoke.MainWindowLayoutSmokeTests.test_analysis_pages_are_direct_siblings_with_default_and_explicit_navigation) ... ok
+test_history_pages_share_verification_controls_and_other_pages_hide_them (test_main_window_layout_smoke.MainWindowLayoutSmokeTests.test_history_pages_share_verification_controls_and_other_pages_hide_them) ... ok
+test_supported_window_sizes_keep_workspace_and_retained_toolbars_visible (test_main_window_layout_smoke.MainWindowLayoutSmokeTests.test_supported_window_sizes_keep_workspace_and_retained_toolbars_visible) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 11.976s
+
+OK

@@ -132,7 +132,7 @@ Codex 透過 `.agents/skills/openspec-archive-change/SKILL.md` 完成 archive mo
 | State | Runtime owner | 意義 |
 | --- | --- | --- |
 | `ProjectDataModel` | Main Application session | 正式 Project input：Walers、Struts、Braces、Inventory、Material Specs |
-| `ProjectResultModel` | Main Application session | 正式 Solver results、visibility、calculated time 與材料結果 projection |
+| `ProjectResultModel` | Main Application session | 全部方案／批次、唯一選用、最新驗證、求解時間及材料 projection |
 | Live DXF Review state | `DXFReviewWorkflow` | WCS result、projected result、ReviewItems、manual decisions 與 coordinate state |
 | Paused DXF Review state | Main／Application session | Live session 關閉後的 serialized resume state |
 | Durable DXF state | Project payload／persistence | 保存後的 workflow status、resume state 與 managed asset metadata |
@@ -204,6 +204,8 @@ stateDiagram-v2
 ```
 
 `COMPLETED` 不表示 Project input 永遠不能修改。後續 Main／CAD 修改若破壞原 DXF binding，binding 會標示為 stale。
+
+一個 Project 只匯入一次 DXF；完成後不啟動另一份 Review，也不續作已完成 Review。首次匯入的 Append／Replace 只決定追加或取代專案既有人工／CAD 構件。
 
 ## 3. Application Startup
 
@@ -329,6 +331,46 @@ Recognition canonical geometry 維持 WCS。Local coordinate 是透過 `Coordina
 
 Dialog outcome 主要為 `pause` 或 `complete`。完成 Review 不等於 Dialog 已修改 `ProjectDataModel`；Project mutation 由 Main／Application boundary 執行。
 
+#### DXF 圍令第一層／第二層來源分組
+
+圖層用途可指定「圍令（第一層）」或「圍令（第二層）」，表示同一開挖支撐層內
+上下排列的兩組來源。可只選一組或兩組並用，同組可指定多個圖層。既有 Y1A、
+Y29_test、y29第一層與 Y05 圍令預設都延續第一層，已保存的合法分類優先於預設。
+組別不決定 RC／鋼材；兩組沿用既有 HATCH RC 優先序、人工材料修改與幾何門檻。
+
+所有會消除來源 identity 的 suppression／merge／dedup 都限於同組及原有 source
+scope，並在獨立來源高程恢復後才整合。duplicate、overlap、terminal competition、
+contact-face 及連接檢核只使用同有效高程的候選；不同高程的平面重疊來源分別保留。
+同高程仍須通過原幾何及工程規則，不代表一定可以連接。
+
+W* 仍在既有 Waler model materialization 階段配置，第一層先、第二層接續，組內
+順序不變。沒有形成 model 的待修／failed／rejected／excluded source 不占號；
+仍存在的 provisional／blocking model 會占號。無第一層 model 時第二層從 W1 開始。
+改組或來源增減後，人工決策按 canonical source identity 重驗，連接按當次 ID map
+重建，confirmation 按目前完整 signature 檢查，不能從舊 W* 直接搬移。Append 不重編
+既有 Project IDs；原有 DXF 新 Strut rows 的 Zoning 留白契約不受分組影響。
+
+Review 構件清單直接顯示全部構件，不提供清單篩選；原角色分類、列順序及組別
+標示保留，待修來源與跨組診斷也能查詢，已排除來源仍獨立列出。Preview 的兩組
+圍令各有獨立開關，共九個顯示項目，原始外框另計，摘要為 N/9。Preview 顯示控制
+與問題總表等級篩選不會縮小構件清單，不改問題總數、確認或 blocking truth，
+隱藏來源仍沿用既有最小 focus／工具例外。舊 `waler=False`
+只關閉第一層，新第二層缺省顯示；顯示偏好仍只在本機保存。
+
+用途 `waler`／`waler_secondary` 在既有 `layer_classification`／`layer_assignments`
+中保存，Pause、cache／disk Resume、Save／rebuild 與可驗證 recovery 保留原 token。
+材料用途的既有 JSON 形狀不變；目前 Project schema 5 與 Review state 2
+不變。未知用途仍依分類驗證拒絕，不能靜默轉 ignore 或第一層。舊版程式讀取新 token
+沒有相容保證，不提供 downgrade migration；沒有 DXF state 的 Project 不補造分組。
+
+#### DXF Preview 高程顯示
+
+Preview 的「高程」唯讀單選提供全部、未設定及目前構件／合格來源候選的有效實際值，依整數 mm 精確比對、以 m 三位小數顯示。圍令、支撐、斜撐、角撐與托梁及其來源外框／文字共同篩選；中間柱、連續壁與輔助線沿原開關保留。角色開關及來源繪製資格仍同時適用。
+
+切換只改圖面，保留 viewport、工具、選取與全部清單。既有清單選到其他高程時，只保留該構件及必要問題來源的暫時定位；其他關聯構件各自通過高程條件。正式高程修改仍由原 Workflow 重建來源、工程關係與確認，Preview 消費最新 snapshot；最後一個匹配對象消失時，當次數值選值保留，直到使用者改選。
+
+同一 session 隱藏再開 Preview 保留選值；Pause 後不論 memory 或 disk Resume 都建立新 Dialog、預設全部。高程顯示選值不保存至偏好、paused Review 或 Project，原角色／外框偏好保存照舊。顯示篩選不改正式高程、問題 severity／blocking、完成資格或 dirty，也不影響主畫面預覽。
+
 #### Waler contact-face canonical finalization
 
 Waler、Strut 與 Brace 先各自完成 source recognition；Waler recognition 保留 source-supported provisional axis、完整 component envelope、outer faces 與 provenance，不在此階段以全域 endpoint 距離投票選接觸面。Importer 在 Column source recognition 完成後、建立 Joist context 前，使用已完成的 immutable member facts 建立 terminal-to-Waler identity，再由 provisional 交會點朝 member 本體的方向判定支撐側，選擇該側 envelope 的最外實體表面。
@@ -363,18 +405,37 @@ provisional Waler 只更新暫定線，絕不建立 `manual_repair` authority。
 圍令正式化」拒絕，不建立 plan，也不改變 live Review state。commit 才一次替換 WCS
 result、projection、diagnostics、confirmation 與 candidate state；取消、validation 失敗、
 stale plan 或 commit 失敗均保持舊正式線與完整 live state 不變。人工線成為該 Waler 唯一
-正式接觸線，authority 記為 `manual_repair`；只移除同一
-exact identity 的 envelope／contact-face ambiguous 或 unresolved blocker，其他來源、複合
-handles、overlap、connection 與 association 問題仍依重建結果保留。寬度只沿用 recognition
+正式接觸線，authority 記為 `manual_repair`。舊診斷的 disposition 與 current-state rebuild
+分開處理：四種 envelope／contact-face allowlisted code 只有在 `role == "waler"`、目前 active
+Waler identities 可唯一證明 subject 是此次 exact target，且原因確由人工 contact-line authority
+取代時才移除；複合 handles 中的 Strut／Brace sources 可只是該 automatic producer 的 context，
+不會因此強制保留。相同 code 若屬 member terminal producer，或訊息同時可歸屬多個 active
+Waler，均不得猜測移除；存活訊息的 severity、code、role、文字、source handles 與 member IDs
+保持不變。overlap、terminal identity、connection、association、duplicate 與長度問題則一律由
+目前幾何 facts 保留或重建。寬度只沿用 recognition
 已產生的正交 `WalerEnvelopeFacts.source_width`：唯一值為 `unique`，沒有可靠值為
 `unknown`，不同值為 `ambiguous`；人工線本身不量測寬度，也不猜材料，人工材料選擇不受
 影響。
 
-正式化會先捨棄 provisional-axis 的 terminal relations，再以人工接觸線重建 Strut／Brace
-連接、association、Waler contact review 與 formal Brace adjustment baseline。支撐構件本體
+正式化會先捨棄受影響構件的 provisional-axis terminal relations，再以共用 pure terminal
+relation core 重建；automatic adapter 仍輸入 envelope／provisional facts，Manual Review adapter
+只輸入 exact target 人工有限 contact line 與其他 active Waler 的目前 canonical line，不反建
+envelope、不解析 label／candidate，也不進入 automatic outer-face selection。受影響 Strut 的
+structured terminal topology、Strut／Brace connection、candidate、association、Waler contact
+review 與 formal Brace adjustment baseline 使用同一次 outcome；不相關 Strut topology 原樣
+保留。Brace finalization 只消費 identity＋finite canonical contact line，不偽造 automatic
+`side_sign`。支撐構件本體
 全部位於人工線同側時，`support_normal_world` 指向該側；兩側衝突或沒有可靠構件時為
 unknown。unknown 不撤銷人工正式接觸線，但後續背填／寬度調整以
 `WALER_SUPPORT_SIDE_UNKNOWN` 原子阻擋；已知側的 Brace 則沿用既有剛體平移規則。
+
+上述 rebuild 完整完成但仍得到 terminal ambiguity、overlap competition、未連接或 association
+failure，屬合法 current Review blocker：manual formal line 與完整 current result仍可提交，並以
+`can_import == false` 阻止完成匯入。相反地，目標／人工線不合法、stale revision／fingerprint、
+resolver 例外、structured result 不完整或 staged projection 不一致屬 mutation integrity failure，
+整筆拒絕且 WCS result、projection、messages、confirmation、manual authority 與 candidate store
+皆維持提交前狀態。Fresh recognition 可先建立 automatic baseline；合法 saved manual decision
+重驗後最後套用，automatic path 不得重新選面、否決或覆寫該人工結果。
 
 明確 intent 以 version 2 `manual_overrides` 的 optional
 `waler_engineering_line_formalized` 保存，不提升 schema version。Same-fingerprint
@@ -527,6 +588,22 @@ Compatible recovery 先顯示互斥的 `preserved`／`requires_review`／`disabl
 - 不留下 candidate source、state 或 cache 的部分採用狀態。
 - 可重試選擇其他候選，或取消後繼續停留在 paused Review。
 
+#### 構件中心高程設定與重建
+
+Review 設定列的「高程」開啟四列小視窗：第一層圍令／支撐／角撐、第二層圍令、斜撐、托梁。每次開窗一律不勾選；歷史組值只供顯示，未形成目前構件的組停用。只有勾選列提交，先驗證整批，再覆蓋該組目前全部構件及個別例外。五類角色可在工程資料個別修改，欄位固定對應目前選定構件；高程視窗不提供「整合前來源的個別高程」，工程資料也不提供來源候選切換。個別命令會先驗證目前構件資格，再解析高程；僅存在來源清冊的目標連空白或同值提交也拒絕，保留 revision、值、綁定與確認。Column 無欄位。個別空白是 no-op，批次勾選列空白則拒絕整批，不提供清回未設定命令。
+
+高程單位 m、顯示三位小數，共用精確 parser，超出 1 mm 的非零尾數不取整。新建合格構件預設 0 mm；舊檔、續作缺值及失配不補零。暫停及 Project 保存允許缺值；完成匯入檢查全部目前未排除適用構件都有有效實際高程，不要求曾執行批次。高程修改在副本重建來源整合、關係、diagnostics 與確認簽章後一次採用；自動關係可重配，人工指定對象失效時保留決策、撤回效果並待確認，不改選其他對象。
+
+相同來源續作先重建並 replay 人工決策，再按既有來源／repair key 恢復高程，不按顯示 ID 或相似幾何猜配。來源清冊、owner 綁定及舊版已分離來源高程繼續保存與恢復，移除編輯入口不遷移或清除資料；已恢復的目前構件仍可個別編輯。需分組的圍令沿用圖層分類的第一／第二層；其他類型不新增層別，不將任意不同 CAD 圖層視為隔離組或數值高程。排除值 dormant 保留；還原與最新組歷史不同時 requires_review，明確個別重設或勾選覆蓋才解除。消失且無目前構件對應的記錄 disabled、保留原因，不單獨阻擋完成；舊檔／續作無有效 assignment 或來源失配的 subject 必須重設，不以新建初值補救。身分碰撞相關值不採用、不保存並阻止完成；無 key 值只在當次有效，UI 提示續作需重設。來源內容改變的 compatible recovery 只保留供檢視的舊記錄，列為 requires_review／disabled，不轉移其效果。
+
+完成後 Main 只在圍令／支撐／斜撐工程資訊提供個別中心高程，不提供托梁／角撐高程編輯。高程 edit 經既有工程修改交易，保留 FromWaler／ToWaler、重建已追蹤的輔助條件，依舊／新有效工程事實提出局部成果 effects，確認後原子採用。有成果 effects 才全 snapshots stale、取消 running workers 並清兩類 cache；無 effects 保留成果／cache，仍沿既有 snapshot 序列化。純高程不使 DXF／XY binding stale。
+
+無來源 key 的托梁／角撐若已設定當次有效高程，完成確認會列出不帶入的高程及衍生限制。Application 取得 DXF 提供的獨立匯入投影後才配置正式 IDs：排除這些輔助構件、重建其餘來源的 station／角撐條件，不改 live Review、不轉成人工條件，也不影響中間柱與 Append 既有資料。BIM 配對不帶入不完整來源的整組效果。有 key 的缺值／碰撞及未設定的 session 高程仍拒絕；Save／Load 不會恢復被排除的條件。
+
+Save 前先將 active 工程 editor 收回整筆草稿，明確選擇套用／放棄／留在編輯；套用成功或放棄後，再驗證正式高程、已提供的來源與成果證據 metadata；不合法時拒絕且保留舊檔、備份、DXF asset 及記憶體資料。Save／Save As／Load 保留未設定，不重算限制或成果。舊檔無正式高程可開、存、檢視及匯出，須由使用者填值後才能通過全案計算 gate。舊非空 BeamPositions／四個角撐長度沒有來源時直接沿原規則計算，不要求補來源或輔助高程。
+
+歷史布局沒有 `elevation_rule_evidence` 時，保留原分數、verdict、可見性及時間，另顯示「尚未依高程規則驗證」。成功的新計算／人工重算僅為實際採用的布局或 shared lanes 記錄證據；no-op、失敗、stale、Open／Save／單純 validate 均不升級。詳細資訊、材料明細、預覽及圖片、Excel 與 DXF 呈現同一狀態，不增加歷史成果匯出確認。
+
 ### 5.5 Apply DXF to Project
 
 完成 outcome 進入 Application staging 後，先以最終 reviewed Waler／Strut world geometry建立 initial Zoning suggestion，再經 `DXFImportResult.to_project_rows()`。圖層辨識、Review polling、人工確認途中與 Pause 都不執行分組。
@@ -572,35 +649,89 @@ Failure semantics：
 
 ```mermaid
 flowchart LR
-    Edit[User edit] --> Validate[Parse / validate]
-    Validate -->|Invalid| Keep[Keep old value]
-    Validate -->|Valid| Project[Update ProjectDataModel]
-    Project --> Plan[Plan input change]
-    Plan --> Binding{DXF binding affected?}
-    Binding -- Yes --> Stale[Mark binding stale]
-    Binding -- No --> ResultCheck{Solver input affected?}
-    Stale --> ResultCheck
-    ResultCheck -- Yes --> Clear[Clear results and caches]
-    ResultCheck -- No --> Dirty[Mark dirty]
-    Clear --> Dirty
-    Dirty --> Refresh[Refresh UI / Preview]
+    Edit[User edit] --> Draft[One member draft / unapplied row marker]
+    Draft --> Apply[Explicit Apply]
+    Apply --> Validate[Parse complete draft / validate final own input]
+    Validate -->|Invalid| Keep[Keep formal state and editable draft]
+    Validate -->|Valid change| Plan[Stage input / dependency facts / result effects]
+    Plan --> ResultCheck{Committed result effects?}
+    ResultCheck -- Yes --> Confirm[Confirm actual deletions and applicability changes]
+    Confirm -- Cancel --> Keep
+    Confirm -- Accept --> Rebase[Re-stage current state / reconfirm changed effects]
+    Rebase --> Barrier[Revoke all Solver snapshots]
+    Barrier --> Commit[Commit prepared Project / results / caches / DXF / dirty]
+    ResultCheck -- No --> Commit
+    Commit --> Notify[Notify stale dialogs and cancel running workers]
+    Notify --> Refresh[Refresh UI / Preview]
 ```
+
+#### 主畫面驗證與求解準備
+
+獨立「驗證資料」與四個 Solver 入口先將 active 工程 cell 收回同一筆草稿；一般欄位、中心高程、Jack 及 RequiredJoints 不分開自動提交。未套用草稿共用「套用後繼續／放棄修改後繼續／留在編輯」守衛：套用須完整驗證與既有成果影響確認成功，放棄才使用目前正式值，留在編輯則停止。取消確認、非法、stale 或正在提交時皆停止，不對舊值顯示剛輸入資料已通過。
+
+正式 Waler／Strut／Brace 全案均檢查有效整數 mm、高程相等的既有指定引用及同高程 duplicate；SharedLayoutGroup 兩支須同高程，同一 Zoning 可含不同高程，只要各自引用正確。公開 Support／Waler builders、單支重算、人工 Editor 初始化／重算／Confirm、cache 使用及新結果採用前共用完整 gate，不以 selected member 或 scoped zone 避開無關缺值。Column 與舊未附來源輔助 scalar 不新增高程限制。
+
+基本資料驗證包含雙路支撐的相同 JackCount／完整 canonical TargetJackRegions，
+以及庫存料長正整數 mm／數量非負整數。基本錯誤仍定位並回傳失敗。
+
+共用 `ProjectDataValidator` 另檢查斷點側別與目標區域的設定一致性：每個 inside／outside 槽只計存在目標，至少一個位於指定側即通過，全部存在目標反向才報該支撐列／`RequiredJoints`／槽號的一筆基本錯誤；訊息列出全部存在目標區域並保留重複。三槽各自判定且為 AND。不存在目標不新增方向錯誤，沿原求解準備提示及自動拒絕。只讀合法可判定的來源，普通支撐獨立；shared 必須保留兩 lane 的有效柱位聯集，不以缺失 partner 的 own 柱位猜測。
+
+單支／全部圍令及單支／分區支撐的四個 Project 入口與公開 builders 都沿既有全案基本 gate 使用此規則，即使選到其他構件或分區也不能繞過。四入口共用 Application 全案報告，單支支撐另保留 `SingleSupportInputBuilder` 與既有 preflight。未套用的 Jack／RequiredJoints 草稿不參與；檢查失敗不改正式 rows、成果、cache、dirty、時間或 visibility。原有人工基本 gate 也須先修正設定；Save／Open 不新增此 gate，舊檔與歷史布局不重算、不改判。
+
+`check_project`／`ProjectCheckReport` 將基本合法性與操作可執行性分開。基本合法後，`ProjectSolverReadiness.scoped_check` 唯讀彙整未分區、既有分區幾何／方向、無法對應的 local target region 與指定規格無料長；每項附有計算種類、構件或分區範圍，訊息列出受影響操作，不以基本通過暗示全部計算就緒。全案驗證與四入口讀相同報告規則；準備提示不改基本合法性，也不新增 Save gate。
+
+基本 error 仍阻擋全部計算，一般 warning 不阻擋；準備問題只阻擋受影響操作。S5 缺分區、目標不存在或支撐材料無料長不阻擋圍令；W2 無料長不阻擋 W1 或支撐，但包含 W2 的全部圍令不得靜默跳過它。Z1 幾何問題阻擋依賴 Z1 的支撐計算，不阻擋 Z2。單支支撐自動條件涵蓋目標 shared 單元，固定已保存鄰支不另套其自動目標／可採購料長 gate，原實際布局與鄰支資格仍驗證。RC 排除、空白規格 fallback、Qty 零仍可採購維持。
+
+選定操作目標、確認後重讀目前資料並判定，在可執行 snapshot／worker／候選 cache 使用前阻擋。圍令選取或確認期間輸入變更須重新開啟，不用舊輸入啟動。公開 builder 保留全案基本 gate；運算仍執行原 preflight／材料算術／布局與鄰支檢查，報告通過不保證有解。
+
+檢查本身不搜尋、不改 dirty、成果、快取或歷史合法性；使用者明確採用的草稿變更
+仍沿原輸入修改生命週期。空 Project 顯示尚無可求解構件，不宣稱已具備求解條件。
+
+### 6.0 工程資訊整筆套用
+
+圍令、支撐與斜撐同時只保有一筆工程草稿。詳情與表格 inline 共用該草稿，Enter、Tab、失焦及選單選取皆不提交；正式表格、預覽與材料統計仍讀正式資料。草稿列的順序欄持續顯示「未套用」，套用成功、no-op 或取消修改後清除，失敗保留。草稿本身不改 project dirty。
+
+「套用」先解析完整新輸入，再沿既有工程交易一次採用 row、高程及成果效果；無外部相關變動時只出現一次成果影響確認。草稿記住建立時的 row／高程／來源基準，同一構件在 CAD 等流程變更後拒絕過時套用；無關 visibility／結果更新沿原 rebase 保留。取消修改重新載入目前正式值，不回滾外部更新。提交後顯示失敗保留完整新 state，設 projection_stale。
+
+本構件四座標皆有效時，單筆套用要求長度 L>0；柱位與托梁數字 p>=0，L 可知時要求 p<=L，含0與L且允許小數。必要斷點仍使用既有 rounded L_nom 的嚴格 0<r<L_nom。長度或上游格式無法判定時不回用舊幾何、不猜越界；原允許的未改空欄仍可逐步補完。全案重用同一數值 predicate 並完整檢查缺漏，不能假定舊檔或其他入口都經過套用。跨構件引用、材料表、雙路、分區與目標方向仍不成為單筆 gate。
+
+草稿有錯與草稿有修改分開：舊正式資料即使零長或越界，未修改時不新增未套用標記或守衛，也可保存原資料；全案仍報錯。真的修改本筆時須同筆修正所有可判定的內部矛盾；取消後可離開，no-op 不產生正式副作用且不宣稱工程驗證已通過。
+
+雙路可逐支解除群組或修改 Jack／柱位／斷點；編輯層只檢查本構件完整輸入。共同契約暫時不一致仍可套用，由既有全案驗證／計算阻擋，另一支工程欄位不自動修改；全部成果與勾選保留，統一標待驗證。手動修改方向不鏡射 station、目標或 side。明確 ID 改名沿原引用同步政策，Waler 改名仍同次更新 Strut／Brace 的 FromWaler／ToWaler。
+
+切換構件／工程頁籤、增刪／排序、DXF 採用及 Save／Save As／驗證／計算／關閉前皆經同一草稿守衛。預設 Enter 為「套用後繼續」，Esc 為「留在編輯」；Jack 子視窗未完成時須先完成或取消。New／Open 在草稿處理後接既有 dirty 守衛，Open 先固定有效目標；取消目標不動草稿。套用不代表檔案已儲存，後續 Save 失敗或 Save As 取消不回滾已套用資料。材料／庫存等非工程 inline 維持既有完成流程。
+
+#### 工程輸入問題定位與標示
+
+整筆套用失敗時，Main 讀取 `ParsedEngineeringDraft.issues` 的欄位／槽位位置；原 `errors` 文字與拒絕條件保留。「驗證資料」與計算前讀取原 `ProjectCheckReport`，以同份基本／準備問題投影正式欄位，準備問題保留操作與構件／分區範圍。紅色表示既有 error，琥珀色表示 warning／計算準備；欄位旁色條、可捲動文字與構件列標記共同呈現。Jack 摘要／設定入口及子表單、斷點原槽號／side 使用同樣來源，不解析中文訊息猜位置；窄欄或放大字體時 Jack 摘要與設定按鈕上下排列以保持可讀。
+
+草稿問題與已套用資料問題分開；已顯示的草稿問題在失焦／選單完成／Jack 完成設定後，以原本構件 parser 重檢，只撤下已解決項目。正式關聯的依據與草稿不同時，顯示尚待正式檢查，不把草稿送入全案 gate；取消恢復目前正式問題，成功套用／外部更新後重新取得正式報告。切換、改名、刪除或列號重用時依構件身份與快照撤下過期投影，保留其他仍有效的問題及無關 row tags／selection。
+
+問題投影只改 Presentation 暫存，不提交草稿、不改 rows／成果／快取／dirty／歷史合法性，不保存進 Project。未修改的舊非法資料不因此新增未套用標記或守衛，no-op 不代表驗證通過；全案基本錯誤、一般警告及操作適用的準備 gate 均維持原分工。實際計算仍重讀正式資料與最終 preflight，不用顯示報告快取放行。
 
 ### 6.1 Current invalidation rules
 
 | Change | Solver result / cache | DXF binding | Other |
 | --- | --- | --- | --- |
-| Waler／Strut／Brace engineering input | 清除 | Geometry binding field 變更時 stale | dirty、refresh Preview |
-| Inventory | 清除 | 不變 | 更新材料摘要、dirty |
-| 未被引用的 Material Spec definition | 保留 | 不變 | dirty |
-| 被引用的 Spec rename | 同步 references 後清除 | 不因名稱本身 stale | dirty |
+| Waler／Strut／Brace engineering field | 全部方案與勾選保留、全部驗證 pending；有成果 effects 時全取消 Solver 並清兩類 runtime cache | Geometry binding field 變更時 stale | 一般修改不彈清成果確認；接受後 dirty |
+| 明確 member ID 改名 | 同構件成果、visibility、來源、診斷及 lifecycle 引用原子轉移；不重算、不失效、不清 cache | 已確認 Project binding 同步；source identity 原樣 | Waler 改名同步 Strut／Brace 兩端引用及自身高程；無其他 effects 不彈清除確認 |
+| Remark／無成果 effects 的修改 | 保留；不取消 Solver、不清 cache | 依既有 geometry binding fields | 實際修改才 dirty；無變更不提交 |
+| Inventory | 全部成果保留＋pending，清兩類 runtime cache | 不變 | 更新材料摘要、dirty |
+| Material Spec definition | 全部成果保留＋pending，清兩類 runtime cache | 不變 | dirty |
+| 被引用的 Spec rename | 確認同步 references 後保留全部成果＋pending，清兩類 runtime cache | 不因名稱本身 stale | dirty |
 | Invalid field input | 保留 | 不變 | 保留舊值，不 commit |
 
-Input invalidation 會直接清除不再可信的 results，而不是保留 stale Solver result。這與 Solver operation failure before commit 不同。
+工程資訊修改不重新求解、不立即重驗、不改寫人工 pieces；全部歷史與勾選保留並標待驗證。Zoning 改派只改目前歸屬投影，不搬移或拆分成果資料。庫存、材料定義、CAD 與新增工程列使用同一成果政策；真正刪除構件才移除該構件全部歷史並修正批次引用。首次 DXF 匯入的附加／取代交接仍維持原交易。
+
+Application 先建立完整 staged Project／Result／DXF outcome；確認取消、stale 或 staging 失敗均不提交、不改 dirty。真正刪除的確認期間重讀目前 state：無關選用／結果更新合併保留，待刪構件新增或改過布局則必須重新確認。採用前先撤銷 snapshot eligibility，plain-reference commit 後才通知所有 listener；通知／UI 失敗保留完整新 state 並設 projection_stale。
+
+支撐詳情的「千斤頂配置」摘要顯示母草稿的數量與全部目標，含重複目標；變動時明示尚未套用。「設定…」及表格數量／目標欄雙擊開啟同一設定子視窗，初值取母草稿。一支只顯示第一目標，切換兩支才顯示第二目標；首次增加第二支須自行填寫，同次往返保留輸入。「完成設定」或目標欄內 Enter 驗證完整數量／目標並 canonicalize，只帶回母草稿；子視窗取消、Esc 或關閉只放棄本次子設定，不丟母草稿的其他修改。只有母層整筆套用才更新 Project、成果與正式表格。
+
+支撐詳情直接提供三欄兩列的斷點位置／Jack側別，共用同一筆工程草稿，沒有獨立「套用斷點」按鈕。清空位置同步將 side 清為 any、停用空槽側別；Enter／失焦只更新草稿，Esc 放棄整筆修改。Application 完整解析同次新座標、高程、Jack 及三槽，斷點範圍使用新 L_nom；上游無法解析時不猜長度。格式／範圍錯誤保留整筆可修正輸入，任一有效欄位也不提前提交；未知長度仍沿既有容許逐步補完。
 
 Material Spec definition 的 rename、Usage edit 與 delete 使用 Application staging：Main 將目前 row identity 與 proposed value 交給 `MaterialSpecEditing`，Application 在完整保留 persisted 及 runtime-only state 的 `ProjectDataModel` deep copy 上驗證並修改。被引用的 rename 第一次回傳 reference summary 要求既有確認；使用者接受後，Main 以相同 expected identity 與 reference summary 第二次呼叫，Application 重新驗證後才產生 staged Project／result state。取消、驗證失敗、stale request 或 staging exception 均保留原 Project、results 與 caches。
 
-Main 成功採用 staged models 時，先建立 replacement cache references，並把 Project、results、caches 與 dirty state 同次 commit；之後才更新材料摘要與 UI。被引用的 rename 清除 result／cache；未被引用 definition 的修改與刪除保留 result 但仍標記 dirty。stage failure 保留全部舊 state；commit 後的 UI projection failure 保留完整新 state 並設定 `projection_stale`。此流程不改 DXF binding、材料政策、Solver 規則或 Project schema。
+Main 成功採用 staged models 時，先建立 replacement cache references，並把 Project、results、caches 與 dirty state 同次 commit；之後才更新材料摘要與 UI。所有有效 definition 修改皆保留 result／選用並標 pending，同時清除兩類 runtime cache、標記 dirty。stage failure 保留全部舊 state；commit 後的 UI projection failure 保留完整新 state 並設定 `projection_stale`。此流程不改 DXF binding、材料政策、Solver 規則或 Project schema。
 
 ## 7. Solver Operations
 
@@ -621,8 +752,8 @@ ACK unresolved 不阻止開啟 Dialog或按 Run；這類新 operation 在 regist
 | Trigger | 使用者選擇 `Zoning` 並啟動 Support Solver |
 | Input | `SupportInputBuilder` 先驗證目前 Project Zoning geometry，再建立含 geometry-based adjacency contract 的 `SupportZoneInput` |
 | Temporary state | Background worker 中的 candidates、diagnostics、`GlobalSolution` |
-| Commit | Success callback 以 Zoning identity 立即寫入 `ProjectResultModel`；沒有 Apply |
-| Replacement | 取代同 Zoning result；其他 results 保留 |
+| Commit | Success callback 立即新增一次分區批次及各構件方案；沒有 Apply |
+| Selection | 新案直接選用，同構件舊案保留；成功加入後排程一次結果驗證 |
 | Side effects | 更新 calculated time、dirty、Result Tree、Preview |
 | Failure | 不更新 result；舊 result 保留；原本無 result 時仍為 No Result |
 | Current close | Solver running 時拒絕關閉；success／failure UI handling 完成後恢復可關閉；close request 不取消 worker |
@@ -635,14 +766,16 @@ Zoning geometry validation 只發生在求解前。若方向差、長度差或 p
 | --- | --- |
 | Trigger | 使用者從 eligible non-RC Waler 中選擇一根並啟動 Single Waler Solver |
 | Input | `WalerInputBuilder` 建立全部正式 Waler inputs；Application 排除 RC 後提供選擇 |
-| Precheck | 沒有 non-RC Waler 時不開 Dialog；若有人工修改 single result，先確認；檢查既有 Material Spec／purchasable lengths |
+| Precheck | 沒有 non-RC Waler 時不開 Dialog；檢查既有 Material Spec／purchasable lengths |
 | Temporary state | Background worker／Dialog 中最多前五名 local candidates |
-| Commit | Success callback 立即採用 staged Top 5；沒有 Apply |
-| Replacement | 移除同 Waler 舊 single series，保留 global-selected result |
-| Visibility | 新 single results 預設 hidden |
+| Commit | 最多五個候選供預覽；明確按「套用選中方案」才新增一案及批次 |
+| History | 保留同 Waler 全部舊案；相同採用 event 重送不重複加入 |
+| Selection | 新案直接選用，成功加入後排程一次結果驗證 |
 | Side effects | 更新 calculated time、dirty、Result Tree、Preview |
 | Failure | 不更新 result；舊 result 保留 |
 | Current close | Solver running 時拒絕關閉；success／failure UI handling 完成後恢復可關閉；close request 不取消 worker 或提前釋放 busy guard |
+
+Single Waler memory 還須比對完整有效 input context（含材料及庫存）；比較禁接點時保留完整數值；5700 與 5700.4 不得視為相同請求，5700 與 5700.0 則為同值。新 cache namespace `waler_forbidden_point_precision_v3` 不命中舊截斷鍵，既有模態、operation eligibility、stale completion 與工程修改清快取政策不變。
 
 ### 7.3 Global Waler Optimization
 
@@ -650,55 +783,81 @@ Zoning geometry validation 只發生在求解前。若方向差、長度差或 p
 | --- | --- |
 | Trigger | 使用者啟動全部 Waler 最佳化 |
 | Input | 全部正式 `WalerProblemInput` 中的 eligible non-RC inputs；RC 不進入 local 或 global search |
-| Precheck | 沒有 non-RC Waler 時不開 Dialog；missing inventory 與人工修改成果覆蓋確認只涵蓋 non-RC solve scope；拒絕則不啟動 Solver |
+| Precheck | 沒有 non-RC Waler 時不開 Dialog；missing inventory 檢查只涵蓋 non-RC solve scope；歷史保留，不要求覆蓋確認 |
 | Temporary state | Background worker 中的 local candidates、diagnostics 與尚未提交的 global solution |
 | Commit | Solver 回傳合法 solution 後，Dialog 的 UI-thread completion callback 立即呼叫既有 atomic apply 流程；沒有 Apply |
-| Replacement | 取代本次涵蓋的 non-RC Waler 舊方案，並在同一 staged transaction 清除目前 Project 中所有 RC Waler historical configuration results；Support results 保留 |
+| History / selection | 新增本次批次，直接選用涵蓋的 non-RC 新案；全部舊案及 RC 歷史保留，隨後排程一次結果驗證 |
 | Side effects | 更新 calculated time、dirty、Result Tree、Preview |
 | Solver failure | Temporary operation 結束；舊 result 保留 |
 | Invalid／missing solution | 不啟動 apply；舊 result 保留 |
 | Commit failure | 原 result state 保留 |
-| UI failure after commit | 已 commit non-RC results 與 RC cleanup 不回滾，只回報 refresh 問題 |
+| UI failure after commit | 已加入的批次、方案及選用不回滾，只回報 refresh 問題 |
 | Current close | 計算中禁止關閉；成功採用後關閉只關閉結果視窗，不撤銷成果 |
+
+Global Waler staging 與 Project serializer 共用來源驗證：舊 schema 4／provenance version 1 及新批次來源的禁接點接受有限整數及浮點數，保留 producer 原值、順序與全部 selection 副本一致性，不因 `.0` 拒絕、不新增 migration。非法禁接點在 staging／Open 採用前拒絕，維持原子失敗保留；其他版本、整數欄位與結構檢查不放寬。Save／Open 不補造缺省來源、不呼叫 Solver／evaluator，也不改判歷史成果。
 
 ## 8. Manual Result Editing
 
-正式產品語意採 immediate commit：
+Support／Waler 人工編輯採 session draft 與明確確認的 transaction boundary：
 
 ```text
 Current Result
+→ open Editor and capture target semantic baseline
 → user edit
-→ Application service stages and recalculates
-→ Main immediately adopts
-→ ProjectResultModel updated
-→ dirty
-→ Result Tree / Preview refreshed
+→ Application service stages and recalculates session draft
+→ Editor table / status / summary updated; formal projections unchanged
+→ Confirm re-stages current complete input against current committed result
+→ target stale check
+→ no-op closes without mutation, or changed outcome is adopted once
+→ 同一 plan identity 覆寫／manual_modified_at／dirty／Results 與 Preview 更新，求解時間不變
 ```
 
 ### 8.1 Support editing
 
-`SupportPlanEditing` 驗證 piece input、從 current Project geometry 重建與初次求解相同的 adjacency contract，重新計算單支與相關全域結果，再回傳 staged solution。
+`SupportPlanEditing` 驗證 piece input，changed draft 只依目前輸入評估 target／同批可識別的完整 shared 單位，不執行全套組合比較。確認覆寫原 plan identity、標 manual；所涉目前組合標 pending。人工不套自動 target gate。No-op 保留原成果與來源；目前相鄰 physical Jack Cartesian comparisons 由明確結果驗證更新，歷史配對不當作當前結論。
 
-- 無法形成合法輸入格式時不 commit。
+- 新增、刪除、移動、類型或長度修改只更新 Editor draft，不更新正式 result 或主 Preview。
+- 確認當下無法形成合法輸入格式或 staging 失敗時不 commit，Editor 保持開啟，也不採用先前 successful draft。
 - 可形成方案但工程檢查為 invalid 時，invalid result 仍正式保留供修正。
-- `TargetJackRegion` 是 preference，不會單獨使人工方案 invalid。
-- 每次採用都更新 calculated time、dirty、Result Tree 與 Preview。
+- `TargetJackRegions`是保留重複的local target multiset，人工可離開目標區；明確結果驗證檢查全部相鄰 actual physical Cartesian pairs 的 500mm，local／歷史共同 region 不篩選。數量及完整目標仍在Main一次套用。
+- 每個實際 Jack 保留 piece_index／local center／region，完整 issues 與 not-evaluable metadata 供詳細診斷。只改第二支也需完整 staging／confirm；沒有適用距離為 None，顯示不適用。
+- 人工重建 adjacency 與求解共用 From→To 同向 gate；混向不 commit。Save／Open 不套方向 gate 或重新評分。
+- schema 4／5 row 仍為 JackCount／TargetJackRegions。舊成果先核對保存來源的 placements／issues 結構；schema 5 保存 actual pieces，當前 placements 由目前輸入推導。載入不評估工程 legality。舊 scalar 結構不可透過改 label 載入，須重建專案。
+- schema 4／5 的 row 另含恰三筆 RequiredJoints；null／any 是空槽，啟用槽保存整數 position 與 any／inside／outside。缺欄、未知欄、錯誤槽位型別／配對、重複位置及越界不修復或轉換。4780等算術不可達但格式／範圍合法的設定可原樣保存；算術 gate 只阻擋自動求解。新增 missing／kind／side issues 從 core 投影，人工可確認保存 invalid；load只核對slot／position／side／region／實際piece端點來源，不重判verdict／score。
+- shared-layout group 的 baseline 與 no-op 涵蓋正式雙路兩支 members；無關 Support 的較新結果不造成 stale，確認時以 current committed solution重新 staging並保留。
+- changed confirmation 只採用一次，更新人工修改時間、dirty、Result Tree 與 Preview；批次及最後求解時間維持。
+
+自動搜尋的歷史 diagnostics 可保存 `support_comparison_semantics=projected-spacing-v1` 與既有 `support_common_assessment` 內 version2 證據：全部units／physical facts／consecutive boundaries、全Cartesian pair outcomes、count／minimum及全部並列minimum identities。完整可採用結果才原子替換4個reserved comparison keys；其他未知raw JSON extensions深複製保留，typed SolverDiagnostics不回存覆蓋raw。Load／Save／SaveAs／顯示／匯出／取消／no-op不重判或補marker。
+
+Application依marker及evidence版本分派：common-regions-v1／version1仍以其保存共同region篩pair核對；projected-spacing-v1／version2核對完整全積；legacy／unknown為unassessed。已識別marker卻缺／錯版本／矛盾為saved-assessment-inconsistent，不修補、改工程bool或新增load拒絕。這些只作歷史來源解讀；當前 assessment 由統一結果驗證保存於 current_validation，geometry／numeric 失敗不變成 no-pairs。舊檔適配為 pending，保存 min／verdict 不能直接冒充當前全 pair 判定。
+
+Excel 材料明細沿用前14欄，另加單支狀態、組合狀態與原因共17欄；目前來源按批次顯示，舊比較語意不當作當前合法性。DXF 支撐來源為 `SD_RESULT_SUPPORT` 上獨立 CJK MTEXT，XDATA role=`strut`、item_type=`support_semantics`；獨立 expected-source reread validator 在交易式覆寫前檢查。來源不是工程 warning，不增加材料、Jack 或 dimension 計數。兩種匯出只消費 Application typed provenance。
 
 ### 8.2 Waler editing
 
-`WalerPlanEditing` 依新 segments 重建 joints、驗證合法性／庫存並重算 score。
+`WalerPlanEditing.stage_edit()` 以 result deep copy依新 segments重建 joints、驗證合法性／庫存並重算 score，回傳 typed staged outcome。
 
-- Main 立即更新原 result 並標記 `manual_modified`。
+- Editor summary讀取 staged outcome；確認前不改原 result、`manual_modified`或主 Preview。
+- 確認會以 current committed result及當下 Project context重新 staging，再檢查 result identity、ordered segments與必要 recalculation context是否 stale。
+- 只有 changed confirmation才一次替換原 result並標記 `manual_modified`；相同 ordered segments是 no-op。
 - Invalid state 或 purchase warning 可以保存。
-- 每次採用都更新 calculated time、dirty、Result Tree 與 Preview。
+- changed confirmation 更新人工修改時間、dirty、Result Tree 與 Preview；批次與最後求解時間不變。
 
-### 8.3 Close and no-op initialization
+人工重算保留禁接點小數後交給共用 evaluator，距離小於 300 mm 不合法、等於 300 mm 合法，不先四捨五入。人工 invalid 草稿仍依既有明確確認政策保存；取消與 no-op 不重新判定已保存布局。
 
-Support／Waler editor 的 Close 只關閉視窗，不 rollback，也沒有額外 Apply／Cancel staging。
+### 8.3 Confirm、Cancel、stale 與 no-op
 
-Support editor 初始化與欄位確認會由 `SupportPlanEditing` 比較正規化後的 ordered piece layout。只有任一受影響 Support（包含 shared-layout group members）與目前 committed layout 不同時，Main 才採用 staged solution、更新 calculated time、標記 dirty 並刷新正式結果畫面。相同 layout 是 no-op，只更新 Editor 內的狀態摘要；開啟後直接關閉不修改 Project。
+Support／Waler Editor 提供「確認」與「取消」。右上角關閉與取消共用 discard semantics：只丟棄 session draft，不修改或回滾任何 committed state；若 Editor 開啟期間其他正式流程已提交較新結果，取消仍保留該較新結果。
+
+確認時若 target已移除，或 capability-specific semantic baseline已不同，系統拒絕舊 draft並提示重新開啟 Editor。Support baseline涵蓋 target或正式雙路 group兩支 members的 identities、group identity、ordered pieces及完整三槽position／side／slot；side-only或partner變更皆拒絕舊draft，無關支撐的設定不單獨使target stale。Waler baseline只涵蓋 result identity、ordered segments與 staging必要 context。visibility、calculated time及可重建衍生欄位不會單獨造成 stale。
+
+Waler baseline 的禁接點採原數值比較，不以 round／int／顯示字串壓掉小數差異；5700→5700.4 使基準失配，5700→5700.0 不會單獨造成 stale。這是確認邊界保護，不新增可繞過模態或其他工程修改 guard 的並行流程。
+
+確認當下的完整輸入會重新 staging；成功後再與 current committed editable configuration比較 no-op。no-op、取消與關閉不更新 calculated time、persisted projection、dirty reason、Results Tree或 Preview。正式 commit後若 projection refresh失敗，已提交工程 state不 rollback，並沿用 `projection_stale` guard。
 
 ## 9. Result Lifecycle
+
+使用者按「結果驗證」時，先沿既有工程編輯流程完成表格編輯及詳細設定草稿，再建立目前輸入快照；取消、非法輸入或編輯交易尚未完成時不啟動驗證。新成果採用後的自動驗證直接使用已提交資料，不額外處理尚未提交的草稿。
 
 ### 9.1 Solver operation 不先破壞 committed result
 
@@ -717,7 +876,7 @@ flowchart LR
 
 - Solver 開始時不先清除舊 result。
 - Solver failure 不清除舊 result。
-- CAD mutation 先到時，stale completion 不採用 result、diagnostics 或 runtime cache；completion 先 commit 時，後續 CAD input invalidation 會清除該舊 result 與 cache。
+- CAD mutation 先到時，stale completion 不採用 result、diagnostics 或 runtime cache；completion 先 commit 時，後續 CAD input 修改保留該 result、標 pending 並清除 runtime cache。
 - Support／Single 在 running 時會拒絕關閉；Solver failure 或 completion callback 未成功 commit 時，舊 result 保留。
 - Global Waler failure／invalid solution／staging failure／commit failure 時，包含 historical RC result 在內的舊 result 全部保留。
 - 原本沒有 result 時，failure／discard 後才仍是 No Result。
@@ -726,18 +885,16 @@ flowchart LR
 
 ```mermaid
 stateDiagram-v2
-    [*] --> NoResult
-    NoResult --> CurrentResult: First successful Solver commit
-    CurrentResult --> CurrentResult: Successful replace / add
-    CurrentResult --> CurrentResult: Failure before commit leaves it unchanged
-    CurrentResult --> Visible: Show result
-    CurrentResult --> Hidden: Hide result
-    Visible --> Hidden: Toggle visibility
-    Hidden --> Visible: Toggle visibility
-    CurrentResult --> ManuallyEdited: Immediate manual edit commit
-    ManuallyEdited --> CurrentResult: Successful Solver replacement
-    CurrentResult --> NoResult: Project input invalidation
-    ManuallyEdited --> NoResult: Project input invalidation
+    [*] --> EmptyHistory
+    EmptyHistory --> Pending: Successful adoption appends and selects
+    Pending --> Pending: Input change or selection change retains plans
+    Pending --> CurrentVerdict: Explicit validation or validation after adoption
+    CurrentVerdict --> Pending: Input change or selection change
+    CurrentVerdict --> Pending: Manual confirmation overwrites same plan
+    CurrentVerdict --> Pending: New adoption appends and selects
+    CurrentVerdict --> CurrentVerdict: Cancel or no-op preserves state
+    Pending --> EmptyHistory: Delete last owner with plans
+    CurrentVerdict --> EmptyHistory: Delete last owner with plans
 ```
 
 ### 9.3 Adoption and visibility
@@ -745,14 +902,16 @@ stateDiagram-v2
 | Solver | Temporary output | Commit timing |
 | --- | --- | --- |
 | Support | Worker callback result | 完成後立即 |
-| Single Waler | Worker callback Top 5 | 完成後立即 |
-| Global Waler | Worker callback global solution | 合法 solution 完成後立即 atomic apply；同一 transaction 取代 selected non-RC results 並清除 historical RC Waler results |
+| Single Waler | Dialog Top 5 候選 | 明確套用所選一案後新增批次並選用 |
+| Global Waler | Worker callback global solution | 合法 solution 完成後立即新增批次並選用；全部舊案與 RC 歷史保留 |
 
-Visibility 是 durable result state，控制 Preview／export 使用範圍。切換 visibility 會 dirty，但不修改 Project input，也不重新執行 Solver。
+唯一 selected map 是 durable result state，控制 Preview／export 使用範圍。切換選用會 dirty、只讓組合 pending；不修改 Project input，不啟動 Solver 或完整驗證。
 
 Result 不反向修改 Project geometry；人工結果編輯也不把材料排列寫回 Waler／Strut input rows。
 
-Project input invalidation 會清除全部 committed results、calculated time 與 runtime Solver caches。除此之外，valid Global Waler adoption 會在既有 atomic replacement scope 內取代 selected non-RC results，並清除 historical RC Waler results；它不清除 Support results 或其他未涵蓋的 non-RC results。
+Main 工程資訊修改沿 §6 統一保留全部歷史與選用、標 pending。成功計算另增 automatic 方案，不覆蓋舊 manual 案；批次保存一次來源與原時間，不複製 global provenance 到每個方案。人工覆寫與結果驗證不更新最後求解時間，Save／Open 不補造時間。真正刪除最後一個有成果構件後才沒有方案。
+
+四個 Main Solver 入口先處理整筆工程草稿的明確套用／放棄／留在編輯，再 validate／build／register，不對一般欄位、高程、Jack 或 RequiredJoints 各自自動提交。既有模態視窗與 running close 政策不變。內部晚到的不同輸入／ID 修改若無成果 effects 且仍有 current snapshot，保留草稿並拒絕提交，待關閉後重試；不重綁 snapshot 或 cache。純改名後 Waler／必要接點 ID key 自然 miss；普通 Support 沿原 clone 路徑使用新 ID，cache 本身不 rekey。
 
 ## 10. CAD Event Workflow
 
@@ -810,7 +969,7 @@ Export 是 terminal output，不修改 Project input／results，也不改變 di
 
 同一 member 有多個 visible plans 時，Excel／DXF Result Export 會拒絕匯出。
 
-人工編輯後已 committed 的 invalid Support／Waler result 仍可匯出，不新增確認或阻擋。`ProjectResultModel` 先從 committed payload 建立逐構件、唯讀的 export legality projection；Excel 與 DXF exporter 只呈現這份 projection，不重新執行 Solver 或工程合法性判斷。Excel 材料明細在既有欄位後加入「是否合法」與「不合法原因」，同一構件的每筆材料列使用相同狀態。DXF 對每個 invalid member 在紅色 `SD_WARNING_INVALID_RESULT` 圖層建立一筆鄰近 MTEXT，並以引用新細明體的 `SD_WARNING_CJK` 文字樣式保存繁體中文警告；雙路支撐的兩支實體 Strut 分別標示。全部匯出構件合法時不建立 warning 圖層或文字樣式。兩種輸出仍先重讀驗證 temporary file，驗證成功後才替換 destination。
+已 committed 的 invalid、pending、not_evaluable 或 incomplete 成果都可附目前狀態匯出，不新增確認或阻擋。`ProjectResultModel` 先從 committed payload 建立逐構件、唯讀的 export legality projection；Excel 與 DXF exporter 只呈現這份 projection，不重新執行 Solver 或工程合法性判斷。Excel 材料明細在既有欄位後加入「是否合法」與「不合法原因」，同一構件的每筆材料列使用相同狀態。DXF 對每個 invalid member 在紅色 `SD_WARNING_INVALID_RESULT` 圖層建立一筆鄰近 MTEXT，並以引用新細明體的 `SD_WARNING_CJK` 文字樣式保存繁體中文警告；雙路支撐的兩支實體 Strut 分別標示。另在 `SD_RESULT_VALIDATION_STATUS` 放目前組合摘要、缺失及非通過構件原因；pending 不建立 invalid 紅色警告。兩種輸出仍先重讀驗證 temporary file，驗證成功後才替換 destination。
 
 DXF Result Export 建立乾淨的新 DXF，不修改原始 DXF。模式只依 `dxf_import_state` 是否存在判定，不依 `dxf_workflow_status`：欄位不存在或值為 `None` 的手動 Project 使用 result-only，把 Project 座標直接視為 WCS，只建立實際有結果的成果圖層，不輸出背景或 `SD_PROJECT_*`；state 存在時使用 source-backed，沿用既有背景、Project geometry 與圖層行為。空 Mapping `{}` 或其他不完整 state 回報座標錯誤，不 fallback。Binding stale 目前不直接阻止 source-backed export，但必須有足夠的 Project → WCS metadata。
 
@@ -821,7 +980,7 @@ DXF Result Export 建立乾淨的新 DXF，不修改原始 DXF。模式只依 `d
 Project payload 包含：
 
 - `ProjectDataModel`。
-- `ProjectResultModel`；無 result 時為 `null`。
+- `ProjectResultModel`：schema 5 的 result format 1，保存全部方案、批次、選用與最新驗證；空歷史亦可保存。
 - DXF workflow status。
 - Serialized DXF Review／import state。
 - DXF asset metadata。
@@ -841,10 +1000,11 @@ flowchart LR
     Verify --> Replace[Replace official files]
     Replace --> Clean[Update runtime metadata<br/>Clear dirty]
 
-    Json[project.json] --> Load[Load and validate]
-    Managed[source/source.dxf] --> Load
+    Json[project.json] --> Load[Prepare and validate canonical payload]
     Load --> Hydrate[HydratedProject]
-    Hydrate --> Adopt[Main adopts all state]
+    Hydrate --> Inspect[Inspect managed DXF]
+    Managed[source/source.dxf] --> Inspect
+    Inspect --> Adopt[Main adopts all state]
 ```
 
 ### 12.2 Save
@@ -867,6 +1027,12 @@ managed DXF 的絕對路徑，且 `finally` 不刪除 recovery file。下一次 
 runtime dirty state 前拒絕，避免覆蓋第一次事故的救援檔。
 
 ### 12.3 Load
+
+明確 schema 3 先在隔離副本驗證已知舊 table／row／成果結構：單值 Jack target 轉為數量 1 與原區域陣列，原版未提供的指定斷點成為三個空槽，全部已保存支撐／圍令方案轉入 schema 5 的成果歷史。只推導原 pieces／原 snapshot 的內部幾何，不搜尋、不依目前工程條件重驗。唯一舊勾選沿用；多重舊勾選保留全部方案與現有衝突狀態，不代選。原整案時間保留，未知來源／批次時間不補造，舊成果當前驗證 pending。
+
+缺高程仍未設定、缺設計設定仍是 legacy 模式；不補零、不建型式、不改既有 Zoning／材料／輔助位置。存在的非法 metadata 或原版必要結構損壞整筆拒絕，不能丟單筆後開案。已是完整較新表示的版本 3 沿原結構／freshness 規則，現行歷史不重編 ID。schema 4／5 缺必要欄位仍拒絕，其他舊版本／缺版本不新增結構轉換。
+
+轉換與完整 staged hydration 在具檔案副作用的 DXF repair 前完成；同一份 canonical payload 用於驗證與採用。Open 不覆寫原 JSON、不因適配 dirty，也不新增確認流程。明確 Save／Save As 才依原備份／原子替換交易寫 schema 5；新計算仍須通過原高程與工程 gate。
 
 Load 先建立完整 `HydratedProject`、DXF report、path、全新 cache references、
 `dirty=false` 與空 dirty reason，再由 Main 一次採用所有正式 state。
@@ -894,6 +1060,7 @@ Main 設定 `projection_stale`，直到完整重新投影成功。
 
 - Exact Match：候選 DXF 的 SHA-256 與 paused Review fingerprint 完全相同時，選檔即授權更新 source reference，不執行 planner、summary 或第二次確認，並保留既有 Review decisions 與 compatible same-session cache。
 - Compatible Source：fingerprint 不同時，在隔離 workflow 重新辨識與安全 rebind；先顯示 `preserved`／`requires_review`／`disabled` 摘要，明確接受後才採用 recovered state。
+- 高程待確認使正式工程線改變時，可用完整原始來源幾何證明復原配對：同角色、完整相同來源集合、來源圖層／用途組別及所有幾何段皆通過原 recovery 容差，且 member 配對唯一。缺段、增段、非法／超容差幾何或多解不啟用備援。這只證明來源身分；舊高程仍待明確重設，確認與人工指定關係仍須重驗，不補零或恢復連接效果。
 - Candidate recognition 與 recovery summary 都不是 durable truth；正式 truth 仍是採用後的 source metadata 與 version 2 serialized Review state。same-session `world_result` 只作為相符 fingerprint/layer state 下的 runtime cache。
 - 採用是原子操作，涵蓋 candidate source reference、recovered state、runtime cache、asset/recovery report 與 dirty state；任一步驟失敗便完整 rollback。
 - Recovery 本身不建立或取代 managed DXF；下一次 Save 才更新 managed copy。
@@ -911,7 +1078,8 @@ Main 設定 `projection_stale`，直到完整重新投影成功。
 | Support／Single result commit | 設為 dirty |
 | Global Waler successful auto-commit | 設為 dirty |
 | Global Waler solver／staging／commit failure | 不變 |
-| Manual result edit／invalid result retained | 設為 dirty |
+| Manual result edit changed confirmation／invalid result retained | 設為 dirty |
+| Manual editor draft／no-op／Cancel／stale rejection | 不變 |
 | Result visibility toggle | 設為 dirty |
 | Accepted Relink | 設為 dirty |
 | CAD add／update | 設為 dirty |
@@ -921,7 +1089,7 @@ Main 設定 `projection_stale`，直到完整重新投影成功。
 | Successful Save | 清除 dirty |
 | Successful Open／New reset | 清除 dirty |
 
-Support editor no-op initialization 不會修改 result、calculated time、persisted projection 或 dirty state；實際修改仍依 manual edit commit 規則設為 dirty。
+Support／Waler editor draft與 no-op初始化不會修改 result、calculated time、persisted projection或 dirty state；只有 changed confirmation依 manual edit commit規則設為 dirty。
 
 ### 14.2 Commit／rollback summary
 
@@ -931,15 +1099,15 @@ Support editor no-op initialization 不會修改 result、calculated time、pers
 | DXF Review | Live Workflow | Pause 保存 state；Complete 進入 apply | 未保存 outcome 時不改 Project |
 | DXF Apply | Staged Project／result | Main 採用並完成 transition | 恢復 Project／results／cache；維持 REVIEW |
 | Support Solver | Worker result | Success callback | 舊 result 保留 |
-| Single Waler | Worker Top 5 | Success callback | 舊 result 保留 |
+| Single Waler | Dialog Top 5 候選 | 明確套用所選一案 | 舊 result 保留 |
 | Global Waler | Worker global solution／staged result mapping | Valid completion callback 立即 atomic commit | Solver／staging／commit failure 時舊 result 保留；refresh failure 不回滾已提交成果 |
-| Manual edit | Staged recalculation | 每次成功 recalculation 後立即 | 格式失敗不更新；可保存 invalid result |
+| Manual edit | Editor session draft／commit-time staged outcome | Confirm當下輸入重新 staging、未 stale且 changed後一次採用 | 格式／staging失敗、stale、no-op或Cancel不更新；成功 staging的 invalid result可確認保存 |
 | CAD add／update | Staged row／DXF state | Solver snapshots失效後 commit row／DXF state／result與cache invalidation／dirty，再 ACK | ACK 失敗保留 committed mutation並進入既有 unresolved guard；不 rollback |
 | Export | Temporary output | Validated file replace | 不取代 destination |
 | Save | Temporary JSON／DXF | Official files replace | 正式檔案保留或恢復；dirty 保留 |
 | Relink | Candidate／compatibility state | Accepted state adopted | Rejected／cancelled 不修改 state |
 
-Manual editor 的 Close 不是 Cancel，不 rollback。
+Manual editor 的「取消」與視窗關閉只 discard session draft，不 rollback較新的 committed state。
 
 Global Waler result commit、CAD ACK 或 export file replace 後若只有 UI message／refresh 失敗，已完成的正式 commit 不會因 UI failure 自動回滾。
 
@@ -950,9 +1118,10 @@ Global Waler result commit、CAD ACK 或 export file replace 後若只有 UI mes
 | Paused Review Source Recovery | Exact Match 維持直接恢復；內容不同來源可隔離重新辨識、安全 rebind、摘要確認後原子採用 | 已完成 Exact 與 compatible recovery，後續只依實際案例校正辨識品質 | Implemented |
 | Solver Dialog close | Support／Single／Global 在 running 時都拒絕關閉；success／failure UI handling 完成後恢復可關閉 | 已統一三種 Dialog 的 running-state close policy，且不提供 worker cancellation | Implemented |
 | Support editor no-op | 正規化後 layout 未變時不採用、不更新時間且不 dirty；shared-layout group 以所有受影響 members 判定 | 無實際修改時不 mutation | Implemented |
+| Manual result editor confirmation | Support／Waler修改只更新 session draft；Confirm重新 staging及 stale/no-op檢查後一次採用，Cancel／視窗關閉零正式 mutation | 使用者可安全試排，只有明確確認才修改正式成果 | Implemented |
 | Guided DXF Member Recognition | 自動辨識無法唯一可靠判定構件時，目前沒有以人工粗略輔助線引導重新辨識的 workflow | 在 automatic recognition 與 BIM Block recognition 皆無法可靠判定後，可由使用者提供非正式輔助線，引導系統從原始 DXF source geometry 推導 Strut／Brace 正式工程線 | Future Requirement / Not Implemented |
 
-Manual Support／Waler editing 的 immediate commit 是已確認的正式產品行為，不是 Gap。
+Manual Support／Waler editing 的 confirm-to-commit與 discard semantics 已實作，不再是 Gap。
 
 ## 16. Known Workflow Gaps
 
@@ -968,7 +1137,7 @@ Support、Single Waler 與 Global Waler 現在都以各 Dialog 的本地 running
 
 ### Completed — Support editor no-op mutation
 
-OpenSpec change `support-editor-no-op` 已將 no-op 判定放在 Application staging 的 deep copy 與工程重算之前，並由明確的 `changed` outcome 控制 Main adoption。初始化、相同值確認及 shared-layout group 全員相同時不修改 committed result、calculated time、persisted projection、dirty 或正式結果畫面；真實修改仍維持 immediate commit 與 invalid-result 保留行為。此項不再列為 workflow gap。
+OpenSpec change `support-editor-no-op` 已將 no-op 判定放在 Application staging 的 deep copy 與工程重算之前，並由明確的 `changed` outcome 控制 Main adoption。後續 change `confirm-manual-result-edits` 將 Support與Waler Editor統一為 session draft、Confirm重新 staging與 target-scoped stale/no-op guard；初始化、暫存修改、取消、視窗關閉及 no-op均不修改 committed result、calculated time、persisted projection、dirty或正式結果畫面，successful invalid result仍可在確認後保留。此項不再列為 workflow gap。
 
 ### Gap 4 — Guided DXF Member Recognition
 
@@ -1027,3 +1196,44 @@ CAD bridge 一次只保存一個 event。Invalid event 會保留並可能阻擋�
 - 未確認的 UI redesign 或 future roadmap。
 
 工程規則以 `DOMAIN.md` 為準；搜尋與評分以 `SOLVER.md` 為準；責任與 state ownership 以 `ARCHITECTURE.md` 為準。
+
+## 單支支撐重算
+
+主畫面配置按鈕統一採用「範圍＋構件＋配置」命名。v1 支撐頁由左至右為「設計分區與型式」「單支支撐配置」「分區支撐配置」，legacy 隱藏第一個入口；圍令頁由左至右為「單支圍令配置」「全部圍令配置」。
+
+1. 支撐已指定非空分區且通過既有 gate 後，選擇目標；首次與重算共用流程，不要求選擇替換容器。
+2. 單支圍令／支撐共用候選列表 → 單一圖塊 → 明細 → 開始計算／套用／取消的面板。最多五個現有排序候選，首列預選；Run、記憶載入及預覽不提交正式成果。
+3. 單支支撐依目前已勾的作用鄰支做原局部篩選；舊檔有多選衝突須先明確選一案。雙路目標一次處理兩個 physical lanes。
+4. 明確 Apply 一案才新增一個批次及目標方案，全部新案直接勾選，其他歷史保留。另一次事件即使排列相同也累積，同一 callback 重送不重複加入。全區成功採用沿相同追加 API。
+5. 成功加入後排程一次「結果驗證」，檢查全部歷史與當前完整組合；切換勾選、整批選用及工程修改只標 pending，不啟動完整驗證。必要時按按鈕更新；結果頁的驗證明細列所有問題、缺失與實體 Jack 配對位置。
+6. Apply 前重查工程與必要 target／neighbor baseline、operation／mutation guard。輸入、目前作用鄰支或目標已變則拒絕；僅新增未勾歷史不充當工程修改。取消、零候選、失敗及 stale completion 不改正式 state 或 cache。
+
+單支圍令視窗直接呈現簡短計算狀態，不再包雙層摘要框或常駐底部執行紀錄。候選列表、選中圖塊與方案明細仍依序顯示；評分拆解預設收合，工程長度、餘量、接點與問題仍常駐，切案同步更新。輸入條件可展開／收合，展開區在有限高度內捲動，保留候選與操作空間。
+
+「查看執行紀錄」開啟本輪的附屬唯讀視窗；未開啟時仍累積訊息，關閉再開保留同輪內容，開始另一輪或載入相同條件記憶時重設。關閉紀錄不停止計算，父視窗關閉才釋放紀錄；紀錄不保存至 Project 或正式 cache。錯誤、未找到方案、搜尋限制及候選失效直接顯示在主狀態，不需要先開紀錄。記憶載入會標明來源，不虛構過去的搜尋過程。
+
+單支支撐的鄰支摘要與局部檢核明細統一以世界座標由左至右閱讀，前側為閱讀順序較小的一側，後側為較大的一側；橫向軸無可辨識的 X 分量時由下往上。斜向支撐沿原橫向軸取朝 X 增加的一向，不以 X 單欄重新排序。例如 Y1A 的 S1 在最左側、S2 在右側且已勾時，S1 顯示前側無鄰支、後側 S2。這只轉換 session 的顯示標示；完整工程排序、最近已勾鄰支選擇、比較配對 first／second、數值證據與 Solver 候選／分數保持原有契約。
+
+分析結果直接提供「構件總覽」「計算紀錄」「材料統計」「Solver 診斷」「成果匯出」五個同層頁籤，不再經過「配置結果」中間層。新視窗預設構件總覽；手動離開再返回保留原分析頁，明確跳轉結果則直接進入構件總覽。
+
+構件總覽列全部正式 Waler／Strut，含無方案、無勾選及 RC 不適用；計算紀錄列現存涵蓋數與目前使用數，停用逐支勾選，明確按「選用此批方案」才整批切換。兩頁共用正式成果、結果驗證／驗證明細及範圍資訊，正式刷新同步更新兩頁；各自保留有效查看位置，換 Project 或清空時清除查看狀態。點列、換頁、歷史圖塊預覽不切換選用、不啟動完整驗證；材料與右側正式預覽仍依正式選用。人工確認覆寫原方案與批次、不增加計算次數；真正刪除構件才刪其全部歷史並修剪空批次，保留尚存的 shared partner。
+
+實質輸入修改保留全部方案與選用並標待驗證，原 Solver 全量失效／合作取消與兩類 cache 清除仍保留。純備註、正規化 no-op 與同構件改名不使驗證過時；未知引用格式仍拒絕改名。一般修改不再彈成果清除確認，整筆草稿三選及真正刪除確認維持。儲存、重開、預覽、匯出不重算；schema 4 只在記憶體適配，成功保存寫 schema 5。
+
+## 設計分區與型式（v1）
+
+所有新專案含手動建立都初始化空 v1，保存後不因清冊為空而省略。舊檔缺區塊時保持 legacy，不補型式或轉換材料；Main 隱藏管理入口，Review 新入口停用並說明原因，原編輯／匯入照常。存在但為 null、未知版本或矛盾引用的新區塊在採用前拒絕。
+
+Main 開啟管理前先完成既有整筆構件草稿的套用／放棄／留在此處守衛，開啟的 Solver 須先關閉。共用視窗含設計分區與型式兩頁，分區頁直接左右清單多選與箭頭改派；取消不提交。Main 提交只改 Project，沿 baseline 重驗、全 snapshot barrier／合作取消／兩類 cache 與正式 state commit；提交後畫面失敗沿既有 projection guard。Review 提交只改當次 Review revision，不碰 Project、成果或人工確認。
+
+型式頁直接編輯識別碼，材料可留白，不另填名稱；Main／Review 的型式欄位及選單只顯示識別碼與相關材料。空白或重複碼保留輸入並提示，不部分更新引用，也不藉切頁、切列或箭頭略過錯誤。改號與全部引用同次提交；只改編號且完整工程條件相同時，保留全部方案、批次、勾選、目前有效驗證與兩類 cache，不重新驗證。有效舊 proof 轉接到新設定，原因及驗證／計算時間不變；原 pending／證據過期不恢復綠燈。改號改回且無其他差異為 no-op，同次真實換料／改派仍走統一 pending。
+
+箭頭成功搬移後，依目前搜尋下來源可見順序，從第一個搬出位置接續選其後尚存列，沒有後續列則選前一列；鍵盤焦點回來源並捲至該列，詳細／寬度資訊同步。來源搬空時清選取、列焦點與詳細資訊；目的側不自動選搬入列。無選取、拒絕、搜尋及切區本身不自動搬移，雙路仍只移明確所選成員。
+
+Review 只有正式辨識、唯一來源且本構件無 error／critical 的 Strut 可新加入，warning 或尚未人工確認不影響。失去資格的既有指派保留於右清單待處理，可移出；匯入交接前須修復或移除，不默默遺失。Main 沒有 DXF 辨識資格 gate，手動／CAD 新構件材料與歸屬留白，可透過管理視窗或正式分區下拉指定。v1 型式／材料欄位唯讀，千斤頂仍逐支設定。
+
+DXF Review 的程式辨識寬度保留來源值；工程面板與共用視窗由型式材料推導設計寬度及黃色差值提示。Main 只讀明確且仍有效的 Project→DXF binding，無來源顯示無法比較。寬差 >1 mm 不阻擋確認、匯入或計算，也不更動成果／cache；其他原 gate 照常。
+
+完成首次附加匯入時保留 Project 既有清冊／人工支撐；型式識別碼碰撞會列出全部衝突並整筆停止，提示回 Review 改碼後重試，即使同材料亦不合併或自動改號。未撞號的自訂型式碼原樣保留；內部分區 ID 仍先保留本批未撞號者，再替碰撞者配新號並同步正式歸屬。分區名稱 trim／casefold 重複同樣整筆停止，回 Review 改名重試。取代匯入採用完整 Review 清冊與構件，含清除未使用舊清冊，不因被取代的舊型式同碼而拒絕。兩者保留材料定義／庫存，成果沿現行整批匯入交易。Review 歷史仍保存自己的 ID，Save／Open 不再映射或雙向同步；已完成歷史改號的舊資料仍按既有 adapter 載入。
+
+v1 與 legacy 的成果政策一致：換料保留全部 actual pieces、方案與勾選，標 pending，材料料長及 Steel 分離問題由統一結果驗證回報。分區改名依穩定 ID 轉移目前歸屬及驗證引用；改派只投影目前分區，不拆容器或寫 retained source。雙路暫時跨區仍保留歷史，計算 gate 維持；長度、柱位、端型、Jack 或 shared 變更同樣保留並待驗證。設定清冊、resolver、匯入交接與 Review 隔離不變。

@@ -1,0 +1,979 @@
+{
+  "schema_version": 4,
+  "project_information": {
+    "project_name": "往返專案",
+    "saved_at": "2026-10-24T13:37:44",
+    "application": "SupportSolver"
+  },
+  "input_data": {
+    "walers": [
+      {
+        "WalerID": "W1",
+        "StartX": 0,
+        "StartY": 0,
+        "EndX": 10000,
+        "EndY": 0,
+        "material_spec": "",
+        "Remark": ""
+      },
+      {
+        "WalerID": "W2",
+        "StartX": 0,
+        "StartY": 10000,
+        "EndX": 10000,
+        "EndY": 10000,
+        "material_spec": "",
+        "Remark": ""
+      },
+      {
+        "WalerID": "W3",
+        "StartX": 0,
+        "StartY": 20000,
+        "EndX": 10000,
+        "EndY": 20000,
+        "material_spec": "",
+        "Remark": ""
+      }
+    ],
+    "struts": [
+      {
+        "StrutID": "S1",
+        "SharedLayoutGroup": "",
+        "FromWaler": "W1",
+        "ToWaler": "W2",
+        "StartX": 1000,
+        "StartY": 0,
+        "EndX": 1000,
+        "EndY": 10000,
+        "material_spec": "乙",
+        "BeamPositions": "",
+        "ColumnPositions": "3000,7000",
+        "AssociatedColumnIDs": "",
+        "AssociatedBeamIDs": "",
+        "FromBraceToWalerStartLen": 0,
+        "FromBraceToWalerEndLen": 0,
+        "ToBraceToWalerStartLen": 0,
+        "ToBraceToWalerEndLen": 0,
+        "JackCount": 1,
+        "TargetJackRegions": [
+          2
+        ],
+        "RequiredJoints": [
+          {
+            "position": null,
+            "jack_side": "any"
+          },
+          {
+            "position": null,
+            "jack_side": "any"
+          },
+          {
+            "position": null,
+            "jack_side": "any"
+          }
+        ],
+        "Zoning": "Z1"
+      },
+      {
+        "StrutID": "S2",
+        "SharedLayoutGroup": "",
+        "FromWaler": "W1",
+        "ToWaler": "W2",
+        "StartX": 2000,
+        "StartY": 0,
+        "EndX": 2000,
+        "EndY": 10000,
+        "material_spec": "乙",
+        "BeamPositions": "",
+        "ColumnPositions": "3000,7000",
+        "AssociatedColumnIDs": "",
+        "AssociatedBeamIDs": "",
+        "FromBraceToWalerStartLen": 0,
+        "FromBraceToWalerEndLen": 0,
+        "ToBraceToWalerStartLen": 0,
+        "ToBraceToWalerEndLen": 0,
+        "JackCount": 1,
+        "TargetJackRegions": [
+          2
+        ],
+        "RequiredJoints": [
+          {
+            "position": null,
+            "jack_side": "any"
+          },
+          {
+            "position": null,
+            "jack_side": "any"
+          },
+          {
+            "position": null,
+            "jack_side": "any"
+          }
+        ],
+        "Zoning": "Z1"
+      },
+      {
+        "StrutID": "S3",
+        "SharedLayoutGroup": "",
+        "FromWaler": "W1",
+        "ToWaler": "W2",
+        "StartX": 3000,
+        "StartY": 0,
+        "EndX": 3000,
+        "EndY": 10000,
+        "material_spec": "乙",
+        "BeamPositions": "",
+        "ColumnPositions": "3000,7000",
+        "AssociatedColumnIDs": "",
+        "AssociatedBeamIDs": "",
+        "FromBraceToWalerStartLen": 0,
+        "FromBraceToWalerEndLen": 0,
+        "ToBraceToWalerStartLen": 0,
+        "ToBraceToWalerEndLen": 0,
+        "JackCount": 1,
+        "TargetJackRegions": [
+          2
+        ],
+        "RequiredJoints": [
+          {
+            "position": null,
+            "jack_side": "any"
+          },
+          {
+            "position": null,
+            "jack_side": "any"
+          },
+          {
+            "position": null,
+            "jack_side": "any"
+          }
+        ],
+        "Zoning": "Z1"
+      }
+    ],
+    "braces": [],
+    "inventory": [
+      {
+        "ItemCode": "甲3000",
+        "Usage": "支撐",
+        "Spec": "甲",
+        "Length": 3000,
+        "Qty": 100
+      },
+      {
+        "ItemCode": "甲4000",
+        "Usage": "支撐",
+        "Spec": "甲",
+        "Length": 4000,
+        "Qty": 100
+      },
+      {
+        "ItemCode": "甲5000",
+        "Usage": "支撐",
+        "Spec": "甲",
+        "Length": 5000,
+        "Qty": 100
+      },
+      {
+        "ItemCode": "甲6000",
+        "Usage": "支撐",
+        "Spec": "甲",
+        "Length": 6000,
+        "Qty": 100
+      },
+      {
+        "ItemCode": "乙4000",
+        "Usage": "支撐",
+        "Spec": "乙",
+        "Length": 4000,
+        "Qty": 100
+      },
+      {
+        "ItemCode": "乙6000",
+        "Usage": "支撐",
+        "Spec": "乙",
+        "Length": 6000,
+        "Qty": 100
+      },
+      {
+        "ItemCode": "丙3000",
+        "Usage": "支撐",
+        "Spec": "丙",
+        "Length": 3000,
+        "Qty": 100
+      },
+      {
+        "ItemCode": "丙4000",
+        "Usage": "支撐",
+        "Spec": "丙",
+        "Length": 4000,
+        "Qty": 100
+      },
+      {
+        "ItemCode": "丙5000",
+        "Usage": "支撐",
+        "Spec": "丙",
+        "Length": 5000,
+        "Qty": 100
+      },
+      {
+        "ItemCode": "丙6000",
+        "Usage": "支撐",
+        "Spec": "丙",
+        "Length": 6000,
+        "Qty": 100
+      }
+    ],
+    "material_specs": [
+      {
+        "Usage": "圍令",
+        "Spec": "RC"
+      },
+      {
+        "Usage": "圍令",
+        "Spec": "H350"
+      },
+      {
+        "Usage": "圍令",
+        "Spec": "H400"
+      },
+      {
+        "Usage": "圍令",
+        "Spec": "H350x350"
+      },
+      {
+        "Usage": "圍令",
+        "Spec": "H400x400"
+      },
+      {
+        "Usage": "支撐",
+        "Spec": "H350"
+      },
+      {
+        "Usage": "支撐",
+        "Spec": "H400"
+      },
+      {
+        "Usage": "支撐",
+        "Spec": "H350x350"
+      },
+      {
+        "Usage": "支撐",
+        "Spec": "H400x400"
+      },
+      {
+        "Usage": "支撐",
+        "Spec": "甲"
+      },
+      {
+        "Usage": "支撐",
+        "Spec": "乙"
+      },
+      {
+        "Usage": "支撐",
+        "Spec": "丙"
+      },
+      {
+        "Usage": "支撐",
+        "Spec": "無料長"
+      }
+    ]
+  },
+  "dxf_workflow_status": "NONE",
+  "dxf_import_state": null,
+  "dxf_asset": null,
+  "result": {
+    "last_calculated_time": "original-time",
+    "material_summary": [
+      {
+        "usage": "支撐",
+        "material_spec": "乙",
+        "length": 3000,
+        "used_qty": 2,
+        "inventory_qty": 0,
+        "remaining_qty": -2
+      },
+      {
+        "usage": "支撐",
+        "material_spec": "乙",
+        "length": 6000,
+        "used_qty": 2,
+        "inventory_qty": 100,
+        "remaining_qty": 98
+      }
+    ],
+    "best_solution": {
+      "result_items": [
+        {
+          "id": "Z1",
+          "type": "support",
+          "visible": true,
+          "result": {
+            "total_score": 123.0,
+            "valid": false,
+            "reason": "",
+            "single_score_total": 0.0,
+            "jack_region_penalty": 0.0,
+            "material_ratio_penalty": 0.0,
+            "material_ratio_analysis": {},
+            "material_ratio_targets": {},
+            "material_ratio_weight": 0.0,
+            "min_jack_distance": null,
+            "search_diagnostics": {},
+            "plans": [
+              {
+                "support_id": "S1",
+                "pieces": [
+                  [
+                    "steel",
+                    3000
+                  ],
+                  [
+                    "steel",
+                    6000
+                  ],
+                  [
+                    "jack",
+                    600
+                  ],
+                  [
+                    "shim",
+                    300
+                  ]
+                ],
+                "joints": [
+                  3000,
+                  9000,
+                  9600
+                ],
+                "gap": 100,
+                "jack_placements": [
+                  {
+                    "piece_index": 2,
+                    "center": 9300.0,
+                    "region_id": 3
+                  }
+                ],
+                "validation_issues": [
+                  {
+                    "code": "forbidden_joint",
+                    "message": "3 個接頭落入禁止區",
+                    "facts": {
+                      "count": 3,
+                      "hits": [
+                        [
+                          3000,
+                          2170,
+                          3830,
+                          "pile"
+                        ],
+                        [
+                          9000,
+                          8400,
+                          10000,
+                          "right_end"
+                        ],
+                        [
+                          9600,
+                          8400,
+                          10000,
+                          "right_end"
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "code": "invalid_steel_length",
+                    "message": "鋼材長度不合法: 3000",
+                    "facts": {
+                      "piece_index": 0,
+                      "length": 3000
+                    }
+                  }
+                ],
+                "not_evaluable_checks": [],
+                "score": 1317000.0,
+                "valid": false,
+                "pile_centers": [
+                  3000,
+                  7000
+                ],
+                "waler_centers": [],
+                "reason": "3 個接頭落入禁止區; 鋼材長度不合法: 3000",
+                "breakdown": {
+                  "short_penalty": 8000.0,
+                  "joint_penalty": 3600.0,
+                  "gap_penalty": 400.0,
+                  "jack_edge_penalty": 5000.0,
+                  "invalid_penalty": 1300000.0
+                },
+                "material_spec": "乙",
+                "shared_layout_group": ""
+              },
+              {
+                "support_id": "S2",
+                "pieces": [
+                  [
+                    "steel",
+                    3000
+                  ],
+                  [
+                    "steel",
+                    6000
+                  ],
+                  [
+                    "jack",
+                    600
+                  ],
+                  [
+                    "shim",
+                    300
+                  ]
+                ],
+                "joints": [
+                  3000,
+                  9000,
+                  9600
+                ],
+                "gap": 100,
+                "jack_placements": [
+                  {
+                    "piece_index": 2,
+                    "center": 9300.0,
+                    "region_id": 3
+                  }
+                ],
+                "validation_issues": [
+                  {
+                    "code": "forbidden_joint",
+                    "message": "3 個接頭落入禁止區",
+                    "facts": {
+                      "count": 3,
+                      "hits": [
+                        [
+                          3000,
+                          2170,
+                          3830,
+                          "pile"
+                        ],
+                        [
+                          9000,
+                          8400,
+                          10000,
+                          "right_end"
+                        ],
+                        [
+                          9600,
+                          8400,
+                          10000,
+                          "right_end"
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "code": "invalid_steel_length",
+                    "message": "鋼材長度不合法: 3000",
+                    "facts": {
+                      "piece_index": 0,
+                      "length": 3000
+                    }
+                  }
+                ],
+                "not_evaluable_checks": [],
+                "score": 1317000.0,
+                "valid": false,
+                "pile_centers": [
+                  3000,
+                  7000
+                ],
+                "waler_centers": [],
+                "reason": "3 個接頭落入禁止區; 鋼材長度不合法: 3000",
+                "breakdown": {
+                  "short_penalty": 8000.0,
+                  "joint_penalty": 3600.0,
+                  "gap_penalty": 400.0,
+                  "jack_edge_penalty": 5000.0,
+                  "invalid_penalty": 1300000.0
+                },
+                "material_spec": "乙",
+                "shared_layout_group": ""
+              },
+              {
+                "support_id": "S3",
+                "pieces": [
+                  [
+                    "steel",
+                    3000
+                  ],
+                  [
+                    "steel",
+                    6000
+                  ],
+                  [
+                    "jack",
+                    600
+                  ],
+                  [
+                    "shim",
+                    300
+                  ]
+                ],
+                "joints": [
+                  3000,
+                  9000,
+                  9600
+                ],
+                "gap": 100,
+                "jack_placements": [
+                  {
+                    "piece_index": 2,
+                    "center": 9300.0,
+                    "region_id": 3
+                  }
+                ],
+                "validation_issues": [
+                  {
+                    "code": "forbidden_joint",
+                    "message": "3 個接頭落入禁止區",
+                    "facts": {
+                      "count": 3,
+                      "hits": [
+                        [
+                          3000,
+                          2170,
+                          3830,
+                          "pile"
+                        ],
+                        [
+                          9000,
+                          8400,
+                          10000,
+                          "right_end"
+                        ],
+                        [
+                          9600,
+                          8400,
+                          10000,
+                          "right_end"
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "code": "invalid_steel_length",
+                    "message": "鋼材長度不合法: 3000",
+                    "facts": {
+                      "piece_index": 0,
+                      "length": 3000
+                    }
+                  }
+                ],
+                "not_evaluable_checks": [],
+                "score": 1317000.0,
+                "valid": false,
+                "pile_centers": [
+                  3000,
+                  7000
+                ],
+                "waler_centers": [],
+                "reason": "3 個接頭落入禁止區; 鋼材長度不合法: 3000",
+                "breakdown": {
+                  "short_penalty": 8000.0,
+                  "joint_penalty": 3600.0,
+                  "gap_penalty": 400.0,
+                  "jack_edge_penalty": 5000.0,
+                  "invalid_penalty": 1300000.0
+                },
+                "material_spec": "乙",
+                "shared_layout_group": ""
+              }
+            ]
+          },
+          "support_visibility": {
+            "S1": true,
+            "S2": false,
+            "S3": true
+          },
+          "lifecycle": {
+            "version": 1,
+            "scope_kind": "support_zoning",
+            "scope_key": "Z1",
+            "current_member_ids": [
+              "S1",
+              "S2",
+              "S3"
+            ],
+            "retained_member_ids": [
+              "S1",
+              "S2",
+              "S3"
+            ],
+            "evaluated_member_ids": [
+              "S1",
+              "S2",
+              "S3"
+            ],
+            "engineering_assessment": "invalidated",
+            "optimization_assessment": "invalidated",
+            "affected_member_ids": [
+              "S1",
+              "S2",
+              "S3"
+            ],
+            "support_plan_origins": {
+              "S1": "manual",
+              "S2": "unknown",
+              "S3": "unknown"
+            }
+          }
+        },
+        {
+          "id": "other",
+          "type": "support",
+          "visible": false,
+          "result": {
+            "total_score": 456.0,
+            "valid": false,
+            "reason": "",
+            "single_score_total": 0.0,
+            "jack_region_penalty": 0.0,
+            "material_ratio_penalty": 0.0,
+            "material_ratio_analysis": {},
+            "material_ratio_targets": {},
+            "material_ratio_weight": 0.0,
+            "min_jack_distance": null,
+            "search_diagnostics": {},
+            "plans": [
+              {
+                "support_id": "S1",
+                "pieces": [
+                  [
+                    "steel",
+                    3000
+                  ],
+                  [
+                    "steel",
+                    6000
+                  ],
+                  [
+                    "jack",
+                    600
+                  ],
+                  [
+                    "shim",
+                    300
+                  ]
+                ],
+                "joints": [
+                  3000,
+                  9000,
+                  9600
+                ],
+                "gap": 100,
+                "jack_placements": [
+                  {
+                    "piece_index": 2,
+                    "center": 9300.0,
+                    "region_id": 3
+                  }
+                ],
+                "validation_issues": [
+                  {
+                    "code": "forbidden_joint",
+                    "message": "3 個接頭落入禁止區",
+                    "facts": {
+                      "count": 3,
+                      "hits": [
+                        [
+                          3000,
+                          2170,
+                          3830,
+                          "pile"
+                        ],
+                        [
+                          9000,
+                          8400,
+                          10000,
+                          "right_end"
+                        ],
+                        [
+                          9600,
+                          8400,
+                          10000,
+                          "right_end"
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "code": "invalid_steel_length",
+                    "message": "鋼材長度不合法: 3000",
+                    "facts": {
+                      "piece_index": 0,
+                      "length": 3000
+                    }
+                  }
+                ],
+                "not_evaluable_checks": [],
+                "score": 1317000.0,
+                "valid": false,
+                "pile_centers": [
+                  3000,
+                  7000
+                ],
+                "waler_centers": [],
+                "reason": "3 個接頭落入禁止區; 鋼材長度不合法: 3000",
+                "breakdown": {
+                  "short_penalty": 8000.0,
+                  "joint_penalty": 3600.0,
+                  "gap_penalty": 400.0,
+                  "jack_edge_penalty": 5000.0,
+                  "invalid_penalty": 1300000.0
+                },
+                "material_spec": "乙",
+                "shared_layout_group": ""
+              },
+              {
+                "support_id": "S2",
+                "pieces": [
+                  [
+                    "steel",
+                    3000
+                  ],
+                  [
+                    "steel",
+                    6000
+                  ],
+                  [
+                    "jack",
+                    600
+                  ],
+                  [
+                    "shim",
+                    300
+                  ]
+                ],
+                "joints": [
+                  3000,
+                  9000,
+                  9600
+                ],
+                "gap": 100,
+                "jack_placements": [
+                  {
+                    "piece_index": 2,
+                    "center": 9300.0,
+                    "region_id": 3
+                  }
+                ],
+                "validation_issues": [
+                  {
+                    "code": "forbidden_joint",
+                    "message": "3 個接頭落入禁止區",
+                    "facts": {
+                      "count": 3,
+                      "hits": [
+                        [
+                          3000,
+                          2170,
+                          3830,
+                          "pile"
+                        ],
+                        [
+                          9000,
+                          8400,
+                          10000,
+                          "right_end"
+                        ],
+                        [
+                          9600,
+                          8400,
+                          10000,
+                          "right_end"
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "code": "invalid_steel_length",
+                    "message": "鋼材長度不合法: 3000",
+                    "facts": {
+                      "piece_index": 0,
+                      "length": 3000
+                    }
+                  }
+                ],
+                "not_evaluable_checks": [],
+                "score": 1317000.0,
+                "valid": false,
+                "pile_centers": [
+                  3000,
+                  7000
+                ],
+                "waler_centers": [],
+                "reason": "3 個接頭落入禁止區; 鋼材長度不合法: 3000",
+                "breakdown": {
+                  "short_penalty": 8000.0,
+                  "joint_penalty": 3600.0,
+                  "gap_penalty": 400.0,
+                  "jack_edge_penalty": 5000.0,
+                  "invalid_penalty": 1300000.0
+                },
+                "material_spec": "乙",
+                "shared_layout_group": ""
+              },
+              {
+                "support_id": "S3",
+                "pieces": [
+                  [
+                    "steel",
+                    3000
+                  ],
+                  [
+                    "steel",
+                    6000
+                  ],
+                  [
+                    "jack",
+                    600
+                  ],
+                  [
+                    "shim",
+                    300
+                  ]
+                ],
+                "joints": [
+                  3000,
+                  9000,
+                  9600
+                ],
+                "gap": 100,
+                "jack_placements": [
+                  {
+                    "piece_index": 2,
+                    "center": 9300.0,
+                    "region_id": 3
+                  }
+                ],
+                "validation_issues": [
+                  {
+                    "code": "forbidden_joint",
+                    "message": "3 個接頭落入禁止區",
+                    "facts": {
+                      "count": 3,
+                      "hits": [
+                        [
+                          3000,
+                          2170,
+                          3830,
+                          "pile"
+                        ],
+                        [
+                          9000,
+                          8400,
+                          10000,
+                          "right_end"
+                        ],
+                        [
+                          9600,
+                          8400,
+                          10000,
+                          "right_end"
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "code": "invalid_steel_length",
+                    "message": "鋼材長度不合法: 3000",
+                    "facts": {
+                      "piece_index": 0,
+                      "length": 3000
+                    }
+                  }
+                ],
+                "not_evaluable_checks": [],
+                "score": 1317000.0,
+                "valid": false,
+                "pile_centers": [
+                  3000,
+                  7000
+                ],
+                "waler_centers": [],
+                "reason": "3 個接頭落入禁止區; 鋼材長度不合法: 3000",
+                "breakdown": {
+                  "short_penalty": 8000.0,
+                  "joint_penalty": 3600.0,
+                  "gap_penalty": 400.0,
+                  "jack_edge_penalty": 5000.0,
+                  "invalid_penalty": 1300000.0
+                },
+                "material_spec": "乙",
+                "shared_layout_group": ""
+              }
+            ]
+          },
+          "lifecycle": {
+            "version": 1,
+            "scope_kind": "support_zoning",
+            "scope_key": "Z1",
+            "current_member_ids": [
+              "S1",
+              "S2",
+              "S3"
+            ],
+            "retained_member_ids": [
+              "S1",
+              "S2",
+              "S3"
+            ],
+            "evaluated_member_ids": [
+              "S1",
+              "S2",
+              "S3"
+            ],
+            "engineering_assessment": "invalidated",
+            "optimization_assessment": "invalidated",
+            "affected_member_ids": [
+              "S1",
+              "S2",
+              "S3"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "member_elevations": {
+    "format_version": 1,
+    "walers": {
+      "W1": 0,
+      "W2": 0,
+      "W3": 0
+    },
+    "struts": {
+      "S1": 0,
+      "S2": 0,
+      "S3": 0
+    },
+    "braces": {}
+  },
+  "support_design_settings": {
+    "format_version": 1,
+    "forms": [
+      {
+        "id": "T1",
+        "name": "型式",
+        "material_spec": "乙"
+      }
+    ],
+    "zones": [
+      {
+        "id": "Z1",
+        "name": "Z1",
+        "form_id": "T1"
+      }
+    ]
+  }
+}

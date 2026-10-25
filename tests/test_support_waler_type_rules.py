@@ -1,3 +1,4 @@
+from tests.support_comparison_fixtures import make_declared_solution, build_declared_solution
 import hashlib
 import json
 import unittest
@@ -11,7 +12,7 @@ def config(from_type="Steel", to_type="Steel", *, steel_lengths=None):
         total_length=9700,
         pile_centers=[],
         waler_centers=[],
-        target_jack_region=1,
+        target_jack_regions=(1,),
         from_waler_type=from_type,
         to_waler_type=to_type,
         steel_lengths=list([4000, 5000] if steel_lengths is None else steel_lengths),
@@ -97,8 +98,8 @@ class WalerTypeScoringIsolationTests(unittest.TestCase):
             support.steel_pattern_from_plan(rc_plan),
         )
         self.assertEqual(
-            support.make_global_solution([steel_plan], valid=True).total_score,
-            support.make_global_solution([rc_plan], valid=True).total_score,
+            make_declared_solution([steel_plan], valid=True).total_score,
+            make_declared_solution([rc_plan], valid=True).total_score,
         )
 
     def test_project_inventory_is_the_length_combination_source(self):
@@ -166,7 +167,7 @@ class SupportShimValidationCharacterizationTests(unittest.TestCase):
             total_length=total_length,
             pile_centers=list(pile_centers),
             waler_centers=list(waler_centers),
-            target_jack_region=1,
+            target_jack_regions=(1,),
             from_waler_type=from_type,
             to_waler_type=to_type,
             steel_lengths=list(steel_lengths),
@@ -178,12 +179,12 @@ class SupportShimValidationCharacterizationTests(unittest.TestCase):
                 "jack_count",
                 self._case_config("J", 10100),
                 [("steel", 5000), ("steel", 5000)],
-                1006600.0,
+                1001600.0,
                 {
                     "short_penalty": 0.0,
                     "joint_penalty": 1200.0,
                     "gap_penalty": 400.0,
-                    "jack_edge_penalty": 5000.0,
+                    "jack_edge_penalty": 0.0,
                     "invalid_penalty": 1000000.0,
                 },
             ),
@@ -257,7 +258,7 @@ class SupportShimValidationCharacterizationTests(unittest.TestCase):
 
         self.assertEqual(
             [plan.support_id for plan in sorted(plans, key=lambda item: item.score)],
-            ["M", "S", "J", "F"],
+            ["M", "J", "S", "F"],
         )
 
     def test_jack_and_nonzero_shim_sizes_are_formal_hard_constraints(self):
@@ -738,7 +739,7 @@ class RCWalerEndClearanceTests(unittest.TestCase):
                 total_length=21300,
                 pile_centers=[8550, 12750],
                 waler_centers=[8550, 12750],
-                target_jack_region=2,
+                target_jack_regions=(2,),
                 from_waler_type=from_type,
                 to_waler_type=to_type,
                 steel_lengths=list(range(1000, 10001, 500)),
@@ -787,7 +788,7 @@ class RCWalerEndClearanceTests(unittest.TestCase):
             "78d806db8e5ed46ff67f895d7d2111495983aa488b71ab686df1fd5a3899a6b5",
         )
 
-        solution = support.build_global_solution(candidate_sets[:2])
+        solution = build_declared_solution(candidate_sets[:2])
         self.assertTrue(solution.valid, solution.reason)
         self.assertEqual(len(solution.plans), 2)
 

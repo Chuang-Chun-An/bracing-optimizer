@@ -1,0 +1,11 @@
+{
+  "capability": "dxf-review-layer-visibility",
+  "added": 6,
+  "modified": 1,
+  "delta_scenarios": 32,
+  "unchanged_requirements_preserved": 11,
+  "requirements_after": 18,
+  "all_delta_blocks_match": true,
+  "purpose_preserved": true,
+  "tasks_complete": 20
+}

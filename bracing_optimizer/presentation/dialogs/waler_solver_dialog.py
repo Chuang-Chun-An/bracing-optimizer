@@ -1,10 +1,12 @@
 """Tkinter dialog for the Waler optimization use case."""
 
 from __future__ import annotations
+from bracing_optimizer.presentation.solver_stale_message import solver_stale_message
 
 import copy
 import logging
 import threading
+from uuid import uuid4
 import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 
@@ -14,7 +16,7 @@ from bracing_optimizer.application.optimize_waler import OptimizeWalerRequest
 from bracing_optimizer.application.solver_input_builder import WalerProblemInput
 from bracing_optimizer.application.waler_solver_guard import WalerSolverBusyGuard
 from bracing_optimizer.application.solver_operation_registry import (
-    CompletionDisposition,
+    CompletionDisposition, SnapshotState,
     SolverExecution,
     SolverOperationRegistry,
     SolverOperationUnavailable,
@@ -24,10 +26,11 @@ from bracing_optimizer.domain.material_rules import MaterialRatioTargets
 
 from .solver_dialog_base import (
     SolverDialogThreadBridge,
-    TextRedirector,
     _text_is_at_bottom,
 )
 from ..result_formatters import format_waler_score_breakdown
+from .candidate_panel import build_candidate_panel, build_candidate_buttons
+from window_layout import configure_responsive_dialog
 
 
 LOGGER = logging.getLogger(__name__)
@@ -79,6 +82,10 @@ class WalerSolverDialog(SolverDialogThreadBridge):
         self.solver_key = None
         self._calculation_running = False
         self._snapshot_stale = False
+        self._log_messages: list[str] = []
+        self._log_generation = 0
+        self._log_window: tk.Toplevel | None = None
+        self._log_text: scrolledtext.ScrolledText | None = None
 
         waler_id = self.waler_id
         start_point = self.start_point
@@ -120,7 +127,7 @@ class WalerSolverDialog(SolverDialogThreadBridge):
         purchasable_text = ", ".join(format_number(item) for item in purchasable_lengths) or "無"
         self.dialog = tk.Toplevel(parent)
         self.dialog.title(f"圍令配置 - {waler_id}")
-        self.dialog.geometry("900x780")
+        configure_responsive_dialog(self.dialog, parent, preferred_width=1000, preferred_height=900, minimum_width=760, minimum_height=650)
         self.dialog.grab_set()
 
         frame = ttk.Frame(self.dialog)
@@ -128,8 +135,41 @@ class WalerSolverDialog(SolverDialogThreadBridge):
         frame.columnconfigure(0, weight=1)
         frame.rowconfigure(1, weight=1)
 
-        info_frame = ttk.LabelFrame(frame, text="固定資訊與設定")
-        info_frame.grid(row=0, column=0, sticky="ew", pady=(0, 10))
+        header_frame = ttk.Frame(frame)
+        header_frame.grid(row=0, column=0, sticky="ew", pady=(0, 8))
+        header_frame.columnconfigure(0, weight=1)
+        ttk.Label(header_frame, text=f"圍令 {waler_id}　長度 {rounded_length:,} mm　材料 {waler_input.material_spec}").grid(
+            row=0, column=0, sticky="w")
+        info_container = ttk.Frame(header_frame)
+        info_container.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(6, 0))
+        info_container.columnconfigure(0, weight=1)
+        input_canvas = tk.Canvas(info_container, highlightthickness=0, height=130)
+        input_canvas.grid(row=0, column=0, sticky="ew")
+        input_scroll = ttk.Scrollbar(info_container, orient="vertical", command=input_canvas.yview)
+        input_scroll.grid(row=0, column=1, sticky="ns")
+        input_canvas.configure(yscrollcommand=input_scroll.set)
+        info_frame = ttk.LabelFrame(input_canvas, text="固定資訊與設定")
+        input_window = input_canvas.create_window((0, 0), window=info_frame, anchor="nw")
+
+        def resize_inputs(_event=None):
+            input_canvas.configure(
+                scrollregion=input_canvas.bbox("all"),
+                height=min(info_frame.winfo_reqheight(), max(80, self.dialog.winfo_height() // 5)),
+            )
+
+        info_frame.bind("<Configure>", resize_inputs)
+        input_canvas.bind("<Configure>", lambda event: input_canvas.itemconfigure(input_window, width=event.width))
+        self.dialog.bind("<Configure>", resize_inputs, add="+")
+
+        def toggle_inputs():
+            if info_container.winfo_manager():
+                info_container.grid_remove()
+                input_button.configure(text="顯示輸入條件")
+            else:
+                info_container.grid()
+                input_button.configure(text="收合輸入條件")
+        input_button = ttk.Button(header_frame, text="顯示輸入條件", command=toggle_inputs)
+        input_button.grid(row=0, column=1, sticky="e")
         info_frame.columnconfigure(1, weight=1)
         info_frame.columnconfigure(3, weight=1)
 
@@ -223,35 +263,43 @@ class WalerSolverDialog(SolverDialogThreadBridge):
             pady=(2, 7),
         )
 
-        log_frame = ttk.LabelFrame(frame, text="求解執行資訊")
-        log_frame.grid(row=1, column=0, sticky="nsew", pady=(0, 10))
-        log_frame.rowconfigure(2, weight=1)
-        log_frame.columnconfigure(0, weight=1)
+        body_frame = ttk.Frame(frame)
+        body_frame.grid(row=1, column=0, sticky="nsew", pady=(0, 10))
+        body_frame.rowconfigure(1, weight=1)
+        body_frame.columnconfigure(0, weight=1)
 
         self.summary_var = tk.StringVar(value="尚未開始計算。")
-        summary_frame = ttk.LabelFrame(log_frame, text="一般摘要")
-        summary_frame.grid(row=0, column=0, sticky="ew", padx=4, pady=(4, 2))
+        summary_frame = ttk.Frame(body_frame)
+        summary_frame.grid(row=0, column=0, sticky="ew", pady=(0, 8))
         summary_frame.columnconfigure(0, weight=1)
-        ttk.Label(
+        self.status_label = ttk.Label(
             summary_frame,
             textvariable=self.summary_var,
             justify="left",
             wraplength=830,
-            padding=(8, 6),
-        ).grid(row=0, column=0, sticky="ew")
-        ttk.Label(log_frame, text="詳細執行訊息").grid(
-            row=1, column=0, sticky="w", padx=6, pady=(3, 0)
         )
-        self.result_text = scrolledtext.ScrolledText(log_frame, height=14, wrap="none", state="disabled", font=("Consolas", 10))
-        self.result_text.grid(row=2, column=0, sticky="nsew", padx=4, pady=4)
-        self.text_writer = TextRedirector(self.result_text)
-
+        self.status_label.grid(row=0, column=0, sticky="ew")
+        self.log_button = ttk.Button(
+            summary_frame, text="查看執行紀錄", command=self._show_log,
+        )
+        self.log_button.grid(row=0, column=1, sticky="ne", padx=6, pady=6)
+        summary_frame.bind("<Configure>", lambda event: self.status_label.configure(
+            wraplength=max(120, event.width - self.log_button.winfo_reqwidth() - 16)))
+        candidate_frame = ttk.Frame(body_frame)
+        candidate_frame.grid(row=1, column=0, sticky="nsew")
+        build_candidate_panel(self, candidate_frame, (
+            ("score", "分數", 120), ("gap", "Gap (mm)", 120), ("pieces", "材料順序", 650)))
+        self.show_score_breakdown = tk.BooleanVar(self.dialog, value=False)
+        self.breakdown_button = ttk.Checkbutton(
+            candidate_frame, text="顯示評分拆解", variable=self.show_score_breakdown,
+            command=self._show_candidate,
+        )
+        self.breakdown_button.pack(anchor="w", before=self.details.frame)
         button_frame = ttk.Frame(frame)
         button_frame.grid(row=2, column=0, sticky="ew")
-
-        self.run_button = ttk.Button(button_frame, text="開始計算", command=self._run_solver)
-        self.run_button.pack(side="left", padx=6)
-
+        build_candidate_buttons(self, button_frame, self._run_solver, self._apply, self._on_close)
+        self.dialog.bind("<Escape>", lambda _event: self._on_close())
+        info_container.grid_remove()
         self.dialog.protocol("WM_DELETE_WINDOW", self._on_close)
         self._initialize_ui_bridge()
         self.operation_registry.set_stale_listener(
@@ -259,13 +307,69 @@ class WalerSolverDialog(SolverDialogThreadBridge):
             self._on_snapshot_stale,
         )
 
-    def _append_message(self, text):
-        follow_new_output = _text_is_at_bottom(self.result_text)
-        self.result_text.configure(state="normal")
-        self.result_text.insert("end", text)
+    def _append_message(self, text: str) -> None:
+        if not text:
+            return
+        if not hasattr(self, "_log_messages"):
+            self._log_messages = []
+        self._log_messages.append(text)
+        view = getattr(self, "_log_text", None)
+        if view is None:
+            return
+        follow_new_output = _text_is_at_bottom(view)
+        view.configure(state="normal")
+        view.insert("end", text)
         if follow_new_output:
-            self.result_text.see("end")
-        self.result_text.configure(state="disabled")
+            view.see("end")
+        view.configure(state="disabled")
+
+    def _reset_log(self) -> None:
+        self._log_generation = getattr(self, "_log_generation", 0) + 1
+        self._log_messages = []
+        view = getattr(self, "_log_text", None)
+        if view is not None:
+            view.configure(state="normal")
+            view.delete("1.0", "end")
+            view.configure(state="disabled")
+
+    def _set_status(self, message: str) -> None:
+        self.summary_var.set(message)
+        self._append_message(message + "\n")
+
+    def _append_log_if_current(self, message: str, generation: int) -> None:
+        if generation == getattr(self, "_log_generation", 0):
+            self._append_message(message)
+
+    def _show_log(self) -> None:
+        if self._log_window is not None:
+            self._log_window.deiconify()
+            self._log_window.lift()
+            self._log_window.focus_set()
+            return
+        window = tk.Toplevel(self.dialog)
+        self._log_window = window
+        window.title(f"圍令 {self.waler_id} — 執行紀錄")
+        window.transient(self.dialog)
+        configure_responsive_dialog(
+            window, self.dialog, preferred_width=850, preferred_height=480,
+            minimum_width=480, minimum_height=260,
+        )
+        view = scrolledtext.ScrolledText(window, wrap="word", state="normal")
+        view.pack(fill="both", expand=True, padx=8, pady=8)
+        view.insert("end", "".join(self._log_messages))
+        view.see("end")
+        view.configure(state="disabled")
+        self._log_text = view
+        ttk.Button(window, text="關閉", command=self._close_log).pack(pady=(0, 8))
+        window.protocol("WM_DELETE_WINDOW", self._close_log)
+        window.bind("<Escape>", lambda _event: self._close_log())
+
+    def _close_log(self) -> None:
+        window = getattr(self, "_log_window", None)
+        self._log_window = None
+        self._log_text = None
+        if window is not None:
+            window.destroy()
 
     @staticmethod
     def _format_solver_number(value):
@@ -353,6 +457,7 @@ class WalerSolverDialog(SolverDialogThreadBridge):
             default=None,
         )
         self.solver_memory[self.solver_key] = {
+            "input_context": copy.deepcopy(getattr(self, "waler_input", None)),
             "results": copy.deepcopy(results),
             "best_score": best_score,
             "config": copy.deepcopy(self.cfg),
@@ -373,11 +478,21 @@ class WalerSolverDialog(SolverDialogThreadBridge):
         )
 
     def _run_solver(self):
+        if self._calculation_running or getattr(self, "_snapshot_stale", False):
+            return
+        self._clear_candidates()
+        self._reset_log()
+        try:
+            self.adoption_guard()
+        except (ValueError, RuntimeError) as exc:
+            self._set_status(f'目前資料無法計算：{exc}')
+            return
         try:
             short_ratio = float(self.short_ratio_var.get())
             mid_ratio = float(self.mid_ratio_var.get())
             long_ratio = float(self.long_ratio_var.get())
         except ValueError:
+            self._set_status("輸入錯誤：段長比例必須為數字。")
             messagebox.showerror("輸入錯誤", "段長比例必須為數字")
             return
 
@@ -388,6 +503,7 @@ class WalerSolverDialog(SolverDialogThreadBridge):
                 long_ratio,
             )
         except ValueError as exc:
+            self._set_status(f"輸入錯誤：{exc}")
             messagebox.showerror("輸入錯誤", str(exc), parent=self.dialog)
             return
         self.material_ratio_targets = material_ratio_targets
@@ -395,7 +511,7 @@ class WalerSolverDialog(SolverDialogThreadBridge):
         try:
             length = self.length
             if length <= 0:
-                self._append_message("錯誤：這個圍令長度無效，請檢查圍令座標。\n")
+                self._set_status("錯誤：這個圍令長度無效，請檢查圍令座標。")
                 return
 
             purchasable_lengths = sorted({
@@ -404,7 +520,7 @@ class WalerSolverDialog(SolverDialogThreadBridge):
                 if item is not None
             })
             if not purchasable_lengths:
-                self._append_message("錯誤：庫存表中沒有可購買長度。\n")
+                self._set_status("錯誤：庫存表中沒有可購買長度。")
                 return
 
             request = OptimizeWalerRequest(
@@ -412,12 +528,14 @@ class WalerSolverDialog(SolverDialogThreadBridge):
                 material_ratio_targets=material_ratio_targets,
             )
         except Exception as exc:
-            self._append_message(f"錯誤：無法建立求解請求：{exc}\n")
+            self._set_status(f"錯誤：無法建立求解請求：{exc}")
             return
 
         solver_key = self.optimize_waler.build_cache_key(request)
         self.solver_key = solver_key
         memory_entry = self.solver_memory.get(solver_key)
+        if memory_entry is not None and memory_entry.get("input_context") != getattr(self, "waler_input", None):
+            memory_entry = None
 
         execution = None
         if hasattr(self, "operation_registry"):
@@ -430,16 +548,14 @@ class WalerSolverDialog(SolverDialogThreadBridge):
                 return
 
         if memory_entry is not None and self._ask_use_memory_result(solver_key):
-            self.result_text.configure(state="normal")
-            self.result_text.delete("1.0", "end")
-            self.result_text.configure(state="disabled")
             (
                 restored_results,
                 restored_diagnostics,
                 self.cfg,
             ) = self._restore_solver_memory(memory_entry)
             self.current_results = None
-            self._append_message("已直接載入本次執行期間的相同條件結果。\n")
+            memory_message = "已直接載入本次執行期間的相同條件結果。"
+            self._set_status(memory_message)
             disposition = CompletionDisposition.ADOPTABLE
             if execution is not None:
                 disposition = self.operation_registry.complete_execution(
@@ -458,17 +574,18 @@ class WalerSolverDialog(SolverDialogThreadBridge):
             if execution is not None:
                 try:
                     self.adoption_guard()
-                except RuntimeError:
-                    self.summary_var.set(ADOPTION_BLOCKED_MESSAGE)
+                except (ValueError, RuntimeError):
+                    self._set_status(ADOPTION_BLOCKED_MESSAGE)
                     return
             try:
                 self._display_results(
                     restored_results,
                     diagnostics=restored_diagnostics,
                 )
+                self.summary_var.set(memory_message + "\n" + self.summary_var.get())
             except Exception:
                 LOGGER.exception("Single Waler memory result adoption failed")
-                self.summary_var.set(
+                self._set_status(
                     "計算結果處理發生錯誤；請查看詳細執行訊息。"
                 )
             return
@@ -496,6 +613,7 @@ class WalerSolverDialog(SolverDialogThreadBridge):
                 and self.operation_registry.has_stale_running_waler()
                 else WALER_SOLVER_BUSY_MESSAGE
             )
+            self._set_status(busy_message)
             messagebox.showwarning(
                 "圍令計算中",
                 busy_message,
@@ -505,11 +623,8 @@ class WalerSolverDialog(SolverDialogThreadBridge):
 
         LOGGER.info("Single Waler Solver start: %s", self.waler_id)
         try:
-            self.result_text.configure(state="normal")
-            self.result_text.delete("1.0", "end")
-            self.result_text.configure(state="disabled")
             self.current_results = None
-            self.summary_var.set(
+            self._set_status(
                 "正在建立配置候選並檢查工程合法性……"
                 "系統會自動判斷是否需要加強搜尋。"
             )
@@ -523,7 +638,7 @@ class WalerSolverDialog(SolverDialogThreadBridge):
             )
             self._calculation_running = True
             thread.start()
-        except Exception:
+        except Exception as exc:
             lease.release()
             if execution is not None:
                 self.operation_registry.abort_execution(
@@ -539,6 +654,7 @@ class WalerSolverDialog(SolverDialogThreadBridge):
                 )
             )
             LOGGER.exception("Single Waler Solver thread start failed")
+            self._set_status(f"無法啟動圍令計算背景工作：{exc}")
             messagebox.showerror(
                 "圍令計算失敗",
                 "無法啟動圍令計算背景工作。",
@@ -552,11 +668,16 @@ class WalerSolverDialog(SolverDialogThreadBridge):
         lease,
         execution: SolverExecution | None = None,
     ):
+        log_generation = getattr(self, "_log_generation", 0)
+
+        def post_log(message: str) -> None:
+            self._post_ui(lambda: self._append_log_if_current(message, log_generation))
+
         def gui_logger(*args):
             message = " ".join(str(arg) for arg in args)
             if not message.endswith("\n"):
                 message += "\n"
-            self.text_writer.write(message)
+            post_log(message)
 
         results = None
         diagnostics = None
@@ -588,7 +709,7 @@ class WalerSolverDialog(SolverDialogThreadBridge):
 
             worker_error = exc
             msg = traceback.format_exc()
-            self.text_writer.write(msg)
+            post_log(msg)
         finally:
             lease.release()
             LOGGER.info("Single Waler Solver finish: %s", self.waler_id)
@@ -611,7 +732,8 @@ class WalerSolverDialog(SolverDialogThreadBridge):
             self.snapshot_handle,
             execution.identity,
         ):
-            self.summary_var.set(message)
+            if not getattr(self, "_snapshot_stale", False):
+                self._set_status(message)
 
     def _finish_worker(
         self,
@@ -637,19 +759,17 @@ class WalerSolverDialog(SolverDialogThreadBridge):
                 False,
             ):
                 self._snapshot_stale = True
-                self.summary_var.set(CAD_STALE_RUNNING_MESSAGE)
+                self._set_status(solver_stale_message(getattr(self, "_snapshot_stale_reason", "cad_update"), running=False, finished=True))
             elif isinstance(error, SolverCancelled):
-                self.summary_var.set("計算已取消。")
+                self._set_status("計算已取消。")
             elif error is not None:
-                self.summary_var.set(
-                    "計算發生錯誤；這不代表工程條件無解，請查看詳細執行訊息。"
-                )
+                self._set_status(f"計算發生錯誤：{error}；這不代表工程條件無解，請查看執行紀錄。")
             elif results is not None:
                 if execution is not None:
                     try:
                         self.adoption_guard()
-                    except RuntimeError:
-                        self.summary_var.set(ADOPTION_BLOCKED_MESSAGE)
+                    except (ValueError, RuntimeError):
+                        self._set_status(ADOPTION_BLOCKED_MESSAGE)
                         return
                 if config is not None:
                     self.cfg = config
@@ -657,12 +777,10 @@ class WalerSolverDialog(SolverDialogThreadBridge):
                 if execution is not None:
                     self._save_solver_memory(results, diagnostics)
             else:
-                self.summary_var.set("計算發生錯誤；Solver 未回傳結果。")
-        except Exception:
+                self._set_status("計算發生錯誤；Solver 未回傳結果。")
+        except Exception as exc:
             LOGGER.exception("Single Waler result UI callback failed")
-            self.summary_var.set(
-                "計算結果處理發生錯誤；請查看詳細執行訊息。"
-            )
+            self._set_status(f"計算結果處理發生錯誤：{exc}；請查看執行紀錄。")
         finally:
             self._calculation_running = False
             self.run_button.configure(
@@ -674,12 +792,12 @@ class WalerSolverDialog(SolverDialogThreadBridge):
             )
 
     def _on_snapshot_stale(self, _reason):
+        self._snapshot_stale_reason = getattr(self, "_snapshot_stale_reason", None) or _reason
         self._snapshot_stale = True
+        self._clear_candidates()
         self.run_button.configure(state="disabled")
-        self.summary_var.set(
-            CAD_STALE_RUNNING_MESSAGE
-            if self._calculation_running
-            else CAD_STALE_OPEN_MESSAGE
+        self._set_status(
+            solver_stale_message(self._snapshot_stale_reason, running=self._calculation_running)
         )
 
     def _waler_ratio_targets(self):
@@ -712,9 +830,9 @@ class WalerSolverDialog(SolverDialogThreadBridge):
         if diagnostics.legal_solution_found:
             lines.append("計算完成｜✓ 已找到合法方案")
             if diagnostics.search_was_escalated:
-                lines.append("ℹ 初始搜尋尚未穩定，系統已自動增加計算強度。")
+                lines.append("系統已自動加強搜尋。")
             if diagnostics.result_is_stable:
-                lines.append("✓ 加強後結果已穩定。")
+                lines[0] += "｜結果已穩定"
             elif diagnostics.search_limit_reached:
                 lines.append("⚠ 已使用最大搜尋強度，結果尚未完全穩定，可比較其他合法方案。")
         else:
@@ -728,10 +846,11 @@ class WalerSolverDialog(SolverDialogThreadBridge):
         return "\n".join(lines)
 
     def _display_results(self, results, previous_results=None, diagnostics=None):
+        self._clear_candidates()
         diagnostics = diagnostics or None
-        self.summary_var.set(self._format_waler_engineer_summary(diagnostics))
+        self._set_status(self._format_waler_engineer_summary(diagnostics))
         if not results:
-            self._append_message("找不到可顯示的方案。\n")
+            self._set_status("找不到可顯示的方案。\n" + self.summary_var.get())
             return
 
         display_results = [
@@ -739,17 +858,13 @@ class WalerSolverDialog(SolverDialogThreadBridge):
             for item in list(results or [])[:5]
         ]
 
-        self._append_message("\n=== 前 5 名方案 ===\n")
-        for idx, item in enumerate(display_results, start=1):
-            self._append_message(self._format_plan_summary(idx, item))
-
         self.current_results = display_results
-        self.callback({
+        self._candidate_payload = {
             "waler_id": self.waler_id,
             "top_results": display_results,
             "ratio_targets": self._waler_ratio_targets(),
             "required_length": int(round(self.length)),
-            "forbidden_points": [int(round(point)) for point in self.forbidden_points],
+            "forbidden_points": list(self.forbidden_points),
             "joint_clearance": self.joint_clearance,
             "min_piece_length": self.min_piece_length,
             "max_piece_length": self.max_piece_length,
@@ -759,19 +874,96 @@ class WalerSolverDialog(SolverDialogThreadBridge):
                 if isinstance(diagnostics, solver_search.SolverDiagnostics)
                 else copy.deepcopy(diagnostics)
             ),
-        })
-        self._append_message(
-            "\n前 5 名已加入結果。請在結果頁勾選方案查看圖面，"
-            "雙擊方案可直接修改鋼材配置。\n"
-        )
+        }
+        self._adoption_event_id = uuid4().hex
+        if hasattr(self, "candidate_tree"):
+            self.candidate_tree.delete(*self.candidate_tree.get_children())
+            for index, item in enumerate(display_results):
+                pieces = item.get("pieces") or [("steel", length) for length in item["segments"]]
+                self.candidate_tree.insert("", "end", iid=str(index), values=(
+                    f"{item.get('score', 0):.3f}", item.get("gap", "—"),
+                    " → ".join(f"{'鋼材' if kind == 'steel' else '調整塊'} {length:g}" for kind, length in pieces)))
+            self.candidate_tree.selection_set("0")
+            self._show_candidate()
 
-    def _format_plan_summary(self, index, item):
+    def _clear_candidates(self):
+        self.current_results = None
+        self._candidate_payload = None
+        if hasattr(self, "candidate_tree"):
+            self.candidate_tree.delete(*self.candidate_tree.get_children())
+            self.preview.delete("all")
+            self.details.configure(state="normal")
+            self.details.delete("1.0", "end")
+            self.details.configure(state="disabled")
+            self.apply_button.configure(state="disabled")
+
+    def _show_candidate(self, _event=None):
+        selection = self.candidate_tree.selection()
+        if not self.current_results or not selection:
+            return
+        index = int(selection[0])
+        item = self.current_results[index]
+        pieces = list(item.get("pieces") or [("steel", length) for length in item["segments"]])
+        if not item.get("pieces") and item.get("tail_adjustment"):
+            pieces.append(("shim", item["tail_adjustment"]))
+        self.preview.delete("all")
+        width = max(self.preview.winfo_width(), 720)
+        scale = (width - 100) / max(sum(length for _, length in pieces), 1)
+        position = 0
+        for kind, length in pieces:
+            x1, x2 = 45 + position * scale, 45 + (position + length) * scale
+            self.preview.create_rectangle(x1, 35, x2, 65, fill={"steel": "#607d8b", "shim": "#9b6dcc"}[kind])
+            self.preview.create_text((x1 + x2) / 2, 85, text=f"{length:g}")
+            position += length
+        for joint in item.get("joints", []):
+            x = 45 + joint * scale
+            self.preview.create_line(x, 25, x, 70, fill="#b83b32")
+        self.details.configure(state="normal")
+        self.details.delete("1.0", "end")
+        self.details.insert("end", self._format_plan_summary(
+            index + 1, item, include_breakdown=self.show_score_breakdown.get()) +
+                            "材料順序：" + " → ".join(
+                                f"{'鋼材' if kind == 'steel' else '調整塊'} {length:g}"
+                                for kind, length in pieces) + "\n" +
+                            f"接點：{item.get('joints', [])} mm\n尾端調整塊：{item.get('tail_adjustment', 0)} mm\n" +
+                            "\n".join(str(value) for value in item.get("errors", [])))
+        self.details.configure(state="disabled")
+        self.apply_button.configure(state="disabled" if self._snapshot_stale else "normal")
+
+    def _apply(self):
+        status = self.operation_registry.status(self.snapshot_handle)
+        if (self._calculation_running or self._snapshot_stale or not self.current_results
+                or status is None or status.state is not SnapshotState.OPEN):
+            return
+        selection = self.candidate_tree.selection()
+        if not selection:
+            return
+        try:
+            self.adoption_guard()
+            index = int(selection[0])
+            payload = copy.deepcopy(self._candidate_payload)
+            payload.update(selected_plan=copy.deepcopy(self.current_results[index]),
+                           candidate_rank=index + 1, adoption_event_id=self._adoption_event_id)
+            payload.pop("top_results", None)
+            feedback = self.callback(payload)
+        except Exception as exc:
+            self._set_status(f"未套用：{exc}")
+            return
+        if feedback is False:
+            self._set_status("未套用，請確認目前輸入及候選條件。")
+            return
+        if isinstance(feedback, str) and feedback:
+            messagebox.showwarning("已套用，畫面待更新", feedback, parent=self.dialog)
+        self._on_close()
+
+    def _format_plan_summary(self, index: int, item: dict, *, include_breakdown: bool = True) -> str:
         return (
             format_waler_score_breakdown(
                 item,
                 option_index=index,
                 ratio_targets=item.get("ratio_targets"),
                 segment_counts=item.get("segment_counts"),
+                include_breakdown=include_breakdown,
             )
             + "\n\n"
         )
@@ -792,6 +984,9 @@ class WalerSolverDialog(SolverDialogThreadBridge):
             )
             self.operation_registry.close_snapshot(self.snapshot_handle)
         self._close_ui_bridge()
+        self._close_log()
+        self._log_messages = []
+        self._clear_candidates()
         self.dialog.destroy()
 
     def open(self):

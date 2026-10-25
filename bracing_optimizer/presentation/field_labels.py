@@ -40,7 +40,9 @@ TABLE_COLUMN_LABELS: Mapping[str, Mapping[str, str]] = {
         "FromBraceToWalerEndLen": "起點角撐長度(往圍令終點)",
         "ToBraceToWalerStartLen": "終點角撐長度(往圍令起點)",
         "ToBraceToWalerEndLen": "終點角撐長度(往圍令終點)",
-        "TargetJackRegion": "目標千斤頂區域",
+        "JackCount": "千斤頂數量",
+        "TargetJackRegions": "目標千斤頂分區",
+        "RequiredJoints": "斷點設定",
         "Zoning": "分區",
     },
     "braces": {

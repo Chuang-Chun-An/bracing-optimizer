@@ -1,0 +1,53 @@
+{
+  "algorithm_version": "waler_global_dp_v1",
+  "waler_count": 4,
+  "raw_candidate_count": 690,
+  "raw_candidate_counts_by_waler": {
+    "W1": 48,
+    "W2": 297,
+    "W3": 297,
+    "W4": 48
+  },
+  "retained_candidate_count_after_signature_merge": 514,
+  "retained_candidate_counts_by_waler": {
+    "W1": 18,
+    "W2": 239,
+    "W3": 239,
+    "W4": 18
+  },
+  "transition_count": 674399,
+  "merged_state_count": 622872,
+  "cumulative_state_count": 51528,
+  "max_active_state_count": 32785,
+  "final_state_count": 32785,
+  "exact_search": true,
+  "pruning_type": "exact_duplicate_state_merge",
+  "target_ratio": {
+    "short": 0.2,
+    "mid": 0.5,
+    "long": 0.3
+  },
+  "final_objective": [
+    0,
+    0,
+    0.0117647058823529,
+    20419.413919415,
+    3,
+    [
+      1,
+      8,
+      8,
+      8
+    ]
+  ],
+  "changed_waler_ids": [
+    "W2",
+    "W3",
+    "W4"
+  ],
+  "failed_waler_ids": [],
+  "messages": [
+    "第一版只協調保留候選的材料比例；未進行全場共用庫存扣除。"
+  ],
+  "shared_inventory_optimized": false
+}

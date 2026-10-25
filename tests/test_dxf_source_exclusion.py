@@ -17,7 +17,11 @@ from dxf_import.candidate_points import (
     set_cad_engineering_line,
 )
 from dxf_import.dialog import DXFImportDialog
-from dxf_import.importer import DXFImporter, Y29_LAYER_MAPPING
+from dxf_import.importer import (
+    DXFImporter,
+    Y29_FIRST_FLOOR_LAYER_MAPPING,
+    Y29_LAYER_MAPPING,
+)
 from dxf_import.material_recognition import set_member_material_spec
 from dxf_import.models import (
     Beam,
@@ -28,6 +32,7 @@ from dxf_import.models import (
     ReviewItem,
     SelectionState,
     SourceManualOverride,
+    ValidationMessage,
     Waler,
     apply_coordinate_system,
 )
@@ -59,7 +64,7 @@ from dxf_import.validation import (
 )
 from dxf_import.waler_contact_adjustment import apply_waler_contact_adjustment
 from dxf_import.waler_engineering_line_repair import formalize_waler_engineering_line
-from tests.sample_dxf_assets import Y29_DXF_PATH
+from tests.sample_dxf_assets import Y29_DXF_PATH, Y29_FIRST_FLOOR_DXF_PATH
 
 
 def _review_item(
@@ -197,6 +202,38 @@ class SourceExclusionTests(unittest.TestCase):
             coordinate_system=CoordinateSystem(),
             material_specs=material_specs,
             excluded_sources=exclusions,
+        )
+
+    def test_warm_resume_without_fresh_recognition_does_not_invent_auto_hint(self):
+        baseline = self.convert()
+        target = baseline.walers[0]
+        warm_result = replace(
+            baseline,
+            walers=(
+                replace(
+                    target,
+                    recognition_method="waler_source_topology_recovery",
+                    contact_face_state="formal",
+                    engineering_line_authority="manual_repair",
+                ),
+                *baseline.walers[1:],
+            ),
+            messages=tuple(
+                message
+                for message in baseline.messages
+                if message.code
+                != "WALER_MANUAL_REPAIR_PRESERVED_AUTO_RECOGNIZABLE"
+            ),
+        )
+
+        with patch.object(self.importer, 'convert', side_effect=AssertionError('cache must not be re-recognized')):
+            workflow = DXFReviewWorkflow(
+                self.importer, self.path, initial_world_result=warm_result,
+            )
+        self.assertEqual(workflow.world_result, warm_result)
+        self.assertNotIn(
+            "WALER_MANUAL_REPAIR_PRESERVED_AUTO_RECOGNIZABLE",
+            {message.code for message in workflow.world_result.messages},
         )
 
     @unittest.skipUnless(Y29_DXF_PATH.is_file(), "Y29 DXF test asset unavailable")
@@ -337,6 +374,27 @@ class SourceExclusionTests(unittest.TestCase):
 
         self.assertEqual({item.handle for item in conflicts}, {"H1", "H2"})
         self.assertTrue(all("S2 (strut)" in item.owner_labels for item in conflicts))
+
+    def test_display_candidate_handle_must_not_enter_source_exclusion_identity(self):
+        owner = _review_item(
+            "member:strut:S1", "S1", "strut", "recognized", ("HS",), member_id="S1"
+        )
+        candidate = _review_item(
+            "member:waler:W1", "W1", "waler", "recognized", ("HW",), member_id="W1"
+        )
+        hypothetical_enriched_owner = replace(
+            owner,
+            source_handles=("HS", "HW"),
+        )
+
+        self.assertEqual(shared_handle_conflicts(owner, (owner, candidate)), ())
+        self.assertEqual(
+            {item.handle for item in shared_handle_conflicts(
+                hypothetical_enriched_owner,
+                (hypothetical_enriched_owner, candidate),
+            )},
+            {"HW"},
+        )
 
     def test_paired_joist_siblings_are_one_source_not_an_ownership_conflict(self):
         first = _review_item(
@@ -912,6 +970,7 @@ class SourceExclusionTests(unittest.TestCase):
             initial_world_result=baseline,
         )
         workflow.set_coordinate_origin((100.0, 200.0))
+        baseline = workflow.world_result
         local = workflow.result
 
         stage = workflow.plan_source_exclusion_change((exclusion,))
@@ -1670,6 +1729,7 @@ class SourceExclusionTests(unittest.TestCase):
             initial_world_result=current,
         )
 
+        current = workflow.world_result
         stage = workflow.plan_source_exclusion_change(())
 
         self.assertIs(workflow.world_result, current)
@@ -2374,6 +2434,94 @@ class SourceExclusionTests(unittest.TestCase):
         dialog._pause.assert_called_once()
 
 
+@unittest.skipUnless(
+    Y29_FIRST_FLOOR_DXF_PATH.is_file(),
+    "Y29 first-floor DXF fixture unavailable",
+)
+class Y29FirstFloorRecoveredSourceLifecycleTests(unittest.TestCase):
+    def test_w3_exclusion_and_restore_recompute_recovery_from_active_source(self):
+        importer = DXFImporter(Y29_FIRST_FLOOR_DXF_PATH).read()
+        roles = {
+            layer: DXFImportDialog.USE_TO_ROLE[label]
+            for layer, label in Y29_FIRST_FLOOR_LAYER_MAPPING.items()
+            if layer in importer.layer_names
+        }
+        workflow = DXFReviewWorkflow(importer, Y29_FIRST_FLOOR_DXF_PATH)
+        workflow.recognize(roles)
+        target = ("19C7DB",)
+        recovered_before = next(
+            message
+            for message in workflow.world_result.messages
+            if message.code == "WALER_TOPOLOGY_RECOVERED"
+            and message.source_handles == target
+        )
+        unrelated_before = tuple(
+            message
+            for message in workflow.world_result.messages
+            if set(message.source_handles).isdisjoint(target)
+        )
+        selected = next(
+            item
+            for item in workflow.review_items
+            if item.source_handles == target and item.status == "recognized"
+        )
+
+        exclude_plan, restoring, identity = workflow.plan_source_exclusion_for_item(
+            selected
+        )
+        self.assertFalse(restoring)
+        self.assertEqual(identity, "waler:19C7DB")
+        workflow.commit_source_exclusion_plan(exclude_plan)
+        self.assertFalse(
+            any(waler.source_handles == target for waler in workflow.world_result.walers)
+        )
+        self.assertFalse(
+            any(
+                message.code == "WALER_TOPOLOGY_RECOVERED"
+                and message.source_handles == target
+                for message in workflow.world_result.messages
+            )
+        )
+
+        excluded = next(
+            item
+            for item in workflow.review_items
+            if item.status == "excluded" and item.source_handles == target
+        )
+        restore_plan, restoring, restored_identity = (
+            workflow.plan_source_exclusion_for_item(excluded)
+        )
+        self.assertTrue(restoring)
+        self.assertEqual(restored_identity, identity)
+        workflow.commit_source_exclusion_plan(restore_plan)
+
+        restored = next(
+            waler
+            for waler in workflow.world_result.walers
+            if waler.source_handles == target
+        )
+        recovered_after = next(
+            message
+            for message in workflow.world_result.messages
+            if message.code == "WALER_TOPOLOGY_RECOVERED"
+            and message.source_handles == target
+        )
+        self.assertEqual(
+            restored.recognition_method,
+            "waler_source_topology_recovery",
+        )
+        self.assertEqual(recovered_after, recovered_before)
+        self.assertIsNot(recovered_after, recovered_before)
+        self.assertEqual(
+            tuple(
+                message
+                for message in workflow.world_result.messages
+                if set(message.source_handles).isdisjoint(target)
+            ),
+            unrelated_before,
+        )
+
+
 class ExplicitReviewOverridePersistenceTests(unittest.TestCase):
     @staticmethod
     def provisional_waler_result(*, excluded_sources=()):
@@ -2480,6 +2628,112 @@ class ExplicitReviewOverridePersistenceTests(unittest.TestCase):
             "manual_repair",
         )
         self.assertEqual(report.preserved, ("W14 人工正式工程線",))
+
+    def test_saved_manual_repair_overrides_fresh_topology_recovery_with_review_hint(self):
+        baseline = self.provisional_waler_result()
+        automatic = replace(
+            baseline.walers[0],
+            recognition_method="waler_source_topology_recovery",
+            contact_face_state="formal",
+            engineering_line_authority="automatic",
+        )
+        fresh = replace(baseline, walers=(automatic,))
+        override = SourceManualOverride(
+            role="waler",
+            source_handles=("58D",),
+            display_id="W14",
+            geometry_selection_source="cad_manual",
+            world_start=(0.0, 50.0),
+            world_end=(1000.0, 50.0),
+            waler_engineering_line_formalized=True,
+        )
+
+        replayed, report = replay_manual_overrides(fresh, (override,))
+
+        waler = replayed.walers[0]
+        self.assertEqual(waler.contact_face_state, "formal")
+        self.assertEqual(waler.engineering_line_authority, "manual_repair")
+        self.assertEqual((waler.world_start, waler.world_end), (
+            override.world_start,
+            override.world_end,
+        ))
+        self.assertEqual(report.preserved, ("W14 人工正式工程線",))
+        hint = next(
+            message
+            for message in replayed.messages
+            if message.code == "WALER_MANUAL_REPAIR_PRESERVED_AUTO_RECOGNIZABLE"
+        )
+        self.assertEqual(hint.severity, "info")
+        self.assertEqual(hint.source_handles, ("58D",))
+        self.assertIn("此圍令現已可自動辨識", hint.message)
+        review = next(
+            item
+            for item in build_review_items(replayed)
+            if item.member_id == "W14"
+        )
+        self.assertIn(hint.code, {problem.code for problem in review.problems})
+
+    def test_invalid_saved_manual_repair_does_not_replace_fresh_automatic_result(self):
+        baseline = self.provisional_waler_result()
+        automatic = replace(
+            baseline.walers[0],
+            recognition_method="waler_source_topology_recovery",
+            contact_face_state="formal",
+            engineering_line_authority="automatic",
+        )
+        fresh = replace(baseline, walers=(automatic,))
+        override = SourceManualOverride(
+            role="waler",
+            source_handles=("58D",),
+            display_id="W14",
+            geometry_selection_source="cad_manual",
+            world_start=(0.0, 50.0),
+            world_end=(0.0, 50.0),
+            waler_engineering_line_formalized=True,
+        )
+
+        replayed, report = replay_manual_overrides(fresh, (override,))
+
+        self.assertEqual(replayed.walers[0].engineering_line_authority, "automatic")
+        self.assertEqual(report.needs_review, ("W14 人工正式工程線",))
+        self.assertNotIn(
+            "WALER_MANUAL_REPAIR_PRESERVED_AUTO_RECOGNIZABLE",
+            {message.code for message in replayed.messages},
+        )
+
+    def test_saved_recovery_projection_is_not_replayed_when_fresh_source_is_unresolved(self):
+        baseline = self.provisional_waler_result()
+        unresolved = replace(
+            baseline,
+            walers=(),
+            messages=(
+                ValidationMessage(
+                    "error",
+                    "WALER_ENVELOPE_UNRESOLVED",
+                    "fresh gap exceeds recovery boundary",
+                    "waler",
+                    ("58D",),
+                ),
+            ),
+        )
+        override = SourceManualOverride(
+            role="waler",
+            source_handles=("58D",),
+            display_id="W14",
+            geometry_selection_source="cad_manual",
+            world_start=(0.0, 50.0),
+            world_end=(1000.0, 50.0),
+            waler_engineering_line_formalized=True,
+        )
+
+        replayed, report = replay_manual_overrides(unresolved, (override,))
+
+        self.assertEqual(replayed.walers, ())
+        self.assertEqual(report.needs_review, ("W14 人工正式工程線",))
+        self.assertEqual(
+            {message.code for message in replayed.messages},
+            {"WALER_ENVELOPE_UNRESOLVED"},
+        )
 
     def test_legacy_geometry_override_does_not_gain_formal_authority(self):
         override = SourceManualOverride(

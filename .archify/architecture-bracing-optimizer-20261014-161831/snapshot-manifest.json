@@ -1,0 +1,228 @@
+{
+  "original_repository": "C:\\Users\\ChunAn\\support_distribution_uv",
+  "original_head": "c95d333dd3d7de2121f9b6cf10f4813c0c4fe5f4",
+  "captured_at": "2026-10-14T16:18:31+08:00",
+  "snapshot_revision": "ca7d363cd27ae158608c08ce3fb402849c3d4e9f",
+  "working_tree_status": [
+    "M README.md",
+    " M SupportSolver.spec",
+    " M assets/project_cases/Y05車站第一層支撐/project.json",
+    " M assets/project_cases/Y29車站第一層支撐/project.json",
+    " M bracing_optimizer/algorithms/solver_search.py",
+    " M bracing_optimizer/algorithms/support.py",
+    " M bracing_optimizer/application/optimize_support_zone.py",
+    " M bracing_optimizer/application/plan_editing.py",
+    " M bracing_optimizer/application/project_data.py",
+    " M bracing_optimizer/application/project_mapper.py",
+    " M bracing_optimizer/application/project_results.py",
+    " M bracing_optimizer/application/project_validation.py",
+    " M bracing_optimizer/application/solver_input_builder.py",
+    " M bracing_optimizer/domain/project_domain.py",
+    " M bracing_optimizer/domain/support_adjacency.py",
+    " M bracing_optimizer/infrastructure/cad_builder.py",
+    " M bracing_optimizer/infrastructure/project_persistence.py",
+    " M bracing_optimizer/presentation/__init__.py",
+    " M bracing_optimizer/presentation/dialogs/support_solver_dialog.py",
+    " M bracing_optimizer/presentation/field_labels.py",
+    " M bracing_optimizer/presentation/widgets/preview_toolbar.py",
+    " M cad_builder.lsp",
+    " M docs/ARCHITECTURE.md",
+    " M docs/DEVELOPMENT_HISTORY.md",
+    " M docs/DOMAIN.md",
+    " M docs/SOLVER.md",
+    " M docs/WORKFLOW.md",
+    " M dxf_import/dialog.py",
+    " M dxf_import/importer.py",
+    " M dxf_import/models.py",
+    " M dxf_import/recognition.py",
+    " M dxf_import/review_workflow.py",
+    " M dxf_import/source_exclusion.py",
+    " M dxf_import/validation.py",
+    " M dxf_import/waler_contact_adjustment.py",
+    " M dxf_import/waler_contact_face.py",
+    " M dxf_import/waler_engineering_line_repair.py",
+    " M main.py",
+    " M openspec/specs/dxf-double-support-recognition/spec.md",
+    " M openspec/specs/dxf-review-engineering-data-presentation/spec.md",
+    " M openspec/specs/dxf-waler-contact-face-recognition/spec.md",
+    " M openspec/specs/dxf-waler-engineering-line-repair/spec.md",
+    " M openspec/specs/project-input-row-schema/spec.md",
+    " M openspec/specs/project-schema-compatibility/spec.md",
+    " M openspec/specs/release-package-assets/spec.md",
+    " M openspec/specs/support-adjacency/spec.md",
+    " M openspec/specs/support-editor-result-mutation/spec.md",
+    " M openspec/specs/support-shim-joint-validation/spec.md",
+    " M tests/fixtures/README.md",
+    " M tests/fixtures/cad/cad_bridge_event_examples.json",
+    " M tests/sample_dxf_assets.py",
+    " M tests/test_cad_builder_integration.py",
+    " M tests/test_cad_view_interaction.py",
+    " M tests/test_double_support.py",
+    " M tests/test_dxf_assets.py",
+    " M tests/test_dxf_input.py",
+    " M tests/test_dxf_review_confirmation.py",
+    " M tests/test_dxf_review_items.py",
+    " M tests/test_dxf_review_layout.py",
+    " M tests/test_dxf_review_settings.py",
+    " M tests/test_dxf_review_workflow.py",
+    " M tests/test_dxf_source_exclusion.py",
+    " M tests/test_dxf_waler_contact_adjustment.py",
+    " M tests/test_dxf_waler_contact_face_recognition.py",
+    " M tests/test_dxf_waler_engineering_line_repair.py",
+    " M tests/test_interface_presentation.py",
+    " M tests/test_main_project_editing.py",
+    " M tests/test_main_window_layout_smoke.py",
+    " M tests/test_optimize_support_zone.py",
+    " M tests/test_plan_editing.py",
+    " M tests/test_project_navigation_guard.py",
+    " M tests/test_project_persistence.py",
+    " M tests/test_project_results.py",
+    " M tests/test_project_service.py",
+    " M tests/test_solver_input_builder.py",
+    " M tests/test_solver_search.py",
+    " M tests/test_support_adjacency_phase2.py",
+    " M tests/test_support_candidate_cache_key.py",
+    " M tests/test_support_dialog_duplicate_summary.py",
+    " M tests/test_support_material_ratio.py",
+    " M tests/test_support_shim_fixture_regression.py",
+    " M tests/test_support_waler_type_rules.py",
+    "?? .archify/",
+    "?? assets/sample_dxf/y29第一層.dxf",
+    "?? bracing_optimizer/application/support_result_contract.py",
+    "?? bracing_optimizer/domain/support_jack_configuration.py",
+    "?? bracing_optimizer/presentation/main_preview_surface.py",
+    "?? bracing_optimizer/presentation/support_facts.py",
+    "?? dxf_import/diagnostic_projection.py",
+    "?? dxf_import/waler_topology_recovery.py",
+    "?? openspec/changes/add-required-support-joints/",
+    "?? openspec/changes/add-streamlit-support-demo/",
+    "?? openspec/changes/archive/2026-10-09-add-detachable-main-preview/",
+    "?? openspec/changes/archive/2026-10-09-confirm-manual-result-edits/",
+    "?? openspec/changes/archive/2026-10-09-recover-waler-source-topology/",
+    "?? openspec/changes/archive/2026-10-09-unify-dxf-preview-visibility-controls/",
+    "?? openspec/changes/archive/2026-10-10-enrich-dxf-review-diagnostic-details/",
+    "?? openspec/changes/archive/2026-10-11-use-single-active-main-preview/",
+    "?? openspec/changes/archive/2026-10-13-rebuild-waler-formalization-diagnostics/",
+    "?? openspec/changes/archive/2026-10-14-add-independent-support-jacks/",
+    "?? openspec/changes/compact-dxf-preview-visibility/",
+    "?? openspec/changes/revise-support-zoning-common-regions/",
+    "?? openspec/specs/dxf-review-layer-visibility/",
+    "?? openspec/specs/dxf-waler-source-topology-recovery/",
+    "?? openspec/specs/main-preview-popout/",
+    "?? openspec/specs/support-jack-configuration/",
+    "?? openspec/specs/waler-editor-result-mutation/",
+    "?? tests/test_dxf_preview_visibility.py",
+    "?? tests/test_dxf_waler_topology_recovery.py",
+    "?? tests/test_main_preview_popout.py",
+    "?? tests/test_support_jack_configuration.py",
+    "?? tests/test_support_plural_workflows.py"
+  ],
+  "files": [
+    {
+      "path": "app_dependencies.py",
+      "sha256": "45bbcedee1cb752f30007581118d455c1a921c26b9d7ec3f56c94175a957b5a3"
+    },
+    {
+      "path": "bootstrap.py",
+      "sha256": "7eb9b4850ce7563e7d73f8daf33ccaa6f58f00a9bde535580118d9c6f2a9f20d"
+    },
+    {
+      "path": "bracing_optimizer/algorithms/solver_search.py",
+      "sha256": "9c4e3977181d994faeef8d61ee65eb03af519a2e3234d1baab4f588080b0ba0c"
+    },
+    {
+      "path": "bracing_optimizer/algorithms/support.py",
+      "sha256": "4cb63ec09b7a90ee28b693ac445a6c9bcfbb52bfa45e977e694cd95bf01c205a"
+    },
+    {
+      "path": "bracing_optimizer/algorithms/waler_global.py",
+      "sha256": "19ee69c2a2eda554b3f10a38398f38150fd4e5ed1cd23ff73b03fb883b8b7c52"
+    },
+    {
+      "path": "bracing_optimizer/algorithms/wales.py",
+      "sha256": "43ced779c9287c9c68190334db81781e9e2562127a145387c2d58e422ec4737e"
+    },
+    {
+      "path": "bracing_optimizer/application/optimize_support_zone.py",
+      "sha256": "cb31e58efe7a51ebf85784ead0e4fb404131185c9da204a074cbc451d35a8f00"
+    },
+    {
+      "path": "bracing_optimizer/application/optimize_waler.py",
+      "sha256": "0ba3ffe821c786ceefee95740876f5fa0f6b18f9f7c2b031ad2671abff3ab996"
+    },
+    {
+      "path": "bracing_optimizer/application/optimize_waler_global.py",
+      "sha256": "ffe87ec1095287afe4f83673a1e5bcb02e401b58e3490864b782076f58bb5534"
+    },
+    {
+      "path": "bracing_optimizer/application/project_data.py",
+      "sha256": "c327f10473c579dc5e854be9fbf79eabf443c93d03d0ed84f8e8eae7b50d8fb9"
+    },
+    {
+      "path": "bracing_optimizer/application/project_mapper.py",
+      "sha256": "06b6c2208374b17653577368af08c4b40a84d3d25769419434f1bce84e243d7d"
+    },
+    {
+      "path": "bracing_optimizer/application/project_results.py",
+      "sha256": "f9ab26efcea802e906db8b98cd0141c666f2ab7c914c2284333f79a57c84be03"
+    },
+    {
+      "path": "bracing_optimizer/application/project_service.py",
+      "sha256": "b6c9d862b3c9f19bc9fb7cbc99c61e5a8ce5abb79ae7ee5c117a66efa8fc6b49"
+    },
+    {
+      "path": "bracing_optimizer/application/solver_input_builder.py",
+      "sha256": "93e5550f81461ea1e14975868862dd5a52035be2e3a81dc52b216e03c0a61014"
+    },
+    {
+      "path": "bracing_optimizer/domain/material_rules.py",
+      "sha256": "ff96fc8a429c2401e74e8d54d427374a348875ad7b2a06b840239f79203a2603"
+    },
+    {
+      "path": "bracing_optimizer/domain/project_domain.py",
+      "sha256": "86764d3a318986ae251400b2801beae27a39ad9d04cef9accc1508a6a551cab0"
+    },
+    {
+      "path": "bracing_optimizer/infrastructure/dxf_result_export.py",
+      "sha256": "ca48a9e1482d48a94835a727f89054af3b3e6ba18766445b0a08c814d5cd4ecc"
+    },
+    {
+      "path": "bracing_optimizer/infrastructure/excel_result_export.py",
+      "sha256": "6f50e8827c1fd1befee18639475e090aa45f8dac596507eceee7978e1fd006a7"
+    },
+    {
+      "path": "bracing_optimizer/infrastructure/project_persistence.py",
+      "sha256": "b5a0088d2763b8ac57150e5fddc647c13cde3c1170f49425443492dce7b061bb"
+    },
+    {
+      "path": "bracing_optimizer/presentation/dialogs/support_solver_dialog.py",
+      "sha256": "9e853572fd34a151e21e0699cd3ca3bb40a18e68665d0d0bc225c97e09c25ddf"
+    },
+    {
+      "path": "bracing_optimizer/presentation/main_preview_surface.py",
+      "sha256": "e4de1b0b5940f3c86acd7e2cc386154f728239387c3a25fd52a161c7f55f4b54"
+    },
+    {
+      "path": "dxf_import/dialog.py",
+      "sha256": "2ece79563568d3f5583f8638932c8fcb8ffd10b50e2bfe3def3922bb429e6365"
+    },
+    {
+      "path": "dxf_import/importer.py",
+      "sha256": "168c48bbb548c10e1abdc9b14f9e082cda3c98238c29f27d617726cda0927be8"
+    },
+    {
+      "path": "dxf_import/models.py",
+      "sha256": "aa7d2dca91d83d7106fedb8e81dd017e03e0386456421edb94e61d8043b88931"
+    },
+    {
+      "path": "dxf_import/review_workflow.py",
+      "sha256": "1f9d6a46e28d74b69b5eeef44bc92eb6c7d4296731222c7aee9f9356f849f8a8"
+    },
+    {
+      "path": "main.py",
+      "sha256": "9a799bd7840d46b08aef88405d42ae2e0c369386e5c02002368d6a97312dc49d"
+    }
+  ],
+  "note": "Subset evidence snapshot of inspected current working-tree bytes; not original HEAD.",
+  "reconciliation": "DXF Dialog gained 33 preview visibility UI lines during analysis; topology unchanged; downstream evidence line ranges updated."
+}

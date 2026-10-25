@@ -1,0 +1,6 @@
+test_real_fit_uses_visible_geometry_and_keeps_empty_view_operable (test_dxf_preview_elevation_gui.ElevationPreviewGuiTests.test_real_fit_uses_visible_geometry_and_keeps_empty_view_operable) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 4.282s
+
+OK

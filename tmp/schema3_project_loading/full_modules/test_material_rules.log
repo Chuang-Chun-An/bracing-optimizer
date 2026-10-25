@@ -1,0 +1,14 @@
+test_established_boundaries_are_preserved (test_material_rules.MaterialLengthRuleTests.test_established_boundaries_are_preserved) ... ok
+test_ratio_analysis_counts_only_classified_lengths (test_material_rules.MaterialLengthRuleTests.test_ratio_analysis_counts_only_classified_lengths) ... ok
+test_ratio_analysis_handles_no_classified_materials (test_material_rules.MaterialLengthRuleTests.test_ratio_analysis_handles_no_classified_materials) ... ok
+test_ratio_targets_are_normalized (test_material_rules.MaterialLengthRuleTests.test_ratio_targets_are_normalized) ... ok
+test_ratio_targets_reject_invalid_values (test_material_rules.MaterialLengthRuleTests.test_ratio_targets_reject_invalid_values) ... ok
+test_waler_compatibility_wrapper_uses_configured_boundaries (test_material_rules.MaterialLengthRuleTests.test_waler_compatibility_wrapper_uses_configured_boundaries) ... ok
+test_material_rules_does_not_depend_on_either_solver (test_material_rules.SolverDependencyRuleTests.test_material_rules_does_not_depend_on_either_solver) ... ok
+test_support_does_not_depend_on_wales (test_material_rules.SolverDependencyRuleTests.test_support_does_not_depend_on_wales) ... ok
+test_wales_does_not_depend_on_tkinter (test_material_rules.SolverDependencyRuleTests.test_wales_does_not_depend_on_tkinter) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.489s
+
+OK

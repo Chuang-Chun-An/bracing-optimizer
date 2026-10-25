@@ -1,0 +1,9 @@
+test_guard_keyboard_enter_applies_and_escape_stays (tests.test_engineering_member_draft_gui.EngineeringMemberDraftGuiTests.test_guard_keyboard_enter_applies_and_escape_stays) ... ok
+test_complete_draft_rejects_overrun_and_accepts_joint_geometry_correction (tests.test_validation_levels_gui.ValidationLevelsGuiTests.test_complete_draft_rejects_overrun_and_accepts_joint_geometry_correction) ... ok
+test_old_invalid_form_can_cancel_switch_and_finish_save_without_guard_loop (tests.test_validation_levels_gui.ValidationLevelsGuiTests.test_old_invalid_form_can_cancel_switch_and_finish_save_without_guard_loop) ... ok
+test_report_marks_affected_operation_and_only_blocks_support (tests.test_validation_levels_gui.ValidationLevelsGuiTests.test_report_marks_affected_operation_and_only_blocks_support) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 19.498s
+
+OK

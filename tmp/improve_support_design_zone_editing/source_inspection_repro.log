@@ -1,0 +1,41 @@
+test_project_ui_delegates_project_application_workflows (tests.test_interface_presentation.InterfacePresentationTests.test_project_ui_delegates_project_application_workflows) ... FAIL
+test_support_plan_editor_delegates_engineering_workflow (tests.test_interface_presentation.InterfacePresentationTests.test_support_plan_editor_delegates_engineering_workflow) ... FAIL
+test_waler_editor_stages_draft_and_commits_only_on_confirmation (tests.test_interface_presentation.InterfacePresentationTests.test_waler_editor_stages_draft_and_commits_only_on_confirmation) ... FAIL
+test_both_support_windows_apply_the_responsive_geometry (tests.test_main_ui_layout.MainUILayoutTests.test_both_support_windows_apply_the_responsive_geometry) ... FAIL
+
+======================================================================
+FAIL: test_project_ui_delegates_project_application_workflows (tests.test_interface_presentation.InterfacePresentationTests.test_project_ui_delegates_project_application_workflows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_interface_presentation.py", line 740, in test_project_ui_delegates_project_application_workflows
+    self.assertIn("stage_dxf_review_apply", dxf_apply_source)
+AssertionError: 'stage_dxf_review_apply' not found in '    def _handle_dxf_review_outcome(self, payload, file_path):\n        outcome = self._coerce_dxf_dialog_outcome(payload)\n        if outcome is None:\n            return None\n        if outcome.action not in {"pause", "complete"}:\n            return None\n        if outcome.action == "complete" and not self._complete_active_edit_before_save():\n            return None\n        self._remember_dxf_review(outcome, file_path)\n        if outcome.action == "pause":\n            self._set_dxf_import_status(\n                "DXF 匯入：尚未完成",\n                source=outcome.review_state.get("source_path", file_path),\n            )\n            return "pause"\n        if outcome.action != "complete" or outcome.result is None:\n            return None\n        self._complete_dxf_review(outcome, file_path)\n        return "complete"\n'
+
+======================================================================
+FAIL: test_support_plan_editor_delegates_engineering_workflow (tests.test_interface_presentation.InterfacePresentationTests.test_support_plan_editor_delegates_engineering_workflow)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_interface_presentation.py", line 756, in test_support_plan_editor_delegates_engineering_workflow
+    self.assertIn("editing_service.stage_edit", editor_source)
+AssertionError: 'editing_service.stage_edit' not found in '    @staticmethod\n    def _discard_manual_plan_editor(editor):\n        """Close an editor without touching any committed project state."""\n\n        editor.destroy()\n'
+
+======================================================================
+FAIL: test_waler_editor_stages_draft_and_commits_only_on_confirmation (tests.test_interface_presentation.InterfacePresentationTests.test_waler_editor_stages_draft_and_commits_only_on_confirmation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_interface_presentation.py", line 185, in test_waler_editor_stages_draft_and_commits_only_on_confirmation
+    self.assertIn(label, editor_source)
+AssertionError: '新增鋼材' not found in '        def confirm():\n            if input_state["committing"]:\n                return\n            if not finish_active_edit():\n                return\n            piece_rows = rows()\n            if piece_rows is None:\n                input_state["valid"] = False\n                show_error("類型或長度格式錯誤，請修正表格內容。")\n                return\n            try:\n                current_item, staged = self._stage_support_plan_confirmation(\n                    zoning,\n                    support_id,\n                    baseline,\n                    piece_rows,\n                )\n            except ValueError as exc:\n                show_error(exc)\n                messagebox.showwarning("無法確認支撐修改", str(exc), parent=editor)\n                return\n            if not staged.changed:\n                editor.destroy()\n                return\n\n            input_state["committing"] = True\n            for button in action_buttons:\n                button.configure(state="disabled")\n            try:\n                self._adopt_support_plan_edit(\n                    current_item,\n                    staged,\n                    zoning,\n                    support_id,\n                )\n            except Exception as exc:\n                if current_item.get("result") is staged.solution:\n                    editor.destroy()\n                    messagebox.showerror(\n                        "結果已提交但畫面更新失敗",\n                        str(exc),\n                        parent=self.root,\n                    )\n                else:\n                    input_state["committing"] = False\n                    for button in action_buttons:\n                        button.configure(state="normal")\n                    show_error(exc)\n                return\n            editor.destroy()\n'
+
+======================================================================
+FAIL: test_both_support_windows_apply_the_responsive_geometry (tests.test_main_ui_layout.MainUILayoutTests.test_both_support_windows_apply_the_responsive_geometry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_main_ui_layout.py", line 70, in test_both_support_windows_apply_the_responsive_geometry
+    self.assertIn("configure_responsive_dialog", editor_source)
+AssertionError: 'configure_responsive_dialog' not found in '    @staticmethod\n    def _discard_manual_plan_editor(editor):\n        """Close an editor without touching any committed project state."""\n\n        editor.destroy()\n'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.025s
+
+FAILED (failures=4)

@@ -350,7 +350,8 @@ class BIMJoistRecognitionTests(unittest.TestCase):
         importer._source_fingerprint = "SYNTHETIC"
         seen_contexts = []
 
-        def route(_group, _tolerances, context):
+        def route(_group, _tolerances, context, *, elevation_context=None):
+            self.assertIsNotNone(elevation_context)
             seen_contexts.append(context)
             return _BIMJoistRouteResult(True)
 

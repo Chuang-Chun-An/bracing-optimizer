@@ -24,6 +24,7 @@ ZONING_ZERO_LENGTH_AXIS = "ZONING_ZERO_LENGTH_AXIS"
 ZONING_ANGLE_OUT_OF_TOLERANCE = "ZONING_ANGLE_OUT_OF_TOLERANCE"
 ZONING_LENGTH_OUT_OF_TOLERANCE = "ZONING_LENGTH_OUT_OF_TOLERANCE"
 ZONING_PROJECTION_TIE = "ZONING_PROJECTION_TIE"
+ZONING_DIRECTION_INCONSISTENT = "ZONING_DIRECTION_INCONSISTENT"
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,9 @@ class SupportGeometryIssue:
     actual_value: float | None = None
     tolerance: float | None = None
     unit_ids: tuple[str, ...] = ()
+    member_directions: tuple[tuple[str, float, float], ...] = ()
+    member_waler_pairs: tuple[tuple[str, str, str], ...] = ()
+    facts: dict[str,object] | None = None
 
 
 @dataclass(frozen=True)
@@ -109,7 +113,7 @@ def validate_support_axes(
     *,
     zoning: str = "",
     angle_tolerance_deg: float = PARALLEL_ANGLE_TOLERANCE_DEG,
-    length_tolerance_mm: float = LENGTH_TOLERANCE_MM,
+    length_tolerance_mm: float | None = None,
 ) -> SupportDirectionResult:
     """Validate all physical pairs and derive a deterministic common axis."""
 
@@ -142,7 +146,7 @@ def validate_support_axes(
                     tolerance=float(angle_tolerance_deg),
                 ))
             length_difference = abs(first.length - second.length)
-            if length_difference > float(length_tolerance_mm) + NUMERIC_EPSILON:
+            if length_tolerance_mm is not None and length_difference > float(length_tolerance_mm) + NUMERIC_EPSILON:
                 issues.append(SupportGeometryIssue(
                     code=ZONING_LENGTH_OUT_OF_TOLERANCE,
                     zoning=str(zoning),
@@ -163,6 +167,35 @@ def validate_support_axes(
         row_direction=row_direction,
         issues=tuple(sorted(issues, key=_issue_key)),
     )
+
+
+def validate_support_orientation(
+    geometry: SupportDirectionResult,
+    *,
+    zoning: str = "",
+) -> tuple[SupportGeometryIssue, ...]:
+    """Require a common *signed* orientation, preserving undirected rules."""
+
+    if geometry.issues or geometry.common_direction is None:
+        return ()
+    common_x, common_y = geometry.common_direction
+    directions = tuple(sorted(
+        (
+            fact.member_id,
+            (fact.axis.end.x - fact.axis.start.x) / fact.length,
+            (fact.axis.end.y - fact.axis.start.y) / fact.length,
+        )
+        for fact in geometry.axes
+    ))
+    signs = {dx * common_x + dy * common_y > 0 for _, dx, dy in directions}
+    if len(signs) <= 1:
+        return ()
+    return (SupportGeometryIssue(
+        code=ZONING_DIRECTION_INCONSISTENT,
+        zoning=str(zoning),
+        member_ids=tuple(member_id for member_id, _, _ in directions),
+        member_directions=directions,
+    ),)
 
 
 def project_support_units(
@@ -270,10 +303,12 @@ __all__ = [
     "ZONING_ANGLE_OUT_OF_TOLERANCE",
     "ZONING_LENGTH_OUT_OF_TOLERANCE",
     "ZONING_PROJECTION_TIE",
+    "ZONING_DIRECTION_INCONSISTENT",
     "ZONING_ZERO_LENGTH_AXIS",
     "axis_midpoint",
     "build_axis_fact",
     "project_support_units",
     "undirected_angle_degrees",
     "validate_support_axes",
+    "validate_support_orientation",
 ]

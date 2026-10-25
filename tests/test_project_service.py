@@ -15,6 +15,7 @@ from bracing_optimizer.infrastructure.project_persistence import (
     DxfWorkflowStatus,
     ProjectPersistenceError,
     PROJECT_SCHEMA_UNREADABLE_STAGE,
+    PROJECT_SCHEMA_VERSION,
     ProjectSerializer,
 )
 from bracing_optimizer.application.project_data import TABLE_COLUMNS, ProjectDataModel
@@ -114,7 +115,7 @@ class FailingRelinkReportManager(DxfAssetManager):
 
 def project_payload(*, include_asset=True, result=None):
     value = {
-        "schema_version": 3,
+        "schema_version": 4,
         "project_information": {},
         "input_data": {
             "walers": [],
@@ -225,7 +226,7 @@ class ProjectServiceTests(unittest.TestCase):
     def test_load_project_owns_current_schema_and_no_dxf_inspection(self):
         path = self.root / "manual.json"
         result_payload = {
-            "best_solution": {"result_items": [{"id": "W1"}]},
+            "best_solution": {"result_items": []},
         }
         path.write_text(
             json.dumps(
@@ -237,7 +238,7 @@ class ProjectServiceTests(unittest.TestCase):
 
         result = self.service.load_project(path)
 
-        self.assertEqual(result.payload["schema_version"], 3)
+        self.assertEqual(result.payload["schema_version"], 4)
         self.assertIsNone(result.payload["dxf_asset"])
         self.assertFalse(result.legacy_no_state)
         self.assertEqual(
@@ -278,7 +279,7 @@ class ProjectServiceTests(unittest.TestCase):
     def test_load_project_rejects_future_version_before_structure_validation(self):
         path = self.root / "future.json"
         saved_payload = project_payload(include_asset=False)
-        saved_payload["schema_version"] = 4
+        saved_payload["schema_version"] = PROJECT_SCHEMA_VERSION + 1
         path.write_text(json.dumps(saved_payload), encoding="utf-8")
 
         with self.assertRaises(ProjectPersistenceError) as raised:
@@ -308,7 +309,7 @@ class ProjectServiceTests(unittest.TestCase):
     def test_load_project_keeps_current_version_validation_error(self):
         path = self.root / "invalid-current.json"
         path.write_text(
-            json.dumps(project_payload(include_asset=False)),
+            json.dumps({**project_payload(include_asset=False), "schema_version": PROJECT_SCHEMA_VERSION}),
             encoding="utf-8",
         )
 
@@ -370,7 +371,7 @@ class ProjectServiceTests(unittest.TestCase):
                 )
 
                 persisted = json.loads(path.read_text(encoding="utf-8"))
-                self.assertEqual(persisted["schema_version"], 3)
+                self.assertEqual(persisted["schema_version"], 5)
                 ProjectSerializer.validate(persisted)
 
     def test_exact_relink_is_accepted_without_candidate_import(self):
@@ -941,7 +942,7 @@ class ProjectServiceTests(unittest.TestCase):
                     "id": "W1-方案1",
                     "type": "waler",
                     "visible": True,
-                    "result": {"waler_id": "W1", "selected_plan": {}},
+                    "result": {"waler_id": "W1", "selected_plan": {"segments": [1000]}},
                 }],
             },
         })
@@ -958,7 +959,7 @@ class ProjectServiceTests(unittest.TestCase):
         hydrated.project_data.walers[0]["StartX"] = 99
 
         self.assertEqual(payload["input_data"]["walers"][0]["StartX"], 0)
-        self.assertIn("W1-方案1", hydrated.project_results.result_items)
+        self.assertIn(("waler", "W1"), {record.member for record in hydrated.project_results.plan_records.values()})
         self.assertEqual(hydrated.workflow_status, DxfWorkflowStatus.NONE)
 
     def test_hydrate_project_uses_supplied_inventory_for_legacy_input(self):
@@ -979,7 +980,7 @@ class ProjectServiceTests(unittest.TestCase):
         self.assertEqual(hydrated.project_data.inventory, fallback)
 
     def test_build_project_payload_owns_schema_and_material_summary(self):
-        data = ProjectDataModel(inventory=[{
+        data = ProjectDataModel(walers=[{"WalerID": "W1", "StartX": 0, "StartY": 0, "EndX": 6000, "EndY": 0}], inventory=[{
             "ItemCode": "I1",
             "Spec": "H400",
             "Usage": "圍令",
@@ -1010,13 +1011,13 @@ class ProjectServiceTests(unittest.TestCase):
             now=lambda: datetime(2026, 1, 2, 3, 4, 5),
         )
 
-        self.assertEqual(payload["schema_version"], 3)
+        self.assertEqual(payload["schema_version"], 5)
         self.assertEqual(payload["project_information"]["project_name"], "case-a")
         self.assertEqual(payload["dxf_workflow_status"], "NONE")
-        self.assertEqual(
-            payload["result"]["material_summary"][0]["remaining_qty"],
-            2,
-        )
+        self.assertEqual(payload["result"]["format_version"], 1)
+        self.assertEqual(len(payload["result"]["plan_records"]), 1)
+        self.assertNotIn("material_summary", payload["result"])
+        self.assertEqual(results.collect_visible_material_usage()[("圍令", "H400", 6000)], 1)
 
     def test_input_change_plan_centralizes_binding_and_result_invalidation(self):
         geometry = self.service.plan_input_change(

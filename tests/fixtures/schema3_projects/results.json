@@ -1,0 +1,574 @@
+{
+  "schema_version": 3,
+  "dxf_asset": null,
+  "dxf_import_state": null,
+  "dxf_workflow_status": "NONE",
+  "project_information": {
+    "project_name": "schema3 fixture"
+  },
+  "input_data": {
+    "walers": [
+      {
+        "WalerID": "W1",
+        "StartX": 0,
+        "StartY": 0,
+        "EndX": 0,
+        "EndY": 6000,
+        "material_spec": "H400x400",
+        "Remark": ""
+      },
+      {
+        "WalerID": "W2",
+        "StartX": 10000,
+        "StartY": 0,
+        "EndX": 10000,
+        "EndY": 6000,
+        "material_spec": "H400x400",
+        "Remark": ""
+      }
+    ],
+    "struts": [
+      {
+        "StrutID": "S1",
+        "SharedLayoutGroup": "",
+        "FromWaler": "W1",
+        "ToWaler": "W2",
+        "StartX": 0,
+        "StartY": 1000,
+        "EndX": 10000,
+        "EndY": 1000,
+        "material_spec": "H400x400",
+        "BeamPositions": "1000",
+        "ColumnPositions": "3000,7000",
+        "AssociatedColumnIDs": "",
+        "AssociatedBeamIDs": "",
+        "FromBraceToWalerStartLen": 500,
+        "FromBraceToWalerEndLen": 0,
+        "ToBraceToWalerStartLen": 0,
+        "ToBraceToWalerEndLen": 0,
+        "TargetJackRegion": 4,
+        "Zoning": "original-zone"
+      },
+      {
+        "StrutID": "S2",
+        "SharedLayoutGroup": "G1",
+        "FromWaler": "W1",
+        "ToWaler": "W2",
+        "StartX": 0,
+        "StartY": 2000,
+        "EndX": 10000,
+        "EndY": 2000,
+        "material_spec": "H400x400",
+        "BeamPositions": "1000",
+        "ColumnPositions": "3000,7000",
+        "AssociatedColumnIDs": "",
+        "AssociatedBeamIDs": "",
+        "FromBraceToWalerStartLen": 500,
+        "FromBraceToWalerEndLen": 0,
+        "ToBraceToWalerStartLen": 0,
+        "ToBraceToWalerEndLen": 0,
+        "TargetJackRegion": 4,
+        "Zoning": "original-zone"
+      },
+      {
+        "StrutID": "S3",
+        "SharedLayoutGroup": "G1",
+        "FromWaler": "W1",
+        "ToWaler": "W2",
+        "StartX": 0,
+        "StartY": 2500,
+        "EndX": 10000,
+        "EndY": 2500,
+        "material_spec": "H400x400",
+        "BeamPositions": "1000",
+        "ColumnPositions": "3000,7000",
+        "AssociatedColumnIDs": "",
+        "AssociatedBeamIDs": "",
+        "FromBraceToWalerStartLen": 500,
+        "FromBraceToWalerEndLen": 0,
+        "ToBraceToWalerStartLen": 0,
+        "ToBraceToWalerEndLen": 0,
+        "TargetJackRegion": 4,
+        "Zoning": "original-zone"
+      },
+      {
+        "StrutID": "S0",
+        "SharedLayoutGroup": "",
+        "FromWaler": "W1",
+        "ToWaler": "W2",
+        "StartX": 0,
+        "StartY": 3500,
+        "EndX": 10000,
+        "EndY": 3500,
+        "material_spec": "H400x400",
+        "BeamPositions": "1000",
+        "ColumnPositions": "3000,7000",
+        "AssociatedColumnIDs": "",
+        "AssociatedBeamIDs": "",
+        "FromBraceToWalerStartLen": 500,
+        "FromBraceToWalerEndLen": 0,
+        "ToBraceToWalerStartLen": 0,
+        "ToBraceToWalerEndLen": 0,
+        "TargetJackRegion": 4,
+        "Zoning": "original-zone"
+      },
+      {
+        "StrutID": "SM",
+        "SharedLayoutGroup": "",
+        "FromWaler": "W1",
+        "ToWaler": "W2",
+        "StartX": 0,
+        "StartY": 4500,
+        "EndX": 10000,
+        "EndY": 4500,
+        "material_spec": "H400x400",
+        "BeamPositions": "1000",
+        "ColumnPositions": "3000,7000",
+        "AssociatedColumnIDs": "",
+        "AssociatedBeamIDs": "",
+        "FromBraceToWalerStartLen": 500,
+        "FromBraceToWalerEndLen": 0,
+        "ToBraceToWalerStartLen": 0,
+        "ToBraceToWalerEndLen": 0,
+        "TargetJackRegion": 4,
+        "Zoning": "original-zone"
+      }
+    ],
+    "braces": [],
+    "inventory": [],
+    "material_specs": [
+      {
+        "Usage": "圍令",
+        "Spec": "RC"
+      },
+      {
+        "Usage": "支撐",
+        "Spec": "H400x400"
+      },
+      {
+        "Usage": "圍令",
+        "Spec": "H400x400"
+      }
+    ]
+  },
+  "result": {
+    "last_calculated_time": "2026-09-28T09:00:00",
+    "material_summary": [],
+    "best_solution": {
+      "result_items": [
+        {
+          "id": "W1-方案1",
+          "type": "waler",
+          "visible": false,
+          "result": {
+            "waler_id": "W1",
+            "manual_modified": false,
+            "material_spec": "H400x400",
+            "required_length": 6000,
+            "selected_plan": {
+              "segments": [
+                3000,
+                2500
+              ],
+              "tail_adjustment": 400,
+              "gap": 100,
+              "steel_length": 5500,
+              "score": 3.5,
+              "pieces": [
+                [
+                  "steel",
+                  3000
+                ],
+                [
+                  "steel",
+                  2500
+                ],
+                [
+                  "shim",
+                  400
+                ]
+              ],
+              "valid": true
+            }
+          }
+        },
+        {
+          "id": "W1-方案2",
+          "type": "waler",
+          "visible": true,
+          "result": {
+            "waler_id": "W1",
+            "manual_modified": true,
+            "material_spec": "H400x400",
+            "required_length": 6000,
+            "selected_plan": {
+              "segments": [
+                3000,
+                2500
+              ],
+              "tail_adjustment": 400,
+              "gap": 100,
+              "steel_length": 5500,
+              "score": 4.5,
+              "pieces": [
+                [
+                  "steel",
+                  3000
+                ],
+                [
+                  "steel",
+                  2500
+                ],
+                [
+                  "shim",
+                  400
+                ]
+              ],
+              "valid": true
+            }
+          }
+        },
+        {
+          "id": "W1-方案3",
+          "type": "waler",
+          "visible": false,
+          "result": {
+            "waler_id": "W1",
+            "manual_modified": false,
+            "material_spec": "H400x400",
+            "required_length": 6000,
+            "selected_plan": {
+              "segments": [
+                3000,
+                2500
+              ],
+              "tail_adjustment": 400,
+              "gap": 100,
+              "steel_length": 5500,
+              "score": 5.5,
+              "pieces": [
+                [
+                  "steel",
+                  3000
+                ],
+                [
+                  "steel",
+                  2500
+                ],
+                [
+                  "shim",
+                  400
+                ]
+              ],
+              "valid": true
+            }
+          }
+        },
+        {
+          "id": "W1-方案4",
+          "type": "waler",
+          "visible": false,
+          "result": {
+            "waler_id": "W1",
+            "manual_modified": false,
+            "material_spec": "H400x400",
+            "required_length": 6000,
+            "selected_plan": {
+              "segments": [
+                3000,
+                2500
+              ],
+              "tail_adjustment": 400,
+              "gap": 100,
+              "steel_length": 5500,
+              "score": 6.5,
+              "pieces": [
+                [
+                  "steel",
+                  3000
+                ],
+                [
+                  "steel",
+                  2500
+                ],
+                [
+                  "shim",
+                  400
+                ]
+              ],
+              "valid": true
+            }
+          }
+        },
+        {
+          "id": "W1-方案5",
+          "type": "waler",
+          "visible": false,
+          "result": {
+            "waler_id": "W1",
+            "manual_modified": false,
+            "material_spec": "H400x400",
+            "required_length": 6000,
+            "selected_plan": {
+              "segments": [
+                3000,
+                2500
+              ],
+              "tail_adjustment": 400,
+              "gap": 100,
+              "steel_length": 5500,
+              "score": 7.5,
+              "pieces": [
+                [
+                  "steel",
+                  3000
+                ],
+                [
+                  "steel",
+                  2500
+                ],
+                [
+                  "shim",
+                  400
+                ]
+              ],
+              "valid": true
+            }
+          }
+        },
+        {
+          "id": "old-zone",
+          "type": "support",
+          "visible": true,
+          "result": {
+            "total_score": 62.5,
+            "valid": true,
+            "reason": "",
+            "single_score_total": 62.5,
+            "jack_region_penalty": 0,
+            "material_ratio_penalty": 0,
+            "material_ratio_analysis": {},
+            "material_ratio_targets": {},
+            "material_ratio_weight": 10000,
+            "min_jack_distance": null,
+            "search_diagnostics": {},
+            "plans": [
+              {
+                "support_id": "S1",
+                "pieces": [
+                  [
+                    "steel",
+                    4000
+                  ],
+                  [
+                    "jack",
+                    600
+                  ],
+                  [
+                    "steel",
+                    5000
+                  ],
+                  [
+                    "shim",
+                    300
+                  ]
+                ],
+                "joints": [
+                  4000,
+                  4600,
+                  9600
+                ],
+                "gap": 100,
+                "jack_center": 4300.0,
+                "jack_region_id": 2,
+                "score": 12.5,
+                "valid": true,
+                "pile_centers": [
+                  3000,
+                  7000
+                ],
+                "waler_centers": [
+                  1000
+                ],
+                "reason": "",
+                "breakdown": {
+                  "joint": 12.5
+                },
+                "material_spec": "H400x400",
+                "shared_layout_group": ""
+              },
+              {
+                "support_id": "S2",
+                "pieces": [
+                  [
+                    "steel",
+                    4000
+                  ],
+                  [
+                    "jack",
+                    600
+                  ],
+                  [
+                    "steel",
+                    5000
+                  ],
+                  [
+                    "shim",
+                    300
+                  ]
+                ],
+                "joints": [
+                  4000,
+                  4600,
+                  9600
+                ],
+                "gap": 100,
+                "jack_center": 4300.0,
+                "jack_region_id": 2,
+                "score": 12.5,
+                "valid": true,
+                "pile_centers": [
+                  3000,
+                  7000
+                ],
+                "waler_centers": [
+                  1000
+                ],
+                "reason": "",
+                "breakdown": {
+                  "joint": 12.5
+                },
+                "material_spec": "H400x400",
+                "shared_layout_group": "G1"
+              },
+              {
+                "support_id": "S3",
+                "pieces": [
+                  [
+                    "steel",
+                    4000
+                  ],
+                  [
+                    "jack",
+                    600
+                  ],
+                  [
+                    "steel",
+                    5000
+                  ],
+                  [
+                    "shim",
+                    300
+                  ]
+                ],
+                "joints": [
+                  4000,
+                  4600,
+                  9600
+                ],
+                "gap": 100,
+                "jack_center": 4300.0,
+                "jack_region_id": 2,
+                "score": 12.5,
+                "valid": true,
+                "pile_centers": [
+                  3000,
+                  7000
+                ],
+                "waler_centers": [
+                  1000
+                ],
+                "reason": "",
+                "breakdown": {
+                  "joint": 12.5
+                },
+                "material_spec": "H400x400",
+                "shared_layout_group": "G1"
+              },
+              {
+                "support_id": "S0",
+                "pieces": [
+                  [
+                    "steel",
+                    9900
+                  ]
+                ],
+                "joints": [],
+                "gap": 100,
+                "jack_center": -1,
+                "jack_region_id": -1,
+                "score": 12.5,
+                "valid": true,
+                "pile_centers": [
+                  3000,
+                  7000
+                ],
+                "waler_centers": [
+                  1000
+                ],
+                "reason": "",
+                "breakdown": {
+                  "joint": 12.5
+                },
+                "material_spec": "H400x400",
+                "shared_layout_group": ""
+              },
+              {
+                "support_id": "SM",
+                "pieces": [
+                  [
+                    "steel",
+                    3000
+                  ],
+                  [
+                    "jack",
+                    700
+                  ],
+                  [
+                    "steel",
+                    3000
+                  ],
+                  [
+                    "jack",
+                    600
+                  ],
+                  [
+                    "steel",
+                    2600
+                  ]
+                ],
+                "joints": [
+                  3000,
+                  3700,
+                  6700,
+                  7300
+                ],
+                "gap": 100,
+                "jack_center": 3350.0,
+                "jack_region_id": 2,
+                "score": 12.5,
+                "valid": true,
+                "pile_centers": [
+                  3000,
+                  7000
+                ],
+                "waler_centers": [
+                  1000
+                ],
+                "reason": "",
+                "breakdown": {
+                  "joint": 12.5
+                },
+                "material_spec": "H400x400",
+                "shared_layout_group": ""
+              }
+            ]
+          },
+          "support_visibility": {
+            "S3": false
+          }
+        }
+      ]
+    }
+  }
+}

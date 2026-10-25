@@ -251,6 +251,38 @@ def review_confirmation_signature(
         "waler_contact_review": contact_review,
         "problems": problem_data,
     }
+    from bracing_optimizer.domain.member_elevation import ELEVATION_CONNECTION_RULE_VERSION
+    context = result.elevation_context
+    related_ids = {candidate.id for candidate in assembly_members}
+    for candidate in assembly_members:
+        related_ids.update(filter(None, (getattr(candidate, "from_waler", ""),
+                                        getattr(candidate, "to_waler", ""),
+                                        getattr(candidate, "associated_strut_id", ""))))
+        related_ids.update(getattr(candidate, "associated_strut_ids", ()))
+    if item.role == "waler":
+        related_ids.update(candidate.id for candidate in (*result.struts, *result.braces)
+                           if member.id in {candidate.from_waler, candidate.to_waler})
+    if item.role == "column":
+        related_ids.clear()  # Column relationships have no elevation criterion.
+    elevation_facts = []
+    from .member_elevations import elevation_identity
+    for role, collection in _ROLE_COLLECTIONS.items():
+        for candidate in getattr(result, collection):
+            if role == "column" or candidate.id not in related_ids:
+                continue
+            reading = context.reading(role, candidate) if context is not None else None
+            elevation_facts.append((role, elevation_identity(role, candidate) or candidate.id,
+                                    reading.value_mm if reading is not None and reading.is_set else None,
+                                    reading.requires_review if reading is not None else True))
+    payload["elevation_rule_facts"] = {"rule_version": ELEVATION_CONNECTION_RULE_VERSION,
+                                       "members": sorted(elevation_facts)}
+    if item.role == "waler":
+        from .layer_roles import waler_groups
+
+        groups = waler_groups(result.layer_classification, item.source_layers, legacy_waler=True)
+        if 2 in groups:
+            # Omit for legacy first-group payloads to preserve their signatures.
+            payload["waler_groups"] = sorted(groups)
     return hashlib.sha256(_canonical_json(payload).encode("utf-8")).hexdigest().upper()
 
 

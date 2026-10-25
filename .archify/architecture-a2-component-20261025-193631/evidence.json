@@ -1,0 +1,1148 @@
+{
+  "components": {
+    "main": {
+      "responsibility": "UI 協調、狀態採用；持有正式 model 參考",
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 645,
+          "end_line": 665,
+          "label": "注入協作者"
+        },
+        {
+          "path": "main.py",
+          "line": 751,
+          "end_line": 757,
+          "label": "建立正式 model 參考"
+        },
+        {
+          "path": "main.py",
+          "line": 464,
+          "end_line": 485,
+          "label": "一次採用 runtime state"
+        }
+      ],
+      "diagram_label": "SupportInputApp",
+      "diagram_sublabel": "main.py"
+    },
+    "dialogs": {
+      "responsibility": "背景工作、進度、guard 與成果 callback",
+      "sources": [
+        {
+          "path": "bracing_optimizer/presentation/dialogs/support_solver_dialog.py",
+          "line": 443,
+          "end_line": 459,
+          "label": "SupportSolverDialog 呼叫 use case"
+        },
+        {
+          "path": "bracing_optimizer/presentation/dialogs/waler_solver_dialog.py",
+          "line": 687,
+          "end_line": 704,
+          "label": "WalerSolverDialog 呼叫 use case"
+        },
+        {
+          "path": "bracing_optimizer/presentation/dialogs/waler_global_solver_dialog.py",
+          "line": 324,
+          "end_line": 338,
+          "label": "WalerGlobalSolverDialog 呼叫 use case"
+        }
+      ],
+      "diagram_label": "主要 Solver Dialogs",
+      "diagram_sublabel": "*_solver_dialog.py"
+    },
+    "dxf": {
+      "responsibility": "收合子系統；Live Review owner = DXFReviewWorkflow",
+      "sources": [
+        {
+          "path": "dxf_import/dialog.py",
+          "line": 169,
+          "end_line": 176,
+          "label": "回傳明確 outcome"
+        },
+        {
+          "path": "dxf_import/dialog.py",
+          "line": 293,
+          "end_line": 307,
+          "label": "對外 Dialog"
+        },
+        {
+          "path": "dxf_import/review_workflow.py",
+          "line": 243,
+          "end_line": 260,
+          "label": "Workflow 擁有 live Review state"
+        }
+      ],
+      "diagram_label": "DXF Import & Review",
+      "diagram_sublabel": "dxf_import/ • DXFImportDialog"
+    },
+    "service": {
+      "responsibility": "Project 保存／載入、DXF apply 與 hydration",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/project_service.py",
+          "line": 242,
+          "end_line": 255,
+          "label": "Project use-case 協調"
+        },
+        {
+          "path": "bracing_optimizer/application/project_service.py",
+          "line": 283,
+          "end_line": 320,
+          "label": "DXF apply boundary"
+        },
+        {
+          "path": "bracing_optimizer/application/project_service.py",
+          "line": 587,
+          "end_line": 623,
+          "label": "載入／驗證／hydrate"
+        }
+      ],
+      "diagram_label": "ProjectService",
+      "diagram_sublabel": "application/project_service.py"
+    },
+    "data": {
+      "responsibility": "STATE OWNER｜正式工程輸入、庫存與材料定義",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/project_data.py",
+          "line": 290,
+          "end_line": 326,
+          "label": "正式輸入 owner"
+        },
+        {
+          "path": "bracing_optimizer/application/project_data.py",
+          "line": 497,
+          "end_line": 503,
+          "label": "透過 Mapper 轉 Domain"
+        }
+      ],
+      "diagram_label": "ProjectDataModel",
+      "diagram_sublabel": "[STATE OWNER] project_data.py"
+    },
+    "material-edit": {
+      "responsibility": "材料定義、引用同步與 staged transaction",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/material_spec_editing.py",
+          "line": 96,
+          "end_line": 106,
+          "label": "複製暫存，不改正式 models"
+        },
+        {
+          "path": "bracing_optimizer/application/material_spec_editing.py",
+          "line": 198,
+          "end_line": 228,
+          "label": "staged models 與 effects"
+        }
+      ],
+      "diagram_label": "MaterialSpecEditing",
+      "diagram_sublabel": "application/material_spec_editing.py"
+    },
+    "results": {
+      "responsibility": "STATE OWNER｜ResultHistory、選用與目前驗證",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/project_results.py",
+          "line": 122,
+          "end_line": 161,
+          "label": "唯一成果歷史與唯讀投影"
+        },
+        {
+          "path": "bracing_optimizer/application/project_results.py",
+          "line": 176,
+          "end_line": 204,
+          "label": "選用／覆寫／驗證狀態"
+        }
+      ],
+      "diagram_label": "ProjectResultModel",
+      "diagram_sublabel": "[STATE OWNER] project_results.py"
+    },
+    "manual": {
+      "responsibility": "SupportPlanEditing / WalerPlanEditing；評估草稿",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/plan_editing.py",
+          "line": 162,
+          "end_line": 181,
+          "label": "SupportPlanEditing"
+        },
+        {
+          "path": "bracing_optimizer/application/plan_editing.py",
+          "line": 850,
+          "end_line": 857,
+          "label": "WalerPlanEditing"
+        },
+        {
+          "path": "bracing_optimizer/application/manual_result_history.py",
+          "line": 1,
+          "end_line": 50,
+          "label": "人工修改的歷史 staging"
+        }
+      ],
+      "diagram_label": "人工 Support／Waler 方案編輯",
+      "diagram_sublabel": "application/plan_editing.py"
+    },
+    "builders": {
+      "responsibility": "讀取正式輸入，建立 Solver snapshot；不啟動搜尋",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/solver_input_builder.py",
+          "line": 322,
+          "end_line": 348,
+          "label": "Support input"
+        },
+        {
+          "path": "bracing_optimizer/application/solver_input_builder.py",
+          "line": 670,
+          "end_line": 707,
+          "label": "Waler input"
+        }
+      ],
+      "diagram_label": "SupportInputBuilder / WalerInputBuilder",
+      "diagram_sublabel": "application/solver_input_builder.py"
+    },
+    "opt-waler": {
+      "responsibility": "單根 Waler 求解協調、候選保留與診斷",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/optimize_waler.py",
+          "line": 82,
+          "end_line": 108,
+          "label": "Use Case 入口"
+        },
+        {
+          "path": "bracing_optimizer/application/optimize_waler.py",
+          "line": 210,
+          "end_line": 225,
+          "label": "呼叫 Waler 搜尋"
+        }
+      ],
+      "diagram_label": "OptimizeWaler",
+      "diagram_sublabel": "application/optimize_waler.py"
+    },
+    "opt-global": {
+      "responsibility": "協調逐根候選，再呼叫全場候選選擇",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/optimize_waler_global.py",
+          "line": 74,
+          "end_line": 94,
+          "label": "Use Case 入口"
+        },
+        {
+          "path": "bracing_optimizer/application/optimize_waler_global.py",
+          "line": 132,
+          "end_line": 147,
+          "label": "重用 OptimizeWaler"
+        },
+        {
+          "path": "bracing_optimizer/application/optimize_waler_global.py",
+          "line": 216,
+          "end_line": 227,
+          "label": "全場候選選擇"
+        }
+      ],
+      "diagram_label": "OptimizeWalerGlobal",
+      "diagram_sublabel": "application/optimize_waler_global.py"
+    },
+    "opt-support": {
+      "responsibility": "Support 分區求解、候選 cache 與診斷協調",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/optimize_support_zone.py",
+          "line": 51,
+          "end_line": 80,
+          "label": "Use Case 入口"
+        },
+        {
+          "path": "bracing_optimizer/application/optimize_support_zone.py",
+          "line": 440,
+          "end_line": 449,
+          "label": "呼叫 Support 全域配置"
+        }
+      ],
+      "diagram_label": "OptimizeSupportZone",
+      "diagram_sublabel": "application/optimize_support_zone.py"
+    },
+    "persistence": {
+      "responsibility": "ProjectSerializer / DxfAssetManager；JSON 與 managed DXF",
+      "sources": [
+        {
+          "path": "bracing_optimizer/infrastructure/project_persistence.py",
+          "line": 196,
+          "end_line": 225,
+          "label": "ProjectSerializer 結構驗證"
+        },
+        {
+          "path": "bracing_optimizer/infrastructure/project_persistence.py",
+          "line": 465,
+          "end_line": 482,
+          "label": "DxfAssetManager"
+        },
+        {
+          "path": "bracing_optimizer/infrastructure/project_persistence.py",
+          "line": 861,
+          "end_line": 890,
+          "label": "暫存、備份與正式檔替換"
+        }
+      ],
+      "diagram_label": "Project Persistence",
+      "diagram_sublabel": "infrastructure/project_persistence.py"
+    },
+    "cad": {
+      "responsibility": "TempEventWatcher / CadEventMapper；不擁有 Project",
+      "sources": [
+        {
+          "path": "bracing_optimizer/infrastructure/cad_builder.py",
+          "line": 387,
+          "end_line": 407,
+          "label": "讀取事件與映射職責"
+        },
+        {
+          "path": "bracing_optimizer/infrastructure/cad_builder.py",
+          "line": 958,
+          "end_line": 980,
+          "label": "輪詢／acknowledge"
+        }
+      ],
+      "diagram_label": "CAD Event Adapter",
+      "diagram_sublabel": "infrastructure/cad_builder.py"
+    },
+    "exports": {
+      "responsibility": "ExcelResultExporter；DXF 匯出 module",
+      "sources": [
+        {
+          "path": "bracing_optimizer/infrastructure/excel_result_export.py",
+          "line": 442,
+          "end_line": 455,
+          "label": "ExcelResultExporter"
+        },
+        {
+          "path": "bracing_optimizer/infrastructure/excel_result_export.py",
+          "line": 500,
+          "end_line": 518,
+          "label": "工作簿 I/O"
+        },
+        {
+          "path": "bracing_optimizer/infrastructure/dxf_result_export.py",
+          "line": 1990,
+          "end_line": 2013,
+          "label": "DXF 成果輸出邊界"
+        }
+      ],
+      "diagram_label": "Excel / DXF Export",
+      "diagram_sublabel": "infrastructure/*_result_export.py"
+    },
+    "alg-global": {
+      "responsibility": "在保留候選集合內做 exact selection",
+      "sources": [
+        {
+          "path": "bracing_optimizer/algorithms/waler_global.py",
+          "line": 1,
+          "end_line": 23,
+          "label": "純候選選擇與材料政策"
+        },
+        {
+          "path": "bracing_optimizer/algorithms/waler_global.py",
+          "line": 329,
+          "end_line": 347,
+          "label": "全場求解入口"
+        }
+      ],
+      "diagram_label": "Global Waler Solver",
+      "diagram_sublabel": "algorithms/waler_global.py"
+    },
+    "alg-waler": {
+      "responsibility": "Waler 候選搜尋、合法性與評分；含人工 evaluator",
+      "sources": [
+        {
+          "path": "bracing_optimizer/algorithms/wales.py",
+          "line": 1,
+          "end_line": 16,
+          "label": "Domain 材料規則依賴"
+        },
+        {
+          "path": "bracing_optimizer/application/plan_editing.py",
+          "line": 1106,
+          "end_line": 1121,
+          "label": "人工與自動共用 evaluator"
+        }
+      ],
+      "diagram_label": "Waler Solver",
+      "diagram_sublabel": "algorithms/wales.py"
+    },
+    "alg-support": {
+      "responsibility": "支撐候選、配置與固定排列評估",
+      "sources": [
+        {
+          "path": "bracing_optimizer/algorithms/support.py",
+          "line": 1,
+          "end_line": 23,
+          "label": "工程政策依賴"
+        },
+        {
+          "path": "bracing_optimizer/algorithms/support.py",
+          "line": 29,
+          "end_line": 46,
+          "label": "Solver 自有 SupportConfig"
+        }
+      ],
+      "diagram_label": "Support Solver",
+      "diagram_sublabel": "algorithms/support.py"
+    },
+    "material-rules": {
+      "responsibility": "MaterialLengthRules / MaterialRatioTargets",
+      "sources": [
+        {
+          "path": "bracing_optimizer/domain/material_rules.py",
+          "line": 1,
+          "end_line": 48,
+          "label": "跨 Solver 共用材料政策"
+        }
+      ],
+      "diagram_label": "材料分類與比例政策",
+      "diagram_sublabel": "domain/material_rules.py"
+    },
+    "domain-model": {
+      "responsibility": "typed Waler／Strut／Brace；非可編輯 Project owner",
+      "sources": [
+        {
+          "path": "bracing_optimizer/domain/project_domain.py",
+          "line": 1,
+          "end_line": 19,
+          "label": "工程語意與規則依賴"
+        },
+        {
+          "path": "bracing_optimizer/domain/project_domain.py",
+          "line": 93,
+          "end_line": 122,
+          "label": "不可變 aggregate 與工程驗證"
+        }
+      ],
+      "diagram_label": "ProjectDomainModel",
+      "diagram_sublabel": "domain/project_domain.py"
+    },
+    "support-rules": {
+      "responsibility": "投影間距、Jack 設定與必要接頭；純工程規則",
+      "sources": [
+        {
+          "path": "bracing_optimizer/domain/support_common_regions.py",
+          "line": 1,
+          "end_line": 18,
+          "label": "共同投影幾何"
+        },
+        {
+          "path": "bracing_optimizer/domain/support_projection_numeric.py",
+          "line": 1,
+          "end_line": 24,
+          "label": "可靠數值 predicate"
+        },
+        {
+          "path": "bracing_optimizer/domain/support_required_joints.py",
+          "line": 25,
+          "end_line": 39,
+          "label": "必要接頭 value object"
+        }
+      ],
+      "diagram_label": "Support 工程規則",
+      "diagram_sublabel": "domain/support_*.py（選定政策）"
+    }
+  },
+  "relationships": [
+    {
+      "id": "main-service",
+      "from": "main",
+      "to": "service",
+      "kind": "dependency",
+      "meaning": "Project 操作",
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 4008,
+          "end_line": 4021,
+          "label": "保存請求"
+        },
+        {
+          "path": "main.py",
+          "line": 4042,
+          "end_line": 4056,
+          "label": "載入與採用"
+        }
+      ],
+      "diagram_label": "D：Project 操作"
+    },
+    {
+      "id": "main-dialogs",
+      "from": "main",
+      "to": "dialogs",
+      "kind": "dependency",
+      "meaning": "傳入 snapshot 並開啟",
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 10971,
+          "end_line": 10982,
+          "label": "Single Waler"
+        },
+        {
+          "path": "main.py",
+          "line": 11031,
+          "end_line": 11041,
+          "label": "Global Waler"
+        },
+        {
+          "path": "main.py",
+          "line": 11218,
+          "end_line": 11229,
+          "label": "Support"
+        }
+      ],
+      "diagram_label": "D：傳入 snapshot 並開啟"
+    },
+    {
+      "id": "dialog-outcomes",
+      "from": "dialogs",
+      "to": "main",
+      "kind": "data-flow",
+      "meaning": "guard 後成果 callback",
+      "sources": [
+        {
+          "path": "bracing_optimizer/presentation/dialogs/support_solver_dialog.py",
+          "line": 514,
+          "end_line": 533,
+          "label": "Support callback"
+        },
+        {
+          "path": "bracing_optimizer/presentation/dialogs/waler_solver_dialog.py",
+          "line": 933,
+          "end_line": 948,
+          "label": "Single Waler callback"
+        },
+        {
+          "path": "bracing_optimizer/presentation/dialogs/waler_global_solver_dialog.py",
+          "line": 464,
+          "end_line": 472,
+          "label": "Global callback"
+        }
+      ],
+      "diagram_label": "F：guard 後成果 callback"
+    },
+    {
+      "id": "main-material",
+      "from": "main",
+      "to": "material-edit",
+      "kind": "dependency",
+      "meaning": "材料 definition 編輯",
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 9321,
+          "end_line": 9328,
+          "label": "建立 Editing service"
+        },
+        {
+          "path": "main.py",
+          "line": 9689,
+          "end_line": 9710,
+          "label": "stage 與採用"
+        }
+      ],
+      "diagram_label": "D：材料 definition 編輯"
+    },
+    {
+      "id": "main-manual",
+      "from": "main",
+      "to": "manual",
+      "kind": "dependency",
+      "meaning": "人工方案編輯",
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 4838,
+          "end_line": 4843,
+          "label": "Support service"
+        },
+        {
+          "path": "main.py",
+          "line": 5490,
+          "end_line": 5495,
+          "label": "Waler service"
+        }
+      ],
+      "diagram_label": "D：人工方案編輯"
+    },
+    {
+      "id": "main-cad",
+      "from": "main",
+      "to": "cad",
+      "kind": "dependency",
+      "meaning": "讀取／映射／ACK",
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 8657,
+          "end_line": 8666,
+          "label": "映射與 staging"
+        },
+        {
+          "path": "main.py",
+          "line": 8882,
+          "end_line": 8885,
+          "label": "commit 後 ACK"
+        },
+        {
+          "path": "main.py",
+          "line": 8939,
+          "end_line": 8944,
+          "label": "輪詢事件"
+        }
+      ],
+      "diagram_label": "D：讀取／映射／ACK"
+    },
+    {
+      "id": "main-export",
+      "from": "main",
+      "to": "exports",
+      "kind": "dependency",
+      "meaning": "terminal 匯出",
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 4606,
+          "end_line": 4615,
+          "label": "Excel adapter"
+        },
+        {
+          "path": "main.py",
+          "line": 4748,
+          "end_line": 4764,
+          "label": "DXF adapter"
+        }
+      ],
+      "diagram_label": "D：terminal 匯出"
+    },
+    {
+      "id": "main-dxf",
+      "from": "main",
+      "to": "dxf",
+      "kind": "dependency",
+      "meaning": "開啟或繼續 Review",
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 8285,
+          "end_line": 8302,
+          "label": "Review 入口與 lifecycle guard"
+        }
+      ],
+      "diagram_label": "D：開啟或繼續 Review"
+    },
+    {
+      "id": "dxf-outcome",
+      "from": "dxf",
+      "to": "main",
+      "kind": "data-flow",
+      "meaning": "Review outcome",
+      "sources": [
+        {
+          "path": "dxf_import/dialog.py",
+          "line": 169,
+          "end_line": 176,
+          "label": "Outcome contract"
+        },
+        {
+          "path": "main.py",
+          "line": 8385,
+          "end_line": 8399,
+          "label": "Main 交 Service staging 再採用"
+        }
+      ],
+      "diagram_label": "F：Review outcome"
+    },
+    {
+      "id": "adopt-data",
+      "from": "main",
+      "to": "data",
+      "kind": "data-flow",
+      "meaning": "採用 staged input",
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 464,
+          "end_line": 472,
+          "label": "commit 正式參考"
+        },
+        {
+          "path": "main.py",
+          "line": 9426,
+          "end_line": 9435,
+          "label": "材料修改 outcome"
+        }
+      ],
+      "diagram_label": "F：採用 staged input"
+    },
+    {
+      "id": "adopt-result",
+      "from": "main",
+      "to": "results",
+      "kind": "data-flow",
+      "meaning": "guard 後採用成果",
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 11257,
+          "end_line": 11269,
+          "label": "Single Waler result adoption"
+        },
+        {
+          "path": "main.py",
+          "line": 4995,
+          "end_line": 5006,
+          "label": "人工 Support staged adoption"
+        }
+      ],
+      "diagram_label": "F：guard 後採用成果"
+    },
+    {
+      "id": "service-data",
+      "from": "service",
+      "to": "data",
+      "kind": "dependency",
+      "meaning": "hydrate／建立 payload",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/project_service.py",
+          "line": 420,
+          "end_line": 427,
+          "label": "輸入 hydration"
+        },
+        {
+          "path": "bracing_optimizer/application/project_service.py",
+          "line": 468,
+          "end_line": 481,
+          "label": "驗證輸入與投影"
+        }
+      ],
+      "diagram_label": "D：組裝"
+    },
+    {
+      "id": "service-persistence",
+      "from": "service",
+      "to": "persistence",
+      "kind": "dependency",
+      "meaning": "保存／驗證載入",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/project_service.py",
+          "line": 546,
+          "end_line": 560,
+          "label": "保存與檢視 asset"
+        },
+        {
+          "path": "bracing_optimizer/application/project_service.py",
+          "line": 597,
+          "end_line": 615,
+          "label": "讀取 JSON、驗證及 inspect"
+        }
+      ],
+      "diagram_label": "D：存取"
+    },
+    {
+      "id": "material-data",
+      "from": "material-edit",
+      "to": "data",
+      "kind": "dependency",
+      "meaning": "複製與引用驗證",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/material_spec_editing.py",
+          "line": 96,
+          "end_line": 106,
+          "label": "deepcopy"
+        },
+        {
+          "path": "bracing_optimizer/application/material_spec_editing.py",
+          "line": 230,
+          "end_line": 242,
+          "label": "正式來源讀取"
+        }
+      ],
+      "diagram_label": "D：複製與引用驗證"
+    },
+    {
+      "id": "material-results",
+      "from": "material-edit",
+      "to": "results",
+      "kind": "dependency",
+      "meaning": "準備 staged effects",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/material_spec_editing.py",
+          "line": 198,
+          "end_line": 228,
+          "label": "staged result history outcome"
+        }
+      ],
+      "diagram_label": "D：暫存成果"
+    },
+    {
+      "id": "manual-support",
+      "from": "manual",
+      "to": "alg-support",
+      "kind": "dependency",
+      "meaning": "重評人工 Support",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/plan_editing.py",
+          "line": 519,
+          "end_line": 539,
+          "label": "僅評估修改草稿"
+        }
+      ],
+      "diagram_label": "D：重評人工 Support"
+    },
+    {
+      "id": "manual-waler",
+      "from": "manual",
+      "to": "alg-waler",
+      "kind": "dependency",
+      "meaning": "重評人工 Waler",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/plan_editing.py",
+          "line": 1115,
+          "end_line": 1121,
+          "label": "既有 evaluator"
+        }
+      ],
+      "diagram_label": "D：重評人工 Waler"
+    },
+    {
+      "id": "builders-data",
+      "from": "builders",
+      "to": "data",
+      "kind": "dependency",
+      "meaning": "讀取 rows 與 Domain",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/solver_input_builder.py",
+          "line": 325,
+          "end_line": 348,
+          "label": "Support"
+        },
+        {
+          "path": "bracing_optimizer/application/solver_input_builder.py",
+          "line": 674,
+          "end_line": 707,
+          "label": "Waler"
+        }
+      ],
+      "diagram_label": "D：讀取 rows 與 Domain"
+    },
+    {
+      "id": "data-domain",
+      "from": "data",
+      "to": "domain-model",
+      "kind": "dependency",
+      "meaning": "經 ProjectRowMapper",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/project_data.py",
+          "line": 497,
+          "end_line": 503,
+          "label": "轉 Domain boundary"
+        }
+      ],
+      "diagram_label": "D：經 ProjectRowMapper"
+    },
+    {
+      "id": "dialog-support",
+      "from": "dialogs",
+      "to": "opt-support",
+      "kind": "dependency",
+      "meaning": "執行 Support",
+      "sources": [
+        {
+          "path": "bracing_optimizer/presentation/dialogs/support_solver_dialog.py",
+          "line": 448,
+          "end_line": 457,
+          "label": "execute"
+        }
+      ],
+      "diagram_label": "D：執行 Support"
+    },
+    {
+      "id": "dialog-waler",
+      "from": "dialogs",
+      "to": "opt-waler",
+      "kind": "dependency",
+      "meaning": "執行單根 Waler",
+      "sources": [
+        {
+          "path": "bracing_optimizer/presentation/dialogs/waler_solver_dialog.py",
+          "line": 687,
+          "end_line": 701,
+          "label": "execute"
+        }
+      ],
+      "diagram_label": "D：執行單根 Waler"
+    },
+    {
+      "id": "dialog-global",
+      "from": "dialogs",
+      "to": "opt-global",
+      "kind": "dependency",
+      "meaning": "執行全場 Waler",
+      "sources": [
+        {
+          "path": "bracing_optimizer/presentation/dialogs/waler_global_solver_dialog.py",
+          "line": 324,
+          "end_line": 338,
+          "label": "execute"
+        }
+      ],
+      "diagram_label": "D：執行全場 Waler"
+    },
+    {
+      "id": "uc-support",
+      "from": "opt-support",
+      "to": "alg-support",
+      "kind": "dependency",
+      "meaning": "分區求解協調",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/optimize_support_zone.py",
+          "line": 440,
+          "end_line": 449,
+          "label": "呼叫 Support core"
+        }
+      ],
+      "diagram_label": "D：分區求解協調"
+    },
+    {
+      "id": "uc-waler",
+      "from": "opt-waler",
+      "to": "alg-waler",
+      "kind": "dependency",
+      "meaning": "候選搜尋",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/optimize_waler.py",
+          "line": 210,
+          "end_line": 225,
+          "label": "呼叫 wales.evolve"
+        }
+      ],
+      "diagram_label": "D：候選搜尋"
+    },
+    {
+      "id": "uc-global-local",
+      "from": "opt-global",
+      "to": "opt-waler",
+      "kind": "dependency",
+      "meaning": "逐根產生候選",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/optimize_waler_global.py",
+          "line": 132,
+          "end_line": 147,
+          "label": "注入 factory 的 execute"
+        },
+        {
+          "path": "bootstrap.py",
+          "line": 91,
+          "end_line": 93,
+          "label": "factory 實際綁定"
+        }
+      ],
+      "diagram_label": "D：逐根產生候選"
+    },
+    {
+      "id": "uc-global-core",
+      "from": "opt-global",
+      "to": "alg-global",
+      "kind": "dependency",
+      "meaning": "全場候選選擇",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/optimize_waler_global.py",
+          "line": 216,
+          "end_line": 227,
+          "label": "呼叫 Global core"
+        }
+      ],
+      "diagram_label": "D：全場候選選擇"
+    },
+    {
+      "id": "support-policy",
+      "from": "alg-support",
+      "to": "support-rules",
+      "kind": "dependency",
+      "meaning": "工程 predicate",
+      "sources": [
+        {
+          "path": "bracing_optimizer/algorithms/support.py",
+          "line": 4,
+          "end_line": 5,
+          "label": "投影 predicate"
+        },
+        {
+          "path": "bracing_optimizer/algorithms/support.py",
+          "line": 19,
+          "end_line": 23,
+          "label": "Jack 與 required joints"
+        }
+      ],
+      "diagram_label": "D：工程 predicate"
+    },
+    {
+      "id": "waler-material",
+      "from": "alg-waler",
+      "to": "material-rules",
+      "kind": "dependency",
+      "meaning": "分類／比例",
+      "sources": [
+        {
+          "path": "bracing_optimizer/algorithms/wales.py",
+          "line": 9,
+          "end_line": 14,
+          "label": "共用材料政策"
+        }
+      ],
+      "diagram_label": "D：分類／比例"
+    },
+    {
+      "id": "global-material",
+      "from": "alg-global",
+      "to": "material-rules",
+      "kind": "dependency",
+      "meaning": "分類／比例",
+      "sources": [
+        {
+          "path": "bracing_optimizer/algorithms/waler_global.py",
+          "line": 17,
+          "end_line": 22,
+          "label": "共用材料政策"
+        }
+      ],
+      "diagram_label": "D：分類／比例"
+    }
+  ],
+  "supporting_relationships_in_notes": [
+    {
+      "id": "main-builders",
+      "from": "main",
+      "to": "builders",
+      "kind": "dependency",
+      "meaning": "建立 Solver input",
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 10950,
+          "end_line": 10959,
+          "label": "Waler builder"
+        },
+        {
+          "path": "main.py",
+          "line": 11202,
+          "end_line": 11207,
+          "label": "Support builder"
+        }
+      ]
+    },
+    {
+      "id": "service-results",
+      "from": "service",
+      "to": "results",
+      "kind": "dependency",
+      "meaning": "hydrate／投影成果",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/project_service.py",
+          "line": 431,
+          "end_line": 438,
+          "label": "成果 hydration"
+        },
+        {
+          "path": "bracing_optimizer/application/project_service.py",
+          "line": 473,
+          "end_line": 481,
+          "label": "保存使用副本"
+        }
+      ]
+    },
+    {
+      "id": "manual-data",
+      "from": "manual",
+      "to": "data",
+      "kind": "dependency",
+      "meaning": "讀目前工程條件",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/plan_editing.py",
+          "line": 165,
+          "end_line": 180,
+          "label": "Support input context"
+        },
+        {
+          "path": "bracing_optimizer/application/plan_editing.py",
+          "line": 850,
+          "end_line": 857,
+          "label": "Waler input context"
+        }
+      ]
+    },
+    {
+      "id": "builders-rules",
+      "from": "builders",
+      "to": "support-rules",
+      "kind": "dependency",
+      "meaning": "幾何投影規則",
+      "sources": [
+        {
+          "path": "bracing_optimizer/application/solver_input_builder.py",
+          "line": 22,
+          "end_line": 33,
+          "label": "Domain imports"
+        },
+        {
+          "path": "bracing_optimizer/application/solver_input_builder.py",
+          "line": 356,
+          "end_line": 375,
+          "label": "幾何驗證與方向"
+        }
+      ]
+    },
+    {
+      "id": "support-material",
+      "from": "alg-support",
+      "to": "material-rules",
+      "kind": "dependency",
+      "meaning": "分類／比例",
+      "sources": [
+        {
+          "path": "bracing_optimizer/algorithms/support.py",
+          "line": 12,
+          "end_line": 16,
+          "label": "共用材料政策"
+        }
+      ]
+    },
+    {
+      "id": "entity-support-rules",
+      "from": "domain-model",
+      "to": "support-rules",
+      "kind": "dependency",
+      "meaning": "Jack／接頭設定",
+      "sources": [
+        {
+          "path": "bracing_optimizer/domain/project_domain.py",
+          "line": 13,
+          "end_line": 19,
+          "label": "Domain value objects"
+        }
+      ]
+    }
+  ],
+  "composition_scope": "Primary component relationships; supporting calls and policy/type imports remain in the sourced teaching cards."
+}

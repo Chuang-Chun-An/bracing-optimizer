@@ -1,0 +1,34 @@
+[
+  {
+    "test": "tests.test_dxf_initial_zoning.ManualZoningIngressTests.test_main_unassigned_supports_show_guidance_without_opening_dialog",
+    "run": 1,
+    "errors": 1,
+    "failures": 0,
+    "details": [
+      "AttributeError: 'types.SimpleNamespace' object has no attribute '_check_calculation_basics'"
+    ]
+  },
+  {
+    "test": "tests.test_dxf_waler_contact_adjustment.WalerContactAdjustmentTests.test_manual_endpoint_conversion_outside_baseline_is_atomic",
+    "run": 1,
+    "errors": 1,
+    "failures": 0,
+    "details": [
+      "TypeError: cannot pickle 'mappingproxy' object"
+    ]
+  },
+  {
+    "test": "tests.test_engineering_edit_gui.EngineeringEditGuiTests.test_partial_hidden_manual_and_running_runtime_commit_refreshes_ui",
+    "run": 1,
+    "errors": 0,
+    "failures": 1,
+    "details": [
+      "AssertionError: '最佳化判定已失效' not found in '2 支支撐；尚未依高程規則驗證；缺少 S1 成果；單支布局保留；原整體工程檢核不再適用；分區最佳化結論不適用'"
+    ]
+  },
+  {
+    "test": "CommitSurfaceTests.test_main_commit_targets_have_no_tk_trace",
+    "preapply_trace_add_occurrences": 1,
+    "expected_by_assertion": 0
+  }
+]

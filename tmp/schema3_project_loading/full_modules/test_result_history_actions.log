@@ -1,0 +1,9 @@
+test_batch_selection_keeps_other_members_and_uses_current_manual_content (test_result_history_actions.ResultHistoryActionsTests.test_batch_selection_keeps_other_members_and_uses_current_manual_content) ... ok
+test_global_then_single_or_single_then_global_same_selected_layout_same_verdict (test_result_history_actions.ResultHistoryActionsTests.test_global_then_single_or_single_then_global_same_selected_layout_same_verdict) ... ok
+test_repeated_selection_preserves_single_verdicts_and_only_marks_combination (test_result_history_actions.ResultHistoryActionsTests.test_repeated_selection_preserves_single_verdicts_and_only_marks_combination) ... ok
+test_selection_staging_failure_leaves_every_formal_value (test_result_history_actions.ResultHistoryActionsTests.test_selection_staging_failure_leaves_every_formal_value) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.304s
+
+OK

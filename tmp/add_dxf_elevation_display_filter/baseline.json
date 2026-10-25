@@ -1,0 +1,7 @@
+{
+  "dxf_import/dialog.py": "285b0fad573da9e51ecc6ce55263a0d61c9b60f196e5238f9a55fc775d93bb11",
+  "dxf_import/preview.py": "52e5dbe8a08c8e48b6cec4ee45891875d913efc2fa4a73f945d85ee44c3d5c86",
+  "tests/test_dxf_preview_visibility.py": "dfadefd1dffe381c84446597982d014c39047d5a58524f4caff4ce26562acb39",
+  "docs/ARCHITECTURE.md": "b325e83088cb895c22dcc2825a4221794dffb27e02ed51181cabb93d332771a3",
+  "docs/WORKFLOW.md": "2b17c10a8190a6a94cb0d3b96a587ec622e28e6e6697f889512748f6eac0896b"
+}

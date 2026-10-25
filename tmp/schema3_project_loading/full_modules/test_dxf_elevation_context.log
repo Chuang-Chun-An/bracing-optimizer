@@ -1,0 +1,12 @@
+test_a_moved_constituent_cannot_borrow_its_unchanged_owners_group (test_dxf_elevation_context.ElevationContextTests.test_a_moved_constituent_cannot_borrow_its_unchanged_owners_group) ... ok
+test_early_line_merge_requires_same_plane_or_same_complete_saved_assembly (test_dxf_elevation_context.ElevationContextTests.test_early_line_merge_requires_same_plane_or_same_complete_saved_assembly) ... ok
+test_exact_complete_sources_do_not_inherit_assembly_values (test_dxf_elevation_context.ElevationContextTests.test_exact_complete_sources_do_not_inherit_assembly_values) ... ok
+test_final_dedup_checks_plane_before_merging_handles (test_dxf_elevation_context.ElevationContextTests.test_final_dedup_checks_plane_before_merging_handles) ... ok
+test_fresh_and_restored_missing_are_distinct_and_review_never_effective (test_dxf_elevation_context.ElevationContextTests.test_fresh_and_restored_missing_are_distinct_and_review_never_effective) ... ok
+test_previous_independent_members_survive_when_elevations_become_equal (test_dxf_elevation_context.ElevationContextTests.test_previous_independent_members_survive_when_elevations_become_equal) ... ok
+test_unknown_outline_is_one_subject_and_not_four_rail_members (test_dxf_elevation_context.ElevationContextTests.test_unknown_outline_is_one_subject_and_not_four_rail_members) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.011s
+
+OK

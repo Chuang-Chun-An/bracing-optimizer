@@ -3,10 +3,22 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, field as dataclass_field
 from typing import Callable, Mapping
 
+from .input_issue_locations import InputIssueLocation, LocatedText, located, error_locations
+from .member_input_validation import line_length as _line_length, position_within_member
+
 from bracing_optimizer.application.project_data import ProjectDataModel
+from bracing_optimizer.application.project_mapper import ProjectRowMapper
+from bracing_optimizer.domain.project_domain import Strut
+from bracing_optimizer.domain.support_jack_configuration import canonical_jack_regions
+from bracing_optimizer.domain.support_required_joints import validate_required_joint_target_directions
+from bracing_optimizer.domain.waler_connection import (
+    MAIN_WALER_CONNECTION_TOLERANCE_MM,
+    waler_connection_station,
+)
 
 
 STRUT_BRACE_LENGTH_FIELDS = (
@@ -24,6 +36,7 @@ class ValidationIssue:
     row_index: int
     message: str
     field: str | None = None
+    locations: tuple[InputIssueLocation, ...] = dataclass_field(default=(), compare=False)
 
 
 @dataclass(frozen=True)
@@ -34,6 +47,34 @@ class ProjectValidationReport:
     @property
     def valid(self) -> bool:
         return not self.errors
+
+
+def _support_direction_contexts(
+    project_data: ProjectDataModel, errors: list[ValidationIssue],
+) -> tuple[tuple[int, Strut, list[int]], ...]:
+    """Project only safe rows; an incomplete shared unit has no own-pile fallback."""
+    from .support_result_contract import effective_support_pile_centers
+
+    invalid_rows = {issue.row_index for issue in errors if issue.table == "struts"}
+    id_counts = Counter(str(row.get("StrutID", "")).strip() for row in project_data.struts)
+    members = {}
+    groups: dict[str, list[int]] = {}
+    for index, row in enumerate(project_data.struts, start=1):
+        group = str(row.get("SharedLayoutGroup", "") or "").strip()
+        if group:
+            groups.setdefault(group, []).append(index)
+        identifier = str(row.get("StrutID", "")).strip()
+        if index in invalid_rows or id_counts[identifier] != 1:
+            continue
+        member = ProjectRowMapper.strut(row)
+        if member.axis is not None and round(member.axis.length) > 0:
+            members[index] = member
+    for indices in groups.values():
+        if len(indices) != 2 or any(index not in members for index in indices):
+            for index in indices:
+                members.pop(index, None)
+    piles = effective_support_pile_centers(tuple(members.values()))
+    return tuple((index, member, piles[member.id]) for index, member in members.items())
 
 
 def _number(value):
@@ -49,10 +90,6 @@ def _number(value):
     if not math.isfinite(number):
         return None
     return int(number) if number.is_integer() else number
-
-
-def _line_length(start_x, start_y, end_x, end_y) -> float:
-    return math.hypot(end_x - start_x, end_y - start_y)
 
 
 def _position_list(value) -> tuple[list[int | float], str | None]:
@@ -79,6 +116,11 @@ def _has_duplicates(values) -> bool:
     return len(normalized) != len(set(normalized))
 
 
+def parse_position_list(value: object) -> tuple[list[int | float], str | None]:
+    """Share the existing station parser with complete member editing."""
+    return _position_list(value)
+
+
 def _waler_coordinates(row: Mapping):
     values = tuple(
         _number(row.get(field))
@@ -91,22 +133,18 @@ def _waler_coordinates(row: Mapping):
     return values
 
 
-def _point_on_waler(row: Mapping, point_x, point_y, tolerance=50) -> bool:
+def _point_on_waler(
+    row: Mapping, point_x, point_y,
+    tolerance=MAIN_WALER_CONNECTION_TOLERANCE_MM,
+) -> bool:
     coordinates = _waler_coordinates(row)
     if coordinates is None or point_x is None or point_y is None:
         return True
     start_x, start_y, end_x, end_y = coordinates
-    delta_x = end_x - start_x
-    delta_y = end_y - start_y
-    length_squared = delta_x * delta_x + delta_y * delta_y
-    projection = (
-        (point_x - start_x) * delta_x
-        + (point_y - start_y) * delta_y
-    ) / length_squared
-    projection = min(max(projection, 0.0), 1.0)
-    closest_x = start_x + projection * delta_x
-    closest_y = start_y + projection * delta_y
-    return math.hypot(point_x - closest_x, point_y - closest_y) <= tolerance
+    return waler_connection_station(
+        (start_x, start_y), (end_x, end_y), (point_x, point_y),
+        tolerance_mm=tolerance,
+    ) is not None
 
 
 def _walers_nearly_parallel(first: Mapping, second: Mapping, tolerance=15) -> bool:
@@ -169,6 +207,10 @@ class ProjectDataValidator:
         errors = []
         warnings = []
         material_options = self._material_options(project_data)
+        try:
+            project_data.validate_support_design_settings()
+        except (ValueError, TypeError) as exc:
+            errors.append(ValidationIssue("error", "struts", 0, str(exc), "Zoning"))
         waler_ids = set()
         waler_by_id = {}
 
@@ -176,10 +218,10 @@ class ProjectDataValidator:
             row_errors = []
             waler_id = str(row.get("WalerID", "")).strip()
             if not waler_id:
-                row_errors.append(self._required("walers", "WalerID"))
+                row_errors.append(located(self._required("walers", "WalerID"), "WalerID"))
             elif waler_id in waler_ids:
                 row_errors.append(
-                    f"{self._field_label('walers', 'WalerID')} 不可重複"
+                    located(f"{self._field_label('walers', 'WalerID')} 不可重複", "WalerID")
                 )
             else:
                 waler_ids.add(waler_id)
@@ -190,10 +232,10 @@ class ProjectDataValidator:
             if coordinates is not None:
                 start_x, start_y, end_x, end_y = coordinates
                 if _line_length(start_x, start_y, end_x, end_y) <= 0:
-                    row_errors.append("圍令長度必須大於 0")
+                    row_errors.append(located("圍令長度必須大於 0", "StartX", "StartY", "EndX", "EndY"))
             material_spec = str(row.get("material_spec", "") or "").strip()
             if material_spec and material_spec not in material_options["圍令"]:
-                row_errors.append("材料規格必須從設定頁的圍令規格選擇")
+                row_errors.append(located("材料規格必須從設定頁的圍令規格選擇", "material_spec"))
             errors.extend(self._issues("error", "walers", row_index, row_errors))
 
         strut_ids = set()
@@ -203,10 +245,10 @@ class ProjectDataValidator:
             row_warnings = []
             strut_id = str(row.get("StrutID", "")).strip()
             if not strut_id:
-                row_errors.append(self._required("struts", "StrutID"))
+                row_errors.append(located(self._required("struts", "StrutID"), "StrutID"))
             elif strut_id in strut_ids:
                 row_errors.append(
-                    f"{self._field_label('struts', 'StrutID')} 不可重複"
+                    located(f"{self._field_label('struts', 'StrutID')} 不可重複", "StrutID")
                 )
             else:
                 strut_ids.add(strut_id)
@@ -223,13 +265,13 @@ class ProjectDataValidator:
                 value = str(row.get(endpoint, "")).strip()
                 if value and value not in waler_ids:
                     row_errors.append(
-                        f"{self._field_label('struts', endpoint)} 必須存在於圍令表"
+                        located(f"{self._field_label('struts', endpoint)} 必須存在於圍令表", endpoint)
                     )
             from_waler = str(row.get("FromWaler", "") or "").strip()
             to_waler = str(row.get("ToWaler", "") or "").strip()
             if from_waler and from_waler == to_waler:
                 row_errors.append(
-                    f"❌ 支撐 {strut_id or row_index} 起點圍令與終點圍令不可相同"
+                    located(f"❌ 支撐 {strut_id or row_index} 起點圍令與終點圍令不可相同", "FromWaler", "ToWaler")
                 )
 
             coordinates, coordinate_errors = self._coordinates("struts", row)
@@ -238,7 +280,7 @@ class ProjectDataValidator:
             if coordinates is not None:
                 length = _line_length(*coordinates)
                 if length <= 0:
-                    row_errors.append("支撐長度必須大於 0")
+                    row_errors.append(located("支撐長度必須大於 0", "StartX", "StartY", "EndX", "EndY"))
                 start_x, start_y, end_x, end_y = coordinates
                 if from_waler in waler_by_id and not _point_on_waler(
                     waler_by_id[from_waler],
@@ -246,7 +288,7 @@ class ProjectDataValidator:
                     start_y,
                 ):
                     row_errors.append(
-                        f"❌ 支撐 {strut_id or row_index} 起點未落於圍令 {from_waler} 上"
+                        located(f"❌ 支撐 {strut_id or row_index} 起點未落於圍令 {from_waler} 上", "FromWaler", "StartX", "StartY")
                     )
                 if to_waler in waler_by_id and not _point_on_waler(
                     waler_by_id[to_waler],
@@ -254,7 +296,7 @@ class ProjectDataValidator:
                     end_y,
                 ):
                     row_errors.append(
-                        f"❌ 支撐 {strut_id or row_index} 終點未落於圍令 {to_waler} 上"
+                        located(f"❌ 支撐 {strut_id or row_index} 終點未落於圍令 {to_waler} 上", "ToWaler", "EndX", "EndY")
                     )
                 if (
                     from_waler
@@ -272,7 +314,7 @@ class ProjectDataValidator:
                     )
                 ):
                     row_warnings.append(
-                        f"⚠ 支撐 {strut_id or row_index} 與所選圍令方向可能不一致"
+                        located(f"⚠ 支撐 {strut_id or row_index} 與所選圍令方向可能不一致", "FromWaler", "ToWaler", "StartX", "StartY", "EndX", "EndY")
                     )
 
             for field in ("BeamPositions", "ColumnPositions"):
@@ -282,42 +324,48 @@ class ProjectDataValidator:
                 )
                 if position_error:
                     row_errors.append(
-                        f"❌ {position_label}格式錯誤：{position_error}"
+                        located(f"❌ {position_label}格式錯誤：{position_error}", field)
                     )
                     continue
                 if _has_duplicates(positions):
                     row_warnings.append(
-                        f"⚠ 支撐 {strut_id or row_index} {position_label}重複"
+                        located(f"⚠ 支撐 {strut_id or row_index} {position_label}重複", field)
                     )
                 for position in positions:
-                    if length is not None and not 0 <= position <= length:
+                    if not position_within_member(position, length):
                         row_errors.append(
-                            f"{self._field_label('struts', field)} "
-                            f"{self._format_position(position)} 不在 0 ~ "
-                            f"{self._format_position(length)} mm 範圍內"
+                            located(f"{self._field_label('struts', field)} "
+                            + (f"{self._format_position(position)} 不在 0 ~ "
+                               f"{self._format_position(length)} mm 範圍內"
+                               if length is not None else "不可為負數"), field)
                         )
 
             for field, label in STRUT_BRACE_LENGTH_FIELDS:
                 value = _number(row.get(field, ""))
                 if value is None:
-                    row_errors.append(f"{label} 必須是數字且不可為負數")
+                    row_errors.append(located(f"{label} 必須是數字且不可為負數", field))
                 elif value < 0:
                     row_errors.append(
-                        f"❌ {strut_id or row_index} {label}不可為負數"
+                        located(f"❌ {strut_id or row_index} {label}不可為負數", field)
                     )
 
-            target_region = _number(row.get("TargetJackRegion", ""))
-            target_label = self._field_label("struts", "TargetJackRegion")
-            if target_region is None:
-                row_errors.append(f"{target_label} 必須是大於 0 的整數")
-            elif not float(target_region).is_integer():
-                row_errors.append(f"{target_label} 必須是整數")
-            elif target_region <= 0:
-                row_errors.append(f"{target_label} 必須大於 0")
+            try:
+                canonical_jack_regions(
+                    row.get("JackCount"),
+                    row.get("TargetJackRegions"),
+                    require_canonical=True,
+                )
+            except ValueError as exc:
+                row_errors.append(located(str(exc), "JackCount", "TargetJackRegions"))
 
             material_spec = str(row.get("material_spec", "") or "").strip()
             if material_spec and material_spec not in material_options["支撐"]:
-                row_errors.append("材料規格必須從設定頁的支撐規格選擇")
+                row_errors.append(located("材料規格必須從設定頁的支撐規格選擇", "material_spec"))
+            from bracing_optimizer.domain.support_required_joints import required_joints_from_data
+            try:
+                required_joints_from_data(row.get("RequiredJoints"), total_length=int(round(length)) if length and round(length) > 0 else None)
+            except ValueError as exc:
+                row_errors.append(LocatedText(str(exc), error_locations(exc, "RequiredJoints")))
             errors.extend(self._issues("error", "struts", row_index, row_errors))
             warnings.extend(
                 self._issues("warning", "struts", row_index, row_warnings)
@@ -327,22 +375,46 @@ class ProjectDataValidator:
             group_errors = []
             if len(grouped_rows) != 2:
                 group_errors.append(
-                    f"雙路支撐群組 {group_id} 必須剛好包含兩支支撐"
+                    located(f"雙路支撐群組 {group_id} 必須剛好包含兩支支撐", "SharedLayoutGroup")
                 )
             else:
                 (_first_index, first), (_second_index, second) = grouped_rows
                 if str(first.get("Zoning", "") or "").strip() != str(
                     second.get("Zoning", "") or ""
                 ).strip():
+                    details = (f"（{first.get('StrutID', '')}：{first.get('Zoning', '') or '未分區'}；"
+                        f"{second.get('StrutID', '')}：{second.get('Zoning', '') or '未分區'}）"
+                        if project_data.support_design_settings is not None else "")
                     group_errors.append(
-                        f"雙路支撐群組 {group_id} 的兩支支撐必須位於相同分區"
+                        located(f"雙路支撐群組 {group_id} 的兩支支撐必須位於相同分區{details}", "Zoning")
                     )
                 if str(first.get("material_spec", "") or "").strip() != str(
                     second.get("material_spec", "") or ""
                 ).strip():
                     group_errors.append(
-                        f"雙路支撐群組 {group_id} 的材料規格必須相同"
+                        located(f"雙路支撐群組 {group_id} 的材料規格必須相同", "material_spec")
                     )
+                try:
+                    jack_settings = {
+                        (
+                            member.get("JackCount"),
+                            canonical_jack_regions(
+                                member.get("JackCount"),
+                                member.get("TargetJackRegions"),
+                                require_canonical=True,
+                            ),
+                        )
+                        for member in (first, second)
+                    }
+                except ValueError:
+                    # Invalid individual settings already have row issues.
+                    pass
+                else:
+                    if len(jack_settings) != 1:
+                        group_errors.append(
+                            located(f"雙路支撐群組 {group_id} 的 JackCount 與 "
+                            "TargetJackRegions 必須完全相同", "JackCount", "TargetJackRegions")
+                        )
                 if (
                     str(first.get("FromWaler", "") or "").strip(),
                     str(first.get("ToWaler", "") or "").strip(),
@@ -351,7 +423,7 @@ class ProjectDataValidator:
                     str(second.get("ToWaler", "") or "").strip(),
                 ):
                     group_errors.append(
-                        f"雙路支撐群組 {group_id} 的兩支支撐必須使用相同圍令方向"
+                        located(f"雙路支撐群組 {group_id} 的兩支支撐必須使用相同圍令方向", "FromWaler", "ToWaler")
                     )
             for row_index, _row in grouped_rows:
                 errors.extend(
@@ -359,8 +431,11 @@ class ProjectDataValidator:
                         "error",
                         "struts",
                         row_index,
-                        message,
+                        str(message),
                         "SharedLayoutGroup",
+                        tuple(location.resolve("struts", other_index)
+                              for other_index, _ in grouped_rows
+                              for location in getattr(message, "locations", ())),
                     )
                     for message in group_errors
                 )
@@ -370,10 +445,10 @@ class ProjectDataValidator:
             row_errors = []
             brace_id = str(row.get("BraceID", "")).strip()
             if not brace_id:
-                row_errors.append(self._required("braces", "BraceID"))
+                row_errors.append(located(self._required("braces", "BraceID"), "BraceID"))
             elif brace_id in brace_ids:
                 row_errors.append(
-                    f"{self._field_label('braces', 'BraceID')} 不可重複"
+                    located(f"{self._field_label('braces', 'BraceID')} 不可重複", "BraceID")
                 )
             else:
                 brace_ids.add(brace_id)
@@ -381,20 +456,20 @@ class ProjectDataValidator:
                 value = str(row.get(endpoint, "")).strip()
                 if value and value not in waler_ids:
                     row_errors.append(
-                        f"{self._field_label('braces', endpoint)} "
-                        "若有填值，應存在於圍令表"
+                        located(f"{self._field_label('braces', endpoint)} "
+                        "若有填值，應存在於圍令表", endpoint)
                     )
             from_waler = str(row.get("FromWaler", "") or "").strip()
             to_waler = str(row.get("ToWaler", "") or "").strip()
             if from_waler and from_waler == to_waler:
                 row_errors.append(
-                    f"❌ 斜撐 {brace_id or row_index} 起點圍令與終點圍令不可相同"
+                    located(f"❌ 斜撐 {brace_id or row_index} 起點圍令與終點圍令不可相同", "FromWaler", "ToWaler")
                 )
             coordinates, coordinate_errors = self._coordinates("braces", row)
             row_errors.extend(coordinate_errors)
             if coordinates is not None:
                 if _line_length(*coordinates) <= 0:
-                    row_errors.append("斜撐長度必須大於 0")
+                    row_errors.append(located("斜撐長度必須大於 0", "StartX", "StartY", "EndX", "EndY"))
                 start_x, start_y, end_x, end_y = coordinates
                 if from_waler in waler_by_id and not _point_on_waler(
                     waler_by_id[from_waler],
@@ -402,7 +477,7 @@ class ProjectDataValidator:
                     start_y,
                 ):
                     row_errors.append(
-                        f"❌ 斜撐 {brace_id or row_index} 起點未落於圍令 {from_waler} 上"
+                        located(f"❌ 斜撐 {brace_id or row_index} 起點未落於圍令 {from_waler} 上", "FromWaler", "StartX", "StartY")
                     )
                 if to_waler in waler_by_id and not _point_on_waler(
                     waler_by_id[to_waler],
@@ -410,7 +485,7 @@ class ProjectDataValidator:
                     end_y,
                 ):
                     row_errors.append(
-                        f"❌ 斜撐 {brace_id or row_index} 終點未落於圍令 {to_waler} 上"
+                        located(f"❌ 斜撐 {brace_id or row_index} 終點未落於圍令 {to_waler} 上", "ToWaler", "EndX", "EndY")
                     )
             errors.extend(self._issues("error", "braces", row_index, row_errors))
 
@@ -427,14 +502,22 @@ class ProjectDataValidator:
             ):
                 row_errors.append("規格必須存在於材料規格表")
             for field in ("Length", "Qty"):
-                value = _number(row.get(field, ""))
+                raw_value = row.get(field, "")
+                value = _number(raw_value)
                 label = self._field_label("inventory", field)
+                message = None
                 if value is None:
-                    row_errors.append(f"{label} 必須是數字")
+                    message = f"{label} 必須是有限數字"
+                elif isinstance(raw_value, bool) or not isinstance(value, int):
+                    message = f"{label} 必須是整數，不接受布林值或自動取整"
                 elif field == "Length" and value <= 0:
-                    row_errors.append(f"{label} 必須大於 0")
+                    message = f"{label} 必須大於 0"
                 elif field == "Qty" and value < 0:
-                    row_errors.append(f"{label} 不可為負數")
+                    message = f"{label} 不可為負數"
+                if message:
+                    errors.append(ValidationIssue(
+                        "error", "inventory", row_index, message, field,
+                    ))
             errors.extend(self._issues("error", "inventory", row_index, row_errors))
 
         material_keys = set()
@@ -454,6 +537,19 @@ class ProjectDataValidator:
                 self._issues("error", "material_specs", row_index, row_errors)
             )
 
+        from .elevation_validation import elevation_issues
+        errors.extend(elevation_issues(project_data))
+        for row_index, member, piles in _support_direction_contexts(project_data, errors):
+            for conflict in validate_required_joint_target_directions(
+                member.required_joints, member.target_jack_regions, piles,
+            ):
+                errors.append(ValidationIssue(
+                    "error", "struts", row_index,
+                    f"支撐 {member.id}：{conflict.message}", "RequiredJoints",
+                    (InputIssueLocation("RequiredJoints", "struts", row_index, conflict.slot_index, "position"),
+                     InputIssueLocation("RequiredJoints", "struts", row_index, conflict.slot_index, "jack_side"),
+                     InputIssueLocation("TargetJackRegions", "struts", row_index)),
+                ))
         return ProjectValidationReport(tuple(errors), tuple(warnings))
 
     def _coordinates(self, table: str, row: Mapping):
@@ -462,7 +558,7 @@ class ProjectDataValidator:
         for field in ("StartX", "StartY", "EndX", "EndY"):
             value = _number(row.get(field, ""))
             if value is None:
-                errors.append(f"{self._field_label(table, field)} 必須是數字")
+                errors.append(located(f"{self._field_label(table, field)} 必須是數字", field))
             else:
                 values.append(value)
         return (tuple(values) if len(values) == 4 else None), errors
@@ -473,7 +569,8 @@ class ProjectDataValidator:
     @staticmethod
     def _issues(severity, table, row_index, messages):
         return [
-            ValidationIssue(severity, table, row_index, message)
+            ValidationIssue(severity, table, row_index, str(message), locations=tuple(
+                location.resolve(table, row_index) for location in getattr(message, "locations", ())))
             for message in messages
         ]
 

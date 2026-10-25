@@ -1,3 +1,4 @@
+from tests.elevation_fixtures import same_plane_project
 import ast
 import copy
 import inspect
@@ -14,6 +15,7 @@ from bracing_optimizer.application.material_spec_editing import (
 )
 from bracing_optimizer.application.project_data import ProjectDataModel
 from bracing_optimizer.application.project_results import ProjectResultModel
+from bracing_optimizer.algorithms import support
 from bracing_optimizer.application.project_service import ProjectService
 from bracing_optimizer.infrastructure.project_persistence import DxfWorkflowStatus
 from main import SupportInputApp
@@ -27,7 +29,7 @@ class ProjectStateTransactionFixture(unittest.TestCase):
     def build_app(self):
         app = SupportInputApp.__new__(SupportInputApp)
         app.root = Mock()
-        app.project_data = ProjectDataModel(
+        app.project_data = same_plane_project(
             walers=[{
                 "WalerID": "W1",
                 "StartX": 0,
@@ -43,10 +45,10 @@ class ProjectStateTransactionFixture(unittest.TestCase):
                 "Length": 1000,
                 "Qty": 10,
             }],
-            material_specs=[{"Usage": "圍令", "Spec": "RC"}],
+            material_specs=[{"Usage": "圍令", "Spec": "RC"},{"Usage":"圍令","Spec":"H350"}],
         )
         app._project_results = ProjectResultModel(
-            result_items={"old": {"type": "waler", "result": {}}},
+            result_items={"old": {"type": "waler", "result": {"waler_id": "W1", "selected_plan": {"pieces": [("steel", 1000)]}}}},
             persisted_payload={"best_solution": {}},
             last_calculated_time="2026-10-01T00:00:00",
         )
@@ -85,6 +87,7 @@ class ProjectStateTransactionFixture(unittest.TestCase):
         app._update_project_action_states = Mock()
         app._update_window_title = Mock()
         app._select_results_tab = Mock()
+        app._schedule_result_validation = Mock()
         app.show_result = Mock()
         app._get_result_tree_info = Mock(return_value={"group_iid": "result:1"})
         return app
@@ -130,37 +133,49 @@ class CommitSurfaceTests(unittest.TestCase):
         self.assertNotIn("__setattr__", SupportInputApp.__dict__)
 
     def test_main_commit_targets_have_no_tk_trace(self):
-        source = inspect.getsource(SupportInputApp)
-        self.assertNotIn("trace_add", source)
-        self.assertNotIn("trace_variable", source)
-        self.assertNotIn(".trace(", source)
+        tree = ast.parse(inspect.getsource(SupportInputApp))
+        traces = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
+                  and isinstance(node.func, ast.Attribute) and node.func.attr in ('trace_add', 'trace_variable', 'trace')]
+        for trace in traces:
+            # The isolated child dialog has local StringVars. Formal commit
+            # targets may never be Tk variables with callbacks.
+            self.assertIsInstance(trace.func.value, ast.Name)
+            self.assertEqual(trace.func.value.id, 'variable')
+            self.assertIsInstance(trace.args[-1], ast.Name)
+            self.assertEqual(trace.args[-1].id, 'withdraw_inherited')
+        for method in (SupportInputApp._commit_runtime_outcome, SupportInputApp._commit_manual_result_outcome):
+            source = inspect.getsource(method)
+            for forbidden in ('trace_add', 'trace_variable', '.trace('):
+                self.assertNotIn(forbidden, source)
 
 
 class MutationFailureBoundaryTests(ProjectStateTransactionFixture):
     def test_support_stage_failure_leaves_formal_state_unchanged(self):
         app = self.build_app()
         before = formal_state_snapshot(app)
-        solution = SimpleNamespace(plans=[], total_score=0, valid=True)
-        app._build_material_summary_payload = Mock(
-            side_effect=RuntimeError("summary failed")
-        )
-
-        with self.assertRaisesRegex(RuntimeError, "summary failed"):
-            app._store_result_item("Z1", "support", solution)
+        app.struts = [{"StrutID": "S1", "Zoning": "Z1", "StartX": 0, "StartY": 0, "EndX": 1000, "EndY": 0}]
+        app.project_data.member_elevations['struts']['S1'] = 0
+        solution = support.GlobalSolution([support.SupportPlan('S1', [('steel', 1000)], [], 0, (), 1, True)], 1, True)
+        before = formal_state_snapshot(app)
+        with patch.object(ProjectResultModel, 'to_payload', side_effect=RuntimeError('serialization failed')):
+            with self.assertRaisesRegex(RuntimeError, 'serialization failed'):
+                app._store_result_item("Z1", "support", solution)
 
         assert_formal_state_unchanged(self, before, app)
 
     def test_support_projection_failure_keeps_complete_committed_result(self):
         app = self.build_app()
         old_results = app._project_results
-        solution = SimpleNamespace(plans=[], total_score=0, valid=True)
+        app.struts = [{"StrutID": "S1", "Zoning": "Z1", "StartX": 0, "StartY": 0, "EndX": 1000, "EndY": 0}]
+        app.project_data.member_elevations['struts']['S1'] = 0
+        solution = support.GlobalSolution([support.SupportPlan('S1', [('steel', 1000)], [], 0, (), 1, True)], 1, True)
         app._refresh_results_tree.side_effect = RuntimeError("tree failed")
 
         with self.assertRaisesRegex(RuntimeError, "tree failed"):
             app._store_result_item("Z1", "support", solution)
 
         self.assertIsNot(app._project_results, old_results)
-        self.assertIn("Z1", app.result_items)
+        self.assertIn(("support", "S1"), {record.member for record in app._project_results.plan_records.values()})
         self.assertTrue(app.project_dirty)
         self.assertEqual(app.project_dirty_reason, "成果配置已變更")
         self.assertTrue(app.projection_stale)
@@ -176,13 +191,11 @@ class MutationFailureBoundaryTests(ProjectStateTransactionFixture):
             "material_spec": "H350",
         }
 
-        with self.assertRaisesRegex(RuntimeError, "tree failed"):
-            app._store_waler_result(result)
+        feedback = app._store_waler_result(result)
+        self.assertIn("畫面", feedback)
 
         self.assertIsNot(app._project_results, old_results)
-        self.assertTrue(any(
-            key.startswith("W1-") for key in app.result_items
-        ))
+        self.assertIn(("waler", "W1"), {record.member for record in app._project_results.plan_records.values()})
         self.assertIsNotNone(app._project_results.last_calculated_time)
         self.assertIsNotNone(app._project_results.persisted_payload)
         self.assertTrue(app.project_dirty)
@@ -192,7 +205,7 @@ class MutationFailureBoundaryTests(ProjectStateTransactionFixture):
         app = self.build_app()
         hydrated = SimpleNamespace(
             project_path=Path("new/project.json"),
-            project_data=ProjectDataModel(walers=[{"WalerID": "NEW"}]),
+            project_data=same_plane_project(walers=[{"WalerID": "NEW"}]),
             project_results=ProjectResultModel(),
             workflow_status=DxfWorkflowStatus.REVIEW,
             dxf_import_state={"new": True},

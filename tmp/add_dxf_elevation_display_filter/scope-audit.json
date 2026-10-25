@@ -1,0 +1,27 @@
+{
+  "modified_existing_methods": [
+    "_sync_review_workflow_state",
+    "_initialize_preview_visibility_state",
+    "_build_preview_visibility_controls",
+    "_member_is_base_visible",
+    "_visible_preview_source_geometry",
+    "_visible_preview_source_texts",
+    "_current_error_source_hit_index_stamp",
+    "_rebuild_error_source_hit_index",
+    "_has_visible_preview_content",
+    "_rebuild_preview_scene",
+    "_update_preview_selection_overlay",
+    "_update_source_layer_visibility"
+  ],
+  "added_methods": [
+    "_on_preview_elevation_changed",
+    "_preview_elevation_choice",
+    "_preview_elevation_projection",
+    "_preview_elevation_source_options",
+    "_refresh_preview_elevation_options",
+    "_set_preview_elevation_filter",
+    "_sync_preview_elevation_state"
+  ],
+  "preview_renderer_unchanged": true,
+  "list_methods_changed": []
+}

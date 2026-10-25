@@ -1,10 +1,13 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, asdict
+from bracing_optimizer.domain.support_common_regions import SupportLongitudinalFrame, SupportJackComparisonFact, project_jack_fact
+from bracing_optimizer.domain.support_projection_numeric import compare_projected_spacing, ProjectedPredicateResult
 from typing import Dict, List, Tuple, Optional
 from collections import Counter, defaultdict
 import random
 import math
+import copy
 
 from bracing_optimizer.domain.material_rules import (
     MaterialRatioTargets,
@@ -13,6 +16,11 @@ from bracing_optimizer.domain.material_rules import (
 )
 from bracing_optimizer.algorithms.solver_search import DEFAULT_SEARCH_POLICY
 from bracing_optimizer.algorithms.cancellation import CancellationToken
+from bracing_optimizer.domain.support_jack_configuration import canonical_jack_regions
+from bracing_optimizer.domain.support_required_joints import (
+    EMPTY_REQUIRED_JOINTS, RequiredJointSetting, validate_required_joints,
+    evaluate_required_joints, local_jack_region, validate_required_joint_target_directions,
+)
 
 # =========================================================
 # dataclass 定義
@@ -24,12 +32,47 @@ class SupportConfig:
     total_length: int
     pile_centers: List[int]
     waler_centers: List[int]
-    target_jack_region: int = 2
+    jack_count: int = 1
+    target_jack_regions: Tuple[int, ...] = (2,)
     material_spec: str = ""
     from_waler_type: str = "Steel"
     to_waler_type: str = "Steel"
     steel_lengths: Optional[List[int]] = None
     shared_layout_group: str = ""
+    required_joints: Tuple[RequiredJointSetting, ...] = EMPTY_REQUIRED_JOINTS
+    required_joint_contexts: Tuple[SupportConfig, ...] = ()
+
+    def __post_init__(self) -> None:
+        self.required_joints = validate_required_joints(self.required_joints)
+        self.required_joints = validate_required_joints(
+            self.required_joints, total_length=self.total_length if any(
+                item.position is not None for item in self.required_joints
+            ) else None,
+        )
+        self.target_jack_regions = canonical_jack_regions(
+            self.jack_count, self.target_jack_regions, require_canonical=True,
+        )
+
+
+@dataclass(frozen=True)
+class JackPlacement:
+    piece_index: int
+    center: float
+    region_id: int
+
+
+SUPPORT_PLACEMENT_CENTER_ABS_TOLERANCE_MM = 1e-9
+REQUIRED_JOINT_SIDE_TARGET_CONFLICT = "REQUIRED_JOINT_SIDE_TARGET_CONFLICT"
+SUPPORT_LAYOUT_ISSUE_ORDER = (
+    "invalid_jack_count", "invalid_jack_length", "invalid_shim_count", "invalid_shim_length",
+    "invalid_shim_placement", "invalid_jack_separation", "invalid_gap", "forbidden_joint", "invalid_steel_length",
+    "missing_required_joint", "invalid_required_joint_kind", "invalid_required_joint_jack_side",
+)
+SUPPORT_LAYOUT_CHECK_ORDER = (
+    "jack_count", "jack_size", "shim_count", "shim_size", "shim_placement", "jack_separation",
+    "gap", "forbidden_joint", "steel_length",
+    "required_joint", "required_joint_jack_side",
+)
 
 
 @dataclass
@@ -38,8 +81,7 @@ class SupportPlan:
     pieces: List[Tuple[str, int]]
     joints: List[int]
     gap: int
-    jack_center: float
-    jack_region_id: int
+    jack_placements: Tuple[JackPlacement, ...]
     score: float
     valid: bool
     pile_centers: List[int] = field(default_factory=list)
@@ -49,6 +91,8 @@ class SupportPlan:
     material_spec: str = ""
     selection_reason: str = ""
     shared_layout_group: str = ""
+    validation_issues: Tuple[SupportValidationIssue, ...] = ()
+    not_evaluable_checks: Tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -57,6 +101,7 @@ class SupportValidationIssue:
 
     code: str
     message: str
+    facts: Dict[str, object] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -68,6 +113,12 @@ class SupportLayoutValidation:
     gap: int
     forbidden_count: int
     legacy_scoring_forbidden_count: int
+    jack_placements: Tuple[JackPlacement, ...] = ()
+    check_statuses: Tuple[Tuple[str, str], ...] = ()
+
+    @property
+    def not_evaluable_checks(self) -> Tuple[str, ...]:
+        return tuple(code for code, status in self.check_statuses if status == "not_evaluable")
 
     @property
     def valid(self) -> bool:
@@ -103,16 +154,95 @@ def configured_steel_lengths(config: SupportConfig) -> List[int]:
     return sorted(configured)
 
 
+def preflight_required_joints(
+    config: SupportConfig, cancellation_token: CancellationToken | None = None,
+    *, required_positions: Optional[Tuple[int, ...]] = None,
+) -> Tuple[SupportValidationIssue, ...]:
+    """Check setting direction, then prove necessary prefix arithmetic."""
+    active = [(slot, item) for slot, item in enumerate(config.required_joints) if item.position is not None]
+    own_positions = {item.position for _, item in active}
+    active.extend((None, RequiredJointSetting(position)) for position in sorted(set(required_positions or ())-own_positions))
+    if not active:
+        return ()
+    validate_required_joints(config.required_joints, total_length=config.total_length)
+    if cancellation_token is not None:
+        cancellation_token.raise_if_cancelled()
+    direction_conflicts = validate_required_joint_target_directions(
+        config.required_joints, config.target_jack_regions, config.pile_centers,
+    )
+    if direction_conflicts:
+        return tuple(SupportValidationIssue(
+            REQUIRED_JOINT_SIDE_TARGET_CONFLICT,
+            f"支撐 {config.support_id}：{conflict.message}",
+            {"support_id": config.support_id, **asdict(conflict)},
+        ) for conflict in direction_conflicts)
+    steel = configured_steel_lengths(config)
+    step = math.gcd(*steel) if steel else 1
+    max_position = max(item.position for _, item in active)
+    reachable = bytearray(max_position // step + 1)
+    reachable[0] = 1
+    increments = [value // step for value in steel]
+    for amount in range(1, len(reachable)):
+        if cancellation_token is not None:
+            cancellation_token.raise_if_cancelled()
+        reachable[amount] = any(amount >= value and reachable[amount-value] for value in increments)
+    issues = []
+    for slot, item in active:
+        if cancellation_token is not None:
+            cancellation_token.raise_if_cancelled()
+        r = item.position
+        label = f"斷點 {slot+1}" if slot is not None else "共用必要接點"
+        common = {"support_id": config.support_id, "slot_index": slot,
+                  "required_position": r, "side": item.jack_side,
+                  "steel_lengths": steel, "jack_length": JACK_LENGTH, "shim_lengths": list(SHIM_LENGTHS)}
+        if r >= config.total_length:
+            issues.append(SupportValidationIssue("REQUIRED_JOINT_UNREACHABLE", f"支撐 {config.support_id} {label}：{r} mm 超出正式長度 {config.total_length} mm。",common))
+            continue
+        hits = [(center, "Column") for center in config.pile_centers if abs(r-center) <= PILE_FORBIDDEN_HALF]
+        hits += [(center, "Beam") for center in config.waler_centers if abs(r-center) <= WALER_FORBIDDEN_HALF]
+        if hits:
+            issues.append(SupportValidationIssue("REQUIRED_JOINT_FORBIDDEN", f"支撐 {config.support_id} {label}：{r} mm 位於 {hits[0][1]} 禁區，不能求解。", {**common, "hits": hits}))
+            continue
+        region = get_jack_region_id(r, config.pile_centers)
+        target_count = config.target_jack_regions.count(region)
+        minimum = target_count if item.jack_side == "inside" else 0
+        maximum = config.jack_count-target_count if item.jack_side == "outside" else config.jack_count
+        possible = False
+        for count in range(minimum, maximum+1):
+            for shim in SHIM_LENGTHS:
+                remainder = r - count * JACK_LENGTH - shim
+                if remainder >= 0 and remainder % step == 0 and reachable[remainder // step]:
+                    possible = True
+                    break
+            if possible:
+                break
+        if not possible:
+            issues.append(SupportValidationIssue("REQUIRED_JOINT_UNREACHABLE", f"支撐 {config.support_id} {label}：{r} mm／{item.jack_side} 無法精確組成，不能求解。可用鋼材 {steel} mm、Jack {JACK_LENGTH} mm、調整塊 {list(SHIM_LENGTHS)} mm（0 表示不用，整支最多一塊）。", {
+                **common, "cut_region": region, "prefix_jack_min": minimum, "prefix_jack_max": maximum,
+            }))
+    return tuple(issues)
+
+
 def get_support_config_key(config: SupportConfig) -> Tuple[object, ...]:
-    return (
+    base = (
         config.total_length,
         tuple(config.pile_centers),
         tuple(config.waler_centers),
-        config.target_jack_region,
+        config.jack_count,
+        config.target_jack_regions,
         normalize_waler_type(config.from_waler_type),
         normalize_waler_type(config.to_waler_type),
         tuple(configured_steel_lengths(config)),
     )
+    if has_required_joint_constraints(config):
+        from bracing_optimizer.algorithms.required_support_search import context_key
+        return base + ("required_joints_nominal_v1", context_key(config))
+    return base
+
+
+def has_required_joint_constraints(config: SupportConfig) -> bool:
+    members = config.required_joint_contexts or (config,)
+    return any(item.position is not None for member in members for item in member.required_joints)
 
 
 def clone_plan_with_support_id(
@@ -126,10 +256,11 @@ def clone_plan_with_support_id(
         pieces=list(plan.pieces),
         joints=list(plan.joints),
         gap=plan.gap,
-        jack_center=plan.jack_center,
-        jack_region_id=plan.jack_region_id,
+        jack_placements=tuple(plan.jack_placements),
         score=plan.score,
         valid=plan.valid,
+        validation_issues=copy.deepcopy(plan.validation_issues),
+        not_evaluable_checks=tuple(plan.not_evaluable_checks),
         pile_centers=list(plan.pile_centers),
         waler_centers=list(plan.waler_centers),
         reason=plan.reason,
@@ -171,19 +302,42 @@ class SupportUnitCandidate:
     unit_id: str
     member_ids: Tuple[str, ...]
     plans: Tuple[SupportPlan, ...]
-    jack_center: float
-    jack_region_id: int
+    jack_placements: Tuple[JackPlacement, ...]
     shared_layout_group: str = ""
+    comparison_facts: Tuple[SupportJackComparisonFact,...] = ()
+    common_projected: bool = False
+
+
+@dataclass(frozen=True)
+class JackComparison:
+    first_piece_index: int
+    second_piece_index: int
+    distance: float
+    first_center: float
+    second_center: float
+    valid: bool
+    first_member_id: str = ""
+    second_member_id: str = ""
+    first_local_center: float | None = None
+    second_local_center: float | None = None
+    first_local_region: int | None = None
+    second_local_region: int | None = None
+    predicate: ProjectedPredicateResult | None = None
 
 
 @dataclass(frozen=True)
 class SupportUnitPairEvaluation:
     first_unit_id: str
     second_unit_id: str
-    distance: float
+    distance: Optional[float]
     valid: bool
     region_difference: int
     region_penalty: float
+    comparisons: Tuple[JackComparison, ...] = ()
+
+    @property
+    def status(self) -> str:
+        return "applicable_comparisons" if self.comparisons else "no_actual_jack_pairs"
 
 
 class SupportUnitAssemblyError(ValueError):
@@ -196,11 +350,35 @@ class SupportUnitAssemblyError(ValueError):
         unit_id: str,
         member_ids: Tuple[str, ...],
         jack_centers: Tuple[float, ...] = (),
+        placement_sequences: Tuple[Tuple[JackPlacement, ...], ...] = (),
     ) -> None:
         self.code = str(code)
         self.unit_id = str(unit_id)
         self.member_ids = tuple(member_ids)
         self.jack_centers = tuple(float(value) for value in jack_centers)
+        self.placement_sequences = placement_sequences
+        self.placement_mismatches = []
+        for lane_index, sequence in enumerate(placement_sequences[1:], start=1):
+            reference = placement_sequences[0]
+            for ordinal in range(max(len(reference), len(sequence))):
+                first = reference[ordinal] if ordinal < len(reference) else None
+                other = sequence[ordinal] if ordinal < len(sequence) else None
+                if first is None or other is None or first.piece_index != other.piece_index or not math.isclose(
+                    first.center, other.center, rel_tol=0.0, abs_tol=SUPPORT_PLACEMENT_CENTER_ABS_TOLERANCE_MM,
+                ):
+                    self.placement_mismatches.append({
+                        "reference_member_id": member_ids[0], "member_id": member_ids[lane_index],
+                        "ordinal": ordinal + 1,
+                        "reference_piece_index": first.piece_index if first is not None else None,
+                        "piece_index": other.piece_index if other is not None else None,
+                        "reference_center": first.center if first is not None else None,
+                        "center": other.center if other is not None else None,
+                    })
+        self.jack_station_difference = max(
+            (abs(first.center - other.center)
+             for sequence in placement_sequences[1:]
+             for first, other in zip(placement_sequences[0], sequence)), default=None,
+        )
         super().__init__(
             f"{self.code}: {self.unit_id} ({', '.join(self.member_ids)})"
         )
@@ -235,8 +413,8 @@ SUPPORT_MATERIAL_CONCENTRATION_WEIGHT = 0.0
 SUPPORT_DEFAULT_SHORT_MATERIAL_RATIO = 38
 SUPPORT_DEFAULT_MID_MATERIAL_RATIO = 40
 SUPPORT_DEFAULT_LONG_MATERIAL_RATIO = 22
-SUPPORT_CANDIDATE_CACHE_SCHEMA_VERSION = 9
-SUPPORT_CANDIDATE_SELECTION_VERSION = "phase1_material_style_v5"
+SUPPORT_CANDIDATE_CACHE_SCHEMA_VERSION = 10
+SUPPORT_CANDIDATE_SELECTION_VERSION = "phase1_material_style_v6"
 SUPPORT_MIN_GAP = 0
 SUPPORT_SHORT_STEEL_THRESHOLD = 4000
 SUPPORT_SHORT_STEEL_PENALTY_WEIGHT = 8000
@@ -325,7 +503,7 @@ def build_support_candidate_cache_key(
             else min_candidates
         )
 
-    return (
+    base = (
         ("schema", SUPPORT_CANDIDATE_CACHE_SCHEMA_VERSION),
         ("solver_search_policy", (
             ("id", str(solver_search_policy_id)),
@@ -336,7 +514,8 @@ def build_support_candidate_cache_key(
             ("total_length", _stable_cache_number(config.total_length)),
             ("pile_centers", tuple(sorted(_stable_number_tuple(config.pile_centers)))),
             ("waler_centers", tuple(sorted(_stable_number_tuple(config.waler_centers)))),
-            ("target_jack_region", int(config.target_jack_region)),
+            ("jack_count", config.jack_count),
+            ("target_jack_regions", config.target_jack_regions),
             ("from_waler_type", normalize_waler_type(config.from_waler_type)),
             ("to_waler_type", normalize_waler_type(config.to_waler_type)),
         )),
@@ -405,6 +584,10 @@ def build_support_candidate_cache_key(
             ),
         )),
     )
+    if has_required_joint_constraints(config):
+        from bracing_optimizer.algorithms.required_support_search import context_key
+        return base + (("required_joint_rules", ("required_joints_nominal_v1", context_key(config))),)
+    return base
 
 
 def jack_center_bucket(
@@ -643,11 +826,34 @@ def select_diverse_length_combinations(
     return selected, diagnostics
 
 
+def placement_centers(plan: SupportPlan) -> Tuple[float, ...]:
+    return tuple(_stable_cache_number(item.center) for item in plan.jack_placements)
+
+
+def placement_bucket_key(
+    plan: SupportPlan,
+    bucket_size: float = SUPPORT_DEFAULT_JACK_CENTER_BUCKET_SIZE,
+) -> object:
+    buckets = tuple((item.region_id, jack_center_bucket(item.center, bucket_size))
+                    for item in plan.jack_placements)
+    # Retain the exact single-Jack bucket semantics and enumeration order.
+    return buckets[0][1] if len(buckets) == 1 else buckets
+
+
+def plan_matches_jack_targets(config: SupportConfig, plan: SupportPlan) -> bool:
+    return tuple(item.region_id for item in plan.jack_placements) == config.target_jack_regions
+
+
+def placement_details(plan: SupportPlan) -> List[Dict[str, object]]:
+    return [{"piece_index": item.piece_index, "center": item.center, "region_id": item.region_id}
+            for item in plan.jack_placements]
+
+
 def _candidate_sort_key(plan: SupportPlan, original_index: int = 0) -> Tuple[object, ...]:
     return (
         float(getattr(plan, "score", 0.0) or 0.0),
-        _stable_cache_number(getattr(plan, "jack_center", 0.0) or 0.0),
-        int(getattr(plan, "jack_region_id", 0) or 0),
+        placement_centers(plan),
+        tuple(item.region_id for item in plan.jack_placements),
         steel_pattern_from_plan(plan),
         tuple(getattr(plan, "pieces", []) or []),
         tuple(getattr(plan, "joints", []) or []),
@@ -662,14 +868,11 @@ def support_candidate_statistics(
 ) -> Dict[str, int]:
     valid_plans = [plan for plan in plans if plan.valid and not plan.reason]
     exact_jack_centers = {
-        _stable_cache_number(getattr(plan, "jack_center", 0.0) or 0.0)
+        placement_centers(plan)
         for plan in valid_plans
     }
     jack_buckets = {
-        jack_center_bucket(
-            getattr(plan, "jack_center", 0.0) or 0.0,
-            jack_center_bucket_size,
-        )
+        placement_bucket_key(plan, jack_center_bucket_size)
         for plan in valid_plans
     }
     steel_patterns = {
@@ -688,10 +891,19 @@ def support_candidate_statistics(
         material_style_from_plan(plan)[1:]
         for plan in valid_plans
     )
+    marginal_centers: Dict[Tuple[int, int], set] = defaultdict(set)
+    for plan in valid_plans:
+        for ordinal, item in enumerate(plan.jack_placements, start=1):
+            marginal_centers[(ordinal, item.region_id)].add(item.center)
     return {
         "valid_candidate_count": len(valid_plans),
         "unique_jack_center_count": len(exact_jack_centers),
         "jack_bucket_count": len(jack_buckets),
+        "jack_marginal_coverage": [
+            {"ordinal": ordinal, "region_id": region, "centers": sorted(centers),
+             "bucket_count": len({jack_center_bucket(center, jack_center_bucket_size) for center in centers})}
+            for (ordinal, region), centers in sorted(marginal_centers.items())
+        ],
         "unique_steel_pattern_count": len(steel_patterns),
         "material_style_count": len(material_styles),
         "max_steel_length_distribution": dict(sorted(max_length_distribution.items())),
@@ -715,7 +927,7 @@ def steel_order_from_plan(plan: SupportPlan) -> Tuple[int, ...]:
 def layout_signature(plan: SupportPlan) -> Tuple[object, ...]:
     return (
         tuple(getattr(plan, "pieces", []) or []),
-        _stable_cache_number(getattr(plan, "jack_center", 0.0) or 0.0),
+        placement_centers(plan),
         tuple(getattr(plan, "joints", []) or []),
         int(getattr(plan, "gap", 0) or 0),
     )
@@ -756,6 +968,8 @@ def assemble_support_unit_candidates(
     candidates_by_member: Dict[str, List[SupportPlan]],
     *,
     require_shared_layout: bool,
+    common_frame: SupportLongitudinalFrame | None = None,
+    projection_diagnostics: Dict[str,int] | None = None,
 ) -> List[SupportUnitCandidate]:
     """Assemble physical Phase 1 plans without pruning shared signatures."""
 
@@ -794,16 +1008,15 @@ def assemble_support_unit_candidates(
 
     if not require_shared_layout:
         member_id = member_ids[0]
-        return [
+        return _project_support_units([
             SupportUnitCandidate(
                 unit_id=str(unit_id),
                 member_ids=(member_id,),
                 plans=(plan,),
-                jack_center=float(plan.jack_center),
-                jack_region_id=int(plan.jack_region_id),
+                jack_placements=tuple(plan.jack_placements),
             )
             for plan in candidates_by_member[member_id]
-        ]
+        ],common_frame,projection_diagnostics)
 
     common_signatures = set(indexed[member_ids[0]])
     for member_id in member_ids[1:]:
@@ -812,21 +1025,23 @@ def assemble_support_unit_candidates(
     assembled = []
     for signature in sorted(common_signatures):
         plans = tuple(indexed[member_id][signature] for member_id in member_ids)
-        jack_centers = tuple(float(plan.jack_center) for plan in plans)
+        jack_centers = tuple(item.center for plan in plans for item in plan.jack_placements)
         if not all(
-            math.isclose(
-                jack_centers[0],
-                value,
-                rel_tol=0.0,
-                abs_tol=1e-9,
+            len(plans[0].jack_placements) == len(plan.jack_placements)
+            and all(
+                first.piece_index == other.piece_index
+                and math.isclose(first.center, other.center, rel_tol=0.0,
+                                 abs_tol=SUPPORT_PLACEMENT_CENTER_ABS_TOLERANCE_MM)
+                for first, other in zip(plans[0].jack_placements, plan.jack_placements)
             )
-            for value in jack_centers[1:]
+            for plan in plans[1:]
         ):
             raise SupportUnitAssemblyError(
                 "SHARED_JACK_INVARIANT_VIOLATION",
                 unit_id=unit_id,
                 member_ids=member_ids,
                 jack_centers=jack_centers,
+                placement_sequences=tuple(tuple(plan.jack_placements) for plan in plans),
             )
         merged_pile_centers = sorted({
             int(round(value))
@@ -844,19 +1059,38 @@ def assemble_support_unit_candidates(
                 unit_id=unit_id,
                 member_ids=member_ids,
             )
-        shared_jack_center = jack_centers[0]
         assembled.append(SupportUnitCandidate(
             unit_id=str(unit_id),
             member_ids=member_ids,
             plans=plans,
-            jack_center=shared_jack_center,
-            jack_region_id=get_jack_region_id(
-                shared_jack_center,
-                merged_pile_centers,
-            ),
+            jack_placements=tuple(JackPlacement(
+                item.piece_index, item.center,
+                get_jack_region_id(item.center, merged_pile_centers),
+            ) for item in plans[0].jack_placements),
             shared_layout_group=next(iter(group_ids)),
         ))
-    return assembled
+    return _project_support_units(assembled,common_frame,projection_diagnostics)
+
+
+def _project_support_units(
+    candidates: List[SupportUnitCandidate],
+    common_frame: SupportLongitudinalFrame | None,
+    diagnostics: Dict[str, int] | None = None,
+) -> List[SupportUnitCandidate]:
+    if common_frame is None:
+        return candidates
+    from dataclasses import replace
+    projected = []
+    if diagnostics is not None:
+        diagnostics.update(input_count=len(candidates))
+    for candidate in candidates:
+        facts = tuple(project_jack_fact(common_frame,candidate.unit_id,plan.support_id,
+            placement.piece_index,placement.center,placement.region_id)
+            for plan in candidate.plans for placement in plan.jack_placements)
+        projected.append(replace(candidate,comparison_facts=facts,common_projected=True))
+    if diagnostics is not None:
+        diagnostics["retained_count"] = len(projected)
+    return projected
 
 
 def jack_shim_order_signature(plan: SupportPlan) -> Tuple[Tuple[int, str, int], ...]:
@@ -896,14 +1130,14 @@ def jack_center_group_diagnostics(
     valid_plans = [plan for plan in plans if plan.valid and not plan.reason]
     groups: Dict[object, List[SupportPlan]] = {}
     for plan in valid_plans:
-        center = _stable_cache_number(getattr(plan, "jack_center", 0.0) or 0.0)
+        center = placement_centers(plan)
         groups.setdefault(center, []).append(plan)
 
     rows: List[Dict[str, object]] = []
     for center in sorted(groups):
         group = sorted(groups[center], key=lambda plan: _candidate_sort_key(plan))
         rows.append({
-            "jack_center": center,
+            "jack_centers": center,
             "candidate_count": len(group),
             "lowest_single_score": float(group[0].score) if group else None,
             "has_no_under_4000_candidate": any(
@@ -1039,7 +1273,7 @@ def _eligible_layout_sort_key(
     steel_order_counts: Optional[Counter] = None,
     jack_center_bucket_size: float = SUPPORT_DEFAULT_JACK_CENTER_BUCKET_SIZE,
 ) -> Tuple[object, ...]:
-    bucket = jack_center_bucket(plan.jack_center, jack_center_bucket_size)
+    bucket = placement_bucket_key(plan, jack_center_bucket_size)
     steel_order = steel_order_from_plan(plan)
     jack_bucket_counts = jack_bucket_counts or Counter()
     steel_order_counts = steel_order_counts or Counter()
@@ -1082,7 +1316,7 @@ def _layout_detail(plan: SupportPlan, *, discarded_stage: str = "", rank: Option
             for kind, length in getattr(plan, "pieces", []) or []
             if str(kind).lower() == "shim"
         ),
-        "jack_center": plan.jack_center,
+        "jack_placements": placement_details(plan),
         "joint_positions": list(plan.joints),
         "remainder": plan.gap,
         "single_score": plan.score,
@@ -1126,7 +1360,7 @@ def select_diverse_eligible_layouts(
     bucket_groups: Dict[int, List[SupportPlan]] = defaultdict(list)
     for plan in sorted_eligible:
         bucket_groups[
-            jack_center_bucket(plan.jack_center, jack_center_bucket_size)
+            placement_bucket_key(plan, jack_center_bucket_size)
         ].append(plan)
 
     for bucket in sorted(bucket_groups):
@@ -1187,7 +1421,7 @@ def select_diverse_eligible_layouts(
         )
 
     current_bucket_counts = Counter(
-        jack_center_bucket(plan.jack_center, jack_center_bucket_size)
+        placement_bucket_key(plan, jack_center_bucket_size)
         for plan in selected
     )
     current_steel_order_counts = Counter(
@@ -1214,7 +1448,7 @@ def select_diverse_eligible_layouts(
             selection_counts=selection_counts,
         ):
             current_bucket_counts[
-                jack_center_bucket(plan.jack_center, jack_center_bucket_size)
+                placement_bucket_key(plan, jack_center_bucket_size)
             ] += 1
             current_steel_order_counts[steel_order_from_plan(plan)] += 1
 
@@ -1276,7 +1510,7 @@ def select_diverse_top_candidates(
     bucket_groups: Dict[int, List[Tuple[int, SupportPlan]]] = {}
     for item in valid_candidates:
         _index, plan = item
-        bucket = jack_center_bucket(plan.jack_center, jack_center_bucket_size)
+        bucket = placement_bucket_key(plan, jack_center_bucket_size)
         bucket_groups.setdefault(bucket, []).append(item)
     bucket_keys = sorted(bucket_groups)
     _round_robin_select(
@@ -1464,15 +1698,8 @@ def print_summary(
 def print_global_summary(solution: GlobalSolution) -> None:
     pattern_summary = pattern_diversity_summary(solution.plans)
     min_jack_distance = getattr(solution, "min_jack_distance", None)
-    if min_jack_distance is None:
-        jack_centers = sorted(float(plan.jack_center) for plan in solution.plans)
-        if len(jack_centers) > 1:
-            min_jack_distance = min(
-                jack_centers[index] - jack_centers[index - 1]
-                for index in range(1, len(jack_centers))
-            )
     min_distance_text = (
-        "無資料" if min_jack_distance is None else f"{float(min_jack_distance):.0f} mm"
+        "不適用" if min_jack_distance is None else f"{float(min_jack_distance):.0f} mm"
     )
     valid_count = sum(plan.valid and not plan.reason for plan in solution.plans)
     single_score_total = float(
@@ -1512,15 +1739,19 @@ def get_joint_positions(pieces: List[Tuple[str, int]]) -> List[int]:
     return positions[1:-1]
 
 
-def get_jack_center(pieces: List[Tuple[str, int]]) -> float:
-    acc = 0
-    for kind, length in pieces:
-        start = acc
-        end = acc + length
-        if kind == "jack":
-            return (start + end) / 2
-        acc = end
-    return -1
+def get_jack_placements(
+    pieces: List[Tuple[str, int]],
+    pile_centers: List[int],
+) -> Tuple[JackPlacement, ...]:
+    """Project all physical Jacks in local piece order, including invalid counts."""
+    placements = []
+    station = 0
+    for index, (kind, length) in enumerate(pieces):
+        if str(kind).lower() == "jack":
+            center = station + length / 2
+            placements.append(JackPlacement(index, center, get_jack_region_id(center, pile_centers)))
+        station += length
+    return tuple(placements)
 
 
 
@@ -1660,11 +1891,11 @@ def _shim_placement_issue(
     jack_count: int,
     shim_indices: List[int],
 ) -> Optional[SupportValidationIssue]:
-    if jack_count != 1 or len(shim_indices) != 1:
+    if jack_count != config.jack_count or len(shim_indices) != 1:
         return None
 
     shim_index = shim_indices[0]
-    jack_index = next(
+    jack_indices = tuple(
         index
         for index, (kind, _length) in enumerate(pieces)
         if str(kind).lower() == "jack"
@@ -1679,13 +1910,14 @@ def _shim_placement_issue(
     elif to_rc:
         valid = shim_index == len(pieces) - 1
     else:
-        valid = abs(shim_index - jack_index) == 1
+        valid = any(abs(shim_index - index) == 1 for index in jack_indices)
 
     if valid:
         return None
     return SupportValidationIssue(
         code="invalid_shim_placement",
         message="Shim 位置不符合 Waler 類型規則",
+        facts={"piece_index": shim_index, "jack_indices": list(jack_indices)},
     )
 
 
@@ -1699,6 +1931,19 @@ def validate_support_layout(
     facts and legacy scoring inputs are always calculated.
     """
 
+    # A zero Shim denotes absence, not a physical zero-length piece.
+    pieces = [piece for piece in pieces if not (
+        str(piece[0]).lower() == "shim" and type(piece[1]) is int and piece[1] == 0
+    )]
+    if any(
+        str(kind).lower() not in {"steel", "jack", "shim"}
+        or isinstance(length, bool)
+        or not isinstance(length, (int, float))
+        or not math.isfinite(length)
+        or length <= 0
+        for kind, length in pieces
+    ):
+        raise ValueError("Support pieces 必須使用已知類型與有限正長度。")
     total_used = sum(length for _, length in pieces)
     gap = config.total_length - total_used
     jack_count = sum(
@@ -1718,9 +1963,10 @@ def validate_support_layout(
     jack_issue = (
         SupportValidationIssue(
             code="invalid_jack_count",
-            message="千斤頂數量不是 1",
+            message=f"千斤頂數量不是 {config.jack_count}",
+            facts={"expected_count": config.jack_count, "actual_count": jack_count},
         )
-        if jack_count != 1
+        if jack_count != config.jack_count
         else None
     )
     invalid_jack_size_issues = tuple(
@@ -1730,10 +1976,11 @@ def validate_support_layout(
                 f"千斤頂長度不合法: {length} mm"
                 f"（應為 {JACK_LENGTH} mm）"
             ),
+            facts={"piece_index": index, "length": length},
         )
-        for length in sorted(
-            length
-            for kind, length in pieces
+        for length, index in sorted(
+            (length, index)
+            for index, (kind, length) in enumerate(pieces)
             if str(kind).lower() == "jack" and length != JACK_LENGTH
         )
     )
@@ -1741,6 +1988,7 @@ def validate_support_layout(
         SupportValidationIssue(
             code="invalid_shim_count",
             message="非零 Shim 數量超過 1",
+            facts={"actual_count": len(shim_indices)},
         )
         if len(shim_indices) > 1
         else None
@@ -1749,10 +1997,11 @@ def validate_support_layout(
         SupportValidationIssue(
             code="invalid_shim_length",
             message=f"Shim 長度不合法: {length} mm",
+            facts={"piece_index": index, "length": length},
         )
-        for length in sorted(
-            length
-            for kind, length in pieces
+        for length, index in sorted(
+            (length, index)
+            for index, (kind, length) in enumerate(pieces)
             if str(kind).lower() == "shim"
             and length != 0
             and length not in SHIM_LENGTHS
@@ -1772,6 +2021,7 @@ def validate_support_layout(
         SupportValidationIssue(
             code="invalid_gap",
             message=f"餘長(mm) 不合法: {gap}",
+            facts={"gap": gap},
         )
         if not (SUPPORT_MIN_GAP <= gap <= MAX_GAP)
         else None
@@ -1780,6 +2030,7 @@ def validate_support_layout(
         SupportValidationIssue(
             code="forbidden_joint",
             message=f"{forbidden_count} 個接頭落入禁止區",
+            facts={"count": forbidden_count, "hits": [list(hit) for hit in forbidden_piece_joint_hits(pieces, config)]},
         )
         if forbidden_count > 0
         else None
@@ -1789,15 +2040,47 @@ def validate_support_layout(
         SupportValidationIssue(
             code="invalid_steel_length",
             message=f"鋼材長度不合法: {length}",
+            facts={"piece_index": index, "length": length},
         )
-        for length in sorted(
-            length
-            for kind, length in pieces
+        for length, index in sorted(
+            (length, index)
+            for index, (kind, length) in enumerate(pieces)
             if str(kind).lower() == "steel"
             and length not in allowed_steel_lengths
         )
     )
 
+    placements = get_jack_placements(pieces, config.pile_centers)
+    separation_issue = None
+    if len(placements) == 2:
+        first_index, second_index = (item.piece_index for item in placements)
+        separated = any(
+            str(kind).lower() == "steel" and length in allowed_steel_lengths
+            for kind, length in pieces[first_index + 1:second_index]
+        )
+        if not separated:
+            separation_issue = SupportValidationIssue(
+                "invalid_jack_separation", "兩個千斤頂之間缺少合法鋼材",
+                {"jack_indices": [first_index, second_index]},
+            )
+    placement_status = (
+        "not_applicable" if not shim_indices else
+        "not_evaluable" if jack_count != config.jack_count or len(shim_indices) != 1 else
+        "fail" if placement_issue else "pass"
+    )
+    separation_status = (
+        "fail" if separation_issue else "pass" if len(placements) == 2 else
+        "not_evaluable" if config.jack_count == 2 or jack_count != config.jack_count else
+        "not_applicable"
+    )
+    required_evaluation = (
+        evaluate_required_joints(config.required_joints, pieces, config.pile_centers, config.total_length)
+        if any(item.position is not None for item in config.required_joints) else None
+    )
+    required_issues = tuple(
+        SupportValidationIssue(item.code, item.message, item.facts)
+        for item in (*required_evaluation.joint_issues, *required_evaluation.side_issues)
+    ) if required_evaluation else ()
     ordered_issues = tuple(
         issue
         for issue in (
@@ -1806,9 +2089,11 @@ def validate_support_layout(
             shim_count_issue,
             *invalid_shim_size_issues,
             placement_issue,
+            separation_issue,
             gap_issue,
             forbidden_issue,
             *invalid_steel_issues,
+            *required_issues,
         )
         if issue is not None
     )
@@ -1825,9 +2110,11 @@ def validate_support_layout(
             issue
             for issue in (
                 placement_issue,
+                separation_issue,
                 gap_issue,
                 forbidden_issue,
                 *invalid_steel_issues,
+                *required_issues,
             )
             if issue is not None
         )
@@ -1838,6 +2125,22 @@ def validate_support_layout(
         gap=gap,
         forbidden_count=forbidden_count,
         legacy_scoring_forbidden_count=legacy_forbidden_count,
+        jack_placements=placements,
+        check_statuses=(
+            ("jack_count", "fail" if jack_issue else "pass"),
+            ("jack_size", "not_applicable" if not placements else "fail" if invalid_jack_size_issues else "pass"),
+            ("shim_count", "fail" if shim_count_issue else "pass"),
+            ("shim_size", "not_applicable" if not shim_indices else "fail" if invalid_shim_size_issues else "pass"),
+            ("shim_placement", placement_status),
+            ("jack_separation", separation_status),
+            ("gap", "fail" if gap_issue else "pass"),
+            ("forbidden_joint", "not_applicable" if len(pieces) < 2 else "fail" if forbidden_issue else "pass"),
+            ("steel_length", "not_applicable" if not any(kind == "steel" for kind, _ in pieces) else "fail" if invalid_steel_issues else "pass"),
+        ) + ((
+            ("required_joint", "fail" if required_evaluation.joint_issues else "pass"),
+            ("required_joint_jack_side", "fail" if required_evaluation.side_issues else
+             "pass" if any(item["status"] == "pass" for item in required_evaluation.facts) else "not_applicable"),
+        ) if required_evaluation else ()),
     )
 
 
@@ -1850,13 +2153,14 @@ def evaluate_single_support(
     pieces: List[Tuple[str, int]],
     allow_invalid: bool = False
 ) -> SupportPlan:
+    pieces = [piece for piece in pieces if not (
+        str(piece[0]).lower() == "shim" and type(piece[1]) is int and piece[1] == 0
+    )]
     total_used = sum(length for _, length in pieces)
     gap = config.total_length - total_used
 
     joints = get_joint_positions(pieces)
     jack_count = sum(1 for kind, _ in pieces if kind == "jack")
-    jack_center = get_jack_center(pieces)
-    jack_region_id = get_jack_region_id(jack_center, config.pile_centers)
 
     validation = validate_support_layout(config, pieces)
     forbidden_count = validation.legacy_scoring_forbidden_count
@@ -1866,7 +2170,8 @@ def evaluate_single_support(
     )
 
     legacy_valid_for_scoring = (
-        jack_count == 1
+        jack_count == config.jack_count
+        and not any(issue.code == "invalid_jack_separation" for issue in validation.issues)
         and not has_size_issue
         and SUPPORT_MIN_GAP <= gap <= MAX_GAP
         and forbidden_count == 0
@@ -1875,6 +2180,9 @@ def evaluate_single_support(
             for kind, length in pieces
         )
     )
+    new_required_codes = {"missing_required_joint", "invalid_required_joint_kind", "invalid_required_joint_jack_side"}
+    if validation.issues and all(issue.code in new_required_codes for issue in validation.issues):
+        legacy_valid_for_scoring = False
 
     # -----------------------------
     # 軟限制評分：分數越小越好
@@ -1893,10 +2201,13 @@ def evaluate_single_support(
     score += gap_penalty
 
     # jack 不希望在端部區域
-    jack_edge_penalty = 0
-    if jack_center < SUPPORT_JACK_EDGE_CLEARANCE or jack_center > config.total_length - SUPPORT_JACK_EDGE_CLEARANCE:
-        jack_edge_penalty = SUPPORT_JACK_EDGE_PENALTY
-        score += jack_edge_penalty
+    jack_edge_penalty = sum(
+        SUPPORT_JACK_EDGE_PENALTY
+        for placement in validation.jack_placements
+        if placement.center < SUPPORT_JACK_EDGE_CLEARANCE
+        or placement.center > config.total_length - SUPPORT_JACK_EDGE_CLEARANCE
+    )
+    score += jack_edge_penalty
 
     invalid_penalty = 0
     if not legacy_valid_for_scoring:
@@ -1921,10 +2232,11 @@ def evaluate_single_support(
         pieces=pieces,
         joints=joints,
         gap=gap,
-        jack_center=jack_center,
-        jack_region_id=jack_region_id,
+        jack_placements=validation.jack_placements,
         score=score,
         valid=validation.valid or allow_invalid,
+        validation_issues=validation.issues,
+        not_evaluable_checks=validation.not_evaluable_checks,
         pile_centers=list(config.pile_centers),
         waler_centers=list(config.waler_centers),
         reason=validation.reason,
@@ -1961,6 +2273,7 @@ def calculate_length_combination_prescore(
     steel_lengths: List[int],
     shim: int,
     gap: int,
+    jack_count: int = 1,
 ) -> float:
     """Score a material combination with the known single-support rules.
 
@@ -1972,7 +2285,7 @@ def calculate_length_combination_prescore(
         for length in steel_lengths
         if int(length) < SUPPORT_SHORT_STEEL_THRESHOLD
     )
-    piece_count = len(steel_lengths) + 1 + (1 if int(shim) > 0 else 0)
+    piece_count = len(steel_lengths) + jack_count + (1 if int(shim) > 0 else 0)
     joint_count = max(0, piece_count - 1)
     return float(
         short_steel_count * SUPPORT_SHORT_STEEL_PENALTY_WEIGHT
@@ -2020,7 +2333,7 @@ def generate_length_combinations_dp(
       ...
     ]
     """
-    max_steel_sum = config.total_length - JACK_LENGTH - min(SHIM_LENGTHS)
+    max_steel_sum = config.total_length - config.jack_count * JACK_LENGTH - min(SHIM_LENGTHS)
     if max_steel_sum < 0:
         return []
 
@@ -2052,6 +2365,7 @@ def generate_length_combinations_dp(
                     list(new_seq),
                     shim=0,
                     gap=TARGET_GAP,
+                    jack_count=config.jack_count,
                 )
                 updated.append((new_score, new_seq, new_short))
 
@@ -2064,7 +2378,7 @@ def generate_length_combinations_dp(
         if cancellation_token is not None:
             cancellation_token.raise_if_cancelled()
         for gap in range(SUPPORT_MIN_GAP, MAX_GAP + 1):
-            steel_target = config.total_length - JACK_LENGTH - shim - gap
+            steel_target = config.total_length - config.jack_count * JACK_LENGTH - shim - gap
             if steel_target < 0:
                 continue
 
@@ -2078,6 +2392,7 @@ def generate_length_combinations_dp(
                     list(seq),
                     shim=shim,
                     gap=gap,
+                    jack_count=config.jack_count,
                 )
                 results.append({
                     "steel_lengths": list(seq),
@@ -2163,6 +2478,7 @@ def generate_waler_rule_layouts(
     config: SupportConfig,
     steel_pieces: List[Tuple[str, int]],
     shim: int,
+    cancellation_token: CancellationToken | None = None,
 ) -> List[List[Tuple[str, int]]]:
     """Generate only layouts permitted by the waler construction rule.
 
@@ -2176,6 +2492,8 @@ def generate_waler_rule_layouts(
     either contact face, so both terminal alternatives are generated.
     """
 
+    if config.jack_count == 2:
+        return _generate_dual_jack_layouts(config, steel_pieces, shim, cancellation_token)
     jack = ("jack", JACK_LENGTH)
     shim_piece = ("shim", int(shim))
     steel = list(steel_pieces)
@@ -2220,6 +2538,44 @@ def generate_waler_rule_layouts(
     return list(unique.values())
 
 
+def _generate_dual_jack_layouts(
+    config: SupportConfig,
+    steel: List[Tuple[str, int]],
+    shim: int,
+    cancellation_token: CancellationToken | None,
+) -> List[List[Tuple[str, int]]]:
+    """Insert two distinct Jack boundaries separated by purchasable Steel."""
+    layouts = {}
+    allowed = set(configured_steel_lengths(config))
+    from_rc = normalize_waler_type(config.from_waler_type) == "RC"
+    to_rc = normalize_waler_type(config.to_waler_type) == "RC"
+    for first in range(len(steel)):
+        if cancellation_token is not None:
+            cancellation_token.raise_if_cancelled()
+        for second in range(first + 1, len(steel) + 1):
+            if not any(kind == "steel" and length > 0 and length in allowed
+                       for kind, length in steel[first:second]):
+                continue
+            base = []
+            for index in range(len(steel) + 1):
+                if index in (first, second):
+                    base.append(("jack", JACK_LENGTH))
+                if index < len(steel):
+                    base.append(steel[index])
+            if shim == 0:
+                layouts.setdefault(tuple(base), base)
+                continue
+            if from_rc or to_rc:
+                positions = ([0] if from_rc else []) + ([len(base)] if to_rc else [])
+            else:
+                positions = [position for index, (kind, _) in enumerate(base) if kind == "jack"
+                             for position in (index, index + 1)]
+            for position in positions:
+                layout = base[:position] + [("shim", shim)] + base[position:]
+                layouts.setdefault(tuple(layout), layout)
+    return list(layouts.values())
+
+
 def beam_search_layout(
     config: SupportConfig,
     steel_lengths: List[int],
@@ -2246,7 +2602,7 @@ def beam_search_layout(
         if cancellation_token is not None:
             cancellation_token.raise_if_cancelled()
         steel_pieces = [("steel", length) for length in order]
-        for pieces in generate_waler_rule_layouts(config, steel_pieces, shim):
+        for pieces in generate_waler_rule_layouts(config, steel_pieces, shim, cancellation_token):
             key = tuple(pieces)
             if key in seen:
                 continue
@@ -2259,7 +2615,7 @@ def beam_search_layout(
         for plan in candidates
         if plan.valid
         and not plan.reason
-        and plan.jack_region_id == config.target_jack_region
+        and plan_matches_jack_targets(config, plan)
     ]
     no_under_eligible_count = sum(
         1
@@ -2282,7 +2638,7 @@ def beam_search_layout(
     target_region_mismatch_count = sum(
         plan.valid
         and not plan.reason
-        and plan.jack_region_id != config.target_jack_region
+        and not plan_matches_jack_targets(config, plan)
         for plan in candidates
     )
     discarded_legal_target_count = max(0, len(eligible_layouts) - len(selected_layouts))
@@ -2309,6 +2665,15 @@ def beam_search_layout(
             "complete_legal_layout_count": int(complete_legal_layout_count),
             "target_region_legal_layout_count": len(eligible_layouts),
             "target_region_mismatch_count": int(target_region_mismatch_count),
+            "target_region_mismatches_by_slot": [
+                {"target_slot": slot + 1, "target_region": target,
+                 "actual_region_counts": dict(sorted(Counter(
+                     plan.jack_placements[slot].region_id
+                     for plan in candidates if plan.valid and not plan.reason
+                     and plan.jack_placements[slot].region_id != target
+                 ).items()))}
+                for slot, target in enumerate(config.target_jack_regions)
+            ],
             "invalid_reason_counts": dict(invalid_reason_counts),
             "target_region_legal_no_under_4000_count": int(no_under_eligible_count),
             "selected_by_max_layouts_per_combo_count": len(selected_layouts),
@@ -2346,7 +2711,7 @@ def beam_search_layout(
             0,
         ) + discarded_legal_target_count
         diagnostics["region_matched"] = diagnostics.get("region_matched", 0) + sum(
-            plan.jack_region_id == config.target_jack_region
+            plan_matches_jack_targets(config, plan)
             for plan in candidates
         )
         diagnostics["valid_before_region"] = diagnostics.get("valid_before_region", 0) + complete_legal_layout_count
@@ -2538,6 +2903,17 @@ def generate_single_support_candidates(
     final_candidate_count = max(0, int(final_candidate_count))
     jack_center_bucket(jack_center=0, bucket_size=jack_center_bucket_size)
 
+    if has_required_joint_constraints(config):
+        from bracing_optimizer.algorithms.required_support_search import generate_required_candidates
+        return generate_required_candidates(
+            config, max_combinations=max_length_combinations, final_count=final_candidate_count,
+            beam_width=beam_width, max_layouts=max_layouts_per_combo,
+            selection_strategy=length_combination_selection_strategy,
+            bucket_size=jack_center_bucket_size, bucket_quota=min_candidates_per_jack_bucket,
+            style_quota=min_candidates_per_material_style, no_short_quota=min_retained_no_under_4000_candidates,
+            diagnostics_out=diagnostics_out, cancellation_token=cancellation_token,
+        )
+
     combination_diagnostics: Dict[str, object] = {}
     combinations = generate_length_combinations_dp(
         config,
@@ -2588,7 +2964,7 @@ def generate_single_support_candidates(
         diagnostics["layouts_retained"] = diagnostics.get("layouts_retained", 0) + len(layouts)
 
         for plan in layouts:
-            if plan.jack_region_id != config.target_jack_region:
+            if not plan_matches_jack_targets(config, plan):
                 continue
             diagnostics["region_matched_retained"] = diagnostics.get("region_matched_retained", 0) + 1
             key = tuple(plan.pieces)
@@ -2599,10 +2975,7 @@ def generate_single_support_candidates(
             if plan.valid and not plan.reason:
                 valid_count += 1
                 jack_center_buckets.add(
-                    jack_center_bucket(
-                        plan.jack_center,
-                        jack_center_bucket_size,
-                    )
+                    placement_bucket_key(plan, jack_center_bucket_size)
                 )
                 if not any(
                     str(kind).lower() == "steel"
@@ -2786,11 +3159,12 @@ def summarize_global_solution_scores(
     for previous, current in zip(units, units[1:]):
         evaluation = evaluate_support_unit_pair(previous, current)
         pair_evaluations.append(evaluation)
-        min_jack_distance = (
-            evaluation.distance
-            if min_jack_distance is None
-            else min(min_jack_distance, evaluation.distance)
-        )
+        if evaluation.distance is not None:
+            min_jack_distance = (
+                evaluation.distance
+                if min_jack_distance is None
+                else min(min_jack_distance, evaluation.distance)
+            )
         if not evaluation.valid:
             valid_pairs = False
         else:
@@ -2959,7 +3333,7 @@ def _beam_state_snapshot(
             scores.append(float(state[1]))
         if plans:
             terminal_jack_counts[
-                _stable_cache_number(plans[-1].jack_center)
+                placement_centers(plans[-1])
             ] += 1
         under_4000_distribution[count_under_4000_steel_in_plans(plans)] += 1
         pattern_summary = pattern_diversity_summary(plans)
@@ -2982,9 +3356,9 @@ def _beam_state_snapshot(
         "best_state_score": min(scores, default=None),
         "worst_state_score": max(scores, default=None),
         "terminal_jack_center_count": len(terminal_jack_counts),
-        "terminal_jack_center_distribution": dict(
-            sorted(terminal_jack_counts.items())
-        ),
+        "terminal_jack_center_distribution": {
+            str(centers): count for centers, count in sorted(terminal_jack_counts.items())
+        },
         "under_4000_state_distribution": dict(
             sorted(under_4000_distribution.items())
         ),
@@ -3013,6 +3387,17 @@ def _finalize_phase2_diagnostics(diagnostics: Dict[str, object]) -> None:
     diagnostics["final_unique_solution_count"] = int(
         final_step.get("unique_plan_signature_count", 0) or 0
     )
+
+
+def global_spacing_status(solution: GlobalSolution) -> str:
+    """Summarize a current evaluation without inventing a distance for empty pairs."""
+    if solution.min_jack_distance is not None:
+        return "applicable_comparisons"
+    identities = {
+        ("group", getattr(plan, "shared_layout_group", "")) if getattr(plan, "shared_layout_group", "") else ("support", plan.support_id)
+        for plan in solution.plans
+    }
+    return "no_neighbor" if len(identities) < 2 else "no_actual_jack_pairs"
 
 
 def global_solution_result_summary(solution: GlobalSolution) -> Dict[str, object]:
@@ -3058,6 +3443,7 @@ def global_solution_result_summary(solution: GlobalSolution) -> Dict[str, object
         "distinct_material_spec_count": len(material_specs),
         **pattern_diversity_summary(plans),
         "min_adjacent_jack_distance": min_distance,
+        "spacing_status": global_spacing_status(solution),
         "min_adjacent_jack_distance_margin": (
             None
             if min_distance is None
@@ -3070,25 +3456,30 @@ def evaluate_support_unit_pair(
     previous: SupportUnitCandidate,
     current: SupportUnitCandidate,
 ) -> SupportUnitPairEvaluation:
-    """Apply the one shared spacing/region rule to one external boundary."""
+    """Compare every physical Jack pair across one external unit boundary."""
 
-    distance = abs(float(previous.jack_center) - float(current.jack_center))
-    valid = distance >= MIN_JACK_DISTANCE_BETWEEN_SUPPORTS
-    region_difference = abs(
-        int(previous.jack_region_id) - int(current.jack_region_id)
-    )
-    region_penalty = (
-        float(SUPPORT_JACK_REGION_PENALTY_WEIGHT * region_difference)
-        if valid
-        else 0.0
-    )
+    if not previous.common_projected or not current.common_projected:
+        raise SupportUnitAssemblyError("COMMON_COMPARISON_CONTRACT_MISSING",unit_id=previous.unit_id,
+            member_ids=previous.member_ids+current.member_ids)
+    comparisons = []
+    for first in previous.comparison_facts:
+        for second in current.comparison_facts:
+            result = compare_projected_spacing(first.station,second.station)
+            comparisons.append(JackComparison(first.piece_index,second.piece_index,
+                result.materialized_value,first.common_center,second.common_center,bool(result.verdict),
+                first.member_id,second.member_id,first.local_center,second.local_center,
+                first.local_region,second.local_region,result))
+    comparisons = tuple(comparisons)
+    distance = min((item.distance for item in comparisons), default=None)
+    valid = all(item.valid for item in comparisons)
     return SupportUnitPairEvaluation(
         first_unit_id=previous.unit_id,
         second_unit_id=current.unit_id,
         distance=distance,
         valid=valid,
-        region_difference=region_difference,
-        region_penalty=region_penalty,
+        region_difference=0,
+        region_penalty=0.0,
+        comparisons=comparisons,
     )
 
 
@@ -3111,8 +3502,7 @@ def _normal_unit_from_plan(plan: SupportPlan) -> SupportUnitCandidate:
         unit_id=str(plan.support_id),
         member_ids=(str(plan.support_id),),
         plans=(plan,),
-        jack_center=float(plan.jack_center),
-        jack_region_id=int(plan.jack_region_id),
+        jack_placements=tuple(plan.jack_placements),
         shared_layout_group=str(
             getattr(plan, "shared_layout_group", "") or ""
         ).strip(),
@@ -3232,11 +3622,16 @@ def _unit_pair_snapshots(
             "second_unit_id": evaluation.second_unit_id,
             "first_member_ids": list(first.member_ids),
             "second_member_ids": list(second.member_ids),
+            "first_jack_placements": [fact.to_diagnostics() for fact in first.comparison_facts],
+            "second_jack_placements": [fact.to_diagnostics() for fact in second.comparison_facts],
+            "shared_context": {"first": first.shared_layout_group, "second": second.shared_layout_group},
             "distance": evaluation.distance,
             "minimum_distance": MIN_JACK_DISTANCE_BETWEEN_SUPPORTS,
             "valid": evaluation.valid,
             "region_difference": evaluation.region_difference,
             "region_penalty": evaluation.region_penalty,
+            "status": evaluation.status,
+            "comparisons": [asdict(item) for item in evaluation.comparisons],
         })
     return snapshots
 
@@ -3248,8 +3643,7 @@ def _unit_diagnostic_snapshot(
         "unit_id": unit.unit_id,
         "member_ids": list(unit.member_ids),
         "shared_layout_group": unit.shared_layout_group,
-        "jack_center": unit.jack_center,
-        "jack_region_id": unit.jack_region_id,
+        "jack_placements": [fact.to_diagnostics() for fact in unit.comparison_facts],
     }
 
 
@@ -3551,8 +3945,7 @@ def build_global_solution(
                 }
                 for plan in unit.plans
             ],
-            "jack_center": unit.jack_center,
-            "jack_region_id": unit.jack_region_id,
+            "jack_placements": placement_details(unit),
         }
         for index, unit in zip(best_candidate_indices, best_units)
     ]
@@ -3613,33 +4006,24 @@ def fallback_global_solution(
 # =========================================================
 # 輸出工具
 
+def get_jack_region_count(pile_centers: List[int]) -> int:
+    """Number of local region labels in the established pile partition."""
+    return len(pile_centers) + 1
+
+
 def get_jack_region_id(jack_center: float, pile_centers: List[int]) -> int:
     """根據 pile_centers 定義區域，確定 jack_center 所在的區間。
 
     無樁時回傳 1；若 jack_center < 0 回傳 -1。
     區域編號從 1 開始。
     """
-    if jack_center < 0:
-        return -1
-
-    if not pile_centers:
-        return 1
-
-    sorted_piles = sorted(pile_centers)
-    if jack_center < sorted_piles[0]:
-        return 1
-
-    for i in range(len(sorted_piles) - 1):
-        if sorted_piles[i] <= jack_center < sorted_piles[i + 1]:
-            return i + 2
-
-    return len(sorted_piles) + 1
+    return local_jack_region(jack_center, pile_centers)
 
 
 def print_plan(plan: SupportPlan) -> None:
     pieces_str = format_pieces_for_display(plan.pieces)
     valid_str = "是" if plan.valid and not plan.reason else "否"
-    log(f"    分數: {plan.score:.1f} | 合法: {valid_str} | 餘長(mm): {plan.gap} | 千斤頂: {plan.jack_center:.1f} | 區域: {plan.jack_region_id}")
+    log(f"    分數: {plan.score:.1f} | 合法: {valid_str} | 餘長(mm): {plan.gap} | 千斤頂: {placement_centers(plan)} | 區域: {tuple(item.region_id for item in plan.jack_placements)}")
     log(f"      材料規格: {str(plan.material_spec or '').strip()}")
     log(f"      片段: [{pieces_str}]")
     if plan.reason:
@@ -3651,7 +4035,7 @@ def format_plan_compact(plan: SupportPlan) -> str:
     valid_str = "是" if plan.valid and not plan.reason else "否"
     base = (
         f"分數:{plan.score:.1f} | 合法:{valid_str} | 餘長(mm):{plan.gap} | "
-        f"千斤頂:{plan.jack_center:.1f} | 區域:{plan.jack_region_id} | "
+        f"千斤頂:{placement_centers(plan)} | 區域:{tuple(item.region_id for item in plan.jack_placements)} | "
         f"材料規格:{str(plan.material_spec or '').strip()} | 片段:[{pieces_str}]"
     )
     if plan.reason:

@@ -1,3 +1,4 @@
+from tests.elevation_fixtures import same_plane_project
 import copy
 import unittest
 
@@ -12,7 +13,7 @@ from bracing_optimizer.application.solver_input_builder import SupportInputBuild
 class ProjectDomainTests(unittest.TestCase):
     @staticmethod
     def model() -> ProjectDataModel:
-        return ProjectDataModel(
+        return same_plane_project(
             struts=[{
                 "StrutID": "S1",
                 "StartX": 0,
@@ -62,7 +63,7 @@ class ProjectDomainTests(unittest.TestCase):
         self.assertEqual(config.waler_centers, [4800])
 
     def test_strict_domain_projection_rejects_duplicate_entity_ids(self):
-        model = ProjectDataModel(
+        model = same_plane_project(
             walers=[
                 {"WalerID": "W1"},
                 {"WalerID": "W1"},

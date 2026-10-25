@@ -294,6 +294,12 @@ def _select_state(state, member_id):
 
 
 class DxfReviewPhase3LayoutTests(unittest.TestCase):
+    def test_problem_detail_uses_human_type_heading_not_diagnostic_code_heading(self):
+        source = inspect.getsource(DXFImportDialog._build_phase3_issue_section)
+
+        self.assertIn('(\"code\", \"類型\"', source)
+        self.assertNotIn('(\"code\", \"代碼\"', source)
+
     def test_waler_formalization_uses_only_selected_repair_eligible_subject(self):
         build_source = inspect.getsource(DXFImportDialog._build_phase3_modification_tools)
         self.assertIn('text="圍令正式化"', build_source)
@@ -1532,6 +1538,21 @@ class DxfReviewPhase3LayoutTests(unittest.TestCase):
         self.assertEqual(labels[-1], "構件長度（mm）")
         self.assertNotIn("構件寬度（mm）", labels)
 
+    def test_imported_strut_shows_unset_required_joints_without_changing_data(self):
+        dialog = DXFImportDialog.__new__(DXFImportDialog)
+        member = _strut("S1")
+        project_row_before = copy.deepcopy(member.to_project_row())
+
+        rows = dict(dialog._engineering_data_rows(member))
+
+        self.assertEqual(rows["斷點設定"], "未設定斷點")
+        self.assertEqual(member.to_project_row(), project_row_before)
+        self.assertEqual(project_row_before["RequiredJoints"], [
+            {"position": None, "jack_side": "any"},
+            {"position": None, "jack_side": "any"},
+            {"position": None, "jack_side": "any"},
+        ])
+
     def test_brace_and_corner_brace_engineering_rows_show_source_width(self):
         dialog = DXFImportDialog.__new__(DXFImportDialog)
 
@@ -2473,6 +2494,78 @@ class CornerBraceRepairButtonStateTests(unittest.TestCase):
         self.assertIn("candidate.positional_anchor", projection_source)
         self.assertNotIn("plan_corner_brace_repair", selection_source)
         self.assertNotIn("eligible_repair_references", selection_source)
+
+
+class DxfReviewMemberListLayoutGuiTests(unittest.TestCase):
+    def test_complete_member_tree_fills_frame_without_filter_row(self):
+        import tempfile
+        import tkinter as tk
+        from pathlib import Path
+        from tkinter import ttk
+
+        from dxf_import.importer import DXFImporter
+        from dxf_import.review_workflow import DXFReviewWorkflow
+        from tests.test_dxf_waler_level_groups import SPECS, write_fixture
+
+        try:
+            root = tk.Tk()
+        except tk.TclError as exc:
+            self.skipTest(f"Tk display unavailable: {exc}")
+        self.addCleanup(root.destroy)
+        root.withdraw()
+        callback_errors = []
+        root.report_callback_exception = lambda *error: callback_errors.append(error)
+
+        def cancel_callbacks():
+            for identifier in root.tk.call("after", "info"):
+                root.after_cancel(identifier)
+
+        self.addCleanup(cancel_callbacks)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "groups.dxf"
+            write_fixture(path, failed=True)
+            workflow = DXFReviewWorkflow(DXFImporter(path), file_path=path, material_specs=SPECS)
+            workflow.recognize({"A": "waler", "B": "waler_secondary", "F": "waler", "S": "strut"})
+            with patch.object(DXFImportDialog, "_ui_state_path", return_value=Path(directory) / "ui.json"):
+                dialog = DXFImportDialog(
+                    root, path, initial_state=workflow.serialize_review_state(),
+                    initial_world_result=workflow.world_result, material_specs=SPECS, resume_review=True,
+                )
+                root.update()
+                tree = dialog.member_tree
+                frame = tree.master
+                children = frame.winfo_children()
+                self.assertEqual(len(children), 2)
+                scrollbar = next(widget for widget in children if isinstance(widget, ttk.Scrollbar))
+                self.assertEqual(frame.grid_size(), (2, 1))
+                self.assertEqual(int(tree.grid_info()["row"]), 0)
+                self.assertEqual(int(scrollbar.grid_info()["row"]), 0)
+                self.assertEqual(int(frame.grid_rowconfigure(0)["weight"]), 1)
+                self.assertEqual(frame.winfo_width(), 260)
+                self.assertTrue(tree.winfo_ismapped())
+                self.assertTrue(scrollbar.winfo_ismapped())
+                self.assertEqual(tree.winfo_y(), scrollbar.winfo_y())
+                self.assertGreater(tree.winfo_height(), 100)
+                self.assertTrue(tree.cget("yscrollcommand"))
+                self.assertTrue(scrollbar.cget("command"))
+                self.assertEqual(set(dialog.review_item_by_tree_iid.values()),
+                                 {item.key for item in dialog.review_items})
+                tree.item("group_waler", open=False)
+                self.assertFalse(tree.item("group_waler", "open"))
+                tree.item("group_waler", open=True)
+                iid = dialog.member_tree_iid_by_member_id["W2"]
+                tree.selection_set(iid)
+                tree.see(iid)
+                root.update()
+                self.assertEqual(dialog.selected_review_item_key, dialog.review_item_by_tree_iid[iid])
+                self.assertIn("第二層", dialog.recognition_info_vars["role"].get())
+                self.assertTrue(dialog.review_confirmation_button.winfo_exists())
+                self.assertEqual(dialog.problem_filter_var.get(), "all")
+                self.assertEqual(len(dialog.role_visibility_vars), 9)
+                self.assertTrue(dialog.show_source_var.get())
+                self.assertTrue(dialog.preview_elevation_control.winfo_ismapped())
+                self.assertFalse(callback_errors)
+                dialog.window.destroy()
 
 
 if __name__ == "__main__":

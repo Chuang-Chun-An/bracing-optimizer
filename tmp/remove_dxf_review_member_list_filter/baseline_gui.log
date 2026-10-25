@@ -1,0 +1,27 @@
+test_source_split_rebuilds_canvas_without_old_items_or_list_refresh (member_filter_baseline_gui.ElevationPreviewGuiTests.test_source_split_rebuilds_canvas_without_old_items_or_list_refresh) ... ERROR
+test_batch_reintegration_exclusion_cancel_and_failed_edit_refresh_only_adopted_data (member_filter_baseline_gui.ElevationPreviewGuiTests.test_batch_reintegration_exclusion_cancel_and_failed_edit_refresh_only_adopted_data) ... ERROR
+
+======================================================================
+ERROR: test_source_split_rebuilds_canvas_without_old_items_or_list_refresh (member_filter_baseline_gui.ElevationPreviewGuiTests.test_source_split_rebuilds_canvas_without_old_items_or_list_refresh)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tmp\remove_dxf_review_member_list_filter\baseline\test_dxf_preview_elevation_gui.py", line 200, in test_source_split_rebuilds_canvas_without_old_items_or_list_refresh
+    dialog.review_workflow.set_member_elevation("waler", source.member_id, "-2")
+  File "C:\Users\ChunAn\support_distribution_uv\dxf_import\review_workflow.py", line 538, in set_member_elevation
+    raise DXFImportError("請重新選取目前唯一的適用構件，不能編輯整合前來源高程。")
+dxf_import.models.DXFImportError: 請重新選取目前唯一的適用構件，不能編輯整合前來源高程。
+
+======================================================================
+ERROR: test_batch_reintegration_exclusion_cancel_and_failed_edit_refresh_only_adopted_data (member_filter_baseline_gui.ElevationPreviewGuiTests.test_batch_reintegration_exclusion_cancel_and_failed_edit_refresh_only_adopted_data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tmp\remove_dxf_review_member_list_filter\baseline\test_dxf_preview_elevation_gui.py", line 272, in test_batch_reintegration_exclusion_cancel_and_failed_edit_refresh_only_adopted_data
+    workflow.set_member_elevation("waler", source.member_id, "-2")
+  File "C:\Users\ChunAn\support_distribution_uv\dxf_import\review_workflow.py", line 538, in set_member_elevation
+    raise DXFImportError("請重新選取目前唯一的適用構件，不能編輯整合前來源高程。")
+dxf_import.models.DXFImportError: 請重新選取目前唯一的適用構件，不能編輯整合前來源高程。
+
+----------------------------------------------------------------------
+Ran 2 tests in 18.090s
+
+FAILED (errors=2)

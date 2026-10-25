@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "d79f97cf-9619-4f25-84d2-bcd7002b8075",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\ChunAn\\support_distribution_uv\\.archify\\workflow-dxf-review-20261016-225131\\candidate.json",
+  "output": "C:\\Users\\ChunAn\\support_distribution_uv\\.archify\\workflow-dxf-review-20261016-225131\\dxf-review.html",
+  "specification": {
+    "sha256": "bceed2c959b00382308c7eba212f67449919f0e92a3d67bd6835dc80bd5b4f2f",
+    "bytes": 19057
+  },
+  "artifact": {
+    "sha256": "fd67d8a971106027d097aebbad7689eb1e9665eaa860bcded43fb5de0f5e3187",
+    "bytes": 774159
+  }
+}

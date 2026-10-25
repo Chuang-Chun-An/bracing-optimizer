@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from bracing_optimizer.domain.support_required_joints import empty_required_joint_data
 from bracing_optimizer.presentation.cad_view_interaction import CADViewport
 from bracing_optimizer.presentation.field_labels import (
     corner_brace_transfer_mode_label,
@@ -22,12 +23,19 @@ from bracing_optimizer.presentation.field_labels import (
 )
 
 from .controllers import SelectionController
+from .preview_visibility import (
+    ElevationFilter, ElevationProjection, build_elevation_projection,
+)
 from .corner_brace_repair import (
     CornerBraceRepairCandidate,
     CornerBraceRepairPlan,
 )
 from .geometry import Point, _distance, _midpoint
 from .importer import DXFImporter, default_layer_mapping_for_file
+from .layer_roles import (
+    USAGE_LABELS, PREVIEW_DISPLAY_ITEMS, ENGINEERING_DISPLAY_ITEMS,
+    display_key, waler_groups, waler_group_label,
+)
 from .models import (
     AuxiliaryComponent,
     Beam,
@@ -106,6 +114,37 @@ WALER_FORMALIZATION_SOURCE_POINTS = "manual_candidate_points"
 WALER_FORMALIZATION_SOURCE_CAD = "cad_manual"
 WALER_CAD_UPDATED_MESSAGE = "CAD 線已更新，請重新開啟圍令正式化"
 
+_RECOGNITION_WARNING_LABELS = {
+    "DUPLICATED_COMPONENT": "來源幾何與其他構件重複，請確認是否為重複繪製。",
+    "DUPLICATE_ENGINEERING_COMPONENT": "正式工程構件重複，請確認來源與採用結果。",
+    "DOUBLE_SUPPORT_WALER_TERMINAL_AMBIGUOUS": "支撐端點有多個候選圍令，尚待確認。",
+    "DOUBLE_SUPPORT_WALER_TERMINAL_MISSING": "支撐端點尚未建立唯一圍令連接。",
+    "DOUBLE_SUPPORT_WALER_PAIR_INCOMPATIBLE": "兩支支撐連接的圍令組合不同。",
+    "AMBIGUOUS_WALER_CONNECTION": "支撐端點有多個候選圍令，尚待確認。",
+}
+_INTERNAL_WARNING_TOKEN = re.compile(r"\b[A-Z][A-Z0-9_]{2,}\b")
+
+
+def recognition_warning_text(value: object) -> str:
+    """Translate controlled warning tokens without leaking unknown values."""
+
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    configured = _RECOGNITION_WARNING_LABELS.get(text)
+    if configured is not None:
+        return configured
+    tokens = tuple(_INTERNAL_WARNING_TOKEN.findall(text))
+    if tokens and all(token == text for token in tokens):
+        return "辨識結果包含需要確認的註記。"
+    return _INTERNAL_WARNING_TOKEN.sub(
+        lambda match: _RECOGNITION_WARNING_LABELS.get(
+            match.group(0),
+            "內部辨識註記",
+        ).rstrip("。"),
+        text,
+    )
+
 
 @dataclass(frozen=True)
 class WalerFormalizationSession:
@@ -152,7 +191,7 @@ class ErrorSourceHitIndexStamp:
 
     viewport_transform: tuple[float, float, float, float, float] | None
     render_generation: int
-    visibility_signature: tuple[bool, bool, tuple[str, ...]]
+    visibility_signature: tuple[Any, ...]
     review_items_signature: tuple[tuple[Any, ...], ...]
     active_result_signature: tuple[int, str]
 
@@ -294,29 +333,15 @@ class DXFImportDialog:
             viewport.set_view_bounds(bounds)
             self._invalidate_error_source_hit_index()
 
-    LAYER_USE_OPTIONS = (
-        "圍令",
-        "支撐",
-        "斜撐",
-        "中間柱",
-        "托梁",
-        "角撐",
-        "連續壁",
-        "輔助線",
-        "忽略",
-    )
-    USE_TO_ROLE = {
-        "圍令": "waler",
-        "支撐": "strut",
-        "斜撐": "brace",
-        "中間柱": "column",
-        "托梁": "beam",
-        "角撐": "corner_brace",
-        "連續壁": "continuous_wall",
-        "輔助線": "auxiliary",
-        "忽略": "ignore",
-    }
-    ROLE_TO_USE = {role: label for label, role in USE_TO_ROLE.items()}
+    LAYER_USE_OPTIONS = tuple(USAGE_LABELS.values())
+    USE_TO_ROLE = {label: usage for usage, label in USAGE_LABELS.items()}
+    ROLE_TO_USE = dict(USAGE_LABELS)
+    PREVIEW_ROLE_ORDER = PREVIEW_DISPLAY_ITEMS
+    PREVIEW_ROLE_LABELS = {key: USAGE_LABELS[key] for key in PREVIEW_DISPLAY_ITEMS}
+    ENGINEERING_PREVIEW_ROLES = ENGINEERING_DISPLAY_ITEMS
+    SOURCE_ONLY_PREVIEW_ROLES = frozenset({"continuous_wall", "auxiliary"})
+    PREVIEW_MIN_SIZE = (640, 480)
+    PREVIEW_DEFAULT_GEOMETRY = "1100x800+80+80"
     LEVEL_COLORS = {
         "success": "#2e7d32",
         "info": "#1565c0",
@@ -339,7 +364,7 @@ class DXFImportDialog:
     ) -> str:
         if layer in saved_classification:
             saved_role = str(saved_classification[layer])
-            return cls.ROLE_TO_USE.get(saved_role, "忽略")
+            return cls.ROLE_TO_USE.get(saved_role, saved_role)
         return (default_mapping or {}).get(layer, "忽略")
 
     @staticmethod
@@ -389,6 +414,29 @@ class DXFImportDialog:
             return {}
         return payload if isinstance(payload, dict) else {}
 
+    @classmethod
+    def _sanitize_role_visibility(
+        cls,
+        raw: Any,
+        *,
+        legacy_show_auxiliary: Any = True,
+    ) -> dict[str, bool]:
+        """Return a complete role map without coercing malformed values."""
+
+        sanitized = {role: True for role in cls.PREVIEW_ROLE_ORDER}
+        raw_mapping = raw if isinstance(raw, Mapping) else {}
+        for role in cls.PREVIEW_ROLE_ORDER:
+            value = raw_mapping.get(role)
+            if isinstance(value, bool):
+                sanitized[role] = value
+        if not isinstance(raw_mapping.get("auxiliary"), bool):
+            sanitized["auxiliary"] = (
+                legacy_show_auxiliary
+                if isinstance(legacy_show_auxiliary, bool)
+                else True
+            )
+        return sanitized
+
     @staticmethod
     def _restore_visible_geometry(
         window: Any,
@@ -418,6 +466,7 @@ class DXFImportDialog:
         resume_review: bool = False,
         initial_world_result: DXFImportResult | None = None,
         allow_pause: bool = True,
+        support_design_enabled: bool = False,
     ):
         import tkinter as tk
         from tkinter import scrolledtext, ttk
@@ -457,6 +506,7 @@ class DXFImportDialog:
             material_specs=self.material_specs,
             resume_review=self.resume_review,
             initial_world_result=initial_world_result,
+            support_design_enabled=support_design_enabled,
         )
         self._initial_state_matches_source = (
             self.review_workflow.initial_state_matches_source
@@ -528,7 +578,7 @@ class DXFImportDialog:
             self.ui_state.get("main_geometry", "1180x930")
         )
         self._last_preview_geometry = str(
-            self.ui_state.get("preview_geometry", "1100x800+80+80")
+            self.ui_state.get("preview_geometry", self.PREVIEW_DEFAULT_GEOMETRY)
         )
         self.developer_expanded = False
         self._debug_payload_revision: int | None = None
@@ -537,12 +587,7 @@ class DXFImportDialog:
         self.preview_cursor_var = tk.StringVar(value="游標：—")
         self.preview_coordinate_var = tk.StringVar(value="座標系統：尚未套用")
         self.preview_selected_member_var = tk.StringVar(value="目前構件：—")
-        self.show_source_var = tk.BooleanVar(
-            value=bool(self.ui_state.get("show_source", True))
-        )
-        self.show_auxiliary_var = tk.BooleanVar(
-            value=bool(self.ui_state.get("show_auxiliary", True))
-        )
+        self._initialize_preview_visibility_state()
         self.performance_diagnostics_enabled_var = tk.BooleanVar(
             value=bool(self.ui_state.get("performance_diagnostics", False))
         )
@@ -710,6 +755,7 @@ class DXFImportDialog:
         self._review_snapshot: DXFReviewSnapshot = self.review_workflow.snapshot
         self._invalidate_error_source_hit_index()
         self._refresh_pending_source_exclusion_controls()
+        self._sync_preview_elevation_state()
 
     def _show_workflow_confirmation_invalidations(
         self,
@@ -823,12 +869,14 @@ class DXFImportDialog:
                 self._last_preview_geometry = self.preview_window.geometry()
             except self.tk.TclError:
                 pass
+        role_visibility = self._role_visibility_snapshot()
         payload = {
             "main_geometry": self._last_normal_geometry,
             "main_maximized": self._is_maximized(),
             "preview_geometry": self._last_preview_geometry,
             "show_source": bool(self.show_source_var.get()),
-            "show_auxiliary": bool(self.show_auxiliary_var.get()),
+            "role_visibility": role_visibility,
+            "show_auxiliary": role_visibility["auxiliary"],
             "performance_diagnostics": bool(
                 self.performance_diagnostics_enabled_var.get()
             ),
@@ -864,6 +912,102 @@ class DXFImportDialog:
             command=self._open_double_support_settings,
         )
         self.double_support_settings_button.pack(side="left", padx=6)
+        self.elevation_settings_button = self.ttk.Button(
+            settings, text="高程 ✓", command=self._open_elevation_settings,
+        )
+        self.elevation_settings_button.pack(side="left", padx=6)
+        enabled = getattr(getattr(self, "review_workflow", None), "support_design_state", None) is not None
+        self.support_design_settings_button = self.ttk.Button(settings, text="設計分區與型式",
+            command=self._open_support_design_settings, state="normal" if enabled else "disabled")
+        self.support_design_settings_button.pack(side="left", padx=6)
+        if not enabled:
+            self._set_widget_tooltip(self.support_design_settings_button,
+                                    "此專案使用舊版設定模式；請建立新專案使用設計分區與型式。")
+
+    def _open_support_design_settings(self):
+        from bracing_optimizer.presentation.dialogs.support_design_settings_dialog import (
+            DesignDialogContext, DesignDialogMember, SupportDesignSettingsDialog,
+        )
+        if self._focus_existing_settings_window("support_design_settings_window"):
+            return getattr(self, "support_design_settings_editor", None)
+        workflow = self.review_workflow
+        state = getattr(workflow, "support_design_state", None)
+        if state is None:
+            return None
+        revision, fingerprint = workflow.revision, workflow._current_source_fingerprint()
+        members = tuple(DesignDialogMember(entry.key, entry.member_id or entry.key, entry.zone_id,
+            entry.eligible, entry.reason, entry.source_width,
+            self._shared_layout_group_for_strut(entry.member_id) if entry.member_id else "")
+            for entry in workflow.support_design_entries())
+        context = DesignDialogContext(state.settings, members, material_spec_options(self.material_specs, "支撐"), "DXF 匯入")
+        def submit(settings, assignments):
+            outcome = workflow.set_support_design_settings(settings,
+                {key: zone for key, zone in assignments.items() if zone is not None},
+                expected_revision=revision, source_fingerprint=fingerprint)
+            self._sync_review_workflow_state()
+            self._refresh_result_views()
+            return outcome.changed
+        editor = SupportDesignSettingsDialog(self.window, context, submit,
+            on_close=lambda: setattr(self, "support_design_settings_window", None))
+        self.support_design_settings_window = editor.window
+        self.support_design_settings_editor = editor
+        return editor
+
+    def _elevation_settings_draft(self):
+        from bracing_optimizer.domain.member_elevation import format_elevation_m
+        from .member_elevations import GROUP_LABELS
+        snapshot = self.review_workflow.snapshot
+        available = set(snapshot.elevation_available_groups)
+        return {group: {"selected": False, "text": format_elevation_m(
+                    snapshot.elevation_group_values_mm.get(group), unset=""), "enabled": group in available}
+                for group in GROUP_LABELS}
+
+    def _open_elevation_settings(self) -> None:
+        from .member_elevations import GROUP_LABELS
+        if self._focus_existing_settings_window("elevation_settings_window"):
+            return
+        window = self.tk.Toplevel(self.window)
+        self.elevation_settings_window = window
+        window.title("構件中心高程")
+        window.resizable(False, False)
+        window.transient(self.window)
+        window.protocol("WM_DELETE_WINDOW", lambda: self._close_settings_window("elevation_settings_window"))
+        body = self.ttk.Frame(window, padding=12)
+        body.pack(fill="both", expand=True)
+        self.ttk.Label(body, text="勾選要覆蓋的組別，輸入絕對中心高程（m）。\n套用會覆蓋該組目前構件，包括個別例外。",
+                       justify="left").grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 12))
+        selected, inputs = {}, {}
+        for row, (group, draft) in enumerate(self._elevation_settings_draft().items(), 1):
+            selected[group] = self.tk.BooleanVar(value=False)
+            inputs[group] = self.tk.StringVar(value=draft["text"])
+            enabled = "normal" if draft["enabled"] else "disabled"
+            self.ttk.Checkbutton(body, text=GROUP_LABELS[group], variable=selected[group], state=enabled).grid(
+                row=row, column=0, sticky="w", padx=(0, 12), pady=5)
+            self.ttk.Entry(body, textvariable=inputs[group], width=14, state=enabled).grid(row=row, column=1, pady=5)
+        error = self.tk.StringVar(value="")
+        self.ttk.Label(body, textvariable=error, foreground="#b71c1c", wraplength=420).grid(
+            row=5, column=0, columnspan=2, sticky="w", pady=8)
+        revision = self.review_workflow.revision
+        fingerprint = self.review_workflow._current_source_fingerprint()
+
+        def apply_values():
+            try:
+                mutation = self.review_workflow.set_elevation_groups(
+                    {g: inputs[g].get() for g in selected if selected[g].get()},
+                    expected_revision=revision, source_fingerprint=fingerprint,
+                )
+            except (ValueError, DXFImportError) as exc:
+                error.set(str(exc))
+                return
+            self._close_settings_window("elevation_settings_window")
+            if mutation.changed:
+                self._refresh_result_views()
+
+        footer = self.ttk.Frame(body)
+        footer.grid(row=6, column=0, columnspan=2, sticky="e")
+        self.ttk.Button(footer, text="取消", command=lambda: self._close_settings_window("elevation_settings_window")).pack(side="right")
+        self.ttk.Button(footer, text="套用", command=apply_values).pack(side="right", padx=8)
+        window.bind("<Escape>", lambda _event: self._close_settings_window("elevation_settings_window"))
 
     def _focus_existing_settings_window(self, attribute: str) -> bool:
         window = getattr(self, attribute, None)
@@ -1160,7 +1304,7 @@ class DXFImportDialog:
                 ("圖元類型", "entity_types"),
                 ("辨識方法", "method"),
                 ("選擇來源", "selection_source"),
-                ("來源寬度 (mm)", "source_width"),
+                ("程式辨識寬度 (mm)", "source_width"),
                 ("辨識信心度", "confidence"),
                 ("中心線", "centerline"),
                 ("工程線候選", "engineering_candidate"),
@@ -1355,7 +1499,7 @@ class DXFImportDialog:
         )
         for column, title, width, anchor in (
             ("severity", "等級", 70, "center"),
-            ("code", "代碼", 185, "w"),
+            ("code", "類型", 185, "w"),
             ("description", "說明", 410, "w"),
         ):
             self.detail_problem_tree.heading(column, text=title)
@@ -1688,7 +1832,7 @@ class DXFImportDialog:
                     self._last_preview_geometry = self._restore_visible_geometry(
                         self.preview_window,
                         self._last_preview_geometry,
-                        "1100x800+80+80",
+                        self.PREVIEW_DEFAULT_GEOMETRY,
                     )
                     self.preview_window.deiconify()
                     self.preview_window.lift()
@@ -1699,11 +1843,11 @@ class DXFImportDialog:
         preview_window = self.tk.Toplevel(self.window)
         self.preview_window = preview_window
         preview_window.title(f"DXF 圖面預覽 — {self.file_path.name}")
-        preview_window.minsize(640, 480)
+        preview_window.minsize(*self.PREVIEW_MIN_SIZE)
         self._last_preview_geometry = self._restore_visible_geometry(
             preview_window,
             self._last_preview_geometry,
-            "1100x800+80+80",
+            self.PREVIEW_DEFAULT_GEOMETRY,
         )
         preview_window.protocol("WM_DELETE_WINDOW", self._hide_preview_window)
         preview_window.bind("<Configure>", self._on_preview_window_configure)
@@ -1716,18 +1860,6 @@ class DXFImportDialog:
             text="定位至構件",
             command=self._locate_selected_member,
         ).pack(side="left")
-        self.ttk.Checkbutton(
-            toolbar,
-            text="疊加原始外框",
-            variable=self.show_source_var,
-            command=self._update_source_layer_visibility,
-        ).pack(side="left")
-        self.ttk.Checkbutton(
-            toolbar,
-            text="顯示輔助線",
-            variable=self.show_auxiliary_var,
-            command=self._update_source_layer_visibility,
-        ).pack(side="left", padx=(8, 0))
         self.ttk.Label(
             toolbar,
             textvariable=self.preview_cursor_var,
@@ -1738,6 +1870,7 @@ class DXFImportDialog:
             text="滾輪縮放｜中鍵平移｜雙擊中鍵顯示全部",
             foreground="#555555",
         ).pack(side="right", padx=12)
+        self._build_preview_visibility_controls(preview_window)
         review_toolbar = self.ttk.LabelFrame(preview_window, text="目前選取")
         review_toolbar.pack(fill="x", padx=8, pady=(0, 6))
         self.ttk.Label(
@@ -1801,6 +1934,225 @@ class DXFImportDialog:
         canvas_host = self.ttk.Frame(preview_window)
         canvas_host.pack(fill="both", expand=True, padx=8, pady=(0, 8))
         self._create_preview_canvas(canvas_host)
+
+    def _initialize_preview_visibility_state(self) -> None:
+        """Install local preferences once when a new live dialog is created."""
+
+        self.show_source_var = self.tk.BooleanVar(
+            value=bool(self.ui_state.get("show_source", True))
+        )
+        visibility = self._sanitize_role_visibility(
+            self.ui_state.get("role_visibility"),
+            legacy_show_auxiliary=self.ui_state.get("show_auxiliary", True),
+        )
+        self.role_visibility_vars = {
+            role: self.tk.BooleanVar(value=visibility[role])
+            for role in self.PREVIEW_ROLE_ORDER
+        }
+        self.show_auxiliary_var = self.role_visibility_vars["auxiliary"]
+        self.preview_visibility_expanded = False
+        self.preview_visibility_summary_var = self.tk.StringVar(value="")
+        self._refresh_preview_visibility_summary()
+        self.preview_elevation_filter = ElevationFilter()
+        self.preview_elevation_var = self.tk.StringVar(value="全部")
+        self._preview_elevation_projection_cache = None
+
+    def _preview_elevation_choice(self) -> ElevationFilter:
+        return getattr(self, "preview_elevation_filter", ElevationFilter())
+
+    def _preview_elevation_projection(self) -> ElevationProjection:
+        result = getattr(self, "result", None)
+        snapshot = self.__dict__.get("_review_snapshot")
+        readings = getattr(snapshot, "elevation_values", None)
+        cached = self.__dict__.get("_preview_elevation_projection_cache")
+        if cached is None or cached[0] is not result or cached[1] is not readings:
+            cached = (result, readings, build_elevation_projection(result, readings or {}))
+            self._preview_elevation_projection_cache = cached
+        return cached[2]
+
+    def _preview_elevation_source_options(self) -> dict[str, Any]:
+        return {"elevation_projection": self._preview_elevation_projection(),
+                "elevation_filter": self._preview_elevation_choice()}
+
+    def _refresh_preview_elevation_options(self) -> None:
+        choice = self._preview_elevation_choice()
+        options = self._preview_elevation_projection().options(choice)
+        self._preview_elevation_options = options
+        control = getattr(self, "preview_elevation_control", None)
+        if control is not None:
+            control.configure(values=tuple(option.label for option in options))
+        variable = getattr(self, "preview_elevation_var", None)
+        if variable is not None:
+            variable.set(choice.label)
+
+    def _sync_preview_elevation_state(self) -> None:
+        """Adopt current display facts without entering any list-refresh path."""
+        if "preview_elevation_filter" not in self.__dict__:
+            return
+        previous = self.__dict__.get("_preview_elevation_projection_cache")
+        self._refresh_preview_elevation_options()
+        current = self._preview_elevation_projection_cache
+        changed = previous is not None and (
+            previous[0] is not current[0] or previous[2].signature != current[2].signature
+        )
+        scheduler = getattr(self, "render_scheduler", None)
+        if changed and scheduler is not None and getattr(self, "preview_renderer", None) is not None:
+            # A real edit may split sources or change endpoints; state-only updates
+            # cannot create the new Canvas items. Do not rebuild lists to redraw.
+            scheduler.request(RenderDirty.FULL_SCENE)
+
+    def _on_preview_elevation_changed(self, _event: Any = None) -> None:
+        index = self.preview_elevation_control.current()
+        options = self._preview_elevation_options
+        if 0 <= index < len(options):
+            self._set_preview_elevation_filter(options[index])
+
+    def _set_preview_elevation_filter(self, choice: ElevationFilter) -> None:
+        if choice == self._preview_elevation_choice():
+            return
+        self.preview_elevation_filter = choice
+        self._refresh_preview_elevation_options()
+        self._invalidate_error_source_hit_index()
+        self._update_source_layer_visibility()
+        scheduler = getattr(self, "render_scheduler", None)
+        if scheduler is not None:
+            scheduler.request(RenderDirty.COMPONENT_LAYER | RenderDirty.TEMP_LINE)
+
+    def _refresh_preview_visibility_summary(self) -> None:
+        """Derive the label from the canonical role variables, never the scene."""
+
+        summary = getattr(self, "preview_visibility_summary_var", None)
+        if summary is not None:
+            count = sum(self._role_visibility_snapshot().values())
+            summary.set(f"已顯示 {count}/{len(self.PREVIEW_ROLE_ORDER)}")
+
+    def _build_preview_visibility_controls(self, parent: Any) -> None:
+        frame = self.ttk.Frame(parent)
+        frame.pack(fill="x", padx=8, pady=(0, 6))
+        frame.columnconfigure(0, weight=1)
+        header = self.ttk.Frame(frame)
+        header.grid(row=0, column=0, sticky="ew")
+        header.columnconfigure(2, weight=1)
+        self.preview_visibility_toggle_button = self.ttk.Button(
+            header,
+            text=("顯示項目 ▴" if self.preview_visibility_expanded else "顯示項目 ▾"),
+            command=lambda: self._toggle_preview_visibility_panel(),
+        )
+        self.preview_visibility_toggle_button.grid(row=0, column=0, sticky="w")
+        self.preview_visibility_summary_label = self.ttk.Label(
+            header, textvariable=self.preview_visibility_summary_var
+        )
+        self.preview_visibility_summary_label.grid(
+            row=0, column=1, sticky="w", padx=12
+        )
+        source_control = self.ttk.Checkbutton(
+            header,
+            text="原始外框",
+            variable=self.show_source_var,
+            command=self._update_source_layer_visibility,
+        )
+        source_control.grid(row=0, column=2, sticky="w")
+        self.preview_visibility_frame = frame
+        elevation_row = self.ttk.Frame(frame)
+        elevation_row.grid(row=1, column=0, sticky="ew", pady=(3, 0))
+        self.ttk.Label(elevation_row, text="高程：").pack(side="left")
+        self.preview_elevation_control = self.ttk.Combobox(
+            elevation_row, textvariable=self.preview_elevation_var, state="readonly", width=19,
+        )
+        self.preview_elevation_control.pack(side="left")
+        self.preview_elevation_control.bind("<<ComboboxSelected>>", self._on_preview_elevation_changed)
+        self._refresh_preview_elevation_options()
+        # Canonical visibility value controls only; actions and labels stay out.
+        self.preview_visibility_controls: dict[str, Any] = {
+            "show_source": source_control
+        }
+        body = self.ttk.Frame(frame)
+        self.preview_visibility_body = body
+        self.ttk.Label(body, text="工程構件").grid(
+            row=0, column=0, columnspan=3, sticky="w", pady=(4, 0)
+        )
+        for index, role in enumerate(self.PREVIEW_ROLE_ORDER):
+            if role in self.ENGINEERING_PREVIEW_ROLES:
+                row, column = divmod(index, 3)
+                row += 1
+            else:
+                row, column = 5, index - len(self.ENGINEERING_PREVIEW_ROLES) + 1
+            control = self.ttk.Checkbutton(
+                body,
+                text=self.PREVIEW_ROLE_LABELS[role],
+                variable=self.role_visibility_vars[role],
+                command=self._on_preview_visibility_changed,
+            )
+            control.grid(row=row, column=column, sticky="w", pady=1)
+            self.preview_visibility_controls[role] = control
+        self.ttk.Separator(body, orient="horizontal").grid(
+            row=4, column=0, columnspan=3, sticky="ew", pady=3
+        )
+        self.ttk.Label(body, text="背景參考").grid(row=5, column=0, sticky="w")
+        actions = self.ttk.Frame(body)
+        actions.grid(row=6, column=0, columnspan=3, sticky="w", pady=3)
+        self.preview_show_all_button = self.ttk.Button(
+            actions, text="全部顯示", command=lambda: self._set_preview_roles_visible(True)
+        )
+        self.preview_show_all_button.pack(side="left")
+        self.preview_hide_all_button = self.ttk.Button(
+            actions, text="全部隱藏", command=lambda: self._set_preview_roles_visible(False)
+        )
+        self.preview_hide_all_button.pack(side="left", padx=(6, 0))
+        self.ttk.Label(
+            body,
+            text="原始外框：疊加工程構件的 DXF 來源外框。",
+            wraplength=520,
+        ).grid(row=7, column=0, columnspan=3, sticky="w")
+        for column in range(3):
+            body.columnconfigure(column, weight=1)
+        # Keep grid metadata without mapping a collapsed body or invoking toggle.
+        body.grid(row=2, column=0, sticky="ew")
+        if not self.preview_visibility_expanded:
+            body.grid_remove()
+
+    def _toggle_preview_visibility_panel(self) -> None:
+        """Change layout without cancelling tools or changing the CAD viewport."""
+
+        body = self.preview_visibility_body
+        if self.preview_visibility_expanded:
+            self._return_preview_visibility_focus()
+            body.grid_remove()
+            self.preview_visibility_expanded = False
+        else:
+            body.grid()
+            self.preview_visibility_expanded = True
+        self.preview_visibility_toggle_button.configure(
+            text=("顯示項目 ▴" if self.preview_visibility_expanded else "顯示項目 ▾")
+        )
+
+    def _return_preview_visibility_focus(self) -> None:
+        """Move body focus before unmapping; stale and external focus are safe."""
+
+        body = self.preview_visibility_body
+        try:
+            focused = body.focus_get()
+            if focused is None or not focused.winfo_exists():
+                return
+            widget = focused
+            while widget is not None:
+                if widget is body:
+                    self.preview_visibility_toggle_button.focus_set()
+                    return
+                widget = widget.master
+        except (self.tk.TclError, KeyError):
+            # focus_get can fail to resolve a widget destroyed during teardown.
+            return
+
+    def _set_preview_roles_visible(self, visible: bool) -> None:
+        """Commit all role values before projecting once; no-op only repairs text."""
+
+        if all(value == visible for value in self._role_visibility_snapshot().values()):
+            self._refresh_preview_visibility_summary()
+            return
+        for role in self.PREVIEW_ROLE_ORDER:
+            self.role_visibility_vars[role].set(visible)
+        self._on_preview_visibility_changed()
 
     def _hide_preview_window(self) -> None:
         if self.preview_window is None:
@@ -2260,6 +2612,9 @@ class DXFImportDialog:
             else:
                 error_text = f"辨識發生未預期錯誤：{type(exc).__name__}: {exc}"
             self._sync_review_workflow_state()
+            if self.result is not None:
+                for layer, variable in self.layer_use_vars.items():
+                    variable.set(self.ROLE_TO_USE.get(self.review_workflow.layer_roles.get(layer, "ignore"), "忽略"))
             self.status_var.set(error_text)
             self.apply_button.configure(state="disabled", text="不可匯入")
             messagebox.showerror("DXF 轉換失敗", error_text, parent=self.window)
@@ -2449,6 +2804,8 @@ class DXFImportDialog:
 
 
     def _open_double_support_settings(self) -> None:
+        self.double_support_settings_cancelled = set()
+        self.double_support_settings_revision = self.review_workflow.revision
         if self._focus_existing_settings_window(
             "double_support_settings_window"
         ):
@@ -2558,22 +2915,43 @@ class DXFImportDialog:
             return "警告：圍令待確認"
         if candidate.qualification_status == "incompatible_waler":
             return "圍令不相容"
-        return "可接受" if not candidate.ambiguous else "配對有歧義"
+        return "符合資格" if not candidate.ambiguous else "符合資格（配對需確認）"
 
     @staticmethod
-    def _double_support_detail_text(candidate: Any) -> str:
-        lines = list(candidate.warnings)
-        for issue in candidate.issues:
-            terminal = issue.terminal_name or "配對"
-            competitors = ", ".join(
-                "/".join(identity)
-                for identity in issue.competing_waler_source_handles
-            ) or "無"
-            lines.append(
-                f"{issue.member_id} {terminal}：{issue.message}"
-                f"（候選圍令：{competitors}；{issue.code}）"
-            )
-        return "\n".join(dict.fromkeys(lines)) or "此候選目前可依既有流程接受或拒絕。"
+    def _double_support_issue_text(issue: Any) -> str:
+        terminal = {
+            "start": "起點",
+            "end": "終點",
+            "": "配對",
+        }.get(str(issue.terminal_name), "端點")
+        competitors = "、".join(
+            "／".join(identity)
+            for identity in issue.competing_waler_source_handles
+        ) or "無可定位來源"
+        reason = recognition_warning_text(issue.message or issue.code)
+        return (
+            f"支撐 {issue.member_id} {terminal}：{reason}"
+            f"（候選圍令：{competitors}）"
+        )
+
+    @classmethod
+    def _double_support_warning_texts(cls, candidate: Any) -> tuple[str, ...]:
+        values = [
+            recognition_warning_text(warning)
+            for warning in candidate.warnings
+            if recognition_warning_text(warning)
+        ]
+        values.extend(cls._double_support_issue_text(issue) for issue in candidate.issues)
+        return tuple(dict.fromkeys(values))
+
+    @classmethod
+    def _double_support_detail_text(cls, candidate: Any) -> str:
+        lines = cls._double_support_warning_texts(candidate)
+        if lines:
+            return "\n".join(lines)
+        if candidate.qualification_status == "eligible":
+            return "此候選符合資格，可依既有流程接受或拒絕。"
+        return "此候選目前需要檢查圍令連接與相關構件。"
 
     def _refresh_double_support_settings_tree(self) -> None:
         tree = getattr(self, "double_support_settings_tree", None)
@@ -2595,7 +2973,7 @@ class DXFImportDialog:
                     candidate.second_strut_id,
                     f"{candidate.centerline_spacing:.1f}",
                     self._double_support_status_text(candidate),
-                    "；".join(candidate.warnings) or "—",
+                    "；".join(self._double_support_warning_texts(candidate)) or "—",
                     (
                         "接受" if candidate.accepted else "不接受"
                     )
@@ -2616,7 +2994,13 @@ class DXFImportDialog:
             (item for item in candidates if item.id == candidate_id),
             None,
         )
-        if candidate is None or candidate.qualification_status != "eligible":
+        if candidate is None:
+            return
+        if candidate.qualification_status != "eligible":
+            if self.review_workflow.double_support_decision(candidate_id) is True:
+                self.double_support_settings_cancelled.add(candidate_id)
+                self._refresh_double_support_settings_tree()
+                self._on_double_support_settings_selected()
             return
         self.double_support_settings_candidates = (
             set_double_support_candidate_accepted(
@@ -2653,10 +3037,14 @@ class DXFImportDialog:
                 state=(
                     "normal"
                     if candidate is not None
-                    and candidate.qualification_status == "eligible"
+                    and (candidate.qualification_status == "eligible" or (
+                        self.review_workflow.double_support_decision(candidate.id) is True
+                        and candidate.id not in getattr(self, "double_support_settings_cancelled", set())))
                     else "disabled"
                 )
             )
+            if candidate is not None and candidate.qualification_status != "eligible":
+                button.configure(text="已取消原指定" if candidate.id in getattr(self, "double_support_settings_cancelled", set()) else "取消原指定")
 
     def _apply_double_support_settings(self) -> None:
         self._commit_double_support_candidates(
@@ -2664,7 +3052,9 @@ class DXFImportDialog:
                 candidate
                 for candidate in self.double_support_settings_candidates
                 if candidate.qualification_status == "eligible"
-            )
+            ),
+            cancel_decisions=tuple(getattr(self, "double_support_settings_cancelled", ())),
+            expected_revision=getattr(self, "double_support_settings_revision", None),
         )
         self._close_settings_window("double_support_settings_window")
 
@@ -2672,11 +3062,14 @@ class DXFImportDialog:
     def _commit_double_support_candidates(
         self,
         updated: Sequence[Any],
+        *,
+        cancel_decisions: Sequence[str] = (),
+        expected_revision: int | None = None,
     ) -> bool:
         """Commit all staged pair decisions with one association rebuild."""
 
         mutation = self.review_workflow.commit_double_support_candidates(
-            updated
+            updated, cancel_decisions=cancel_decisions, expected_revision=expected_revision,
         )
         if not mutation.changed:
             return False
@@ -2803,6 +3196,11 @@ class DXFImportDialog:
                 f"✗ 發現 {error_count} 項阻擋錯誤，"
                 "請先修正問題列表中的錯誤／嚴重錯誤。"
             )
+        elif getattr(workflow_status, "missing_elevations", ()):
+            self.apply_button.configure(state="disabled", text="高程尚未設定完成")
+            missing = workflow_status.missing_elevations
+            self.status_var.set(f"✗ {len(missing)} 個構件的中心高程尚未有效設定："
+                                + "、".join(item[1] for item in missing[:8]) + "；請開啟高程或構件工程資料。")
         elif warning_count or unconfirmed_count:
             self.apply_button.configure(
                 state="normal",
@@ -4041,6 +4439,7 @@ class DXFImportDialog:
         return tuple(
             (
                 geometry.role,
+                display_key(geometry.role, geometry.source_layer, getattr(result, "layer_classification", {})),
                 geometry.source_handle,
                 geometry.points,
                 geometry.closed,
@@ -4437,7 +4836,92 @@ class DXFImportDialog:
         return tuple(
             geometry
             for geometry in result.source_geometry
-            if geometry.role != "ignore"
+            if geometry.role in DXFImportDialog.PREVIEW_ROLE_ORDER
+        )
+
+    @classmethod
+    def _preview_source_texts(
+        cls,
+        source_texts: Sequence[SourceText],
+    ) -> tuple[SourceText, ...]:
+        """Keep the existing source-text projection while excluding unknown roles."""
+
+        return tuple(
+            source_text
+            for source_text in source_texts
+            if source_text.role in cls.PREVIEW_ROLE_ORDER
+        )
+
+    @classmethod
+    def _source_role_is_visible(
+        cls,
+        role: str,
+        *,
+        show_source: bool,
+        role_visibility: Mapping[str, bool],
+    ) -> bool:
+        if role not in cls.PREVIEW_ROLE_ORDER:
+            return False
+        if not bool(role_visibility.get(role, True)):
+            return False
+        if role in cls.SOURCE_ONLY_PREVIEW_ROLES:
+            return True
+        return bool(show_source)
+
+    def _role_visibility_snapshot(self) -> dict[str, bool]:
+        variables = getattr(self, "role_visibility_vars", {})
+        legacy_auxiliary = self._ui_boolean_value(
+            getattr(self, "show_auxiliary_var", None),
+            True,
+        )
+        snapshot: dict[str, bool] = {}
+        for role in self.PREVIEW_ROLE_ORDER:
+            fallback = legacy_auxiliary if role == "auxiliary" else True
+            variable = variables.get(role) if isinstance(variables, Mapping) else None
+            snapshot[role] = self._ui_boolean_value(variable, fallback)
+        return snapshot
+
+    @staticmethod
+    def _preview_role_tag(role: str) -> str:
+        return f"preview_role_{role}"
+
+    def _member_display_key(self, member: Waler | Strut | Brace | AuxiliaryComponent) -> str:
+        result = getattr(self, "result", None)
+        return display_key(self._member_role(member)[0], member.source_layer,
+                           getattr(result, "layer_classification", {}) if result is not None else {})
+
+    def _review_item_groups(self, item: ReviewItem) -> frozenset[int]:
+        result = getattr(self, "result", None)
+        if result is None or item.role != "waler":
+            return frozenset()
+        layers = set(item.source_layers)
+        # A cross-group diagnostic keeps all associated groups through its full
+        # source provenance without duplicating the canonical problem.
+        handles = {handle for problem in item.problems for handle in problem.source_handles}
+        if handles:
+            layers.update(
+                geometry.source_layer for geometry in result.source_geometry
+                if geometry.source_handle in handles and geometry.role == "waler"
+            )
+        return waler_groups(getattr(result, "layer_classification", {}), layers, legacy_waler=True)
+
+    def _review_group_suffix(self, item: ReviewItem) -> str:
+        label = waler_group_label(self._review_item_groups(item))
+        return f" ｜{label}" if label else ""
+
+    def _member_is_base_visible(
+        self,
+        member: Waler | Strut | Brace | AuxiliaryComponent,
+        role_visibility: Mapping[str, bool] | None = None,
+    ) -> bool:
+        role = self._member_display_key(member)
+        visibility = (
+            self._role_visibility_snapshot()
+            if role_visibility is None
+            else role_visibility
+        )
+        return bool(visibility.get(role, False)) and self._preview_elevation_projection().member_matches(
+            self._member_role(member)[0], member.id, self._preview_elevation_choice(),
         )
 
     @classmethod
@@ -4446,19 +4930,68 @@ class DXFImportDialog:
         result: DXFImportResult,
         *,
         show_source: bool,
-        show_auxiliary: bool,
+        role_visibility: Mapping[str, bool] | None = None,
+        show_auxiliary: bool | None = None,
         focus_handles: Sequence[str] = (),
+        elevation_projection: ElevationProjection | None = None,
+        elevation_filter: ElevationFilter | None = None,
     ) -> tuple[SourceGeometry, ...]:
-        """Apply independent visibility rules to engineering and auxiliary lines."""
+        """Apply role visibility after the existing eligible source projection."""
 
         focused = set(focus_handles)
+        visibility = cls._sanitize_role_visibility(
+            role_visibility,
+            legacy_show_auxiliary=(
+                True if show_auxiliary is None else show_auxiliary
+            ),
+        )
         return tuple(
             geometry
             for geometry in cls._preview_source_geometry(result)
             if (
-                show_auxiliary
-                if geometry.role == "auxiliary"
-                else show_source or geometry.source_handle in focused
+                geometry.source_handle in focused
+                or (cls._source_role_is_visible(
+                    display_key(geometry.role, geometry.source_layer, getattr(result, "layer_classification", {})),
+                    show_source=show_source,
+                    role_visibility=visibility,
+                ) and (elevation_projection is None or elevation_projection.source_matches(
+                    geometry.role, geometry.source_handle, elevation_filter or ElevationFilter(),
+                )))
+            )
+        )
+
+    @classmethod
+    def _visible_preview_source_texts(
+        cls,
+        source_texts: Sequence[SourceText],
+        *,
+        layer_classification: Mapping[str, str] | None = None,
+        show_source: bool,
+        role_visibility: Mapping[str, bool] | None = None,
+        show_auxiliary: bool | None = None,
+        focus_handles: Sequence[str] = (),
+        elevation_projection: ElevationProjection | None = None,
+        elevation_filter: ElevationFilter | None = None,
+    ) -> tuple[SourceText, ...]:
+        focused = set(focus_handles)
+        visibility = cls._sanitize_role_visibility(
+            role_visibility,
+            legacy_show_auxiliary=(
+                True if show_auxiliary is None else show_auxiliary
+            ),
+        )
+        return tuple(
+            source_text
+            for source_text in cls._preview_source_texts(source_texts)
+            if (
+                source_text.source_handle in focused
+                or (cls._source_role_is_visible(
+                    display_key(source_text.role, source_text.source_layer, layer_classification or {}),
+                    show_source=show_source,
+                    role_visibility=visibility,
+                ) and (elevation_projection is None or elevation_projection.source_matches(
+                    source_text.role, source_text.source_handle, elevation_filter or ElevationFilter(),
+                )))
             )
         )
 
@@ -4533,7 +5066,7 @@ class DXFImportDialog:
                         text=self._review_item_text(
                             item,
                             confirmed=self._is_review_item_confirmed(item),
-                        ),
+                        ) + self._review_group_suffix(item),
                         tags=tags,
                     )
                     self.review_item_by_tree_iid[iid] = item.key
@@ -4561,7 +5094,7 @@ class DXFImportDialog:
                         group_iid,
                         "end",
                         iid=iid,
-                        text=self._review_item_text(item),
+                        text=self._review_item_text(item) + self._review_group_suffix(item),
                         tags=("excluded",),
                     )
                     self.review_item_by_tree_iid[iid] = item.key
@@ -4724,6 +5257,8 @@ class DXFImportDialog:
             return cls._engineering_path_display(value)
         if field_name == "Crossings":
             return cls._engineering_crossings_display(value)
+        if field_name == "RequiredJoints" and value == empty_required_joint_data():
+            return "未設定斷點"
         if field_name == "Remark" and member.recognition_method:
             return (
                 f"DXF {recognition_method_label(member.recognition_method)}"
@@ -4797,6 +5332,17 @@ class DXFImportDialog:
                 add(strut.id)
         return tuple(identifiers)
 
+    def _support_design_for_member(self, member):
+        workflow = getattr(self, "review_workflow", None)
+        state = getattr(workflow, "support_design_state", None)
+        if state is None or not isinstance(member, Strut):
+            return None
+        from bracing_optimizer.domain.support_design import resolve_design
+        entries = [entry for entry in workflow.support_design_entries() if entry.member_id == member.id]
+        zone_id = entries[0].zone_id if len(entries) == 1 else None
+        zone = next((zone for zone in state.settings.zones if zone.id == zone_id), None)
+        return resolve_design(state.settings, zone.name if zone else "")
+
     def _engineering_data_rows(
         self,
         member: Waler | Strut | Brace | AuxiliaryComponent | None,
@@ -4804,6 +5350,9 @@ class DXFImportDialog:
         if member is None:
             return ()
         row = member.to_project_row()
+        design = self._support_design_for_member(member)
+        if design is not None:
+            row = {**row, "Zoning": design.zone_name, "material_spec": design.material_spec}
         if isinstance(member, Strut):
             row = {
                 "StrutID": row.get("StrutID"),
@@ -4855,6 +5404,20 @@ class DXFImportDialog:
             )
             for key, value in row.items()
         ]
+        if design is not None:
+            from bracing_optimizer.domain.section_width import compare_support_width
+            comparison = compare_support_width(member.source_width, design.material_spec)
+            rows.extend((
+                ("支撐型式", design.form_id or ""),
+                ("設計寬度（mm）", self._engineering_width_display(comparison.design_width)),
+                ("寬度比較", (f"寬度不一致：程式辨識 {comparison.source_width:g} mm；"
+                    f"設計 {comparison.design_width:g} mm；差異 {comparison.absolute_difference:g} mm") if comparison.status == "mismatch" else
+                 ("一致" if comparison.status == "match" else "無法比較")),
+            ))
+        if not isinstance(member, Column) and getattr(self, "review_workflow", None) is not None:
+            from bracing_optimizer.domain.member_elevation import format_elevation_m
+            reading = self.review_workflow.elevation(role, member.id)
+            rows.append(("中心高程（m）", format_elevation_m(reading.value_mm)))
         if isinstance(member, (Brace, CornerBrace)):
             rows.append(
                 (
@@ -4889,6 +5452,7 @@ class DXFImportDialog:
             return
         for child in frame.winfo_children():
             child.destroy()
+        self.center_elevation_entry = None
         rows = self._engineering_data_rows(member)
         if not rows:
             self.engineering_empty_label = self.ttk.Label(
@@ -4902,12 +5466,46 @@ class DXFImportDialog:
             self.ttk.Label(frame, text=f"{label}：").grid(
                 row=index, column=0, padx=(0, 5), pady=2, sticky="ne"
             )
+            if label == "中心高程（m）":
+                role, _ = self._member_role(member)
+                reading = self.review_workflow.elevation(role, member.id)
+                host = self.ttk.Frame(frame)
+                host.grid(row=index, column=1, sticky="ew", pady=2)
+                self.center_elevation_var = self.tk.StringVar(value="" if value == "未設定" else value)
+                self.center_elevation_status_var = self.tk.StringVar(value=reading.reason)
+                self.center_elevation_context = (role, member.id, self.review_workflow.revision,
+                                                 self.review_workflow._current_source_fingerprint())
+                line = self.ttk.Frame(host)
+                line.pack(fill="x")
+                self.center_elevation_entry = self.ttk.Entry(line, textvariable=self.center_elevation_var, width=13)
+                self.center_elevation_entry.pack(side="left")
+                self.center_elevation_entry.bind("<Return>", self._commit_review_member_elevation)
+                self.ttk.Button(line, text="套用", command=self._commit_review_member_elevation).pack(side="left", padx=5)
+                self.ttk.Label(host, textvariable=self.center_elevation_status_var, foreground="#607d8b", wraplength=320).pack(fill="x")
+                continue
             self.ttk.Label(
                 frame,
                 text=value,
                 wraplength=420,
                 justify="left",
+                foreground="#a66b00" if label == "寬度比較" and value.startswith("寬度不一致") else "",
             ).grid(row=index, column=1, pady=2, sticky="nw")
+
+    def _commit_review_member_elevation(self, _event=None):
+        role, member_id, revision, fingerprint = self.center_elevation_context
+        try:
+            mutation = self.review_workflow.set_member_elevation(
+                role, member_id, self.center_elevation_var.get(),
+                expected_revision=revision, source_fingerprint=fingerprint,
+            )
+        except (ValueError, DXFImportError) as exc:
+            self.center_elevation_status_var.set(str(exc))
+            return
+        if mutation.changed:
+            self._refresh_result_views()
+        else:
+            self._sync_review_workflow_state()
+            self._update_engineering_data_panel(self._selected_member())
 
     def _update_recognition_data_panel(
         self,
@@ -4946,7 +5544,7 @@ class DXFImportDialog:
                 if formal and self._is_review_item_confirmed(item)
                 else ("未確認" if formal else "不適用")
             ),
-            "role": self._review_role_label(item.role) if item else "—",
+            "role": (self._review_role_label(item.role) + self._review_group_suffix(item)) if item else "—",
             "layer": "、".join(item.source_layers) if item else "—",
             "handles": ", ".join(item.source_handles) if item else "—",
             "entity_types": (
@@ -4997,7 +5595,9 @@ class DXFImportDialog:
                 else "—"
             ),
             "warnings": (
-                "\n".join(member.warnings) or "—"
+                "\n".join(
+                    filter(None, (recognition_warning_text(value) for value in member.warnings))
+                ) or "—"
                 if member is not None
                 else "—"
             ),
@@ -5005,6 +5605,12 @@ class DXFImportDialog:
                 item.exclusion_reason or "—" if item is not None else "—"
             ),
         }
+        if item is not None and item.role == "waler" and self.result is not None:
+            if self._review_item_groups(item) == {1, 2} and item.problem_count:
+                values["warnings"] = (
+                    values["warnings"] + "\n來源分組已保留；連接另須符合同高程與既有幾何規則，"
+                    "既有工程規則仍可能阻擋完成 Review／正式匯入。"
+                ).lstrip("—\n")
         for key, variable in variables.items():
             variable.set(values.get(key, "—") or "—")
 
@@ -5214,6 +5820,9 @@ class DXFImportDialog:
             "waler_formalization_button",
             "review_confirmation_button",
             "material_spec_combo",
+            "elevation_settings_button",
+            "support_design_settings_button",
+            "center_elevation_entry",
             "waler_contact_apply_button",
             "corner_brace_repair_apply_button",
             "replace_import_mode_button",
@@ -5252,6 +5861,11 @@ class DXFImportDialog:
             except Exception:
                 pass
         previous.clear()
+        design_button = getattr(self, "support_design_settings_button", None)
+        if design_button is not None and getattr(workflow, "support_design_state", None) is None:
+            design_button.configure(state="disabled")
+            self._set_widget_tooltip(design_button,
+                "此專案使用舊版設定模式；請建立新專案使用設計分區與型式。")
 
     def _update_preview_candidate_action_state(self) -> None:
         """Keep candidate commit controls consistent across both windows."""
@@ -5494,6 +6108,13 @@ class DXFImportDialog:
             self.material_spec_frame.grid_remove()
             return
         self.material_spec_frame.grid()
+        design = self._support_design_for_member(member)
+        if design is not None:
+            self.material_spec_combo.configure(state="disabled", values=("", design.material_spec))
+            self.material_spec_var.set(design.material_spec)
+            self.material_spec_status_var.set("由設計分區與型式設定。")
+            return
+        self.material_spec_combo.configure(state="readonly")
         usage = "圍令" if isinstance(member, Waler) else "支撐"
         options = material_spec_options(self.material_specs, usage)
         self.material_spec_combo.configure(values=("", *options))
@@ -6256,11 +6877,10 @@ class DXFImportDialog:
                     getattr(self, "show_source_var", None),
                     True,
                 ),
-                self._ui_boolean_value(
-                    getattr(self, "show_auxiliary_var", None),
-                    True,
-                ),
+                tuple(sorted(self._role_visibility_snapshot().items())),
                 tuple(sorted(getattr(self, "focus_handles", ()))),
+                self._preview_elevation_choice(),
+                self._preview_elevation_projection().signature,
             ),
             review_items_signature=review_items_signature,
             active_result_signature=(
@@ -6300,11 +6920,9 @@ class DXFImportDialog:
                     getattr(self, "show_source_var", None),
                     True,
                 ),
-                show_auxiliary=self._ui_boolean_value(
-                    getattr(self, "show_auxiliary_var", None),
-                    True,
-                ),
+                role_visibility=self._role_visibility_snapshot(),
                 focus_handles=getattr(self, "focus_handles", ()),
+                **self._preview_elevation_source_options(),
             )
             coordinate_system = result.coordinate_system
             for geometry in visible_geometry:
@@ -6556,7 +7174,50 @@ class DXFImportDialog:
         self._zoom_extents()
         return "break"
 
+    def _has_visible_preview_content(self) -> bool:
+        result = getattr(self, "result", None)
+        if result is None:
+            return False
+        role_visibility = self._role_visibility_snapshot()
+        if self._preview_member_styles():
+            return True
+        if any(
+            self._member_is_base_visible(column, role_visibility)
+            for column in result.columns
+        ):
+            return True
+        show_source = self._ui_boolean_value(
+            getattr(self, "show_source_var", None),
+            True,
+        )
+        if self._visible_preview_source_geometry(
+            result,
+            show_source=show_source,
+            role_visibility=role_visibility,
+            focus_handles=getattr(self, "focus_handles", ()),
+            **self._preview_elevation_source_options(),
+        ):
+            return True
+        if self._visible_preview_source_texts(
+            result.source_texts,
+            layer_classification=getattr(result, "layer_classification", {}),
+            show_source=show_source,
+            role_visibility=role_visibility,
+            focus_handles=getattr(self, "focus_handles", ()),
+            **self._preview_elevation_source_options(),
+        ):
+            return True
+        return self._selected_member() is not None or bool(
+            getattr(self, "focus_member_ids", ())
+        )
+
     def _zoom_extents(self) -> None:
+        if (
+            getattr(self, "result", None) is not None
+            and not self._has_visible_preview_content()
+        ):
+            self.preview_fit_all = False
+            return
         self.preview_view_bounds = None
         self.preview_fit_all = True
         self._draw_preview()
@@ -6672,25 +7333,59 @@ class DXFImportDialog:
         if self.result is None:
             return
         member_styles = self._preview_member_styles()
+        eligible_member_styles = self._eligible_preview_member_styles()
         raw = self._preview_source_geometry(self.result)
+        source_texts = self._preview_source_texts(self.result.source_texts)
         coordinate_system = self.result.coordinate_system
+        role_visibility = self._role_visibility_snapshot()
+        show_source = self._ui_boolean_value(
+            getattr(self, "show_source_var", None),
+            True,
+        )
+        visible_raw = self._visible_preview_source_geometry(
+            self.result,
+            show_source=show_source,
+            role_visibility=role_visibility,
+            focus_handles=self.focus_handles,
+            **self._preview_elevation_source_options(),
+        )
+        visible_source_texts = self._visible_preview_source_texts(
+            source_texts,
+            layer_classification=getattr(self.result, "layer_classification", {}),
+            show_source=show_source,
+            role_visibility=role_visibility,
+            focus_handles=self.focus_handles,
+            **self._preview_elevation_source_options(),
+        )
+
+        def member_points(
+            member: Waler | Strut | Brace | AuxiliaryComponent,
+        ) -> tuple[Point, ...]:
+            if isinstance(member, Column):
+                return (member.reference_point or _midpoint(member.start, member.end),)
+            if isinstance(member, Beam) and member.path:
+                return tuple(member.path)
+            return (member.start, member.end)
+
         all_points = [
             point
             for member, *_style in member_styles
-            for point in (
-                member.path
-                if isinstance(member, Beam) and member.path
-                else (member.start, member.end)
-            )
+            for point in member_points(member)
         ]
         all_points.extend(
+            point
+            for member in self.result.columns
+            if self._member_is_base_visible(member, role_visibility)
+            for point in member_points(member)
+        )
+        all_points.extend(
             coordinate_system.transform(point)
-            for geometry in raw
+            for geometry in visible_raw
             for point in geometry.points
         )
         all_points.extend(
             coordinate_system.transform(source_text.position)
-            for source_text in self.result.source_texts
+            for source_text in visible_source_texts
         )
         selected_member = self._selected_member()
         if selected_member is not None:
@@ -6699,33 +7394,27 @@ class DXFImportDialog:
                 for candidate in self.candidate_point_store.component_points(
                     selected_member.id
                 )
+                if self._candidate_visible_in_preview(candidate)
             )
+        eligible_members = (
+            *(member for member, *_style in eligible_member_styles),
+            *self.result.columns,
+        )
         focus_points = [
             point
-            for member, *_style in member_styles
+            for member in eligible_members
             if member.id in self.focus_member_ids
             or member.id == self.selected_member_id
-            for point in (
-                member.path
-                if isinstance(member, Beam) and member.path
-                else (member.start, member.end)
-            )
+            for point in member_points(member)
         ]
         focus_points.extend(
             coordinate_system.transform(point)
-            for geometry in raw
+            for geometry in visible_raw
             if geometry.source_handle in self.focus_handles
             for point in geometry.points
         )
-        if not all_points:
-            renderer.create_text(
-                "coordinate_axis",
-                20,
-                20,
-                text="沒有可預覽的工程模型",
-                anchor="nw",
-            )
-            return
+        all_points.extend(focus_points)
+        projection_is_empty = not all_points
         width, height = max(canvas.winfo_width(), 100), max(canvas.winfo_height(), 100)
         margin = 48
         self.preview_viewport.configure(width, height, margin)
@@ -6746,17 +7435,28 @@ class DXFImportDialog:
                 bounds_max_y + pad_y,
             )
 
-        full_min_x, full_max_x, full_min_y, full_max_y = padded_bounds(
-            all_points
+        fallback_points = [
+            point
+            for member in eligible_members
+            for point in member_points(member)
+        ]
+        fallback_points.extend(
+            coordinate_system.transform(point)
+            for geometry in raw
+            for point in geometry.points
         )
-        full_content_bounds = (
-            full_min_x,
-            full_max_x,
-            full_min_y,
-            full_max_y,
+        fallback_points.extend(
+            coordinate_system.transform(source_text.position)
+            for source_text in source_texts
         )
+        bounds_points = all_points or fallback_points or [(0.0, 0.0), (1.0, 1.0)]
+        full_content_bounds = padded_bounds(bounds_points)
         if self.preview_view_bounds is None:
-            view_points = all_points if self.preview_fit_all else (focus_points or all_points)
+            view_points = (
+                bounds_points
+                if self.preview_fit_all
+                else (focus_points or bounds_points)
+            )
             min_x, max_x, min_y, max_y = padded_bounds(view_points)
             self.preview_viewport.fit((min_x, max_x, min_y, max_y))
             self.preview_fit_all = False
@@ -6780,6 +7480,14 @@ class DXFImportDialog:
         if repair_candidate is not None:
             self._draw_corner_brace_repair_overlay(repair_candidate)
         self._draw_coordinate_axis_layer()
+        if projection_is_empty:
+            renderer.create_text(
+                "coordinate_axis",
+                20,
+                20,
+                text="目前顯示項目沒有可預覽內容",
+                anchor="nw",
+            )
         self._update_source_layer_visibility()
         self._rebuild_error_source_hit_index()
         for layer in PreviewRenderer.LAYERS:
@@ -6799,7 +7507,7 @@ class DXFImportDialog:
         )
         self._pending_source_style_handles.clear()
 
-    def _preview_member_styles(
+    def _eligible_preview_member_styles(
         self,
     ) -> list[tuple[Waler | Strut | Brace | AuxiliaryComponent, str, int, Any]]:
         if self.result is None:
@@ -6824,6 +7532,17 @@ class DXFImportDialog:
             *((member, "#2e7d32", 3, (8, 4)) for member in self.result.braces),
             *((member, "#2e7d32", 3, (10, 3)) for member in self.result.beams),
             *((member, "#2e7d32", 3, (5, 2)) for member in self.result.corner_braces),
+        ]
+
+    def _preview_member_styles(
+        self,
+    ) -> list[tuple[Waler | Strut | Brace | AuxiliaryComponent, str, int, Any]]:
+        styles = self._eligible_preview_member_styles()
+        role_visibility = self._role_visibility_snapshot()
+        return [
+            style
+            for style in styles
+            if self._member_is_base_visible(style[0], role_visibility)
         ]
 
     def _project_preview_point(self, point: Point) -> Point:
@@ -6938,12 +7657,14 @@ class DXFImportDialog:
                     layer,
                     *projected,
                     source_handle=geometry.source_handle,
+                    extra_tags=(self._preview_role_tag(display_key(geometry.role, geometry.source_layer, getattr(self.result, "layer_classification", {}))),),
                     **issue_options,
                 )
             renderer.create_line(
                 layer,
                 *projected,
                 source_handle=geometry.source_handle,
+                extra_tags=(self._preview_role_tag(display_key(geometry.role, geometry.source_layer, getattr(self.result, "layer_classification", {}))),),
                 **options,
             )
             if geometry.closed and len(displayed_points) > 2:
@@ -6956,12 +7677,14 @@ class DXFImportDialog:
                         layer,
                         *closing_coordinates,
                         source_handle=geometry.source_handle,
+                        extra_tags=(self._preview_role_tag(display_key(geometry.role, geometry.source_layer, getattr(self.result, "layer_classification", {}))),),
                         **issue_options,
                     )
                 renderer.create_line(
                     layer,
                     *closing_coordinates,
                     source_handle=geometry.source_handle,
+                    extra_tags=(self._preview_role_tag(display_key(geometry.role, geometry.source_layer, getattr(self.result, "layer_classification", {}))),),
                     **options,
                 )
 
@@ -6973,7 +7696,7 @@ class DXFImportDialog:
             return
         renderer = self.preview_renderer
         coordinate_system = self.result.coordinate_system
-        for source_text in source_texts:
+        for source_text in self._preview_source_texts(source_texts):
             displayed_position = coordinate_system.transform(source_text.position)
             if not self._preview_intersects((displayed_position,)):
                 continue
@@ -6986,7 +7709,11 @@ class DXFImportDialog:
                 ),
             )
             renderer.create_text(
-                "auxiliary_geometry",
+                (
+                    "auxiliary_geometry"
+                    if source_text.role == "auxiliary"
+                    else "source_geometry"
+                ),
                 x,
                 y,
                 text=source_text.text,
@@ -6996,6 +7723,7 @@ class DXFImportDialog:
                 font=("Microsoft JhengHei", font_size),
                 angle=-source_text.rotation,
                 source_handle=source_text.source_handle,
+                extra_tags=(self._preview_role_tag(display_key(source_text.role, source_text.source_layer, getattr(self.result, "layer_classification", {}))),),
             )
 
     def _member_issue_levels(self) -> dict[str, str]:
@@ -7056,6 +7784,7 @@ class DXFImportDialog:
                 "engineering_members",
                 *(coordinate for point in projected for coordinate in point),
                 component_id=member.id,
+                extra_tags=(self._preview_role_tag(self._member_display_key(member)),),
                 **options,
             )
             level = member_levels.get(member.id)
@@ -7064,6 +7793,9 @@ class DXFImportDialog:
                     "engineering_members",
                     *(coordinate for point in projected for coordinate in point),
                     component_id=member.id,
+                    extra_tags=(
+                        self._preview_role_tag(self._member_display_key(member)),
+                    ),
                     fill=(
                         "#d32f2f"
                         if level in ERROR_SEVERITIES
@@ -7077,6 +7809,9 @@ class DXFImportDialog:
                     "engineering_members",
                     *(coordinate for point in projected for coordinate in point),
                     component_id=member.id,
+                    extra_tags=(
+                        self._preview_role_tag(self._member_display_key(member)),
+                    ),
                     fill="#1565c0",
                     width=4,
                     dash=(3, 2),
@@ -7112,6 +7847,7 @@ class DXFImportDialog:
                 label_point[0],
                 label_point[1] - 9,
                 component_id=member.id,
+                extra_tags=(self._preview_role_tag(self._member_display_key(member)),),
                 text=member.id,
                 fill=("#1565c0" if member.id in self.focus_member_ids else color),
                 font=("Arial", 9, "bold"),
@@ -7122,7 +7858,10 @@ class DXFImportDialog:
         # reference point instead of drawing the compatibility start/end axis.
         if self.result is None:
             return
+        role_visibility = self._role_visibility_snapshot()
         for member in self.result.columns:
+            if not self._member_is_base_visible(member, role_visibility):
+                continue
             reference = member.reference_point or _midpoint(member.start, member.end)
             if not self._preview_intersects((reference,)):
                 continue
@@ -7146,6 +7885,7 @@ class DXFImportDialog:
                 x + 6,
                 y,
                 component_id=member.id,
+                extra_tags=(self._preview_role_tag("column"),),
                 fill=color,
                 width=3,
             )
@@ -7156,6 +7896,7 @@ class DXFImportDialog:
                 x,
                 y + 6,
                 component_id=member.id,
+                extra_tags=(self._preview_role_tag("column"),),
                 fill=color,
                 width=3,
             )
@@ -7164,6 +7905,7 @@ class DXFImportDialog:
                 x + 9,
                 y - 9,
                 component_id=member.id,
+                extra_tags=(self._preview_role_tag("column"),),
                 text=member.id,
                 fill=color,
                 anchor="sw",
@@ -7381,6 +8123,8 @@ class DXFImportDialog:
         state = self.selection_state
         member = self._selected_member()
         hovered_member = self._member_by_id(state.hovered_component_id)
+        if hovered_member is not None and not self._member_is_base_visible(hovered_member):
+            hovered_member = None
         self._set_overlay_line("selected_component", member)
         self._set_overlay_line("hovered_component", hovered_member)
         if update_associations:
@@ -7394,6 +8138,10 @@ class DXFImportDialog:
                 if not isinstance(
                     associated,
                     (Waler, Strut, Brace, AuxiliaryComponent),
+                ):
+                    return
+                if not self._preview_elevation_projection().member_matches(
+                    self._member_role(associated)[0], associated.id, self._preview_elevation_choice(),
                 ):
                     return
                 associated_points = (
@@ -7769,28 +8517,69 @@ class DXFImportDialog:
             font=("Arial", 9),
         )
 
+    def _on_preview_visibility_changed(self) -> None:
+        """Project one role-toggle snapshot without changing Review truth."""
+
+        self._refresh_preview_visibility_summary()
+        self._update_source_layer_visibility()
+        scheduler = getattr(self, "render_scheduler", None)
+        if scheduler is not None:
+            scheduler.request(RenderDirty.COMPONENT_LAYER)
+
     def _update_source_layer_visibility(self) -> None:
         self._invalidate_error_source_hit_index()
         canvas = getattr(self, "canvas", None)
         if canvas is None:
             return
+        role_visibility = self._role_visibility_snapshot()
+        show_source = self._ui_boolean_value(
+            getattr(self, "show_source_var", None),
+            True,
+        )
+        projection = self._preview_elevation_projection()
+        choice = self._preview_elevation_choice()
+        handles_by_item = {
+            item_id: handle for handle, items in self.preview_scene.source_handle_items.items()
+            for item_id in items
+        }
         try:
-            canvas.itemconfigure(
-                "source_geometry",
-                state="normal" if self.show_source_var.get() else "hidden",
+            source_item_ids = (
+                *self.preview_scene.source_geometry_items,
+                *self.preview_scene.auxiliary_geometry_items,
             )
-            canvas.itemconfigure(
-                "auxiliary_geometry",
-                state="normal" if self.show_auxiliary_var.get() else "hidden",
-            )
-            if not self.show_source_var.get():
-                for handle in self.focus_handles:
-                    for item_id in self.preview_scene.source_handle_items.get(
-                        handle,
-                        (),
-                    ):
-                        if item_id in self.preview_scene.source_geometry_items:
-                            canvas.itemconfigure(item_id, state="normal")
+            for item_id in source_item_ids:
+                item_tags = set(canvas.gettags(item_id))
+                role = next(
+                    (
+                        candidate_role
+                        for candidate_role in self.PREVIEW_ROLE_ORDER
+                        if self._preview_role_tag(candidate_role) in item_tags
+                    ),
+                    "",
+                )
+                canvas.itemconfigure(
+                    item_id,
+                    state=(
+                        "normal"
+                        if role
+                        and self._source_role_is_visible(
+                            role,
+                            show_source=show_source,
+                            role_visibility=role_visibility,
+                        )
+                        and projection.source_matches(
+                            "waler" if role == "waler_secondary" else role,
+                            handles_by_item.get(item_id, ""), choice,
+                        )
+                        else "hidden"
+                    ),
+                )
+            for handle in getattr(self, "focus_handles", ()):
+                for item_id in self.preview_scene.source_handle_items.get(
+                    handle,
+                    (),
+                ):
+                    canvas.itemconfigure(item_id, state="normal")
         except self.tk.TclError:
             return
 
@@ -7866,6 +8655,11 @@ class DXFImportDialog:
             return
         if self.result is None or not self.result.can_import or not self.coordinate_valid:
             return
+        missing_elevations = self.review_workflow.missing_elevations()
+        if missing_elevations:
+            messagebox.showwarning("中心高程尚未設定完成", "\n".join(
+                f"{identifier}：{reason}" for _role, identifier, reason in missing_elevations), parent=self.window)
+            return
         member = self._selected_member()
         if member is not None and (
             self.selection_state.pending_start_point_id
@@ -7885,12 +8679,14 @@ class DXFImportDialog:
             message.severity == "warning" for message in self.result.messages
         )
         unconfirmed_count = len(self._unconfirmed_formal_review_items())
-        if warning_count or unconfirmed_count:
+        import_warnings = self.result.project_import_warnings()
+        if warning_count or unconfirmed_count or import_warnings:
             reminders = []
             if warning_count:
                 reminders.append(f"• 警告：{warning_count} 項")
             if unconfirmed_count:
                 reminders.append(f"• 未人工確認構件：{unconfirmed_count} 個")
+            reminders.extend(import_warnings)
             if not messagebox.askyesno(
                 "完成匯入前確認",
                 "目前仍有：\n"

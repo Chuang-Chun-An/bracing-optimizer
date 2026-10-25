@@ -1,0 +1,8 @@
+test_group_edit_refreshes_waler_brace_and_global_issues_and_clears_them (test_dxf_elevation_review_refresh.ElevationReviewRefreshGuiTests.test_group_edit_refreshes_waler_brace_and_global_issues_and_clears_them) ... ok
+test_individual_edit_refreshes_selected_detail_and_global_issues (test_dxf_elevation_review_refresh.ElevationReviewRefreshGuiTests.test_individual_edit_refreshes_selected_detail_and_global_issues) ... ok
+test_legacy_split_member_edit_refreshes_members_and_their_issue_tables (test_dxf_elevation_review_refresh.ElevationSourceReviewRefreshGuiTests.test_legacy_split_member_edit_refreshes_members_and_their_issue_tables) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 63.629s
+
+OK

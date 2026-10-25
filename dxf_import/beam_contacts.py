@@ -2,18 +2,14 @@
 
 from __future__ import annotations
 
-from .geometry import (
-    Point,
-    _angle_difference_deg,
-    _dot,
-    _length,
-    _segment_intersection_point,
-    _unit,
-    _vector,
+from .geometry import Point
+from bracing_optimizer.domain.auxiliary_constraints import (
+    DEFAULT_AUXILIARY_GEOMETRY_POLICY,
+    finite_perpendicular_contact as _finite_perpendicular_contact,
 )
 
 
-BEAM_MEMBER_PERPENDICULAR_TOLERANCE_DEG = 5.0
+BEAM_MEMBER_PERPENDICULAR_TOLERANCE_DEG = DEFAULT_AUXILIARY_GEOMETRY_POLICY.perpendicular_tolerance_deg
 
 
 def finite_perpendicular_contact(
@@ -28,22 +24,7 @@ def finite_perpendicular_contact(
     projections, nearest points, and finite gaps are deliberately excluded.
     """
 
-    if (
-        abs(90.0 - _angle_difference_deg(subject_segment, member_segment))
-        > angle_tolerance_deg
-    ):
-        return None
-    point = _segment_intersection_point(subject_segment, member_segment, 1e-6)
-    if point is None:
-        return None
-    member_direction = _unit(*member_segment)
-    member_length = _length(*member_segment)
-    if member_direction is None or member_length <= 1e-9:
-        return None
-    station = _dot(_vector(member_segment[0], point), member_direction)
-    if not (-1e-6 <= station <= member_length + 1e-6):
-        return None
-    return point, max(0.0, min(member_length, station))
+    return _finite_perpendicular_contact(subject_segment, member_segment, angle_tolerance_deg=angle_tolerance_deg)
 
 
 __all__ = [

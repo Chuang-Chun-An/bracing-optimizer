@@ -1,6 +1,8 @@
+from bracing_optimizer.algorithms.support import JackPlacement
 import unittest
 
 from bracing_optimizer.algorithms import support
+from tests.support_comparison_fixtures import declared_unit
 
 
 def plan(
@@ -9,6 +11,7 @@ def plan(
     pieces=None,
     jack_center=1000,
     jack_region_id=1,
+    jack_placements=None,
     score=10,
     group="",
     piles=None,
@@ -18,8 +21,7 @@ def plan(
         pieces=list(pieces or [("steel", 4000), ("jack", 600)]),
         joints=[4000],
         gap=0,
-        jack_center=jack_center,
-        jack_region_id=jack_region_id,
+        jack_placements=(JackPlacement(1, jack_center, jack_region_id),) if jack_placements is None else jack_placements,
         score=score,
         valid=True,
         pile_centers=list(piles or []),
@@ -28,13 +30,12 @@ def plan(
 
 
 def normal_unit(unit_id, item):
-    return support.SupportUnitCandidate(
+    return declared_unit(support.SupportUnitCandidate(
         unit_id=unit_id,
         member_ids=(item.support_id,),
         plans=(item,),
-        jack_center=item.jack_center,
-        jack_region_id=item.jack_region_id,
-    )
+        jack_placements=item.jack_placements,
+    ))
 
 
 class SupportUnitAssemblyTests(unittest.TestCase):
@@ -81,11 +82,11 @@ class SupportUnitAssemblyTests(unittest.TestCase):
 
     def test_shared_region_uses_shared_station_and_merged_piles(self):
         first = plan(
-            "S1", group="G1", jack_center=5000, jack_region_id=9,
+            "S1", group="G1", jack_placements=(JackPlacement(0, 5000, 9),),
             piles=[3000],
         )
         second = plan(
-            "S2", group="G1", jack_center=5000, jack_region_id=8,
+            "S2", group="G1", jack_placements=(JackPlacement(0, 5000, 8),),
             piles=[7000],
         )
 
@@ -98,9 +99,9 @@ class SupportUnitAssemblyTests(unittest.TestCase):
             require_shared_layout=True,
         )[0]
 
-        self.assertEqual(forward.jack_center, 5000)
-        self.assertEqual(forward.jack_region_id, 2)
-        self.assertEqual(reversed_lanes.jack_region_id, 2)
+        self.assertEqual(forward.jack_placements[0].center, 5000)
+        self.assertEqual(forward.jack_placements[0].region_id, 2)
+        self.assertEqual(reversed_lanes.jack_placements[0].region_id, 2)
         self.assertFalse(hasattr(forward, "representative_length"))
 
     def test_shared_jack_mismatch_is_not_resolved_by_lane_order(self):
@@ -118,10 +119,10 @@ class SupportUnitAssemblyTests(unittest.TestCase):
 
 
 class SupportUnitPairTests(unittest.TestCase):
-    def test_spacing_boundary_and_region_weight_are_unchanged(self):
+    def test_same_region_spacing_boundary_and_zero_region_penalty(self):
         first = normal_unit("U1", plan("S1", jack_center=1000, jack_region_id=1))
-        below = normal_unit("U2", plan("S2", jack_center=1499, jack_region_id=2))
-        boundary = normal_unit("U2", plan("S2", jack_center=1500, jack_region_id=2))
+        below = normal_unit("U2", plan("S2", jack_center=1499, jack_region_id=1))
+        boundary = normal_unit("U2", plan("S2", jack_center=1500, jack_region_id=1))
 
         rejected = support.evaluate_support_unit_pair(first, below)
         accepted = support.evaluate_support_unit_pair(first, boundary)
@@ -131,7 +132,7 @@ class SupportUnitPairTests(unittest.TestCase):
         self.assertEqual(accepted.distance, 500)
         self.assertEqual(
             accepted.region_penalty,
-            support.SUPPORT_JACK_REGION_PENALTY_WEIGHT,
+            0.0,
         )
 
     def test_non_adjacent_units_are_not_compared(self):
@@ -150,20 +151,18 @@ class SupportUnitPairTests(unittest.TestCase):
         normal_a = normal_unit(
             "A", plan("A", jack_center=1000, jack_region_id=1)
         )
-        shared = support.assemble_support_unit_candidates(
+        shared = declared_unit(support.assemble_support_unit_candidates(
             "G1",
             {
                 "G1-A": [plan(
-                    "G1-A", group="G1", jack_center=2000,
-                    jack_region_id=9, piles=[1500],
+                    "G1-A", group="G1", jack_placements=(JackPlacement(0, 2000, 9),), piles=[1500],
                 )],
                 "G1-B": [plan(
-                    "G1-B", group="G1", jack_center=2000,
-                    jack_region_id=8, piles=[1500],
+                    "G1-B", group="G1", jack_placements=(JackPlacement(0, 2000, 8),), piles=[1500],
                 )],
             },
             require_shared_layout=True,
-        )[0]
+        )[0])
         normal_b = normal_unit(
             "B", plan("B", jack_center=3000, jack_region_id=3)
         )
@@ -176,7 +175,7 @@ class SupportUnitPairTests(unittest.TestCase):
         self.assertEqual(len(solution.plans), 4)
         self.assertEqual(
             solution.jack_region_penalty,
-            support.SUPPORT_JACK_REGION_PENALTY_WEIGHT * 2,
+            0.0,
         )
         self.assertEqual(solution.min_jack_distance, 1000)
 

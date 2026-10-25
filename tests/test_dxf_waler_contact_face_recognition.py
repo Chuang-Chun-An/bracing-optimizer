@@ -19,20 +19,35 @@ from dxf_import.importer import (
     Y1A_LAYER_MAPPING,
     Y29_LAYER_MAPPING,
 )
-from dxf_import.models import DXFImportResult, ExcludedSource, GeometryTolerances
+from dxf_import.models import (
+    DXFImportResult,
+    ExcludedSource,
+    GeometryTolerances,
+    StrutTerminalTopology,
+    ValidationMessage,
+    Waler,
+)
 from dxf_import.material_recognition import (
     recognize_material_spec_from_width,
     recognize_result_material_specs,
 )
 from dxf_import.recognition import (
     _Candidate,
+    _GeometryGroup,
+    _Primitive,
     _candidate_from_group,
+    _characterize_waler_candidate_envelope,
+    _deduplicate_candidates,
     _resolve_waler_contact_geometry,
     _waler_source_width_assessment,
 )
 from dxf_import.validation import build_problem_records, build_review_items
+from dxf_import.waler_engineering_line_repair import (
+    formalize_waler_engineering_line,
+)
 from dxf_import.waler_contact_face import (
     BraceTerminalStatus,
+    CanonicalWalerContactLine,
     MemberGeometryFacts,
     MemberTerminalEvidence,
     TerminalIdentityState,
@@ -44,11 +59,16 @@ from dxf_import.waler_contact_face import (
     WalerEnvelopeFacts,
     WalerEnvelopeStatus,
     build_brace_terminal_verdicts,
+    build_brace_terminal_verdicts_from_contact_lines,
+    build_manual_member_terminal_evidence,
     build_member_terminal_evidence,
+    build_member_terminal_relations,
     extract_waler_envelope_facts,
     find_significant_waler_overlaps,
     find_waler_overlap_competitions,
     resolve_waler_contact_faces,
+    support_normal_from_terminal_evidence,
+    waler_terminal_relations_from_envelopes,
 )
 from tests.sample_dxf_assets import Y05_DXF_PATH, Y1A_DXF_PATH, Y29_DXF_PATH
 
@@ -451,6 +471,62 @@ class PureWalerEnvelopeFactsTests(unittest.TestCase):
         self.assertIs(outcome.status, WalerEnvelopeStatus.UNRESOLVED)
         self.assertEqual(outcome.code, "WALER_ENVELOPE_UNRESOLVED")
 
+    def test_exact_closed_outline_keeps_priority_over_topology_recovery(self):
+        outcome = self.extract(_rectangle(0.0, 12000.0, 0.0, 350.0))
+
+        self.assertIs(outcome.status, WalerEnvelopeStatus.RECOGNIZED)
+        self.assertEqual(outcome.facts[0].provenance_kind, "connected_contour")
+        self.assertEqual(outcome.facts[0].virtual_closures, ())
+
+    def test_small_corner_gap_uses_topology_recovery_without_fake_evidence(self):
+        segments = (
+            ((0.0, 0.0), (12000.0, 0.0)),
+            ((0.0, 350.0), (12000.0, 350.0)),
+            ((0.0, 0.0), (0.0, 350.0)),
+            ((12000.0, 0.0), (12000.0, 349.0)),
+        )
+
+        outcome = self.extract(segments)
+
+        self.assertIs(outcome.status, WalerEnvelopeStatus.RECOGNIZED)
+        fact = outcome.facts[0]
+        self.assertEqual(fact.provenance_kind, "topology_recovered")
+        self.assertEqual(len(fact.virtual_closures), 1)
+        self.assertAlmostEqual(fact.virtual_closures[0].distance_mm, 1.0)
+        self.assertEqual(fact.outer_faces, (segments[0], segments[1]))
+        self.assertAlmostEqual(fact.source_width, 350.0)
+        self.assertEqual(set(fact.evidence_segments), set(segments))
+        self.assertNotIn(
+            (fact.virtual_closures[0].start, fact.virtual_closures[0].end),
+            fact.evidence_segments,
+        )
+
+    def test_ambiguous_recovery_blocks_recognized_component_fallback(self):
+        first = (
+            ((0.0, 0.0), (1000.0, 0.0)),
+            ((0.0, 400.0), (1000.0, 400.0)),
+            ((0.0, 0.0), (0.0, 398.5)),
+            ((1000.0, 0.0), (1000.0, 400.0)),
+        )
+        second = tuple(
+            ((start[0] + 2000.0, start[1]), (end[0] + 2000.0, end[1]))
+            for start, end in first
+        )
+
+        outcome = extract_waler_envelope_facts(
+            (*first, *second),
+            self.tolerances,
+            source_handles=("ROOT",),
+            component_key="waler:ROOT",
+            recognized_component_faces=first[:2],
+        )
+
+        self.assertIs(outcome.status, WalerEnvelopeStatus.AMBIGUOUS)
+        self.assertEqual(len(outcome.facts), 2)
+        self.assertTrue(
+            all(fact.provenance_kind == "topology_recovered" for fact in outcome.facts)
+        )
+
     def test_recognized_component_pair_can_expand_to_nearby_outer_rails(self):
         rails = (
             ((0.0, 0.0), (12000.0, 0.0)),
@@ -549,6 +625,119 @@ class PureWalerEnvelopeFactsTests(unittest.TestCase):
             "bracing_optimizer.algorithms",
         )
         self.assertFalse(any(name in source for name in forbidden))
+
+
+class WalerTopologyRecoveryPipelineTests(unittest.TestCase):
+    @staticmethod
+    def _candidate(method: str, handle: str) -> _Candidate:
+        return _Candidate(
+            start=(0.0, 175.0),
+            end=(12000.0, 175.0),
+            recognition_method=method,
+            centerline_computed=True,
+            source_width=350.0,
+            confidence=0.95,
+            layer="WALER",
+            handles={handle},
+            entity_types={"LINE"},
+            block_instances=[],
+            source_keys={f"waler:{handle}"},
+            warnings=[],
+        )
+
+    def test_candidate_method_and_info_are_projected_from_typed_closure(self):
+        segments = (
+            ((0.0, 0.0), (12000.0, 0.0)),
+            ((0.0, 350.0), (12000.0, 350.0)),
+            ((0.0, 0.0), (0.0, 350.0)),
+            ((12000.0, 0.0), (12000.0, 349.0)),
+        )
+        group = _GeometryGroup(
+            key="waler:ROOT",
+            role="waler",
+            layer="WALER",
+            primitives=[
+                _Primitive(list(segment), False, "LINE", f"H{index}")
+                for index, segment in enumerate(segments)
+            ],
+            handles={"H0", "H1", "H2", "H3"},
+            entity_types={"LINE"},
+            block_instances=[],
+        )
+        candidate = self._candidate("parallel_edges_midline", "ROOT")
+
+        messages = _characterize_waler_candidate_envelope(
+            candidate,
+            group,
+            GeometryTolerances(),
+        )
+
+        self.assertEqual(
+            candidate.recognition_method,
+            "waler_source_topology_recovery",
+        )
+        self.assertEqual(len(candidate.waler_envelope_facts), 1)
+        closure = candidate.waler_envelope_facts[0].virtual_closures[0]
+        self.assertEqual(len(messages), 1)
+        self.assertEqual(messages[0].severity, "info")
+        self.assertEqual(messages[0].code, "WALER_TOPOLOGY_RECOVERED")
+        self.assertIn(f"{closure.distance_mm:.12f} mm", messages[0].message)
+        self.assertIn(f"{closure.start[0]:.12f}", messages[0].message)
+        self.assertIn(f"{closure.end[1]:.12f}", messages[0].message)
+
+        waler = Waler(
+            "W1",
+            candidate.start,
+            candidate.end,
+            group.layer,
+            tuple(sorted(group.handles)),
+            ("LINE",),
+            candidate.recognition_method,
+            True,
+            candidate.source_width,
+            candidate.confidence,
+        )
+        result = DXFImportResult(
+            source_path="synthetic.dxf",
+            layer_names=(group.layer,),
+            selected_layers={"waler": (group.layer,)},
+            layer_info=(),
+            walers=(waler,),
+            struts=(),
+            braces=(),
+            entity_debug=(),
+            messages=tuple(messages),
+            source_entity_counts={},
+        )
+        review = build_review_items(result)[0]
+        projected = next(
+            problem
+            for problem in review.problems
+            if problem.code == "WALER_TOPOLOGY_RECOVERED"
+        )
+        self.assertEqual(projected.source_handles, tuple(sorted(group.handles)))
+        self.assertIn(f"{closure.distance_mm:.12f} mm", projected.description)
+
+    def test_dedup_priority_is_between_closed_outline_and_parallel_edges(self):
+        tolerances = GeometryTolerances()
+        recovered = self._candidate("waler_source_topology_recovery", "R")
+        parallel = self._candidate("parallel_edges_midline", "P")
+
+        kept, _ = _deduplicate_candidates(
+            (parallel, recovered),
+            "waler",
+            tolerances,
+        )
+        self.assertEqual(kept[0].recognition_method, "waler_source_topology_recovery")
+
+        closed = self._candidate("closed_outline_axis", "C")
+        recovered = self._candidate("waler_source_topology_recovery", "R")
+        kept, _ = _deduplicate_candidates(
+            (recovered, closed),
+            "waler",
+            tolerances,
+        )
+        self.assertEqual(kept[0].recognition_method, "closed_outline_axis")
 
 
 class PureWalerOverlapTests(unittest.TestCase):
@@ -794,6 +983,186 @@ class PureWalerTerminalAndContactTests(unittest.TestCase):
         )
         self.assertIs(outcome.status, WalerEnvelopeStatus.RECOGNIZED)
         return outcome.facts[0]
+
+    def test_automatic_adapter_is_observably_equal_to_neutral_core(self):
+        lower = self.waler("LOW", y0=0.0, y1=350.0)
+        upper = self.waler("UP", y0=10000.0, y1=10350.0)
+        members = (
+            MemberGeometryFacts(
+                "strut",
+                ("S",),
+                ((6000.0, -1000.0), (6000.0, 11350.0)),
+                (("LOW",), ("UP",)),
+            ),
+            MemberGeometryFacts(
+                "brace",
+                ("B",),
+                ((8000.0, 950.0), (8000.0, 9400.0)),
+            ),
+        )
+
+        public = build_member_terminal_evidence(
+            members,
+            (upper, lower),
+            self.tolerances,
+        )
+        neutral = build_member_terminal_relations(
+            members,
+            waler_terminal_relations_from_envelopes((upper, lower)),
+            self.tolerances,
+        )
+
+        self.assertEqual(neutral, public)
+
+    def test_manual_adapter_uses_only_supplied_canonical_lines(self):
+        member = MemberGeometryFacts(
+            "strut",
+            ("S",),
+            ((500.0, 100.0), (500.0, 1000.0)),
+        )
+        lines = (
+            CanonicalWalerContactLine(("TARGET",), ((0.0, 100.0), (1000.0, 100.0))),
+            CanonicalWalerContactLine(("OTHER",), ((0.0, 1000.0), (1000.0, 1000.0))),
+        )
+
+        outcome = build_manual_member_terminal_evidence(
+            (member,), lines, self.tolerances
+        )
+
+        self.assertEqual(outcome.issues, ())
+        self.assertEqual(
+            {(item.terminal_name, item.waler_source_handles) for item in outcome.evidence},
+            {("start", ("TARGET",)), ("end", ("OTHER",))},
+        )
+
+    def test_brace_verdict_core_needs_identity_and_finite_contact_line_only(self):
+        member = MemberGeometryFacts(
+            "brace",
+            ("B",),
+            ((500.0, 0.0), (500.0, 2000.0)),
+        )
+        topology = TerminalTopologyOutcome(
+            evidence=(
+                MemberTerminalEvidence(
+                    "brace", ("B",), "start", ("LOW",), (500.0, 0.0),
+                    (500.0, 2000.0), "direct",
+                ),
+                MemberTerminalEvidence(
+                    "brace", ("B",), "end", ("UP",), (500.0, 2000.0),
+                    (500.0, 0.0), "direct",
+                ),
+            )
+        )
+        lines = (
+            CanonicalWalerContactLine(("LOW",), ((0.0, 0.0), (1000.0, 0.0))),
+            CanonicalWalerContactLine(("UP",), ((0.0, 2000.0), (1000.0, 2000.0))),
+        )
+
+        resolved = build_brace_terminal_verdicts_from_contact_lines(
+            (member,), topology, lines, self.tolerances
+        )[0]
+        invalid = build_brace_terminal_verdicts_from_contact_lines(
+            (member,),
+            topology,
+            (lines[0], CanonicalWalerContactLine(("UP",), ((math.nan, 0.0), (1.0, 0.0)))),
+            self.tolerances,
+        )[0]
+
+        self.assertIs(resolved.status, BraceTerminalStatus.RESOLVED)
+        self.assertEqual(resolved.formal_axis, member.axis)
+        self.assertIs(invalid.status, BraceTerminalStatus.UNRESOLVED)
+        self.assertIn("WALER_CONTACT_FACE_UNRESOLVED", invalid.reason_codes)
+
+    def test_unique_first_support_normal_ignores_opposite_competing_evidence(self):
+        unique = MemberTerminalEvidence(
+            "strut", ("S1",), "start", ("W",), (500.0, 0.0),
+            (500.0, 1000.0), "direct", TerminalIdentityState.UNIQUE,
+        )
+        competing = MemberTerminalEvidence(
+            "strut", ("S2",), "end", ("W",), (600.0, 0.0),
+            (600.0, -1000.0), "direct", TerminalIdentityState.COMPETING,
+        )
+
+        normal = support_normal_from_terminal_evidence(
+            ((0.0, 0.0), (1000.0, 0.0)),
+            ("W",),
+            (competing, unique),
+            self.tolerances,
+        )
+        only_competing = support_normal_from_terminal_evidence(
+            ((0.0, 0.0), (1000.0, 0.0)),
+            ("W",),
+            (competing,),
+            self.tolerances,
+        )
+        conflict = support_normal_from_terminal_evidence(
+            ((0.0, 0.0), (1000.0, 0.0)),
+            ("W",),
+            (unique, replace(unique, member_source_handles=("S3",), body_point=(500.0, -1000.0))),
+            self.tolerances,
+        )
+
+        self.assertEqual(normal, (0.0, 1.0))
+        self.assertEqual(only_competing, (0.0, -1.0))
+        self.assertIsNone(conflict)
+        self.assertIsNone(
+            support_normal_from_terminal_evidence(
+                ((0.0, 0.0), (0.0, 0.0)), ("W",), (unique,), self.tolerances
+            )
+        )
+
+    def test_recovered_envelope_uses_existing_relation_and_contact_resolution(self):
+        outcome = extract_waler_envelope_facts(
+            (
+                ((0.0, 0.0), (12000.0, 0.0)),
+                ((0.0, 350.0), (12000.0, 350.0)),
+                ((0.0, 0.0), (0.0, 350.0)),
+                ((12000.0, 0.0), (12000.0, 349.0)),
+            ),
+            self.tolerances,
+            source_handles=("W",),
+            component_key="waler:W",
+        )
+        waler = outcome.facts[0]
+        member = MemberGeometryFacts(
+            "strut",
+            ("S",),
+            ((6000.0, -1000.0), (6000.0, 200.0)),
+        )
+
+        topology = build_member_terminal_evidence(
+            (member,),
+            (waler,),
+            self.tolerances,
+        )
+        resolved = resolve_waler_contact_faces(
+            (waler,),
+            topology.evidence,
+            self.tolerances,
+        )
+
+        self.assertEqual(topology.issues, ())
+        self.assertEqual(resolved.issues, ())
+        self.assertEqual(resolved.resolutions[0].selected_face, waler.outer_faces[0])
+
+        unresolved = resolve_waler_contact_faces((waler,), (), self.tolerances)
+        above = MemberTerminalEvidence(
+            "brace", ("B",), "start", ("W",), (6000.0, 175.0),
+            (6000.0, 1000.0), "direct",
+        )
+        ambiguous = resolve_waler_contact_faces(
+            (waler,),
+            (*topology.evidence, above),
+            self.tolerances,
+        )
+        self.assertEqual(
+            unresolved.issues[0].code,
+            "WALER_CONTACT_FACE_UNRESOLVED",
+        )
+        self.assertEqual(
+            ambiguous.issues[0].code,
+            "WALER_CONTACT_FACE_AMBIGUOUS",
+        )
 
     def test_contextual_strut_keeps_selected_waler_source_identities(self):
         lower = self.waler("LOW", y0=0.0, y1=350.0)
@@ -1896,6 +2265,98 @@ class Y29WalerOverlapRegressionTests(unittest.TestCase):
     def _waler_by_source(result, handle):
         return next(
             waler for waler in result.walers if handle in waler.source_handles
+        )
+
+    def test_y29_w5_and_s1_fresh_automatic_baseline_is_unchanged(self):
+        w5 = self._waler_by_source(self.result, "211")
+        s1 = next(
+            member for member in self.result.struts if member.source_handles == ("D7",)
+        )
+
+        self.assertEqual(w5.id, "W5")
+        self.assertEqual(w5.contact_face_state, "formal")
+        self.assertEqual(w5.engineering_line_authority, "automatic")
+        self.assertEqual(
+            (w5.world_start, w5.world_end),
+            (
+                (312683.0, -452060.0001059428),
+                (312683.0, -439860.0001669466),
+            ),
+        )
+        self.assertEqual(s1.id, "S1")
+        self.assertEqual((s1.from_waler, s1.to_waler), ("W1", ""))
+        self.assertEqual(
+            s1.terminal_topology,
+            (
+                StrutTerminalTopology(
+                    "end",
+                    reason_code="AMBIGUOUS_WALER_CONNECTION",
+                    competing_waler_source_handles=(("25E",), ("260",)),
+                    message=s1.terminal_topology[0].message,
+                ),
+                StrutTerminalTopology("start", ("74",)),
+            ),
+        )
+
+    def test_y29_w5_manual_formalization_rebuilds_controlled_stale_s1_state(self):
+        w5 = self._waler_by_source(self.result, "211")
+        fresh_s1 = next(
+            member for member in self.result.struts if member.source_handles == ("D7",)
+        )
+        stale_s1 = replace(
+            fresh_s1,
+            from_waler="W5",
+            to_waler="",
+            terminal_topology=(StrutTerminalTopology("start", ("211",)),),
+        )
+        stale_blocker = ValidationMessage(
+            "error",
+            "WALER_CONTACT_FACE_UNRESOLVED",
+            "controlled stale W5 automatic contact outcome with S1 context",
+            "waler",
+            ("211", "D7"),
+            ("W5", "S1"),
+        )
+        controlled = replace(
+            self.result,
+            struts=tuple(
+                stale_s1 if member.source_handles == ("D7",) else member
+                for member in self.result.struts
+            ),
+            messages=(*self.result.messages, stale_blocker),
+        )
+
+        rebuilt = formalize_waler_engineering_line(
+            controlled,
+            ("211",),
+            w5.world_start,
+            w5.world_end,
+            input_kind="cad_manual",
+            allow_automatic_replacement=True,
+        )
+
+        rebuilt_w5 = self._waler_by_source(rebuilt, "211")
+        rebuilt_s1 = next(
+            member for member in rebuilt.struts if member.source_handles == ("D7",)
+        )
+        self.assertEqual(rebuilt_w5.contact_face_state, "formal")
+        self.assertEqual(rebuilt_w5.engineering_line_authority, "manual_repair")
+        self.assertEqual(
+            (rebuilt_w5.world_start, rebuilt_w5.world_end),
+            (w5.world_start, w5.world_end),
+        )
+        self.assertEqual(
+            (rebuilt_s1.from_waler, rebuilt_s1.to_waler),
+            (fresh_s1.from_waler, fresh_s1.to_waler),
+        )
+        self.assertEqual(rebuilt_s1.terminal_topology, fresh_s1.terminal_topology)
+        self.assertNotIn(stale_blocker, rebuilt.messages)
+        self.assertTrue(
+            any(
+                message.code == "AMBIGUOUS_WALER_CONNECTION"
+                and "D7" in message.source_handles
+                for message in rebuilt.messages
+            )
         )
 
     def test_y29_w18_and_w19_use_orthogonal_width_for_material_matching(self):

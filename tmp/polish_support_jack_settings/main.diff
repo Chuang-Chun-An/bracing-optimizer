@@ -1,0 +1,265 @@
+--- before/main.py
++++ main.py
+@@ -1384,6 +1384,21 @@
+                     padx=(7, 5),
+                     pady=3,
+                 )
++                if kind == "jack":
++                    host = ttk.Frame(section)
++                    host.grid(row=row_index, column=1, sticky="ew", padx=(0, 7), pady=5)
++                    host.columnconfigure(0, weight=1)
++                    self.strut_jack_summary_var = tk.StringVar(value="尚未選取支撐")
++                    ttk.Label(
++                        host, textvariable=self.strut_jack_summary_var,
++                        wraplength=210, justify="left",
++                    ).grid(row=0, column=0, sticky="w", padx=(0, 8))
++                    self.strut_jack_settings_button = ttk.Button(
++                        host, text="設定…", width=7,
++                        command=lambda: self._open_strut_jack_settings(self.selected_strut_index),
++                    )
++                    self.strut_jack_settings_button.grid(row=0, column=1, sticky="e")
++                    continue
+                 variable = tk.StringVar()
+                 self.strut_detail_vars[column] = variable
+                 if kind == "material":
+@@ -1397,11 +1412,6 @@
+                         section,
+                         textvariable=variable,
+                         state="readonly",
+-                    )
+-                elif kind == "jack":
+-                    widget = ttk.Button(
+-                        section, textvariable=variable,
+-                        command=lambda: self._open_strut_jack_settings(self.selected_strut_index),
+                     )
+                 else:
+                     widget = ttk.Entry(section, textvariable=variable)
+@@ -1441,8 +1451,7 @@
+                 ("StrutID", "支撐編號", "entry"),
+                 ("SharedLayoutGroup", "雙路共用配置群組", "entry"),
+                 ("material_spec", "材料規格", "material"),
+-                ("JackCount", "千斤頂數量", "jack"),
+-                ("TargetJackRegions", "目標千斤頂分區", "jack"),
++                ("JackConfiguration", "千斤頂配置", "jack"),
+                 ("Zoning", "分區", "entry"),
+             ),
+         )
+@@ -1504,7 +1513,7 @@
+         self.strut_detail_status_label.pack(fill="x", pady=(0, 5))
+         ttk.Label(
+             detail_frame,
+-            text="每個欄位在按 Enter、選擇完成或離開欄位時立即儲存；按 Esc 可還原目前欄位。",
++            text="一般欄位在按 Enter、選擇完成或離開欄位時立即儲存；按 Esc 可還原目前欄位。千斤頂請開啟「設定…」後按「套用」。",
+             foreground="#555555",
+             wraplength=330,
+             justify="left",
+@@ -1514,6 +1523,10 @@
+     def _set_strut_detail_enabled(self, enabled):
+         self._set_member_elevation_enabled("struts", enabled)
+         self._set_required_joint_settings_enabled(enabled)
++        if hasattr(self, "strut_jack_settings_button"):
++            self.strut_jack_settings_button.configure(state="normal" if enabled else "disabled")
++        if not enabled:
++            self._update_strut_jack_summary()
+         for column, widget in getattr(self, "strut_detail_widgets", {}).items():
+             if not enabled:
+                 widget.configure(state="disabled")
+@@ -1521,6 +1534,17 @@
+                 widget.configure(state="readonly")
+             else:
+                 widget.configure(state="normal")
++
++    def _update_strut_jack_summary(self, row=None):
++        """Project committed settings without introducing an editable field."""
++        variable = getattr(self, "strut_jack_summary_var", None)
++        if variable is None:
++            return
++        if row is None:
++            variable.set("尚未選取支撐")
++            return
++        regions = "、".join(str(region) for region in row["TargetJackRegions"])
++        variable.set(f"{row['JackCount']} 支 · 目標第 {regions} 區")
+ 
+     def _on_strut_tree_select(self, _event=None):
+         tree = self.treeviews.get("struts")
+@@ -1802,6 +1826,7 @@
+         self.strut_detail_status_var.set("")
+         self.strut_detail_status_label.configure(foreground="#2e7d32")
+         self._set_strut_detail_enabled(True)
++        self._update_strut_jack_summary(row)
+         self._load_member_elevation("struts", index)
+         self._reload_required_joint_settings()
+         self._update_strut_detail_length(row)
+@@ -2270,6 +2295,7 @@
+         self._ensure_mutation_allowed()
+         staged = stage_support_jack_configuration(self.struts[index], count, regions)
+         if staged == self.struts[index]:
++            self._last_engineering_edit_status = "noop"
+             return False
+         return self._commit_engineering_row("struts", index, staged)
+ 
+@@ -2279,29 +2305,97 @@
+         self._ensure_mutation_allowed()
+         baseline = copy.deepcopy(self.struts[index])
+         dialog = tk.Toplevel(self.root)
+-        dialog.title("千斤頂設定（完整套用）")
++        dialog.title("千斤頂設定")
+         dialog.transient(self.root)
+-        count = tk.StringVar(value=str(baseline["JackCount"]))
+-        first_region = tk.StringVar(value=str(baseline["TargetJackRegions"][0]))
+-        second_region = tk.StringVar(value=str(baseline["TargetJackRegions"][1]) if baseline["JackCount"] == 2 else "")
+-        ttk.Label(dialog, text="千斤頂數量").pack(padx=16, pady=(12, 2))
+-        count_selector = ttk.Combobox(dialog, textvariable=count, values=("1", "2"), state="readonly")
+-        count_selector.pack(padx=16)
+-        ttk.Label(dialog, text="目標區域 1").pack(padx=16, pady=(10, 2))
+-        ttk.Entry(dialog, textvariable=first_region).pack(fill="x", padx=16)
+-        ttk.Label(dialog, text="目標區域 2").pack(padx=16, pady=(10, 2))
+-        second_entry = ttk.Entry(dialog, textvariable=second_region,
+-                                 state="normal" if count.get() == "2" else "disabled")
+-        second_entry.pack(fill="x", padx=16)
+-        count_selector.bind("<<ComboboxSelected>>", lambda _event: second_entry.configure(
+-            state="normal" if count.get() == "2" else "disabled"))
+-        ttk.Label(dialog, text="可重複；完整套用時排序。槽位不是永久 Jack 身份。").pack(padx=16, pady=8)
+-        error_text = tk.StringVar()
+-        ttk.Label(dialog, textvariable=error_text, foreground="#b71c1c").pack(padx=16, pady=8)
++        spacing, padding, label_width = 8, 16, 12
++        default_font = tkfont.nametofont("TkDefaultFont")
++        bold_font = (default_font.cget("family"), default_font.cget("size"), "bold")
++        wrap_width = default_font.measure("0" * 52)
++        count = tk.StringVar(dialog, value=str(baseline["JackCount"]))
++        first_region = tk.StringVar(dialog, value=str(baseline["TargetJackRegions"][0]))
++        second_region = tk.StringVar(dialog, value=str(baseline["TargetJackRegions"][1]) if baseline["JackCount"] == 2 else "")
++        content = ttk.Frame(dialog, padding=padding)
++        content.pack(fill="both", expand=True)
++        content.columnconfigure(0, weight=1)
++        ttk.Label(content, text="千斤頂設定", font=bold_font).grid(row=0, column=0, sticky="w")
++        strut_id = str(baseline.get("StrutID", "")).strip() or "未命名支撐"
++        ttk.Label(content, text=f"支撐 {strut_id}", foreground="#555555",
++                  wraplength=wrap_width, justify="left").grid(row=1, column=0, sticky="w", pady=(4, padding))
++        form = ttk.Frame(content)
++        form.grid(row=2, column=0, sticky="ew")
++        form.columnconfigure(1, weight=1)
++        ttk.Label(form, text="數量", width=label_width).grid(row=0, column=0, sticky="w")
++        choices = ttk.Frame(form)
++        choices.grid(row=0, column=1, sticky="w", pady=(0, spacing))
++        ttk.Label(form, text="目標區域 1", width=label_width).grid(row=1, column=0, sticky="w")
++        first_entry = ttk.Entry(form, textvariable=first_region, width=16)
++        first_entry.grid(row=1, column=1, sticky="ew", pady=(0, spacing))
++        second_row = ttk.Frame(form)
++        second_row.grid(row=2, column=0, columnspan=2, sticky="ew")
++        second_row.columnconfigure(1, weight=1)
++        ttk.Label(second_row, text="目標區域 2", width=label_width).grid(row=0, column=0, sticky="w")
++        second_entry = ttk.Entry(second_row, textvariable=second_region, width=16)
++        second_entry.grid(row=0, column=1, sticky="ew", pady=(0, spacing))
++        ttk.Label(content, text="可填寫相同區域，套用時依區域編號排序。",
++                  foreground="#555555", wraplength=wrap_width, justify="left").grid(
++                      row=3, column=0, sticky="w", pady=(spacing, padding))
++        error_text = tk.StringVar(dialog)
++        error_label = ttk.Label(content, textvariable=error_text, foreground="#b71c1c",
++                                wraplength=wrap_width, justify="left")
++
++        def fit_dialog(*, initial=False):
++            dialog.update_idletasks()
++            width, height = dialog.winfo_reqwidth(), dialog.winfo_reqheight()
++            screen_width, screen_height = dialog.winfo_screenwidth(), dialog.winfo_screenheight()
++            width = min(width, screen_width - padding * 2)
++            height = min(height, screen_height - padding * 4)
++            x, y = dialog.winfo_x(), dialog.winfo_y()
++            if initial:
++                x = self.root.winfo_rootx() + (self.root.winfo_width() - width) // 2
++                y = self.root.winfo_rooty() + (self.root.winfo_height() - height) // 2
++            x = max(padding, min(x, screen_width - width - padding))
++            y = max(padding, min(y, screen_height - height - padding * 3))
++            dialog.minsize(width, height)
++            dialog.geometry(f"{width}x{height}+{x}+{y}")
++
++        def update_count():
++            if count.get() == "2":
++                second_row.grid()
++            else:
++                if dialog.focus_get() is second_entry:
++                    first_entry.focus_set()
++                second_row.grid_remove()
++            fit_dialog()
++
++        quantity_buttons = {}
++        for number in ("1", "2"):
++            button = ttk.Radiobutton(choices, text=f"{number} 支", value=number,
++                                     variable=count, command=update_count)
++            button.pack(side="left", padx=(0, spacing))
++            quantity_buttons[number] = button
++
++        def move_quantity(_event):
++            target = quantity_buttons["2" if count.get() == "1" else "1"]
++            target.invoke()
++            target.focus_set()
++            return "break"
++
++        for button in quantity_buttons.values():
++            for key in ("<Left>", "<Right>", "<Up>", "<Down>"):
++                button.bind(key, move_quantity)
++
++        def show_error(message):
++            error_text.set(message)
++            error_label.grid(row=4, column=0, sticky="ew", pady=(0, padding))
++            fit_dialog()
++
++        def close_dialog(_event=None):
++            dialog.destroy()
++            return "break"
+ 
+         def apply_draft():
+             try:
+-                if self.struts[index] != baseline:
++                if not 0 <= index < len(self.struts) or self.struts[index] != baseline:
+                     raise ValueError("資料已變更，請取消後重新開啟設定。")
+                 regions = []
+                 raw_regions = [first_region.get()] + ([second_region.get()] if count.get() == "2" else [])
+@@ -2314,21 +2408,39 @@
+                         raise ValueError(f"目標區域 {ordinal} 必須是正整數。") from exc
+                 changed = self._commit_strut_jack_settings(index, int(count.get()), regions)
+             except (ValueError, IndexError) as exc:
+-                error_text.set(str(exc))
++                show_error(str(exc).replace("TargetJackRegions", "目標區域")
++                           .replace("JackCount", "千斤頂數量"))
+                 return
+             if not changed and getattr(self, "_last_engineering_edit_status", "") == "cancelled":
+-                error_text.set("修改未提交；可繼續編輯或取消。")
++                show_error("修改未提交；可繼續編輯或取消。")
+                 return
+-            dialog.destroy()
++            close_dialog()
+             if changed:
++                self._refresh_tree("struts")
+                 self._load_strut_detail(index)
+ 
+-        footer = ttk.Frame(dialog)
+-        footer.pack(fill="x", padx=16, pady=(0, 12))
+-        ttk.Button(footer, text="取消", command=dialog.destroy).pack(side="right")
+-        ttk.Button(footer, text="套用全部設定", command=apply_draft).pack(side="right", padx=8)
+-        dialog.bind("<Escape>", lambda _event: dialog.destroy())
++        footer = ttk.Frame(content)
++        footer.grid(row=5, column=0, sticky="e")
++        cancel_button = ttk.Button(footer, text="取消", command=close_dialog)
++        cancel_button.grid(row=0, column=0, padx=(0, spacing))
++        ttk.Style(dialog).configure("JackSettings.Primary.TButton", font=bold_font)
++        ttk.Button(footer, text="套用", command=apply_draft, style="JackSettings.Primary.TButton",
++                   default="active").grid(row=0, column=1)
++
++        def apply_from_entry(_event):
++            apply_draft()
++            return "break"
++
++        for entry in (first_entry, second_entry):
++            entry.bind("<Return>", apply_from_entry)
++        cancel_button.bind("<Return>", close_dialog)
++        dialog.bind("<Escape>", close_dialog)
++        dialog.protocol("WM_DELETE_WINDOW", close_dialog)
++        if count.get() == "1":
++            second_row.grid_remove()
++        fit_dialog(initial=True)
+         dialog.grab_set()
++        first_entry.focus_set()
+ 
+     def _commit_strut_detail_field(self, column, *, automatic=False):
+         if getattr(self, "_pending_engineering_edit", False):

@@ -10,6 +10,13 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from bracing_optimizer.domain.support_required_joints import EMPTY_REQUIRED_JOINTS, RequiredJointSetting
+
+from bracing_optimizer.domain.support_jack_configuration import (
+    canonical_jack_regions,
+    DEFAULT_JACK_COUNT,
+    DEFAULT_TARGET_JACK_REGIONS,
+)
 
 
 @dataclass(frozen=True)
@@ -54,7 +61,8 @@ class Strut:
     from_waler_id: str = ""
     to_waler_id: str = ""
     material_spec: str = ""
-    target_jack_region: int = 2
+    jack_count: int = DEFAULT_JACK_COUNT
+    target_jack_regions: tuple[int, ...] = DEFAULT_TARGET_JACK_REGIONS
     zoning: str = ""
     from_brace_to_waler_start_len: float = 0.0
     from_brace_to_waler_end_len: float = 0.0
@@ -62,6 +70,7 @@ class Strut:
     to_brace_to_waler_end_len: float = 0.0
     column_positions: tuple[float, ...] = ()
     beam_positions: tuple[float, ...] = ()
+    required_joints: tuple[RequiredJointSetting, ...] = EMPTY_REQUIRED_JOINTS
 
 
 @dataclass(frozen=True)
@@ -105,6 +114,14 @@ class ProjectDomainModel:
             if duplicates:
                 issues.append(f"{type_name} ID 重複：{', '.join(duplicates)}")
         for strut in self.struts:
+            try:
+                canonical_jack_regions(
+                    strut.jack_count,
+                    strut.target_jack_regions,
+                    require_canonical=True,
+                )
+            except ValueError as exc:
+                issues.append(f"Strut {strut.id or '<未命名>'}：{exc}")
             for label, positions in (
                 ("ColumnPositions", strut.column_positions),
                 ("BeamPositions", strut.beam_positions),

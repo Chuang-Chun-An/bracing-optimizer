@@ -1,0 +1,15 @@
+test_basic_errors_skip_preparation_report (test_main_project_validation.MainProjectValidationTests.test_basic_errors_skip_preparation_report) ... ok
+test_cancelled_detail_stops_before_validation_and_preserves_draft (test_main_project_validation.MainProjectValidationTests.test_cancelled_detail_stops_before_validation_and_preserves_draft) ... ok
+test_direction_error_tags_row_once_preserves_state_and_can_be_fixed (test_main_project_validation.MainProjectValidationTests.test_direction_error_tags_row_once_preserves_state_and_can_be_fixed) ... ok
+test_empty_project_is_not_presented_as_ready_to_solve (test_main_project_validation.MainProjectValidationTests.test_empty_project_is_not_presented_as_ready_to_solve) ... ok
+test_four_solver_entries_reject_same_unrelated_setting_before_snapshot (test_main_project_validation.MainProjectValidationTests.test_four_solver_entries_reject_same_unrelated_setting_before_snapshot) ... ok
+test_invalid_elevation_draft_stops_validation (test_main_project_validation.MainProjectValidationTests.test_invalid_elevation_draft_stops_validation) ... ok
+test_preparation_warning_does_not_fail_basic_validation (test_main_project_validation.MainProjectValidationTests.test_preparation_warning_does_not_fail_basic_validation) ... ok
+test_public_builders_enforce_full_project_rule_for_other_selected_member (test_main_project_validation.MainProjectValidationTests.test_public_builders_enforce_full_project_rule_for_other_selected_member) ... ok
+test_validation_does_not_apply_jack_or_required_joint_settings (test_main_project_validation.MainProjectValidationTests.test_validation_does_not_apply_jack_or_required_joint_settings) ... ok
+test_validation_observes_newly_committed_normal_detail (test_main_project_validation.MainProjectValidationTests.test_validation_observes_newly_committed_normal_detail) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.515s
+
+OK

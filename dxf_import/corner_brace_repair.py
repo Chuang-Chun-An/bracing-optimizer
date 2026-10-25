@@ -14,6 +14,7 @@ import json
 import math
 import re
 from typing import Any, Mapping, Sequence
+from .elevation_context import ElevationContext
 
 from .candidate_points import (
     attach_corner_braces_to_struts,
@@ -931,6 +932,20 @@ def _temporary_corner(
     )
 
 
+def _candidate_preview_context(result: DXFImportResult, item: ReviewItem,
+                               temporary: CornerBrace) -> ElevationContext | None:
+    context = result.elevation_context
+    existing = next((corner for corner in result.corner_braces if corner.id == item.member_id), None)
+    if context is None or existing is None or not context.reading("corner_brace", existing).is_set:
+        # Unknown/new subjects may preview geometry, without adopting a
+        # relationship or creating an elevation assignment.
+        return None
+    old_key, preview_key = context.identity("corner_brace", existing), context.identity("corner_brace", temporary)
+    if old_key and preview_key and old_key != preview_key:
+        return context.with_bindings(((preview_key, dict(context.source_bindings).get(old_key, old_key)),))
+    return context
+
+
 def _candidate_passes_full_validation(
     result: DXFImportResult,
     item: ReviewItem,
@@ -946,6 +961,7 @@ def _candidate_passes_full_validation(
     if item.member_id is None:
         corners = (*corners, temporary)
     staged = replace(result, corner_braces=corners)
+    staged = replace(staged, elevation_context=_candidate_preview_context(result, item, temporary))
     connections, messages = build_corner_brace_connections(staged, tolerances)
     matching = [connection for connection in connections if connection.corner_brace_id == member_id]
     if len(matching) != 1:
@@ -955,7 +971,8 @@ def _candidate_passes_full_validation(
         return False
     if any(member_id in message.member_ids for message in messages):
         return False
-    duplicate_messages = validate_duplicate_engineering_members((corners,), tolerances)
+    duplicate_messages = validate_duplicate_engineering_members((corners,), tolerances,
+                                                               elevation_context=result.elevation_context)
     return not any(member_id in message.member_ids for message in duplicate_messages)
 
 
@@ -976,7 +993,8 @@ def _candidate_passes_local_validation(
 
     member_id = item.member_id or "__CORNER_BRACE_REPAIR_PREVIEW__"
     temporary = _temporary_corner(result, item, candidate, member_id)
-    candidate_result = replace(result, corner_braces=(temporary,))
+    candidate_result = replace(result, corner_braces=(temporary,),
+                               elevation_context=_candidate_preview_context(result, item, temporary))
     connections, messages = build_corner_brace_connections(
         candidate_result,
         tolerances,
@@ -1000,6 +1018,9 @@ def _candidate_passes_local_validation(
     temporary_line = _world_line(temporary)
     for corner in result.corner_braces:
         if item.member_id is not None and corner.id == item.member_id:
+            continue
+        if result.elevation_context is not None and not result.elevation_context.compatible(
+                "corner_brace", temporary, "corner_brace", corner):
             continue
         if _lines_duplicate(temporary_line, _world_line(corner), tolerances):
             return False
@@ -1940,6 +1961,16 @@ def apply_corner_brace_repair(
         )
     )
     staged = replace(result, corner_braces=corners, messages=retained_messages)
+    if existing is not None and result.elevation_context is not None:
+        # The explicit repair command proves the old/new replay subjects.
+        # Project its existing assignment while validating the adopted geometry;
+        # the workflow performs the durable key transition in the same commit.
+        context = result.elevation_context
+        old_key = context.identity("corner_brace", existing)
+        new_key = context.identity("corner_brace", repaired)
+        if old_key and new_key and old_key != new_key:
+            owner = dict(context.source_bindings).get(old_key, old_key)
+            staged = replace(staged, elevation_context=context.with_bindings(((new_key, owner),)))
     staged = rebuild_candidate_points_for_components(
         staged,
         (member_id,),
@@ -1951,6 +1982,7 @@ def apply_corner_brace_repair(
         staged.walers,
         staged.corner_braces,
         tolerances,
+        elevation_context=staged.elevation_context,
     )
     staged = replace(staged, struts=struts)
     if candidate.selection_mode == "body_relationship_selection":
@@ -1968,7 +2000,7 @@ def apply_corner_brace_repair(
         connection_messages = ()
     else:
         connections, connection_messages = build_corner_brace_connections(
-            staged, tolerances
+            replace(staged, elevation_context=None), tolerances
         )
     matching = [value for value in connections if value.corner_brace_id == member_id]
     if (
@@ -1977,9 +2009,18 @@ def apply_corner_brace_repair(
         or matching[0].strut_id != candidate.target_strut_id
     ):
         raise DXFImportError("角撐修補已無法產生通過檢核的連接關係。")
+    if staged.elevation_context is not None:
+        if candidate.selection_mode == "body_relationship_selection":
+            eligible = staged.elevation_context.compatible("corner_brace", repaired, "strut", strut) and staged.elevation_context.compatible(
+                "corner_brace", repaired, "waler", waler)
+            connections = tuple(value for value in connections if value.corner_brace_id != member_id or eligible)
+            connection_messages = ()
+        else:
+            connections, connection_messages = build_corner_brace_connections(staged, tolerances)
     duplicate_messages = validate_duplicate_engineering_members(
         (staged.corner_braces,),
         tolerances,
+        elevation_context=staged.elevation_context,
     )
     if any(member_id in message.member_ids for message in duplicate_messages):
         raise DXFImportError("角撐修補會建立重複的工程幾何。")
@@ -1988,6 +2029,10 @@ def apply_corner_brace_repair(
         corner_brace_connections=connections,
         messages=(*retained_messages, *connection_messages, *duplicate_messages),
     )
+    if any(connection.corner_brace_id == member_id for connection in connections):
+        from .source_exclusion import resolve_pending_manual_input
+        staged = resolve_pending_manual_input(staged, "corner_brace", repaired.source_handles,
+                                              corner_subject=plan.subject_key)
     return staged, member_id
 
 

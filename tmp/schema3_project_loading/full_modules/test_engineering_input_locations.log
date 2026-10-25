@@ -1,0 +1,13 @@
+test_direction_keeps_unsorted_original_slot_and_target_summary (test_engineering_input_locations.EngineeringInputLocationsTests.test_direction_keeps_unsorted_original_slot_and_target_summary) ... ok
+test_formal_numeric_and_endpoint_locations (test_engineering_input_locations.EngineeringInputLocationsTests.test_formal_numeric_and_endpoint_locations) ... ok
+test_from_equals_to_has_both_locations_in_draft_and_formal (test_engineering_input_locations.EngineeringInputLocationsTests.test_from_equals_to_has_both_locations_in_draft_and_formal) ... ok
+test_legacy_constructor_equality_and_unknown_slot_fallback (test_engineering_input_locations.EngineeringInputLocationsTests.test_legacy_constructor_equality_and_unknown_slot_fallback) ... ok
+test_multiple_draft_errors_keep_original_text_and_original_slot (test_engineering_input_locations.EngineeringInputLocationsTests.test_multiple_draft_errors_keep_original_text_and_original_slot) ... ok
+test_partner_contract_locations_include_both_rows_and_local_apply_allows_it (test_engineering_input_locations.EngineeringInputLocationsTests.test_partner_contract_locations_include_both_rows_and_local_apply_allows_it) ... ok
+test_readiness_preserves_operations_scope_and_never_changes_inputs (test_engineering_input_locations.EngineeringInputLocationsTests.test_readiness_preserves_operations_scope_and_never_changes_inputs) ... ok
+test_zero_length_and_position_bounds_have_distinct_locations (test_engineering_input_locations.EngineeringInputLocationsTests.test_zero_length_and_position_bounds_have_distinct_locations) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.089s
+
+OK

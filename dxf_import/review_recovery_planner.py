@@ -34,6 +34,7 @@ from .support_pairing import (
 
 _SUPPORTED_LAYER_ROLES = {
     "waler",
+    "waler_secondary",
     "strut",
     "brace",
     "column",
@@ -63,8 +64,8 @@ class ReviewRecoveryPlanner:
 
     @staticmethod
     def _saved_layer_roles(saved_state: Mapping[str, Any]) -> dict[str, str]:
-        raw = saved_state.get("layer_classification", {})
-        if isinstance(raw, Mapping):
+        raw = saved_state.get("layer_classification")
+        if isinstance(raw, Mapping) and raw:
             return {
                 str(layer): str(role).strip().lower()
                 for layer, role in raw.items()
@@ -728,11 +729,42 @@ class ReviewRecoveryPlanner:
                     )
                 )
 
+            if "center_elevations" in saved_state:
+                from .member_elevations import GROUP_LABELS, MemberElevations
+
+                elevations = MemberElevations(saved_state["center_elevations"], source_matches=False)
+                old_identities = tuple(elevations.records)
+                elevations.reconcile(workflow.world_result, rebuilt=True)
+                workflow.member_elevations = elevations
+                for group, value in elevations.group_values_mm.items():
+                    if value is not None:
+                        entries.append(RecoverySummaryEntry(
+                            RecoveryCategory.REQUIRES_REVIEW, "center_elevation_group", group,
+                            "ELEVATION_GROUP_REVIEW_REQUIRED",
+                            f"{GROUP_LABELS[group]} 的歷史高程僅供檢視，請重新勾選套用。",
+                        ))
+                for identity in old_identities:
+                    record = elevations.records.get(identity)
+                    disabled = record is None or record.status == "disabled"
+                    entries.append(RecoverySummaryEntry(
+                        RecoveryCategory.DISABLED if disabled else RecoveryCategory.REQUIRES_REVIEW,
+                        "center_elevation", identity,
+                        "ELEVATION_DISABLED" if disabled else "ELEVATION_REVIEW_REQUIRED",
+                        "舊高程未移轉；來源無法唯一定位。" if disabled else "來源內容改變，請明確重設高程。",
+                    ))
             summary = RecoverySummary(tuple(entries))
             recovered_state = workflow.serialize_review_state(
                 layer_roles=safe_roles,
                 import_mode=import_mode,
             )
+            if "support_design_settings" in saved_state:
+                from .design_zones import review_design_from_data, rebind_review_design
+                from .source_exclusion import canonical_source_identity
+                saved_design = review_design_from_data(saved_state["support_design_settings"])
+                identity_map = critical_member_identity_map(final_matching.matches)
+                source_mapping = {source: canonical_source_identity("strut", handles)
+                    for source, handles in identity_map.items() if source.startswith("strut:")}
+                recovered_state["support_design_settings"] = rebind_review_design(saved_design, source_mapping).to_data()
             stage = ReviewRecoveryStage(
                 path,
                 actual_fingerprint,

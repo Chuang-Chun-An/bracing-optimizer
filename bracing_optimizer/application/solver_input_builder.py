@@ -15,12 +15,22 @@ from bracing_optimizer.application.project_data import ProjectDataModel
 from bracing_optimizer.application.project_mapper import ProjectDomainMappingError
 from bracing_optimizer.algorithms import support
 from bracing_optimizer.domain.project_domain import Point, ProjectDomainModel, Strut
+from bracing_optimizer.domain.waler_connection import (
+    MAIN_WALER_CONNECTION_TOLERANCE_MM,
+    waler_connection_station,
+)
 from bracing_optimizer.domain.support_adjacency import (
+    LENGTH_TOLERANCE_MM,
     SupportGeometryIssue,
     build_axis_fact,
     project_support_units,
     validate_support_axes,
+    validate_support_orientation,
 )
+from bracing_optimizer.domain.support_common_regions import (
+    SupportLongitudinalFrame, SupportCommonRegionError, build_longitudinal_frame,
+)
+from bracing_optimizer.domain.support_projection_numeric import ProjectionNumericUnresolved
 
 
 UNLIMITED_INVENTORY_QTY = 99
@@ -58,6 +68,11 @@ class SolverInputBuildError(ValueError):
                     "unit_ids": list(issue.unit_ids),
                     "actual_value": issue.actual_value,
                     "tolerance": issue.tolerance,
+                    **({"facts": issue.facts} if issue.facts is not None else {}),
+                    **({
+                        "member_directions": [list(item) for item in issue.member_directions],
+                        "member_waler_pairs": [list(item) for item in issue.member_waler_pairs],
+                    } if issue.member_directions else {}),
                 }
                 for issue in self.geometry_issues
             ],
@@ -117,6 +132,7 @@ class SupportAdjacencyContract:
     row_direction: tuple[float, float]
     ordered_units: tuple[SupportOptimizationUnit, ...]
     pairs: tuple[SupportAdjacencyPair, ...]
+    common_frame: SupportLongitudinalFrame | None = None
 
 
 @dataclass(frozen=True)
@@ -127,10 +143,28 @@ class WalerProblemInput:
     start_point: tuple[float, float]
     end_point: tuple[float, float]
     total_length: int
-    forbidden_points: tuple[int, ...]
+    forbidden_points: tuple[int | float, ...]
     material_spec: str
     stock_items: tuple[dict[str, object], ...]
     purchasable_lengths: tuple[int, ...]
+
+
+def validate_waler_forbidden_points(
+    values: Sequence[object], *, waler_id: str = "",
+) -> tuple[int | float, ...]:
+    """Preserve finite Waler stations, including fractional brace offsets."""
+    points = []
+    for index, value in enumerate(values):
+        if type(value) is not int and not (
+            type(value) is float and math.isfinite(value)
+        ):
+            label = f"圍令 {waler_id} " if waler_id else ""
+            raise ValueError(
+                f"{label}forbidden_points[{index}] 必須是有限整數或浮點數，"
+                "不可為布林值、字串或空值。"
+            )
+        points.append(value)
+    return tuple(points)
 
 
 def to_number(value):
@@ -188,21 +222,9 @@ def project_point_onto_segment(
 ) -> int | None:
     """Return distance from segment start when ``point`` lies on the segment."""
 
-    wx1, wy1 = start_point
-    wx2, wy2 = end_point
-    px, py = point
-    segment_length = line_length(wx1, wy1, wx2, wy2)
-    if segment_length <= 0:
-        return None
-    dx = wx2 - wx1
-    dy = wy2 - wy1
-    projection = ((px - wx1) * dx + (py - wy1) * dy) / segment_length
-    distance_to_line = abs(dx * (wy1 - py) - dy * (wx1 - px)) / segment_length
-    if distance_to_line > tolerance:
-        return None
-    if projection < -tolerance or projection - segment_length > tolerance:
-        return None
-    return int(round(projection))
+    return waler_connection_station(
+        start_point, end_point, point, tolerance_mm=tolerance,
+    )
 
 
 class InventoryLookup:
@@ -305,7 +327,17 @@ class SupportInputBuilder:
         project_data: ProjectDataModel,
         zoning: str,
     ) -> SupportZoneInput:
+        from .elevation_validation import require_valid_project
+        require_valid_project(project_data)
+        return self._build_zone(project_data, zoning)
+
+    def _build_zone(self, project_data: ProjectDataModel, zoning: str) -> SupportZoneInput:
         normalized_zoning = str(zoning or "").strip()
+        from .support_design_settings import design_readiness_issues
+        design_issues = design_readiness_issues(project_data, [row for row in project_data.struts
+            if str(row.get("Zoning", "") or "").strip() == normalized_zoning])
+        if design_issues:
+            raise SolverInputBuildError(design_issues)
         try:
             domain = project_data.to_domain(strict=True)
         except ProjectDomainMappingError as exc:
@@ -331,6 +363,18 @@ class SupportInputBuilder:
         )
         if geometry.issues:
             raise _geometry_build_error(geometry.issues)
+        orientation_issues = validate_support_orientation(
+            geometry, zoning=normalized_zoning,
+        )
+        if orientation_issues:
+            waler_pairs = tuple(sorted(
+                (strut.id, strut.from_waler_id, strut.to_waler_id)
+                for strut in zoning_struts
+            ))
+            raise _geometry_build_error(tuple(
+                replace(issue, member_waler_pairs=waler_pairs)
+                for issue in orientation_issues
+            ))
         contract = self._build_adjacency_contract(
             domain,
             zoning_struts,
@@ -347,12 +391,38 @@ class SupportInputBuilder:
             adjacency_contract=contract,
         )
 
+    def build_geometry_zone(self, project_data: ProjectDataModel, zoning: str) -> SupportZoneInput:
+        """Manual/analysis share geometry without automatic target restrictions."""
+        return self.build_zone(project_data,zoning)
+
+    @staticmethod
+    def validate_zone_orientation(project_data: ProjectDataModel,zoning: str) -> None:
+        """Keep the established signed-direction guard on snapshot/no-op views.
+
+        Does not construct common planes, map targets or upgrade assessment.
+        """
+        try:
+            members=tuple(item for item in project_data.to_domain(strict=True).struts if item.zoning==zoning)
+        except ProjectDomainMappingError as exc:
+            raise SolverInputBuildError(exc.issues) from exc
+        if any(item.axis is None for item in members):
+            raise SolverInputBuildError((f"分區 {zoning} 支撐缺少完整幾何",))
+        geometry=validate_support_axes((build_axis_fact(item.id,item.axis) for item in members),zoning=zoning)
+        if geometry.issues:
+            raise _geometry_build_error(geometry.issues)
+        issues=validate_support_orientation(geometry,zoning=zoning)
+        if issues:
+            walers=tuple(sorted((item.id,item.from_waler_id,item.to_waler_id) for item in members))
+            raise _geometry_build_error(tuple(replace(issue,member_waler_pairs=walers) for issue in issues))
+
     @staticmethod
     def _build_adjacency_contract(
         domain: ProjectDomainModel,
         zoning_struts: Sequence[Strut],
         zoning: str,
         configs: Sequence[support.SupportConfig],
+        *,
+        allow_missing_configs: bool = False,
     ) -> SupportAdjacencyContract:
         axes = []
         missing_geometry_issues = []
@@ -383,8 +453,16 @@ class SupportInputBuilder:
         draft_units = []
         projection_inputs = []
         for key, members in grouped_struts.items():
+            if members[0].shared_layout_group:
+                shared_geometry = validate_support_axes(
+                    (axes_by_id[item.id] for item in members), zoning=zoning,
+                    length_tolerance_mm=LENGTH_TOLERANCE_MM,
+                )
+                if shared_geometry.issues:
+                    raise _geometry_build_error(shared_geometry.issues)
             member_ids = tuple(sorted(member.id for member in members))
-            member_configs = tuple(configs_by_id[item] for item in member_ids)
+            member_configs = tuple(configs_by_id[item] for item in member_ids
+                                   if not allow_missing_configs or item in configs_by_id)
             midpoints = [axes_by_id[item].midpoint for item in member_ids]
             representative = Point(
                 sum(point.x for point in midpoints) / len(midpoints),
@@ -424,15 +502,33 @@ class SupportInputBuilder:
             SupportAdjacencyPair(first.unit_id, second.unit_id)
             for first, second in zip(ordered_units, ordered_units[1:])
         )
+        try:
+            frame = build_longitudinal_frame(tuple(axes))
+        except SupportCommonRegionError as exc:
+            raise SolverInputBuildError((f"分區 {zoning}，支撐 {', '.join(exc.member_ids)}："
+                f"{exc.code}。{exc.facts}；請修正設定，求解未執行。",), geometry_issues=(SupportGeometryIssue(
+                exc.code,zoning,exc.member_ids,
+                facts=exc.facts,
+            ),)) from exc
+        except ProjectionNumericUnresolved as exc:
+            raise SolverInputBuildError((f"{zoning}: {exc.code}; {exc.outcome}",),
+                geometry_issues=(SupportGeometryIssue(exc.code,zoning,tuple(axes_by_id)),)) from exc
         return SupportAdjacencyContract(
             zoning=zoning,
             common_direction=direction.common_direction,
             row_direction=direction.row_direction,
             ordered_units=ordered_units,
             pairs=pairs,
+            common_frame=frame,
         )
 
     def build_all(self, project_data: ProjectDataModel) -> tuple[support.SupportConfig, ...]:
+        from .elevation_validation import require_valid_project
+        require_valid_project(project_data)
+        from .support_design_settings import design_readiness_issues
+        issues = design_readiness_issues(project_data, project_data.struts)
+        if issues:
+            raise SolverInputBuildError(issues)
         return tuple(self._build_configs(project_data, None))
 
     def build_one(
@@ -440,7 +536,14 @@ class SupportInputBuilder:
         project_data: ProjectDataModel,
         support_id: str,
     ) -> support.SupportConfig | None:
+        from .elevation_validation import require_valid_project
+        require_valid_project(project_data)
         target_id = str(support_id or "").strip()
+        from .support_design_settings import design_readiness_issues
+        issues = design_readiness_issues(project_data, [row for row in project_data.struts
+            if str(row.get("StrutID", "")).strip() == target_id])
+        if issues:
+            raise SolverInputBuildError(issues)
         return next(
             (
                 config
@@ -459,7 +562,21 @@ class SupportInputBuilder:
             domain = project_data.to_domain(strict=True)
         except ProjectDomainMappingError as exc:
             raise SolverInputBuildError(exc.issues) from exc
+        return SupportInputBuilder._configs_for_domain(project_data, domain, zoning)
+
+    @staticmethod
+    def _configs_for_domain(project_data: ProjectDataModel, domain: ProjectDomainModel,
+                            zoning: str | None) -> list[support.SupportConfig]:
+        """Pure typed-context projection shared by search and fixed-layout validation.
+
+        The caller retains the complete Project for references/inventory. This
+        function neither creates a reduced Project nor changes public gates.
+        """
         lookup = InventoryLookup(project_data.inventory)
+        from .support_result_contract import effective_support_pile_centers
+        effective_piles = effective_support_pile_centers(tuple(
+            strut for strut in domain.struts if zoning is None or strut.zoning == zoning
+        ))
         waler_type_by_id = {
             waler.id: support.normalize_waler_type(waler.material_spec)
             for waler in domain.walers
@@ -482,9 +599,7 @@ class SupportInputBuilder:
                 issues.append(f"支撐 {support_id or '<未命名>'} 長度必須大於 0")
                 continue
             group_id = str(strut.shared_layout_group or "").strip()
-            pile_centers = [
-                int(round(value)) for value in strut.column_positions
-            ]
+            pile_centers = list(effective_piles[support_id])
             waler_centers = [
                 int(round(value)) for value in strut.beam_positions
             ]
@@ -501,7 +616,9 @@ class SupportInputBuilder:
                 total_length=int(round(total_length)),
                 pile_centers=pile_centers,
                 waler_centers=waler_centers,
-                target_jack_region=strut.target_jack_region,
+                jack_count=strut.jack_count,
+                target_jack_regions=strut.target_jack_regions,
+                required_joints=strut.required_joints,
                 material_spec=strut.material_spec,
                 from_waler_type=from_waler_type,
                 to_waler_type=to_waler_type,
@@ -529,33 +646,20 @@ class SupportInputBuilder:
         for key, group_configs in grouped_configs.items():
             if not key.startswith("group:"):
                 continue
-            # DXFImportResult.to_project_rows() has already aligned every
-            # member's start/end and station values to the group's canonical
-            # FromWaler -> ToWaler direction.  Union in that formal Project
-            # station frame so old or manually edited rows cannot omit a
-            # physical Column constraint from one lane.
-            merged_pile_centers: list[float] = []
-            for value in sorted(
-                float(position)
+            settings = {
+                (config.jack_count, config.target_jack_regions)
                 for config in group_configs
-                for position in config.pile_centers
-            ):
-                if not any(
-                    abs(value - existing)
-                    <= SUPPORT_STATION_DEDUP_TOLERANCE_MM
-                    for existing in merged_pile_centers
-                ):
-                    merged_pile_centers.append(value)
-            shared_pile_centers = [
-                int(round(value)) for value in merged_pile_centers
-            ]
-            grouped_configs[key] = [
-                replace(
-                    config,
-                    pile_centers=list(shared_pile_centers),
-                )
-                for config in group_configs
-            ]
+            }
+            if len(settings) != 1:
+                raise SolverInputBuildError((
+                    f"雙路支撐群組 {key.removeprefix('group:')} 的 "
+                    "JackCount 與 TargetJackRegions 必須完全相同。",
+                ))
+            # Each lane already uses the same formal local Column union from
+            # effective_support_pile_centers; keep own RequiredJoints contexts.
+            members = tuple(grouped_configs[key])
+            if any(item.position is not None for member in members for item in member.required_joints):
+                grouped_configs[key] = [replace(member, required_joint_contexts=members) for member in members]
         return [
             config
             for key in ordered_keys
@@ -570,13 +674,23 @@ class WalerInputBuilder:
     def build_all(
         project_data: ProjectDataModel,
     ) -> dict[str, WalerProblemInput]:
+        from .elevation_validation import require_valid_project
+        require_valid_project(project_data)
+        return WalerInputBuilder._build_prepared(project_data)
+
+    @staticmethod
+    def _build_prepared(project_data: ProjectDataModel, *, domain: ProjectDomainModel | None = None,
+                        target_ids: frozenset[str] | None = None) -> dict[str, WalerProblemInput]:
+        from .elevation_validation import relation_eligible
         lookup = InventoryLookup(project_data.inventory)
-        domain = project_data.to_domain(strict=False)
+        domain = project_data.to_domain(strict=False) if domain is None else domain
         prepared = {}
         issues = []
         for waler in domain.walers:
             waler_id = waler.id
             if not waler_id:
+                continue
+            if target_ids is not None and waler_id not in target_ids:
                 continue
             if waler.axis is None:
                 issues.append(f"圍令 {waler_id} 缺少完整座標")
@@ -606,6 +720,7 @@ class WalerInputBuilder:
                 data["start_point"],
                 data["end_point"],
                 point,
+                tolerance=MAIN_WALER_CONNECTION_TOLERANCE_MM,
             )
             if position is None:
                 return
@@ -616,22 +731,26 @@ class WalerInputBuilder:
                 data["forbidden_points"].append(position + after)
 
         for strut in domain.struts:
+            row = next(row for row in project_data.struts if str(row.get('StrutID', '')).strip() == strut.id)
             start = strut.axis.start.as_tuple() if strut.axis is not None else (None, None)
             end = strut.axis.end.as_tuple() if strut.axis is not None else (None, None)
             add_projected_point(
-                strut.from_waler_id,
+                strut.from_waler_id if relation_eligible(project_data, 'struts', row, 'FromWaler') else '',
                 start,
                 strut.from_brace_to_waler_start_len,
                 strut.from_brace_to_waler_end_len,
             )
             add_projected_point(
-                strut.to_waler_id,
+                strut.to_waler_id if relation_eligible(project_data, 'struts', row, 'ToWaler') else '',
                 end,
                 strut.to_brace_to_waler_start_len,
                 strut.to_brace_to_waler_end_len,
             )
 
         for brace in domain.braces:
+            row = next(row for row in project_data.braces if str(row.get('BraceID', '')).strip() == brace.id)
+            if not relation_eligible(project_data, 'braces', row):
+                continue
             start = brace.axis.start.as_tuple() if brace.axis is not None else (None, None)
             end = brace.axis.end.as_tuple() if brace.axis is not None else (None, None)
             add_projected_point(
@@ -651,7 +770,9 @@ class WalerInputBuilder:
                 start_point=data["start_point"],
                 end_point=data["end_point"],
                 total_length=data["total_length"],
-                forbidden_points=tuple(sorted(set(data["forbidden_points"]))),
+                forbidden_points=validate_waler_forbidden_points(
+                    sorted(set(data["forbidden_points"])), waler_id=waler_id,
+                ),
                 material_spec=material_spec,
                 stock_items=tuple(lookup.stock_items(material_spec, WALER_USAGE)),
                 purchasable_lengths=tuple(
@@ -673,6 +794,7 @@ __all__ = [
     "UNLIMITED_INVENTORY_QTY",
     "WalerInputBuilder",
     "WalerProblemInput",
+    "validate_waler_forbidden_points",
     "line_length",
     "parse_position_list",
     "project_point_onto_segment",
@@ -697,6 +819,16 @@ def _geometry_build_error(
             message = (
                 f"分區 {issue.zoning} 的支撐 {members} 長度差 "
                 f"{issue.actual_value:.3f} mm，超過 {issue.tolerance:g} mm"
+            )
+        elif issue.code == "ZONING_DIRECTION_INCONSISTENT":
+            endpoints = "、".join(
+                f"{member_id}: {from_id or '<未指定>'}→{to_id or '<未指定>'}"
+                for member_id, from_id, to_id in issue.member_waler_pairs
+            )
+            message = (
+                f"分區 {issue.zoning} 的支撐 {members} From→To 方向不一致"
+                f"（{endpoints}）；請統一此 Zoning 支撐的 From→To 方向後再求解。"
+                "求解／Phase 2 未執行。"
             )
         elif issue.code == "ZONING_PROJECTION_TIE":
             units = "、".join(issue.unit_ids)

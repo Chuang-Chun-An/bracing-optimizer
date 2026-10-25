@@ -1,0 +1,33 @@
+{
+  "files": {
+    "design.md": {
+      "../../../docs/ARCHITECTURE.md": "C:\\Users\\ChunAn\\support_distribution_uv\\docs\\ARCHITECTURE.md"
+    },
+    "proposal.md": {
+      "../../specs/result-history-selection/spec.md": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\specs\\result-history-selection\\spec.md",
+      "../../specs/result-validation/spec.md": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\specs\\result-validation\\spec.md"
+    },
+    "tasks.md": {
+      "../../specs/result-history-selection/spec.md": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\specs\\result-history-selection\\spec.md",
+      "../../../docs/ARCHITECTURE.md": "C:\\Users\\ChunAn\\support_distribution_uv\\docs\\ARCHITECTURE.md"
+    },
+    "verification.md": {
+      "../../../main.py": "C:\\Users\\ChunAn\\support_distribution_uv\\main.py",
+      "../../../bracing_optimizer/presentation/result_history_panel.py": "C:\\Users\\ChunAn\\support_distribution_uv\\bracing_optimizer\\presentation\\result_history_panel.py",
+      "../../../tests/test_result_history_ui.py": "C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_result_history_ui.py",
+      "../../../tests/test_main_window_layout_smoke.py": "C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_main_window_layout_smoke.py",
+      "../../../tests/test_interface_presentation.py": "C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_interface_presentation.py",
+      "../../../tmp/flatten-analysis-result-tabs/regression.log": "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\flatten-analysis-result-tabs\\regression.log",
+      "../../../tmp/flatten-analysis-result-tabs/final-regression.log": "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\flatten-analysis-result-tabs\\final-regression.log",
+      "../../../tmp/flatten-analysis-result-tabs/final-history-ui.log": "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\flatten-analysis-result-tabs\\final-history-ui.log",
+      "../../../tmp/flatten-analysis-result-tabs/boundaries.log": "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\flatten-analysis-result-tabs\\boundaries.log",
+      "../../../tmp/flatten-analysis-result-tabs/900x600-members.png": "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\flatten-analysis-result-tabs\\900x600-members.png",
+      "../../../tmp/flatten-analysis-result-tabs/900x600-batches.png": "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\flatten-analysis-result-tabs\\900x600-batches.png",
+      "../../../tmp/flatten-analysis-result-tabs/1024x768-batches.png": "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\flatten-analysis-result-tabs\\1024x768-batches.png"
+    },
+    "specs/result-history-selection/spec.md": {
+      "../../../../specs/result-history-selection/spec.md": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\specs\\result-history-selection\\spec.md"
+    }
+  },
+  "metadata_sha256": "e2ebaebee255ccc1e09b64ba38d9b09c360a7392fc110a48ca2525e1ea49fa46"
+}

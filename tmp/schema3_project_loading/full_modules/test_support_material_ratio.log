@@ -1,0 +1,17 @@
+test_beam_search_recomputes_material_ratio_without_double_counting (test_support_material_ratio.SupportMaterialRatioTests.test_beam_search_recomputes_material_ratio_without_double_counting) ... ok
+test_beam_search_uses_material_concentration_without_double_counting (test_support_material_ratio.SupportMaterialRatioTests.test_beam_search_uses_material_concentration_without_double_counting) ... ok
+test_default_support_material_ratio_is_38_40_22 (test_support_material_ratio.SupportMaterialRatioTests.test_default_support_material_ratio_is_38_40_22) ... ok
+test_jack_and_shim_are_not_counted_in_material_ratio (test_support_material_ratio.SupportMaterialRatioTests.test_jack_and_shim_are_not_counted_in_material_ratio) ... ok
+test_material_concentration_default_weight_does_not_change_solution_score (test_support_material_ratio.SupportMaterialRatioTests.test_material_concentration_default_weight_does_not_change_solution_score) ... ok
+test_material_concentration_penalty_uses_only_steel (test_support_material_ratio.SupportMaterialRatioTests.test_material_concentration_penalty_uses_only_steel) ... ok
+test_material_concentration_penalty_zero_below_threshold (test_support_material_ratio.SupportMaterialRatioTests.test_material_concentration_penalty_zero_below_threshold) ... ok
+test_pattern_diversity_tie_break_does_not_override_lower_score (test_support_material_ratio.SupportMaterialRatioTests.test_pattern_diversity_tie_break_does_not_override_lower_score) ... ok
+test_pattern_diversity_tie_break_prefers_less_repeated_pattern_on_equal_score (test_support_material_ratio.SupportMaterialRatioTests.test_pattern_diversity_tie_break_prefers_less_repeated_pattern_on_equal_score) ... ok
+test_ratio_penalty_matches_expected_deviation (test_support_material_ratio.SupportMaterialRatioTests.test_ratio_penalty_matches_expected_deviation) ... ok
+test_ratio_penalty_zero_when_counts_match_targets (test_support_material_ratio.SupportMaterialRatioTests.test_ratio_penalty_zero_when_counts_match_targets) ... ok
+test_replacing_one_support_changes_group_material_ratio_score (test_support_material_ratio.SupportMaterialRatioTests.test_replacing_one_support_changes_group_material_ratio_score) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.019s
+
+OK

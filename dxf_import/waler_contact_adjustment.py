@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from enum import Enum
 import math
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -116,6 +117,34 @@ class CornerBraceAdjustment:
     new_waler_station_mm: float
     old_member: CornerBrace
     new_member: CornerBrace
+
+
+class CornerBraceConnectionFailureReason(str, Enum):
+    """Typed reason from the existing initial CornerBrace connection rules."""
+
+    NO_QUALIFIED_PAIR = "no_qualified_pair"
+    AMBIGUOUS_PAIRING = "ambiguous_pairing"
+    ZERO_LENGTH_RELATED_MEMBER = "zero_length_related_member"
+    HOLE_STATION_OUT_OF_RANGE = "hole_station_out_of_range"
+    INVALID_MEASURED_LENGTH = "invalid_measured_length"
+
+
+@dataclass(frozen=True)
+class CornerBraceConnectionEvaluation:
+    """Immutable initial connection result shared by apply and display."""
+
+    corner_brace_id: str
+    source_handles: tuple[str, ...]
+    reason: CornerBraceConnectionFailureReason | None = None
+    candidate_pairs: tuple[tuple[str, str], ...] = ()
+    selected_strut_id: str = ""
+    selected_waler_id: str = ""
+    zero_length_member_ids: tuple[str, ...] = ()
+    hole_station_mm: float | None = None
+    strut_length_mm: float | None = None
+    fixed_length_mm: float | None = None
+    connection: CornerBraceConnection | None = None
+    message: ValidationMessage | None = None
 
 
 @dataclass(frozen=True)
@@ -613,16 +642,15 @@ def detect_waler_backfill_from_geometry(
     )
 
 
-def build_corner_brace_connections(
+def evaluate_corner_brace_connections(
     result: DXFImportResult,
     tolerances: GeometryTolerances | None = None,
-) -> tuple[tuple[CornerBraceConnection, ...], tuple[ValidationMessage, ...]]:
-    """Build stable, unique CornerBrace bindings from confirmed DXF geometry."""
+) -> tuple[CornerBraceConnectionEvaluation, ...]:
+    """Evaluate stable initial CornerBrace bindings without mutating result."""
 
     tolerances = tolerances or GeometryTolerances()
     waler_by_id = {member.id: member for member in result.walers}
-    connections: list[CornerBraceConnection] = []
-    messages: list[ValidationMessage] = []
+    evaluations: list[CornerBraceConnectionEvaluation] = []
     for corner in result.corner_braces:
         corner_start, corner_end = _world_line(corner)
         options: list[
@@ -637,6 +665,14 @@ def build_corner_brace_connections(
             ]
         ] = []
         for strut in result.struts:
+            provenance = corner.repair_provenance
+            if provenance is not None:
+                from .source_exclusion import canonical_source_identity
+                if canonical_source_identity("strut", strut.source_handles) != provenance.target_strut_identity:
+                    continue
+            if result.elevation_context is not None and not result.elevation_context.compatible(
+                    "corner_brace", corner, "strut", strut):
+                continue
             strut_start, strut_end = _world_line(strut)
             for endpoint_name, waler_id in (
                 ("from", strut.from_waler),
@@ -644,6 +680,11 @@ def build_corner_brace_connections(
             ):
                 waler = waler_by_id.get(waler_id)
                 if waler is None:
+                    continue
+                if provenance is not None and canonical_source_identity("waler", waler.source_handles) != provenance.target_waler_identity:
+                    continue
+                if result.elevation_context is not None and not result.elevation_context.compatible(
+                        "corner_brace", corner, "waler", waler):
                     continue
                 waler_start, waler_end = _world_line(waler)
                 for corner_waler_endpoint_name, waler_point, strut_point in (
@@ -671,13 +712,19 @@ def build_corner_brace_connections(
                     )
         options.sort(key=lambda item: (item[0], item[1].id, item[2], item[4]))
         if not options:
-            messages.append(
-                ValidationMessage(
+            message = ValidationMessage(
                     "warning",
                     "CORNER_BRACE_CONNECTION_INVALID",
                     f"{corner.id} 無法唯一確認圍令與支撐接點。",
                     "corner_brace",
                     corner.source_handles,
+                )
+            evaluations.append(
+                CornerBraceConnectionEvaluation(
+                    corner_brace_id=corner.id,
+                    source_handles=corner.source_handles,
+                    reason=CornerBraceConnectionFailureReason.NO_QUALIFIED_PAIR,
+                    message=message,
                 )
             )
             continue
@@ -687,13 +734,28 @@ def build_corner_brace_connections(
             and options[1][0] - best[0]
             <= tolerances.ambiguous_connection_delta_mm
         ):
-            messages.append(
-                ValidationMessage(
+            eligible = tuple(
+                option
+                for option in options
+                if option[0] - best[0]
+                <= tolerances.ambiguous_connection_delta_mm
+            )
+            message = ValidationMessage(
                     "warning",
                     "CORNER_BRACE_CONNECTION_INVALID",
                     f"{corner.id} 的圍令／支撐配對有歧義。",
                     "corner_brace",
                     corner.source_handles,
+                )
+            evaluations.append(
+                CornerBraceConnectionEvaluation(
+                    corner_brace_id=corner.id,
+                    source_handles=corner.source_handles,
+                    reason=CornerBraceConnectionFailureReason.AMBIGUOUS_PAIRING,
+                    candidate_pairs=tuple(
+                        dict.fromkeys((item[1].id, item[3].id) for item in eligible)
+                    ),
+                    message=message,
                 )
             )
             continue
@@ -716,37 +778,71 @@ def build_corner_brace_connections(
         waler_start, waler_end = _world_line(waler)
         waler_axis = _unit(waler_start, waler_end)
         if strut_axis is None or waler_axis is None:
-            messages.append(
-                ValidationMessage(
+            zero_length_ids = tuple(
+                member_id
+                for member_id, axis in (
+                    (strut.id, strut_axis),
+                    (waler.id, waler_axis),
+                )
+                if axis is None
+            )
+            message = ValidationMessage(
                     "warning",
                     "CORNER_BRACE_CONNECTION_INVALID",
                     f"{corner.id} 的關聯構件為零長度。",
                     "corner_brace",
                     corner.source_handles,
                 )
+            evaluations.append(
+                CornerBraceConnectionEvaluation(
+                    corner_brace_id=corner.id,
+                    source_handles=corner.source_handles,
+                    reason=CornerBraceConnectionFailureReason.ZERO_LENGTH_RELATED_MEMBER,
+                    candidate_pairs=((strut.id, waler.id),),
+                    selected_strut_id=strut.id,
+                    selected_waler_id=waler.id,
+                    zero_length_member_ids=zero_length_ids,
+                    message=message,
+                )
             )
             continue
         hole_station = _dot(_vector(strut_base, strut_attachment), strut_axis)
         strut_length = _length(strut_start, strut_end)
         fixed_length = _distance(waler_attachment, strut_attachment)
-        if (
+        hole_station_invalid = (
             hole_station < -tolerances.endpoint_tolerance_mm
             or hole_station > strut_length + tolerances.endpoint_tolerance_mm
-            or not math.isfinite(fixed_length)
-            or fixed_length <= 0.0
-        ):
-            messages.append(
-                ValidationMessage(
+        )
+        fixed_length_invalid = not math.isfinite(fixed_length) or fixed_length <= 0.0
+        if hole_station_invalid or fixed_length_invalid:
+            reason = (
+                CornerBraceConnectionFailureReason.HOLE_STATION_OUT_OF_RANGE
+                if hole_station_invalid
+                else CornerBraceConnectionFailureReason.INVALID_MEASURED_LENGTH
+            )
+            message = ValidationMessage(
                     "warning",
                     "CORNER_BRACE_CONNECTION_INVALID",
                     f"{corner.id} 的支撐孔位或實測長度無效。",
                     "corner_brace",
                     corner.source_handles,
                 )
+            evaluations.append(
+                CornerBraceConnectionEvaluation(
+                    corner_brace_id=corner.id,
+                    source_handles=corner.source_handles,
+                    reason=reason,
+                    candidate_pairs=((strut.id, waler.id),),
+                    selected_strut_id=strut.id,
+                    selected_waler_id=waler.id,
+                    hole_station_mm=hole_station,
+                    strut_length_mm=strut_length,
+                    fixed_length_mm=fixed_length,
+                    message=message,
+                )
             )
             continue
-        connections.append(
-            CornerBraceConnection(
+        connection = CornerBraceConnection(
                 corner_brace_id=corner.id,
                 waler_id=waler.id,
                 strut_id=strut.id,
@@ -760,8 +856,41 @@ def build_corner_brace_connections(
                     _vector(waler_start, waler_attachment), waler_axis
                 ),
             )
+        evaluations.append(
+            CornerBraceConnectionEvaluation(
+                corner_brace_id=corner.id,
+                source_handles=corner.source_handles,
+                candidate_pairs=((strut.id, waler.id),),
+                selected_strut_id=strut.id,
+                selected_waler_id=waler.id,
+                hole_station_mm=hole_station,
+                strut_length_mm=strut_length,
+                fixed_length_mm=fixed_length,
+                connection=connection,
+            )
         )
-    return tuple(connections), tuple(messages)
+    return tuple(evaluations)
+
+
+def build_corner_brace_connections(
+    result: DXFImportResult,
+    tolerances: GeometryTolerances | None = None,
+) -> tuple[tuple[CornerBraceConnection, ...], tuple[ValidationMessage, ...]]:
+    """Build stable bindings from the shared typed initial evaluation."""
+
+    evaluations = evaluate_corner_brace_connections(result, tolerances)
+    return (
+        tuple(
+            evaluation.connection
+            for evaluation in evaluations
+            if evaluation.connection is not None
+        ),
+        tuple(
+            evaluation.message
+            for evaluation in evaluations
+            if evaluation.message is not None
+        ),
+    )
 
 
 def _formal_brace_baselines(
@@ -811,6 +940,7 @@ def initialize_waler_contact_review(
     tolerances: GeometryTolerances | None = None,
     *,
     rebuild_baselines: bool = False,
+    manual_support_normals: Mapping[str, Point | None] | None = None,
 ) -> DXFImportResult:
     """Capture immutable DXF baselines after recognition and connection work."""
 
@@ -819,8 +949,13 @@ def initialize_waler_contact_review(
     if rebuild_baselines or not reviews:
         reviews = []
         for waler in result.walers:
-            normal = support_side_normal(
-                waler, result.struts, result.braces, tolerances
+            normal = (
+                manual_support_normals[waler.id]
+                if manual_support_normals is not None
+                and waler.id in manual_support_normals
+                else support_side_normal(
+                    waler, result.struts, result.braces, tolerances
+                )
             )
             backfill = (
                 None
@@ -1512,7 +1647,7 @@ def plan_waler_contact_adjustment(
     messages.extend(corner_field_messages)
     double_support = preserve_double_support_decisions(
         world_result.double_support_candidates,
-        detect_double_support_candidates(proposed_struts, tolerances),
+        detect_double_support_candidates(proposed_struts, tolerances, elevation_context=world_result.elevation_context),
     )
     (
         proposed_struts,
@@ -1527,6 +1662,7 @@ def plan_waler_contact_adjustment(
         tolerances,
         braces=proposed_braces,
         double_support_candidates=double_support,
+        elevation_context=world_result.elevation_context,
     )
     messages.extend(association_messages)
     duplicate_messages = validate_duplicate_engineering_members(
@@ -1539,6 +1675,7 @@ def plan_waler_contact_adjustment(
             proposed_corners,
         ),
         tolerances,
+        elevation_context=world_result.elevation_context,
     )
     messages.extend(duplicate_messages)
     messages.append(
@@ -1654,7 +1791,9 @@ def apply_waler_contact_adjustment(
         if not errors:
             raise DXFImportError("圍令接觸位置調整未通過檢核。")
         raise DXFImportError(errors[0].message)
-    return plan.proposed_result
+    from .source_exclusion import resolve_pending_manual_input
+    waler = next(member for member in result.walers if member.id == waler_id)
+    return resolve_pending_manual_input(plan.proposed_result, "waler", waler.source_handles, contact=True)
 
 
 def restore_waler_contact_review_from_debug(
@@ -1806,6 +1945,8 @@ __all__ = [
     "BraceRigidTranslation",
     "BraceRigidTranslationError",
     "CornerBraceAdjustment",
+    "CornerBraceConnectionEvaluation",
+    "CornerBraceConnectionFailureReason",
     "StrutAdjustment",
     "WalerContactAdjustmentPlan",
     "WalerBackfillMeasurement",
@@ -1813,6 +1954,7 @@ __all__ = [
     "baseline_for_visible_brace_edit",
     "build_corner_brace_connections",
     "detect_waler_backfill_from_geometry",
+    "evaluate_corner_brace_connections",
     "format_adjustment_plan",
     "initialize_waler_contact_review",
     "plan_waler_contact_adjustment",

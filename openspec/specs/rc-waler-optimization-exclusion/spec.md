@@ -1,5 +1,11 @@
 # RC Waler Optimization Exclusion Specification
 
+## 閱讀導航
+
+- **P0 現在必讀**：本檔 Purpose 與 「RC Waler 必須保留為正式工程構件但排除於 Waler 最佳化」、「Single Waler workflow 不得計算 RC Waler」，確認此功能的主要行為。
+- **P1 實作前閱讀**：本檔與修改範圍直接相關的 Requirement 及其 Scenario；成果保存與驗證另見 [成果格式](../project-schema-compatibility/spec.md) 與 [結果驗證](../result-validation/spec.md)。
+- **P2 需要時再讀**：[封存設計](../../changes/archive/2026-10-24-unify-result-history-and-validation/design.md) 與 [驗證紀錄](../../changes/archive/2026-10-24-unify-result-history-and-validation/verification.md)；可先跳過與本次修改無關的情境。
+
 ## Purpose
 
 定義 RC 圍令在正式 Project 與 Support 工程關係中持續有效，但不進入鋼圍令材料配置最佳化，並確保材料類型切換不會沿用已失效的 Solver 成果。
@@ -38,35 +44,32 @@ Single Waler workflow MUST 僅允許 eligible non-RC Waler 進入選擇與求解
 - **AND** 既有 Project results 與 operation state MUST 保持不變
 
 ### Requirement: Global Waler workflow 必須排除 RC Waler
-Global Waler workflow MUST 在 local candidate generation 與既有前置檢查前，將 RC Waler 排除於本次求解範圍。材料庫存檢查、人工修改成果覆蓋確認、local optimization 與 global selection MUST 僅涵蓋 eligible non-RC Waler；成功 result adoption 另 MUST 清除 Project 中所有 RC Waler 的 historical configuration results。
+
+Global Waler SHALL 在前置材料檢查、local candidates 與 global selection 前排除 RC；無 eligible non-RC 時告知並不開 worker。成功採用 SHALL 只對本次 non-RC 新增方案與勾選，不清除任何 RC 構件歷史；RC 的舊鋼方案可保留但目前適用性由結果驗證回報，不重新送入 Waler 搜尋。新方案不覆寫人工歷史，故不作破壞性覆蓋確認。提交前失敗全保留，UI 失敗不撤銷新批次。
+
+#### Scenario: Steel 與 RC 混合
+- **WHEN** 全域成功計算 eligible Steel，Project 另有 RC 及其舊鋼歷史
+- **THEN** SHALL 新增及勾選 Steel 新案，RC 歷史／勾選保留，驗證回報 RC 配置適用性，不執行 RC local search
 
 #### Scenario: 混合 RC 與 Steel Waler 的全域求解
 - **WHEN** Project 同時包含 RC 與 Steel Waler，且使用者啟動 Global Waler Solver
-- **THEN** 系統 MUST 只替 non-RC Waler 產生 local candidates 並進行全域選擇
-- **AND** RC Waler 缺少 purchasable lengths MUST NOT 阻擋 non-RC Waler 的求解
-- **AND** 成功採用的結果 MUST 取代本次涵蓋的 non-RC Waler 結果
-- **AND** MUST 清除 Project 中所有 RC Waler 的 historical configuration results
+- **THEN** SHALL 只搜 non-RC，新增 Steel 批次並勾選，RC 舊方案及原選用保留，下一次統一驗證報適用性。
 
 #### Scenario: 人工成果覆蓋確認只涵蓋 Steel Waler
 - **WHEN** RC Waler 與 Steel Waler 都存在人工修改成果
-- **THEN** Global Waler 求解前的覆蓋確認 MUST 僅列出本次將被求解的 non-RC Waler
-- **AND** RC Waler 的 historical result cleanup MUST NOT 被描述成重新求解或方案取代
+- **THEN** SHALL 不再作破壞性覆蓋確認，因新案只新增；Steel／RC 人工歷史都保留，RC 不被描述成重新求解。
 
 #### Scenario: Project 全部為 RC Waler
 - **WHEN** Project 沒有任何可最佳化的 Steel Waler，且使用者啟動 Global Waler Solver
-- **THEN** 系統 MUST 告知沒有可進行材料配置的 non-RC Waler
-- **AND** MUST NOT 產生 local candidates、執行 global selection、開啟 Solver Dialog 或啟動 worker
-- **AND** 既有 Project results 與 operation state MUST 保持不變
+- **THEN** SHALL 告知無 eligible non-RC，不開 Dialog／worker，歷史與勾選完全不變。
 
 #### Scenario: Global 求解失敗不得清除 historical RC result
 - **WHEN** Global Waler Solver 發生 exception、沒有 valid solution、staging 失敗或 commit 失敗
-- **THEN** historical RC Waler results MUST 保持不變
-- **AND** 其他既有 Project results MUST 依既有 atomic failure semantics 保持不變
+- **THEN** SHALL 所有 solver／staging／commit 失敗保留 RC 與其他原歷史／選用，不留半批。
 
 #### Scenario: Global commit 後 UI refresh 失敗
 - **WHEN** valid Global result 已成功 commit 並已清除 historical RC results，但後續 UI refresh 失敗
-- **THEN** committed non-RC results 與 RC cleanup MUST 保持有效
-- **AND** 系統不得因 UI refresh failure 回復已提交的 historical RC results
+- **THEN** SHALL 保留完整新 non-RC 批次／勾選與原 RC 歷史，啟用 projection guard。
 
 ### Requirement: Application use case 必須防止 RC 進入 Waler 演算法
 即使呼叫端未先過濾，Application 層的 Single 與 Global Waler optimization contract 仍 MUST 在任何 Waler 演算法、搜尋或候選生成開始前排除或拒絕 RC input。此防線 MUST NOT 修改 Waler Solver 演算法本身。
@@ -82,20 +85,21 @@ Global Waler workflow MUST 在 local candidate generation 與既有前置檢查�
 - **AND** selected result scope MUST 只包含 non-RC Waler
 
 ### Requirement: Waler 材料切換必須使既有 Solver state 失效
-Waler `material_spec` 成功變更時，系統 MUST 沿用正式 Project input change lifecycle，使既有 committed Solver results 與依賴舊輸入的 runtime Solver caches 失效。此失效 MUST 發生於資料修改成功之後；取消、驗證失敗或實際值未變的編輯 MUST NOT 清除結果。
+
+Waler 材料有效改變後 SHALL 保留已有 Waler／Support 方案及勾選，把當前驗證標待更新，並依正式 lifecycle 作廢舊 Solver snapshots／cache。取消、無效及 no-op 不變。Steel→RC 後不得新算鋼配置；RC→Steel 可用既有搜尋入口或由使用者明確驗證舊案，不能直接恢復舊綠燈，不自動重算／換案。
+
+#### Scenario: Steel 改 RC 再改回
+- **WHEN** 使用者改為 RC 後再改回 Steel
+- **THEN** 舊方案 SHALL 仍在，狀態為待驗證，只有新驗證才可確認目前合法；不要求一定重新搜尋
 
 #### Scenario: Steel Waler 改成 RC
 - **WHEN** 使用者成功將已有配置結果的 Steel Waler 改為 RC
-- **THEN** 原有 Steel Waler 配置結果 MUST 失效
-- **AND** 依賴原材料類型的 Support results 與 runtime Solver caches MUST 失效
-- **AND** 系統 MUST NOT 對該 RC Waler 自動重新計算材料配置
+- **THEN** SHALL 保留原鋼配置與 Support 歷史／選用、標待驗證，runtime 沿既有作廢規則，不新算 RC。
 
 #### Scenario: RC Waler 改回 Steel
 - **WHEN** 使用者成功將 RC Waler 改為 Steel material spec
-- **THEN** 該 Waler SHALL 再次成為可最佳化對象
-- **AND** 系統 MUST NOT 自動恢復或重用切換前的舊 Waler result
-- **AND** 使用者可依既有 Single 或 Global workflow 重新計算
+- **THEN** SHALL 恢復搜尋資格但不自動恢復舊綠燈或改勾選；可明確驗證舊排列或另算新案。
 
 #### Scenario: 材料編輯未成立
 - **WHEN** Waler material edit 被取消、未通過驗證或正規化後沒有實際變更
-- **THEN** 系統 MUST NOT 因該次編輯清除既有 results 或 runtime caches
+- **THEN** SHALL 取消／格式無效／no-op 均保留歷史、驗證、cache、operation 資格及原 dirty。

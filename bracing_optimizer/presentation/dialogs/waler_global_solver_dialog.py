@@ -1,6 +1,7 @@
 """Minimal Tkinter workflow for project-wide Waler optimization."""
 
 from __future__ import annotations
+from bracing_optimizer.presentation.solver_stale_message import solver_stale_message
 
 import logging
 import threading
@@ -227,6 +228,11 @@ class WalerGlobalSolverDialog(SolverDialogThreadBridge):
             return None
 
     def _run(self):
+        try:
+            self.adoption_guard()
+        except (ValueError, RuntimeError) as exc:
+            self.summary_var.set(f'目前資料無法計算：{exc}')
+            return
         targets = self._targets()
         if targets is None:
             return
@@ -385,7 +391,7 @@ class WalerGlobalSolverDialog(SolverDialogThreadBridge):
             ):
                 self._snapshot_stale = True
                 self.current_result = None
-                self.summary_var.set(CAD_STALE_RUNNING_MESSAGE)
+                self.summary_var.set(solver_stale_message(getattr(self, "_snapshot_stale_reason", "cad_update"), running=False, finished=True))
             elif isinstance(error, SolverCancelled):
                 self.current_result = None
                 self.summary_var.set("計算已取消。")
@@ -395,7 +401,7 @@ class WalerGlobalSolverDialog(SolverDialogThreadBridge):
                 if execution is not None:
                     try:
                         self.adoption_guard()
-                    except RuntimeError:
+                    except (ValueError, RuntimeError):
                         self.current_result = None
                         self.summary_var.set(ADOPTION_BLOCKED_MESSAGE)
                         return
@@ -417,12 +423,11 @@ class WalerGlobalSolverDialog(SolverDialogThreadBridge):
             )
 
     def _on_snapshot_stale(self, _reason):
+        self._snapshot_stale_reason = getattr(self, "_snapshot_stale_reason", None) or _reason
         self._snapshot_stale = True
         self.run_button.configure(state="disabled")
         self.summary_var.set(
-            CAD_STALE_RUNNING_MESSAGE
-            if self._calculation_running
-            else CAD_STALE_OPEN_MESSAGE
+            solver_stale_message(self._snapshot_stale_reason, running=self._calculation_running)
         )
 
     def _display_error(self, exc):

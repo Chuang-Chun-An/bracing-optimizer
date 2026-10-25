@@ -1,0 +1,19 @@
+test_diagnostics_round_trip_and_legacy_missing_value (test_solver_search.SolverDiagnosticsTests.test_diagnostics_round_trip_and_legacy_missing_value) ... ok
+test_score_stability_uses_relative_improvement (test_solver_search.SolverDiagnosticsTests.test_score_stability_uses_relative_improvement) ... ok
+test_deterministic_support_search_compares_widths_when_pruned (test_solver_search.SolverSearchPolicyTests.test_deterministic_support_search_compares_widths_when_pruned) ... ok
+test_formal_support_phase1_policy_is_unchanged (test_solver_search.SolverSearchPolicyTests.test_formal_support_phase1_policy_is_unchanged) ... ok
+test_maximum_stage_always_stops (test_solver_search.SolverSearchPolicyTests.test_maximum_stage_always_stops) ... ok
+test_policy_version_is_part_of_cache_token (test_solver_search.SolverSearchPolicyTests.test_policy_version_is_part_of_cache_token) ... ok
+test_scoring_preference_is_not_an_escalation_input (test_solver_search.SolverSearchPolicyTests.test_scoring_preference_is_not_an_escalation_input) ... ok
+test_stable_legal_waler_stage_stops (test_solver_search.SolverSearchPolicyTests.test_stable_legal_waler_stage_stops) ... ok
+test_waler_stage_escalates_when_no_legal_solution (test_solver_search.SolverSearchPolicyTests.test_waler_stage_escalates_when_no_legal_solution) ... ok
+test_waler_stage_escalates_when_unique_solutions_are_insufficient (test_solver_search.SolverSearchPolicyTests.test_waler_stage_escalates_when_unique_solutions_are_insufficient) ... ok
+test_waler_stage_escalates_while_tail_score_keeps_improving (test_solver_search.SolverSearchPolicyTests.test_waler_stage_escalates_while_tail_score_keeps_improving) ... ok
+test_best_legal_support_solution_is_retained_across_stages (test_solver_search.SolverSearchResultMergeTests.test_best_legal_support_solution_is_retained_across_stages) ... ok
+test_waler_result_merge_can_return_all_deterministic_unique_results (test_solver_search.SolverSearchResultMergeTests.test_waler_result_merge_can_return_all_deterministic_unique_results) ... ok
+test_waler_results_are_merged_across_stages_by_canonical_signature (test_solver_search.SolverSearchResultMergeTests.test_waler_results_are_merged_across_stages_by_canonical_signature) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.010s
+
+OK
