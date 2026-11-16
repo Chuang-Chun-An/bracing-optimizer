@@ -1,0 +1,17 @@
+test_duplicate_description_source_still_fails (test_dxf_review_items.DiagnosticInventoryScannerTests.test_duplicate_description_source_still_fails) ... ok
+test_export_only_policy_list_is_not_a_diagnostic (test_dxf_review_items.DiagnosticInventoryScannerTests.test_export_only_policy_list_is_not_a_diagnostic) ... ok
+test_export_only_symbol_names_in_tuple_are_not_diagnostics (test_dxf_review_items.DiagnosticInventoryScannerTests.test_export_only_symbol_names_in_tuple_are_not_diagnostics) ... ok
+test_missing_diagnostic_still_fails_catalogue_completeness (test_dxf_review_items.DiagnosticInventoryScannerTests.test_missing_diagnostic_still_fails_catalogue_completeness) ... ok
+test_missing_display_type_or_formatter_still_fails (test_dxf_review_items.DiagnosticInventoryScannerTests.test_missing_display_type_or_formatter_still_fails) ... ok
+test_same_export_and_diagnostic_text_keeps_the_diagnostic_occurrence (test_dxf_review_items.DiagnosticInventoryScannerTests.test_same_export_and_diagnostic_text_keeps_the_diagnostic_occurrence) ... ok
+test_special_files_keep_producer_context_and_generated_role_codes (test_dxf_review_items.DiagnosticInventoryScannerTests.test_special_files_keep_producer_context_and_generated_role_codes) ... ok
+test_true_diagnostic_policy_suffix_is_collected (test_dxf_review_items.DiagnosticInventoryScannerTests.test_true_diagnostic_policy_suffix_is_collected) ... ok
+test_unknown_true_diagnostic_still_fails_catalogue_completeness (test_dxf_review_items.DiagnosticInventoryScannerTests.test_unknown_true_diagnostic_still_fails_catalogue_completeness) ... ok
+test_unproven_export_contexts_keep_their_literals (test_dxf_review_items.DiagnosticInventoryScannerTests.test_unproven_export_contexts_keep_their_literals) ... ok
+test_diagnostic_code_inventory_has_one_explicit_description_source (test_dxf_review_items.ReviewProjectionTests.test_diagnostic_code_inventory_has_one_explicit_description_source) ... ok
+test_known_and_unknown_fallback_hide_raw_diagnostic_details (test_dxf_review_items.ReviewProjectionTests.test_known_and_unknown_fallback_hide_raw_diagnostic_details) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.376s
+
+OK

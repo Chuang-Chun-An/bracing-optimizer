@@ -107,6 +107,34 @@ class WalerGlobalPersistenceTests(unittest.TestCase):
     def tearDown(self):
         self.temp_dir.cleanup()
 
+    def test_zone_scope_rank_six_save_and_open_without_search_or_validation(self):
+        from dataclasses import replace
+        from unittest.mock import patch
+        from tests.test_waler_zone_scope import two_zone_project, solve_zone
+        app = self.make_app()
+        app.project_data = two_zone_project()
+        result, _ = solve_zone(app.project_data)
+        result = replace(result, solution=replace(result.solution, selected_candidates=tuple(
+            replace(candidate, candidate_rank=6) for candidate in result.solution.selected_candidates)))
+        self.assertTrue(app._apply_waler_global_result(result).committed)
+        before = app._project_results
+        with patch('bracing_optimizer.application.optimize_waler_global.OptimizeWalerGlobal.execute') as search, \
+                patch('bracing_optimizer.application.result_validation.ValidateProjectResults.run') as validate:
+            path = app.save_project_case('zone-roundtrip')
+            self.assertTrue(path.is_file())
+            reopened = self.make_app()
+            reopened.load_project_case('zone-roundtrip', silent=True)
+        search.assert_not_called()
+        validate.assert_not_called()
+        self.assertTrue(reopened.project_data.uses_member_design)
+        after = reopened._project_results
+        self.assertEqual(after.selected_plan_ids, before.selected_plan_ids)
+        self.assertEqual(after.batches, before.batches)
+        for key, plan in before.plan_records.items():
+            self.assertEqual(after.plan_records[key].pieces, plan.pieces)
+            self.assertEqual(after.plan_records[key].calculation['option_index'], 6)
+        self.assertFalse(reopened.project_dirty)
+
     def make_app(self):
         app = SupportInputApp.__new__(SupportInputApp)
         app.root = None

@@ -1,0 +1,40 @@
+test_guard_keyboard_enter_applies_and_escape_stays (tests.test_engineering_member_draft_gui.EngineeringMemberDraftGuiTests.test_guard_keyboard_enter_applies_and_escape_stays) ... KEY PROBE <Return> target .!toplevel title 尚未套用工程修改 focus .!toplevel.!frame.!frame.!button focus_top .!toplevel
+KEY PROBE <Escape> target .!toplevel2 title 尚未套用工程修改 focus .!panedwindow.!frame2.!frame.!frame.!canvas focus_top .
+TIMEOUT PROBE [('.!toplevel2', '尚未套用工程修改', '.!toplevel2.!frame.!frame.!button')]
+KEY PROBE <Return> target .!toplevel3 title 尚未套用工程修改 focus .!panedwindow.!frame2.!frame.!frame.!canvas focus_top .
+TIMEOUT PROBE [('.!toplevel3', '尚未套用工程修改', '.!toplevel3.!frame.!frame.!button')]
+KEY PROBE <Return> target .!toplevel4 title 尚未套用工程修改 focus .!panedwindow.!frame2.!frame.!frame.!canvas focus_top .
+TIMEOUT PROBE [('.!toplevel4', '尚未套用工程修改', '.!toplevel4.!frame.!frame.!button')]
+
+  test_guard_keyboard_enter_applies_and_escape_stays (tests.test_engineering_member_draft_gui.EngineeringMemberDraftGuiTests.test_guard_keyboard_enter_applies_and_escape_stays) (raw='12000', confirm=False) ... FAIL
+KEY PROBE <Return> target .!toplevel5 title 尚未套用工程修改 focus .!panedwindow.!frame2.!frame.!frame.!canvas focus_top .
+TIMEOUT PROBE [('.!toplevel5', '尚未套用工程修改', '.!toplevel5.!frame.!frame.!button')]
+  test_guard_keyboard_enter_applies_and_escape_stays (tests.test_engineering_member_draft_gui.EngineeringMemberDraftGuiTests.test_guard_keyboard_enter_applies_and_escape_stays) (raw='12000', confirm=True) ... FAIL
+test_guard_keyboard_enter_applies_and_escape_stays (tests.test_engineering_member_draft_gui.EngineeringMemberDraftGuiTests.test_guard_keyboard_enter_applies_and_escape_stays) ... FAIL
+
+======================================================================
+FAIL: test_guard_keyboard_enter_applies_and_escape_stays (tests.test_engineering_member_draft_gui.EngineeringMemberDraftGuiTests.test_guard_keyboard_enter_applies_and_escape_stays) (raw='12000', confirm=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<keyboard focus probe>", line 33, in test_guard_keyboard_enter_applies_and_escape_stays
+AssertionError: False != True
+
+======================================================================
+FAIL: test_guard_keyboard_enter_applies_and_escape_stays (tests.test_engineering_member_draft_gui.EngineeringMemberDraftGuiTests.test_guard_keyboard_enter_applies_and_escape_stays) (raw='12000', confirm=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<keyboard focus probe>", line 33, in test_guard_keyboard_enter_applies_and_escape_stays
+AssertionError: False != True
+
+======================================================================
+FAIL: test_guard_keyboard_enter_applies_and_escape_stays (tests.test_engineering_member_draft_gui.EngineeringMemberDraftGuiTests.test_guard_keyboard_enter_applies_and_escape_stays)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_engineering_member_draft_gui.py", line 50, in tearDown
+    self.assertFalse(self.errors)
+AssertionError: ['draft keyboard dialog did not close', 'draft keyboard dialog did not close', 'draft keyboard dialog did not close', 'draft keyboard dialog did not close'] is not false
+
+----------------------------------------------------------------------
+Ran 1 test in 22.967s
+
+FAILED (failures=3)

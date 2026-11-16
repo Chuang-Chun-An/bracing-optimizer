@@ -48,7 +48,16 @@ PROBLEM_SEVERITY_RANK = {
 # guesses whether an arbitrary message is already suitable for users.
 PRESERVE_MESSAGE_CODES = frozenset(
     {
+        "WALER_LOOSE_SYMMETRY", "WALER_LOOSE_WIDEST",
+        "WALER_LOOSE_SYMMETRY_PAIRING_AMBIGUOUS", "WALER_LOOSE_SYMMETRY_AMBIGUOUS",
+        "WALER_LOOSE_WIDEST_AMBIGUOUS", "WALER_LOOSE_DETAIL_OWNERSHIP_AMBIGUOUS",
+        "WALER_LOOSE_UNPAIRED_SOURCE", "WALER_LOOSE_SOURCE_AUTHORITY_UNRESOLVED",
+        "WALER_LOOSE_TOPOLOGY_GATE_FAILED",
         "ELEVATION_RELATION_REQUIRES_REVIEW",
+        "MANUAL_DOUBLE_SUPPORT_INVALID", "MANUAL_DOUBLE_SUPPORT_DATA_INVALID",
+        "DOUBLE_SUPPORT_PARTNER_UNRESOLVED", "DOUBLE_SUPPORT_TOPOLOGY_UNRESOLVED",
+        "DOUBLE_SUPPORT_FORMAL_INVALID",
+        "DOUBLE_SUPPORT_LEGACY_REQUIRES_REVIEW",
         "AMBIGUOUS_CENTERLINE",
         "AMBIGUOUS_INNER_LINE",
         "BEAM_CROSSING_SNAPPED",
@@ -220,7 +229,22 @@ _SEVERITY_LABELS = {
 }
 
 _PROBLEM_DISPLAY_TYPE_BY_CODE = {
+    "WALER_LOOSE_SYMMETRY": "散線對稱外緣",
+    "WALER_LOOSE_WIDEST": "散線最寬外緣",
+    "WALER_LOOSE_SYMMETRY_PAIRING_AMBIGUOUS": "散線鏡射配對歧義",
+    "WALER_LOOSE_SYMMETRY_AMBIGUOUS": "散線對稱軸競爭",
+    "WALER_LOOSE_WIDEST_AMBIGUOUS": "散線最寬配對競爭",
+    "WALER_LOOSE_DETAIL_OWNERSHIP_AMBIGUOUS": "散線細部歸屬歧義",
+    "WALER_LOOSE_UNPAIRED_SOURCE": "散線未配對來源",
+    "WALER_LOOSE_SOURCE_AUTHORITY_UNRESOLVED": "散線來源權限待確認",
+    "WALER_LOOSE_TOPOLOGY_GATE_FAILED": "散線外緣門檻未通過",
     "ELEVATION_RELATION_REQUIRES_REVIEW": "人工關係需重新確認",
+    "MANUAL_DOUBLE_SUPPORT_INVALID": "人工雙路配對失效",
+    "MANUAL_DOUBLE_SUPPORT_DATA_INVALID": "人工雙路配對保存資料異常",
+    "DOUBLE_SUPPORT_PARTNER_UNRESOLVED": "自動雙路配對對象資訊",
+    "DOUBLE_SUPPORT_TOPOLOGY_UNRESOLVED": "自動雙路圍令連接未定",
+    "DOUBLE_SUPPORT_FORMAL_INVALID": "自動雙路工程條件未通過",
+    "DOUBLE_SUPPORT_LEGACY_REQUIRES_REVIEW": "原自動配對指定需確認",
     **dict.fromkeys(
         {
             "WALER_RECOGNITION_FAILED",
@@ -1241,10 +1265,18 @@ def build_review_items(
             bucket = problems_by_member[member_id]
             if record not in bucket:
                 bucket.append(record)
+        if not record.member_ids and record.role == "waler" and record.source_handles:
+            # Source-only evidence concerns the entire original source.  It
+            # cannot become a resolved child problem just because handles are
+            # shared by several engineering subjects.
+            for member in result.walers:
+                if member.split_subject is not None and set(record.source_handles).intersection(member.source_handles):
+                    problems_by_member[member.id].append(record)
 
     items: list[ReviewItem] = []
     for member in members:
         role = _member_model_role(member)
+        from .member_elevations import elevation_identity
         problems = tuple(problems_by_member.get(member.id, ()))
         items.append(
             ReviewItem(
@@ -1259,6 +1291,8 @@ def build_review_items(
                 selection_source=member.selection_source,
                 problems=problems,
                 highest_severity=_highest_problem_severity(problems),
+                split_subject=getattr(member, "split_subject", None),
+                corner_confirmation_subject=(elevation_identity(role, member) or "") if role == "corner_brace" else "",
             )
         )
 

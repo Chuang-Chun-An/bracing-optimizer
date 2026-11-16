@@ -1,0 +1,47 @@
+[
+  {
+    "label": "before-low-1",
+    "exit": 0,
+    "seconds": 494.3441845999914
+  },
+  {
+    "label": "after-low-1",
+    "exit": 0,
+    "seconds": 426.40164189995266
+  },
+  {
+    "label": "after-low-2",
+    "exit": 0,
+    "seconds": 380.40776059997734
+  },
+  {
+    "label": "before-low-2",
+    "exit": 0,
+    "seconds": 358.73042720003286
+  },
+  {
+    "label": "before-low-3",
+    "exit": 0,
+    "seconds": 431.0927811000147
+  },
+  {
+    "label": "after-low-3",
+    "exit": 0,
+    "seconds": 542.5856970999739
+  },
+  {
+    "label": "before-profile-final",
+    "exit": 0,
+    "seconds": 139.56568060000427
+  },
+  {
+    "label": "after-profile-final",
+    "exit": 0,
+    "seconds": 97.28045260004001
+  },
+  {
+    "label": "after-ablation-final",
+    "exit": 0,
+    "seconds": 443.26892750000115
+  }
+]

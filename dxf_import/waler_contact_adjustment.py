@@ -552,10 +552,11 @@ def _waler_outer_line(
 
     baseline = _world_line(waler)
     options: list[tuple[float, tuple[Point, Point]]] = []
-    for candidate in waler.line_candidates:
-        if candidate.source != "recognized_boundary":
-            continue
-        line = candidate.world_start, candidate.world_end
+    boundaries = (waler.double_waler.outer_faces if waler.double_waler is not None else
+                  tuple((candidate.world_start, candidate.world_end)
+                        for candidate in waler.line_candidates
+                        if candidate.source == "recognized_boundary"))
+    for line in boundaries:
         if (
             _angle_difference_deg(baseline, line)
             > tolerances.parallel_angle_tolerance_deg
@@ -679,9 +680,10 @@ def evaluate_corner_brace_connections(
                 ("to", strut.to_waler),
             ):
                 waler = waler_by_id.get(waler_id)
-                if waler is None:
+                if waler is None or waler.engineering_line_authority == "paired_axis":
                     continue
-                if provenance is not None and canonical_source_identity("waler", waler.source_handles) != provenance.target_waler_identity:
+                from .waler_identity import waler_subject_identity
+                if provenance is not None and waler_subject_identity(waler) != provenance.target_waler_identity:
                     continue
                 if result.elevation_context is not None and not result.elevation_context.compatible(
                         "corner_brace", corner, "waler", waler):
@@ -957,6 +959,13 @@ def initialize_waler_contact_review(
                     waler, result.struts, result.braces, tolerances
                 )
             )
+            if normal is None and waler.engineering_line_authority == "paired_face":
+                partners = tuple(partner for partner in result.walers
+                                 if partner.double_waler is not None
+                                 and partner.double_waler.assembly_key == waler.double_waler.assembly_key
+                                 and partner.id != waler.id)
+                if len(partners) == 1:
+                    normal = support_side_normal(partners[0], result.struts, result.braces, tolerances)
             backfill = (
                 None
                 if waler.engineering_line_authority == "manual_repair"
@@ -1726,6 +1735,8 @@ def plan_waler_contact_adjustment(
         tolerances,
         selection_source="waler_contact_adjustment",
     )
+    from .candidate_points import rebuild_component_associations
+    proposed_world_result = rebuild_component_associations(proposed_world_result, tolerances)
     proposed_result = apply_coordinate_system(
         proposed_world_result, original_coordinate_system
     )
@@ -1793,7 +1804,8 @@ def apply_waler_contact_adjustment(
         raise DXFImportError(errors[0].message)
     from .source_exclusion import resolve_pending_manual_input
     waler = next(member for member in result.walers if member.id == waler_id)
-    return resolve_pending_manual_input(plan.proposed_result, "waler", waler.source_handles, contact=True)
+    return resolve_pending_manual_input(plan.proposed_result, "waler", waler.source_handles, contact=True,
+        waler_subject=(waler.split_subject if waler.double_waler is not None else None))
 
 
 def restore_waler_contact_review_from_debug(

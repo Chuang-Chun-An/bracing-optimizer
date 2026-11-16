@@ -96,6 +96,12 @@ def stage_support_history_edit(data, results, key: str, staged) -> ManualHistory
 def stage_waler_history_edit(data, results, key: str, staged) -> ManualHistoryEdit:
     if not staged.changed:
         return ManualHistoryEdit(False, results, key)
+    if staged.paired_results:
+        from .double_waler_editing import stage_paired_waler_history_edit
+        return stage_paired_waler_history_edit(data, results, key, staged)
+    if any(str(row.get("WalerID", "")).strip() == staged.result.get("waler_id")
+           and row.get("SharedLayoutGroup") for row in data.walers):
+        raise ValueError("目前圍令已屬於共同配置組，舊單支 draft 不能只更新半組。")
     model = copy.deepcopy(results)
     key, item = _view(model, key)
     ensure_validation_fresh(data, model)

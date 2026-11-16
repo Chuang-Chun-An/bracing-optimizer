@@ -1,0 +1,75 @@
+{
+  "previous_requirements_unchanged": 18,
+  "added_requirements_exact_matches": 7,
+  "added_scenarios_exact_matches": 18,
+  "duplicate_requirement_names": false,
+  "requirements": [
+    {
+      "id": "F1",
+      "name": "角色切換後的畫面及互動須等價於正常完整更新",
+      "scenarios": [
+        "角色開關往返與分組獨立",
+        "關閉已選構件角色仍保留必要工具提示",
+        "批次切換與無差異重複操作"
+      ],
+      "exact_match": true
+    },
+    {
+      "id": "F2",
+      "name": "高程切換後的畫面及互動須等價於正常完整更新",
+      "scenarios": [
+        "全部數值及未設定往返",
+        "跨高程選取與關聯提示",
+        "同輪另有真實選取或工程更新"
+      ],
+      "exact_match": true
+    },
+    {
+      "id": "F3",
+      "name": "已決定完整更新時須避免無貢獻的舊場景整批修改",
+      "scenarios": [
+        "可顯示的 M2 場景切換角色或高程",
+        "共用外框入口不被錯誤延後"
+      ],
+      "exact_match": true
+    },
+    {
+      "id": "F4",
+      "name": "顯示更新等待期間不得消費過期互動投影",
+      "scenarios": [
+        "flush 前立即點擊或 hover",
+        "連續切換並查詢錯誤來源"
+      ],
+      "exact_match": true
+    },
+    {
+      "id": "F5",
+      "name": "局部顯示刷新須有獨立且完整的資格證明",
+      "scenarios": [
+        "關閉後重新顯示缺少 native member 的角色",
+        "prepared 圖元存在但 state 或 hits 不完整",
+        "一般場景本來不需要 FULL"
+      ],
+      "exact_match": true
+    },
+    {
+      "id": "F6",
+      "name": "角色高程刷新須保留 Pan 及生命週期邊界",
+      "scenarios": [
+        "active Pan 中連續切換",
+        "filter 待完成時立即開始下一次 Pan",
+        "隱藏重開或 Canvas 被取代"
+      ],
+      "exact_match": true
+    },
+    {
+      "id": "F7",
+      "name": "角色高程效能驗收須揭露完整切換成本",
+      "scenarios": [
+        "分層樣本與正常完整畫面比較",
+        "去重成功但總延遲仍有限"
+      ],
+      "exact_match": true
+    }
+  ]
+}

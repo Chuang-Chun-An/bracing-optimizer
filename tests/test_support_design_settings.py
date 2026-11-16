@@ -97,7 +97,8 @@ class SupportDesignSettingsTests(unittest.TestCase):
         new = ProjectDataModel.new_project()
         legacy = ProjectDataModel.from_case_data({"struts": [{"StrutID": "S1", "Zoning": "自由",
                                                               "material_spec": "legacy"}]})
-        self.assertEqual(new.support_design_settings, SupportDesignSettings())
+        from bracing_optimizer.domain.member_design import MemberDesignSettings
+        self.assertEqual(new.support_design_settings, MemberDesignSettings())
         self.assertIsNone(legacy.support_design_settings)
         self.assertEqual(legacy.struts[0]["material_spec"], "legacy")
         self.assertEqual(legacy.struts[0]["Zoning"], "自由")

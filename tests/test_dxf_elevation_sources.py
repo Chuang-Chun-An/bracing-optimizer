@@ -222,14 +222,15 @@ class ElevationSourcePipelineTests(unittest.TestCase):
             if point.point_type == "waler_intersection":
                 self.assertNotIn(self.first, point.source_handles)
 
-    def test_legacy_connected_independent_axes_restore_before_line_merge(self):
+    def test_legacy_connected_independent_contours_restore_before_consolidation(self):
+        from tests.dxf_waler_fixtures import add_waler_face
         doc = ezdxf.readfile(self.path)
         model = doc.modelspace()
         for entity in tuple(model.query('LWPOLYLINE[layer=="WALE"]')):
             model.delete_entity(entity)
-        self.first = model.add_line((0, 0), (5000, 0), dxfattribs={'layer': 'WALE'}).dxf.handle
-        self.second = model.add_line((5000, 0), (10000, 0), dxfattribs={'layer': 'WALE'}).dxf.handle
-        model.add_line((0, 5000), (10000, 5000), dxfattribs={'layer': 'WALE'})
+        self.first = add_waler_face(model, (0, 0), (5000, 0), offset=(0, -350), dxfattribs={'layer': 'WALE'}).dxf.handle
+        self.second = add_waler_face(model, (5000, 0), (10000, 0), offset=(0, -350), dxfattribs={'layer': 'WALE'}).dxf.handle
+        add_waler_face(model, (0, 5000), (10000, 5000), offset=(0, 350), dxfattribs={'layer': 'WALE'})
         doc.saveas(self.path)
         self.session = self.workflow()
         self.session.recognize(self.roles)

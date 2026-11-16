@@ -8,7 +8,7 @@ import math
 import os
 import re
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -34,7 +34,7 @@ from .geometry import Point, _distance, _midpoint
 from .importer import DXFImporter, default_layer_mapping_for_file
 from .layer_roles import (
     USAGE_LABELS, PREVIEW_DISPLAY_ITEMS, ENGINEERING_DISPLAY_ITEMS,
-    display_key, waler_groups, waler_group_label,
+    display_key, infer_layer_usage, waler_groups, waler_group_label,
 )
 from .models import (
     AuxiliaryComponent,
@@ -67,12 +67,10 @@ from .preview import (
     RenderScheduler,
     TreeSelectionSynchronizer,
 )
+from .preview_pan import PanCoverage, PanGesture, PreparedPanScene, PanPreparationUnavailable
 from .validation import (
     problem_severity_rank,
     review_item_guidance,
-)
-from .support_pairing import (
-    set_double_support_candidate_accepted,
 )
 from .material_recognition import (
     material_spec_options,
@@ -342,6 +340,10 @@ class DXFImportDialog:
     SOURCE_ONLY_PREVIEW_ROLES = frozenset({"continuous_wall", "auxiliary"})
     PREVIEW_MIN_SIZE = (640, 480)
     PREVIEW_DEFAULT_GEOMETRY = "1100x800+80+80"
+    PREVIEW_CANVAS_MARGIN = 48
+    PREVIEW_PAN_PREPARE_MARGIN = 0.10
+    PREVIEW_PAN_PREPARE_MAX_ITEMS = 5000
+    PREVIEW_PAN_PREPARE_MAX_RATIO = 4
     LEVEL_COLORS = {
         "success": "#2e7d32",
         "info": "#1565c0",
@@ -365,7 +367,11 @@ class DXFImportDialog:
         if layer in saved_classification:
             saved_role = str(saved_classification[layer])
             return cls.ROLE_TO_USE.get(saved_role, saved_role)
-        return (default_mapping or {}).get(layer, "忽略")
+        if default_mapping is not None and len(default_mapping) > 0:
+            # A case template is a complete selection; do not infer extra layers.
+            return default_mapping.get(layer, "忽略")
+        usage = infer_layer_usage(layer)
+        return cls.ROLE_TO_USE.get(usage, "忽略")
 
     @staticmethod
     def _saved_classification_matches_file(
@@ -467,6 +473,9 @@ class DXFImportDialog:
         initial_world_result: DXFImportResult | None = None,
         allow_pause: bool = True,
         support_design_enabled: bool = False,
+        support_design_version: int = 1,
+        reserved_form_ids: Sequence[str] = (),
+        reserved_zone_names: Sequence[str] = (),
     ):
         import tkinter as tk
         from tkinter import scrolledtext, ttk
@@ -507,6 +516,9 @@ class DXFImportDialog:
             resume_review=self.resume_review,
             initial_world_result=initial_world_result,
             support_design_enabled=support_design_enabled,
+            support_design_version=support_design_version,
+            reserved_form_ids=reserved_form_ids,
+            reserved_zone_names=reserved_zone_names,
         )
         self._initial_state_matches_source = (
             self.review_workflow.initial_state_matches_source
@@ -528,6 +540,7 @@ class DXFImportDialog:
         self._corner_brace_repair_overlay_items: list[int] = []
         self.column_repair_window: Any = None
         self.column_repair_plan: Any = None
+        self.column_repair_choice_var: Any = None
         self.column_repair_details_var: Any = None
         self._column_repair_overlay_items: list[int] = []
         self.waler_formalization_window: Any = None
@@ -554,6 +567,10 @@ class DXFImportDialog:
         self.preview_view_bounds: tuple[float, float, float, float] | None = None
         self.preview_fit_all = True
         self.preview_interaction = PreviewController()
+        self._pan_gesture = PanGesture()
+        self._pan_coverage: PanCoverage | None = None
+        self._pan_collecting: PanCoverage | None = None
+        self._pan_guard: tuple[Any, ...] | None = None
         self.preview_transform: tuple[float, float, float, float, float] | None = None
         self.canvas_member_hit_lines: list[
             tuple[str, tuple[float, float], tuple[float, float]]
@@ -564,6 +581,7 @@ class DXFImportDialog:
         ] = []
         self._error_source_hit_index_stamp: ErrorSourceHitIndexStamp | None = None
         self._preview_render_generation = 0
+        self._preview_visibility_pending: tuple[Any, object] | None = None
         self._preview_scene_revision = -1
         self._preview_source_geometry_signature: tuple[Any, ...] | None = None
         self._pending_source_style_handles: set[str] = set()
@@ -606,18 +624,22 @@ class DXFImportDialog:
         self.window.protocol("WM_DELETE_WINDOW", self._close_dialog)
         self.window.bind("<Configure>", self._on_main_window_configure)
         self.window.bind("<Escape>", self._cancel_active_pick)
+        self.window.bind("<Destroy>", self._on_review_pan_destroy)
         self.performance_diagnostics = PerformanceDiagnostics()
         self.candidate_point_store = self.review_workflow.candidate_point_store
         self.render_scheduler = RenderScheduler(
             self.window.after_idle,
             self._flush_render_updates,
             self.performance_diagnostics,
+            after_delay=self.window.after,
+            after_cancel=self._cancel_render_after,
+            before_request=self._before_preview_render_request,
         )
         self.selection_controller = SelectionController(
             self.selection_state,
             self.candidate_point_store,
             self._member_by_id,
-            self.render_scheduler.request,
+            self._request_selection_render,
             self.performance_diagnostics,
         )
         # The main Review layout is intentionally not one large scrolling page.
@@ -752,6 +774,7 @@ class DXFImportDialog:
     def _sync_review_workflow_state(self) -> None:
         """Refresh the dialog's single read-only Review-state projection."""
 
+        self._interrupt_preview_pan()
         self._review_snapshot: DXFReviewSnapshot = self.review_workflow.snapshot
         self._invalidate_error_source_hit_index()
         self._refresh_pending_source_exclusion_controls()
@@ -908,14 +931,10 @@ class DXFImportDialog:
         self.coordinate_settings_button.pack(side="left", padx=6)
         self.double_support_settings_button = self.ttk.Button(
             settings,
-            text="雙路支撐 ✓",
+            text="雙路支撐／雙圍令 ✓",
             command=self._open_double_support_settings,
         )
         self.double_support_settings_button.pack(side="left", padx=6)
-        self.elevation_settings_button = self.ttk.Button(
-            settings, text="高程 ✓", command=self._open_elevation_settings,
-        )
-        self.elevation_settings_button.pack(side="left", padx=6)
         enabled = getattr(getattr(self, "review_workflow", None), "support_design_state", None) is not None
         self.support_design_settings_button = self.ttk.Button(settings, text="設計分區與型式",
             command=self._open_support_design_settings, state="normal" if enabled else "disabled")
@@ -935,6 +954,41 @@ class DXFImportDialog:
         if state is None:
             return None
         revision, fingerprint = workflow.revision, workflow._current_source_fingerprint()
+        if workflow._uses_member_design():
+            from bracing_optimizer.presentation.dialogs.support_design_settings_dialog import DesignDialogBeam
+            from bracing_optimizer.domain.member_design import MATERIAL_USAGE_BY_ROLE
+            from .beam_design_relations import review_beam_relations
+            entries = workflow.support_design_entries()
+            members = tuple(DesignDialogMember(entry.key, entry.member_id or entry.key, entry.zone_id,
+                entry.eligible, entry.reason, entry.source_width,
+                self._shared_layout_group_for_strut(entry.member_id) if entry.role == 'strut' and entry.member_id else '',
+                role=entry.role, member_id=entry.key) for entry in entries if entry.role != 'beam')
+            relations = review_beam_relations(workflow)
+            beams = tuple(DesignDialogBeam(entry.key, entry.member_id or entry.key, relations.get(entry.key, ()), entry.eligible, entry.reason)
+                          for entry in entries if entry.role == 'beam')
+            options = {role: material_spec_options(self.material_specs, usage) for role, usage in MATERIAL_USAGE_BY_ROLE.items()}
+            def preview_relations(settings):
+                from .design_zones import ReviewDesignState
+                from .member_design_projection import review_design_elevations
+                from .elevation_context import ElevationContext
+                from .elevation_relations import revalidate_elevation_relations
+                staged = copy.copy(workflow)
+                staged.support_design_state = ReviewDesignState(settings)
+                elevations = review_design_elevations(workflow._elevation_state(), workflow.world_result, settings)
+                staged.world_result = replace(workflow.world_result, elevation_context=ElevationContext(
+                    tuple(elevations.records.values()), source_bindings=tuple(elevations.source_bindings.items())))
+                staged.world_result = revalidate_elevation_relations(staged.world_result, workflow.importer.tolerances, reconnect=True)
+                return review_beam_relations(staged)
+            context = DesignDialogContext(state.settings, members, options, 'DXF 匯入', beams, beam_relations_preview=preview_relations)
+            def submit_v2(settings, _assignments):
+                outcome = workflow.set_support_design_settings(settings, expected_revision=revision, source_fingerprint=fingerprint)
+                self._sync_review_workflow_state()
+                self._refresh_result_views()
+                return outcome.changed
+            editor = SupportDesignSettingsDialog(self.window, context, submit_v2,
+                on_close=lambda: setattr(self, 'support_design_settings_window', None))
+            self.support_design_settings_window, self.support_design_settings_editor = editor.window, editor
+            return editor
         members = tuple(DesignDialogMember(entry.key, entry.member_id or entry.key, entry.zone_id,
             entry.eligible, entry.reason, entry.source_width,
             self._shared_layout_group_for_strut(entry.member_id) if entry.member_id else "")
@@ -953,62 +1007,6 @@ class DXFImportDialog:
         self.support_design_settings_editor = editor
         return editor
 
-    def _elevation_settings_draft(self):
-        from bracing_optimizer.domain.member_elevation import format_elevation_m
-        from .member_elevations import GROUP_LABELS
-        snapshot = self.review_workflow.snapshot
-        available = set(snapshot.elevation_available_groups)
-        return {group: {"selected": False, "text": format_elevation_m(
-                    snapshot.elevation_group_values_mm.get(group), unset=""), "enabled": group in available}
-                for group in GROUP_LABELS}
-
-    def _open_elevation_settings(self) -> None:
-        from .member_elevations import GROUP_LABELS
-        if self._focus_existing_settings_window("elevation_settings_window"):
-            return
-        window = self.tk.Toplevel(self.window)
-        self.elevation_settings_window = window
-        window.title("構件中心高程")
-        window.resizable(False, False)
-        window.transient(self.window)
-        window.protocol("WM_DELETE_WINDOW", lambda: self._close_settings_window("elevation_settings_window"))
-        body = self.ttk.Frame(window, padding=12)
-        body.pack(fill="both", expand=True)
-        self.ttk.Label(body, text="勾選要覆蓋的組別，輸入絕對中心高程（m）。\n套用會覆蓋該組目前構件，包括個別例外。",
-                       justify="left").grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 12))
-        selected, inputs = {}, {}
-        for row, (group, draft) in enumerate(self._elevation_settings_draft().items(), 1):
-            selected[group] = self.tk.BooleanVar(value=False)
-            inputs[group] = self.tk.StringVar(value=draft["text"])
-            enabled = "normal" if draft["enabled"] else "disabled"
-            self.ttk.Checkbutton(body, text=GROUP_LABELS[group], variable=selected[group], state=enabled).grid(
-                row=row, column=0, sticky="w", padx=(0, 12), pady=5)
-            self.ttk.Entry(body, textvariable=inputs[group], width=14, state=enabled).grid(row=row, column=1, pady=5)
-        error = self.tk.StringVar(value="")
-        self.ttk.Label(body, textvariable=error, foreground="#b71c1c", wraplength=420).grid(
-            row=5, column=0, columnspan=2, sticky="w", pady=8)
-        revision = self.review_workflow.revision
-        fingerprint = self.review_workflow._current_source_fingerprint()
-
-        def apply_values():
-            try:
-                mutation = self.review_workflow.set_elevation_groups(
-                    {g: inputs[g].get() for g in selected if selected[g].get()},
-                    expected_revision=revision, source_fingerprint=fingerprint,
-                )
-            except (ValueError, DXFImportError) as exc:
-                error.set(str(exc))
-                return
-            self._close_settings_window("elevation_settings_window")
-            if mutation.changed:
-                self._refresh_result_views()
-
-        footer = self.ttk.Frame(body)
-        footer.grid(row=6, column=0, columnspan=2, sticky="e")
-        self.ttk.Button(footer, text="取消", command=lambda: self._close_settings_window("elevation_settings_window")).pack(side="right")
-        self.ttk.Button(footer, text="套用", command=apply_values).pack(side="right", padx=8)
-        window.bind("<Escape>", lambda _event: self._close_settings_window("elevation_settings_window"))
-
     def _focus_existing_settings_window(self, attribute: str) -> bool:
         window = getattr(self, attribute, None)
         if window is None:
@@ -1026,6 +1024,11 @@ class DXFImportDialog:
             return False
 
     def _close_settings_window(self, attribute: str) -> None:
+        if attribute == "double_support_settings_window":
+            editor = getattr(self, "double_support_settings_editor", None)
+            if editor is not None:
+                editor.close()
+                return
         window = getattr(self, attribute, None)
         setattr(self, attribute, None)
         if window is None:
@@ -1613,6 +1616,18 @@ class DXFImportDialog:
         )
         self.waler_formalization_button.pack(side="left", padx=(10, 0))
 
+        self.waler_split_tools = self.ttk.Frame(self.modification_tools_frame)
+        self.waler_split_tools.grid(row=4, column=0, sticky="ew", padx=7, pady=4)
+        self.waler_split_button = self.ttk.Button(self.waler_split_tools, text="切割圍令",
+            command=self._open_waler_split, state="disabled")
+        self.waler_split_button.pack(side="left")
+        self.waler_split_cancel_button = self.ttk.Button(self.waler_split_tools, text="取消切割（最後一次）",
+            command=self._cancel_last_waler_split, state="disabled")
+        self.waler_split_cancel_button.pack(side="left", padx=8)
+        self.waler_split_reason_var = self.tk.StringVar()
+        self.ttk.Label(self.waler_split_tools, textvariable=self.waler_split_reason_var,
+                       wraplength=440, justify="left").pack(side="left", fill="x", expand=True)
+
         self.source_tools_frame = self.ttk.Frame(self.modification_tools_frame)
         self.source_tools_frame.grid(
             row=1, column=0, sticky="ew", padx=7, pady=(3, 5)
@@ -1782,6 +1797,8 @@ class DXFImportDialog:
 
 
     def _create_preview_canvas(self, parent: Any) -> None:
+        self._interrupt_preview_pan()
+        self._clear_column_repair_overlay()
         old_canvas = getattr(self, "canvas", None)
         if old_canvas is not None:
             try:
@@ -1789,15 +1806,30 @@ class DXFImportDialog:
                     old_canvas.destroy()
             except self.tk.TclError:
                 pass
+        old_frame = getattr(self, "_preview_canvas_frame", None)
+        if old_frame is not None:
+            try:
+                old_frame.destroy()
+            except self.tk.TclError:
+                pass
+        # Canvas configure invalidates its display even for cursor-only changes.
+        # Inherit from an isolated parent so pan cursors do not repaint the scene.
+        self._preview_canvas_frame = self.tk.Frame(
+            parent, borderwidth=0, highlightthickness=0, cursor="crosshair",
+        )
+        self._preview_canvas_frame.pack(fill="both", expand=True)
         self.canvas = self.tk.Canvas(
-            parent,
+            self._preview_canvas_frame,
             background="white",
             highlightthickness=1,
             highlightbackground="#999",
-            cursor="crosshair",
+            cursor="",
         )
         self.canvas.pack(fill="both", expand=True)
         self.canvas.bind("<Configure>", lambda _event: self._draw_preview())
+        self.canvas.bind("<Map>", lambda _event: self._draw_preview())
+        self.canvas.bind("<Unmap>", self._on_pan_canvas_unmap)
+        self.canvas.bind("<Destroy>", self._on_pan_canvas_unmap)
         self.canvas.bind("<Motion>", self._on_canvas_motion)
         self.canvas.bind(
             "<Leave>",
@@ -1823,6 +1855,8 @@ class DXFImportDialog:
         self.preview_transform = None
         self.preview_scene = PreviewScene()
         self.preview_renderer = PreviewRenderer(self.canvas, self.preview_scene)
+        if getattr(self, "_preview_visibility_pending", None) is not None:
+            self._mark_preview_visibility_pending()
         self._draw_preview()
 
     def _open_preview_window(self) -> None:
@@ -1836,6 +1870,7 @@ class DXFImportDialog:
                     )
                     self.preview_window.deiconify()
                     self.preview_window.lift()
+                    self._draw_preview()
                     return
             except self.tk.TclError:
                 pass
@@ -1852,6 +1887,7 @@ class DXFImportDialog:
         preview_window.protocol("WM_DELETE_WINDOW", self._hide_preview_window)
         preview_window.bind("<Configure>", self._on_preview_window_configure)
         preview_window.bind("<Escape>", self._cancel_active_pick)
+        preview_window.bind("<FocusOut>", self._on_pan_focus_out)
 
         toolbar = self.ttk.Frame(preview_window)
         toolbar.pack(fill="x", padx=8, pady=6)
@@ -2012,11 +2048,7 @@ class DXFImportDialog:
             return
         self.preview_elevation_filter = choice
         self._refresh_preview_elevation_options()
-        self._invalidate_error_source_hit_index()
-        self._update_source_layer_visibility()
-        scheduler = getattr(self, "render_scheduler", None)
-        if scheduler is not None:
-            scheduler.request(RenderDirty.COMPONENT_LAYER | RenderDirty.TEMP_LINE)
+        self._request_preview_visibility_update(RenderDirty.COMPONENT_LAYER | RenderDirty.TEMP_LINE)
 
     def _refresh_preview_visibility_summary(self) -> None:
         """Derive the label from the canonical role variables, never the scene."""
@@ -2155,6 +2187,8 @@ class DXFImportDialog:
         self._on_preview_visibility_changed()
 
     def _hide_preview_window(self) -> None:
+        self._interrupt_preview_pan(adopt_target=True)
+        self._clear_column_repair_overlay()
         if self.preview_window is None:
             return
         try:
@@ -2475,6 +2509,10 @@ class DXFImportDialog:
         scrollbar.grid(row=0, column=1, sticky="ns")
         self.problem_tree.configure(yscrollcommand=scrollbar.set)
         self.problem_tree.bind("<<TreeviewSelect>>", self._on_problem_selected)
+        self.cancel_legacy_double_support_button = self.ttk.Button(
+            self.all_problems_content, text="取消原自動配對指定", state="disabled",
+            command=self._cancel_legacy_double_support_from_problem)
+        self.cancel_legacy_double_support_button.pack(anchor="w", padx=6, pady=(0, 6))
 
         self.developer_button = self.ttk.Button(
             parent,
@@ -2680,6 +2718,7 @@ class DXFImportDialog:
         preview_dirty: RenderDirty = RenderDirty.FULL_SCENE,
         rebuild_candidate_tree: bool = True,
     ) -> None:
+        self._selection_detail_refreshed = None
         self._sync_review_workflow_state()
         if self.result is None:
             return
@@ -2712,11 +2751,9 @@ class DXFImportDialog:
             rebuild_candidates=rebuild_candidate_tree
         )
         if getattr(self, "double_support_settings_window", None) is not None:
-            self.double_support_settings_candidates = (
-                self._double_support_candidates_for_settings()
-            )
-            self._refresh_double_support_settings_tree()
-            self._on_double_support_settings_selected()
+            editor = getattr(self, "double_support_settings_editor", None)
+            if editor is not None:
+                editor.refresh()
         self._invalidate_debug_payload()
         self._update_coordinate_display()
         self._update_import_controls()
@@ -2804,110 +2841,23 @@ class DXFImportDialog:
 
 
     def _open_double_support_settings(self) -> None:
-        self.double_support_settings_cancelled = set()
-        self.double_support_settings_revision = self.review_workflow.revision
-        if self._focus_existing_settings_window(
-            "double_support_settings_window"
-        ):
+        if self._focus_existing_settings_window("double_support_settings_window"):
             return
-        window = self.tk.Toplevel(self.window)
-        self.double_support_settings_window = window
-        window.title("雙路支撐設定")
-        window.geometry("880x440")
-        window.minsize(720, 340)
-        window.protocol(
-            "WM_DELETE_WINDOW",
-            lambda: self._close_settings_window(
-                "double_support_settings_window"
-            ),
-        )
-        self.double_support_settings_candidates = (
-            self._double_support_candidates_for_settings()
-        )
-        self.double_support_settings_tree = self.ttk.Treeview(
-            window,
-            columns=(
-                "first",
-                "second",
-                "spacing",
-                "status",
-                "warning",
-                "accepted",
-            ),
-            show="headings",
-            selectmode="browse",
-            height=12,
-        )
-        for column, label, width in (
-            ("first", "第一支撐", 130),
-            ("second", "第二支撐", 130),
-            ("spacing", "距離", 130),
-            ("status", "狀態", 150),
-            ("warning", "警告摘要", 260),
-            ("accepted", "是否接受", 110),
-        ):
-            self.double_support_settings_tree.heading(column, text=label)
-            self.double_support_settings_tree.column(
-                column,
-                width=width,
-                anchor="center",
-            )
-        self.double_support_settings_tree.pack(
-            fill="both", expand=True, padx=10, pady=(10, 6)
-        )
-        self.double_support_settings_tree.bind(
-            "<Double-1>",
-            lambda _event: self._toggle_double_support_settings_candidate(),
-        )
-        self.double_support_settings_tree.bind(
-            "<<TreeviewSelect>>",
-            self._on_double_support_settings_selected,
-        )
-        self._refresh_double_support_settings_tree()
+        from .double_support_settings import DoubleSupportSettingsEditor
+        try:
+            self.double_support_settings_editor = DoubleSupportSettingsEditor(self)
+        except DXFImportError as exc:
+            from tkinter import messagebox
+            messagebox.showwarning("雙路支撐／雙圍令設定", str(exc), parent=self.window)
 
-        self.double_support_settings_detail_var = self.tk.StringVar(
-            value="選取候選以查看狀態與端點圍令資訊。"
-        )
-        self.ttk.Label(
-            window,
-            textvariable=self.double_support_settings_detail_var,
-            wraplength=640,
-            justify="left",
-        ).pack(fill="x", padx=10, pady=(0, 4))
-
-        footer = self.ttk.Frame(window)
-        footer.pack(fill="x", padx=10, pady=(4, 10))
-        self.double_support_settings_toggle_button = self.ttk.Button(
-            footer,
-            text="切換接受／不接受",
-            command=self._toggle_double_support_settings_candidate,
-        )
-        self.double_support_settings_toggle_button.pack(side="left")
-        self.ttk.Button(
-            footer,
-            text="取消",
-            command=lambda: self._close_settings_window(
-                "double_support_settings_window"
-            ),
-        ).pack(side="right", padx=(6, 0))
-        self.ttk.Button(
-            footer,
-            text="套用",
-            command=self._apply_double_support_settings,
-        ).pack(side="right")
+    @staticmethod
+    def _show_double_support_settings_error(error: Exception, *, parent: Any) -> None:
+        from tkinter import messagebox
+        messagebox.showwarning("雙路支撐／雙圍令設定", str(error), parent=parent)
 
     def _double_support_candidates_for_settings(self) -> tuple[Any, ...]:
         result = getattr(self, "result", None)
-        return (
-            tuple(
-                candidate
-                for candidate in result.double_support_candidates
-                if candidate.qualification_status
-                in {"eligible", "pending_waler"}
-            )
-            if result is not None
-            else ()
-        )
+        return result.double_support_settings if result is not None else ()
 
     @staticmethod
     def _double_support_status_text(candidate: Any) -> str:
@@ -2950,140 +2900,18 @@ class DXFImportDialog:
         if lines:
             return "\n".join(lines)
         if candidate.qualification_status == "eligible":
-            return "此候選符合資格，可依既有流程接受或拒絕。"
+            return "此候選符合工程資格；已設定關係請查看雙路支撐設定清單。"
         return "此候選目前需要檢查圍令連接與相關構件。"
 
-    def _refresh_double_support_settings_tree(self) -> None:
-        tree = getattr(self, "double_support_settings_tree", None)
-        if tree is None:
-            return
-        selected = tuple(tree.selection())
-        tree.delete(*tree.get_children())
-        for candidate in getattr(
-            self,
-            "double_support_settings_candidates",
-            (),
-        ):
-            tree.insert(
-                "",
-                "end",
-                iid=candidate.id,
-                values=(
-                    candidate.first_strut_id,
-                    candidate.second_strut_id,
-                    f"{candidate.centerline_spacing:.1f}",
-                    self._double_support_status_text(candidate),
-                    "；".join(self._double_support_warning_texts(candidate)) or "—",
-                    (
-                        "接受" if candidate.accepted else "不接受"
-                    )
-                    if candidate.qualification_status == "eligible"
-                    else "不可接受",
-                ),
-            )
-        if selected and tree.exists(selected[0]):
-            tree.selection_set(selected[0])
-
-    def _toggle_double_support_settings_candidate(self) -> None:
-        selection = self.double_support_settings_tree.selection()
-        if not selection:
-            return
-        candidate_id = str(selection[0])
-        candidates = self.double_support_settings_candidates
-        candidate = next(
-            (item for item in candidates if item.id == candidate_id),
-            None,
-        )
-        if candidate is None:
-            return
-        if candidate.qualification_status != "eligible":
-            if self.review_workflow.double_support_decision(candidate_id) is True:
-                self.double_support_settings_cancelled.add(candidate_id)
-                self._refresh_double_support_settings_tree()
-                self._on_double_support_settings_selected()
-            return
-        self.double_support_settings_candidates = (
-            set_double_support_candidate_accepted(
-                candidates,
-                candidate_id,
-                not candidate.accepted,
-            )
-        )
-        self._refresh_double_support_settings_tree()
-
-    def _on_double_support_settings_selected(self, _event: Any = None) -> None:
-        tree = getattr(self, "double_support_settings_tree", None)
-        selection = tree.selection() if tree is not None else ()
-        candidate = next(
-            (
-                item
-                for item in getattr(
-                    self, "double_support_settings_candidates", ()
-                )
-                if selection and item.id == str(selection[0])
-            ),
-            None,
-        )
-        detail_var = getattr(self, "double_support_settings_detail_var", None)
-        if detail_var is not None:
-            detail_var.set(
-                self._double_support_detail_text(candidate)
-                if candidate is not None
-                else "選取候選以查看狀態與端點圍令資訊。"
-            )
-        button = getattr(self, "double_support_settings_toggle_button", None)
-        if button is not None:
-            button.configure(
-                state=(
-                    "normal"
-                    if candidate is not None
-                    and (candidate.qualification_status == "eligible" or (
-                        self.review_workflow.double_support_decision(candidate.id) is True
-                        and candidate.id not in getattr(self, "double_support_settings_cancelled", set())))
-                    else "disabled"
-                )
-            )
-            if candidate is not None and candidate.qualification_status != "eligible":
-                button.configure(text="已取消原指定" if candidate.id in getattr(self, "double_support_settings_cancelled", set()) else "取消原指定")
-
-    def _apply_double_support_settings(self) -> None:
-        self._commit_double_support_candidates(
-            tuple(
-                candidate
-                for candidate in self.double_support_settings_candidates
-                if candidate.qualification_status == "eligible"
-            ),
-            cancel_decisions=tuple(getattr(self, "double_support_settings_cancelled", ())),
-            expected_revision=getattr(self, "double_support_settings_revision", None),
-        )
-        self._close_settings_window("double_support_settings_window")
 
 
-    def _commit_double_support_candidates(
-        self,
-        updated: Sequence[Any],
-        *,
-        cancel_decisions: Sequence[str] = (),
-        expected_revision: int | None = None,
-    ) -> bool:
-        """Commit all staged pair decisions with one association rebuild."""
-
-        mutation = self.review_workflow.commit_double_support_candidates(
-            updated, cancel_decisions=cancel_decisions, expected_revision=expected_revision,
-        )
-        if not mutation.changed:
-            return False
-        self._sync_review_workflow_state()
-        self._refresh_result_views(
-            preview_dirty=RenderDirty.FULL_SCENE,
-            rebuild_candidate_tree=False,
-        )
-        self._show_workflow_confirmation_invalidations(mutation)
-        return True
 
 
     def _refresh_problem_tree(self) -> None:
         self._update_all_problems_header()
+        button = getattr(self, "cancel_legacy_double_support_button", None)
+        if button is not None:
+            button.configure(state="disabled")
         if not hasattr(self, "problem_tree"):
             return
         self.problem_tree.delete(*self.problem_tree.get_children())
@@ -3135,10 +2963,29 @@ class DXFImportDialog:
         if record is not None:
             self._focus_problem_record(record)
 
+    def _cancel_legacy_double_support_from_problem(self) -> None:
+        decisions = self.review_workflow.legacy_double_support_decisions_for_problem(self.selected_problem)
+        if len(decisions) != 1:
+            return
+        try:
+            mutation = self.review_workflow.cancel_legacy_double_support_decision(
+                decisions[0], expected_revision=self.review_workflow.revision)
+        except DXFImportError as exc:
+            from tkinter import messagebox
+            messagebox.showwarning("原自動配對指定", str(exc), parent=self.window)
+            return
+        self._sync_review_workflow_state()
+        self._refresh_result_views(rebuild_candidate_tree=False)
+        self._show_workflow_confirmation_invalidations(mutation)
+
     def _focus_problem_record(self, record: ProblemRecord) -> None:
         """Apply the shared detail/global-problem preview-focus behavior."""
 
         self.selected_problem = record
+        button = getattr(self, "cancel_legacy_double_support_button", None)
+        if button is not None:
+            decisions = self.review_workflow.legacy_double_support_decisions_for_problem(record)
+            button.configure(state="normal" if len(decisions) == 1 else "disabled")
         self.focus_member_ids = set(record.member_ids)
         self.focus_handles = set(record.source_handles)
         if record.member_ids:
@@ -3200,7 +3047,7 @@ class DXFImportDialog:
             self.apply_button.configure(state="disabled", text="高程尚未設定完成")
             missing = workflow_status.missing_elevations
             self.status_var.set(f"✗ {len(missing)} 個構件的中心高程尚未有效設定："
-                                + "、".join(item[1] for item in missing[:8]) + "；請開啟高程或構件工程資料。")
+                                + "、".join(item[1] for item in missing[:8]) + "；請開啟設計分區與型式。")
         elif warning_count or unconfirmed_count:
             self.apply_button.configure(
                 state="normal",
@@ -3637,6 +3484,47 @@ class DXFImportDialog:
         self.selection_controller.synchronize_formal_member()
         self._show_workflow_confirmation_invalidations(mutation)
 
+    def _open_waler_split(self) -> None:
+        from tkinter import messagebox
+        from .waler_split_dialog import WalerSplitDialog
+        existing = getattr(self, "waler_split_editor", None)
+        if existing is not None:
+            existing.window.lift()
+            return
+        item = self._selected_review_item()
+        if item is None or item.role != "waler" or item.status != "recognized":
+            return
+        try:
+            baseline = self.review_workflow.waler_split_baseline(item.member_id)
+            if not baseline.assessment.eligible:
+                raise DXFImportError("；".join(baseline.assessment.reasons))
+        except (DXFImportError, ValueError) as exc:
+            messagebox.showwarning("切割圍令", str(exc), parent=self.window)
+            return
+        self.waler_split_editor = WalerSplitDialog(self, item.member_id, baseline)
+
+    def _cancel_last_waler_split(self) -> None:
+        from tkinter import messagebox
+        try:
+            plan = self.review_workflow.plan_cancel_last_waler_split()
+            mutation = self.review_workflow.commit_cancel_last_waler_split(plan)
+        except (DXFImportError, ValueError) as exc:
+            messagebox.showwarning("取消切割", str(exc), parent=self.window)
+            return
+        self._finish_waler_split_mutation(mutation, member_id=plan.restored_parent_id if plan else "")
+
+    def _finish_waler_split_mutation(self, mutation: ReviewMutation, *, subject: str = "", member_id: str = "") -> None:
+        from .waler_identity import waler_subject_identity
+        self._sync_review_workflow_state()
+        self._refresh_result_views(preview_dirty=(RenderDirty.COMPONENT_LAYER | RenderDirty.COMPONENT_SELECTION
+            | RenderDirty.CANDIDATE_LAYER | RenderDirty.CANDIDATE_SELECTION | RenderDirty.DETAIL_PANEL
+            | RenderDirty.TREE_SELECTION), rebuild_candidate_tree=True)
+        if subject and self.result is not None:
+            member_id = next((member.id for member in self.result.walers if waler_subject_identity(member) == subject), "")
+        if member_id:
+            self._select_member(member_id, refit=False, clear_problem=True)
+        self._show_workflow_confirmation_invalidations(mutation)
+
     def _column_repair_problem_reason(self, plan: Any) -> str:
         source = normalize_source_handles(plan.column_source_handles)
         return next(
@@ -3680,12 +3568,21 @@ class DXFImportDialog:
 
     def _clear_column_repair_overlay(self) -> None:
         canvas = getattr(self, "canvas", None)
-        for item_id in getattr(self, "_column_repair_overlay_items", ()):
+        removed = set(getattr(self, "_column_repair_overlay_items", ()))
+        for item_id in removed:
             if canvas is not None:
                 try:
                     canvas.delete(item_id)
                 except self.tk.TclError:
                     pass
+        scene = getattr(self, "preview_scene", None)
+        if scene is not None and removed:
+            scene.temporary_line_items[:] = [
+                item_id for item_id in scene.temporary_line_items if item_id not in removed
+            ]
+            for item_id in removed:
+                scene.item_to_component.pop(item_id, None)
+                scene.item_to_candidate_point.pop(item_id, None)
         self._column_repair_overlay_items = []
 
     @staticmethod
@@ -3724,11 +3621,30 @@ class DXFImportDialog:
             )
             self._column_repair_overlay_items.append(item_id)
 
+    def _refresh_column_repair_overlay(self, *_args: Any) -> None:
+        """Project the active tool's current choice without replanning or committing."""
+        plan = getattr(self, "column_repair_plan", None)
+        choice = getattr(self, "column_repair_choice_var", None)
+        if (
+            getattr(self, "column_repair_window", None) is None
+            or plan is None
+            or choice is None
+            or not self._preview_canvas_is_displayable()
+        ):
+            self._clear_column_repair_overlay()
+            return
+        selected = (
+            plan.selected_strut_ids if plan.status == "requires_review"
+            else self._column_repair_selected_ids(plan, choice.get())
+        )
+        self._draw_column_repair_overlay(plan, selected)
+
     def _close_column_association_repair(self) -> None:
         self._clear_column_repair_overlay()
         window = getattr(self, "column_repair_window", None)
         self.column_repair_window = None
         self.column_repair_plan = None
+        self.column_repair_choice_var = None
         self.column_repair_details_var = None
         if window is not None:
             try:
@@ -3788,6 +3704,7 @@ class DXFImportDialog:
             tuple(plan.candidate_strut_ids): "both",
         }.get(selected, "")
         choice = self.tk.StringVar(value=initial_choice)
+        self.column_repair_choice_var = choice
         options_frame = self.ttk.Frame(frame)
         options_frame.pack(fill="x", pady=8)
         buttons = []
@@ -3799,21 +3716,11 @@ class DXFImportDialog:
         def selected_ids() -> tuple[str, ...]:
             return self._column_repair_selected_ids(self.column_repair_plan, choice.get())
 
-        def update_overlay(*_args: Any) -> None:
-            current_plan = self.column_repair_plan
-            if current_plan is not None:
-                overlay_ids = (
-                    current_plan.selected_strut_ids
-                    if current_plan.status == "requires_review"
-                    else selected_ids()
-                )
-                self._draw_column_repair_overlay(current_plan, overlay_ids)
-
-        choice.trace_add("write", update_overlay)
+        choice.trace_add("write", self._refresh_column_repair_overlay)
         if plan.status == "requires_review":
             for button in buttons:
                 button.configure(state="disabled")
-        update_overlay()
+        self._refresh_column_repair_overlay()
         actions = self.ttk.Frame(frame)
         actions.pack(fill="x")
 
@@ -5335,6 +5242,14 @@ class DXFImportDialog:
     def _support_design_for_member(self, member):
         workflow = getattr(self, "review_workflow", None)
         state = getattr(workflow, "support_design_state", None)
+        if state is not None and workflow._uses_member_design() and member is not None:
+            from bracing_optimizer.domain.member_design import resolve_member_design
+            from .member_elevations import elevation_identity
+            role, _ = self._member_role(member)
+            if role == 'column':
+                return None
+            key = elevation_identity(role, member)
+            return resolve_member_design(state.settings, role, key) if key else None
         if state is None or not isinstance(member, Strut):
             return None
         from bracing_optimizer.domain.support_design import resolve_design
@@ -5352,7 +5267,9 @@ class DXFImportDialog:
         row = member.to_project_row()
         design = self._support_design_for_member(member)
         if design is not None:
-            row = {**row, "Zoning": design.zone_name, "material_spec": design.material_spec}
+            row = {**row, "material_spec": design.material_spec}
+            if getattr(design, 'role', None) != 'beam':
+                row['Zoning'] = design.zone_name
         if isinstance(member, Strut):
             row = {
                 "StrutID": row.get("StrutID"),
@@ -5399,12 +5316,23 @@ class DXFImportDialog:
         role, _role_label = self._member_role(member)
         rows = [
             (
-                engineering_field_label(role, key),
+                '設計分區' if design is not None and key == 'Zoning' else '材料規格' if design is not None and key == 'material_spec' else engineering_field_label(role, key),
                 self._engineering_display_value(member, key, value),
             )
             for key, value in row.items()
         ]
         if design is not None:
+            from .member_elevations import elevation_identity
+            key = elevation_identity(role, member)
+            facts = {identity: (spec, provenance, width) for identity, spec, provenance, width
+                     in getattr(self.review_workflow.world_result, 'source_material_facts', ())}
+            source = facts.get(key)
+            if source is not None:
+                spec, provenance, width = source
+                provenance_label = {'auto_hatch': 'HATCH 外框', 'auto_width': '圖面寬度', 'manual': '人工指定'}.get(provenance, provenance or '—')
+                rows.extend((('圖面材料判讀', spec or '—'), ('圖面判讀來源', provenance_label),
+                             ('圖面寬度（mm）', self._engineering_width_display(width))))
+        if design is not None and isinstance(member, Strut):
             from bracing_optimizer.domain.section_width import compare_support_width
             comparison = compare_support_width(member.source_width, design.material_spec)
             rows.extend((
@@ -5414,6 +5342,14 @@ class DXFImportDialog:
                     f"設計 {comparison.design_width:g} mm；差異 {comparison.absolute_difference:g} mm") if comparison.status == "mismatch" else
                  ("一致" if comparison.status == "match" else "無法比較")),
             ))
+        elif design is not None:
+            from bracing_optimizer.domain.member_design import MATERIAL_USAGE_BY_ROLE
+            rows.append((MATERIAL_USAGE_BY_ROLE[role] + '型式', design.form_id or '未選型式'))
+        if role == 'beam' and design is not None:
+            from .beam_design_relations import review_beam_relations
+            from .member_elevations import elevation_identity
+            relations = review_beam_relations(self.review_workflow).get(elevation_identity('beam', member), ())
+            rows.append(('實際服務關聯', '\n'.join(relations) or '目前沒有有效或可定位的關聯。'))
         if not isinstance(member, Column) and getattr(self, "review_workflow", None) is not None:
             from bracing_optimizer.domain.member_elevation import format_elevation_m
             reading = self.review_workflow.elevation(role, member.id)
@@ -5467,6 +5403,9 @@ class DXFImportDialog:
                 row=index, column=0, padx=(0, 5), pady=2, sticky="ne"
             )
             if label == "中心高程（m）":
+                if self.review_workflow._uses_member_design():
+                    self.ttk.Label(frame, text=value, foreground='#37474f').grid(row=index, column=1, sticky='w', pady=2)
+                    continue
                 role, _ = self._member_role(member)
                 reading = self.review_workflow.elevation(role, member.id)
                 host = self.ttk.Frame(frame)
@@ -5492,6 +5431,8 @@ class DXFImportDialog:
             ).grid(row=index, column=1, pady=2, sticky="nw")
 
     def _commit_review_member_elevation(self, _event=None):
+        if self.review_workflow._uses_member_design():
+            raise DXFImportError('中心高程請透過設計分區與型式設定。')
         role, member_id, revision, fingerprint = self.center_elevation_context
         try:
             mutation = self.review_workflow.set_member_elevation(
@@ -5661,6 +5602,17 @@ class DXFImportDialog:
         has_pending_sources = bool(
             self.review_workflow.pending_source_exclusion_draft.sources
         )
+        if hasattr(self, "waler_split_button"):
+            selected_waler = bool(item is not None and item.role == "waler" and item.status == "recognized")
+            assessment = self.review_workflow.waler_split_eligibility(item.member_id) if selected_waler else None
+            self.waler_split_button.configure(state="normal" if assessment and assessment.eligible else "disabled")
+            operations = self.review_workflow.waler_splits.operations
+            self.waler_split_cancel_button.configure(state="normal" if operations and not has_pending_sources else "disabled")
+            reason = "；".join(assessment.reasons) if assessment and not assessment.eligible else ""
+            if not reason and operations:
+                reason = ("將還原最後一次切割的父段。" if operations[-1].status == "active"
+                          else "將移除最後一筆未啟用的切割紀錄。")
+            self.waler_split_reason_var.set(reason)
         repair_supported = not self.corner_brace_repair_disabled_reason(item)
 
         self.endpoint_tools_frame.pack_forget()
@@ -5818,9 +5770,10 @@ class DXFImportDialog:
             "corner_brace_repair_button",
             "column_association_repair_button",
             "waler_formalization_button",
+            "waler_split_button",
+            "waler_split_cancel_button",
             "review_confirmation_button",
             "material_spec_combo",
-            "elevation_settings_button",
             "support_design_settings_button",
             "center_elevation_entry",
             "waler_contact_apply_button",
@@ -6084,6 +6037,9 @@ class DXFImportDialog:
             if pending
             else "標記待排除"
         )
+        split_source = bool(item is not None and item.split_subject is not None)
+        if split_source:
+            text = "取消待排除（全部切割段）" if pending else "標記待排除（原來源及全部切割段）"
         for button in buttons:
             button.configure(
                 text=text,
@@ -6091,7 +6047,7 @@ class DXFImportDialog:
             )
             self._set_widget_tooltip(button, reason)
         if status_var is not None:
-            status_var.set(reason)
+            status_var.set(reason or ("此操作適用原來源及全部切割段。" if split_source else ""))
         self._refresh_pending_source_exclusion_controls()
 
     @staticmethod
@@ -6433,7 +6389,8 @@ class DXFImportDialog:
         self._update_selected_member_panel()
         self.preview_view_bounds = None
         self.preview_fit_all = False
-        self._open_preview_window()
+        if source != "component_tree":
+            self._open_preview_window()
         self.render_scheduler.request(RenderDirty.FULL_SCENE)
 
     def _select_member(
@@ -6473,6 +6430,8 @@ class DXFImportDialog:
             # the form must not wait for a full-scene redraw before reflecting
             # the component selected in the Review tree.
             self._update_selected_member_panel()
+            if hasattr(self, "candidate_tree"):
+                self._selection_detail_refreshed = self._selection_detail_refresh_key()
         if refit and (changed or review_changed):
             self.preview_view_bounds = None
             self.preview_fit_all = False
@@ -6481,6 +6440,14 @@ class DXFImportDialog:
             self.candidate_action_status_var.set(
                 "可直接在預覽圖點擊藍色起點或紅色終點，再點選新的黃色候選點。"
             )
+
+    def _selection_detail_refresh_key(self) -> tuple[str, str, int]:
+        """Identify the synchronous selection refresh for the next flush only."""
+        return (
+            self.selected_member_id,
+            getattr(self, "selected_review_item_key", ""),
+            self.review_workflow.revision,
+        )
 
     @staticmethod
     def _selection_source_label(source: str) -> str:
@@ -6794,11 +6761,15 @@ class DXFImportDialog:
         self._show_workflow_confirmation_invalidations(mutation)
 
     def _on_candidate_hover(self, event: Any) -> None:
+        if getattr(getattr(self, "_pan_gesture", None), "active", False):
+            return
         iid = self.candidate_tree.identify_row(event.y)
         point_id = self.candidate_tree_adapter.point_id_for_iid(iid)
         self.selection_controller.set_hovered_candidate(point_id)
 
     def _clear_candidate_hover(self, _event: Any = None) -> None:
+        if getattr(getattr(self, "_pan_gesture", None), "active", False):
+            return
         self.selection_controller.set_hovered_candidate("")
 
     @staticmethod
@@ -6960,6 +6931,8 @@ class DXFImportDialog:
         )
 
     def _ensure_error_source_hit_index_current(self) -> bool:
+        if not self._ensure_preview_visibility_current():
+            return False
         current_stamp = self._current_error_source_hit_index_stamp()
         if getattr(self, "_error_source_hit_index_stamp", None) != current_stamp:
             self._rebuild_error_source_hit_index()
@@ -6980,6 +6953,8 @@ class DXFImportDialog:
         return tuple(dict.fromkeys(hits))
 
     def _pending_endpoint_hits(self, point: Point) -> tuple[str, ...]:
+        if not self._ensure_preview_visibility_current():
+            return ()
         component_id = self.selection_state.selected_component_id
         if not component_id:
             return ()
@@ -6998,6 +6973,11 @@ class DXFImportDialog:
             self.candidate_tree_adapter.set_hover(point_id)
 
     def _on_canvas_click(self, event: Any) -> None:
+        pan = getattr(self, "_pan_gesture", None)
+        if not self._ensure_preview_visibility_current(
+            flush_pending=pan is not None and pan.target is not None,
+        ):
+            return
         canvas_point = (float(event.x), float(event.y))
         if self.selection_state.mode == "idle":
             endpoint_hits = self._pending_endpoint_hits(canvas_point)
@@ -7073,6 +7053,11 @@ class DXFImportDialog:
         self._draw_preview()
 
     def _on_canvas_motion(self, event: Any) -> None:
+        if not self._ensure_preview_visibility_current():
+            return
+        pan = getattr(self, "_pan_gesture", None)
+        if pan is not None and pan.active:
+            return
         if self.preview_viewport.view_bounds is None:
             self.preview_cursor_var.set("游標：—")
             return
@@ -7107,8 +7092,8 @@ class DXFImportDialog:
                 (float(event.x), float(event.y))
             )
         try:
-            self.canvas.configure(
-                cursor=(
+            self._set_preview_cursor(
+                (
                     "hand2"
                     if point_hits or endpoint_hits or len(error_hits) == 1
                     else "crosshair"
@@ -7121,10 +7106,13 @@ class DXFImportDialog:
 
     def _on_canvas_leave(self, _event: Any = None) -> None:
         self.preview_cursor_var.set("游標：—")
+        if getattr(getattr(self, "_pan_gesture", None), "active", False):
+            return
         self.selection_controller.set_hovered_candidate("")
         self.selection_controller.set_hovered_component("")
 
     def _on_canvas_mousewheel(self, event: Any, direction: int | None = None) -> None:
+        self._interrupt_preview_pan(adopt_target=True)
         if self.preview_viewport.view_bounds is None:
             return
         if direction is None:
@@ -7139,13 +7127,48 @@ class DXFImportDialog:
         self.preview_fit_all = False
         self._draw_preview()
 
+    def _set_preview_cursor(self, cursor: str) -> None:
+        """Set only the current Canvas owner's cursor, retaining injected views."""
+        canvas = self.canvas
+        frame = getattr(self, "_preview_canvas_frame", None)
+        owner = frame if frame is not None and getattr(canvas, "master", None) is frame else canvas
+        if hasattr(owner, "cget") and owner.cget("cursor") == cursor:
+            return
+        owner.configure(cursor=cursor)
+
     def _start_canvas_pan(self, event: Any) -> None:
+        started = time.perf_counter()
+        if not self._ensure_preview_visibility_current(flush_pending=True):
+            return
         if self.preview_view_bounds is not None:
+            pan = getattr(self, "_pan_gesture", None)
+            if pan is None:
+                pan = self._pan_gesture = PanGesture()
+            origin = pan.target if pan.final and pan.target is not None else self.preview_view_bounds
+            pan.begin(origin, applied=self.preview_view_bounds)
+            had_candidate_hover = bool(self.selection_state.hovered_candidate_point_id)
+            self.selection_state.hovered_component_id = ""
+            self.selection_state.hovered_candidate_point_id = ""
+            self.render_scheduler.discard(RenderDirty.HOVER)
+            scene = self.preview_scene
+            for key in ("hovered_component", "hovered_candidate", "candidate_tooltip",
+                        "component_tooltip_bg", "component_tooltip"):
+                item = scene.selection_items.get(key)
+                if item:
+                    self.canvas.itemconfigure(item, state="hidden")
+            if had_candidate_hover:
+                self._sync_candidate_tree_hover("")
+                # Pick previews may use the hovered candidate as an endpoint.
+                # Clear that transient endpoint along with its tooltip.
+                self._update_temporary_line_overlay()
             self.preview_interaction.begin_pan(
                 (float(event.x), float(event.y)),
-                self.preview_view_bounds,
+                origin,
             )
-            self.canvas.configure(cursor="fleur")
+            cursor_started = time.perf_counter()
+            self._set_preview_cursor("fleur")
+            self.performance_diagnostics.record("pan_cursor", cursor_started)
+            self.performance_diagnostics.record("pan_press", started)
 
     def _drag_canvas_pan(self, event: Any) -> None:
         if not self.preview_interaction.pan_active:
@@ -7158,19 +7181,32 @@ class DXFImportDialog:
         )
         if updated is None:
             return
-        self.preview_view_bounds = updated
-        self.preview_fit_all = False
-        self._draw_preview()
+        if self._pan_gesture.offer(updated):
+            self.render_scheduler.request(RenderDirty.PAN)
 
     def _end_canvas_pan(self, _event: Any = None) -> None:
+        pan = getattr(self, "_pan_gesture", None)
+        was_active = pan is not None and pan.active
+        target = None
+        if pan is not None and pan.active and _event is not None:
+            scale = self.preview_viewport.scale
+            target = self.preview_interaction.pan_to(
+                (float(_event.x), float(_event.y)), (scale, scale),
+                y_axis_screen_down=True,
+            )
+        redraw = pan.finish(target) if pan is not None else False
         self.preview_interaction.end_pan()
+        if was_active:
+            self.render_scheduler.discard(RenderDirty.PAN)
+        if redraw:
+            self.render_scheduler.request(RenderDirty.FULL_SCENE | RenderDirty.PAN)
         try:
-            self.canvas.configure(cursor="crosshair")
+            self._set_preview_cursor("crosshair")
         except self.tk.TclError:
             pass
 
     def _on_canvas_middle_double_click(self, _event: Any = None) -> str:
-        self._end_canvas_pan()
+        self._interrupt_preview_pan()
         self._zoom_extents()
         return "break"
 
@@ -7212,6 +7248,7 @@ class DXFImportDialog:
         )
 
     def _zoom_extents(self) -> None:
+        self._interrupt_preview_pan()
         if (
             getattr(self, "result", None) is not None
             and not self._has_visible_preview_content()
@@ -7225,8 +7262,423 @@ class DXFImportDialog:
     def _draw_preview(self) -> None:
         self.render_scheduler.request(RenderDirty.FULL_SCENE)
 
+    def _cancel_render_after(self, token: Any) -> None:
+        try:
+            self.window.after_cancel(token)
+        except self.tk.TclError:
+            pass
+
+    def _interrupt_preview_pan(self, *, adopt_target: bool = False) -> None:
+        """Discard input on external viewport/lifecycle changes, never a draft."""
+        pan = getattr(self, "_pan_gesture", None)
+        if pan is not None:
+            if adopt_target and pan.target is not None:
+                self.preview_view_bounds = pan.target
+                self._invalidate_error_source_hit_index()
+            was_active = pan.active
+            pan.cancel()
+            self.preview_interaction.end_pan()
+            scheduler = getattr(self, "render_scheduler", None)
+            if scheduler is not None:
+                scheduler.discard(RenderDirty.PAN)
+            if was_active:
+                try:
+                    self._set_preview_cursor("crosshair")
+                except (AttributeError, self.tk.TclError):
+                    pass
+        coverage = getattr(self, "_pan_coverage", None)
+        if isinstance(coverage, PreparedPanScene):
+            self._pan_mask_coverage = coverage
+        self._pan_coverage = None
+        self._preview_local_stamp = None
+        self._preview_local_pending = False
+
+    def _request_selection_render(self, dirty: RenderDirty) -> None:
+        """Identify controller-owned UI edits; arbitrary dirty callers stay full."""
+        if not getattr(self, "_preview_local_pending", False):
+            self._preview_local_fallback = ""
+        self._preview_selection_request = True
+        try:
+            self.render_scheduler.request(dirty)
+        finally:
+            self._preview_selection_request = False
+
+    def _preview_local_base_signature(self) -> tuple[Any, ...]:
+        # Guard slot 9 holds mode, member, candidate, formal endpoints, pending
+        # endpoints. Only its certified idle UI fields may differ locally.
+        guard = self._preview_pan_scene_guard()
+        return (
+            guard[:9], guard[9][0], guard[10:], self.preview_view_bounds,
+            self.preview_transform, self.preview_fit_all,
+            id(getattr(self, "_review_snapshot", None)),
+            getattr(self.candidate_point_store, "_generation", None),
+        )
+
+    def _record_preview_local_stamp(self) -> None:
+        state = self.selection_state
+        self._preview_local_stamp = (
+            self._preview_local_base_signature(),
+            self._preview_pan_scene_guard()[9],
+            self.candidate_point_store.component_points(state.selected_component_id),
+        )
+        self._preview_local_pending = False
+        self._preview_local_base_hits = (self.canvas_member_hit_lines, self.canvas_error_source_hit_lines)
+        self._preview_local_candidate_hits = self.canvas_candidate_hit_points
+        coverage = getattr(self, "_pan_coverage", None)
+        if isinstance(coverage, PreparedPanScene):
+            self._preview_local_coverage = (
+                id(coverage), id(coverage.facts), len(coverage.facts),
+                id(coverage.groups), len(coverage.groups), coverage.flags,
+                coverage.base, coverage.scale, id(coverage.member_hits),
+                coverage.has_prepared_error_hits,
+            )
+            self._preview_local_base_items = tuple(
+                (layer, tuple(self.canvas.find_withtag(layer)))
+                for layer in PreviewRenderer.LAYERS if layer in coverage.CULLED_LAYERS
+            )
+
+    def _preview_local_kind(self, dirty: RenderDirty) -> str:
+        allowed = (RenderDirty.CANDIDATE_LAYER | RenderDirty.COMPONENT_SELECTION
+                   | RenderDirty.CANDIDATE_SELECTION | RenderDirty.TEMP_LINE
+                   | RenderDirty.DETAIL_PANEL | RenderDirty.TREE_SELECTION | RenderDirty.HOVER)
+        stamp = getattr(self, "_preview_local_stamp", None)
+        pan = getattr(self, "_pan_gesture", None)
+        if (dirty & ~allowed or stamp is None
+                or not self._preview_canvas_is_displayable()
+                or self.preview_view_bounds is None or self.preview_fit_all
+                or pan is not None and (pan.active or pan.final)
+                or self._preview_local_base_signature() != stamp[0]
+                or self.selection_state.mode != "idle" or stamp[1][0] != "idle"):
+            return ""
+        old = stamp[1]
+        if self.candidate_point_store.component_points(old[1]) is not stamp[2]:
+            return ""
+        member = self._selected_member()
+        if member is None:
+            return ""
+        if (dirty & RenderDirty.COMPONENT_SELECTION
+                and dirty & RenderDirty.CANDIDATE_LAYER):
+            return "member"
+        current = self._preview_pan_scene_guard()[9]
+        if (not dirty & (RenderDirty.CANDIDATE_LAYER | RenderDirty.COMPONENT_SELECTION)
+                and dirty & RenderDirty.CANDIDATE_SELECTION
+                and current[1] == old[1] and current[3:5] == old[3:5]):
+            if current[5:] != old[5:] or not current[2]:
+                return "pending"
+            if self.candidate_point_store.get(member.id, current[2]) is not None:
+                return "candidate"
+        return ""
+
+    def _check_preview_local_registration(self) -> None:
+        """Validate current scene ownership, not preparation's overlay inventory."""
+        scene, canvas = self.preview_scene, self.canvas
+        layers = {
+            "source_geometry": set(scene.source_geometry_items),
+            "auxiliary_geometry": set(scene.auxiliary_geometry_items),
+            "engineering_members": {i for ids in scene.component_items.values() for i in ids},
+            "candidate_overlay": set(scene.candidate_point_items.values()),
+            "selection_overlay": set(scene.selection_items.values()),
+            "temporary_overlay": set(scene.temporary_line_items),
+            "coordinate_axis": set(scene.axis_items),
+            "zone_annotations": set(scene.zone_annotation_items),
+        }
+        native = set(canvas.find_all())
+        owned = set()
+        for layer, items in layers.items():
+            if owned & items or items != set(canvas.find_withtag(layer)):
+                raise PanPreparationUnavailable("local_registration")
+            owned.update(items)
+        if owned != native:
+            raise PanPreparationUnavailable("local_unregistered_items")
+        if scene.item_to_component != {i: key for key, ids in scene.component_items.items() for i in ids}:
+            raise PanPreparationUnavailable("local_member_index")
+        if scene.item_to_candidate_point != {i: key for key, i in scene.candidate_point_items.items()}:
+            raise PanPreparationUnavailable("local_candidate_index")
+        if scene.pending_line_item not in layers["temporary_overlay"]:
+            raise PanPreparationUnavailable("local_pending_line")
+        if any(i not in native for ids in scene.source_handle_items.values() for i in ids):
+            raise PanPreparationUnavailable("local_source_index")
+
+    def _qualify_preview_local_base(self) -> None:
+        coverage = getattr(self, "_pan_coverage", None)
+        self._check_preview_local_registration()
+        if (self.canvas_member_hit_lines is not self._preview_local_base_hits[0]
+                or self.canvas_error_source_hit_lines is not self._preview_local_base_hits[1]):
+            raise PanPreparationUnavailable("local_base_hits")
+        expected = [(point.id, self._candidate_canvas_point(point))
+                    for point in self.candidate_point_store.component_points(self.selected_member_id)
+                    if self._candidate_visible_in_preview(point)]
+        if self.canvas_candidate_hit_points != expected:
+            raise PanPreparationUnavailable("local_candidate_hits")
+        if not isinstance(coverage, PreparedPanScene):
+            return
+        if not coverage.covers(self.preview_view_bounds):
+            raise PanPreparationUnavailable("local_coverage")
+        if self._preview_local_coverage != (
+                id(coverage), id(coverage.facts), len(coverage.facts),
+                id(coverage.groups), len(coverage.groups), coverage.flags,
+                coverage.base, coverage.scale, id(coverage.member_hits),
+                coverage.has_prepared_error_hits):
+            raise PanPreparationUnavailable("local_base_coverage")
+        for layer, items in self._preview_local_base_items:
+            if tuple(self.canvas.find_withtag(layer)) != items:
+                raise PanPreparationUnavailable("local_base_items")
+        grouped = set()
+        for group in coverage.groups:
+            for item in group.items:
+                if item in grouped or not set(self.canvas.gettags(item)) & coverage.CULLED_LAYERS:
+                    raise PanPreparationUnavailable("local_culling_group")
+                grouped.add(item)
+                if (item not in coverage.states or item not in coverage.applied_states
+                        or self.canvas.itemcget(item, "state") != coverage.applied_states[item]):
+                    raise PanPreparationUnavailable("local_base_state")
+        if grouped != {item for _layer, items in self._preview_local_base_items for item in items}:
+            raise PanPreparationUnavailable("local_culling_group")
+        # finish() counts every unculled item, including hidden overlays.
+        count = len(self.canvas.find_all())
+        group_count = sum(len(group.items) for group in coverage.groups)
+        visible_count = sum(len(group.items) for group in coverage.groups
+                            if group.fact.intersects(self.preview_view_bounds))
+        normal_count = count - group_count + visible_count
+        self._preview_local_resource = (count, group_count, visible_count, normal_count)
+        if count > coverage.max_items:
+            raise PanPreparationUnavailable("local_native_item_budget")
+        if count > coverage.max_ratio * max(normal_count, 1):
+            raise PanPreparationUnavailable("local_native_item_ratio")
+
+    def _restore_preview_layer_order(self) -> None:
+        for layer in PreviewRenderer.LAYERS:
+            self.canvas.tag_raise(layer)
+
+    def _before_preview_render_request(self, dirty: RenderDirty) -> RenderDirty:
+        """Layer/full changes invalidate reuse before any deferred pan can run."""
+        if dirty & RenderDirty.PAN:
+            return dirty
+        if (getattr(self, "_preview_selection_request", False)
+                and self._preview_local_kind(dirty)):
+            self._preview_local_pending = True
+            return dirty
+        if (getattr(self, "_preview_selection_request", False)
+                and dirty & (RenderDirty.CANDIDATE_LAYER | RenderDirty.COMPONENT_SELECTION
+                             | RenderDirty.CANDIDATE_SELECTION)):
+            dirty |= RenderDirty.FULL_SCENE
+        prepared_changes = (RenderDirty.FULL_SCENE | RenderDirty.SOURCE_STYLE |
+                            RenderDirty.COMPONENT_LAYER | RenderDirty.CANDIDATE_LAYER |
+                            RenderDirty.COMPONENT_SELECTION | RenderDirty.CANDIDATE_SELECTION)
+        if isinstance(getattr(self, "_pan_coverage", None), PreparedPanScene) and dirty & prepared_changes:
+            dirty |= RenderDirty.FULL_SCENE
+        pan = getattr(self, "_pan_gesture", None)
+        if pan is not None and pan.active:
+            dirty &= ~RenderDirty.HOVER
+        scene_changes = (RenderDirty.FULL_SCENE | RenderDirty.SOURCE_STYLE |
+                         RenderDirty.COMPONENT_LAYER | RenderDirty.CANDIDATE_LAYER |
+                         RenderDirty.COMPONENT_SELECTION | RenderDirty.CANDIDATE_SELECTION |
+                         RenderDirty.TEMP_LINE)
+        if pan is None or not (pan.active or pan.final):
+            # A normal hover only edits unculled overlays. Keep coverage facts;
+            # the guard still rejects changed modes, pending points or plans.
+            scene_changes &= ~RenderDirty.TEMP_LINE
+        if dirty & scene_changes:
+            target = (pan.target if pan is not None
+                      and self.preview_view_bounds == pan.applied
+                      and (pan.active or pan.final) and (pan.moved or pan.final) else None)
+            self._interrupt_preview_pan()
+            if target is not None:
+                pan.target, pan.final = target, True
+                dirty |= RenderDirty.FULL_SCENE | RenderDirty.PAN
+        return dirty
+
+    def _preview_pan_scene_guard(self) -> tuple[Any, ...]:
+        """Use adopted identities/revisions, never rehash/deepcopy a result."""
+        result, viewport, state = self.result, self.preview_viewport, self.selection_state
+        stamp = self._current_error_source_hit_index_stamp()
+        coordinate = getattr(result, "coordinate_system", None)
+        return (
+            id(self.canvas), id(result), getattr(self.review_workflow, "revision", 0),
+            stamp.active_result_signature, stamp.visibility_signature, stamp.review_items_signature,
+            tuple(id(getattr(result, name, None)) for name in (
+                "source_geometry", "source_texts", "walers", "struts", "braces", "beams", "columns", "corner_braces")),
+            tuple(getattr(coordinate, name, None) for name in ("mode", "origin_x", "origin_y", "source")),
+            (self.canvas.winfo_width(), self.canvas.winfo_height(), viewport.margin,
+             round(viewport.scale, 10)),  # Ignore only floating-point pan roundoff.
+            tuple(getattr(state, name, "") for name in (
+                "mode", "selected_component_id", "selected_candidate_point_id",
+                "selected_start_point_id", "selected_end_point_id",
+                "pending_start_point_id", "pending_end_point_id")),
+            tuple(sorted(self.focus_member_ids)), id(self.candidate_point_store),
+            id(getattr(self, "waler_adjustment_preview_plan", None)),
+            id(getattr(self, "corner_brace_repair_plan", None)),
+            getattr(self, "corner_brace_repair_candidate_id", ""),
+            id(getattr(self, "column_repair_plan", None)),
+            (getattr(self, "column_repair_choice_var", None).get()
+             if getattr(self, "column_repair_choice_var", None) is not None else None),
+        )
+
+    def _apply_preview_pan(self, *, force_full: bool = False) -> bool:
+        """Adopt one complete target; True delegates to the normal full renderer."""
+        started = time.perf_counter()
+        pan = getattr(self, "_pan_gesture", None)
+        if pan is None or pan.target is None:
+            return False
+        if not self._preview_canvas_is_displayable():
+            self._interrupt_preview_pan(adopt_target=True)
+            return False
+        if self.preview_view_bounds != pan.applied:
+            self._interrupt_preview_pan()
+            return True  # A newer fit/zoom owns the viewport.
+        target = pan.target
+        guard_ok = (getattr(self, "_pan_guard", None) == self._preview_pan_scene_guard()
+                    and self.preview_transform == self.preview_viewport.legacy_transform)
+        if not guard_ok and pan.active:
+            pan.finish()
+            self.preview_interaction.end_pan()
+            self._set_preview_cursor("crosshair")
+        coverage = getattr(self, "_pan_coverage", None)
+        old_bounds = self.preview_view_bounds
+        scale = self.preview_viewport.scale
+        # The authoritative viewport setter invalidates/clears source hits.
+        # Preserve the certified old geometry before assigning the target.
+        error_lines = self.canvas_error_source_hit_lines
+        self.preview_view_bounds = target
+        self.preview_fit_all = False
+        actual = self.preview_view_bounds
+        # Aspect fitting may round the requested bounds. Certify the exact
+        # viewport before any visible item moves, including equality edges.
+        reusable = guard_ok and coverage is not None and coverage.covers(actual)
+        self.performance_diagnostics.record("pan_coverage", started)
+        if force_full or not reusable:
+            self._pan_coverage = None
+            if not force_full:
+                self.performance_diagnostics.pan_recenters += 1
+                self.performance_diagnostics.pan_fallback_reason = (
+                    "scene_changed" if not guard_ok else "coverage_changed")
+            return True
+        mask_changed = False
+        if isinstance(coverage, PreparedPanScene):
+            mask_changed, updates = coverage.visibility_changes(actual)
+            for item, state in updates:
+                self.canvas.itemconfigure(item, state=state)
+            if mask_changed:
+                self.canvas_member_hit_lines = coverage.current_member_hits(old_bounds)
+        dx = (old_bounds[0] - actual[0]) * scale
+        dy = (actual[2] - old_bounds[2]) * scale
+        self._error_source_hit_index_stamp = None
+        self.preview_transform = self.preview_viewport.legacy_transform
+        self._preview_render_generation += 1
+        move_started = time.perf_counter()
+        # Tk's special "all" selector is not a tag inside boolean expressions.
+        # Negation also includes temporary world overlays without enumerating layers.
+        self.canvas.move("!coordinate_axis", dx, dy)
+        self.performance_diagnostics.record("pan_move", move_started)
+
+        def moved(point: Point) -> Point:
+            return point[0] + dx, point[1] + dy
+
+        hit_started = time.perf_counter()
+        self.canvas_member_hit_lines = [(key, moved(a), moved(b))
+                                        for key, a, b in self.canvas_member_hit_lines]
+        self.canvas_candidate_hit_points = [(key, moved(point))
+                                            for key, point in self.canvas_candidate_hit_points]
+        self.canvas_error_source_hit_lines = [(key, moved(a), moved(b))
+                                              for key, a, b in error_lines]
+        if mask_changed and coverage.has_prepared_error_hits:
+            self._rebuild_error_source_hit_index()
+        self._error_source_hit_index_stamp = self._current_error_source_hit_index_stamp()
+        self.performance_diagnostics.record("pan_hits", hit_started)
+        axis_started = time.perf_counter()
+        self.preview_renderer.delete_layer("coordinate_axis")
+        self._draw_coordinate_axis_layer()
+        if getattr(self, "_pan_projection_is_empty", False):
+            self.preview_renderer.create_text("coordinate_axis", 20, 20,
+                                             text="目前顯示項目沒有可預覽內容", anchor="nw")
+        self.performance_diagnostics.record("pan_axis", axis_started)
+        pan.adopted(actual)
+        self.performance_diagnostics.pan_updates += 1
+        self.performance_diagnostics.record("pan", started)
+        return False
+
+    def _on_pan_canvas_unmap(self, event: Any) -> None:
+        if event.widget is getattr(self, "canvas", None):
+            self._interrupt_preview_pan(adopt_target=True)
+            self._clear_column_repair_overlay()
+
+    def _on_review_pan_destroy(self, event: Any) -> None:
+        if event.widget is self.window:
+            self._interrupt_preview_pan()
+            self._pan_mask_coverage = None
+            self._close_column_association_repair()
+            self.render_scheduler.close()
+
+    def _on_pan_focus_out(self, _event: Any) -> None:
+        pan = getattr(self, "_pan_gesture", None)
+        if pan is None or not pan.active:
+            return
+        generation = pan.generation
+
+        def finish_if_outside() -> None:
+            if not pan.active or pan.generation != generation:
+                return
+            try:
+                focus = self.preview_window.focus_get()
+                if focus is None or focus.winfo_toplevel() is not self.preview_window:
+                    self._end_canvas_pan()
+            except self.tk.TclError:
+                self._interrupt_preview_pan()
+
+        self.window.after_idle(finish_if_outside)
+
     def _flush_render_updates(self, dirty: RenderDirty) -> None:
+        visibility = getattr(self, "_preview_visibility_pending", None)
+        render_generation = getattr(self, "_preview_render_generation", 0)
+        detail_refreshed = getattr(self, "_selection_detail_refreshed", None)
+        local = bool(getattr(self, "_preview_local_pending", False))
+        kind = self._preview_local_kind(dirty) if local else ""
+        if local and not kind:
+            self._interrupt_preview_pan()
+            dirty |= RenderDirty.FULL_SCENE
+            local = False
+        try:
+            self._flush_preview_render_updates(
+                dirty, preserve_layer_order=local and kind in {"candidate", "pending"}
+            )
+            if local:
+                # Certify only the controller's displayed UI differences. In
+                # particular a press never replaces an unknown/mismatched guard.
+                if self._preview_local_stamp[0] != self._preview_local_base_signature():
+                    raise PanPreparationUnavailable("local_scene_changed")
+                if kind != "member" and self.canvas_candidate_hit_points is not self._preview_local_candidate_hits:
+                    raise PanPreparationUnavailable("local_candidate_hits_replaced")
+                self._qualify_preview_local_base()
+                guard = self._preview_pan_scene_guard()
+                old_guard = self._pan_guard
+                if old_guard[:9] != guard[:9] or old_guard[10:] != guard[10:]:
+                    raise PanPreparationUnavailable("local_guard_changed")
+                self._pan_guard = old_guard[:9] + (guard[9],) + old_guard[10:]
+                self._record_preview_local_stamp()
+        except Exception as exc:
+            if not local:
+                raise
+            self._preview_local_fallback = str(exc)
+            self._interrupt_preview_pan()
+            self._selection_detail_refreshed = detail_refreshed
+            # Repair a partial overlay/hit/index update once using the existing
+            # authoritative renderer. Failure of that rebuild remains observable.
+            self._flush_preview_render_updates(dirty | RenderDirty.FULL_SCENE)
+        self._finish_preview_visibility_update(visibility, dirty, render_generation)
+
+    def _flush_preview_render_updates(
+        self, dirty: RenderDirty, *, preserve_layer_order: bool = False,
+    ) -> None:
         started_at = time.perf_counter()
+        selection_detail_refreshed = getattr(self, "_selection_detail_refreshed", None)
+        self._selection_detail_refreshed = None
+        if dirty & RenderDirty.PAN:
+            needs_full = self._apply_preview_pan(force_full=bool(dirty & RenderDirty.FULL_SCENE))
+            dirty &= ~RenderDirty.PAN
+            if needs_full:
+                dirty |= RenderDirty.FULL_SCENE
+            if dirty == RenderDirty.NONE:
+                return
         if dirty & RenderDirty.FULL_SCENE:
             self._rebuild_preview_scene()
             if (
@@ -7237,8 +7689,17 @@ class DXFImportDialog:
             ):
                 self._rebuild_candidate_tree()
         else:
+            if getattr(self, "_preview_local_pending", False) and dirty & RenderDirty.COMPONENT_SELECTION:
+                self._update_preview_bounds(fixed_view=True)
+                self.preview_renderer.delete_layer("coordinate_axis")
+                self._draw_coordinate_axis_layer()
+                if self._pan_projection_is_empty:
+                    self.preview_renderer.create_text("coordinate_axis", 20, 20,
+                        text="目前顯示項目沒有可預覽內容", anchor="nw")
             if dirty & RenderDirty.SOURCE_STYLE:
                 self._rebuild_changed_source_styles()
+                if not dirty & RenderDirty.COMPONENT_LAYER:
+                    self._rebuild_zone_annotation_layer()
             if dirty & RenderDirty.COMPONENT_LAYER:
                 self._rebuild_engineering_member_layer()
             if dirty & RenderDirty.CANDIDATE_LAYER:
@@ -7248,7 +7709,9 @@ class DXFImportDialog:
                     != self.selection_state.selected_component_id
                 ):
                     self._rebuild_candidate_tree()
-                self._rebuild_candidate_overlay()
+                self._rebuild_candidate_overlay(
+                    update_overlays=not getattr(self, "_preview_local_pending", False)
+                )
             if dirty & (
                 RenderDirty.COMPONENT_SELECTION
                 | RenderDirty.CANDIDATE_SELECTION
@@ -7257,10 +7720,13 @@ class DXFImportDialog:
                 self._update_preview_selection_overlay(
                     update_associations=bool(
                         dirty & RenderDirty.COMPONENT_SELECTION
-                    )
+                    ),
+                    preserve_layer_order=preserve_layer_order,
                 )
             if dirty & RenderDirty.TEMP_LINE:
-                self._update_temporary_line_overlay()
+                self._update_temporary_line_overlay(
+                    preserve_layer_order=preserve_layer_order
+                )
             if dirty & (
                 RenderDirty.SOURCE_STYLE
                 | RenderDirty.COMPONENT_LAYER
@@ -7273,7 +7739,10 @@ class DXFImportDialog:
             self._sync_candidate_tree_hover(
                 self.selection_state.hovered_candidate_point_id
             )
-        if dirty & RenderDirty.COMPONENT_SELECTION:
+        if dirty & RenderDirty.COMPONENT_SELECTION and (
+            selection_detail_refreshed is None
+            or selection_detail_refreshed != self._selection_detail_refresh_key()
+        ):
             self._update_selected_member_panel(rebuild_candidates=False)
         elif dirty & RenderDirty.CANDIDATE_SELECTION:
             self._update_candidate_tree_rows()
@@ -7285,6 +7754,9 @@ class DXFImportDialog:
         self._update_performance_diagnostics_display()
 
     def _rebuild_changed_source_styles(self) -> None:
+        if isinstance(getattr(self, "_pan_coverage", None), PreparedPanScene):
+            self._rebuild_preview_scene()
+            return
         handles = tuple(sorted(self._pending_source_style_handles))
         self._pending_source_style_handles.clear()
         if not handles or self.result is None or self.preview_renderer is None:
@@ -7308,15 +7780,83 @@ class DXFImportDialog:
         self._update_source_layer_visibility()
         self._rebuild_error_source_hit_index()
 
-    def _rebuild_preview_scene(self) -> None:
+    def _preview_canvas_is_displayable(self) -> bool:
+        """Hidden or not-yet-sized canvases cannot consume a pending fit."""
+
         canvas = getattr(self, "canvas", None)
         if canvas is None:
-            return
+            return False
         try:
-            if not canvas.winfo_exists():
-                return
+            return bool(
+                canvas.winfo_exists()
+                and canvas.winfo_viewable()
+                and canvas.winfo_width() > 2 * self.PREVIEW_CANVAS_MARGIN
+                and canvas.winfo_height() > 2 * self.PREVIEW_CANVAS_MARGIN
+            )
         except self.tk.TclError:
+            return False
+
+    def _rebuild_preview_scene(self) -> None:
+        """Install coverage only after the normal scene and hits are complete."""
+        self._pan_coverage = None
+        self._preview_local_stamp = None
+        if not self._preview_canvas_is_displayable():
             return
+        margin = self.PREVIEW_PAN_PREPARE_MARGIN
+        self._pan_collecting = (
+            PreparedPanScene(margin, max_items=self.PREVIEW_PAN_PREPARE_MAX_ITEMS,
+                             max_ratio=self.PREVIEW_PAN_PREPARE_MAX_RATIO)
+            if margin > 0 and hasattr(self.canvas, "itemcget") else PanCoverage()
+        )
+        started = time.perf_counter()
+        try:
+            try:
+                self._rebuild_preview_scene_contents()
+            except PanPreparationUnavailable as exc:
+                # A failed attempt is never installed or counted as a complete
+                # scene. Finish the same scheduled update using the M1 renderer.
+                self.performance_diagnostics.pan_preparation_fallbacks += 1
+                self.performance_diagnostics.pan_preparation_reason = str(exc)
+                self.performance_diagnostics.record("pan_preparation_attempt", started)
+                self.preview_renderer.pan_preparation = None
+                self._pan_collecting = PanCoverage()
+                self._rebuild_preview_scene_contents()
+            if self.preview_transform is not None:
+                self._pan_collecting.ready = True
+                self._pan_coverage = self._pan_collecting
+                self._pan_guard = self._preview_pan_scene_guard()
+                self._record_preview_local_stamp()
+                pan = getattr(self, "_pan_gesture", None)
+                if pan is not None:
+                    pan.adopted(self.preview_view_bounds)
+        finally:
+            if self.preview_renderer is not None:
+                self.preview_renderer.pan_preparation = None
+            self._pan_collecting = None
+
+    def _finish_preview_pan_preparation(self) -> None:
+        preparation = getattr(self, "_pan_collecting", None)
+        if not isinstance(preparation, PreparedPanScene):
+            return
+        self.preview_renderer.pan_preparation = None
+        if set(preparation.item_ids) != set(self.canvas.find_all()):
+            raise PanPreparationUnavailable("stale_native_mapping")
+        preparation.finish(
+            self.preview_view_bounds, self.preview_viewport.scale,
+            {item: self.canvas.itemcget(item, "state") for item in preparation.item_ids},
+            self.canvas_member_hit_lines, has_error_hits=bool(self.canvas_error_source_hit_lines),
+        )
+        _changed, updates = preparation.visibility_changes(self.preview_view_bounds)
+        for item, state in updates:
+            self.canvas.itemconfigure(item, state=state)
+        self.canvas_member_hit_lines = preparation.current_member_hits(self.preview_view_bounds)
+        if preparation.has_prepared_error_hits:
+            self._rebuild_error_source_hit_index()
+
+    def _rebuild_preview_scene_contents(self) -> None:
+        if not self._preview_canvas_is_displayable():
+            return
+        canvas = self.canvas
         started_at = time.perf_counter()
         self._preview_render_generation = (
             getattr(self, "_preview_render_generation", 0) + 1
@@ -7325,13 +7865,64 @@ class DXFImportDialog:
         if self.preview_renderer is None:
             self.preview_renderer = PreviewRenderer(canvas, self.preview_scene)
         renderer = self.preview_renderer
+        recording = getattr(self, "_pan_collecting", None)
+        renderer.pan_preparation = recording if isinstance(recording, PreparedPanScene) else None
         renderer.clear()
+        self._pan_mask_coverage = None
+        self._column_repair_overlay_items = []
         self._waler_adjustment_overlay_items.clear()
+        self._corner_brace_repair_overlay_items = []
         self.canvas_member_hit_lines = []
         self.canvas_candidate_hit_points = []
         self.preview_transform = None
         if self.result is None:
             return
+        raw = self._update_preview_bounds()
+        projection_is_empty = self._pan_projection_is_empty
+        self._draw_source_geometry_layer(raw)
+        self._draw_source_text_layer(self.result.source_texts)
+        self._draw_engineering_members()
+        self._rebuild_candidate_overlay(update_overlays=False)
+        self._ensure_preview_overlay_items()
+        self._update_preview_selection_overlay(update_associations=True)
+        self._update_temporary_line_overlay()
+        self._draw_waler_adjustment_overlay()
+        repair_candidate = self._selected_corner_brace_repair_candidate()
+        if repair_candidate is not None:
+            self._draw_corner_brace_repair_overlay(repair_candidate)
+        self._draw_coordinate_axis_layer()
+        self._refresh_column_repair_overlay()
+        if projection_is_empty:
+            renderer.create_text(
+                "coordinate_axis",
+                20,
+                20,
+                text="目前顯示項目沒有可預覽內容",
+                anchor="nw",
+            )
+        self._update_source_layer_visibility()
+        self._rebuild_zone_annotation_layer()
+        self._rebuild_error_source_hit_index()
+        for layer in PreviewRenderer.LAYERS:
+            try:
+                canvas.tag_raise(layer)
+            except self.tk.TclError:
+                pass
+        self._finish_preview_pan_preparation()
+        self.performance_diagnostics.full_scene_rebuilds += 1
+        try:
+            self.performance_diagnostics.canvas_item_count = len(canvas.find_all())
+        except self.tk.TclError:
+            self.performance_diagnostics.canvas_item_count = 0
+        self.performance_diagnostics.record("full_scene", started_at)
+        self._preview_scene_revision = self.review_workflow.revision
+        self._preview_source_geometry_signature = (
+            self._dialog_source_geometry_signature(self.result)
+        )
+        self._pending_source_style_handles.clear()
+
+    def _update_preview_bounds(self, *, fixed_view: bool = False) -> tuple[SourceGeometry, ...]:
+        """Use the normal renderer's bounds, including selection-only outliers."""
         member_styles = self._preview_member_styles()
         eligible_member_styles = self._eligible_preview_member_styles()
         raw = self._preview_source_geometry(self.result)
@@ -7415,9 +8006,11 @@ class DXFImportDialog:
         )
         all_points.extend(focus_points)
         projection_is_empty = not all_points
-        width, height = max(canvas.winfo_width(), 100), max(canvas.winfo_height(), 100)
-        margin = 48
-        self.preview_viewport.configure(width, height, margin)
+        self._pan_projection_is_empty = projection_is_empty
+        width, height = self.canvas.winfo_width(), self.canvas.winfo_height()
+        margin = self.PREVIEW_CANVAS_MARGIN
+        if not fixed_view:
+            self.preview_viewport.configure(width, height, margin)
 
         def padded_bounds(points: Sequence[Point]) -> tuple[float, float, float, float]:
             bounds_min_x = min(point[0] for point in points)
@@ -7468,44 +8061,34 @@ class DXFImportDialog:
 
         self.preview_transform = self.preview_viewport.legacy_transform
         self.preview_zoom_factor = zoom_factor
-        self._draw_source_geometry_layer(raw)
-        self._draw_source_text_layer(self.result.source_texts)
-        self._draw_engineering_members()
-        self._rebuild_candidate_overlay(update_overlays=False)
-        self._ensure_preview_overlay_items()
-        self._update_preview_selection_overlay(update_associations=True)
-        self._update_temporary_line_overlay()
-        self._draw_waler_adjustment_overlay()
-        repair_candidate = self._selected_corner_brace_repair_candidate()
-        if repair_candidate is not None:
-            self._draw_corner_brace_repair_overlay(repair_candidate)
-        self._draw_coordinate_axis_layer()
-        if projection_is_empty:
-            renderer.create_text(
-                "coordinate_axis",
-                20,
-                20,
-                text="目前顯示項目沒有可預覽內容",
-                anchor="nw",
-            )
-        self._update_source_layer_visibility()
-        self._rebuild_error_source_hit_index()
-        for layer in PreviewRenderer.LAYERS:
-            try:
-                canvas.tag_raise(layer)
-            except self.tk.TclError:
-                pass
-        self.performance_diagnostics.full_scene_rebuilds += 1
-        try:
-            self.performance_diagnostics.canvas_item_count = len(canvas.find_all())
-        except self.tk.TclError:
-            self.performance_diagnostics.canvas_item_count = 0
-        self.performance_diagnostics.record("full_scene", started_at)
-        self._preview_scene_revision = self.review_workflow.revision
-        self._preview_source_geometry_signature = (
-            self._dialog_source_geometry_signature(self.result)
-        )
-        self._pending_source_style_handles.clear()
+        return raw
+
+    def _zone_annotation_world_blocks(self):
+        """Read this snapshot only; screen changes reuse its immutable blocks."""
+        from .design_zone_annotation_projection import review_zone_geometry
+        from .member_elevations import ROLE_COLLECTIONS
+        from bracing_optimizer.presentation.design_zone_annotations import build_zone_blocks
+        workflow = getattr(self, "review_workflow", None)
+        settings = getattr(getattr(workflow, "support_design_state", None), "settings", None)
+        result = getattr(self, "result", None)
+        visible = frozenset((role, member.id)
+            for role in ("waler", "strut", "brace", "corner_brace")
+            for member in getattr(result, ROLE_COLLECTIONS[role], ())
+            if self._member_is_base_visible(member))
+        facts = review_zone_geometry(result, settings, owner_scope=str(id(workflow)), base_visible_keys=visible)
+        if facts != getattr(self, "_zone_annotation_facts", None):
+            self._zone_annotation_facts = facts
+            self._zone_annotation_blocks = build_zone_blocks(facts)
+        return getattr(self, "_zone_annotation_blocks", ())
+
+    def _rebuild_zone_annotation_layer(self):
+        """Keep annotations dormant while clearing graphics from older scenes."""
+        self._zone_annotation_facts = None
+        self._zone_annotation_blocks = ()
+        self._zone_annotation_layouts = ()
+        renderer = getattr(self, "preview_renderer", None)
+        if renderer is not None:
+            renderer.delete_layer("zone_annotations")
 
     def _eligible_preview_member_styles(
         self,
@@ -7555,6 +8138,11 @@ class DXFImportDialog:
         )
 
     def _preview_intersects(self, points: Sequence[Point]) -> bool:
+        recording = getattr(self, "_pan_collecting", None)
+        if recording is not None:
+            if isinstance(recording, PreparedPanScene) and not recording.collecting:
+                return self.preview_viewport.intersects(points)
+            return recording.observe(points, self.preview_view_bounds)
         return self.preview_viewport.intersects(points)
 
     def _draw_source_geometry_layer(
@@ -7913,11 +8501,15 @@ class DXFImportDialog:
             )
 
     def _rebuild_engineering_member_layer(self) -> None:
+        if isinstance(getattr(self, "_pan_coverage", None), PreparedPanScene):
+            self._rebuild_preview_scene()
+            return
         if self.preview_renderer is None or self.preview_transform is None:
             return
         started_at = time.perf_counter()
         self.preview_renderer.delete_layer("engineering_members")
         self._draw_engineering_members()
+        self._rebuild_zone_annotation_layer()
         self._update_preview_selection_overlay(update_associations=True)
         self.performance_diagnostics.engineering_member_rebuilds += 1
         self.performance_diagnostics.record("engineering_members", started_at)
@@ -7961,15 +8553,18 @@ class DXFImportDialog:
         self.performance_diagnostics.candidate_layer_rebuilds += 1
         self.performance_diagnostics.record("candidate_layer", started_at)
 
-    def _ensure_preview_overlay_items(self) -> None:
+    def _ensure_preview_overlay_items(self) -> bool:
+        """Return whether this call created items; False proves no structure change."""
         if self.preview_renderer is None:
-            return
+            return True
         renderer = self.preview_renderer
         scene = self.preview_scene
+        created = False
 
         def line(key: str, layer: str, **options: Any) -> None:
+            nonlocal created
             if key in scene.selection_items or (
-                key == "pending_line" and scene.temporary_line_items
+                key == "pending_line" and scene.pending_line_item
             ):
                 return
             renderer.create_line(
@@ -7982,8 +8577,10 @@ class DXFImportDialog:
                 state="hidden",
                 **options,
             )
+            created = True
 
         def oval(key: str, **options: Any) -> None:
+            nonlocal created
             if key in scene.selection_items:
                 return
             renderer.create_oval(
@@ -7996,6 +8593,7 @@ class DXFImportDialog:
                 state="hidden",
                 **options,
             )
+            created = True
 
         line("selected_component", "selection_overlay", fill="#c62828", width=5)
         line("hovered_component", "selection_overlay", fill="#00838f", width=7)
@@ -8006,6 +8604,7 @@ class DXFImportDialog:
         oval("pending_end", fill="#d32f2f", outline="#8e0000", width=2)
         oval("hovered_candidate", fill="#fb8c00", outline="#e65100", width=3)
         if "candidate_tooltip" not in scene.selection_items:
+            created = True
             renderer.create_text(
                 "selection_overlay",
                 0,
@@ -8019,6 +8618,7 @@ class DXFImportDialog:
                 state="hidden",
             )
         if "component_tooltip_bg" not in scene.selection_items:
+            created = True
             renderer.create_rectangle(
                 "selection_overlay",
                 0,
@@ -8031,6 +8631,7 @@ class DXFImportDialog:
                 state="hidden",
             )
         if "component_tooltip" not in scene.selection_items:
+            created = True
             renderer.create_text(
                 "selection_overlay",
                 0,
@@ -8043,7 +8644,7 @@ class DXFImportDialog:
                 font=("Arial", 9),
                 state="hidden",
             )
-        if not scene.temporary_line_items:
+        if scene.pending_line_item is None:
             line(
                 "pending_line",
                 "temporary_overlay",
@@ -8051,6 +8652,7 @@ class DXFImportDialog:
                 width=3,
                 dash=(8, 4),
             )
+        return created
 
     def _set_overlay_line(
         self,
@@ -8115,11 +8717,12 @@ class DXFImportDialog:
         self,
         *,
         update_associations: bool = False,
+        preserve_layer_order: bool = False,
     ) -> None:
         if self.preview_transform is None or self.preview_renderer is None:
             return
         started_at = time.perf_counter()
-        self._ensure_preview_overlay_items()
+        created = self._ensure_preview_overlay_items()
         state = self.selection_state
         member = self._selected_member()
         hovered_member = self._member_by_id(state.hovered_component_id)
@@ -8257,20 +8860,24 @@ class DXFImportDialog:
                     ),
                     state="normal",
                 )
-        self.canvas.tag_raise("selection_overlay")
+        # R2/R3 only change existing coords/options below. Association updates
+        # can delete/create, and an unknown ensure result cannot prove reuse.
+        if not preserve_layer_order or created is not False or update_associations:
+            self._restore_preview_layer_order()
         self.performance_diagnostics.selection_overlay_updates += 1
         self.performance_diagnostics.record("selection_overlay", started_at)
 
-    def _update_temporary_line_overlay(self) -> None:
+    def _update_temporary_line_overlay(
+        self, *, preserve_layer_order: bool = False,
+    ) -> None:
         if self.preview_transform is None or self.preview_renderer is None:
             return
         started_at = time.perf_counter()
-        self._ensure_preview_overlay_items()
-        item_id = (
-            self.preview_scene.temporary_line_items[0]
-            if self.preview_scene.temporary_line_items
-            else 0
-        )
+        created = self._ensure_preview_overlay_items()
+        if created is not False:
+            # Also restore for newly created hidden items and early returns.
+            self._restore_preview_layer_order()
+        item_id = self.preview_scene.pending_line_item
         member = self._selected_member()
         state = self.selection_state
         if not item_id or member is None:
@@ -8305,7 +8912,8 @@ class DXFImportDialog:
                 *self._candidate_canvas_point(preview_end),
             )
             self.canvas.itemconfigure(item_id, state="normal")
-            self.canvas.tag_raise("temporary_overlay")
+            if not preserve_layer_order and created is False:
+                self._restore_preview_layer_order()
         self.performance_diagnostics.temporary_overlay_updates += 1
         self.performance_diagnostics.record("temporary_overlay", started_at)
 
@@ -8521,10 +9129,80 @@ class DXFImportDialog:
         """Project one role-toggle snapshot without changing Review truth."""
 
         self._refresh_preview_visibility_summary()
-        self._update_source_layer_visibility()
+        self._request_preview_visibility_update(RenderDirty.COMPONENT_LAYER)
+
+    def _mark_preview_visibility_pending(self) -> None:
+        # A fresh token is the request generation; it holds no filter/model copy.
+        self._preview_visibility_pending = (getattr(self, "canvas", None), object())
+        self._invalidate_error_source_hit_index()
+
+    def _request_preview_visibility_update(self, dirty: RenderDirty) -> None:
         scheduler = getattr(self, "render_scheduler", None)
-        if scheduler is not None:
-            scheduler.request(RenderDirty.COMPONENT_LAYER)
+        if scheduler is None:
+            self._update_source_layer_visibility()
+            return
+        self._mark_preview_visibility_pending()
+        # Hide only stale hover graphics; preserve selection, tree hover and drafts.
+        state = getattr(self, "selection_state", None)
+        if state is not None and (state.hovered_component_id or state.hovered_candidate_point_id):
+            try:
+                for key in ("hovered_component", "hovered_candidate", "candidate_tooltip",
+                            "component_tooltip_bg", "component_tooltip"):
+                    item = self.preview_scene.selection_items.get(key)
+                    if item:
+                        self.canvas.itemconfigure(item, state="hidden")
+                self._set_preview_cursor("crosshair")
+            except self.tk.TclError:
+                pass
+        scheduler.request(dirty)
+        # Read the scheduler's actual normalized/coalesced work. An injected view
+        # without that contract retains direct projection; it never skips work.
+        effective = getattr(scheduler, "dirty", RenderDirty.NONE)
+        if not isinstance(effective, RenderDirty) or not effective & RenderDirty.FULL_SCENE:
+            self._update_source_layer_visibility()
+
+    def _ensure_preview_visibility_current(self, *, flush_pending: bool = False) -> bool:
+        """One interaction boundary for filter adoption, including lazy queries."""
+        pending = getattr(self, "_preview_visibility_pending", None)
+        scheduler = getattr(self, "render_scheduler", None)
+        if pending is not None:
+            if (pending[0] is not getattr(self, "canvas", None)
+                    or not self._preview_canvas_is_displayable()
+                    or scheduler is None or scheduler._closed or scheduler._drawing
+                    or not scheduler.dirty):
+                return False
+            flush_pending = True
+        if flush_pending:
+            try:
+                scheduler.flush()
+            except Exception:
+                # The failed render remains unadopted. Do not retry it here or
+                # mutate a draft using the last scene; normal redraw can recover.
+                if pending is not None:
+                    return False
+                raise
+        return getattr(self, "_preview_visibility_pending", None) is None
+
+    def _finish_preview_visibility_update(
+        self, pending: tuple[Any, object] | None, dirty: RenderDirty, render_generation: int,
+    ) -> None:
+        if (pending is None or pending is not getattr(self, "_preview_visibility_pending", None)
+                or pending[0] is not getattr(self, "canvas", None)
+                or not dirty & (RenderDirty.FULL_SCENE | RenderDirty.COMPONENT_LAYER)
+                or not self._preview_canvas_is_displayable()
+                or self.preview_transform is None):
+            return
+        if dirty & RenderDirty.FULL_SCENE:
+            coverage = getattr(self, "_pan_coverage", None)
+            if (self._preview_render_generation <= render_generation
+                    or coverage is None or not coverage.ready):
+                return
+        else:
+            # Partial member rendering has finished; only the affected error
+            # index needs new visibility evidence. Candidate/pending stay intact.
+            self._rebuild_error_source_hit_index()
+        if pending is self._preview_visibility_pending and pending[0] is self.canvas:
+            self._preview_visibility_pending = None
 
     def _update_source_layer_visibility(self) -> None:
         self._invalidate_error_source_hit_index()
@@ -8582,6 +9260,19 @@ class DXFImportDialog:
                     canvas.itemconfigure(item_id, state="normal")
         except self.tk.TclError:
             return
+
+        # Direct role/elevation projection can run before a queued full update.
+        # Reapplying role state must never expose prepared content outside view.
+        coverage = (getattr(self, "_pan_coverage", None)
+                    or getattr(self, "_pan_mask_coverage", None))
+        if isinstance(coverage, PreparedPanScene):
+            # Bounds may already describe a queued fit/zoom. Keep the mask
+            # actually adopted by these native items until they are replaced.
+            for index, group in enumerate(coverage.groups):
+                if (coverage.flags is None or index >= len(coverage.flags)
+                        or not coverage.flags[index]):
+                    for item in group.items:
+                        canvas.itemconfigure(item, state="hidden")
 
     def _sync_tree_selections_from_state(self) -> None:
         member_id = self.selection_state.selected_component_id

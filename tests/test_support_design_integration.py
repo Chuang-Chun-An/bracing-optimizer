@@ -113,7 +113,7 @@ class SupportDesignPersistenceTests(unittest.TestCase):
             loaded = self.service.load_project(second)
             self.assertEqual(loaded.hydrated_project.project_data.support_design_settings, data.support_design_settings)
             self.assertEqual(loaded.payload["dxf_import_state"], state)
-            self.assertEqual(again.payload["schema_version"], 5)
+            self.assertEqual(again.payload["schema_version"], 6)
 
     def test_invalid_present_blocks_and_wrong_projection_never_fall_back_to_legacy(self):
         payload = self.payload(ProjectDataModel.new_project())
@@ -141,7 +141,7 @@ class SupportDesignImportTests(unittest.TestCase):
     def setUp(self):
         self.service = ProjectService()
         self.result = formal_result()
-        self.current = ProjectDataModel.new_project(material_specs=[{"Usage": "支撐", "Spec": spec} for spec in ("甲", "乙")])
+        self.current = ProjectDataModel(support_design_settings=SupportDesignSettings(), material_specs=[{"Usage": "支撐", "Spec": spec} for spec in ("甲", "乙")])
         self.current.support_design_settings = design("甲", "A區")
         self.incoming = rename_support_form(design("乙", "B區"), "T01", "ST-B")
         self.state = {**self.result.to_debug_dict(), "support_design_settings":

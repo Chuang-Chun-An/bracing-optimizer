@@ -277,7 +277,9 @@ flowchart TD
 
 Load 會恢復 result visibility 與 paused Review state，但不恢復 runtime Solver cache。
 
-Project schema compatibility 在 persistence boundary 判斷。`schema_version` 只有欄位不存在才視為 missing；欄位存在時必須是排除 bool、且大於等於 `1` 的真正整數。missing、較舊版本與現行版本都必須通過同一套現行結構與 Domain 驗證；高於目前支援版本的檔案拒絕開啟並提示使用較新程式。`input_data` 只接受現行 table contract；必要 table 必須存在、optional table 可省略，已提供 table 的每筆 row 欄位集合必須完全相同。missing／較舊版本若驗證失敗，或 missing／較舊／現行版本發生 row／table schema mismatch，系統回報「無法以現行格式讀取；請建立新專案，並重新匯入 DXF 或重新輸入資料」及可辨識 table、row、field 的底層錯誤。載入流程不偵測舊格式特徵、不做 legacy 欄位轉換，也不提供舊檔轉換入口。相容檔案只有在使用者實際成功儲存時才改寫為現行 schema；僅開啟或關閉不會改寫來源檔。
+Project schema compatibility 在 persistence boundary 先分類版本；`schema_version` 必須是排除 bool 的正整數，只有欄位不存在才視為 missing，future version 直接拒絕。目前 writer／上限為 6。明確 schema 3 先走原限定 adapter，再對 known schema 3／4／5 的合法 Waler 舊 row 補缺少的空字串 `SharedLayoutGroup`；已有合法字串保留，其他缺欄／未知欄／壞型別不修。schema 6 缺此欄或非字串拒絕；missing／1／2 仍須直接符合現行結構，不猜版本或把壞檔降級。含新版雙圍令 link／source state 卻缺正式 group 欄位時，不能藉舊版本號修補。
+
+完成限定適配後，同一份 canonical payload 才進入嚴格 row／result hydration。必要 table 必須存在，optional table 可省略；已提供 rows 須符合現行完整欄位集合。失敗回報可辨識 table、row、field 的原因，不覆寫來源。Open 不 dirty、不搜尋、不重新辨識；明確 Save／Save As 成功才沿原備份／原子替換流程寫 6，result format 維持 1。
 
 ### 4.3 Close Application
 
@@ -331,14 +333,43 @@ Recognition canonical geometry 維持 WCS。Local coordinate 是透過 `Coordina
 
 Dialog outcome 主要為 `pause` 或 `complete`。完成 Review 不等於 Dialog 已修改 `ProjectDataModel`；Project mutation 由 Main／Application boundary 執行。
 
+#### DXF 圖層用途的初始預選
+
+開啟 Dialog 時，逐圖層優先使用可合法恢復的已保存分類。沒有保存設定時，若有
+適用案例對照表，就只使用表內用途，未列入圖層預設忽略，整份範本略過中文名稱
+預選；沒有適用對照表的檔案才依「通用中文名稱 → 忽略」填入用途初值。
+明確設定以 layer key 是否存在判定，已保存的 `ignore`／`waler_secondary` 及案例
+明確的忽略都保留。來源恢復條件、
+精確檔名／專案代碼選表與 case mapping 的 layer-name identity 沿用既有契約；
+未知檔案不借用其他案例的特殊對照。精確檔名或專案代碼選中的範本均豁免通用預選。
+
+通用規則以原始名稱的中文 literal substring 比對，採最左側起始 index；僅同起點
+才選較長完整詞，不依關鍵字表順序或全域詞長決定。詞表及同義字集中於
+`dxf_import/layer_roles.py`，不做 strip、Unicode／簡繁／全半形轉換、空白或標點
+移除、英文正規化、拼字修正、模糊比對或內容分析。`ES-圍令H350x350` 可命中，
+`圍 令` 不命中。同起點同長度卻對應不同用途是規則配置錯誤，明確拒絕，不新增
+使用者 Review blocker 或保存狀態。
+
+名稱命中圍令一律先選第一層，`第二層`／`L2`／數字不自動推測第二層或高程；
+通用案的 `圍令背填`／`圍令標註` 仍預選第一層，不設附屬名稱黑名單。若適用
+Y29 第一層案例已明確將 `ES-圍令背填` 對照為輔助線，則維持該案例用途。
+預選只在初始化時使用，使用者之後改選輔助線、忽略或第二層，不會在 refresh／
+重新辨識時被名稱規則覆蓋。實際辨識依目前用途執行；Pause／Resume／Save 沿用
+原分類保存與來源驗證，不新增 schema、推測出處或詞表版本欄位。名稱命中不代表
+構件辨識成功，也不改工程驗證或完成條件。
+
 #### DXF 圍令第一層／第二層來源分組
 
 圖層用途可指定「圍令（第一層）」或「圍令（第二層）」，表示同一開挖支撐層內
 上下排列的兩組來源。可只選一組或兩組並用，同組可指定多個圖層。既有 Y1A、
 Y29_test、y29第一層與 Y05 圍令預設都延續第一層，已保存的合法分類優先於預設。
+`Y05第三層支撐平面圖.dxf`（Y05-03 範例）以精確檔名優先使用獨立預設：
+`S-COLS` 為中間柱，`S-GRID`／`S-GRID-IDEN` 為輔助線，`支撐`、`圍令`、
+`角撐`、`托梁` 分別使用同名用途，`S-BEAM` 也預設為角撐，其中圍令仍為第一層分組；其餘未有保存設定的圖層預設忽略，不套用通用中文名稱預選。
+因此第三層的 `0`、`I-WALL` 不沿用 Y05 第一層的連續壁預設。
 組別不決定 RC／鋼材；兩組沿用既有 HATCH RC 優先序、人工材料修改與幾何門檻。
 
-所有會消除來源 identity 的 suppression／merge／dedup 都限於同組及原有 source
+除下節的 raw LINE 重複幾何例外外，既有會消除獨立工程來源 identity 的 suppression／merge／dedup 都限於同組及原有 source
 scope，並在獨立來源高程恢復後才整合。duplicate、overlap、terminal competition、
 contact-face 及連接檢核只使用同有效高程的候選；不同高程的平面重疊來源分別保留。
 同高程仍須通過原幾何及工程規則，不代表一定可以連接。
@@ -359,9 +390,81 @@ Review 構件清單直接顯示全部構件，不提供清單篩選；原角色�
 
 用途 `waler`／`waler_secondary` 在既有 `layer_classification`／`layer_assignments`
 中保存，Pause、cache／disk Resume、Save／rebuild 與可驗證 recovery 保留原 token。
-材料用途的既有 JSON 形狀不變；目前 Project schema 5 與 Review state 2
+材料用途的既有 JSON 形狀不變；目前 Project schema 6 與 Review state 2
 不變。未知用途仍依分類驗證拒絕，不能靜默轉 ignore 或第一層。舊版程式讀取新 token
 沒有相容保證，不提供 downgrade migration；沒有 DXF state 的 Project 不補造分組。
+
+#### 圖塊重複 LINE 來源分流
+
+頂層圍令 LINE 在下述圖塊重複略過及 HATCH claims 後，使用專用散線辨識：同
+layer／usage／合法來源高程內先列舉所有外緣候選，依固定 `[250,467] mm` 寬度、
+兩端各 `<=5 mm` 及全長間距變化 `<=1 mm` 篩選，再以全長鏡射 `<=1 mm` 的最大
+基數匹配選最高支持數的唯一對稱結果；完全無可靠對稱才取唯一最寬。競爭與 pairing
+歧義先阻擋，最後才吸收有直接來源連通證據的細部與端板。完整 LINE 外框仍受同一
+門檻及原來源 authority 限制，其他 root／POLYLINE 的拓撲復原照舊。
+
+成功 rails 成為共同 envelope facts，仍需既有支撐側證據才能正式選接觸面；370 mm
+來源可以幾何成立但不會被吸附成材料型號。單線、共線鏈及未歸屬來源為 source-only
+error，可定位／排除或修改 DXF；不建立假 W*，亦不新增 source-only 人工正式化權限。
+既有有效人工正式化只對 exact source identity 重播，來源改組不猜配。
+
+記憶體幾何 cache 比對 loose policy version、5／1／1、250／467、GeometryTolerances、
+完整用途分類、來源 fingerprint、排除及原始 LINE 高程整合資格；舊 automatic LINE
+cache 無標記即重建。標記與辨識時來源 context 是 runtime metadata，不寫新 schema。
+材料集合不新增為幾何 identity，既有 downstream 材料重播照舊。記憶體／磁碟 Resume
+依相同來源資格重建，完成 Project 的一般 Open／Save 不重辨識或修改成果。
+
+Waler root INSERT 先只用自身 WCS 幾何完成一次原有候選／envelope 辨識，凍結
+可靠有限外緣、端部及有實際來源支持的 boundary segments；各同用途 CAD layers
+準備完成後才分類散線，正式流程重用圖塊結果。圖面來源本身沒有可靠唯一範圍時，
+不以包圍框、材料或鄰線補外框。
+
+獨立頂層 LINE 的固定流程為：既有來源保護 → 相同合法 Waler usage／group →
+可靠 root finite envelope → 整條在實際區域內（含邊界）→ 與實際有限 boundary
+segment 等價，全部成立才自動略過。完整包含只是必要條件；內部斜線、另一位置的
+平行線、短子段、部分延伸線及只與虛擬端部重合的線仍走原散線流程。等價要求端點
+及雙向有限覆蓋相符，允許反向與 `1e-6 mm` 數值尾差，不用 5／25／50 mm 容差
+或最近距離擴張。此例外可在同用途不同 CAD layers 判斷，不跨第一／第二層。
+
+LINE 已有獨立 member identity、binding、高程紀錄、人工線／材料／確認／排除、
+保存來源或複合來源成分時，保護優先於自動略過；無效／失配／碰撞／待確認資料
+也保留。高程紀錄只以存在作保護；此分類完全不讀 elevation value/status，亦
+不依 material／contact face，不補高程或修改任何既有工程高程 gate／驗證順序。
+
+自動略過不刪除原始 DXF／SourceGeometry，不加入 block source_handles、不建立
+獨立 W*、候選點、連接、高程 subject、owner 或人工 excluded source。既有 debug
+以 `AUTO_SUPPRESSED_BY_WALER_BLOCK_GEOMETRY` 記錄 LINE handle／layer／usage、
+matched root／實際 boundary fact、containment／equivalence outcome 及 root 是否
+excluded，不新增 blocking problem 或人工 restore 操作。原圖元統計保留，只有
+candidate／member 數量反映分流。
+
+root 人工排除只停用正式工程效果，原始來源仍可證明重複幾何；已符合條件的 LINE
+不因排除、材料／接觸側失敗或 root 恢復而變成替代圍令。人工正式線／材料不改
+原始匹配邊界；DXF、usage 或保護事實改變後，沿原安全流程重新分類。保存續作
+沿既有獨立來源清單保留舊待修來源，新增保護資料會使相衝突的略過 cache 失效；
+不新增保存版本或改 completed Project 的 Open／Save lifecycle。
+
+第三層 DAF 的局部驗收為 D8D／DA3／DA8 完整包含且等價於同一實際長邊，
+D8E／DA9 保留原失敗，DAF 約 358 mm 寬度及來源軸不變。原第一層 CA2 亦是
+C90 實際長邊的重複表示，因此 fresh import 會少一個獨立候選並使後續 W* 位移；
+既有獨立資料仍保護，關聯以來源身分重驗，不把舊顯示號碼當永久身分。
+
+#### DXF 構件清單背景定位
+
+主構件清單選取正式構件、待修或已排除來源時，立即同步既有選取與明細，
+但 selection callback、清單同步及延後重繪不把 Review／清單焦點轉到 Preview，
+也不以強制焦點或先提升再切回補救。清單原有鍵盤焦點時可繼續方向鍵操作；
+使用者另行操作或其他獨立且合法的 UI 行為改變焦點時，背景重繪不搶回焦點。
+
+Preview 尚未建立時不因清單選取建立視窗；已隱藏／最小化時保持原狀，
+可顯示且畫布尺寸有效時才原地定位。延後定位以最新 selection／source focus
+為準，不以 hidden viewport 作為已完成定位的依據；主動開啟／恢復後沿既有
+Map／Configure 與 render scheduler，以有效畫布尺寸定位最新選取。
+現有 Preview 關閉入口實際為最小化（`iconic`），不新增隱藏入口或偏好欄位。
+
+主動問題定位、「定位至構件」及需要圖面的候選點／幾何編輯保留既有顯示視窗
+行為；圖面選取同步清單沿既有去重流程，不反向搶回 Review 焦點。
+角色／高程顯示例外、工程資料、確認／排除決定與儲存契約維持不變。
 
 #### DXF Preview 高程顯示
 
@@ -371,13 +474,31 @@ Preview 的「高程」唯讀單選提供全部、未設定及目前構件／合
 
 同一 session 隱藏再開 Preview 保留選值；Pause 後不論 memory 或 disk Resume 都建立新 Dialog、預設全部。高程顯示選值不保存至偏好、paused Review 或 Project，原角色／外框偏好保存照舊。顯示篩選不改正式高程、問題 severity／blocking、完成資格或 dirty，也不影響主畫面預覽。
 
+角色／高程切換先更新既有顯示選值與摘要，再以原 dirty 向 scheduler 排程，依正規化後的實際 pending dirty 決定刷新範圍。已含 FULL_SCENE 時，不先對即將取代的舊來源圖元整批更新 visibility；正常 FULL 的最終來源顯示、構件／命中、focus／selection／工具及 prepared coverage 仍完整建立。一般非 prepared 場景未需 FULL 時，保留既有來源直接投影及工程層更新；原始外框入口不套用這項延後政策。Role／Elevation 不新增 visibility local 路徑。
+
+最新顯示尚未被畫面採用時，集中式 Presentation gate 使舊互動 evidence 不可使用，清除必要的 stale hover 圖形但保留 selection、清單 hover、候選與工具草稿。圖面點擊／hover、pending endpoint、錯誤來源 lazy query 及 Pan press 先經同一 gate；可安全更新時以既有 scheduler flush 最新必要畫面，再按原優先序命中。不可顯示、正在繪製、已關閉或更新失敗時，當次命中不執行，不使用舊畫面改選或修改草稿。只有相同 Canvas 與最新 request generation 成功完成必要圖層／命中／工具更新後才解除 pending；hidden／replacement 後沿原顯示流程恢復，不自行開窗或重試失敗更新。
+
+#### DXF Preview 中鍵拖曳
+
+正常 full renderer 完成後建立目前 scene 的 coverage。按下中鍵先以既有 scheduler 排空待處理 UI 更新，再記錄手勢起點與版本；成功的局部 selection 不新增準備 FULL／命中索引重建。移動由單一 scheduler 合併至最新位置。guard、scale 與 coverage 有效時，搬動世界圖元並在同一更新同步 viewport、顯示資格及 member／candidate／error-source hits，固定座標資訊獨立更新。coverage 不足或未知時，先在最新目標完成 guarded full，不能先顯示缺圖或等 release 補回。
+
+角色／高程更新尚待完成時的中鍵按下，先經上述 visibility gate 完成最新必要場景，再以同次 press 開始手勢；該 filter FULL 已建立有效 coverage 時，不另加一次準備 FULL。active／final Pan 的 filter 變更仍沿原中斷、latest target 與 timer 失效規則，不能採用舊 filter guard 冒充新 coverage。
+
+目前採 M2 每側 10% 有限 prepared margin 及 8 ms PAN timer。prepared 圖元在實際視野外維持 hidden 且不可命中；準備超過 5000 native items、四倍 adoption guard 或 mapping 無法證明時，同 callback 清除 partial scene 並回正常 renderer，這些上限不限制正常可見 DXF 內容。拖動不無條件 full，也不沿走過區域累積 scenes。
+
+固定 viewport、正式資料／候選／資格不變且前後均 idle 時，構件改選只重建該構件候選及關聯提示，同構件候選高亮與 pending swap／restore／cancel 只刷新標記、暫時線及明細。完成後驗證 base coverage、目前登記／hits 與 live `N <= 5000`、`N <= 4 * max(N-G+V, 1)`，再採用已驗證的 UI guard 差異；`G` 是 prepared base group 圖元數，`V` 是當前視域內 group 圖元數。局部失敗由正常 FULL 修復。一般清單 refit、focus／filter／mode／data／正式工程更新仍保留完整重建。
+
+有位移的 release 採最後位置，取消過期 PAN 並合併一次 final FULL_SCENE；無位移或重複 release 不增加收尾。場景／filter／工具／zoom／尺寸改變會使舊手勢失效；隱藏、最小化、Pause、關閉、Canvas 替換或 destroy 清除過期工作，不搶焦點或自行恢復視窗。再開依最新狀態重畫，Resume 建立新 live session，不復用舊圖元與手勢。
+
+游標由專用父容器管理，保留正常提示；pan 可清除 stale hover，但不改 selection、工具草稿、正式 Review／Project、dirty 或清單，不觸發辨識／Solver。Tk mutation 留在主執行緒，產品不建立巢狀事件迴圈；DesignZone annotations 維持停用。產品沿用 Tk 原生 renderer，未加入影像快取、原生擴充或新 backend。
+
 #### Waler contact-face canonical finalization
 
 Waler、Strut 與 Brace 先各自完成 source recognition；Waler recognition 保留 source-supported provisional axis、完整 component envelope、outer faces 與 provenance，不在此階段以全域 endpoint 距離投票選接觸面。Importer 在 Column source recognition 完成後、建立 Joist context 前，使用已完成的 immutable member facts 建立 terminal-to-Waler identity，再由 provisional 交會點朝 member 本體的方向判定支撐側，選擇該側 envelope 的最外實體表面。
 
 可靠 Waler envelope 的實體寬度，以兩條 qualified outer faces 各自中點到另一條 supporting line 的正交距離取對稱平均；一般 LINE、closed outline 與 qualified MLINE 的 candidate 寬度 gate、final envelope 及 `WalerEnvelopeFacts.source_width` 使用同一量測語意。完整 envelope 建立後，`source_width` 是 Review baseline、材料自動配對與顯示的唯一正式寬度，不在下游重算。HATCH RC 仍保留 `auto_hatch` 材料優先權；單線 Waler 仍為 unknown width。這項正交公式只用於 physical rail width 與對應最大寬度 gate；duplicate、nearby、overlap 及 finite geometry qualification 繼續使用有限線段距離，不因此放寬或改變 topology／contact-face authority。
 
-一輪辨識先建立 canonical terminal relations，再以這些 relations 完成 Waler contact face，最後才建立 runtime-only Brace member verdict。唯一候選標為 `unique`，同一 ambiguity set 內的 best 與 competitors 都標為 `competing`；兩者共用同一份 provisional 交點、body direction 與來源 provenance，不另建幾何 truth。Waler 判側採 unique-first：只要有可靠 `unique` evidence 就忽略相反的 `competing` side authority並留下 warning；沒有可靠 `unique` 時才使用 `competing` evidence，同側可完成正式接觸面，兩側衝突才是 contact-face ambiguity。Brace／Strut 正式 endpoint 與 connection 始終只消費 `unique` relations。member verdict 不回頭改變 contact-face outcome，依賴方向固定為 `terminal relations → Waler contact face → unique-only member verdict`，避免循環判定。
+一輪辨識先分開正式同高程 terminal topology 與可跨高程的 planar side evidence；兩者共用原有限 relation helper，planar query 不帶出正式 connection。再以判側 evidence 完成 Waler contact face，最後才建立 runtime-only Brace member verdict。唯一候選標為 `unique`，同一 ambiguity set 內的 best 與 competitors 都標為 `competing`；兩者共用同一份 provisional 交點、body direction 與來源 provenance，不另建幾何 truth。Waler 判側採 unique-first：只要有可靠 `unique` evidence 就忽略相反的 `competing` side authority並留下 warning；沒有可靠 `unique` 時才使用 `competing` evidence，同側可完成正式接觸面，兩側衝突才是 contact-face ambiguity。Brace／Strut 正式 endpoint 與 connection 始終只消費正式同高程 `unique` relations。member verdict 不回頭改變 contact-face outcome，依賴方向固定為 `terminal relations → Waler contact face → unique-only member verdict`，避免循環判定。
 
 同一份 staged contact resolution 同時提交正式 Waler line、contextual Strut endpoint 與完整 Brace connection；CandidatePoint、association、diagnostics、CornerBrace refinement 及 Joist context 只消費已提交結果，不各自重算內外側。一般 Strut 保留既有逐端 direct relation，BIM contextual Strut 保留已選 source identity；Brace 仍使用 250 mm direct／600 mm outward-extension eligibility，但只有兩端各自唯一、連到不同 Waler、兩個 selected contact faces 都為 formal、來源軸與兩面都有合法有限交點且提交後長度合法時，才一次提交兩端 geometry 與 pair identities。任一條件失敗時整支 Brace unresolved，不保留部分正式 geometry 或 connection。若兩個 terminal relations 在數值精度內無法區分，系統回報 blocking ambiguity，不以 Waler ID、handle、幾何候選點或 collection order 打破平手。
 
@@ -445,6 +566,28 @@ Pause／Resume、exact source restore 與 Source Exclusion 後復原都從 fresh
 rebind 到另一 identity 時列 `disabled`。本流程不提供「取消人工正式化」；選錯時再次用同一
 專用動作採用另一條合法線，新的 atomic decision 取代舊線。
 
+#### 正式圍令切割與取消
+
+Review 修改工具的「切割圍令」固定目前正式 Waler，只輸入「距起點距離（mm）」；
+錯誤保留視窗與輸入，取消或關閉不改資料。入口採目標局部資格，不以全案 `can_import` 作切割 gate。
+Workflow 先凍結目前 parent／必要 terminal／禁止點／有效雙路及 revision、fingerprint、輸入與歷史簽章，
+通過距離及 300 mm 檢查後才建立 child UUID、重建有限關係與 child-local stations。
+舊有效關係、限制與雙路須完整轉接，新切口亦須通過重建後檢查；所有投影成功才一次提交，失敗不改 live owners。
+既有逐段材料、高程、適用的正式化與接觸尺寸編輯仍使用獨立 child subject；修改後重驗現存切口並以 blocker 阻止不合法 Complete。
+
+「取消切割（最後一次）」依全 Review 成功順序 LIFO，只還原該次 frozen parent input／高程，
+移除孩子專屬輸入並保留其他目前編輯。先保護當前有效 child dependencies，再重建父段；
+不要求已失效 children 先通過新切割資格，也不對已移除切口施加 300 mm。
+已排除／跨內容隔離的意圖可取消，取消不解除來源排除或啟用舊權限。
+
+Pause／Save 保留 `waler_splits` v1 與既有 `center_elevations` 引用；保存前驗證結構與 owner references。
+相同內容 Resume 逐操作以已驗證 prefix 作切前基準，最後恢復葉節點目前輸入；失敗保留意圖與 blocker，
+失敗父段暫離正式集合而保留可取消的來源範本，不把未通過紀錄當成有效子段。
+標記任一合法子段排除會明示整個原來源及全部切割段，待排除仍一次完整辨識，還原走同一 replay。
+Changed-content recovery 每個 root 僅配對一次；exact root 的舊意圖 requires_review，geometry rebind 則 disabled，
+候選不套用舊 children、設定或高程。Completed Open／Save 只驗證結構，不 recognition／replay／Solver。
+正式交接另以 Project 的整數 XY、既有 station 與數值長度檢查現存切口，不能藉取整禁止點放行。
+
 #### Waler 尺寸調整與 Brace baseline
 
 一般正式 Brace 在 Waler 背填／寬度調整時，不固定單端接點，也不逐端增量修改。Review
@@ -505,6 +648,33 @@ HATCH candidate 保留完整中心軸、實際寬度及兩條縱向外表面，�
 
 幾何等價的外框 LINE／POLYLINE 只保留為 immutable preview／diagnostic evidence，不再進入一般 Waler group merge。此 runtime claim 在 HATCH recognized、failed、ambiguous 或被排除時都會由原始 boundary 重建，因此排除 HATCH 不會讓同一外框換 identity 重新出現；無法證明等價的幾何不會被吞掉。Source Exclusion／Restore、Pause／Resume、fingerprint safety 與 completed import lifecycle 均繼續以 HATCH handle 作為 durable source identity，不新增 Project persistence schema。
 
+#### CornerBrace 自動辨識與端板歸屬
+
+CornerBrace 先完整列舉同 exact source 的 RailTracks／body hypotheses，再由原始有限
+線段建立來源圖，對全部本體及各端部檢查完整封閉端板外框。一般閉合輪廓不直接是
+端板；必須在本體同一端與兩條 selected rails 直接相接，兩 rail 各有真正原始板外
+延伸，且外框不涵蓋本體中段／整體。閉合與幾何等價只容許 `<= 1e-6 mm` 數值精度，
+不使用 25／50 mm 拼縫、殘線形狀推定、缺邊補合或虛擬延長。
+
+附屬假設的全部本體支持（含同 rail 原始延伸及直接相關競爭分解）須被端板的實際
+閉合 polygon 全長解釋，不能以包圍盒或線段兩端取代。歸屬在互相影響的 component
+上一起判斷；僅唯一無循環分解才取消該假設的獨立本體資格，再沿用原 body set
+selection、有限 Waler／Strut assessment 及診斷。多輪廓、多宿主、獨立本體反證或
+其他證據不足均保留相關原假設與既有 blocker，不讓無關 component 的歧義阻擋獨立
+證明，也不限制同一 source 只能有一個真本體。
+
+原始 LINE／fragments、source identity、occluders 及宿主 signature／rails／width／
+midline 保留；診斷由篩選後集合正常產生，不事後按 source 或錯誤代碼清理。
+`terminal_plate_evidence` 仍是既有端板線與端部缺口證據，新完整外框不覆寫它。
+端板仍不是角撐成立的必要條件；沒有端板或外框殘缺時繼續原本體／遮蔽／工程流程。
+數值與幾何證據無法排除的來源，不因端板流程而宣告成功。
+
+端板歸屬是當前 active 原始幾何的 immutable derived evidence；記憶體 memoization
+以完整 source／body 輸入為 key，輸入改變即重新計算，不保存 suppression 清單，也不
+轉移人工、高程、repair 或工程關聯 authority。來源排除／還原及 Pause／Resume 沿用
+既有 lifecycle，由目前幾何重建證據。既有 `EntityDebugInfo.detail` 只單向投影證據
+摘要，下游不解析文字重建判斷；Project／Review schema 與原始 DXF 不變。
+
 STEP4 提供明確觸發的 CornerBrace repair，處理 BIM 遮擋後只剩局部殘線、或自動辨識已有正式角撐但軸線不正確的情況。此工具不放寬 automatic recognizer，並依 evidence 分成兩種模式：`reference_template` 由 compatible automatic-primary template 轉移局部配置；`body_relationship_selection` 則以已唯一辨識的 body 與候選工程關係建立修補，不使用 template。
 
 兩種模式都必須保存 exact target 與 relationship identity、先 Preview，再由使用者明確 Apply 才原子更新 Review state。候選 eligibility、hard validation、provenance 與 replay 的精確規則以 [`dxf-corner-brace-repair-tool` main spec](../openspec/specs/dxf-corner-brace-repair-tool/spec.md) 為準；本 Workflow 只摘要操作與 state lifecycle，不另建 acceptance rules。
@@ -530,6 +700,28 @@ Commit 先重驗 revision、fingerprint、draft generation、pending identities�
 Mark／unmark 只更新兩個入口、主視窗待排除清單與橘色 pending source overlay，不移除 formal member 或重建 hit index。成功 commit 後，Dialog 清除 pending overlay／count，並將 mutation effects 映射為正式 excluded source-style、engineering member、candidate、selection 與 detail dirty layers。source geometry signature、scene revision、handle index及 viewport dependency 都安全時，只以 `PreviewScene.source_handle_items` 更新 changed handles並重建必要 derived layers；任一條件無法證明時改走 full-scene fallback。兩條路徑都保留仍有效的 viewport，並使舊 revision／generation 的 source hit index失效；不存在的 selection／focus不得繼續命中。
 
 Developer debug JSON 是以 workflow revision 為 key 的 Presentation-only lazy cache。Panel 隱藏時一般 commit只標 dirty，不呼叫 `to_debug_dict()`、`json.dumps()`或 widget insert；開啟／刷新時才由目前 committed snapshot產生，完成後再核對 revision。序列化或 widget 更新失敗只留下可重試的 Presentation error，不 rollback 已提交的工程 state。本流程不引入 geometry extraction cache、background worker或新的 persistence schema。
+
+#### 雙路支撐正式設定與人工新增
+
+「雙路支撐設定」呈現第一支撐、第二支撐、來源、狀態四欄，只列已唯一成立的自動設定及人工定義（含失效／來源缺失）。完整自動候選圖保留在問題資訊，不再以接受／不接受清單操作。有多個 partner、端點圍令待確認或 Waler pair 不同的候選，不會因舊 auto=true 而成為正式設定。
+
+使用者按「人工新增」，在小視窗以兩個可搜尋下拉選單選擇既有 Strut；已占用的支撐不可加入，搜尋其 ID 會顯示原 partner。Workflow 依目前草稿檢查完整且唯一的來源、可靠軸線、有效相同整數 mm 高程、exact Waler pair 及既有 Domain 5°／5 mm 軸線條件。自動間距、2°、重疊率與自動長差門檻只作提醒。反向工程線仍依既有 canonical direction 規則比較。
+
+小視窗「加入」只新增外層草稿，標示人工／待套用；小視窗取消只丟該次輸入，外層取消／X 關閉子窗並丟整批。移除或排除與新增共用同一 revision 草稿，可先釋出 S1/S2 再新增 S1/S3。套用時重新解析來源、檢查最終占用與新增資格，在隔離 state 完成下游及確認重建後一次提交；stale 要求重開，失敗保留草稿與原正式狀態，no-op 不增 revision。待來源排除尚未提交時，沿用既有 action gate。
+
+人工列使用「移除人工配對」，自動列使用「排除自動配對」。移除已提交人工定義或排除自動設定都使用既有 source pair → auto=false；新加未提交即移除只撤銷新增。同組若要重建，使用人工新增，來源記為人工；auto=false 不阻擋人工定義。舊 auto explicit 決策若已失效，可由全部問題清單的「取消原自動配對指定」解除。
+
+Canonical 工程線、Waler 接觸面、高程、來源排除／復原與重新辨識後，都以同一 source pair 重驗人工設定。失效人工保留原因及可識別來源的占用，撤回 SharedLayoutGroup／共享柱效果，並阻擋完成匯入；可暫停保存，修復原來源後恢復，不改選第三支。Column 各 lane 站位、Beam 各自交點、兩份材料及原 Application 完成交接時機維持既有契約。
+
+`manual_double_support_pairs` 可選 v1 區塊只保存 `first_source_handles`／`second_source_handles`，定義存在即為設定，不保存接受旗標或派生 validity。Review version 2 與人工定義 v1 維持；Project 統一寫 schema 6，舊 auto bool 保留相容。未知格式、損壞紀錄及重複占用不任選 winner，也不靜默刪掉原資料。相同 fingerprint 續作依來源重驗；changed-content compatible recovery 將舊人工定義保存為 `manual_double_support_pairs_requires_review` 供檢視，產生 requires_review 摘要，不帶入新內容的設定／占用／效果。Completed Project Open／Save 只往返資料，不重辨識或重算正式 rows。
+
+#### 雙圍令與共同設定視窗
+
+「雙路支撐／雙圍令」提供「支撐」「圍令」兩頁籤。支撐保留原四欄、人工新增、移除／排除及占用契約；圍令四欄顯示兩支、來源與狀態，本輪只提供解除，不提供 DXF 人工新增。幾何配對成立與主畫面求解資格分開呈現；兩支規格可以各自設定，不在此強制同步。
+
+兩頁共用同一 revision／source fingerprint／雙圍令 source-state baseline 草稿。切頁與子窗加入不改 live state；套用前一起重驗、在隔離 state 重建，一次成功才一起提交。任一頁失敗／stale 不提交任一頁；取消、X、Escape 丟棄本窗草稿，不回滾其他正式變更。小視窗及 100／125／150% DPI 保留可達的操作區與捲動表格。
+
+解除後保留兩個已證明的來源子構件與各自材料，兩支匯入分組同時清空。原真實接觸及獨立人工正式線保留；只靠配對成立的 `paired_face`／`paired_axis` 重新驗證，無獨立接觸證據者可變成待修，不能把配置軸冒充實體接觸面。巢狀 `double_waler_state` v1 保存 source membership 與 exact assembly 解除意圖，頂層 Review 仍為 2；重新辨識／disk Resume 不會立即配回。記憶體快取須符合目前辨識 policy、容差及來源狀態；changed-content recovery 先匹配 parent 與兩 child，未唯一對應時保留原資料並要求檢查來源，不猜配、不複製 parent-only 人工權限。
 
 ### 5.3 Pause
 
@@ -592,7 +784,7 @@ Compatible recovery 先顯示互斥的 `preserved`／`requires_review`／`disabl
 
 Review 設定列的「高程」開啟四列小視窗：第一層圍令／支撐／角撐、第二層圍令、斜撐、托梁。每次開窗一律不勾選；歷史組值只供顯示，未形成目前構件的組停用。只有勾選列提交，先驗證整批，再覆蓋該組目前全部構件及個別例外。五類角色可在工程資料個別修改，欄位固定對應目前選定構件；高程視窗不提供「整合前來源的個別高程」，工程資料也不提供來源候選切換。個別命令會先驗證目前構件資格，再解析高程；僅存在來源清冊的目標連空白或同值提交也拒絕，保留 revision、值、綁定與確認。Column 無欄位。個別空白是 no-op，批次勾選列空白則拒絕整批，不提供清回未設定命令。
 
-高程單位 m、顯示三位小數，共用精確 parser，超出 1 mm 的非零尾數不取整。新建合格構件預設 0 mm；舊檔、續作缺值及失配不補零。暫停及 Project 保存允許缺值；完成匯入檢查全部目前未排除適用構件都有有效實際高程，不要求曾執行批次。高程修改在副本重建來源整合、關係、diagnostics 與確認簽章後一次採用；自動關係可重配，人工指定對象失效時保留決策、撤回效果並待確認，不改選其他對象。
+高程單位 m、顯示三位小數，共用精確 parser，超出 1 mm 的非零尾數不取整。legacy／v1 新建合格構件預設 0 mm；v2 新 DXF 初值與集中設定見下方 v2 節。舊檔、續作缺值及失配不補零。暫停及 Project 保存允許缺值；完成匯入檢查全部目前未排除適用構件都有有效實際高程，不要求曾執行批次。高程修改在副本重建來源整合、關係、diagnostics 與確認簽章後一次採用；自動關係可重配，人工指定對象失效時保留決策、撤回效果並待確認，不改選其他對象。
 
 相同來源續作先重建並 replay 人工決策，再按既有來源／repair key 恢復高程，不按顯示 ID 或相似幾何猜配。來源清冊、owner 綁定及舊版已分離來源高程繼續保存與恢復，移除編輯入口不遷移或清除資料；已恢復的目前構件仍可個別編輯。需分組的圍令沿用圖層分類的第一／第二層；其他類型不新增層別，不將任意不同 CAD 圖層視為隔離組或數值高程。排除值 dormant 保留；還原與最新組歷史不同時 requires_review，明確個別重設或勾選覆蓋才解除。消失且無目前構件對應的記錄 disabled、保留原因，不單獨阻擋完成；舊檔／續作無有效 assignment 或來源失配的 subject 必須重設，不以新建初值補救。身分碰撞相關值不採用、不保存並阻止完成；無 key 值只在當次有效，UI 提示續作需重設。來源內容改變的 compatible recovery 只保留供檢視的舊記錄，列為 requires_review／disabled，不轉移其效果。
 
@@ -602,7 +794,7 @@ Review 設定列的「高程」開啟四列小視窗：第一層圍令／支撐�
 
 Save 前先將 active 工程 editor 收回整筆草稿，明確選擇套用／放棄／留在編輯；套用成功或放棄後，再驗證正式高程、已提供的來源與成果證據 metadata；不合法時拒絕且保留舊檔、備份、DXF asset 及記憶體資料。Save／Save As／Load 保留未設定，不重算限制或成果。舊檔無正式高程可開、存、檢視及匯出，須由使用者填值後才能通過全案計算 gate。舊非空 BeamPositions／四個角撐長度沒有來源時直接沿原規則計算，不要求補來源或輔助高程。
 
-歷史布局沒有 `elevation_rule_evidence` 時，保留原分數、verdict、可見性及時間，另顯示「尚未依高程規則驗證」。成功的新計算／人工重算僅為實際採用的布局或 shared lanes 記錄證據；no-op、失敗、stale、Open／Save／單純 validate 均不升級。詳細資訊、材料明細、預覽及圖片、Excel 與 DXF 呈現同一狀態，不增加歷史成果匯出確認。
+歷史布局沒有 `elevation_rule_evidence` 時，保留原分數、verdict、可見性及時間，另顯示「尚未依高程規則驗證」。成功的新計算／人工重算僅為實際採用的布局或 shared lanes 記錄證據；no-op、失敗、stale、Open／Save／單純 validate 均不升級。詳細資訊、材料明細、結果區及 Excel／DXF 沿既有契約呈現同一正式狀態；主／獨立預覽不重複驗證文字，圖片只附當前組合狀態，不增加歷史成果匯出確認。
 
 ### 5.5 Apply DXF to Project
 
@@ -781,8 +973,8 @@ Single Waler memory 還須比對完整有效 input context（含材料及庫存�
 
 | Item | Current behavior |
 | --- | --- |
-| Trigger | 使用者啟動全部 Waler 最佳化 |
-| Input | 全部正式 `WalerProblemInput` 中的 eligible non-RC inputs；RC 不進入 local 或 global search |
+| Trigger | v2 使用者按「分區圍令配置」單選一區；未轉換舊模式保留「全部圍令配置」 |
+| Input | v2 僅所選正式區歸屬的 eligible non-RC `WalerProblemInput`；舊模式為全案；完整 Project 關係仍建立有效限制，RC 不進搜尋 |
 | Precheck | 沒有 non-RC Waler 時不開 Dialog；missing inventory 檢查只涵蓋 non-RC solve scope；歷史保留，不要求覆蓋確認 |
 | Temporary state | Background worker 中的 local candidates、diagnostics 與尚未提交的 global solution |
 | Commit | Solver 回傳合法 solution 後，Dialog 的 UI-thread completion callback 立即呼叫既有 atomic apply 流程；沒有 Apply |
@@ -793,6 +985,16 @@ Single Waler memory 還須比對完整有效 input context（含材料及庫存�
 | Commit failure | 原 result state 保留 |
 | UI failure after commit | 已加入的批次、方案及選用不回滾，只回報 refresh 問題 |
 | Current close | 計算中禁止關閉；成功採用後關閉只關閉結果視窗，不撤銷成果 |
+
+分區選單顯示區名、圍令數、non-RC 數及未完成設定；取消、無分區、空區／全 RC 不建立
+可執行 snapshot 或 worker。缺型式／料長的本區成員不被略過；區外只有材料準備問題
+不阻擋本區，缺高程等原全案基本錯誤仍阻擋。開始後固定區身分、成員／RC 資格及完整
+工程／材料 inputs；採用前重建並比對，晚到、缺成員或夾帶區外成員時整次拒絕。
+
+成功只新增本次集合的一個批次、選用新案，其他區排列／選用與全部歷史保留。統一結果
+驗證仍排程一次，可更新全案當前判定。分區批次沿用 `global-waler` source，在既有
+provenance 保存 `waler_solve_scope` version 1 與 `zone_name_at_calculation`；這是歷史顯示
+快照，不作現行歸屬引用、不因改區名／改派而改寫。舊批次缺省沿原來源顯示，不猜補。
 
 Global Waler staging 與 Project serializer 共用來源驗證：舊 schema 4／provenance version 1 及新批次來源的禁接點接受有限整數及浮點數，保留 producer 原值、順序與全部 selection 副本一致性，不因 `.0` 拒絕、不新增 migration。非法禁接點在 staging／Open 採用前拒絕，維持原子失敗保留；其他版本、整數欄位與結構檢查不放寬。Save／Open 不補造缺省來源、不呼叫 Solver／evaluator，也不改判歷史成果。
 
@@ -980,7 +1182,7 @@ DXF Result Export 建立乾淨的新 DXF，不修改原始 DXF。模式只依 `d
 Project payload 包含：
 
 - `ProjectDataModel`。
-- `ProjectResultModel`：schema 5 的 result format 1，保存全部方案、批次、選用與最新驗證；空歷史亦可保存。
+- `ProjectResultModel`：Project schema 6 沿用 result format 1，保存全部方案、批次、選用與最新驗證；空歷史亦可保存。雙圍令以 versioned 共同候選 link 追查兩筆方案，同批採用／選用／Editor 原子處理，舊無 link 歷史保留而不猜配。
 - DXF workflow status。
 - Serialized DXF Review／import state。
 - DXF asset metadata。
@@ -1028,11 +1230,11 @@ runtime dirty state 前拒絕，避免覆蓋第一次事故的救援檔。
 
 ### 12.3 Load
 
-明確 schema 3 先在隔離副本驗證已知舊 table／row／成果結構：單值 Jack target 轉為數量 1 與原區域陣列，原版未提供的指定斷點成為三個空槽，全部已保存支撐／圍令方案轉入 schema 5 的成果歷史。只推導原 pieces／原 snapshot 的內部幾何，不搜尋、不依目前工程條件重驗。唯一舊勾選沿用；多重舊勾選保留全部方案與現有衝突狀態，不代選。原整案時間保留，未知來源／批次時間不補造，舊成果當前驗證 pending。
+明確 schema 3 先在隔離副本驗證已知舊 table／row／成果結構：單值 Jack target 轉為數量 1 與原區域陣列，原版未提供的指定斷點成為三個空槽，全部已保存支撐／圍令方案轉入現行 result format 1 的成果歷史。只推導原 pieces／原 snapshot 的內部幾何，不搜尋、不依目前工程條件重驗。唯一舊勾選沿用；多重舊勾選保留全部方案與現有衝突狀態，不代選。原整案時間保留，未知來源／批次時間不補造，舊成果當前驗證 pending。
 
 缺高程仍未設定、缺設計設定仍是 legacy 模式；不補零、不建型式、不改既有 Zoning／材料／輔助位置。存在的非法 metadata 或原版必要結構損壞整筆拒絕，不能丟單筆後開案。已是完整較新表示的版本 3 沿原結構／freshness 規則，現行歷史不重編 ID。schema 4／5 缺必要欄位仍拒絕，其他舊版本／缺版本不新增結構轉換。
 
-轉換與完整 staged hydration 在具檔案副作用的 DXF repair 前完成；同一份 canonical payload 用於驗證與採用。Open 不覆寫原 JSON、不因適配 dirty，也不新增確認流程。明確 Save／Save As 才依原備份／原子替換交易寫 schema 5；新計算仍須通過原高程與工程 gate。
+轉換與完整 staged hydration 在具檔案副作用的 DXF repair 前完成；同一份 canonical payload 用於驗證與採用。Open 不覆寫原 JSON、不因適配 dirty，也不新增確認流程。明確 Save／Save As 才依原備份／原子替換交易寫 schema 6；新計算仍須通過原高程與工程 gate。
 
 Load 先建立完整 `HydratedProject`、DXF report、path、全新 cache references、
 `dirty=false` 與空 dirty reason，再由 Main 一次採用所有正式 state。
@@ -1201,6 +1403,8 @@ CAD bridge 一次只保存一個 event。Invalid event 會保留並可能阻擋�
 
 主畫面配置按鈕統一採用「範圍＋構件＋配置」命名。v1 支撐頁由左至右為「設計分區與型式」「單支支撐配置」「分區支撐配置」，legacy 隱藏第一個入口；圍令頁由左至右為「單支圍令配置」「全部圍令配置」。
 
+v2 圍令頁保留單支入口，批次按鈕改為「分區圍令配置」，一次明確選一區；舊模式及取消轉換不切換批次語意。詳細範圍與保存契約見 §7.3。
+
 1. 支撐已指定非空分區且通過既有 gate 後，選擇目標；首次與重算共用流程，不要求選擇替換容器。
 2. 單支圍令／支撐共用候選列表 → 單一圖塊 → 明細 → 開始計算／套用／取消的面板。最多五個現有排序候選，首列預選；Run、記憶載入及預覽不提交正式成果。
 3. 單支支撐依目前已勾的作用鄰支做原局部篩選；舊檔有多選衝突須先明確選一案。雙路目標一次處理兩個 physical lanes。
@@ -1218,9 +1422,49 @@ CAD bridge 一次只保存一個 event。Invalid event 會保留並可能阻擋�
 
 構件總覽列全部正式 Waler／Strut，含無方案、無勾選及 RC 不適用；計算紀錄列現存涵蓋數與目前使用數，停用逐支勾選，明確按「選用此批方案」才整批切換。兩頁共用正式成果、結果驗證／驗證明細及範圍資訊，正式刷新同步更新兩頁；各自保留有效查看位置，換 Project 或清空時清除查看狀態。點列、換頁、歷史圖塊預覽不切換選用、不啟動完整驗證；材料與右側正式預覽仍依正式選用。人工確認覆寫原方案與批次、不增加計算次數；真正刪除構件才刪其全部歷史並修剪空批次，保留尚存的 shared partner。
 
-實質輸入修改保留全部方案與選用並標待驗證，原 Solver 全量失效／合作取消與兩類 cache 清除仍保留。純備註、正規化 no-op 與同構件改名不使驗證過時；未知引用格式仍拒絕改名。一般修改不再彈成果清除確認，整筆草稿三選及真正刪除確認維持。儲存、重開、預覽、匯出不重算；schema 4 只在記憶體適配，成功保存寫 schema 5。
+主畫面與獨立預覽只呈現工程幾何、配置材料與工程標註，不在圖內或視窗內重複顯示組合驗證狀態、原因及逐構件問題清單。料長、接點、Jack 位置、構件 ID、數量框及有效選取高亮保留；分區名稱／範圍線同屬工程標註。結果區 footer 維持只在「構件總覽／計算紀錄」顯示，其他頁籤隱藏；查看判定與完整原因時回這兩頁或開「驗證明細」，不因另開預覽新增提示。
+
+PNG／JPEG 圖片使用短生命週期 export-only surface 重新繪製完整配置圖，在 Figure 下緣、工程圖框外附一行「組合驗證狀態：<既有狀態標籤>」。狀態只讀 `ProjectResultModel.current_validation`；無勾選配置成果時依正式選用資料顯示「無勾選配置成果」。不附原因摘要、問題數、成果範圍分類或程式明細入口提示，完整原因仍由既有結果明細及 Excel／DXF 承擔。圖片沿用 1600×1000 基準、100／200／400／800% 倍率及完整工程範圍；單行文字使用既有下緣空間，不縮小工程 Axes，不觸發驗證或搜尋，也不改目前互動預覽的視野、選取、正式成果或 dirty state。
+
+實質輸入修改保留全部方案與選用並標待驗證，原 Solver 全量失效／合作取消與兩類 cache 清除仍保留。純備註、正規化 no-op 與同構件改名不使驗證過時；未知引用格式仍拒絕改名。一般修改不再彈成果清除確認，整筆草稿三選及真正刪除確認維持。儲存、重開、預覽、匯出不重算；known 舊格式只在記憶體限定適配，成功保存寫 schema 6。
+
+## 設計分區、型式與高程（v2）
+
+新專案使用 settings v2。DXF Review 及 Main 圍令／支撐／斜撐上下文提供同一三頁視窗：分區頁管理四類一般構件、共同中心高程與四槽型式；型式頁依種類管理材料；托梁頁獨立管理型式／高程及唯讀實際關聯。型式不收納構件，托梁不加入分區搬移清單。一般構件的材料／高程只顯示解析後的來源，不保留個別覆寫；未分區者可建立單構件分區。
+
+Main 由完整 baseline 準備 Project／rows／高程／輔助來源與 results 的同一份私有候選；Review 由 revision／fingerprint 準備自己的來源設定、辨識重建、人工 replay 與確認。整窗確定成功才一次採用；取消、stale、非法資料、重建失敗都不部分提交。未套用三頁草稿不影響正式 Preview 高程。Main 單筆支撐分區下拉也走同一 typed assignment 交易，幾何草稿與分區變更同次採用。
+
+Main／CAD 新建及已有未分區不補零；全新 v2 DXF 的確定新來源先在私有 stage 取得 0／第二層圍令 100 mm，再產生普通分區、空材料型式與托梁獨立設定。缺設定可保存／Pause，所有計算仍受原全案有效高程 gate。Review 完成匯入要求目前未排除一般構件的分區高程及托梁獨立高程齊全，型式可以尚未選擇，人工確認與幾何阻擋維持原規則。缺設定／高程失配可回共用設定修正，幾何歧義、未正式化、來源碰撞與排除不能靠指派繞過。獨立「高程」按鈕及四組視窗已移除。
+
+同高程不同區可依原幾何連接，共用 Waler 保有唯一 owner，Beam 不隨服務區自動改值。SharedLayoutGroup 只搬明確所選的一支，保留 partner／group／pair origin；暫時跨區可提交保存，雙路計算資格在兩支回到同一有效非空區後按目前資料重驗。換料／改高程／改派保留全部成果、批次、選用及原時間並 pending，不在設定提交時計算或執行 evaluator。純型式改號保留原有效 proof 的條件沿既有規則。
+
+legacy／v1 普通 Open／Save 不啟用 v2，也不替無高程的第三版舊案補零。從 Main 開新設定才準備可取消的整理草稿，原 Zoning／材料及可靠舊高程列入候選；混料／混高程與非空資料差異須明確處理、確認，無高程可維持空白。若有 paused Review，兩份獨立草稿一併確認後由外層交易一次採用；completed Review 不反向覆寫 Main。
+
+schema 6 保存 settings v2、auxiliary registry v1 與 sources v2；三類 input row 及結果格式不因本功能新增欄位，Review 外層仍為 2。全部可靠正式 Beam／CornerBrace 都有來源對映，不依有效 station 或成果存在才保存。舊無來源 scalar 不猜建構件；自動 contribution 只按目前權威高程與原幾何重建，人工取代仍保留。
+
+Preview 高程篩選只讀目前分區／托梁的解析值及明確來源 owner，不讀四組歷史，不為顯示補零。同高程跨區只出現一個數值選項；未設定與真實零值分開。修改後來源外框、標籤與命中同步更新，同 session 保留篩選及視野，新 Resume 預設全部；篩選不寫入 Project／Review／本機偏好或標 dirty。原始重複圖元沿既有幾何規則準備共同來源 owner，來源 alias 不升格為獨立構件；無高程 Pause／Resume 不將外框與中心線再拆開。
+
+### v2 DXF 初始設定與續作
+
+Review 將新來源初值、辨識、人工 replay、普通設定投影與派生關係在副本準備，後出現的可靠輔助 subject 僅做有界單調補齊；revision／fingerprint 仍相符才一次發布。失敗、取消或過期不留部分設定。bootstrap 不持久化為第二份高程權威。一般 0 mm、第二層圍令 100 mm 可分開，型式材料保持空白，來源判讀／寬度另列工程資訊，不強制開窗或新增預設警告。
+
+初始支撐分區以可靠同高程正式 subjects pair 優先，缺拓樸才用既有全組 5° 與唯一 unit 投影；競爭、1 mm tie、方向鏈無法唯一歸屬就自行成區，不加距離／長度／重疊門檻。正式 accepted shared pair 是不可拆 initial unit，初始化不修復 pair 或放寬工程資格。已接受資料、刻意清空、舊 paused 缺值、requires_review、來源改內容未映射及 split／double 精確子身分均保護。重新辨識不重分既有構件；新 live 來源可獨立補齊。
+
+快取檢查包含目前辨識政策、用途、來源、高程與人工決策；舊政策重建而非復活舊設定。same-fingerprint Resume 由普通設定恢復；changed-content recovery 不猜補值。自動型式／區名避開只讀 Project 保留清冊，自訂碰撞沿原交接規則整筆拒絕；Append 保留既有清冊，Replace 使用本次清冊。completed Project Open／Save 不重新初始化，schema／Review version 不變。
+
+同根來源的多個角撐以既有 body／repair subject 各自確認，不用顯示編號分別。真正 subject 碰撞不可任選；舊 root 確認只在目前恰一個相符角撐且原簽章完全匹配時續用，不能擴散到 siblings。重排／改號及 same-fingerprint Resume 保留有效確認；工程內容變動或無精確子對應的 recovery 仍需重驗。
+
+### v2 分區預覽標註
+
+目前暫停分區標註：DXF Review、Main embedded／popout 及 PNG／JPEG 完整配置圖不產生自動區名、範圍線或端點短記號。標註 projection、分塊、排版與 renderer 核心保留，正常繪圖入口略過它們；沒有開關、顯示偏好或自動恢復條件。構件、編號、尺寸、來源文字、圖例、選取與成果依原條件顯示，不按文字內容刪除同名來源文字。
+
+初次、全圖、Main home 重建與圖片匯出沿正常內容 fit，保留一般 padding、等比例顯示及空畫面 fallback，不為標註再量測文字或增加留白。preserve-view、surface 切換與視野轉移契約維持，不因清理標註強制重設 current viewport。分區改名／改派、幾何或來源更新、篩選、focus、pan／zoom／resize、重開、Project 切換及 Pause／Resume 都不恢復標註；舊事件仍沿既有 generation／disposed guards 處理。
+
+Main 在原繪圖重建階段清理舊標註 artist／引用；Review 標註刷新只清專用 layer 與顯示快取，保留工程圖層與命中。正式分區設定仍可編輯、提交、保存、恢復及供計算使用；工程命令沿原交易產生應有影響，純預覽／匯出／顯示清理不改成果、驗證、dirty、Solver cache、Review 問題與確認。沒有 schema／資料遷移，DXF／Excel 輸出維持既有流程。
 
 ## 設計分區與型式（v1）
+
+以下保留 v1 相容資料及既有 Review adapter 語意；Main 進入新設定使用上節明確整理流程。
 
 所有新專案含手動建立都初始化空 v1，保存後不因清冊為空而省略。舊檔缺區塊時保持 legacy，不補型式或轉換材料；Main 隱藏管理入口，Review 新入口停用並說明原因，原編輯／匯入照常。存在但為 null、未知版本或矛盾引用的新區塊在採用前拒絕。
 

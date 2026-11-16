@@ -12,6 +12,23 @@ from dxf_import.review_workflow import DXFReviewWorkflow
 
 
 class DxfConstraintSourcePortTests(unittest.TestCase):
+    def test_v2_keeps_reliable_unreferenced_beam_and_corner_without_result(self):
+        from dataclasses import replace
+        from dxf_import.models import Beam, CornerBrace
+        from tests.test_dxf_member_elevations import result, workflow
+        from tests.test_dxf_elevation_relations import auxiliary
+        from dxf_import.member_elevations import elevation_identity
+        beam = auxiliary(Beam, 'BM1', (0., 0.), (1000., 0.))
+        corner = auxiliary(CornerBrace, 'CB1', (0., 0.), (1000., 1000.))
+        current = workflow(result(beams=(beam,), corner_braces=(corner,)))
+        rows, mapping = current.result.to_project_rows_with_mapping()
+        ids = {elevation_identity(role, member): 'stable-' + role
+               for role, member in (('beam', beam), ('corner_brace', corner))}
+        port = current.result.project_constraint_sources(current.serialize_review_state(), mapping, rows, auxiliary_ids=ids)
+        self.assertEqual(port['format_version'], 2)
+        self.assertEqual({source['member_id'] for source in port['sources']}, set(ids.values()))
+        self.assertEqual(port['fields'], [])
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)

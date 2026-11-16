@@ -1,0 +1,45 @@
+{
+  "product_unchanged": {
+    "dxf_import/dialog.py": "37e4c996fa53d71396dedf56e0ac0456f9198f4245f155e7fcc22d6efa01e61e",
+    "dxf_import/preview.py": "c27dccd261224189be6a340f060e72f4d534f6e8040056ddca31107711e4c6b1",
+    "dxf_import/preview_pan.py": "b4d010c2875861f3ed09bf4484c3e02344992a8e6473aaa8129a9595161ca44b"
+  },
+  "syntax_checked": [
+    "probe_dxf_preview_image_cache.py",
+    "dxf_preview_image_cache_experiment.py",
+    "probe_dxf_preview_image_fixtures.py",
+    "probe_dxf_preview_image_resources.py",
+    "benchmark_dxf_preview_image_cache.py"
+  ],
+  "local_links_checked": 163,
+  "tasks": {
+    "complete": 35,
+    "pending": 7
+  },
+  "rejected_prototype_sha256": "cc9ff22ef1482b05e2c1ad1e88351113a4f58d2f5a4f341c41782afdffe79444",
+  "failed_frame": {
+    "name": "fractional-ready",
+    "different_pixels": 329482,
+    "bbox": [
+      1,
+      1,
+      699,
+      500
+    ],
+    "hits_equal": true,
+    "hit_counts": [
+      0,
+      2,
+      0
+    ]
+  },
+  "image_timing_correctly_refused": true,
+  "timing_denial": "Image timing blocked: pixel/hit/fallback gates must pass for this exact prototype source",
+  "current_tool_hashes": {
+    "probe_dxf_preview_image_cache.py": "0ede502113657954f0c52505b6200e3740e72446df0920ce3ae6463018fe078a",
+    "dxf_preview_image_cache_experiment.py": "cc9ff22ef1482b05e2c1ad1e88351113a4f58d2f5a4f341c41782afdffe79444",
+    "probe_dxf_preview_image_fixtures.py": "4b989cd33208bbf565ead7a9827f692250193faa1c781196887d598671cf2a30",
+    "probe_dxf_preview_image_resources.py": "64b719f504e543f91bd0e2af453bbb97d40edcba91b15fe132486c43f80d1fcf",
+    "benchmark_dxf_preview_image_cache.py": "3382158515955de0a6dae8acf4294839eb0c80478e7ea09472dbac58e7c87b4f"
+  }
+}

@@ -1,0 +1,2567 @@
+{
+  "stage": "pixel_gate",
+  "rows": [
+    {
+      "name": "native-ready",
+      "different_pixels": 0,
+      "bbox": null,
+      "hits_equal": true,
+      "native_equal": true,
+      "reference_items": 1449,
+      "reference_viewable": true,
+      "actual_sha256": "dafdadd2378525b0718cfac1afc0a178f8d0e4d32dc60cb7c55f51b71bc38261",
+      "normal_sha256": "dafdadd2378525b0718cfac1afc0a178f8d0e4d32dc60cb7c55f51b71bc38261"
+    },
+    {
+      "name": "image-ready",
+      "different_pixels": 0,
+      "bbox": null,
+      "hits_equal": true,
+      "native_equal": null,
+      "reference_items": 1449,
+      "reference_viewable": true,
+      "actual_sha256": "dafdadd2378525b0718cfac1afc0a178f8d0e4d32dc60cb7c55f51b71bc38261",
+      "normal_sha256": "dafdadd2378525b0718cfac1afc0a178f8d0e4d32dc60cb7c55f51b71bc38261"
+    },
+    {
+      "name": "motion-2-1",
+      "different_pixels": 0,
+      "bbox": null,
+      "hits_equal": true,
+      "native_equal": null,
+      "reference_items": 1449,
+      "reference_viewable": true,
+      "actual_sha256": "516ca10aafde79fad0a17a9f4f74ce454367a835e9cae2befdba71ea72969e36",
+      "normal_sha256": "516ca10aafde79fad0a17a9f4f74ce454367a835e9cae2befdba71ea72969e36",
+      "fallback": null,
+      "full": 1
+    },
+    {
+      "name": "motion-4-2",
+      "different_pixels": 0,
+      "bbox": null,
+      "hits_equal": true,
+      "native_equal": null,
+      "reference_items": 1449,
+      "reference_viewable": true,
+      "actual_sha256": "bc13c62ab28ed1dc6ad93aad6d760bfd1c4a843008244b796c23fd7a6dbb3da7",
+      "normal_sha256": "bc13c62ab28ed1dc6ad93aad6d760bfd1c4a843008244b796c23fd7a6dbb3da7",
+      "fallback": null,
+      "full": 1
+    },
+    {
+      "name": "motion-0-0",
+      "different_pixels": 0,
+      "bbox": null,
+      "hits_equal": true,
+      "native_equal": null,
+      "reference_items": 1449,
+      "reference_viewable": true,
+      "actual_sha256": "dafdadd2378525b0718cfac1afc0a178f8d0e4d32dc60cb7c55f51b71bc38261",
+      "normal_sha256": "dafdadd2378525b0718cfac1afc0a178f8d0e4d32dc60cb7c55f51b71bc38261",
+      "fallback": null,
+      "full": 1
+    },
+    {
+      "name": "motion-0.5-0.5",
+      "different_pixels": 0,
+      "bbox": null,
+      "hits_equal": true,
+      "native_equal": true,
+      "reference_items": 1449,
+      "reference_viewable": true,
+      "actual_sha256": "83c7dbd0a35ee6f85c106d719cc73f78221936cd5d17cde74d8fd419d5bbd9fc",
+      "normal_sha256": "83c7dbd0a35ee6f85c106d719cc73f78221936cd5d17cde74d8fd419d5bbd9fc",
+      "fallback": "fractional_pixel",
+      "full": 1
+    },
+    {
+      "name": "motion-1200-300",
+      "different_pixels": 0,
+      "bbox": null,
+      "hits_equal": true,
+      "native_equal": true,
+      "reference_items": 14,
+      "reference_viewable": true,
+      "actual_sha256": "451759d866034cced3e2ac00ca8fba9a19a4343c536e0e789083d5c9010eee83",
+      "normal_sha256": "451759d866034cced3e2ac00ca8fba9a19a4343c536e0e789083d5c9010eee83",
+      "fallback": "coverage",
+      "full": 1
+    }
+  ],
+  "prototype_sha256": "8f4bdc93958c935654684d4fcb3c1161d5329bcf74bdba8e4f2d01888f23010f",
+  "capture_sha256": "0ede502113657954f0c52505b6200e3740e72446df0920ce3ae6463018fe078a",
+  "timing_gate": "not_run",
+  "later_fixture_gates": "not_run",
+  "native_baseline_equal": true,
+  "preparation": {
+    "captured_items": 1435,
+    "buffer": [
+      1200,
+      720
+    ],
+    "held_surfaces": 1,
+    "max_held_cache_surfaces": 2,
+    "stages": {
+      "clone_ms": 232.17299999669194,
+      "warm_map_and_paint_ms": 112.51080001238734,
+      "offscreen_move_drain_ms": 3.3921999856829643,
+      "capture_ms": 22.95020001474768,
+      "photo_upload_ms": 12.358000036329031,
+      "install_ms": 20.599199924618006,
+      "presentation_drain_ms": 50.1446999842301,
+      "total_ms": 454.9530000658706
+    },
+    "native_photo_bytes_lower_bound": 3456000
+  },
+  "image_ready_equal": true,
+  "continuous": {
+    "disposition": "continuous_pass",
+    "rows": [
+      {
+        "name": "sustained-reverse-ready",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "sustained-reverse-1",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": {
+          "captured_items": 1435,
+          "buffer": [
+            1200,
+            720
+          ],
+          "held_surfaces": 1,
+          "max_held_cache_surfaces": 2,
+          "stages": {
+            "clone_ms": 387.66789995133877,
+            "warm_map_and_paint_ms": 148.22229999117553,
+            "offscreen_move_drain_ms": 4.26099996548146,
+            "capture_ms": 33.31829991657287,
+            "photo_upload_ms": 6.5385999623686075,
+            "install_ms": 27.738000033423305,
+            "presentation_drain_ms": 71.81610004045069,
+            "total_ms": 680.7113999966532
+          },
+          "native_photo_bytes_lower_bound": 3456000,
+          "extra_working_set": 6307840,
+          "accepted": true
+        }
+      },
+      {
+        "name": "sustained-reverse-2",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-3",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-4",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-5",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-6",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-7",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-8",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-9",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-10",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-11",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-12",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-13",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-14",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-15",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-16",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-17",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-18",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-19",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-20",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-21",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-22",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-23",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-24",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-25",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-26",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-27",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-28",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-29",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-30",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-31",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-32",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-33",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-34",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-35",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-36",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-37",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-38",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-39",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-40",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-41",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-42",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": true,
+        "fallback": null,
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "sustained-reverse-release",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "fractional-ready",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "fractional-1",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "fractional_pixel",
+        "full": 0,
+        "preparation": {
+          "captured_items": 1435,
+          "buffer": [
+            1200,
+            720
+          ],
+          "held_surfaces": 1,
+          "max_held_cache_surfaces": 2,
+          "stages": {
+            "clone_ms": 232.9433000413701,
+            "warm_map_and_paint_ms": 104.53349992167205,
+            "offscreen_move_drain_ms": 3.208399983122945,
+            "capture_ms": 17.221300047822297,
+            "photo_upload_ms": 4.177000024355948,
+            "install_ms": 20.969799952581525,
+            "presentation_drain_ms": 50.084899994544685,
+            "total_ms": 434.0514000505209
+          },
+          "native_photo_bytes_lower_bound": 3456000,
+          "extra_working_set": 6860800,
+          "accepted": true
+        }
+      },
+      {
+        "name": "fractional-2",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "fractional-release",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "recenter-reverse-ready",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          55,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "recenter-reverse-1",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          56,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "mask_changed",
+        "full": 0,
+        "preparation": {
+          "captured_items": 351,
+          "buffer": [
+            1200,
+            720
+          ],
+          "held_surfaces": 1,
+          "max_held_cache_surfaces": 2,
+          "stages": {
+            "clone_ms": 93.09470001608133,
+            "warm_map_and_paint_ms": 40.209800004959106,
+            "offscreen_move_drain_ms": 6.483700009994209,
+            "capture_ms": 26.939600007608533,
+            "photo_upload_ms": 7.972800056450069,
+            "install_ms": 18.285400001332164,
+            "presentation_drain_ms": 28.192900004796684,
+            "total_ms": 222.60580002330244
+          },
+          "native_photo_bytes_lower_bound": 3456000,
+          "extra_working_set": 6049792,
+          "accepted": true
+        }
+      },
+      {
+        "name": "recenter-reverse-2",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          58,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-3",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          60,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-4",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          56,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-5",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          55,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-6",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          55,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 1,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-7",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          56,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "mask_changed",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-8",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          56,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-9",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          60,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-10",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          52,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 1,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-11",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          48,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "mask_changed",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-12",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          42,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-13",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          43,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-14",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          38,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-15",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          41,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 1,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-16",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          38,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "mask_changed",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-17",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          37,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-18",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          37,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-19",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          38,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-20",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          38,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-21",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          39,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 1,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-22",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          38,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "mask_changed",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-23",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          38,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-24",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          37,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-25",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          37,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 1,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-26",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          38,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "mask_changed",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-27",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          41,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-28",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          38,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-29",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          43,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-30",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          42,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-31",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          48,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 1,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-32",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          52,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "mask_changed",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-33",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          60,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-34",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          56,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-35",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          56,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-36",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          55,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-37",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          55,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 1,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-38",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          56,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "mask_changed",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-39",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          60,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-40",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          58,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-41",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          56,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-42",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          55,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "recenter-reverse-release",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          55,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "dense-ready",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          9,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "dense-1",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          14,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "mask_changed",
+        "full": 0,
+        "preparation": {
+          "captured_items": 49,
+          "buffer": [
+            1200,
+            720
+          ],
+          "held_surfaces": 1,
+          "max_held_cache_surfaces": 2,
+          "stages": {
+            "clone_ms": 19.02839995454997,
+            "warm_map_and_paint_ms": 13.036400079727173,
+            "offscreen_move_drain_ms": 3.209700109437108,
+            "capture_ms": 22.72789995186031,
+            "photo_upload_ms": 5.192700074985623,
+            "install_ms": 10.116400080733001,
+            "presentation_drain_ms": 7.4764000019058585,
+            "total_ms": 81.67300000786781
+          },
+          "native_photo_bytes_lower_bound": 3456000,
+          "extra_working_set": 6049792,
+          "accepted": true
+        }
+      },
+      {
+        "name": "dense-2",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          15,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 1,
+        "preparation": null
+      },
+      {
+        "name": "dense-3",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          27,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "mask_changed",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "dense-release",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          27,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "large-jump-ready",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          55,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "large-jump-1",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          10,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "coverage",
+        "full": 1,
+        "preparation": {
+          "captured_items": 351,
+          "buffer": [
+            1200,
+            720
+          ],
+          "held_surfaces": 1,
+          "max_held_cache_surfaces": 2,
+          "stages": {
+            "clone_ms": 70.84339996799827,
+            "warm_map_and_paint_ms": 30.862699961289763,
+            "offscreen_move_drain_ms": 3.3264000667259097,
+            "capture_ms": 19.91140004247427,
+            "photo_upload_ms": 5.393599974922836,
+            "install_ms": 11.883600032888353,
+            "presentation_drain_ms": 16.105299931950867,
+            "total_ms": 159.24349997658283
+          },
+          "native_photo_bytes_lower_bound": 3456000,
+          "extra_working_set": 6049792,
+          "accepted": true
+        }
+      },
+      {
+        "name": "large-jump-2",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          0,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "coverage",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "large-jump-3",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          0,
+          0,
+          0
+        ],
+        "image_used": false,
+        "fallback": "already_dropped",
+        "full": 0,
+        "preparation": null
+      },
+      {
+        "name": "large-jump-release",
+        "different_pixels": 0,
+        "bbox": null,
+        "hits_equal": true,
+        "hit_counts": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "managed": true,
+    "manager_records": [
+      {
+        "path": "sustained-reverse",
+        "preparations": [
+          {
+            "captured_items": 1435,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 387.66789995133877,
+              "warm_map_and_paint_ms": 148.22229999117553,
+              "offscreen_move_drain_ms": 4.26099996548146,
+              "capture_ms": 33.31829991657287,
+              "photo_upload_ms": 6.5385999623686075,
+              "install_ms": 27.738000033423305,
+              "presentation_drain_ms": 71.81610004045069,
+              "total_ms": 680.7113999966532
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6307840,
+            "accepted": true
+          },
+          {
+            "captured_items": 1435,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 253.5621999995783,
+              "warm_map_and_paint_ms": 109.11900002975017,
+              "offscreen_move_drain_ms": 3.3520000288262963,
+              "capture_ms": 23.729100008495152,
+              "photo_upload_ms": 4.980499972589314,
+              "install_ms": 20.840000011958182,
+              "presentation_drain_ms": 53.90210007317364,
+              "total_ms": 470.32630001194775
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6311936,
+            "accepted": true
+          }
+        ],
+        "motions": [
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": true,
+            "fallback": null
+          },
+          {
+            "image_used": false,
+            "fallback": "force_full"
+          }
+        ]
+      },
+      {
+        "path": "fractional",
+        "preparations": [
+          {
+            "captured_items": 1435,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 232.9433000413701,
+              "warm_map_and_paint_ms": 104.53349992167205,
+              "offscreen_move_drain_ms": 3.208399983122945,
+              "capture_ms": 17.221300047822297,
+              "photo_upload_ms": 4.177000024355948,
+              "install_ms": 20.969799952581525,
+              "presentation_drain_ms": 50.084899994544685,
+              "total_ms": 434.0514000505209
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6860800,
+            "accepted": true
+          },
+          {
+            "captured_items": 1435,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 261.08550000935793,
+              "warm_map_and_paint_ms": 116.95159994997084,
+              "offscreen_move_drain_ms": 3.4124000230804086,
+              "capture_ms": 22.39330008160323,
+              "photo_upload_ms": 5.967800039798021,
+              "install_ms": 23.240499896928668,
+              "presentation_drain_ms": 55.92620000243187,
+              "total_ms": 490.1530999923125
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6049792,
+            "accepted": true
+          }
+        ],
+        "motions": [
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "force_full"
+          }
+        ]
+      },
+      {
+        "path": "recenter-reverse",
+        "preparations": [
+          {
+            "captured_items": 351,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 93.09470001608133,
+              "warm_map_and_paint_ms": 40.209800004959106,
+              "offscreen_move_drain_ms": 6.483700009994209,
+              "capture_ms": 26.939600007608533,
+              "photo_upload_ms": 7.972800056450069,
+              "install_ms": 18.285400001332164,
+              "presentation_drain_ms": 28.192900004796684,
+              "total_ms": 222.60580002330244
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6049792,
+            "accepted": true
+          },
+          {
+            "captured_items": 348,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 78.63310002721846,
+              "warm_map_and_paint_ms": 36.95149999111891,
+              "offscreen_move_drain_ms": 3.8415000308305025,
+              "capture_ms": 21.54420001897961,
+              "photo_upload_ms": 5.37840009201318,
+              "install_ms": 13.073200010694563,
+              "presentation_drain_ms": 18.11130007263273,
+              "total_ms": 178.51590004283935
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6049792,
+            "accepted": true
+          },
+          {
+            "captured_items": 348,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 66.1229999968782,
+              "warm_map_and_paint_ms": 31.010900042019784,
+              "offscreen_move_drain_ms": 3.0672999564558268,
+              "capture_ms": 16.048300080001354,
+              "photo_upload_ms": 4.569399985484779,
+              "install_ms": 12.086600065231323,
+              "presentation_drain_ms": 15.702500008046627,
+              "total_ms": 149.58329999353737
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6049792,
+            "accepted": true
+          },
+          {
+            "captured_items": 316,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 62.09949997719377,
+              "warm_map_and_paint_ms": 38.446999969892204,
+              "offscreen_move_drain_ms": 3.5744999768212438,
+              "capture_ms": 18.115999992005527,
+              "photo_upload_ms": 5.387899931520224,
+              "install_ms": 11.845300090499222,
+              "presentation_drain_ms": 13.024400104768574,
+              "total_ms": 153.50369992665946
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6049792,
+            "accepted": true
+          },
+          {
+            "captured_items": 303,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 61.97540007997304,
+              "warm_map_and_paint_ms": 31.53589996509254,
+              "offscreen_move_drain_ms": 3.030099906027317,
+              "capture_ms": 17.85360008943826,
+              "photo_upload_ms": 5.564199993386865,
+              "install_ms": 12.637900072149932,
+              "presentation_drain_ms": 15.392599976621568,
+              "total_ms": 148.98709999397397
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6049792,
+            "accepted": true
+          },
+          {
+            "captured_items": 300,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 68.45610006712377,
+              "warm_map_and_paint_ms": 34.139700001105666,
+              "offscreen_move_drain_ms": 7.439800072461367,
+              "capture_ms": 25.56209999602288,
+              "photo_upload_ms": 6.445799954235554,
+              "install_ms": 14.525300008244812,
+              "presentation_drain_ms": 16.241599922068417,
+              "total_ms": 173.94240002613515
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6049792,
+            "accepted": true
+          },
+          {
+            "captured_items": 310,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 70.82870008889586,
+              "warm_map_and_paint_ms": 32.99700003117323,
+              "offscreen_move_drain_ms": 4.08630003221333,
+              "capture_ms": 32.81170001719147,
+              "photo_upload_ms": 6.993800052441657,
+              "install_ms": 15.104399994015694,
+              "presentation_drain_ms": 19.704099977388978,
+              "total_ms": 183.63820004742593
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6049792,
+            "accepted": true
+          },
+          {
+            "captured_items": 350,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 69.8892999207601,
+              "warm_map_and_paint_ms": 31.982299988158047,
+              "offscreen_move_drain_ms": 3.709200071170926,
+              "capture_ms": 21.185099962167442,
+              "photo_upload_ms": 4.962800070643425,
+              "install_ms": 11.665500001981854,
+              "presentation_drain_ms": 15.91990003362298,
+              "total_ms": 160.41729995049536
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6049792,
+            "accepted": true
+          },
+          {
+            "captured_items": 351,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 74.52819996979088,
+              "warm_map_and_paint_ms": 33.11720001511276,
+              "offscreen_move_drain_ms": 4.520800081081688,
+              "capture_ms": 24.986499920487404,
+              "photo_upload_ms": 4.715299932286143,
+              "install_ms": 11.673000059090555,
+              "presentation_drain_ms": 14.881800045259297,
+              "total_ms": 169.3570000352338
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6049792,
+            "accepted": true
+          }
+        ],
+        "motions": [
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "force_full"
+          }
+        ]
+      },
+      {
+        "path": "dense",
+        "preparations": [
+          {
+            "captured_items": 49,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 19.02839995454997,
+              "warm_map_and_paint_ms": 13.036400079727173,
+              "offscreen_move_drain_ms": 3.209700109437108,
+              "capture_ms": 22.72789995186031,
+              "photo_upload_ms": 5.192700074985623,
+              "install_ms": 10.116400080733001,
+              "presentation_drain_ms": 7.4764000019058585,
+              "total_ms": 81.67300000786781
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6049792,
+            "accepted": true
+          },
+          {
+            "captured_items": 90,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 28.862299979664385,
+              "warm_map_and_paint_ms": 17.589400056749582,
+              "offscreen_move_drain_ms": 6.408099899999797,
+              "capture_ms": 23.30290002282709,
+              "photo_upload_ms": 5.158300045877695,
+              "install_ms": 10.133599978871644,
+              "presentation_drain_ms": 7.475399994291365,
+              "total_ms": 99.90200004540384
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6049792,
+            "accepted": true
+          },
+          {
+            "captured_items": 131,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 34.743100055493414,
+              "warm_map_and_paint_ms": 19.289399962872267,
+              "offscreen_move_drain_ms": 4.201699979603291,
+              "capture_ms": 31.549899955280125,
+              "photo_upload_ms": 6.557899992913008,
+              "install_ms": 14.15529998484999,
+              "presentation_drain_ms": 11.334900045767426,
+              "total_ms": 122.81049997545779
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6049792,
+            "accepted": true
+          }
+        ],
+        "motions": [
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "force_full"
+          }
+        ]
+      },
+      {
+        "path": "large-jump",
+        "preparations": [
+          {
+            "captured_items": 351,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 70.84339996799827,
+              "warm_map_and_paint_ms": 30.862699961289763,
+              "offscreen_move_drain_ms": 3.3264000667259097,
+              "capture_ms": 19.91140004247427,
+              "photo_upload_ms": 5.393599974922836,
+              "install_ms": 11.883600032888353,
+              "presentation_drain_ms": 16.105299931950867,
+              "total_ms": 159.24349997658283
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6049792,
+            "accepted": true
+          },
+          {
+            "captured_items": 90,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 30.137800029478967,
+              "warm_map_and_paint_ms": 16.00860001053661,
+              "offscreen_move_drain_ms": 3.3608999801799655,
+              "capture_ms": 32.63700008392334,
+              "photo_upload_ms": 5.301999975927174,
+              "install_ms": 10.762699996121228,
+              "presentation_drain_ms": 12.977099977433681,
+              "total_ms": 112.10090003442019
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6049792,
+            "accepted": true
+          },
+          {
+            "captured_items": 0,
+            "buffer": [
+              1200,
+              720
+            ],
+            "held_surfaces": 1,
+            "max_held_cache_surfaces": 2,
+            "stages": {
+              "clone_ms": 12.999200029298663,
+              "warm_map_and_paint_ms": 5.924300057813525,
+              "offscreen_move_drain_ms": 3.577299998141825,
+              "capture_ms": 18.288199906237423,
+              "photo_upload_ms": 6.473600049503148,
+              "install_ms": 13.982900069095194,
+              "presentation_drain_ms": 4.78829990606755,
+              "total_ms": 67.04770005308092
+            },
+            "native_photo_bytes_lower_bound": 3456000,
+            "extra_working_set": 6049792,
+            "accepted": true
+          }
+        ],
+        "motions": [
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "no_cache"
+          },
+          {
+            "image_used": false,
+            "fallback": "force_full"
+          }
+        ]
+      }
+    ]
+  },
+  "disposition": "continuous_pass",
+  "resources_after_cleanup": {
+    "gdi": 38,
+    "user": 217
+  }
+}

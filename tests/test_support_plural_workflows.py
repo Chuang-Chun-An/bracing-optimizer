@@ -104,7 +104,7 @@ class PluralPersistenceTests(unittest.TestCase):
             loaded = ProjectService().load_project(destination)
             results = loaded.hydrated_project.project_results
             self.assertEqual(len(results.plan_records), 2)
-            self.assertEqual(loaded.payload["schema_version"], 5)
+            self.assertEqual(loaded.payload["schema_version"], 6)
             self.assertTrue(all(record.pieces == tuple(PIECES) for record in results.plan_records.values()))
             self.assertTrue(all(verdict["state"] == "pending" for verdict in results.current_validation["plans"].values()))
             details = results.collect_visible_material_details()

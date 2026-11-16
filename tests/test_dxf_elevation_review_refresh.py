@@ -68,20 +68,12 @@ class ElevationReviewRefreshGuiTests(unittest.TestCase):
         self.assertEqual(dialog.selected_member_id, identifier)
 
     def apply_brace_group(self, value):
-        self.dialog._open_elevation_settings()
-        widgets = tuple(self.descendants(self.dialog.elevation_settings_window))
-        checkbox = next(w for w in widgets if isinstance(w, ttk.Checkbutton)
-                        and str(w.cget('text')) == '斜撐')
-        row = checkbox.grid_info()['row']
-        entry = next(w for w in checkbox.master.winfo_children()
-                     if isinstance(w, ttk.Entry) and w.grid_info().get('row') == row)
-        checkbox.invoke()
-        entry.delete(0, 'end')
-        entry.insert(0, value)
-        next(w for w in widgets if isinstance(w, ttk.Button)
-             and str(w.cget('text')) == '套用').invoke()
+        # Retain the legacy geometry-refresh regression through its old workflow
+        # contract; the retired four-group user interface has no entry point.
+        self.assertFalse(hasattr(self.dialog, '_open_elevation_settings'))
+        self.dialog.review_workflow.set_elevation_groups({'brace': value})
+        self.dialog._refresh_result_views()
         self.root.update()
-        self.assertIsNone(self.dialog.elevation_settings_window)
         self.assertFalse(self.callback_errors)
 
     def error_codes(self):
@@ -102,10 +94,10 @@ class ElevationReviewRefreshGuiTests(unittest.TestCase):
         self.select_member('W1')
         self.assert_current_detail('W1', ())
         self.apply_brace_group('-1')
-        self.assertEqual(self.error_codes().count('WALER_CONTACT_FACE_UNRESOLVED'), 2)
+        self.assertEqual(self.error_codes().count('WALER_CONTACT_FACE_UNRESOLVED'), 0)
         self.assertEqual(self.error_codes().count('BRACE_NOT_CONNECTED'), 16)
-        self.assert_current_detail('W1', ('WALER_CONTACT_FACE_UNRESOLVED',))
-        self.assertEqual(self.dialog._member_issue_levels()['W1'], 'error')
+        self.assert_current_detail('W1', ())
+        self.assertNotIn('W1', self.dialog._member_issue_levels())
         self.select_member('B1')
         self.assert_current_detail('B1', ('BRACE_NOT_CONNECTED',))
         self.apply_brace_group('0')
@@ -163,10 +155,7 @@ class ElevationSourceReviewRefreshGuiTests(unittest.TestCase):
         dialog.member_tree.event_generate('<<TreeviewSelect>>')
         root.update()
         self.assertEqual(len(dialog.result.walers), 3)
-        dialog._open_elevation_settings()
-        widgets = tuple(ElevationReviewRefreshGuiTests.descendants(dialog.elevation_settings_window))
-        self.assertFalse(any(isinstance(widget, (ttk.LabelFrame, ttk.Combobox)) for widget in widgets))
-        dialog._close_settings_window('elevation_settings_window')
+        self.assertFalse(hasattr(dialog, '_open_elevation_settings'))
         dialog.center_elevation_var.set('-2')
         dialog._commit_review_member_elevation()
         root.update()

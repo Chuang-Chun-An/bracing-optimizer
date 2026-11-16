@@ -1,0 +1,20 @@
+{
+  "command": [
+    "C:\\Users\\ChunAn\\support_distribution_uv\\.venv\\Scripts\\python.exe",
+    "-B",
+    "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\diagnostic-inventory-review-20261116\\run_probe.py",
+    "waler-contact",
+    "test_dxf_waler_contact_face_recognition",
+    "test_dxf_initial_design_settings"
+  ],
+  "test_names": [
+    "test_dxf_waler_contact_face_recognition",
+    "test_dxf_initial_design_settings"
+  ],
+  "tests_run": 108,
+  "passed": 108,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "returncode": 0
+}

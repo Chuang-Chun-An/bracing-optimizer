@@ -23,6 +23,12 @@ from bracing_optimizer.application.project_service import ProjectService
 
 
 class MaterialSpecSettingsTests(unittest.TestCase):
+    def test_form_definition_usages_expand_without_expanding_inventory_usages(self):
+        app = SupportInputApp.__new__(SupportInputApp)
+        self.assertEqual(app._cell_editor_options("material_specs", "Usage", 0),
+                         (("支撐", "圍令", "斜撐", "角撐", "托梁"), "readonly"))
+        self.assertEqual(app._cell_editor_options("inventory", "Usage", 0), (("支撐", "圍令"), "readonly"))
+
     class FakeTree:
         def __init__(self, selection=()):
             self.values = {}

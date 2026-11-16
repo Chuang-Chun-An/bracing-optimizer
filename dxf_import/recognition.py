@@ -8,6 +8,9 @@ import copy
 import math
 from typing import Any, Mapping, MutableMapping, Sequence
 
+from .double_waler_models import DoubleWalerMember
+from .waler_identity import WalerSubjectKey, waler_reference_identity
+
 from .block_member_recognition import (
     BlockMemberPrimitive,
     BlockMemberRecognitionInput,
@@ -65,15 +68,21 @@ from .corner_brace_recognition import (
     build_corner_brace_body_hypotheses,
     select_corner_brace_body_outcome,
 )
+from .corner_brace_end_plate_ownership import (
+    EndPlateOwnershipAssessment,
+    classify_corner_brace_end_plates,
+)
 from .waler_contact_face import (
     BraceTerminalVerdict,
     MemberGeometryFacts,
+    NUMERICAL_GEOMETRY_PRECISION_MM,
     TerminalIdentityState,
     WalerContactResolution,
     WalerEnvelopeFacts,
     WalerEnvelopeStatus,
     build_brace_terminal_verdicts,
     build_member_terminal_evidence,
+    build_planar_side_evidence,
     extract_waler_envelope_facts,
     find_significant_waler_overlaps,
     find_waler_overlap_competitions,
@@ -162,6 +171,12 @@ class _Candidate:
     ] = ()
     corner_brace_occluding_lines: tuple[tuple[Point, Point], ...] = ()
     corner_brace_body_resolution: str = "unique"
+    corner_brace_end_plate_ownership: EndPlateOwnershipAssessment | None = None
+    split_subject: WalerSubjectKey | None = None
+    double_waler: DoubleWalerMember | None = None
+    selected_waler_subjects: tuple[WalerSubjectKey, ...] = ()
+    waler_terminal_subjects: tuple[tuple[str, WalerSubjectKey | None], ...] = ()
+    waler_engineering_line_authority: str = "automatic"
 
 
 @dataclass(frozen=True)
@@ -405,6 +420,18 @@ def _route_component_like_member_block_with(
             ),
             waler_intersections=outcome.waler_intersections,
         )
+        if waler_context and outcome.selected_waler_source_handles:
+            roots, subjects = [], []
+            for handles, point in zip(outcome.selected_waler_source_handles, outcome.waler_intersections):
+                matches = tuple(reference for reference in waler_context
+                                if reference.source_handles == handles
+                                and _segment_distance(point, *reference.reference_segment) <= NUMERICAL_GEOMETRY_PRECISION_MM)
+                if len(matches) == 1 and matches[0].waler_subject is not None:
+                    subjects.append(matches[0].waler_subject)
+                else:
+                    roots.append(handles)
+            candidate.selected_waler_source_handles = tuple(roots)
+            candidate.selected_waler_subjects = tuple(subjects)
         return _BlockMemberRouteResult(True, candidate)
 
     member_label = "支撐" if group.role == "strut" else "斜撐"
@@ -924,7 +951,11 @@ def _corner_brace_candidates_from_group(
         tuple(sources),
         tolerances,
     )
-    selected, ambiguous = select_corner_brace_body_outcome(bodies)
+    ownership = classify_corner_brace_end_plates(
+        group.key, tuple(sorted(group.handles)), tuple(sources), bodies,
+    )
+    eligible_bodies = ownership.retained_bodies
+    selected, ambiguous = select_corner_brace_body_outcome(eligible_bodies)
     body_messages: list[ValidationMessage] = []
     if not selected:
         reason = (
@@ -938,7 +969,7 @@ def _corner_brace_candidates_from_group(
                 "CORNER_BRACE_BODY_UNRESOLVED",
                 (
                     "角撐本體無法唯一辨識；"
-                    f"body_hypothesis_count={len(bodies)}；"
+                    f"body_hypothesis_count={len(eligible_bodies)}；"
                     f"reason={reason}。"
                 ),
                 "corner_brace",
@@ -947,7 +978,7 @@ def _corner_brace_candidates_from_group(
         ]
         if not ambiguous:
             return [], body_messages
-        selected = bodies
+        selected = eligible_bodies
 
     source_points = tuple(
         dict.fromkeys(
@@ -1017,6 +1048,7 @@ def _corner_brace_candidates_from_group(
                     f"terminal_plate_count={len(body.terminal_plate_evidence)}",
                 ),
                 corner_brace_body_evidence=body,
+                corner_brace_end_plate_ownership=ownership,
                 corner_brace_occluding_lines=occluding_lines,
                 corner_brace_body_resolution=(
                     "multiple" if ambiguous else "unique"
@@ -1442,6 +1474,16 @@ def _characterize_waler_candidate_envelope(
 ) -> list[ValidationMessage]:
     """Attach pre-collapse Waler envelope facts without selecting contact side."""
 
+    if (candidate.recognition_method in {"loose_line_symmetry", "loose_line_widest", "double_waler_symmetry"}
+            and len(candidate.waler_envelope_facts) == 1
+            and candidate.waler_envelope_facts[0].provenance_kind == candidate.recognition_method):
+        # Only the dedicated recognizer can qualify unclosed loose rails. Do not
+        # run general contour recovery or invent end caps for these proven facts.
+        candidate.waler_source_width_state, candidate.source_width = _waler_source_width_assessment(
+            candidate.waler_envelope_facts, tolerances,
+        )
+        return []
+
     raw_segments = tuple(
         segment
         for primitive in group.primitives
@@ -1566,6 +1608,8 @@ def _deduplicate_candidates(
             "waler_source_topology_recovery": 2.5,
             "parallel_edges_midline": 2,
             "existing_centerline": 1,
+            "loose_line_symmetry": -1,
+            "loose_line_widest": -1,
         }
         if role == "waler"
         else {
@@ -1597,8 +1641,7 @@ def _deduplicate_candidates(
             (
                 item
                 for item in kept
-                if (elevation_context is None or elevation_context.can_consolidate(role, item, candidate))
-                and not (
+                if not (
                     BIM_BLOCK_WHOLE_AXIS_METHOD
                     in {item.recognition_method, candidate.recognition_method}
                     and item.source_keys.isdisjoint(candidate.source_keys)
@@ -1617,11 +1660,27 @@ def _deduplicate_candidates(
                         tolerances.duplicate_tolerance_mm,
                     )
                 )
+                and (elevation_context is None or elevation_context.can_deduplicate(role, item, candidate))
             ),
             None,
         )
         if duplicate is None:
             kept.append(candidate)
+            continue
+        if (role == "waler" and candidate.recognition_method in {"loose_line_symmetry", "loose_line_widest"}
+                and duplicate.recognition_method not in {"loose_line_symmetry", "loose_line_widest"}
+                and duplicate.recognition_method != "hatch_rc_outline_axis"
+                and duplicate.source_keys.isdisjoint(candidate.source_keys)):
+            # A newly qualified loose alternative cannot grow a prepared root /
+            # POLYLINE source or replace its higher-authority envelope facts.
+            # Preserve every loose source as an explicit unresolved alternative.
+            # HATCH retains its existing claim / cross-layer evidence-dedup
+            # contract; it is not a prepared block source.
+            messages.append(ValidationMessage(
+                "error", "WALER_LOOSE_SOURCE_AUTHORITY_UNRESOLVED",
+                "散線候選與既有完整來源重合；保留原完整構件與來源，散線待人工處理。",
+                "waler", tuple(sorted(candidate.handles)),
+            ))
             continue
         duplicate.elevation_sources = tuple(dict.fromkeys((
             *duplicate.elevation_sources, *candidate.elevation_sources,
@@ -1675,18 +1734,20 @@ def _apply_terminal_resolutions(
     """Atomically update staged Waler faces and related member terminals."""
 
     resolution_by_identity = {
-        _normalized_source_identity(item.source_handles): item
+        waler_reference_identity(item.source_handles, item.waler_subject): item
         for item in resolutions
     }
     for candidate in candidates_by_role.get("waler", ()):
         candidate.waler_contact_face_state = "provisional"
-        identity = _normalized_source_identity(candidate.handles)
+        candidate.waler_engineering_line_authority = "automatic"
+        identity = waler_reference_identity(tuple(candidate.handles), candidate.split_subject)
         resolution = resolution_by_identity.get(identity)
         if resolution is None:
             continue
         candidate.start, candidate.end = resolution.selected_face
         candidate.centerline_computed = False
-        candidate.waler_contact_face_state = "formal"
+        candidate.waler_contact_face_state = resolution.contact_face_state
+        candidate.waler_engineering_line_authority = resolution.engineering_line_authority
 
     evidence_by_member: dict[
         tuple[str, tuple[str, ...]], list[Any]
@@ -1709,7 +1770,7 @@ def _apply_terminal_resolutions(
         resolved_evidence = tuple(
             item
             for item in evidence
-            if _normalized_source_identity(item.waler_source_handles)
+            if waler_reference_identity(item.waler_source_handles, item.waler_subject)
             in resolution_by_identity
         )
         candidate.waler_terminal_source_handles = tuple(
@@ -1722,6 +1783,7 @@ def _apply_terminal_resolutions(
                 for item in resolved_evidence
             )
         )
+        candidate.waler_terminal_subjects = tuple((item.terminal_name, item.waler_subject) for item in resolved_evidence)
         source_axis = candidate.recognized_axis or (
             candidate.start,
             candidate.end,
@@ -1733,7 +1795,7 @@ def _apply_terminal_resolutions(
         failed = False
         for item in evidence:
             resolution = resolution_by_identity.get(
-                _normalized_source_identity(item.waler_source_handles)
+                waler_reference_identity(item.waler_source_handles, item.waler_subject)
             )
             if resolution is None:
                 failed = True
@@ -1820,6 +1882,7 @@ def _apply_terminal_resolutions(
         assert verdict.formal_axis is not None
         candidate.start, candidate.end = verdict.formal_axis
         candidate.waler_terminal_source_handles = verdict.terminal_source_handles
+        candidate.waler_terminal_subjects = verdict.terminal_subjects
         candidate.waler_intersections = tuple(
             point for _terminal_name, point in verdict.terminal_points
         )
@@ -1831,6 +1894,7 @@ def _resolve_waler_contact_geometry(
     tolerances: GeometryTolerances,
     *,
     elevation_context=None,
+    double_waler_state=None,
 ) -> list[ValidationMessage]:
     """Stage terminal topology, contact resolution, and canonical geometry."""
 
@@ -1851,6 +1915,7 @@ def _resolve_waler_contact_geometry(
                 else ()
             ),
             allow_axis_extension=True,
+            selected_waler_subjects=(candidate.selected_waler_subjects if role == "strut" else ()),
         )
         for role in ("strut", "brace")
         for candidate in candidates_by_role.get(role, ())
@@ -1870,6 +1935,7 @@ def _resolve_waler_contact_geometry(
                 waler_source_handles=_normalized_source_identity(
                     item.waler_source_handles
                 ),
+                waler_subject=item.waler_subject,
             )
             for item in topology.unique_evidence
             if item.member_role == "strut"
@@ -1903,11 +1969,20 @@ def _resolve_waler_contact_geometry(
                 ),
             )
         )
+    planar_side = build_planar_side_evidence(
+        member_facts, envelope_facts, topology, tolerances,
+        eligible_relation=(None if elevation_context is None else
+                           lambda member, waler: elevation_context.compatible(member.role, member, "waler", waler)),
+    )
     contact = resolve_waler_contact_faces(
         envelope_facts,
-        topology.evidence,
+        planar_side.evidence,
         tolerances,
     )
+    from .double_waler_contacts import resolve_double_waler_contact_permissions
+    from .double_waler_models import DoubleWalerState
+    contact = resolve_double_waler_contact_permissions(
+        envelope_facts, topology, contact, double_waler_state or DoubleWalerState(), tolerances)
     brace_verdicts = build_brace_terminal_verdicts(
         member_facts,
         topology,
@@ -2146,6 +2221,7 @@ def _build_waler_span_context(
                 source_handles=source_handles,
                 reference_segment=reference_segment,
                 boundary_segments=tuple(candidate.boundary_lines),
+                waler_subject=candidate.split_subject,
             )
         )
     return tuple(

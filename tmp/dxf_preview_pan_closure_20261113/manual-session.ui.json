@@ -1,0 +1,19 @@
+{
+  "main_geometry": "1180x816+178+0",
+  "main_maximized": false,
+  "preview_geometry": "1016x782+80+80",
+  "show_source": true,
+  "role_visibility": {
+    "waler": true,
+    "waler_secondary": true,
+    "strut": true,
+    "brace": true,
+    "column": true,
+    "beam": true,
+    "corner_brace": true,
+    "continuous_wall": true,
+    "auxiliary": true
+  },
+  "show_auxiliary": true,
+  "performance_diagnostics": false
+}

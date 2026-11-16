@@ -91,6 +91,7 @@ class CandidatePointStore:
         self._component_point_index: dict[
             tuple[str, str], CandidatePoint
         ] = {}
+        self._generation = 0
 
     def add(
         self,
@@ -185,6 +186,7 @@ class CandidatePointStore:
     ) -> None:
         """Replace the UI index after recognition or coordinate conversion."""
 
+        self._generation += 1
         self._component_points.clear()
         self._component_point_index.clear()
         for member in members:
@@ -195,6 +197,7 @@ class CandidatePointStore:
         component_id: str,
         points: Sequence[CandidatePoint],
     ) -> None:
+        self._generation += 1
         identifier = str(component_id)
         candidates = tuple(
             point
@@ -273,8 +276,9 @@ class CandidatePointBuilder:
         world_end = member.world_end or member.end
         role = self._role(member)
         eligible_walers = tuple(waler for waler in self.walers
-                                if self.elevation_context is None
-                                or self.elevation_context.compatible(role, member, "waler", waler))
+                                if waler.engineering_line_authority != "paired_axis"
+                                and (self.elevation_context is None
+                                or self.elevation_context.compatible(role, member, "waler", waler)))
         formal_brace = not isinstance(member, Brace) or member.has_formal_connection
         if isinstance(member, Waler):
             start_meta = end_meta = (
@@ -403,6 +407,17 @@ class CandidatePointBuilder:
                 if geometry.source_handle not in member_handles:
                     continue
                 for point in geometry.points:
+                    if isinstance(member, Waler) and member.double_waler is not None:
+                        source_axis = member.double_waler.source_axis
+                        source_unit = _unit(*source_axis)
+                        assert source_unit is not None
+                        normal = (-source_unit[1], source_unit[0])
+                        boundaries = tuple(vertex for face in member.double_waler.outer_faces for vertex in face)
+                        transverse = tuple(_dot(_vector(source_axis[0], vertex), normal) for vertex in boundaries)
+                        station = _dot(_vector(source_axis[0], point), normal)
+                        from .waler_contact_face import NUMERICAL_GEOMETRY_PRECISION_MM
+                        if not min(transverse) - NUMERICAL_GEOMETRY_PRECISION_MM <= station <= max(transverse) + NUMERICAL_GEOMETRY_PRECISION_MM:
+                            continue
                     along = _dot(_vector(world_start, point), axis)
                     endpoint_distance = min(
                         _distance(point, world_start),
@@ -708,6 +723,9 @@ def connect_components_to_walers(
 
     tolerances = tolerances or GeometryTolerances()
     messages: list[ValidationMessage] = []
+    # A shared-layout permission is not a physical contact surface.
+    walers = tuple(waler for waler in walers
+                   if waler.engineering_line_authority != "paired_axis")
 
     def connect(point: Point, role: str, member: Strut) -> tuple[str, Point]:
         distances = sorted(
@@ -1668,6 +1686,10 @@ def rebuild_component_associations(
     tolerances = tolerances or GeometryTolerances()
     coordinate_system = result.coordinate_system
     world_result = apply_coordinate_system(result, CoordinateSystem())
+    from .double_waler_contact_refresh import refresh_double_waler_contacts
+    world_result = refresh_double_waler_contacts(world_result, tolerances)
+    from .support_pairing import rebuild_double_support_projection
+    world_result = rebuild_double_support_projection(world_result, tolerances)
     (
         struts,
         columns,
@@ -1738,7 +1760,8 @@ def attach_corner_braces_to_struts(
                 waler = waler_by_id.get(waler_id)
                 if waler is None:
                     continue
-                if provenance is not None and canonical_source_identity("waler", waler.source_handles) != provenance.target_waler_identity:
+                from .waler_identity import waler_subject_identity
+                if provenance is not None and waler_subject_identity(waler) != provenance.target_waler_identity:
                     continue
                 if elevation_context is not None and not elevation_context.compatible("corner_brace", corner, "waler", waler):
                     continue
@@ -2042,7 +2065,8 @@ def apply_candidate_point_selection(
     )
     from .source_exclusion import resolve_pending_manual_input
     world_result = resolve_pending_manual_input(world_result, _member_model_role(target), target.source_handles,
-                                                 geometry=True)
+        geometry=True, waler_subject=(target.split_subject if getattr(target, "double_waler", None) is not None else None))
+    world_result = rebuild_component_associations(world_result, tolerances)
     return apply_coordinate_system(world_result, result.coordinate_system)
 
 

@@ -1,0 +1,116 @@
+{
+  "order": [
+    "before-1",
+    "after-1",
+    "after-2",
+    "before-2",
+    "before-3",
+    "after-3"
+  ],
+  "note": "Raw prepared_limits is obsolete generic experiment metadata. All rows margin=null: product_only=True, no prototype patch. Actual product constants verified below. Raw files are preserved.",
+  "runs": {
+    "before-1": {
+      "raw_sha256": "1cdc9e9a02df05339924dafee4b728fc6076e499eca34c66c917a7c0d0823735",
+      "product_constants": {},
+      "source_hashes": {
+        "dxf_import/dialog.py": "fec2cbc6286aa63727faa378cc3dbbf24b271633b823e43c693c67e0a90ae69a",
+        "dxf_import/preview.py": "a5d1cb77d0aa24049e1e917792771af4c767aa4c74df571fbc8e1931c2024d54",
+        "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\dxf_preview_pan_investigation\\m1-before-m2\\dxf_import\\preview_pan.py": "3a16d70d2ca40de8d768b37a9908fb991e3ff2cbe456d0737efe45d7696dfeea",
+        "C:\\Users\\ChunAn\\support_distribution_uv\\bracing_optimizer\\presentation\\cad_view_interaction.py": "22b24973531e22af090e5067f4fecf0bf7a701d206bf777109f97884701c4885"
+      },
+      "tool_hashes": {
+        "benchmark_dxf_preview_pan.py": "d9835020370d2268ca19f74d10ff7eac146a720763ede980c4cc892af14ed36f",
+        "dxf_preview_pan_measurements.py": "efbf3ab1365d12deca12b9d834142c52844da23303d8c7d72df7a8b9fcfb92f0",
+        "dxf_preview_pan_prepared_probe.py": "d9eb6114a65d06681e7e29633536122a33fbda2a9f30d31d517b5e4e645d0adb"
+      }
+    },
+    "before-2": {
+      "raw_sha256": "54968329bc4e6cdbf57b6be950c62da29c4128df5d8fc5494d42b5df78900e98",
+      "product_constants": {},
+      "source_hashes": {
+        "dxf_import/dialog.py": "fec2cbc6286aa63727faa378cc3dbbf24b271633b823e43c693c67e0a90ae69a",
+        "dxf_import/preview.py": "a5d1cb77d0aa24049e1e917792771af4c767aa4c74df571fbc8e1931c2024d54",
+        "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\dxf_preview_pan_investigation\\m1-before-m2\\dxf_import\\preview_pan.py": "3a16d70d2ca40de8d768b37a9908fb991e3ff2cbe456d0737efe45d7696dfeea",
+        "C:\\Users\\ChunAn\\support_distribution_uv\\bracing_optimizer\\presentation\\cad_view_interaction.py": "22b24973531e22af090e5067f4fecf0bf7a701d206bf777109f97884701c4885"
+      },
+      "tool_hashes": {
+        "benchmark_dxf_preview_pan.py": "d9835020370d2268ca19f74d10ff7eac146a720763ede980c4cc892af14ed36f",
+        "dxf_preview_pan_measurements.py": "efbf3ab1365d12deca12b9d834142c52844da23303d8c7d72df7a8b9fcfb92f0",
+        "dxf_preview_pan_prepared_probe.py": "d9eb6114a65d06681e7e29633536122a33fbda2a9f30d31d517b5e4e645d0adb"
+      }
+    },
+    "before-3": {
+      "raw_sha256": "73c8dd96978078e1d3f17730af29e7ec95f163c24b26d4ecbcae9e4eaaf794e7",
+      "product_constants": {},
+      "source_hashes": {
+        "dxf_import/dialog.py": "fec2cbc6286aa63727faa378cc3dbbf24b271633b823e43c693c67e0a90ae69a",
+        "dxf_import/preview.py": "a5d1cb77d0aa24049e1e917792771af4c767aa4c74df571fbc8e1931c2024d54",
+        "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\dxf_preview_pan_investigation\\m1-before-m2\\dxf_import\\preview_pan.py": "3a16d70d2ca40de8d768b37a9908fb991e3ff2cbe456d0737efe45d7696dfeea",
+        "C:\\Users\\ChunAn\\support_distribution_uv\\bracing_optimizer\\presentation\\cad_view_interaction.py": "22b24973531e22af090e5067f4fecf0bf7a701d206bf777109f97884701c4885"
+      },
+      "tool_hashes": {
+        "benchmark_dxf_preview_pan.py": "d9835020370d2268ca19f74d10ff7eac146a720763ede980c4cc892af14ed36f",
+        "dxf_preview_pan_measurements.py": "efbf3ab1365d12deca12b9d834142c52844da23303d8c7d72df7a8b9fcfb92f0",
+        "dxf_preview_pan_prepared_probe.py": "d9eb6114a65d06681e7e29633536122a33fbda2a9f30d31d517b5e4e645d0adb"
+      }
+    },
+    "after-1": {
+      "raw_sha256": "9f1dbf0a3cdd1771fc463b605e21c8648ef32c9802ac5fd60f2f987d4664b1c8",
+      "product_constants": {
+        "PREVIEW_PAN_PREPARE_MARGIN": 0.1,
+        "PREVIEW_PAN_PREPARE_MAX_ITEMS": 5000,
+        "PREVIEW_PAN_PREPARE_MAX_RATIO": 4
+      },
+      "source_hashes": {
+        "dxf_import/dialog.py": "37e4c996fa53d71396dedf56e0ac0456f9198f4245f155e7fcc22d6efa01e61e",
+        "dxf_import/preview.py": "4315dd1ff9581d0f471a733ba32e84fd523d24f21a6e2766da2b1ea2ce173e4d",
+        "C:\\Users\\ChunAn\\support_distribution_uv\\dxf_import\\preview_pan.py": "b4d010c2875861f3ed09bf4484c3e02344992a8e6473aaa8129a9595161ca44b",
+        "C:\\Users\\ChunAn\\support_distribution_uv\\bracing_optimizer\\presentation\\cad_view_interaction.py": "22b24973531e22af090e5067f4fecf0bf7a701d206bf777109f97884701c4885"
+      },
+      "tool_hashes": {
+        "benchmark_dxf_preview_pan.py": "d9835020370d2268ca19f74d10ff7eac146a720763ede980c4cc892af14ed36f",
+        "dxf_preview_pan_measurements.py": "efbf3ab1365d12deca12b9d834142c52844da23303d8c7d72df7a8b9fcfb92f0",
+        "dxf_preview_pan_prepared_probe.py": "d9eb6114a65d06681e7e29633536122a33fbda2a9f30d31d517b5e4e645d0adb"
+      }
+    },
+    "after-2": {
+      "raw_sha256": "17f35ea5676844eed8d2d7673be23679f326c8d3c53bc234707e8b95e5162fee",
+      "product_constants": {
+        "PREVIEW_PAN_PREPARE_MARGIN": 0.1,
+        "PREVIEW_PAN_PREPARE_MAX_ITEMS": 5000,
+        "PREVIEW_PAN_PREPARE_MAX_RATIO": 4
+      },
+      "source_hashes": {
+        "dxf_import/dialog.py": "37e4c996fa53d71396dedf56e0ac0456f9198f4245f155e7fcc22d6efa01e61e",
+        "dxf_import/preview.py": "4315dd1ff9581d0f471a733ba32e84fd523d24f21a6e2766da2b1ea2ce173e4d",
+        "C:\\Users\\ChunAn\\support_distribution_uv\\dxf_import\\preview_pan.py": "b4d010c2875861f3ed09bf4484c3e02344992a8e6473aaa8129a9595161ca44b",
+        "C:\\Users\\ChunAn\\support_distribution_uv\\bracing_optimizer\\presentation\\cad_view_interaction.py": "22b24973531e22af090e5067f4fecf0bf7a701d206bf777109f97884701c4885"
+      },
+      "tool_hashes": {
+        "benchmark_dxf_preview_pan.py": "d9835020370d2268ca19f74d10ff7eac146a720763ede980c4cc892af14ed36f",
+        "dxf_preview_pan_measurements.py": "efbf3ab1365d12deca12b9d834142c52844da23303d8c7d72df7a8b9fcfb92f0",
+        "dxf_preview_pan_prepared_probe.py": "d9eb6114a65d06681e7e29633536122a33fbda2a9f30d31d517b5e4e645d0adb"
+      }
+    },
+    "after-3": {
+      "raw_sha256": "c4240b973b43b10738a026260e2fc929534248b31eab55b92ad39b2d9fa43647",
+      "product_constants": {
+        "PREVIEW_PAN_PREPARE_MARGIN": 0.1,
+        "PREVIEW_PAN_PREPARE_MAX_ITEMS": 5000,
+        "PREVIEW_PAN_PREPARE_MAX_RATIO": 4
+      },
+      "source_hashes": {
+        "dxf_import/dialog.py": "37e4c996fa53d71396dedf56e0ac0456f9198f4245f155e7fcc22d6efa01e61e",
+        "dxf_import/preview.py": "4315dd1ff9581d0f471a733ba32e84fd523d24f21a6e2766da2b1ea2ce173e4d",
+        "C:\\Users\\ChunAn\\support_distribution_uv\\dxf_import\\preview_pan.py": "b4d010c2875861f3ed09bf4484c3e02344992a8e6473aaa8129a9595161ca44b",
+        "C:\\Users\\ChunAn\\support_distribution_uv\\bracing_optimizer\\presentation\\cad_view_interaction.py": "22b24973531e22af090e5067f4fecf0bf7a701d206bf777109f97884701c4885"
+      },
+      "tool_hashes": {
+        "benchmark_dxf_preview_pan.py": "d9835020370d2268ca19f74d10ff7eac146a720763ede980c4cc892af14ed36f",
+        "dxf_preview_pan_measurements.py": "efbf3ab1365d12deca12b9d834142c52844da23303d8c7d72df7a8b9fcfb92f0",
+        "dxf_preview_pan_prepared_probe.py": "d9eb6114a65d06681e7e29633536122a33fbda2a9f30d31d517b5e4e645d0adb"
+      }
+    }
+  },
+  "tool_archive_verified": true
+}

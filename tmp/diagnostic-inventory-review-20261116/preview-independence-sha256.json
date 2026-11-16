@@ -1,0 +1,66 @@
+{
+  "bracing_optimizer/domain/auxiliary_constraints.py": {
+    "apply_before": "bd5a38c45272cf8f073b8ac3863461fe6115e3a86a643fee4ef7f8ba2ce566a1",
+    "current": "bd5a38c45272cf8f073b8ac3863461fe6115e3a86a643fee4ef7f8ba2ce566a1"
+  },
+  "dxf_import/candidate_points.py": {
+    "apply_before": "e19c8419c78b71b2bb64c31d436944f6a7443db5576b673a38da4462cda1f057",
+    "current": "e19c8419c78b71b2bb64c31d436944f6a7443db5576b673a38da4462cda1f057"
+  },
+  "dxf_import/importer.py": {
+    "apply_before": "b3390b51d46ea49fa2049776a1dde19f0156d7921adac7607097359712de7707",
+    "current": "b3390b51d46ea49fa2049776a1dde19f0156d7921adac7607097359712de7707"
+  },
+  "dxf_import/hatch_waler_recognition.py": {
+    "apply_before": "98cbec6c3c5047ee7bb22b64bd74ee6f6bc752a978bcce9324409bffbcc0a7f1",
+    "current": "98cbec6c3c5047ee7bb22b64bd74ee6f6bc752a978bcce9324409bffbcc0a7f1"
+  },
+  "dxf_import/block_member_recognition.py": {
+    "apply_before": "ed2178db8cf0f34837418a26c55106e9d16d0c43790a63c168e912d503e56c48",
+    "current": "ed2178db8cf0f34837418a26c55106e9d16d0c43790a63c168e912d503e56c48"
+  },
+  "dxf_import/joist_recognition.py": {
+    "apply_before": "d4d7aba2c97bb76f74b183823ad8bfc7f3c1e8cd5d5e8796ca5bcafb340b0fa0",
+    "current": "d4d7aba2c97bb76f74b183823ad8bfc7f3c1e8cd5d5e8796ca5bcafb340b0fa0"
+  },
+  "dxf_import/recognition.py": {
+    "apply_before": "a14582139d1b4ed2ed2e2cb4f5d3f4c0c4b6d896db44a42484e1b787fcb3f246",
+    "current": "a14582139d1b4ed2ed2e2cb4f5d3f4c0c4b6d896db44a42484e1b787fcb3f246"
+  },
+  "dxf_import/waler_loose_line_recognition.py": {
+    "apply_before": "b14e466b4509c82efee9b7d8a7a4dce44ffff076f10fb0a57659a54115041f15",
+    "current": "b14e466b4509c82efee9b7d8a7a4dce44ffff076f10fb0a57659a54115041f15"
+  },
+  "dxf_import/waler_loose_line_adapter.py": {
+    "apply_before": "245f91edf3387be97870cee1ed0413e9ff53d203cc9ec0aed9a6f72c0598f26e",
+    "current": "245f91edf3387be97870cee1ed0413e9ff53d203cc9ec0aed9a6f72c0598f26e"
+  },
+  "dxf_import/source_exclusion.py": {
+    "apply_before": "c1b2c490edc8820b35ffe0468e274ee21793b2ad20ad18b362c04c55e1c7b1d4",
+    "current": "c1b2c490edc8820b35ffe0468e274ee21793b2ad20ad18b362c04c55e1c7b1d4"
+  },
+  "dxf_import/support_pairing.py": {
+    "apply_before": "a464326bd53fb0838a26ea0c3ae1d5e5bf9b4e60d6d92bf6e35b76e77e4eda1d",
+    "current": "a464326bd53fb0838a26ea0c3ae1d5e5bf9b4e60d6d92bf6e35b76e77e4eda1d"
+  },
+  "dxf_import/elevation_relations.py": {
+    "apply_before": "d1ce351ca1f39e496bf7cac54e475a5a90b9d0faef4e6772222727fb78b3bbfd",
+    "current": "d1ce351ca1f39e496bf7cac54e475a5a90b9d0faef4e6772222727fb78b3bbfd"
+  },
+  "dxf_import/waler_contact_face.py": {
+    "apply_before": "312aefc432af52082f71a08b13c538814a65dd49be938765d21a9de16522a122",
+    "current": "312aefc432af52082f71a08b13c538814a65dd49be938765d21a9de16522a122"
+  },
+  "dxf_import/validation.py": {
+    "apply_before": "f47333386b0cfa20c3657474cba15b18e3eff71239dbcc72b65ed29e388043a8",
+    "current": "f47333386b0cfa20c3657474cba15b18e3eff71239dbcc72b65ed29e388043a8"
+  },
+  "dxf_import/waler_contact_adjustment.py": {
+    "apply_before": "926439779c977c92f42edbae5d4f7ba088ad82ed5ae53ab698f1f9313b880608",
+    "current": "926439779c977c92f42edbae5d4f7ba088ad82ed5ae53ab698f1f9313b880608"
+  },
+  "tests/test_dxf_review_items.py": {
+    "apply_before": "f984945eb4a2abac59f86f244c2fc5f3ab2b9e31ef39ae77536f81c3a6313d12",
+    "current": "f984945eb4a2abac59f86f244c2fc5f3ab2b9e31ef39ae77536f81c3a6313d12"
+  }
+}

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import replace
+from dataclasses import dataclass, replace
+import json
+import math
 from typing import Any, Mapping, Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -24,10 +26,306 @@ from .models import (
     Strut,
     StrutTerminalTopology,
     ValidationMessage,
+    DoubleSupportAssessment,
+    DoubleSupportSetting,
+    ManualDoubleSupportPair,
+)
+from bracing_optimizer.domain.project_domain import LineSegment, Point as DomainPoint
+from bracing_optimizer.domain.support_adjacency import (
+    LENGTH_TOLERANCE_MM,
+    build_axis_fact,
+    validate_support_axes,
 )
 
 
 DoubleSupportSourceIdentity = tuple[tuple[str, ...], tuple[str, ...]]
+
+
+@dataclass(frozen=True)
+class ManualDoubleSupportData:
+    """Parsed definitions plus lossless quarantined data, never an active pair."""
+
+    definitions: tuple[ManualDoubleSupportPair, ...] = ()
+    rejected_entries: tuple[str, ...] = ()
+    unknown_block: str | None = None
+
+    @property
+    def errors(self) -> tuple[str, ...]:
+        return (("人工雙路支撐資料格式未知，原資料已保留，請檢查保存檔。",)
+                if self.unknown_block is not None else
+                tuple(f"第 {index + 1} 筆人工配對資料無法安全解析，原資料已保留。"
+                      for index in range(len(self.rejected_entries))))
+
+
+def manual_double_support_from_review_state(state: Mapping[str, Any]) -> ManualDoubleSupportData:
+    if "manual_double_support_pairs" not in state:
+        return ManualDoubleSupportData()
+    block = state["manual_double_support_pairs"]
+    if (not isinstance(block, Mapping) or set(block) != {"format_version", "pairs"}
+            or type(block.get("format_version")) is not int
+            or block.get("format_version") != 1 or not isinstance(block.get("pairs"), list)):
+        return ManualDoubleSupportData(unknown_block=json.dumps(block, ensure_ascii=False))
+    definitions, rejected = [], []
+    for entry in block["pairs"]:
+        try:
+            if not isinstance(entry, Mapping):
+                raise ValueError("pair must be an object")
+            if set(entry) != {"first_source_handles", "second_source_handles"}:
+                raise ValueError("unknown pair fields")
+            definition = ManualDoubleSupportPair(entry.get("first_source_handles"), entry.get("second_source_handles"))
+        except (TypeError, ValueError):
+            rejected.append(json.dumps(entry, ensure_ascii=False))
+        else:
+            definitions.append(definition)
+    return ManualDoubleSupportData(tuple(definitions), tuple(rejected))
+
+
+def serialize_manual_double_support(data: ManualDoubleSupportData) -> Any:
+    if data.unknown_block is not None:
+        return json.loads(data.unknown_block)
+    return {"format_version": 1, "pairs": [
+        {"first_source_handles": list(item.first_source_handles),
+         "second_source_handles": list(item.second_source_handles)}
+        for item in sorted(data.definitions)
+    ] + [json.loads(entry) for entry in data.rejected_entries]}
+
+
+def rebuild_double_support_projection(
+    result: DXFImportResult, tolerances: GeometryTolerances | None = None, *,
+    detect: bool = True,
+) -> DXFImportResult:
+    """Keep the full auto graph, configured rows and effective pairs separate."""
+    tolerances = tolerances or GeometryTolerances()
+    graph = (detect_double_support_candidates(result.struts, tolerances,
+              elevation_context=result.elevation_context) if detect else
+             (result.double_support_candidate_graph or tuple(
+                 item for item in result.double_support_candidates if item.origin == "auto")))
+    decisions = dict(result.double_support_auto_decisions)
+    if not decisions and not result.double_support_candidate_graph:
+        # Compatibility for callers supplying the legacy candidate DTO directly.
+        decisions = {key: False for item in result.double_support_candidates
+                     if item.origin == "auto" and item.qualification_status == "eligible"
+                     and not item.ambiguous and not item.accepted
+                     if (key := double_support_candidate_identity(result, item)) is not None}
+    definitions = result.manual_double_support_pairs
+    counts = Counter(source for item in definitions for source in item.identity)
+    assessments = [assess_manual_double_support_pair(result, item, tolerances) for item in definitions]
+    settings = []
+    for assessment in assessments:
+        collision = any(counts[source] > 1 for source in assessment.definition.identity)
+        reasons = assessment.reasons + (("保存的人工配對重複占用來源，請移除衝突定義。",) if collision else ())
+        settings.append(DoubleSupportSetting(
+            assessment.definition, assessment.first_strut_id, assessment.second_strut_id,
+            "manual", not reasons, reasons, assessment.reminders, assessment.measurement,
+        ))
+    reserved = double_support_occupation(settings)
+    source_counts = Counter(_strut_source_identity(member) for member in result.struts)
+    merged = []
+    auto_invalid = []
+    for candidate in graph:
+        key = double_support_candidate_identity(result, candidate)
+        assessment = (assess_manual_double_support_pair(result, ManualDoubleSupportPair(*key), tolerances)
+                      if key is not None and key[0] != key[1] and result.elevation_context is not None else None)
+        active = (candidate.is_formally_accepted and key is not None
+                  and key[0] != key[1] and (assessment is None or assessment.valid)
+                  and all(source_counts[source] == 1 for source in key)
+                  and decisions.get(key) is not False
+                  and not any(source in reserved for source in key))
+        merged.append(replace(candidate, accepted=active))
+        if candidate.qualification_status == "eligible" and assessment is not None and not assessment.valid:
+            auto_invalid.append((candidate, assessment.reasons))
+        if active:
+            definition = ManualDoubleSupportPair(*key)
+            first, second = (next(member.id for member in result.struts
+                                 if _strut_source_identity(member) == source) for source in key)
+            settings.append(DoubleSupportSetting(definition, first, second, "auto", True,
+                                                  measurement=candidate))
+    for index, item in enumerate(settings):
+        if item.origin == "manual" and item.valid and item.measurement is not None:
+            merged.append(replace(item.measurement, id=f"MANUAL{index+1}", accepted=True,
+                                  qualification_status="eligible", ambiguous=False))
+    messages = tuple(message for message in result.messages if message.code not in {
+        "MANUAL_DOUBLE_SUPPORT_INVALID", "MANUAL_DOUBLE_SUPPORT_DATA_INVALID", "DOUBLE_SUPPORT_PARTNER_UNRESOLVED",
+        "DOUBLE_SUPPORT_TOPOLOGY_UNRESOLVED", "DOUBLE_SUPPORT_FORMAL_INVALID",
+        "DOUBLE_SUPPORT_LEGACY_REQUIRES_REVIEW"})
+    _, legacy_messages = revalidate_explicit_double_support_targets(
+        replace(result, double_support_candidates=tuple(graph)), decisions)
+    messages += legacy_messages
+    messages += tuple(ValidationMessage(
+        "error", "MANUAL_DOUBLE_SUPPORT_INVALID", "人工雙路配對失效：" + "；".join(item.reasons),
+        "strut", tuple(handle for source in item.identity for handle in source),
+        tuple(identifier for identifier in (item.first_strut_id, item.second_strut_id) if identifier),
+    ) for item in settings if not item.valid)
+    messages += tuple(ValidationMessage("error", "MANUAL_DOUBLE_SUPPORT_DATA_INVALID", reason, "strut")
+                      for reason in result.manual_double_support_errors)
+    messages += tuple(ValidationMessage(
+        "warning", "DOUBLE_SUPPORT_FORMAL_INVALID", "自動雙路候選未通過正式工程條件：" + "；".join(reasons),
+        "strut", member_ids=(candidate.first_strut_id, candidate.second_strut_id),
+    ) for candidate, reasons in auto_invalid)
+    # Partner ambiguity is diagnostic evidence; a valid explicit choice resolves it.
+    for item in graph:
+        key = double_support_candidate_identity(result, item)
+        if item.qualification_status != "eligible":
+            messages += (ValidationMessage(
+                "warning", "DOUBLE_SUPPORT_TOPOLOGY_UNRESOLVED",
+                f"自動候選 {item.first_strut_id} / {item.second_strut_id} 未形成設定："
+                + "；".join(issue.message for issue in item.issues), "strut",
+                tuple(handle for source in key for handle in source) if key else (),
+                (item.first_strut_id, item.second_strut_id)),)
+        if item.ambiguous and key is not None:
+            resolved = any(source in reserved for source in key)
+            messages += (ValidationMessage(
+                "info" if resolved else "warning", "DOUBLE_SUPPORT_PARTNER_UNRESOLVED",
+                "自動雙路候選有多個對象；" + ("已由人工設定指定配對。" if resolved else "可在雙路支撐設定人工新增。"),
+                "strut", tuple(handle for source in key for handle in source),
+                (item.first_strut_id, item.second_strut_id)),)
+    return replace(result, double_support_candidate_graph=tuple(graph),
+                   double_support_candidates=tuple(merged), double_support_settings=tuple(settings),
+                   double_support_auto_decisions=tuple(sorted(decisions.items())), messages=messages)
+
+
+def double_support_occupation(
+    settings: Sequence[DoubleSupportSetting],
+) -> dict[tuple[str, ...], str]:
+    """Only configured current members reserve sources, never candidate edges."""
+    occupied: dict[tuple[str, ...], str] = {}
+    for item in settings:
+        for handles, identifier, partner in (
+            (item.identity[0], item.first_strut_id, item.second_strut_id),
+            (item.identity[1], item.second_strut_id, item.first_strut_id),
+        ):
+            if not identifier:
+                continue
+            other = partner or "／".join(
+                item.identity[1] if handles == item.identity[0] else item.identity[0]
+            )
+            occupied[handles] = (
+                f"{identifier} 已與 {other} 設定為雙路支撐，請先移除原配對。"
+                if item.valid else
+                f"{identifier} 已由人工設定與 {other} 配對，但目前失效："
+                + "；".join(item.reasons) + "，請先移除原配對。"
+            )
+    return occupied
+
+
+def double_support_member_choices(result: DXFImportResult) -> tuple[Strut, ...]:
+    counts = Counter(_strut_source_identity(member) for member in result.struts)
+    choices = []
+    for member in result.struts:
+        identity = _strut_source_identity(member)
+        line = (member.world_start or member.start, member.world_end or member.end)
+        if (identity and counts[identity] == 1 and member.source_axis_supported
+                and all(math.isfinite(value) for point in line for value in point)
+                and _length(*line) > 0 and result.elevation_context is not None
+                and result.elevation_context.reading("strut", member).is_set
+                and type(result.elevation_context.reading("strut", member).value_mm) is int
+                and not any(identity != other and set(identity).intersection(other)
+                            for other in counts if other)):
+            choices.append(member)
+    return tuple(sorted(choices, key=lambda member: member.id))
+
+
+def assess_manual_double_support_pair(
+    result: DXFImportResult,
+    definition: ManualDoubleSupportPair,
+    tolerances: GeometryTolerances | None = None,
+    *,
+    occupied: Mapping[tuple[str, ...], str] | None = None,
+) -> DoubleSupportAssessment:
+    """Measure current canonical facts without changing geometry or decisions."""
+    tolerances = tolerances or GeometryTolerances()
+    sources: dict[tuple[str, ...], list[Strut]] = {}
+    for member in result.struts:
+        sources.setdefault(_strut_source_identity(member) or (), []).append(member)
+    matches = [sources.get(identity, []) for identity in definition.identity]
+    identifiers = tuple(values[0].id if len(values) == 1 else "" for values in matches)
+    reasons = []
+    for identity, values in zip(definition.identity, matches):
+        if len(values) != 1:
+            reasons.append("／".join(identity) + ("：支撐來源缺失或已排除。" if not values else "：支撐來源不唯一。"))
+        if occupied and identity in occupied:
+            reasons.append(occupied[identity])
+    if any(len(values) != 1 for values in matches):
+        return DoubleSupportAssessment(definition, *identifiers, reasons=tuple(reasons))
+    first, second = (values[0] for values in matches)
+    if any(set(identity).intersection(other_identity) and identity != other_identity
+           for identity in definition.identity for other_identity in sources if other_identity):
+        reasons.append("支撐來源與其他構件重疊，無法唯一辨識完整來源。")
+    lines = tuple((member.world_start or member.start, member.world_end or member.end)
+                  for member in (first, second))
+    reliable = all(member.source_axis_supported for member in (first, second))
+    finite = all(math.isfinite(value) for line in lines for point in line for value in point)
+    if not reliable or not finite or any(_length(*line) <= 0 for line in lines):
+        reasons.append("支撐必須有可靠、非零長度的來源軸線。")
+        return DoubleSupportAssessment(definition, *identifiers, reasons=tuple(reasons))
+    context = result.elevation_context
+    def same_elevation(first_role, left, second_role, right):
+        try:
+            return context is not None and context.compatible(first_role, left, second_role, right)
+        except (TypeError, ValueError):
+            return False
+    if not same_elevation("strut", first, "strut", second):
+        reasons.append("兩支支撐的中心高程必須有效且相同（整數 mm 完全相等）。")
+    status, terminal_issues = _qualify_waler_topology(first, second)
+    if status != "eligible":
+        reasons.extend(
+            f"{issue.member_id} "
+            + ({"start": "起點", "end": "終點"}.get(issue.terminal_name, ""))
+            + "：" + issue.message
+            for issue in terminal_issues
+        )
+    walers = {member.id: member for member in result.walers}
+    for member in (first, second):
+        if member.from_waler and member.from_waler == member.to_waler:
+            reasons.append(f"{member.id} 兩端必須連接不同的正式圍令。")
+        for terminal, identifier in (("start", member.from_waler), ("end", member.to_waler)):
+            if not identifier or identifier not in walers:
+                reasons.append(f"{member.id} 尚未連到唯一的正式圍令。")
+            elif walers[identifier].contact_face_state != "formal":
+                reasons.append(f"{member.id} 的圍令 {identifier} 工程線尚未正式確定。")
+            elif not same_elevation("strut", member, "waler", walers[identifier]):
+                reasons.append(f"{member.id} 與圍令 {identifier} 的高程必須有效且相同。")
+            elif member.terminal_topology_authoritative:
+                from .waler_identity import waler_subject_identity, waler_reference_identity
+                expected = waler_subject_identity(walers[identifier])
+                observed = {waler_reference_identity(fact.waler_source_handles, fact.waler_subject)
+                            for fact in member.terminal_topology if fact.terminal_name == terminal
+                            and fact.waler_source_handles and not fact.reason_code
+                            and not fact.competing_waler_source_handles}
+                if not expected or observed != {expected}:
+                    reasons.append(f"{member.id} 的端點來源證據與目前正式圍令 {identifier} 不一致。")
+    facts = tuple(build_axis_fact(member.id, LineSegment(
+        DomainPoint(*line[0]), DomainPoint(*line[1])
+    )) for member, line in zip((first, second), lines))
+    geometry = validate_support_axes(facts, length_tolerance_mm=LENGTH_TOLERANCE_MM)
+    for issue in geometry.issues:
+        if issue.code == "ZONING_ANGLE_OUT_OF_TOLERANCE":
+            reasons.append(f"無向軸線角差 {issue.actual_value:g}° 超出正式 {issue.tolerance:g}° 限制。")
+        elif issue.code == "ZONING_LENGTH_OUT_OF_TOLERANCE":
+            reasons.append(f"兩支長差 {issue.actual_value:g} mm 超出正式 {issue.tolerance:g} mm 限制。")
+        else:
+            reasons.append("支撐軸線不符合正式雙路工程條件。")
+    angle = _angle_difference_deg(*lines)
+    spacing = sum(_line_distance(_midpoint(*lines[i]), *lines[1-i]) for i in (0, 1)) / 2
+    overlap = _projection_overlap_ratio(*lines)
+    difference = abs(_length(*lines[0]) - _length(*lines[1]))
+    reminders = []
+    if abs(spacing-tolerances.double_support_spacing_mm) > tolerances.double_support_spacing_tolerance_mm:
+        reminders.append(f"間距 {spacing:g} mm 超出自動辨識範圍，可人工指定。")
+    if angle > tolerances.parallel_angle_tolerance_deg:
+        reminders.append(f"角差 {angle:g}° 超出自動辨識門檻。")
+    if overlap < tolerances.double_support_overlap_ratio:
+        reminders.append(f"投影重疊率 {overlap:.1%} 低於自動辨識門檻。")
+    if difference > tolerances.double_support_length_tolerance_mm:
+        reminders.append(f"長差 {difference:g} mm 超出自動辨識門檻。")
+    measurement = DoubleSupportCandidate(
+        "", first.id, second.id, spacing, angle, overlap, difference, 0.,
+        accepted=False, qualification_status=status, issues=terminal_issues, origin="manual",
+    )
+    return DoubleSupportAssessment(
+        definition, *identifiers, reasons=tuple(dict.fromkeys(reasons)),
+        reminders=tuple(reminders), measurement=measurement,
+    )
 
 
 def is_formally_accepted_double_support(
@@ -39,6 +337,8 @@ def is_formally_accepted_double_support(
 
 
 def _strut_source_identity(strut: Strut) -> tuple[str, ...] | None:
+    if not strut.source_handles or any(not isinstance(handle, str) or not handle.strip() for handle in strut.source_handles):
+        return None
     handles = tuple(
         sorted(
             {
@@ -178,7 +478,7 @@ def revalidate_explicit_double_support_targets(
     candidates = list(result.double_support_candidates)
     messages = []
     for identity, accepted in sorted(decisions.items()):
-        if not accepted:
+        if not accepted or any(item.identity == identity for item in result.manual_double_support_pairs):
             continue
         matches = [tuple(member for member in result.struts if _strut_source_identity(member) == source)
                    for source in identity]
@@ -190,18 +490,8 @@ def revalidate_explicit_double_support_targets(
                     "strut", targets[0], "strut", targets[1]))):
             continue
         identifiers = {member.id for member in targets}
-        candidates = [candidate for candidate in candidates
-                      if not identifiers.intersection((candidate.first_strut_id, candidate.second_strut_id))]
-        if len(targets) == 2:
-            pending = current[0] if len(current) == 1 else DoubleSupportCandidate(
-                "DG" + str(max((int(candidate.id[2:]) for candidate in candidates
-                                if candidate.id.startswith("DG") and candidate.id[2:].isdigit()), default=0) + 1),
-                targets[0].id, targets[1].id, 0., 0., 0., 0., 0., accepted=False,
-            )
-            candidates.append(replace(pending, accepted=False, qualification_status="pending_waler",
-                                      warnings=("人工指定雙路關係的高程或必要連接已失效，請修正或取消原決策。",)))
         messages.append(ValidationMessage(
-            "error", "ELEVATION_RELATION_REQUIRES_REVIEW",
+            "error", "DOUBLE_SUPPORT_LEGACY_REQUIRES_REVIEW",
             "人工指定雙路關係的高程或必要連接已失效；保留原對象待確認，不自動改選。",
             "strut", tuple(handle for source in identity for handle in source), tuple(sorted(identifiers)),
         ))
@@ -222,7 +512,7 @@ def _legacy_terminal_topology(strut: Strut) -> tuple[StrutTerminalTopology, ...]
 def _terminal_qualification(
     strut: Strut,
 ) -> tuple[
-    tuple[tuple[str, ...], ...] | None,
+    tuple[str, ...] | None,
     tuple[DoubleSupportQualificationIssue, ...],
 ]:
     facts = (
@@ -230,28 +520,31 @@ def _terminal_qualification(
         if strut.terminal_topology_authoritative
         else _legacy_terminal_topology(strut)
     )
-    resolved: list[tuple[str, ...]] = []
+    from .waler_identity import waler_reference_identity
+
+    resolved: list[str] = []
     issues: list[DoubleSupportQualificationIssue] = []
     for terminal_name in ("start", "end"):
         terminal_facts = tuple(
             fact for fact in facts if fact.terminal_name == terminal_name
         )
-        terminal_resolved = tuple(
+        terminal_identities = tuple(
             sorted(
                 {
-                    tuple(fact.waler_source_handles)
+                    waler_reference_identity(fact.waler_source_handles, fact.waler_subject)
                     for fact in terminal_facts
                     if fact.waler_source_handles
                 }
             )
         )
+        terminal_resolved = tuple(sorted({tuple(fact.waler_source_handles) for fact in terminal_facts if fact.waler_source_handles}))
         terminal_issues = tuple(
             fact
             for fact in terminal_facts
             if fact.reason_code or fact.competing_waler_source_handles
         )
-        if len(terminal_resolved) == 1 and not terminal_issues:
-            resolved.append(terminal_resolved[0])
+        if len(terminal_identities) == 1 and not terminal_issues:
+            resolved.append(terminal_identities[0])
             continue
         if terminal_issues:
             for fact in terminal_issues:

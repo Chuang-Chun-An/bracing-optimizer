@@ -1,5 +1,10 @@
 """Read-only current result status for the UI and output adapters."""
+from __future__ import annotations
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .result_history import CalculationBatch
 
 STATE_LABELS = {"pending": "待驗證", "passed": "通過", "failed": "不合法",
                 "not_evaluable": "無法完成驗證", "incomplete": "未完成",
@@ -8,6 +13,14 @@ STATE_LABELS = {"pending": "待驗證", "passed": "通過", "failed": "不合法
 
 BATCH_SOURCE_LABELS = {"single-support": "單支支撐", "single-waler": "單支圍令", "zone-support": "全區支撐",
                        "global-waler": "全區圍令", "legacy-import": "既有成果"}
+
+
+def batch_source_label(batch: CalculationBatch) -> str:
+    """Show the saved calculation scope, never infer it from current owners."""
+    scope = batch.provenance.get("waler_solve_scope")
+    if scope is not None:
+        return f"分區圍令／{scope['zone_name_at_calculation']}"
+    return BATCH_SOURCE_LABELS[batch.source]
 
 
 def status_text(verdict):

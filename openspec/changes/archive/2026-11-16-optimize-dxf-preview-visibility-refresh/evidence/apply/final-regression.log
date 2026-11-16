@@ -1,0 +1,35 @@
+.............................................................................................................................................................................................E..................E......................................................................................................F.........................................................
+======================================================================
+ERROR: test_visibility_intent_before_canvas_creation_is_adopted_when_opened (test_dxf_preview_local_refresh.LocalWorkflowTests.test_visibility_intent_before_canvas_creation_is_adopted_when_opened)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_preview_interaction_refresh.py", line 103, in test_visibility_intent_before_canvas_creation_is_adopted_when_opened
+    self.assertIsNone(d.canvas)
+                      ^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\dxf_import\dialog.py", line 315, in __getattr__
+    raise AttributeError(
+AttributeError: DXFImportDialog object has no attribute 'canvas'
+
+======================================================================
+ERROR: test_visibility_intent_before_canvas_creation_is_adopted_when_opened (test_dxf_preview_interaction_refresh.MemberDetailRefreshTests.test_visibility_intent_before_canvas_creation_is_adopted_when_opened)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_preview_interaction_refresh.py", line 103, in test_visibility_intent_before_canvas_creation_is_adopted_when_opened
+    self.assertIsNone(d.canvas)
+                      ^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\dxf_import\dialog.py", line 315, in __getattr__
+    raise AttributeError(
+AttributeError: DXFImportDialog object has no attribute 'canvas'
+
+======================================================================
+FAIL: test_diagnostic_code_inventory_has_one_explicit_description_source (test_dxf_review_items.ReviewProjectionTests.test_diagnostic_code_inventory_has_one_explicit_description_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_review_items.py", line 353, in test_diagnostic_code_inventory_has_one_explicit_description_source
+    self.assertEqual(producer_codes, DXF_REVIEW_DIAGNOSTIC_CODES)
+AssertionError: {'ZERO_LENGTH_CANDIDATE_LINE', 'CORNER_BR[3417 chars]TED'} != frozenset({'ZERO_LENGTH_CANDIDATE_LINE', [3395 chars]ED'})
+
+----------------------------------------------------------------------
+Ran 369 tests in 195.898s
+
+FAILED (failures=1, errors=2)

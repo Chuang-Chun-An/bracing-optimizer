@@ -1,0 +1,667 @@
+--- before/dxf_import/dialog.py
+
++++ dxf_import/dialog.py
+
+@@ -638,7 +638,7 @@
+
+             self.selection_state,
+             self.candidate_point_store,
+             self._member_by_id,
+-            self.render_scheduler.request,
++            self._request_selection_render,
+             self.performance_diagnostics,
+         )
+         # The main Review layout is intentionally not one large scrolling page.
+@@ -7131,6 +7131,7 @@
+
+ 
+     def _start_canvas_pan(self, event: Any) -> None:
+         started = time.perf_counter()
++        self.render_scheduler.flush()
+         if self.preview_view_bounds is not None:
+             pan = getattr(self, "_pan_gesture", None)
+             if pan is None:
+@@ -7277,12 +7278,166 @@
+
+                     self._set_preview_cursor("crosshair")
+                 except (AttributeError, self.tk.TclError):
+                     pass
++        coverage = getattr(self, "_pan_coverage", None)
++        if isinstance(coverage, PreparedPanScene):
++            self._pan_mask_coverage = coverage
+         self._pan_coverage = None
++        self._preview_local_stamp = None
++        self._preview_local_pending = False
++
++    def _request_selection_render(self, dirty: RenderDirty) -> None:
++        """Identify controller-owned UI edits; arbitrary dirty callers stay full."""
++        if not getattr(self, "_preview_local_pending", False):
++            self._preview_local_fallback = ""
++        self._preview_selection_request = True
++        try:
++            self.render_scheduler.request(dirty)
++        finally:
++            self._preview_selection_request = False
++
++    def _preview_local_base_signature(self) -> tuple[Any, ...]:
++        guard = self._preview_pan_scene_guard()
++        return (
++            guard[:9], guard[9][0], guard[10:], self.preview_view_bounds,
++            self.preview_transform, self.preview_fit_all,
++            id(getattr(self, "_review_snapshot", None)),
++            getattr(self.candidate_point_store, "_generation", None),
++        )
++
++    def _record_preview_local_stamp(self) -> None:
++        state = self.selection_state
++        self._preview_local_stamp = (
++            self._preview_local_base_signature(),
++            self._preview_pan_scene_guard()[9],
++            self.candidate_point_store.component_points(state.selected_component_id),
++        )
++        self._preview_local_pending = False
++        self._preview_local_base_hits = (self.canvas_member_hit_lines, self.canvas_error_source_hit_lines)
++        self._preview_local_candidate_hits = self.canvas_candidate_hit_points
++        coverage = getattr(self, "_pan_coverage", None)
++        if isinstance(coverage, PreparedPanScene):
++            self._preview_local_base_items = tuple(
++                (layer, tuple(self.canvas.find_withtag(layer)))
++                for layer in PreviewRenderer.LAYERS if layer in coverage.CULLED_LAYERS
++            )
++
++    def _preview_local_kind(self, dirty: RenderDirty) -> str:
++        allowed = (RenderDirty.CANDIDATE_LAYER | RenderDirty.COMPONENT_SELECTION
++                   | RenderDirty.CANDIDATE_SELECTION | RenderDirty.TEMP_LINE
++                   | RenderDirty.DETAIL_PANEL | RenderDirty.TREE_SELECTION | RenderDirty.HOVER)
++        stamp = getattr(self, "_preview_local_stamp", None)
++        pan = getattr(self, "_pan_gesture", None)
++        if (dirty & ~allowed or stamp is None
++                or not self._preview_canvas_is_displayable()
++                or self.preview_view_bounds is None or self.preview_fit_all
++                or pan is not None and (pan.active or pan.final)
++                or self._preview_local_base_signature() != stamp[0]
++                or self.selection_state.mode != "idle" or stamp[1][0] != "idle"):
++            return ""
++        old = stamp[1]
++        if self.candidate_point_store.component_points(old[1]) is not stamp[2]:
++            return ""
++        member = self._selected_member()
++        if member is None:
++            return ""
++        if (dirty & RenderDirty.COMPONENT_SELECTION
++                and dirty & RenderDirty.CANDIDATE_LAYER):
++            return "member"
++        current = self._preview_pan_scene_guard()[9]
++        if (not dirty & (RenderDirty.CANDIDATE_LAYER | RenderDirty.COMPONENT_SELECTION)
++                and dirty & RenderDirty.CANDIDATE_SELECTION
++                and current[1] == old[1] and current[3:5] == old[3:5]):
++            if current[5:] != old[5:] or not current[2]:
++                return "pending"
++            if self.candidate_point_store.get(member.id, current[2]) is not None:
++                return "candidate"
++        return ""
++
++    def _check_preview_local_registration(self) -> None:
++        """Validate current scene ownership, not preparation's overlay inventory."""
++        scene, canvas = self.preview_scene, self.canvas
++        layers = {
++            "source_geometry": set(scene.source_geometry_items),
++            "auxiliary_geometry": set(scene.auxiliary_geometry_items),
++            "engineering_members": {i for ids in scene.component_items.values() for i in ids},
++            "candidate_overlay": set(scene.candidate_point_items.values()),
++            "selection_overlay": set(scene.selection_items.values()),
++            "temporary_overlay": set(scene.temporary_line_items),
++            "coordinate_axis": set(scene.axis_items),
++            "zone_annotations": set(scene.zone_annotation_items),
++        }
++        native = set(canvas.find_all())
++        owned = set()
++        for layer, items in layers.items():
++            if owned & items or items != set(canvas.find_withtag(layer)):
++                raise PanPreparationUnavailable("local_registration")
++            owned.update(items)
++        if owned != native:
++            raise PanPreparationUnavailable("local_unregistered_items")
++        if scene.item_to_component != {i: key for key, ids in scene.component_items.items() for i in ids}:
++            raise PanPreparationUnavailable("local_member_index")
++        if scene.item_to_candidate_point != {i: key for key, i in scene.candidate_point_items.items()}:
++            raise PanPreparationUnavailable("local_candidate_index")
++        if scene.pending_line_item not in layers["temporary_overlay"]:
++            raise PanPreparationUnavailable("local_pending_line")
++        if any(i not in native for ids in scene.source_handle_items.values() for i in ids):
++            raise PanPreparationUnavailable("local_source_index")
++
++    def _qualify_preview_local_base(self) -> None:
++        coverage = getattr(self, "_pan_coverage", None)
++        self._check_preview_local_registration()
++        if (self.canvas_member_hit_lines is not self._preview_local_base_hits[0]
++                or self.canvas_error_source_hit_lines is not self._preview_local_base_hits[1]):
++            raise PanPreparationUnavailable("local_base_hits")
++        expected = [(point.id, self._candidate_canvas_point(point))
++                    for point in self.candidate_point_store.component_points(self.selected_member_id)
++                    if self._candidate_visible_in_preview(point)]
++        if self.canvas_candidate_hit_points != expected:
++            raise PanPreparationUnavailable("local_candidate_hits")
++        if not isinstance(coverage, PreparedPanScene):
++            return
++        if not coverage.covers(self.preview_view_bounds):
++            raise PanPreparationUnavailable("local_coverage")
++        for layer, items in self._preview_local_base_items:
++            if tuple(self.canvas.find_withtag(layer)) != items:
++                raise PanPreparationUnavailable("local_base_items")
++        grouped = set()
++        for group in coverage.groups:
++            for item in group.items:
++                if item in grouped or not set(self.canvas.gettags(item)) & coverage.CULLED_LAYERS:
++                    raise PanPreparationUnavailable("local_culling_group")
++                grouped.add(item)
++                if (item not in coverage.states or item not in coverage.applied_states
++                        or self.canvas.itemcget(item, "state") != coverage.applied_states[item]):
++                    raise PanPreparationUnavailable("local_base_state")
++        # finish() counts every unculled item, including hidden overlays.
++        count = len(self.canvas.find_all())
++        group_count = sum(len(group.items) for group in coverage.groups)
++        visible_count = sum(len(group.items) for group in coverage.groups
++                            if group.fact.intersects(self.preview_view_bounds))
++        normal_count = count - group_count + visible_count
++        self._preview_local_resource = (count, group_count, visible_count, normal_count)
++        if count > coverage.max_items:
++            raise PanPreparationUnavailable("local_native_item_budget")
++        if count > coverage.max_ratio * max(normal_count, 1):
++            raise PanPreparationUnavailable("local_native_item_ratio")
++
++    def _restore_preview_layer_order(self) -> None:
++        for layer in PreviewRenderer.LAYERS:
++            self.canvas.tag_raise(layer)
+ 
+     def _before_preview_render_request(self, dirty: RenderDirty) -> RenderDirty:
+         """Layer/full changes invalidate reuse before any deferred pan can run."""
+         if dirty & RenderDirty.PAN:
+             return dirty
++        if (getattr(self, "_preview_selection_request", False)
++                and self._preview_local_kind(dirty)):
++            self._preview_local_pending = True
++            return dirty
++        if (getattr(self, "_preview_selection_request", False)
++                and dirty & (RenderDirty.CANDIDATE_LAYER | RenderDirty.COMPONENT_SELECTION
++                             | RenderDirty.CANDIDATE_SELECTION)):
++            dirty |= RenderDirty.FULL_SCENE
+         prepared_changes = (RenderDirty.FULL_SCENE | RenderDirty.SOURCE_STYLE |
+                             RenderDirty.COMPONENT_LAYER | RenderDirty.CANDIDATE_LAYER |
+                             RenderDirty.COMPONENT_SELECTION | RenderDirty.CANDIDATE_SELECTION)
+@@ -7330,6 +7485,9 @@
+
+             id(getattr(self, "waler_adjustment_preview_plan", None)),
+             id(getattr(self, "corner_brace_repair_plan", None)),
+             getattr(self, "corner_brace_repair_candidate_id", ""),
++            id(getattr(self, "column_repair_plan", None)),
++            (getattr(self, "column_repair_choice_var", None).get()
++             if getattr(self, "column_repair_choice_var", None) is not None else None),
+         )
+ 
+     def _apply_preview_pan(self, *, force_full: bool = False) -> bool:
+@@ -7423,6 +7581,7 @@
+
+     def _on_review_pan_destroy(self, event: Any) -> None:
+         if event.widget is self.window:
+             self._interrupt_preview_pan()
++            self._pan_mask_coverage = None
+             self._close_column_association_repair()
+             self.render_scheduler.close()
+ 
+@@ -7445,6 +7604,40 @@
+
+         self.window.after_idle(finish_if_outside)
+ 
+     def _flush_render_updates(self, dirty: RenderDirty) -> None:
++        detail_refreshed = getattr(self, "_selection_detail_refreshed", None)
++        local = bool(getattr(self, "_preview_local_pending", False))
++        kind = self._preview_local_kind(dirty) if local else ""
++        if local and not kind:
++            self._interrupt_preview_pan()
++            dirty |= RenderDirty.FULL_SCENE
++            local = False
++        try:
++            self._flush_preview_render_updates(dirty)
++            if local:
++                # Certify only the controller's displayed UI differences. In
++                # particular a press never replaces an unknown/mismatched guard.
++                if self._preview_local_stamp[0] != self._preview_local_base_signature():
++                    raise PanPreparationUnavailable("local_scene_changed")
++                if kind != "member" and self.canvas_candidate_hit_points is not self._preview_local_candidate_hits:
++                    raise PanPreparationUnavailable("local_candidate_hits_replaced")
++                self._qualify_preview_local_base()
++                guard = self._preview_pan_scene_guard()
++                old_guard = self._pan_guard
++                if old_guard[:9] != guard[:9] or old_guard[10:] != guard[10:]:
++                    raise PanPreparationUnavailable("local_guard_changed")
++                self._pan_guard = old_guard[:9] + (guard[9],) + old_guard[10:]
++                self._record_preview_local_stamp()
++        except Exception as exc:
++            if not local:
++                raise
++            self._preview_local_fallback = str(exc)
++            self._interrupt_preview_pan()
++            self._selection_detail_refreshed = detail_refreshed
++            # Repair a partial overlay/hit/index update once using the existing
++            # authoritative renderer. Failure of that rebuild remains observable.
++            self._flush_preview_render_updates(dirty | RenderDirty.FULL_SCENE)
++
++    def _flush_preview_render_updates(self, dirty: RenderDirty) -> None:
+         started_at = time.perf_counter()
+         selection_detail_refreshed = getattr(self, "_selection_detail_refreshed", None)
+         self._selection_detail_refreshed = None
+@@ -7465,6 +7658,13 @@
+
+             ):
+                 self._rebuild_candidate_tree()
+         else:
++            if getattr(self, "_preview_local_pending", False) and dirty & RenderDirty.COMPONENT_SELECTION:
++                self._update_preview_bounds(fixed_view=True)
++                self.preview_renderer.delete_layer("coordinate_axis")
++                self._draw_coordinate_axis_layer()
++                if self._pan_projection_is_empty:
++                    self.preview_renderer.create_text("coordinate_axis", 20, 20,
++                        text="目前顯示項目沒有可預覽內容", anchor="nw")
+             if dirty & RenderDirty.SOURCE_STYLE:
+                 self._rebuild_changed_source_styles()
+                 if not dirty & RenderDirty.COMPONENT_LAYER:
+@@ -7478,7 +7678,7 @@
+
+                     != self.selection_state.selected_component_id
+                 ):
+                     self._rebuild_candidate_tree()
+-                self._rebuild_candidate_overlay()
++                self._rebuild_candidate_overlay(update_overlays=False)
+             if dirty & (
+                 RenderDirty.COMPONENT_SELECTION
+                 | RenderDirty.CANDIDATE_SELECTION
+@@ -7563,6 +7763,7 @@
+
+     def _rebuild_preview_scene(self) -> None:
+         """Install coverage only after the normal scene and hits are complete."""
+         self._pan_coverage = None
++        self._preview_local_stamp = None
+         if not self._preview_canvas_is_displayable():
+             return
+         margin = self.PREVIEW_PAN_PREPARE_MARGIN
+@@ -7588,6 +7789,7 @@
+
+                 self._pan_collecting.ready = True
+                 self._pan_coverage = self._pan_collecting
+                 self._pan_guard = self._preview_pan_scene_guard()
++                self._record_preview_local_stamp()
+                 pan = getattr(self, "_pan_gesture", None)
+                 if pan is not None:
+                     pan.adopted(self.preview_view_bounds)
+@@ -7630,6 +7832,7 @@
+
+         recording = getattr(self, "_pan_collecting", None)
+         renderer.pan_preparation = recording if isinstance(recording, PreparedPanScene) else None
+         renderer.clear()
++        self._pan_mask_coverage = None
+         self._column_repair_overlay_items = []
+         self._waler_adjustment_overlay_items.clear()
+         self._corner_brace_repair_overlay_items = []
+@@ -7638,143 +7841,8 @@
+
+         self.preview_transform = None
+         if self.result is None:
+             return
+-        member_styles = self._preview_member_styles()
+-        eligible_member_styles = self._eligible_preview_member_styles()
+-        raw = self._preview_source_geometry(self.result)
+-        source_texts = self._preview_source_texts(self.result.source_texts)
+-        coordinate_system = self.result.coordinate_system
+-        role_visibility = self._role_visibility_snapshot()
+-        show_source = self._ui_boolean_value(
+-            getattr(self, "show_source_var", None),
+-            True,
+-        )
+-        visible_raw = self._visible_preview_source_geometry(
+-            self.result,
+-            show_source=show_source,
+-            role_visibility=role_visibility,
+-            focus_handles=self.focus_handles,
+-            **self._preview_elevation_source_options(),
+-        )
+-        visible_source_texts = self._visible_preview_source_texts(
+-            source_texts,
+-            layer_classification=getattr(self.result, "layer_classification", {}),
+-            show_source=show_source,
+-            role_visibility=role_visibility,
+-            focus_handles=self.focus_handles,
+-            **self._preview_elevation_source_options(),
+-        )
+-
+-        def member_points(
+-            member: Waler | Strut | Brace | AuxiliaryComponent,
+-        ) -> tuple[Point, ...]:
+-            if isinstance(member, Column):
+-                return (member.reference_point or _midpoint(member.start, member.end),)
+-            if isinstance(member, Beam) and member.path:
+-                return tuple(member.path)
+-            return (member.start, member.end)
+-
+-        all_points = [
+-            point
+-            for member, *_style in member_styles
+-            for point in member_points(member)
+-        ]
+-        all_points.extend(
+-            point
+-            for member in self.result.columns
+-            if self._member_is_base_visible(member, role_visibility)
+-            for point in member_points(member)
+-        )
+-        all_points.extend(
+-            coordinate_system.transform(point)
+-            for geometry in visible_raw
+-            for point in geometry.points
+-        )
+-        all_points.extend(
+-            coordinate_system.transform(source_text.position)
+-            for source_text in visible_source_texts
+-        )
+-        selected_member = self._selected_member()
+-        if selected_member is not None:
+-            all_points.extend(
+-                coordinate_system.transform(candidate.world_point)
+-                for candidate in self.candidate_point_store.component_points(
+-                    selected_member.id
+-                )
+-                if self._candidate_visible_in_preview(candidate)
+-            )
+-        eligible_members = (
+-            *(member for member, *_style in eligible_member_styles),
+-            *self.result.columns,
+-        )
+-        focus_points = [
+-            point
+-            for member in eligible_members
+-            if member.id in self.focus_member_ids
+-            or member.id == self.selected_member_id
+-            for point in member_points(member)
+-        ]
+-        focus_points.extend(
+-            coordinate_system.transform(point)
+-            for geometry in visible_raw
+-            if geometry.source_handle in self.focus_handles
+-            for point in geometry.points
+-        )
+-        all_points.extend(focus_points)
+-        projection_is_empty = not all_points
+-        self._pan_projection_is_empty = projection_is_empty
+-        width, height = canvas.winfo_width(), canvas.winfo_height()
+-        margin = self.PREVIEW_CANVAS_MARGIN
+-        self.preview_viewport.configure(width, height, margin)
+-
+-        def padded_bounds(points: Sequence[Point]) -> tuple[float, float, float, float]:
+-            bounds_min_x = min(point[0] for point in points)
+-            bounds_max_x = max(point[0] for point in points)
+-            bounds_min_y = min(point[1] for point in points)
+-            bounds_max_y = max(point[1] for point in points)
+-            span_x = bounds_max_x - bounds_min_x
+-            span_y = bounds_max_y - bounds_min_y
+-            pad_x = max(span_x * 0.18, span_y * 0.05, 50)
+-            pad_y = max(span_y * 0.18, span_x * 0.05, 50)
+-            return (
+-                bounds_min_x - pad_x,
+-                bounds_max_x + pad_x,
+-                bounds_min_y - pad_y,
+-                bounds_max_y + pad_y,
+-            )
+-
+-        fallback_points = [
+-            point
+-            for member in eligible_members
+-            for point in member_points(member)
+-        ]
+-        fallback_points.extend(
+-            coordinate_system.transform(point)
+-            for geometry in raw
+-            for point in geometry.points
+-        )
+-        fallback_points.extend(
+-            coordinate_system.transform(source_text.position)
+-            for source_text in source_texts
+-        )
+-        bounds_points = all_points or fallback_points or [(0.0, 0.0), (1.0, 1.0)]
+-        full_content_bounds = padded_bounds(bounds_points)
+-        if self.preview_view_bounds is None:
+-            view_points = (
+-                bounds_points
+-                if self.preview_fit_all
+-                else (focus_points or bounds_points)
+-            )
+-            min_x, max_x, min_y, max_y = padded_bounds(view_points)
+-            self.preview_viewport.fit((min_x, max_x, min_y, max_y))
+-            self.preview_fit_all = False
+-        assert self.preview_view_bounds is not None
+-        min_x, max_x, min_y, max_y = self.preview_view_bounds
+-        scale = self.preview_viewport.scale
+-        full_scale = self.preview_viewport.scale_for_bounds(full_content_bounds)
+-        zoom_factor = scale / max(full_scale, 1e-12)
+-
+-        self.preview_transform = self.preview_viewport.legacy_transform
+-        self.preview_zoom_factor = zoom_factor
++        raw = self._update_preview_bounds()
++        projection_is_empty = self._pan_projection_is_empty
+         self._draw_source_geometry_layer(raw)
+         self._draw_source_text_layer(self.result.source_texts)
+         self._draw_engineering_members()
+@@ -7816,6 +7884,148 @@
+
+             self._dialog_source_geometry_signature(self.result)
+         )
+         self._pending_source_style_handles.clear()
++
++    def _update_preview_bounds(self, *, fixed_view: bool = False) -> tuple[SourceGeometry, ...]:
++        """Use the normal renderer's bounds, including selection-only outliers."""
++        member_styles = self._preview_member_styles()
++        eligible_member_styles = self._eligible_preview_member_styles()
++        raw = self._preview_source_geometry(self.result)
++        source_texts = self._preview_source_texts(self.result.source_texts)
++        coordinate_system = self.result.coordinate_system
++        role_visibility = self._role_visibility_snapshot()
++        show_source = self._ui_boolean_value(
++            getattr(self, "show_source_var", None),
++            True,
++        )
++        visible_raw = self._visible_preview_source_geometry(
++            self.result,
++            show_source=show_source,
++            role_visibility=role_visibility,
++            focus_handles=self.focus_handles,
++            **self._preview_elevation_source_options(),
++        )
++        visible_source_texts = self._visible_preview_source_texts(
++            source_texts,
++            layer_classification=getattr(self.result, "layer_classification", {}),
++            show_source=show_source,
++            role_visibility=role_visibility,
++            focus_handles=self.focus_handles,
++            **self._preview_elevation_source_options(),
++        )
++
++        def member_points(
++            member: Waler | Strut | Brace | AuxiliaryComponent,
++        ) -> tuple[Point, ...]:
++            if isinstance(member, Column):
++                return (member.reference_point or _midpoint(member.start, member.end),)
++            if isinstance(member, Beam) and member.path:
++                return tuple(member.path)
++            return (member.start, member.end)
++
++        all_points = [
++            point
++            for member, *_style in member_styles
++            for point in member_points(member)
++        ]
++        all_points.extend(
++            point
++            for member in self.result.columns
++            if self._member_is_base_visible(member, role_visibility)
++            for point in member_points(member)
++        )
++        all_points.extend(
++            coordinate_system.transform(point)
++            for geometry in visible_raw
++            for point in geometry.points
++        )
++        all_points.extend(
++            coordinate_system.transform(source_text.position)
++            for source_text in visible_source_texts
++        )
++        selected_member = self._selected_member()
++        if selected_member is not None:
++            all_points.extend(
++                coordinate_system.transform(candidate.world_point)
++                for candidate in self.candidate_point_store.component_points(
++                    selected_member.id
++                )
++                if self._candidate_visible_in_preview(candidate)
++            )
++        eligible_members = (
++            *(member for member, *_style in eligible_member_styles),
++            *self.result.columns,
++        )
++        focus_points = [
++            point
++            for member in eligible_members
++            if member.id in self.focus_member_ids
++            or member.id == self.selected_member_id
++            for point in member_points(member)
++        ]
++        focus_points.extend(
++            coordinate_system.transform(point)
++            for geometry in visible_raw
++            if geometry.source_handle in self.focus_handles
++            for point in geometry.points
++        )
++        all_points.extend(focus_points)
++        projection_is_empty = not all_points
++        self._pan_projection_is_empty = projection_is_empty
++        width, height = self.canvas.winfo_width(), self.canvas.winfo_height()
++        margin = self.PREVIEW_CANVAS_MARGIN
++        if not fixed_view:
++            self.preview_viewport.configure(width, height, margin)
++
++        def padded_bounds(points: Sequence[Point]) -> tuple[float, float, float, float]:
++            bounds_min_x = min(point[0] for point in points)
++            bounds_max_x = max(point[0] for point in points)
++            bounds_min_y = min(point[1] for point in points)
++            bounds_max_y = max(point[1] for point in points)
++            span_x = bounds_max_x - bounds_min_x
++            span_y = bounds_max_y - bounds_min_y
++            pad_x = max(span_x * 0.18, span_y * 0.05, 50)
++            pad_y = max(span_y * 0.18, span_x * 0.05, 50)
++            return (
++                bounds_min_x - pad_x,
++                bounds_max_x + pad_x,
++                bounds_min_y - pad_y,
++                bounds_max_y + pad_y,
++            )
++
++        fallback_points = [
++            point
++            for member in eligible_members
++            for point in member_points(member)
++        ]
++        fallback_points.extend(
++            coordinate_system.transform(point)
++            for geometry in raw
++            for point in geometry.points
++        )
++        fallback_points.extend(
++            coordinate_system.transform(source_text.position)
++            for source_text in source_texts
++        )
++        bounds_points = all_points or fallback_points or [(0.0, 0.0), (1.0, 1.0)]
++        full_content_bounds = padded_bounds(bounds_points)
++        if self.preview_view_bounds is None:
++            view_points = (
++                bounds_points
++                if self.preview_fit_all
++                else (focus_points or bounds_points)
++            )
++            min_x, max_x, min_y, max_y = padded_bounds(view_points)
++            self.preview_viewport.fit((min_x, max_x, min_y, max_y))
++            self.preview_fit_all = False
++        assert self.preview_view_bounds is not None
++        min_x, max_x, min_y, max_y = self.preview_view_bounds
++        scale = self.preview_viewport.scale
++        full_scale = self.preview_viewport.scale_for_bounds(full_content_bounds)
++        zoom_factor = scale / max(full_scale, 1e-12)
++
++        self.preview_transform = self.preview_viewport.legacy_transform
++        self.preview_zoom_factor = zoom_factor
++        return raw
+ 
+     def _zone_annotation_world_blocks(self):
+         """Read this snapshot only; screen changes reuse its immutable blocks."""
+@@ -8315,7 +8525,7 @@
+
+ 
+         def line(key: str, layer: str, **options: Any) -> None:
+             if key in scene.selection_items or (
+-                key == "pending_line" and scene.temporary_line_items
++                key == "pending_line" and scene.pending_line_item
+             ):
+                 return
+             renderer.create_line(
+@@ -8389,7 +8599,7 @@
+
+                 font=("Arial", 9),
+                 state="hidden",
+             )
+-        if not scene.temporary_line_items:
++        if scene.pending_line_item is None:
+             line(
+                 "pending_line",
+                 "temporary_overlay",
+@@ -8603,7 +8813,7 @@
+
+                     ),
+                     state="normal",
+                 )
+-        self.canvas.tag_raise("selection_overlay")
++        self._restore_preview_layer_order()
+         self.performance_diagnostics.selection_overlay_updates += 1
+         self.performance_diagnostics.record("selection_overlay", started_at)
+ 
+@@ -8612,11 +8822,7 @@
+
+             return
+         started_at = time.perf_counter()
+         self._ensure_preview_overlay_items()
+-        item_id = (
+-            self.preview_scene.temporary_line_items[0]
+-            if self.preview_scene.temporary_line_items
+-            else 0
+-        )
++        item_id = self.preview_scene.pending_line_item
+         member = self._selected_member()
+         state = self.selection_state
+         if not item_id or member is None:
+@@ -8651,7 +8857,7 @@
+
+                 *self._candidate_canvas_point(preview_end),
+             )
+             self.canvas.itemconfigure(item_id, state="normal")
+-            self.canvas.tag_raise("temporary_overlay")
++            self._restore_preview_layer_order()
+         self.performance_diagnostics.temporary_overlay_updates += 1
+         self.performance_diagnostics.record("temporary_overlay", started_at)
+ 
+@@ -8931,7 +9137,8 @@
+
+ 
+         # Direct role/elevation projection can run before a queued full update.
+         # Reapplying role state must never expose prepared content outside view.
+-        coverage = getattr(self, "_pan_coverage", None)
++        coverage = (getattr(self, "_pan_coverage", None)
++                    or getattr(self, "_pan_mask_coverage", None))
+         if isinstance(coverage, PreparedPanScene):
+             for item in coverage.outside_items(self.preview_view_bounds):
+                 canvas.itemconfigure(item, state="hidden")

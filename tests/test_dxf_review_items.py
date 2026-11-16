@@ -6,7 +6,7 @@ import re
 import unittest
 from dataclasses import replace
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from types import SimpleNamespace
 
 from bracing_optimizer.presentation.cad_view_interaction import CADViewport
@@ -53,6 +53,8 @@ _DIAGNOSTIC_PRODUCER_PATHS = (
     "dxf_import/block_member_recognition.py",
     "dxf_import/joist_recognition.py",
     "dxf_import/recognition.py",
+    "dxf_import/waler_loose_line_recognition.py",
+    "dxf_import/waler_loose_line_adapter.py",
     "dxf_import/source_exclusion.py",
     "dxf_import/support_pairing.py",
     "dxf_import/elevation_relations.py",
@@ -108,6 +110,37 @@ def _literal_validation_message_codes(tree: ast.AST) -> set[str]:
     return codes
 
 
+def _lexical_diagnostic_codes(tree: ast.Module) -> set[str]:
+    """Exclude proven export-name occurrences, retaining other code literals."""
+
+    export_name_nodes: set[ast.AST] = set()
+    for statement in tree.body:
+        if not isinstance(statement, ast.Assign) or len(statement.targets) != 1:
+            continue
+        target = statement.targets[0]
+        if not isinstance(target, ast.Name) or target.id != "__all__":
+            continue
+        if not isinstance(statement.value, (ast.List, ast.Tuple)):
+            continue
+        elements = statement.value.elts
+        if all(
+            isinstance(item, ast.Constant) and isinstance(item.value, str)
+            for item in elements
+        ):
+            export_name_nodes.update(elements)
+
+    return {
+        node.value
+        for node in ast.walk(tree)
+        if node not in export_name_nodes
+        and isinstance(node, ast.Constant)
+        and isinstance(node.value, str)
+        and _DIAGNOSTIC_LITERAL_PATTERN.fullmatch(node.value)
+        and "_" in node.value
+        and not node.value.endswith("_")  # Namespace prefixes are not emitted codes.
+    }
+
+
 def _importer_engineering_roles(tree: ast.AST) -> tuple[str, ...]:
     for node in ast.walk(tree):
         if not isinstance(node, ast.Assign):
@@ -144,14 +177,7 @@ def _producer_diagnostic_codes() -> set[str]:
             # catalog 自己證明自己完整。
             codes.update(_literal_validation_message_codes(tree))
             continue
-        codes.update(
-            node.value
-            for node in ast.walk(tree)
-            if isinstance(node, ast.Constant)
-            and isinstance(node.value, str)
-            and _DIAGNOSTIC_LITERAL_PATTERN.fullmatch(node.value)
-            and "_" in node.value
-        )
+        codes.update(_lexical_diagnostic_codes(tree))
 
     importer_tree = trees["dxf_import/importer.py"]
     engineering_roles = _importer_engineering_roles(importer_tree)
@@ -162,6 +188,137 @@ def _producer_diagnostic_codes() -> set[str]:
         if role != "waler"
     )
     return codes - _NON_MESSAGE_UPPERCASE_LITERALS
+
+
+class DiagnosticInventoryScannerTests(unittest.TestCase):
+    def test_export_only_policy_list_is_not_a_diagnostic(self):
+        tree = ast.parse('__all__ = ["WALER_CONTACT_GEOMETRY_POLICY"]')
+        self.assertEqual(_lexical_diagnostic_codes(tree), set())
+
+    def test_export_only_symbol_names_in_tuple_are_not_diagnostics(self):
+        tree = ast.parse(
+            '__all__ = ("EXAMPLE_POLICY", "OPERATION_TELEMETRY", '
+            '"ENGINEERING_RULE", "DISPLAY_FEATURE")'
+        )
+        self.assertEqual(_lexical_diagnostic_codes(tree), set())
+
+    def test_same_export_and_diagnostic_text_keeps_the_diagnostic_occurrence(self):
+        contexts = (
+            'ValidationMessage("error", "EXAMPLE_POLICY", "message")',
+            'ValidationMessage(severity="error", code="EXAMPLE_POLICY", message="message")',
+            'issue = WalerContactIssue("EXAMPLE_POLICY", "message", ())\n'
+            'ValidationMessage("error", issue.code, issue.message)',
+            'codes = {"kind": "EXAMPLE_POLICY"}',
+            'codes = {"EXAMPLE_POLICY": "message"}',
+            'codes = {"EXAMPLE_POLICY"}',
+            'codes = ("EXAMPLE_POLICY",)',
+        )
+        for context in contexts:
+            with self.subTest(context=context):
+                tree = ast.parse('__all__ = ["EXAMPLE_POLICY"]\n' + context)
+                self.assertEqual(_lexical_diagnostic_codes(tree), {"EXAMPLE_POLICY"})
+
+    def test_true_diagnostic_policy_suffix_is_collected(self):
+        tree = ast.parse(
+            'ValidationMessage(severity="error", code="ACTUAL_POLICY", message="message")'
+        )
+        self.assertEqual(_lexical_diagnostic_codes(tree), {"ACTUAL_POLICY"})
+
+    def test_unproven_export_contexts_keep_their_literals(self):
+        sources = (
+            '__all__: list[str] = ["UNPROVEN_CODE"]',
+            '__all__ = ["UNPROVEN_CODE"] + []',
+            '__all__ += ["UNPROVEN_CODE"]',
+            '__all__.append("UNPROVEN_CODE")',
+            '__all__.extend(["UNPROVEN_CODE"])',
+            '__all__ = make_exports("UNPROVEN_CODE")',
+            '__all__ = [name for name in ["UNPROVEN_CODE"]]',
+            '__all__ = [*names, "UNPROVEN_CODE"]',
+            '__all__ = ["UNPROVEN_CODE", 1]',
+            'names = ["UNPROVEN_CODE"]; __all__ = names',
+            '__all__ = names = ["UNPROVEN_CODE"]',
+            'def nested():\n    __all__ = ["UNPROVEN_CODE"]',
+            'class Nested:\n    __all__ = ["UNPROVEN_CODE"]',
+            'if condition:\n    __all__ = ["UNPROVEN_CODE"]',
+        )
+        for source in sources:
+            with self.subTest(source=source):
+                self.assertEqual(
+                    _lexical_diagnostic_codes(ast.parse(source)), {"UNPROVEN_CODE"}
+                )
+
+    def test_special_files_keep_producer_context_and_generated_role_codes(self):
+        sources = {
+            "dxf_import/importer.py": (
+                'engineering_roles = ("waler", "strut", "brace", "corner_brace", "column", "beam")'
+            ),
+            "dxf_import/validation.py": (
+                'catalogue = {"CATALOGUE_ONLY"}\n'
+                'ValidationMessage("warning", "POSITIONAL_CODE", "message")'
+            ),
+            "dxf_import/support_pairing.py": (
+                'collection = ("COLLECTION_ONLY",)\n'
+                'ValidationMessage(severity="error", code="KEYWORD_CODE", message="message")'
+            ),
+        }
+        with (
+            patch(f"{__name__}._DIAGNOSTIC_PRODUCER_PATHS", tuple(sources)),
+            patch.object(
+                Path,
+                "read_text",
+                autospec=True,
+                side_effect=lambda path, **kwargs: sources[path.relative_to(_PROJECT_ROOT).as_posix()],
+            ),
+        ):
+            codes = _producer_diagnostic_codes()
+        self.assertEqual(
+            codes,
+            {
+                "POSITIONAL_CODE", "KEYWORD_CODE",
+                "WALER_RECOGNITION_FAILED", "STRUT_RECOGNITION_FAILED",
+                "BRACE_RECOGNITION_FAILED", "CORNER_BRACE_RECOGNITION_FAILED",
+                "COLUMN_RECOGNITION_FAILED", "BEAM_RECOGNITION_FAILED",
+                "STRUT_CENTERLINE_FAILED", "BRACE_CENTERLINE_FAILED",
+                "CORNER_BRACE_CENTERLINE_FAILED", "COLUMN_CENTERLINE_FAILED",
+                "BEAM_CENTERLINE_FAILED",
+            },
+        )
+
+    def test_unknown_true_diagnostic_still_fails_catalogue_completeness(self):
+        tree = ast.parse(
+            '__all__ = ["UNREGISTERED_POLICY"]\n'
+            'ValidationMessage("error", "UNREGISTERED_POLICY", "message")'
+        )
+        unknown = _lexical_diagnostic_codes(tree)
+        self.assertEqual(unknown, {"UNREGISTERED_POLICY"})
+        with self.assertRaisesRegex(ValueError, "未分類：UNREGISTERED_POLICY"):
+            assert_problem_code_catalog_complete(tuple(DXF_REVIEW_DIAGNOSTIC_CODES | unknown))
+
+    def test_missing_diagnostic_still_fails_catalogue_completeness(self):
+        with self.assertRaisesRegex(
+            ValueError, "不在 producer inventory：WALER_CONTACT_FACE_AMBIGUOUS"
+        ):
+            assert_problem_code_catalog_complete(
+                tuple(DXF_REVIEW_DIAGNOSTIC_CODES - {"WALER_CONTACT_FACE_AMBIGUOUS"})
+            )
+
+    def test_duplicate_description_source_still_fails(self):
+        with patch(
+            "dxf_import.validation.PRESERVE_MESSAGE_CODES",
+            PRESERVE_MESSAGE_CODES | {"BRACE_TERMINAL_VERDICT_MISSING"},
+        ):
+            with self.assertRaisesRegex(ValueError, "重複分類：BRACE_TERMINAL_VERDICT_MISSING"):
+                assert_problem_code_catalog_complete(tuple(DXF_REVIEW_DIAGNOSTIC_CODES))
+
+    def test_missing_display_type_or_formatter_still_fails(self):
+        for attribute, reason in (
+            ("_PROBLEM_DISPLAY_TYPE_BY_CODE", "缺少中文類型"),
+            ("_PROBLEM_DESCRIPTION_FORMATTERS", "缺少專用 formatter"),
+        ):
+            with self.subTest(attribute=attribute):
+                with patch(f"dxf_import.validation.{attribute}", {}):
+                    with self.assertRaisesRegex(ValueError, reason):
+                        assert_problem_code_catalog_complete(tuple(DXF_REVIEW_DIAGNOSTIC_CODES))
 
 
 class _Variable:
@@ -348,7 +505,7 @@ class ReviewProjectionTests(unittest.TestCase):
         producer_codes = _producer_diagnostic_codes()
 
         self.assertEqual(producer_codes, DXF_REVIEW_DIAGNOSTIC_CODES)
-        self.assertEqual(len(DXF_REVIEW_DIAGNOSTIC_CODES), 91)
+        self.assertEqual(len(DXF_REVIEW_DIAGNOSTIC_CODES), 106)
         self.assertEqual(set().union(*categories), DXF_REVIEW_DIAGNOSTIC_CODES)
         for index, category in enumerate(categories):
             self.assertTrue(
@@ -1485,6 +1642,36 @@ class ReviewPresentationTests(unittest.TestCase):
         self.assertEqual(dialog.focus_handles, {"6EF"})
         self.assertEqual(panel_updates, [True])
         self.assertEqual(render_requests, [RenderDirty.FULL_SCENE])
+
+    def test_source_list_selection_preserves_details_and_never_opens_preview(self):
+        for status in ("unresolved", "excluded"):
+            with self.subTest(status=status):
+                item = _unresolved_review_item(status=status)
+                dialog = DXFImportDialog.__new__(DXFImportDialog)
+                dialog.selected_problem = object()
+                dialog.selected_review_item_key = ""
+                dialog.focus_member_ids = {"S1"}
+                dialog.focus_handles = set()
+                dialog.selection_state = SelectionState(selected_component_id="S1")
+                dialog.selection_controller = SimpleNamespace(state=dialog.selection_state)
+                dialog.selected_only_var = _Variable(False)
+                dialog.candidate_action_status_var = _Variable("")
+                dialog._update_selected_member_panel = Mock()
+                dialog._open_preview_window = Mock()
+                dialog.preview_viewport = CADViewport()
+                dialog.preview_fit_all = True
+                dialog.render_scheduler = SimpleNamespace(request=Mock())
+
+                dialog._select_unresolved_review_item(item, source="component_tree")
+
+                dialog._open_preview_window.assert_not_called()
+                dialog._update_selected_member_panel.assert_called_once_with()
+                dialog.render_scheduler.request.assert_called_once_with(RenderDirty.FULL_SCENE)
+                self.assertEqual(dialog.selected_member_id, "")
+                self.assertEqual(dialog.selected_review_item_key, item.key)
+                self.assertEqual(dialog.focus_handles, set(item.source_handles))
+                self.assertIsNone(dialog.preview_view_bounds)
+                self.assertFalse(dialog.preview_fit_all)
 
     def test_canvas_error_selection_runs_once_and_tree_event_is_guarded(self):
         item = _unresolved_review_item()

@@ -1,0 +1,32 @@
+{
+  "change": "fix-diagnostic-inventory-export-classification",
+  "skip_specs": true,
+  "delta_paths": [],
+  "tasks_complete": 8,
+  "tasks_incomplete": 0,
+  "acceptance_evidence": "A1-A8 PASS; 10 fixture methods present and passed",
+  "implementation_verification": "PASS",
+  "blocking": false,
+  "regression": {
+    "passed": 259,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "inventory": 106,
+  "catalogue": 106,
+  "extra": 0,
+  "missing": 0,
+  "overlap": 0,
+  "test_hash_matches_completed_implementation": true,
+  "production_and_protected_files_match_implementation": true,
+  "non_message_literals_count": 19,
+  "non_message_literals_unchanged": true,
+  "policy_signature": [
+    "planar_side_formal_topology",
+    1
+  ],
+  "protected_workspace_files": 1440,
+  "original_artifacts": 41,
+  "archive_target_exists": false
+}

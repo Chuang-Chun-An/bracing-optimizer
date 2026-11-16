@@ -8,6 +8,8 @@ from typing import Any, Mapping, TYPE_CHECKING
 from bracing_optimizer.domain.member_duplicates import lines_duplicate
 from bracing_optimizer.domain.member_elevation import same_member_elevation, validate_elevation_mm
 from .member_elevations import ID_FIELDS, project_member_elevation
+from bracing_optimizer.domain.member_design import MemberDesignSettings, resolve_member_design
+from bracing_optimizer.domain.member_elevation import format_elevation_m
 
 if TYPE_CHECKING:
     from .project_data import ProjectDataModel
@@ -82,7 +84,18 @@ def elevation_issues(data: ProjectDataModel) -> tuple[ValidationIssue, ...]:
                                                   InputIssueLocation('CenterElevation', 'walers', target_index)))
                             elif _waler_coordinates(row) is not None and _waler_coordinates(target) is not None:
                                 locations.extend(InputIssueLocation(name, table, index) for name in fields)
-                add(table, index, f'{identifier} 指定的圍令不存在、不唯一或中心高程不同；保留原引用，請確認。', 'FromWaler/ToWaler', tuple(locations))
+                details = ''
+                if isinstance(data.support_design_settings, MemberDesignSettings):
+                    design = resolve_member_design(data.support_design_settings, {'struts': 'strut', 'braces': 'brace'}[table], identifier)
+                    descriptions = []
+                    for endpoint in ('FromWaler', 'ToWaler'):
+                        target_id = str(row.get(endpoint, '') or '').strip()
+                        if target_id and not relation_eligible(data, table, row, endpoint):
+                            target = resolve_member_design(data.support_design_settings, 'waler', target_id)
+                            descriptions.append(f"{identifier}／{design.zone_name or '未分區'} {format_elevation_m(design.elevation_mm)} m → "
+                                                f"{target_id}／{target.zone_name or '未分區'} {format_elevation_m(target.elevation_mm)} m")
+                    details = '（' + '；'.join(descriptions) + '）'
+                add(table, index, f'{identifier} 指定的圍令不存在、不唯一或中心高程不同；保留原引用，請確認。{details}', 'FromWaler/ToWaler', tuple(locations))
         for (first_index, first), (second_index, second) in combinations(enumerate(data.rows(table), 1), 2):
             first_id, second_id = (str(row.get(id_field, '') or '').strip() for row in (first, second))
             try:
@@ -140,6 +153,8 @@ def member_eligibility_facts(data: ProjectDataModel, table: str, identifier: str
             str(item.get('StrutID', '')).strip()).value_mm) is int and
             project_member_elevation(data, 'struts', str(item.get('StrutID', '')).strip()).value_mm == reading.value_mm
             for item in partners)
+        from .member_design_projection import shared_design_zone_valid
+        shared = shared and shared_design_zone_valid(data, tuple(str(item.get('StrutID', '')).strip() for item in partners))
     return valid, relation, duplicates, shared
 
 

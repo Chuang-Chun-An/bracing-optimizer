@@ -11,9 +11,39 @@ from bracing_optimizer.application.material_spec_editing import (
 from bracing_optimizer.application.project_data import ProjectDataModel
 from bracing_optimizer.application.project_results import ProjectResultModel
 from bracing_optimizer.application.project_service import ProjectService
+from bracing_optimizer.domain.member_design import MATERIAL_USAGE_BY_ROLE, MemberDesignSettings, MemberForm
 
 
 class MaterialSpecEditingTests(unittest.TestCase):
+    def test_v2_five_role_form_references_are_scoped_and_renamed_atomically(self):
+        settings = MemberDesignSettings(forms=tuple(MemberForm(role, role, "same") for role in MATERIAL_USAGE_BY_ROLE))
+        model = ProjectDataModel(support_design_settings=settings,
+                                 material_specs=[{"Usage": usage, "Spec": "same"}
+                                                 for usage in MATERIAL_USAGE_BY_ROLE.values()])
+        editing = MaterialSpecEditing(ProjectService.plan_input_change)
+        original = copy.deepcopy(model)
+        for role, usage in MATERIAL_USAGE_BY_ROLE.items():
+            references = editing._references(model, usage, " SAME ")
+            self.assertEqual(references.forms, (role,))
+            self.assertEqual(references.count, 1)
+            index = next(i for i, row in enumerate(model.material_specs) if row["Usage"] == usage and row["Spec"] == "same")
+            request = MaterialSpecEditRequest(MaterialSpecEditOperation.EDIT, index, usage, "same",
+                                               "Spec", "new", True, references)
+            outcome = editing.stage(model, ProjectResultModel(), request)
+            self.assertEqual(outcome.status, MaterialSpecEditStatus.STAGED)
+            self.assertEqual({f.id: f.material_spec for f in outcome.project_data.support_design_settings.forms},
+                             {f.id: "new" if f.id == role else "same" for f in settings.forms})
+            for operation, field, value, error in (
+                (MaterialSpecEditOperation.DELETE, None, "", MaterialSpecEditError.REFERENCED_DELETE_BLOCKED),
+                (MaterialSpecEditOperation.EDIT, "Usage", "other", MaterialSpecEditError.REFERENCED_USAGE_LOCKED),
+            ):
+                rejected = editing.stage(model, ProjectResultModel(),
+                    MaterialSpecEditRequest(operation, index, usage, "same", field, value))
+                self.assertEqual(rejected.error_code, error)
+        self.assertEqual(model.support_design_settings, original.support_design_settings)
+        self.assertEqual(model.material_specs, original.material_specs)
+        self.assertEqual(model.inventory, [])
+
     @staticmethod
     def model() -> ProjectDataModel:
         return ProjectDataModel(

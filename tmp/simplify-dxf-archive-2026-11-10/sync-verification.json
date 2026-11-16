@@ -1,0 +1,54 @@
+{
+  "capabilities": [
+    {
+      "capability": "dxf-corner-brace-repair-tool",
+      "requirements": 1,
+      "renames": 0,
+      "synced": true
+    },
+    {
+      "capability": "dxf-review-initial-design-settings",
+      "requirements": 7,
+      "renames": 0,
+      "synced": true
+    },
+    {
+      "capability": "dxf-waler-contact-face-recognition",
+      "requirements": 3,
+      "renames": 0,
+      "synced": true
+    },
+    {
+      "capability": "dxf-waler-level-groups",
+      "requirements": 3,
+      "renames": 0,
+      "synced": true
+    },
+    {
+      "capability": "member-center-elevations",
+      "requirements": 1,
+      "renames": 0,
+      "synced": true
+    },
+    {
+      "capability": "member-elevation-connections",
+      "requirements": 2,
+      "renames": 1,
+      "synced": true
+    },
+    {
+      "capability": "support-adjacency",
+      "requirements": 1,
+      "renames": 1,
+      "synced": true
+    },
+    {
+      "capability": "support-design-zone-settings",
+      "requirements": 2,
+      "renames": 0,
+      "synced": true
+    }
+  ],
+  "tasks_complete": 25,
+  "unrelated_specs_preserved": true
+}

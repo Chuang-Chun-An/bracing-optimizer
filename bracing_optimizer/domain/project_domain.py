@@ -51,6 +51,7 @@ class Waler:
     axis: LineSegment | None
     material_spec: str = ""
     remark: str = ""
+    shared_layout_group: str = ""
 
 
 @dataclass(frozen=True)

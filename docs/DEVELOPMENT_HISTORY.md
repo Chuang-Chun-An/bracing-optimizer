@@ -7,6 +7,216 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-11-16-fix-diagnostic-inventory-export-classification" -->
+### 2026-11-16｜`fix-diagnostic-inventory-export-classification`
+
+- Archive：[openspec/changes/archive/2026-11-16-fix-diagnostic-inventory-export-classification](../openspec/changes/archive/2026-11-16-fix-diagnostic-inventory-export-classification)
+- 完成內容：在 `tests/test_dxf_review_items.py` 抽出可直接測試的最小 lexical helper，按 module-level export occurrence 分類。；增加 export-only、同名真正 code、`_POLICY` 真 code、既有 code 路徑、未知 code 失敗及 conservative dynamic 邊界 fixtures。；保存前後 inventory、產品回歸、strict validation、implementation verification 與 production／catalogue／archive 雜湊證據。
+- Capabilities：無 spec-level capability
+- 驗證：8/8 tasks、A1～A8 implementation verification 通過，無本 change Blocking；相關回歸 259 passed、0 failed、0 errors、0 skipped。原 inventory 107→106，catalogue 維持106，extra／missing／classification overlap 均0。Policy signature 不是 diagnostic；只排除靜態 __all__ export-name occurrence，沒有 token／suffix ignore。封存前 strict validation 通過；本輪未重跑產品測試，production／catalogue／tests 雜湊已核對。
+- Specs：skip_specs: true 保留；無產品 delta，完全沒有 main spec sync 或產品 requirements 修改。歷史90-code數字差異僅保留為 follow-up。
+<!-- codex-archive-log:entry-end key="2026-11-16-fix-diagnostic-inventory-export-classification" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-16-optimize-dxf-preview-visibility-refresh" -->
+### 2026-11-16｜`optimize-dxf-preview-visibility-refresh`
+
+- Archive：[openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh](../openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh)
+- 完成內容：Role 與 Elevation 分別採用 Strategy A；對已決定 FULL 的操作消除無最終貢獻的舊場景 visibility mutation，不把原本一般場景的局部層刷新一律升 FULL。；最新顯示意圖、member／error／candidate／pending 的互動一致性，以及 focus、selection、工具提示保留。；M2 mask 保護、舊 Pan 中斷、完成切換後 immediate Pan、hidden／unmapped／replacement／destroy 的安全邊界。
+- Capabilities：`dxf-review-layer-visibility`
+- 驗證：Artifacts 4/4、tasks 20/20 完成；implementation verification 7/7 requirements、18/18 scenarios；Role／Elevation Strategy A、兩個 local gate 均 closed。本 change 未觀察到新增 regression；相關回歸 371 個案例中 370 通過，另有 1 項 Apply 前已存在且與本 change 無關的 diagnostic inventory failure，另行追蹤。WALER_CONTACT_GEOMETRY_POLICY failure 未修正或接受為正確行為；本次封存未重跑產品測試。
+- Specs：已同步 dxf-review-layer-visibility：7 ADDED requirements、18 scenarios 全文一致，既有 18 requirements／89 scenarios 保留；change strict validation 通過；封存前全部 main specs strict validation 74/74 通過。
+<!-- codex-archive-log:entry-end key="2026-11-16-optimize-dxf-preview-visibility-refresh" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-16-reduce-dxf-preview-selection-full-redraws" -->
+### 2026-11-16｜`reduce-dxf-preview-selection-full-redraws`
+
+- Archive：[openspec/changes/archive/2026-11-16-reduce-dxf-preview-selection-full-redraws](../openspec/changes/archive/2026-11-16-reduce-dxf-preview-selection-full-redraws)
+- 完成內容：**R1**：只對滿足局部條件的正式構件改選，將 FULL count 從 1 降至 0；保留來源／工程圖元 identity 與既有明細規則。；**R2／R3**：idle 選既有候選點及 idle pending endpoint 草稿局部更新；候選重算、移除、模式資格改變不降級。；**R4**：合法 local 保留 base coverage；目前提示清冊可不同，仍須正確登記、命中、層序及既有 world-tag move。成功 local 後才採用 guard，原 prepared native budget 5000／adoption ratio 4x 不變；無法證明時 fallback。
+- Capabilities：`dxf-review-member-selection`、`dxf-review-preview-local-refresh`
+- 驗證：Artifacts 4/4、tasks 28/28 完成；implementation verification 7 requirements／42 scenarios 通過；既有最終回歸 448 passed、0 failed、0 skipped，三輪 z-order 配對 300 筆全部 reference／hits／UI／formal 通過；cancel p95 上升限制保留。封存本輪未重跑產品測試。
+- Specs：兩份 main specs 已同步：6 ADDED、1 MODIFIED，7 requirements／42 scenarios 逐條一致，3 條其他既有需求保留；全部 main specs strict validation 74/74 通過，change strict validation 通過。
+<!-- codex-archive-log:entry-end key="2026-11-16-reduce-dxf-preview-selection-full-redraws" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-15-fix-dxf-preview-interaction-refresh" -->
+### 2026-11-15｜`fix-dxf-preview-interaction-refresh`
+
+- Archive：[openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh](../openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh)
+- 完成內容：R1：Preview cursor 單一 ownership；相同要求不產生多餘 native 設定。；R2：消除同次純構件 selection 的第二次相同完整明細刷新；其他內容變更仍更新。；R3：修補 overlay 與當前工具草稿一致，clear 同步清除 native items、scene registration 及 runtime references。
+- Capabilities：`dxf-column-association-repair`、`dxf-review-member-selection`、`dxf-review-preview-cursor`
+- 驗證：8/8 tasks；3 requirements／15 scenarios evidence 核對完成；focused 17/17 通過紀錄與受測檔案雜湊一致（本輪未重跑 runtime tests）；implementation verification 通過。23 組較廣檢查：532 tests、530 passed、1 failure、1 error、0 skipped。兩項既有問題皆已 before／after 重現，未觀察到新增 regression，因此不宣稱 repository 全綠。
+- Specs：已同步本 change 的 3 個 requirements／15 個 scenarios 至 3 份 main specs；原有 requirements 完整保留；main specs strict validation 73/73 通過，change strict validation 通過。
+<!-- codex-archive-log:entry-end key="2026-11-15-fix-dxf-preview-interaction-refresh" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-14-optimize-dxf-preview-pan" -->
+### 2026-11-14｜`optimize-dxf-preview-pan`
+
+- Archive：[openspec/changes/archive/2026-11-14-optimize-dxf-preview-pan](../openspec/changes/archive/2026-11-14-optimize-dxf-preview-pan)
+- 完成內容：新增 DXF Review Preview 的拖曳場景重用、最新事件合併及單次收尾機制。；補齊 coverage 不足時的受控重畫、命中同步、場景失效與視窗中斷處理。；保留 M1，依調查採用專用父容器游標及 M2 有限預備；每個完整場景限制 prepared attempt 的圖元數與相對放大量，超限同次回正常 full，不建立 subset renderer 或 spatial index。
+- Capabilities：`dxf-review-preview-pan`
+- 驗證：4/4 artifacts done；47/47 active tasks complete；implementation verification 無 CRITICAL；目前 M2＋8ms 人工 UX 已接受。既有 inventory 測試失敗、BOM 掃描錯誤、歷史 foreground／診斷程序警告及未達工程效能目標均保留；歸檔未重跑產品測試。
+- Specs：已同步新增 dxf-review-preview-pan：6 requirements、21 scenarios；Purpose 及需求全文與 delta 一致；主規格嚴格驗證 72/72 通過。
+<!-- codex-archive-log:entry-end key="2026-11-14-optimize-dxf-preview-pan" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-10-suspend-design-zone-preview-annotations" -->
+### 2026-11-10｜`suspend-design-zone-preview-annotations`
+
+- Archive：[openspec/changes/archive/2026-11-10-suspend-design-zone-preview-annotations](../openspec/changes/archive/2026-11-10-suspend-design-zone-preview-annotations)
+- 完成內容：停用全部預覽入口及 PNG／JPEG 完整配置圖的分區標註。；停止標註專用 facts／分塊／文字量測／排版在正常繪圖路徑執行，移除標註專用額外 fit。；清除可能殘留的分區圖元與顯示快取，沿用既有 viewport、scheduler 及 surface 生命週期。
+- Capabilities：`design-zone-preview-annotations`
+- 驗證：Artifacts 4/4 and tasks 13/13 complete; feature tests and native visual acceptance passed; regression 175 passed with 1 pre-existing BOM error, retained in verification.md; archive recheck reproduced that baseline error.
+- Specs：Synced design-zone-preview-annotations: 4 added requirements, 12 scenarios, 7 removed requirements; all operations compared; strict main specs validation passed 71/71.
+<!-- codex-archive-log:entry-end key="2026-11-10-suspend-design-zone-preview-annotations" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-10-simplify-dxf-initial-design-setup" -->
+### 2026-11-10｜`simplify-dxf-initial-design-setup`
+
+- Archive：[openspec/changes/archive/2026-11-10-simplify-dxf-initial-design-setup](../openspec/changes/archive/2026-11-10-simplify-dxf-initial-design-setup)
+- 完成內容：**BREAKING（v2 全新 DXF 來源）**：以正式可編輯的初始設定取代未設定高程／未分區／未選型式；第二層圍令初值 100 mm，其餘 0 mm，不推測真實樓層。；**BREAKING（DXF 辨識政策）**：允許跨高程 side-only evidence 選圍令實體外緣；正式 terminal identity、endpoint、連接與限制仍同高程。；**BREAKING（v2 DXF 初始分區）**：恢復幾何導向的初始分組，普通支撐不加長度一致門檻；預設材料一律空白，保留圖面量測資訊。
+- Capabilities：`dxf-corner-brace-repair-tool`、`dxf-review-initial-design-settings`、`dxf-waler-contact-face-recognition`、`dxf-waler-level-groups`、`member-center-elevations`、`member-elevation-connections`、`support-adjacency`、`support-design-zone-settings`
+- 驗證：artifacts 與 tasks 25/25 完成；本次相關 focused 驗證通過；完整回歸 3442 項仍有已查證的既有失敗，詳見 verification.md
+- Specs：八份 delta specs 已同步；71 份 main specs 驗證通過；兩個更名與所有條款逐一核對完成
+<!-- codex-archive-log:entry-end key="2026-11-10-simplify-dxf-initial-design-setup" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-07-add-support-design-zones-and-forms" -->
+### 2026-11-07｜`add-support-design-zones-and-forms`
+
+- Archive：[openspec/changes/archive/2026-11-07-add-support-design-zones-and-forms](../openspec/changes/archive/2026-11-07-add-support-design-zones-and-forms)
+- 完成內容：Review 高程旁及 Main 單支配置左側雙入口，共用兩頁／左右清單元件及純驗證；資料來源、加入資格與提交 adapter 明確分離，不互相同步。；v1 Main 設定交易含新增分區、匯入後改材料／改派、成果同步、成果確認及 snapshot／cache 政策；既有整筆草稿三選守衛維持，全部正式 Strut 都可加入。；依 v1 區塊存在與有效性分流新舊編輯：legacy 隱藏 Main 新管理入口、停用 Review 新設定入口，原自由分區／逐支材料、成果清除及首次匯入／暫停恢復流程保留，不建立或交接新清冊；所有新專案包括手動建立初始化空 v1。
+- Capabilities：`engineering-input-change-impact`、`main-project-validation`、`partial-result-lifecycle`、`project-schema-compatibility`、`support-design-zone-settings`
+- 驗證：Artifacts 4/4、tasks 44/44 完成；本次保存／設定準備／Review focused tests 20/20 通過；原功能驗證已完成但全量有記錄的基線失敗，本次未重跑全量。
+- Specs：五份 delta 22 條需求／81 個情境完成語意同步及後續取代對照；2 份主規格補入 3 條需求／14 個情境，65 條既有需求完整保留；70/70 主規格 strict 通過。原歷史 delta strict 與後續基線的差異見 sync-report.md。
+<!-- codex-archive-log:entry-end key="2026-11-07-add-support-design-zones-and-forms" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-07-add-design-zone-preview-annotations" -->
+### 2026-11-07｜`add-design-zone-preview-annotations`
+
+- Archive：[openspec/changes/archive/2026-11-07-add-design-zone-preview-annotations](../openspec/changes/archive/2026-11-07-add-design-zone-preview-annotations)
+- 完成內容：統一設定模式的 Main 與 Live DXF Review 分區範圍及名稱標註，涵蓋預覽獨立視窗。；按正式 DesignZone、無向方向群及其他正式分區中斷辨別區塊，自動推算範圍及安排線／文字；大空白不拆，無支撐區以現有圍令／斜撐／角撐幾何套用同一原則。；沿目前角色／高程等顯示條件更新標註，保留原 viewport 及生命週期。
+- Capabilities：`design-zone-preview-annotations`
+- 驗證：All 4 planning artifacts done; 20/20 tasks complete; implementation verification recorded in verification.md.
+- Specs：Synced design-zone-preview-annotations: 7 requirements, 30 scenarios; main specs strict validation passed 70/70.
+<!-- codex-archive-log:entry-end key="2026-11-07-add-design-zone-preview-annotations" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-07-unify-design-zones-forms-and-elevations" -->
+### 2026-11-07｜`unify-design-zones-forms-and-elevations`
+
+- Archive：[openspec/changes/archive/2026-11-07-unify-design-zones-forms-and-elevations](../openspec/changes/archive/2026-11-07-unify-design-zones-forms-and-elevations)
+- 完成內容：**BREAKING（新設定模式）**：多種類型式、一般構件唯一分區歸屬、分區高程、唯讀材料／高程及新建待設定；不再允許新模式同區異高程或逐支材料／高程覆寫。；Main／Review 共用三頁設定元件、完整草稿與資格／來源重驗；移除獨立高程按鈕／四組命令；缺設定造成的問題不能反向阻擋修正設定。；托梁／角撐的最小 Project 設定清冊、來源映射與既有衍生限制連接；五類材料定義／型式引用管理，不新增斜撐／角撐／托梁配置搜尋或採購政策。
+- Capabilities：`auxiliary-design-members`、`main-project-validation`、`member-center-elevations`、`member-elevation-connections`、`member-elevation-persistence`、`project-schema-compatibility`、`support-design-zone-settings`
+- 驗證：Artifacts 4/4、tasks 39/39 完成；沿用 implementation verification：無未解 CRITICAL，保留 3 項 Y05 基線警告及 1 項缺 fixture 跳過；封存未重跑 production tests
+- Specs：7 份 delta 已同步（新增 1 份、更新 6 份；7 ADDED、31 MODIFIED、2 REMOVED），44 條其他需求原文保留；全部 69 份主規格 strict validation 通過
+<!-- codex-archive-log:entry-end key="2026-11-07-unify-design-zones-forms-and-elevations" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-07-add-zone-waler-optimization" -->
+### 2026-11-07｜`add-zone-waler-optimization`
+
+- Archive：[openspec/changes/archive/2026-11-07-add-zone-waler-optimization](../openspec/changes/archive/2026-11-07-add-zone-waler-optimization)
+- 完成內容：**BREAKING（僅新分區模式的批次入口）**：以一次一區取代全案求解；舊模式及單支入口保留。；正式分區單選、空區／全 RC／未完成設定提示、Application 範圍解析與操作準備、完整工程 context 的 scoped builder。；分區摘要、完整參與集合及 stale 比對、範圍限定的原子採用、歷史來源識別及既有格式往返。
+- Capabilities：`global-waler-result-adoption`、`main-project-validation`、`zone-waler-optimization`
+- 驗證：Artifacts 4/4 and tasks 26/26 complete; archive strict change validation passed. Implementation verification records 153 targeted integration tests passed; existing Y05 failures and environment skips remain documented; production tests were not rerun during archive.
+- Specs：Three capabilities synced: 7 added and 2 modified requirements; all 9 requirements and 31 delta scenarios verified; unrelated requirements and existing scenarios preserved. Strict main-spec validation: 68 passed, 0 failed.
+<!-- codex-archive-log:entry-end key="2026-11-07-add-zone-waler-optimization" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-06-add-double-waler-shared-layout" -->
+### 2026-11-06｜`add-double-waler-shared-layout`
+
+- Archive：[openspec/changes/archive/2026-11-06-add-double-waler-shared-layout](../openspec/changes/archive/2026-11-06-add-double-waler-shared-layout)
+- 完成內容：新增同一來源組內的雙圍令辨識與子構件身分、無連接配置軸、最近合法接觸面及安全解除流程。；新增兩支共同排列的驗證、計算、候選、成果採用／選用／人工編輯、計數與輸出。；**BREAKING**：Waler 正式 row 增加 `SharedLayoutGroup`，Project 寫入版本升至 6；明定已知舊格式的空白分組適配，不猜補未知壞檔、不自動重辨識。
+- Capabilities：`double-waler-shared-layout`、`dxf-double-support-recognition`、`dxf-double-waler-recognition`、`dxf-waler-contact-face-recognition`、`dxf-waler-loose-line-recognition`、`dxf-waler-source-topology-recovery`、`global-waler-result-adoption`、`project-input-row-schema`、`project-schema-compatibility`、`single-waler-candidate-selection`、`waler-editor-result-mutation`
+- 驗證：49/49 tasks；實作驗證保留三項已證明的既有失敗及一項缺圖跳過；封存未重跑 production tests
+- Specs：11 份 delta 已同步（2 份新增、9 份更新）；全部 67 份主規格 strict validation 通過
+<!-- codex-archive-log:entry-end key="2026-11-06-add-double-waler-shared-layout" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-06-relocate-preview-validation-status" -->
+### 2026-11-06｜`relocate-preview-validation-status`
+
+- Archive：[openspec/changes/archive/2026-11-06-relocate-preview-validation-status](../openspec/changes/archive/2026-11-06-relocate-preview-validation-status)
+- 完成內容：移除主畫面及獨立預覽繪圖區中的驗證狀態、原因與逐構件驗證清單，也不在這兩處另加狀態列或徽章。；保留結果區底部提示、結果驗證／驗證明細按鈕與既有詳細清單。；PNG／JPEG 使用同一當前驗證來源，在圖框外呈現一行組合狀態，不包含原因、逐構件清單、問題數或「完整原因請見程式驗證明細」；完整原因仍由驗證明細及既有 Excel／DXF 輸出提供。
+- Capabilities：`result-validation`
+- 驗證：10/10 任務完成；封存前嚴格驗證通過。沿用本次實作已完成的 96 tests（0 skipped）、補強選取高亮測試與目視驗收紀錄；封存時未重跑程式測試。
+- Specs：result-validation 已同步 2 項 MODIFIED 與 2 項 ADDED requirements，保留其他 7 項；openspec validate --specs：65 passed、0 failed。
+<!-- codex-archive-log:entry-end key="2026-11-06-relocate-preview-validation-status" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-06-add-dxf-waler-splitting" -->
+### 2026-11-06｜`add-dxf-waler-splitting`
+
+- Archive：[openspec/changes/archive/2026-11-06-add-dxf-waler-splitting](../openspec/changes/archive/2026-11-06-add-dxf-waler-splitting)
+- 完成內容：DXF Review 距離輸入、再次切割及全 Review 成功切割紀錄的後做先取消。；Gate 0 目標局部合法性、Gate 1 committed pre-split 禁止點 300 mm 與長度檢查、Gate 2 staged children／原有效關係及雙路保護；具身分的 station、確認重驗及原子提交。Split／cancel 均不能利用自身消除的關係削弱保護證據。；真實原來源與獨立子構件身分、設定初始繼承、既有材料／高程等編輯的身分整合。
+- Capabilities：`dxf-double-support-recognition`、`dxf-source-exclusion-workflow`、`dxf-waler-splitting`、`paused-dxf-review-source-relink`
+- 驗證：Artifacts 4/4 and tasks 36/36 complete; implementation verification recorded 49 new tests passed; full regression 3144 tests: 3140 passed, 3 pre-existing Y05 failures confirmed against baseline, 1 missing-fixture skip, 0 errors; archive strict change validation passed.
+- Specs：Four capabilities synced; 16 added and 1 modified requirements; all 17 requirements and 60 delta scenarios compared; unrelated requirements preserved; strict main-spec validation 65 passed, 0 failed.
+<!-- codex-archive-log:entry-end key="2026-11-06-add-dxf-waler-splitting" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-05-add-dxf-chinese-layer-preselection" -->
+### 2026-11-05｜`add-dxf-chinese-layer-preselection`
+
+- Archive：[openspec/changes/archive/2026-11-05-add-dxf-chinese-layer-preselection](../openspec/changes/archive/2026-11-05-add-dxf-chinese-layer-preselection)
+- 完成內容：新增固定中文關鍵字表及由左至右的通用 literal 預選，適用未知檔案與已知案例未列入對照的圖層；同起點長詞優先只作未來擴充的 deterministic fallback，不改本版詞表或預選結果。；定義逐圖層優先序：可恢復的已保存設定 → 適用案例的明確對照 → 通用名稱 → 忽略。；明確修訂既有分組規格中「未知檔案沿用原本安全預設」的敘述；仍禁止借用不適用案例的圖層表。
+- Capabilities：`dxf-layer-name-preselection`、`dxf-waler-level-groups`
+- 驗證：Artifacts 4/4; tasks 9/9; implementation verification passed; observed regression logs: 225 DXF tests and 87 double-support tests passed without skips.
+- Specs：Both delta capabilities synced and compared with main specs; strict main-spec validation passed 64/64; strict change validation passed.
+<!-- codex-archive-log:entry-end key="2026-11-05-add-dxf-chinese-layer-preselection" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-05-add-dxf-manual-double-support-pairing" -->
+### 2026-11-05｜`add-dxf-manual-double-support-pairing`
+
+- Archive：[openspec/changes/archive/2026-11-05-add-dxf-manual-double-support-pairing](../openspec/changes/archive/2026-11-05-add-dxf-manual-double-support-pairing)
+- 完成內容：自動候選圖、唯一自動正式投影、人工定義集合、有效正式集合及設定占用分層。；四欄正式清單、兩個可搜尋下拉選單、小視窗 assessment、詳細資訊與明確移除命令。；人工可裁決未正式 auto edges 的 partner-selection ambiguity；已占用或工程不合法一律阻擋。
+- Capabilities：`dxf-double-support-recognition`、`member-elevation-connections`
+- 驗證：所有 artifacts 已完成；tasks 27/27；implementation verification 已通過（verification.md）；本次 strict validation 通過。
+- Specs：兩份 delta specs 已同步，13 項 Requirements／65 個 Scenarios 逐項比對一致；main specs validation：63 passed、0 failed。
+<!-- codex-archive-log:entry-end key="2026-11-05-add-dxf-manual-double-support-pairing" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-05-add-corner-brace-end-plate-ownership" -->
+### 2026-11-05｜`add-corner-brace-end-plate-ownership`
+
+- Archive：[openspec/changes/archive/2026-11-05-add-corner-brace-end-plate-ownership](../openspec/changes/archive/2026-11-05-add-corner-brace-end-plate-ownership)
+- 完成內容：新增完整端板外框及唯一本體歸屬的純幾何判定，分類為 DXF recognition policy／Implementation Detail，不新增工程設計限制。；在本體集合選擇前排除已證明的端板附屬假候選，保留原始線、來源、被排除的 body signature 與理由。；明確維持證據不足、真本體競爭及未連接角撐的原失敗處理，補上五份既有 DXF 與程式化反例回歸。
+- Capabilities：`dxf-corner-brace-end-plate-ownership`、`dxf-corner-brace-occluded-rail-recognition`
+- 驗證：4/4 artifacts、21/21 tasks 完成；verification.md 記錄 359 個不同測試案例通過。現有五份 DXF 尚無來源通過完整端板排除證明，依保守契約保留 B/C 與原未解結果。封存前 change strict validation 通過。
+- Specs：兩份 delta 已同步至主規格：新增端板歸屬 4 項 requirements／31 個 scenarios；更新本體列舉 1 項 requirement，保留原 14 個 scenarios 並新增 2 個。逐項內容比對一致；openspec validate --specs --strict：63 passed、0 failed。
+<!-- codex-archive-log:entry-end key="2026-11-05-add-corner-brace-end-plate-ownership" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-05-fix-waler-formalization-stale-member-diagnostics" -->
+### 2026-11-05｜`fix-waler-formalization-stale-member-diagnostics`
+
+- Archive：[openspec/changes/archive/2026-11-05-fix-waler-formalization-stale-member-diagnostics](../openspec/changes/archive/2026-11-05-fix-waler-formalization-stale-member-diagnostics)
+- 完成內容：明確涵蓋受影響 Strut／Brace 的 `WALER_CONTACT_FINALIZE_FAILED` 與 Strut 的 `BIM_BLOCK_WALER_FINALIZE_FAILED`；只有進入 ReevaluatedMemberSet 且舊診斷符合 ReplaceableDiagnosticSet 條件才取代。後者已在受控案例確認殘留，實際 BIM 路徑另以測試驗證。；保留無關構件、Waler-role 的整體 finalization failure、未能唯一歸屬及仍成立的連接問題；不擴充四種 Waler 自動診斷的直接取代清單。；增加實際 DXF 最小案例、Workflow／Review 投影、負向案例及人工決策重播驗證。
+- Capabilities：`dxf-waler-engineering-line-repair`
+- 驗證：All 4 artifacts done; tasks 18/18 complete; implementation verification records 28 focused tests passed, 312 related regression tests passed and 13 boundary tests passed after import fixes; no unresolved blocking findings; archive workflow strict change validation passed.
+- Specs：Synced dxf-waler-engineering-line-repair: 1 modified requirement with 28 scenarios (14 original retained, 14 added); 6 unrelated requirements preserved; every delta requirement matches main specs; strict main-spec validation 62 passed, 0 failed.
+<!-- codex-archive-log:entry-end key="2026-11-05-fix-waler-formalization-stale-member-diagnostics" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-05-revise-waler-loose-line-recognition" -->
+### 2026-11-05｜`revise-waler-loose-line-recognition`
+
+- Archive：[openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition](../openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition)
+- 完成內容：新增只適用頂層圍令 LINE 的候選整合與對稱／最寬選擇政策。；**BREAKING**：取消該路徑單線直接成為工程線；新辨識／重新辨識可能增加待人工處理來源，舊測試的單線成功預期須依本案調整。；明定沒有端板的合格散線配對可產生 qualified envelope，修改既有接觸面規格的來源資格例外。
+- Capabilities：`dxf-waler-contact-face-recognition`、`dxf-waler-loose-line-recognition`、`dxf-waler-source-topology-recovery`
+- 驗證：Artifacts complete; tasks 27/27; implementation verification records no unresolved new failure; 3 pre-existing Y05 assertion warnings retain baseline evidence; OpenSpec strict validation passed.
+- Specs：Synced 3 capabilities: 11 added and 5 modified requirements; all delta requirements matched main specs; main spec validation 62 passed, 0 failed.
+<!-- codex-archive-log:entry-end key="2026-11-05-revise-waler-loose-line-recognition" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-03-suppress-lines-contained-in-waler-blocks" -->
+### 2026-11-03｜`suppress-lines-contained-in-waler-blocks`
+
+- Archive：[openspec/changes/archive/2026-11-03-suppress-lines-contained-in-waler-blocks](../openspec/changes/archive/2026-11-03-suppress-lines-contained-in-waler-blocks)
+- 完成內容：在散線分組前加入 protection → same usage → reliable envelope → containment → geometry equivalence 的固定判斷。；containment 改為必要條件；移除「內部未重合線也略過」及所有 suppression elevation eligibility。；凍結圖塊一次來源結果；active／excluded 圖塊皆由原始幾何提供可重建證據，不恢復被排除圖塊的工程效果。
+- Capabilities：`dxf-waler-block-line-suppression`、`dxf-waler-level-groups`
+- 驗證：All 4 artifacts done; all 21 tasks complete; implementation verification records 425 passing tests; archive workflow change strict validation passed. Remaining D8E/DA9 recognition diagnostics are explicitly preserved by scope.
+- Specs：Both delta specs synced and compared: 9 added requirements, 1 modified requirement; 35 new-capability scenarios and 12 modified-requirement scenarios; 8 unrelated requirements preserved; main specs strict validation passed 61/61.
+<!-- codex-archive-log:entry-end key="2026-11-03-suppress-lines-contained-in-waler-blocks" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-03-preserve-dxf-member-list-focus" -->
+### 2026-11-03｜`preserve-dxf-member-list-focus`
+
+- Archive：[openspec/changes/archive/2026-11-03-preserve-dxf-member-list-focus](../openspec/changes/archive/2026-11-03-preserve-dxf-member-list-focus)
+- 完成內容：將構件清單引發的定位與視窗開啟／提升分開，涵蓋正式構件、待修與已排除來源列。；保留即時明細更新、既有選取與定位效果；快速切換後以最新選取為準。；明定未建立、已存在但不可顯示、可顯示三種狀態；隱藏畫布的舊顯示範圍不是定位依據，最新既有選取才是。
+- Capabilities：`dxf-review-member-selection`
+- 驗證：All 4 artifacts done; all 12 tasks complete. Prior apply records document 279 passing tests, 0 skipped, and Windows GUI checks on one monitor; dual-monitor hardware not verified. Archive checks: strict change and main-spec validation passed; all 60 main specs validated.
+- Specs：Synced dxf-review-member-selection: created main spec with 3 requirements and 15 scenarios; requirement bodies and Purpose match the delta; strict validation passed.
+<!-- codex-archive-log:entry-end key="2026-11-03-preserve-dxf-member-list-focus" -->
+
 <!-- codex-archive-log:entry-start key="2026-10-25-support-schema3-project-loading" -->
 ### 2026-10-25｜`support-schema3-project-loading`
 

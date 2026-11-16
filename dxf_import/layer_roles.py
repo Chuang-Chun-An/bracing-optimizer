@@ -23,6 +23,50 @@ ENGINEERING_DISPLAY_ITEMS = frozenset(
     {"waler", "waler_secondary", "strut", "brace", "column", "beam", "corner_brace"}
 )
 
+_LAYER_USAGE_KEYWORDS = (
+    ("圍令", "waler"),
+    ("支撐", "strut"),
+    ("斜撐", "brace"),
+    ("角撐", "corner_brace"),
+    ("中間柱", "column"),
+    ("中間樁", "column"),
+    ("托梁", "beam"),
+    ("托樑", "beam"),
+    ("壓梁", "beam"),
+    ("壓樑", "beam"),
+    ("連續壁", "continuous_wall"),
+    ("軸線", "auxiliary"),
+    ("輔助線", "auxiliary"),
+)
+
+
+def _infer_layer_usage(
+    layer_name: str, keywords: Iterable[tuple[str, str]],
+) -> str | None:
+    """Resolve literal matches after validating the complete keyword policy."""
+    seen: dict[str, str] = {}
+    best_rank: tuple[int, int] | None = None
+    best_usage: str | None = None
+    for keyword, usage in keywords:
+        if not keyword or usage not in USAGE_LABELS:
+            raise ValueError(f"Invalid layer keyword policy: {keyword!r} -> {usage!r}")
+        if keyword in seen and seen[keyword] != usage:
+            raise ValueError(f"Layer keyword policy conflict: {keyword!r}")
+        seen[keyword] = usage
+        start = layer_name.find(keyword)
+        if start < 0:
+            continue
+        rank = (start, -len(keyword))
+        if best_rank is None or rank < best_rank:
+            best_rank = rank
+            best_usage = usage
+    return best_usage
+
+
+def infer_layer_usage(layer_name: str) -> str | None:
+    """Suggest an initial usage from the leftmost literal Chinese keyword."""
+    return _infer_layer_usage(layer_name, _LAYER_USAGE_KEYWORDS)
+
 
 def engineering_role(usage: str) -> str:
     """Validate a source usage before projecting to the existing semantic role."""

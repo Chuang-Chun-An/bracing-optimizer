@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-14",
+  "status": "WARNING / historical intermittent assertion, not reproduced in latest full suite",
+  "blocking_current_pan_delivery": false,
+  "historical_root_cause": "unknown; not claimed fixed",
+  "previous_failure_preserved": "tmp/dxf_preview_pan_closure_20261113/final.json",
+  "latest_full_suite": "tmp/dxf_preview_pan_closure_20261114/final-foreground.json",
+  "same_test_source_and_assertions": true,
+  "current_full_case_passed": true,
+  "observed_pairs_unchanged": 16,
+  "read_only_observation": true,
+  "previous_isolated_results": "current and pre-pan each 3 independent passes",
+  "reason": "Current full sequence passes all pan/layout focus assertions, manual current-version UX is accepted, and no reproducible product defect is established. Keep historical failure and unknown cause as a warning; never relabel the failed run as passed.",
+  "revisit_if": "Reproducible foreground transfer or user-reported focus regression is found; do not add a new framework to close this change."
+}

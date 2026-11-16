@@ -18,6 +18,7 @@ from .geometry import _length
 from .member_elevations import MemberElevations, elevation_identity
 from .models import DXFImportResult, GeometryTolerances
 from .source_exclusion import canonical_source_identity
+from .waler_identity import waler_subject_identity
 
 
 def project_import_omissions(result: DXFImportResult) -> tuple[tuple[str, str], ...]:
@@ -75,6 +76,7 @@ def project_import_result(result: DXFImportResult) -> DXFImportResult:
 def project_constraint_sources(
     result: DXFImportResult, review_state: Mapping[str, Any],
     id_mapping: Mapping[str, Mapping[str, str]], imported_rows: Mapping[str, list[dict[str, Any]]],
+    *, auxiliary_ids: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Use this conversion's exact IDs and source entities, never scalar guesses."""
     elevations = MemberElevations(review_state.get('center_elevations'))
@@ -85,15 +87,19 @@ def project_constraint_sources(
     for role, collection in (('beam', result.beams), ('corner_brace', result.corner_braces)):
         for member in collection:
             reading, key = elevations.reading(role, member.id), elevation_identity(role, member)
-            if key is None or not reading.is_set or reading.session_only or key in sources:
+            if (key is None or reading.session_only or reading.requires_review or key in sources
+                    or auxiliary_ids is None and not reading.is_set):
                 raise ValueError(f'{member.id} 沒有唯一有效的來源高程，請先完成 Review 高程設定。')
+            if auxiliary_ids is not None and key not in auxiliary_ids:
+                raise ValueError(f'{member.id} 缺少同次轉換的輔助身分 mapping。')
             host, waler = '', ''
             provenance = getattr(member, 'repair_provenance', None)
             if provenance is not None:
                 for target_role, target_identity in (('strut', provenance.target_strut_identity),
                                                      ('waler', provenance.target_waler_identity)):
                     matches = [candidate for candidate in getattr(result, 'struts' if target_role == 'strut' else 'walers')
-                               if canonical_source_identity(target_role, candidate.source_handles) == target_identity]
+                               if (waler_subject_identity(candidate) if target_role == 'waler'
+                                   else canonical_source_identity(target_role, candidate.source_handles)) == target_identity]
                     if len(matches) != 1 or matches[0].id not in id_mapping.get(target_role, {}):
                         raise ValueError('人工角撐來源的正式對象無法唯一對應。')
                     if target_role == 'strut':
@@ -106,9 +112,12 @@ def project_constraint_sources(
                 kind = 'corner'
             path = tuple(member.path or (member.start, member.end)) if role == 'beam' else (member.start, member.end)
             sources[key] = AuxiliarySourceFact(key, role, reading.value_mm, path, kind, assembly,
-                getattr(member, 'joist_axis_slot', None), member.source_width, host, waler)
+                getattr(member, 'joist_axis_slot', None), member.source_width, host, waler,
+                member_id=auxiliary_ids[key] if auxiliary_ids is not None else '')
             members[key] = member
 
+    if auxiliary_ids is not None and set(auxiliary_ids) != set(sources):
+        raise ValueError('輔助身分 mapping 與本次可靠來源不一致。')
     imported = {str(row['StrutID']): row for row in imported_rows['struts']}
     walers = {member.id: member for member in result.walers}
     fields, reversals, hosts = {}, {}, {}
@@ -200,6 +209,7 @@ def project_constraint_sources(
                                  and any(contribution.source_key in pair_sources[source.assembly_key]
                                          for contribution in record.contributions))
             sources[source.key] = replace(source, qualification_host_ids=source_hosts)
-    state = EngineeringConstraintSources(tuple(source for key, source in sources.items() if key in referenced),
-                                          tuple(fields.values()), policy)
+    state = EngineeringConstraintSources(tuple(source for key, source in sources.items()
+                                               if auxiliary_ids is not None or key in referenced),
+                                          tuple(fields.values()), policy, 2 if auxiliary_ids is not None else 1)
     return validate_constraint_sources(state.to_data(), imported_rows).to_data()

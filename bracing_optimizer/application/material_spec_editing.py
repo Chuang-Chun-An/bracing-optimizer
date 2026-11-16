@@ -9,6 +9,7 @@ from typing import Any, Callable, Mapping
 
 from bracing_optimizer.application.project_data import ProjectDataModel
 from bracing_optimizer.application.project_results import ProjectResultModel
+from bracing_optimizer.domain.member_design import MATERIAL_USAGE_BY_ROLE, MemberDesignSettings
 
 
 class MaterialSpecEditOperation(str, Enum):
@@ -143,7 +144,9 @@ class MaterialSpecEditing:
             walers=walers,
             struts=struts,
             forms=tuple(form.id for form in project_data.support_design_settings.forms
-                        if cls._key("支撐", form.material_spec) == target)
+                        if cls._key(MATERIAL_USAGE_BY_ROLE[form.role]
+                                    if isinstance(project_data.support_design_settings, MemberDesignSettings)
+                                    else "支撐", form.material_spec) == target)
                   if project_data.support_design_settings is not None else (),
         )
 

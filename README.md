@@ -34,7 +34,7 @@ uv sync --group dev
 .\.venv\Scripts\pyinstaller.exe --noconfirm --clean .\SupportSolver.spec
 ```
 
-輸出位於 `dist/SupportOptimizer/`。`SupportSolver.spec` 會一併放入執行所需的 `data/`、`picture/`、`assets/dxf/`、`assets/software_history.json`、`cad_builder.lsp`、`sample_dxf/` 下固定四份使用者 DXF 素材，以及 `project_cases/` 下的 `Y05車站第一層支撐`、`Y29車站第一層支撐`。每個預置 Project 初始只含 `project.json` 與 `source/source.dxf`，不附 `project.json.bak`。`software_history.json` 只投影 `docs/DEVELOPMENT_HISTORY.md` 的起始歷史紀錄；正式包不附其他 Project、完整開發歷程文件、測試案例或測試 fixtures。
+輸出位於 `dist/SupportOptimizer/`。`SupportSolver.spec` 會一併放入執行所需的 `data/`、`picture/`、`assets/dxf/`、`assets/software_history.json`、`cad_builder.lsp`、`sample_dxf/` 下固定五份使用者 DXF 素材（含 `Y05第三層支撐平面圖.dxf`），以及 `project_cases/` 下的 `Y05車站第一層支撐`、`Y29車站第一層支撐`。每個預置 Project 初始只含 `project.json` 與 `source/source.dxf`，不附 `project.json.bak`。`software_history.json` 只投影 `docs/DEVELOPMENT_HISTORY.md` 的起始歷史紀錄；正式包不附其他 Project、完整開發歷程文件、測試案例或測試 fixtures。
 
 Repository 內可驗證上述檔案、命令與 Python dependency 設定；Windows、Tkinter、progeCAD 及 PyInstaller 成品的實際可用性仍需在目標電腦確認。
 
@@ -95,6 +95,8 @@ Column 與 Beam 在 Project 中以各 Strut 上的 station 保存。雙路支撐
 - 讀取 DXF 並將 geometry 正規化到 WCS。
 - 依使用者指定的圖層角色辨識 Waler、Strut、Brace、Column、Beam 與 CornerBrace。
 - 顯示 Review problems、來源 provenance 與可採用的人工決策。
+- 在修改工具輸入距起點 mm 切割正式圍令，並可依後做先取消還原；檢核規則見 [`docs/DOMAIN.md` §5.1](docs/DOMAIN.md)。
+- 在原來源組內辨識雙圍令，保留兩支實體；「雙路支撐／雙圍令」設定以兩個頁籤共同套用，可解除自動雙圍令配對。共用排列、個別規格與後期驗證規則見 [`docs/DOMAIN.md` §5.5](docs/DOMAIN.md)。
 - 在完成前驗證 blocking problems、工程關聯及使用者確認。
 - 將確認後的工程資料投影到 Current Project。
 
@@ -260,7 +262,7 @@ Material Spec definition 的 rename、Usage 修改與刪除由 `bracing_optimize
 
 ### 8.1 Current Project schema
 
-正式 Project 使用 `schema_version: 5`，成果為 `result.format_version: 1`。主要資料位於 `input_data`：
+正式 Project 使用 `schema_version: 6`，成果維持 `result.format_version: 1`。主要資料位於 `input_data`：
 
 - `walers`
 - `struts`
@@ -268,7 +270,7 @@ Material Spec definition 的 rename、Usage 修改與刪除由 `bracing_optimize
 - `inventory`
 - `material_specs`
 
-每個 table 的現行 row 欄位仍由 `bracing_optimizer/application/project_data.py` 定義，輸入 row contract 與 Domain 規則不變。成果以逐構件 `plan_records`、採用 `batches`、唯一 `selected_plan_ids` 及 `current_validation` 保存；完整 actual pieces 是排列的唯一真相。歷史來源中的柱位、共構或材料快照不必與目前輸入相同，當前合法性由結果驗證判斷。載入不執行工程重驗。
+每個 table 的現行 row 欄位由 `bracing_optimizer/application/project_data.py` 定義；Waler 新增字串 `SharedLayoutGroup`，與 Strut 同名組號分屬不同命名空間。雙圍令各保留一份實體成果，共同求解、採用、歷史選用及 Editor 以兩支為操作範圍，各自 Gap 可不同。成果以逐構件 `plan_records`、採用 `batches`、唯一 `selected_plan_ids` 及 `current_validation` 保存；完整 actual pieces 是排列的唯一真相。歷史來源中的柱位、共構或材料快照不必與目前輸入相同，當前合法性由結果驗證判斷。載入不執行工程重驗。
 
 雙 Jack 間至少一段可購買 Steel。DXF 新支撐的 Zoning 留白，由使用者依設計圖指定。普通同組支撐可長短不同、兩端錯開或完全無重疊，仍須符合5°方向範圍、From→To同向與既有橫向排序。每支依自己的局部目標區域求解，不建立共同柱列／區域對應；幾何相鄰units的全部physical Jack pairs都按現場中心沿共同支撐方向的投影間距檢查≥500 mm，區域不同亦比較。完整評估只有無neighbor或某側零實際Jack才沒有適用距離。雙路仍共用局部排列，對外分別比較兩lane實際位置；人工不套自動target gate，Save／Open不重算新規則。
 
@@ -282,14 +284,14 @@ schema 4／5 的 Strut row 另含 `RequiredJoints`，固定三筆 `{"position": 
 
 - 明確整數 `schema_version: 3` 支援已知原版結構：`TargetJackRegion` 轉成單 Jack 與原目標區域陣列，建立未指定斷點的三個空槽，舊支撐／圍令全部保存方案轉入現行歷史；原材料排列、可解析來源／選用及整案原時間保留。已是完整較新結構的舊標籤檔仍可讀。
 - schema 3 缺高程保持未設定；缺設計設定保持 legacy 自由 Zoning／逐支材料模式，不補零、不猜建型式。檢視、保存與依現行規則匯出可用，重新計算仍須通過原工程／高程 gate。
-- 其他較舊或缺版本標籤維持原「內容已符合支援結構」政策；不轉換 Beam1／Column1 等未明定舊欄位，不替 schema 4／5 壞檔補值。
+- 已知 schema 3／4／5 僅替合法舊 Waler row 補缺少的空 `SharedLayoutGroup`，schema 3 先走原限定轉換；current 缺欄或非字串拒絕。其他較舊或缺版本標籤維持原「內容已符合支援結構」政策；不轉換 Beam1／Column1 等未明定欄位，不修其他壞欄位或以舊版本標籤偽降版。
 - 相容 schema 4 成果在記憶體轉成逐構件歷史。`retained_design_source v1` 先通過原跨容器 shared 完整性檢查，再依相同 set_id 聚為同一既有批次，不按目前分區拆批。
 - 舊多選保留所有方案並標為待解衝突；使用者明確選用後解除，不代選。舊 verdict 一律待驗證，不重算或更動排列。
 - Schema 5 不再寫入 retained source；`support_design_settings v1`、Review 自有清冊及原 ID 原樣保留。
-- 開啟不改原檔、不因適配而 dirty；只有成功 Save／Save As 寫入 schema 5，沿原備份及交易式替換保護。
-- 高於 5 的 Project 拒絕開啟。非整數、bool、null 或非正版本拒絕；壞引用、未知成果版本及非有限材料資料亦拒絕。
+- 開啟不改原檔、不因適配而 dirty；只有成功 Save／Save As 寫入 schema 6，沿原備份及交易式替換保護。
+- 高於 6 的 Project 拒絕開啟。非整數、bool、null 或非正版本拒絕；壞引用、未知成果版本及非有限材料資料亦拒絕。
 
-目前成果契約見 [成果歷史與驗證 change](openspec/changes/archive/2026-10-24-unify-result-history-and-validation/proposal.md)；既有輸入欄位仍依主規格與既有 Domain 文件。本次成果格式適配不提供舊 row 升級工具。
+目前成果歷史契約見 [成果歷史與驗證 change](openspec/changes/archive/2026-10-24-unify-result-history-and-validation/proposal.md)；雙圍令欄位及相容性見 [雙圍令 change](openspec/changes/archive/2026-11-06-add-double-waler-shared-layout/proposal.md)，其餘輸入仍依既有主規格與 Domain 文件。不提供通用舊 row 升級工具。
 
 ### 8.3 Project 資料夾
 
@@ -351,7 +353,7 @@ support_distribution_uv/
 ├─ data/                           # 預設材料與庫存資料
 ├─ assets/dxf/                     # DXF output symbols
 ├─ assets/project_cases/           # 正式包預置的兩個 Project 快照
-├─ assets/sample_dxf/              # 正式包提供的四份使用者 DXF 素材
+├─ assets/sample_dxf/              # 正式包提供的五份使用者 DXF 素材
 ├─ assets/software_history.json    # 起始歷史紀錄的正式包投影
 ├─ cad_builder.lsp                 # progeCAD 輸入端
 ├─ SupportSolver.spec              # PyInstaller onedir 設定
@@ -439,6 +441,8 @@ Active change 以 proposal 定義問題與 scope、design 定義方案、delta s
 
 ## 設計分區與型式
 
-新專案可在 DXF Review「高程」旁，或主畫面「工程配置 → 支撐」的「單支支撐配置」左側，開啟同一個兩頁設定視窗。分區頁以左右清單加入／移出支撐，型式集中指定材料；千斤頂位置仍逐支設定。Review 編輯匯入草稿，Main 編輯已採用專案，完成匯入才一次交接。
+新專案從 DXF Review 或主畫面圍令／支撐／斜撐工程資訊的「設計分區與型式」開啟同一個三頁視窗。分區頁以左右清單管理圍令、支撐、斜撐、角撐，每區設定共同中心高程及各類至多一個型式；構件型式頁集中指定種類與材料；托梁頁獨立設定型式及高程，顯示其實際跨區關聯。型式可供多區共用，千斤頂位置仍逐支設定。Review 編輯匯入草稿，Main 編輯已採用專案，完成匯入才一次交接。
 
-程式辨識寬度與材料設計寬度分開顯示，差異超過 1 mm 為黃色提示；無可靠來源時顯示無法比較。換料及分區改派都保留全部方案與勾選、標待驗證；材料問題交給統一結果驗證，改派不拆成果容器，舊評分不重算。沒有新設定區塊的舊專案維持原欄位編輯模式，成果保留政策與新模式相同。詳見 [設定流程](docs/WORKFLOW.md#設計分區與型式v1)。
+新模式一般構件的材料及高程由分區統一決定，工程資訊顯示唯讀來源；未分區者保持未設定，可先保存，不能逐支覆寫。Review 不再提供獨立高程按鈕／四組視窗。第三版舊案開啟與普通保存仍保持原模式，進入新設定時才提供可取消、逐筆確認差異的整理草稿，不自動補零或分區。
+
+支撐的程式辨識寬度與材料設計寬度分開顯示，差異超過 1 mm 為黃色提示；無可靠來源時顯示無法比較。換料及分區改派保留全部方案與勾選、標待驗證；改派不拆成果容器，舊評分不重算。材料定義支援五種類別，庫存／採購用途仍是圍令與支撐。詳見 [設定流程](docs/WORKFLOW.md#設計分區型式與高程v2)。

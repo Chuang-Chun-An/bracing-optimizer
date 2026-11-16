@@ -11,6 +11,7 @@ from .engineering_facts import (
 )
 from .project_data import GEOMETRY_TABLES, ProjectDataModel, normalize_project_row
 from .project_results import ProjectResultModel
+from bracing_optimizer.domain.member_design import MemberDesignSettings
 
 
 class StaleEngineeringEdit(ValueError):
@@ -87,7 +88,10 @@ class EngineeringInputEditing:
             raise StaleEngineeringEdit("工程資料已變更，請重新編輯。")
         row = normalize_project_row(request.table, request.proposed_row)
         old = rows[request.index]
-        if request.table == "struts" and data.support_design_settings is not None:
+        if isinstance(data.support_design_settings, MemberDesignSettings) and request.elevation_mm is not None:
+            raise ValueError("構件中心高程由設計分區統一設定，不可逐支覆寫。")
+        if (request.table == "struts" and data.support_design_settings is not None
+                and not isinstance(data.support_design_settings, MemberDesignSettings)):
             from .support_design_settings import resolve_design
             expected_material = resolve_design(data.support_design_settings, row.get("Zoning", "")).material_spec
             allowed = {expected_material}
@@ -147,6 +151,11 @@ class EngineeringInputEditing:
             from .support_design_editing import SupportDesignEditing, SupportDesignEditRequest, support_design_baseline
             from .support_design_settings import resolve_design
             row = plan.project_data.struts[request.index]
+            if isinstance(data.support_design_settings, MemberDesignSettings):
+                prepared = SupportDesignEditing().prepare(data, results, SupportDesignEditRequest(
+                    support_design_baseline(data, results), plan.project_data.support_design_settings))
+                return PreparedEngineeringEdit(replace(plan, project_data=prepared.project_data), prepared.project_results,
+                                               (), prepared.status_changes, prepared.baseline, support_design_change=True)
             zone_id = resolve_design(data.support_design_settings, row.get("Zoning", "")).zone_id
             prepared = SupportDesignEditing().prepare(data, results, SupportDesignEditRequest(
                 support_design_baseline(data, results), data.support_design_settings, {row["StrutID"]: zone_id}))

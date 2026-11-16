@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dxf_import.waler_loose_line_recognition import waler_loose_policy_signature
+
 from dataclasses import asdict, replace
 import json
 import unittest
@@ -161,6 +163,8 @@ def _result(
         entity_debug=(),
         messages=(),
         source_entity_counts={},
+        waler_loose_geometry_policy=waler_loose_policy_signature(),
+        waler_loose_geometry_tolerances=GeometryTolerances(),
     )
     connections, messages = build_corner_brace_connections(result)
     result = replace(result, corner_brace_connections=connections, messages=messages)

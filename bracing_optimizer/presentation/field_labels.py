@@ -14,6 +14,7 @@ TABLE_COLUMN_LABELS: Mapping[str, Mapping[str, str]] = {
     "walers": {
         "No": "列號",
         "WalerID": "圍令編號",
+        "SharedLayoutGroup": "雙圍令群組",
         "StartX": "起點X",
         "StartY": "起點Y",
         "EndX": "終點X",

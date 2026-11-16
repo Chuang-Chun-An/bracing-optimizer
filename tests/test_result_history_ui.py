@@ -405,6 +405,53 @@ class ResultHistoryUITests(unittest.TestCase):
                          batches.plans.item(current, "values")[-2:])
         self.assertNotIn("驗證中", app.result_validation_var.get())
 
+    def test_popout_keeps_validation_in_results_and_details_after_selection_and_engineering_edit(self):
+        app, _batch, first, _second = self.full_app()
+        with patch.object(app, "_schedule_result_validation") as schedule, \
+             patch("bracing_optimizer.application.result_validation.ValidateProjectResults.evaluate",
+                   side_effect=AssertionError("preview evaluated")):
+            app._open_preview_popout()
+            self.root.update()
+            app._select_history_plan(first)
+            self.assertIn("待驗證", app.result_validation_var.get())
+            changed = dict(app.walers[0], EndX=11000)
+            self.assertTrue(app._commit_engineering_row("walers", 0, changed))
+            self.root.update()
+            self.assertIn("待驗證", app.result_validation_var.get())
+            self.assertIn("輸入條件已變更", app.result_validation_var.get())
+            for tab in (app.member_results_tab, app.batch_results_tab):
+                app.analysis_notebook.select(tab)
+                self.root.update()
+                self.assertTrue(app.results_footer.winfo_viewable())
+            app.analysis_notebook.select(app.material_results_tab)
+            self.root.update()
+            self.assertFalse(app.results_footer.winfo_ismapped())
+            schedule.assert_not_called()
+            self.assertFalse(any("驗證" in text.get_text() or "目前組合" in text.get_text()
+                                 for text in app._preview_popout_surface.ax.texts))
+
+        app.analysis_notebook.select(app.member_results_tab)
+        with patch("main.threading.Thread", side_effect=lambda **kw: SimpleNamespace(start=kw["target"])):
+            app._validate_current_results()
+            self.root.update()
+        self.assertIn("不合法", app.result_validation_var.get())
+        combo = app._project_results.current_validation["combination"]
+        self.assertIn(combo["reason"], app.result_validation_var.get())
+        app._show_current_validation_details()
+        self.root.update()
+        dialog = next(widget for widget in self.root.winfo_children()
+                      if isinstance(widget, tk.Toplevel) and widget.title() == "目前結果驗證明細")
+        widgets = list(dialog.winfo_children())
+        detail_texts = []
+        while widgets:
+            widget = widgets.pop()
+            if isinstance(widget, tk.Text):
+                detail_texts.append(widget.get("1.0", "end"))
+            widgets.extend(widget.winfo_children())
+        self.assertTrue(any(combo["reason"] in text and "W1" in text for text in detail_texts))
+        self.assertFalse(any("驗證" in text.get_text() or "目前組合" in text.get_text()
+                             for text in app._preview_popout_surface.ax.texts))
+
     def test_full_app_navigation_and_history_preview_preserve_formal_state_and_browsing(self):
         app, batch, first, second = self.full_app()
         members, batches = app.history_panel, app.batch_history_panel

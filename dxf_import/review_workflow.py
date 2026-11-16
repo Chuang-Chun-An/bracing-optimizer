@@ -10,15 +10,18 @@ from __future__ import annotations
 
 import copy
 from collections import Counter
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import asdict, dataclass, field, fields, replace
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Mapping, Sequence
 
 from bracing_optimizer.domain.member_elevation import MemberElevation
 from .member_elevations import ElevationChange, MemberElevations, validate_independent_subjects
+from .waler_split import ParentEligibilityAssessment, PreSplitProtectionFacts
+from .waler_split_transaction import WalerSplitCancelPlan, WalerSplitPlan
 from .design_zones import ReviewDesignState, ReviewDesignEntry, design_entries, stage_review_design
 from bracing_optimizer.domain.support_design import SupportDesignSettings
+from bracing_optimizer.domain.member_design import MemberDesignSettings, resolve_member_design
 
 from .candidate_points import (
     CandidatePointStore,
@@ -49,6 +52,10 @@ from .models import (
     SelectionState,
     Strut,
     Waler,
+    ManualDoubleSupportPair,
+    DoubleSupportSettingsDraft,
+    DoubleSupportSetting,
+    DoubleSupportAssessment,
     apply_coordinate_system,
 )
 from .review_confirmation import (
@@ -80,6 +87,13 @@ from .support_pairing import (
     double_support_decisions_from_review_state,
     preserve_double_support_result_decisions,
     serialize_double_support_decisions,
+    ManualDoubleSupportData,
+    manual_double_support_from_review_state,
+    serialize_manual_double_support,
+    rebuild_double_support_projection,
+    assess_manual_double_support_pair,
+    double_support_occupation,
+    double_support_member_choices,
 )
 from .validation import (
     build_problem_records,
@@ -96,6 +110,8 @@ from .waler_engineering_line_repair import (
     formalize_waler_engineering_line,
     is_waler_engineering_line_repair_eligible,
 )
+from .source_protection import SourceProtection, project_source_protection
+from .waler_block_line_suppression import AUTO_SUPPRESSED_BY_WALER_BLOCK_GEOMETRY
 
 
 @dataclass(frozen=True)
@@ -140,6 +156,7 @@ class DXFReviewSnapshot:
     elevation_available_groups: tuple[str, ...] = ()
     support_design_state: ReviewDesignState | None = None
     support_design_entries: tuple[ReviewDesignEntry, ...] = ()
+    double_support_settings: tuple[DoubleSupportSetting, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -253,16 +270,41 @@ class DXFReviewWorkflow:
         resume_review: bool = False,
         initial_world_result: DXFImportResult | None = None,
         support_design_enabled: bool = False,
+        support_design_version: int = 1,
+        reserved_form_ids: Sequence[str] = (),
+        reserved_zone_names: Sequence[str] = (),
     ) -> None:
         self.importer = importer
         self.file_path = Path(file_path)
         self.initial_state = dict(initial_state or {})
-        self.support_design_state = ReviewDesignState() if support_design_enabled else None
+        self.reserved_form_ids = frozenset(reserved_form_ids)
+        self.reserved_zone_names = frozenset(reserved_zone_names)
+        self._initial_design_seen_sources: frozenset[str] = frozenset()
+        from .double_waler_models import DoubleWalerState
+        from .double_waler_persistence import validate_double_waler_references
+        validate_double_waler_references(self.initial_state)
+        if "double_waler_state" in self.initial_state and self.initial_state["double_waler_state"] is None:
+            raise ValueError("double_waler_state 不可為 null。")
+        self._saved_double_waler_state = DoubleWalerState.from_dict(self.initial_state.get("double_waler_state"))
+        if not self.initial_state and initial_world_result is not None:
+            self._saved_double_waler_state = initial_world_result.double_waler_state
+        from .waler_split_state import WalerSplitState
+        self.waler_splits = WalerSplitState.from_dict(self.initial_state.get("waler_splits"))
+        if "waler_splits" in self.initial_state and self.initial_state["waler_splits"] is None:
+            raise ValueError("waler_splits 不可為 null。")
+        if not self.initial_state and initial_world_result is not None:
+            self.waler_splits = initial_world_result.waler_splits
+        self._committed_waler_split_tokens: frozenset[str] = frozenset()
+        if type(support_design_version) is not int or support_design_version not in (1, 2):
+            raise ValueError("不支援的 Review 設計設定模式。")
+        self.support_design_state = (ReviewDesignState(MemberDesignSettings()) if support_design_version == 2 else ReviewDesignState()) if support_design_enabled else None
         if "support_design_settings" in self.initial_state:
             from .design_zones import review_design_from_data
             if not support_design_enabled:
                 raise ValueError("legacy 專案不能採用新 Review 設計設定，請另案導入。")
             self.support_design_state = review_design_from_data(self.initial_state["support_design_settings"])
+            if isinstance(self.support_design_state.settings, MemberDesignSettings) != (support_design_version == 2):
+                raise ValueError("Project 與 Review 的設計設定模式不一致，請先完成明確整理。")
         independent = self.initial_state.get("elevation_independent_subjects")
         self._saved_elevation_independent_subjects: frozenset[str] = frozenset()
         if "elevation_independent_subjects" in self.initial_state:
@@ -276,7 +318,8 @@ class DXFReviewWorkflow:
             self.file_path,
         )
         if ("support_design_settings" in self.initial_state and not self.initial_state_matches_source
-                and self.support_design_state.assignments):
+                and (self.support_design_state.assignments or self._uses_member_design()
+                     and self.support_design_state.settings.beam_settings)):
             raise DXFImportError("設計分區來源已變更；請先透過相容來源恢復重新驗證指派。")
         if resume_review and not self.initial_state_matches_source:
             raise DXFImportError(
@@ -296,6 +339,13 @@ class DXFReviewWorkflow:
             double_support_decisions_from_review_state(self.initial_state)
             if self.initial_state_matches_source
             else {}
+        )
+        self.manual_double_support_data = (
+            manual_double_support_from_review_state(self.initial_state)
+            if self.initial_state_matches_source else ManualDoubleSupportData()
+        )
+        self.manual_double_support_requires_review = copy.deepcopy(
+            self.initial_state.get("manual_double_support_pairs_requires_review")
         )
         self.column_association_decisions: dict[
             tuple[str, ...], ColumnAssociationDecision
@@ -336,13 +386,32 @@ class DXFReviewWorkflow:
         self.import_mode = self._saved_import_mode()
         self.selected_origin_world = self._saved_origin()
         self.coordinate_valid = False
+        self._cached_manual_overrides = (
+            capture_manual_overrides(initial_world_result) if cache_matches_source else ()
+        )
         self.world_result = self._valid_initial_world_result(initial_world_result)
+        if self.initial_state:
+            self._initial_design_seen_sources = frozenset(key for key, _ in self._new_source_values(self.layer_roles))
+        if not self.initial_state and self.world_result is not None:
+            self.double_support_decisions.update(self.world_result.double_support_auto_decisions)
+            if not self.world_result.double_support_candidate_graph:
+                for candidate in self.world_result.double_support_candidates:
+                    identity = double_support_candidate_identity(self.world_result, candidate)
+                    if (identity is not None and candidate.origin == "auto" and not candidate.accepted
+                            and not candidate.ambiguous and candidate.qualification_status == "eligible"):
+                        self.double_support_decisions[identity] = False
+            self.manual_double_support_data = ManualDoubleSupportData(self.world_result.manual_double_support_pairs)
         if "center_elevations" in self.initial_state and self.initial_state["center_elevations"] is None:
             raise ValueError("center_elevations 不可為 null。")
         self.member_elevations = MemberElevations(
             self.initial_state.get("center_elevations"),
             source_matches=self.initial_state_matches_source,
         )
+        if not self.initial_state and self.world_result is not None and self.waler_splits.operations:
+            context = self.world_result.elevation_context
+            if context is not None:
+                self.member_elevations.records = {record.identity: record for record in context.records}
+                self.member_elevations.source_bindings = dict(context.source_bindings)
         self.result: DXFImportResult | None = None
         self.problem_records: tuple[ProblemRecord, ...] = ()
         self.review_items: tuple[ReviewItem, ...] = ()
@@ -366,8 +435,18 @@ class DXFReviewWorkflow:
             cached_context = self.world_result.elevation_context
             if not self.initial_state and not resume_review:
                 self.member_elevations.reconcile(self.world_result)
-                self.member_elevations.initialize_fresh_subjects()
+                if not self._uses_member_design():
+                    self.member_elevations.initialize_fresh_subjects()
             self._rebuild_derived_state()
+            protection = self._block_line_source_protection(
+                self.member_elevations, self.excluded_sources,
+                capture_manual_overrides(self.world_result),
+            )
+            if any(AUTO_SUPPRESSED_BY_WALER_BLOCK_GEOMETRY in item.detail
+                   and protection.protects((item.handle,)) for item in self.world_result.entity_debug):
+                # A same-fingerprint cache cannot hide newly restored source facts.
+                self.recognize(self.layer_roles)
+                return
             if (self.initial_state and callable(getattr(self.importer, "entities_on_layer", None))):
                 from .member_elevations import ROLE_COLLECTIONS, elevation_identity
                 owned = set(self.member_elevations.records) | {
@@ -378,10 +457,39 @@ class DXFReviewWorkflow:
                                 for member in getattr(self.world_result, collection)) + tuple(
                     (role, member) for role, member in self.world_result.source_member_catalogue
                     if elevation_identity(role, member) in owned)
+                # Unresolved LINE sources also affect integration eligibility.
+                # Comparing only formal members would retain stale candidates
+                # when Resume makes an unowned source elevation unavailable.
+                from types import SimpleNamespace
+                loose_members = tuple(("waler", SimpleNamespace(source_handles=(str(entity.dxf.handle),),
+                                                                source_layer=layer))
+                                 for layer, usage in self.layer_roles.items()
+                                 if usage in {"waler", "waler_secondary"} and layer in self.importer.layer_names
+                                 for entity in self.importer.entities_on_layer(layer) if entity.dxftype() == "LINE")
+                loose_context = self.world_result.waler_loose_source_context
+                projected_context = replace(self.world_result.elevation_context, preserved_subjects=(
+                    self._saved_elevation_independent_subjects | frozenset(
+                        record.source_identity for record in self.member_elevations.records.values()
+                        if record.status in {"active", "dormant"}
+                    )
+                ))
+
+                def can_integrate(context, first, second):
+                    owner = context.assembly_owner("waler", first.source_handles)
+                    return ((owner is not None and owner == context.assembly_owner("waler", second.source_handles))
+                            or context.can_consolidate("waler", first, second))
+
                 if cached_context is None or any(
                     cached_context.reading(role, member) != self.world_result.elevation_context.reading(role, member)
                     for role, member in members
-                ):
+                ) or (loose_members and (loose_context is None or any(
+                    loose_context.reading(role, member) != self.world_result.elevation_context.reading(role, member)
+                    for role, member in loose_members) or any(
+                    can_integrate(loose_context, first, second) != can_integrate(projected_context, first, second)
+                    for index, (_role, first) in enumerate(loose_members)
+                    for _other_role, second in loose_members[index + 1:]
+                    if first.source_layer == second.source_layer
+                ))):
                     self.recognize(self.layer_roles)
 
     def _saved_layer_roles(self) -> dict[str, str]:
@@ -430,6 +538,18 @@ class DXFReviewWorkflow:
     ) -> DXFImportResult | None:
         if result is None:
             return None
+        from .waler_contact_face import WALER_CONTACT_GEOMETRY_POLICY
+        from .initial_design_settings import INITIAL_DESIGN_POLICY
+        if getattr(result, 'waler_contact_geometry_policy', ()) != WALER_CONTACT_GEOMETRY_POLICY:
+            return None
+        if self._uses_member_design() and (not self.initial_state or
+                getattr(result, 'initial_design_geometry_policy', ()) != INITIAL_DESIGN_POLICY):
+            return None
+        from .double_waler_recognition import double_waler_policy_signature
+        if (result.double_waler_state != self._saved_double_waler_state
+                or getattr(result, "double_waler_geometry_policy", ()) != double_waler_policy_signature()
+                or getattr(result, "double_waler_geometry_tolerances", None) != self.importer.tolerances):
+            return None
         if (
             str(result.source_fingerprint).strip().upper()
             != str(self.importer.source_fingerprint).strip().upper()
@@ -444,6 +564,38 @@ class DXFReviewWorkflow:
         from .layer_roles import USAGE_LABELS
         if any(usage not in USAGE_LABELS for usage in self.layer_roles.values()):
             return None
+        from .waler_loose_line_recognition import waler_loose_policy_signature
+        has_loose_lines = any(
+            member.engineering_line_authority == "automatic" and set(member.source_entity_types) == {"LINE"}
+            for member in result.walers
+        )
+        if callable(getattr(self.importer, "entities_on_layer", None)):
+            has_loose_lines |= any(
+                entity.dxftype() == "LINE"
+                for layer, usage in self.layer_roles.items()
+                if usage in {"waler", "waler_secondary"} and layer in self.importer.layer_names
+                for entity in self.importer.entities_on_layer(layer)
+            )
+        if has_loose_lines and (result.waler_loose_geometry_policy != waler_loose_policy_signature()
+                                or result.waler_loose_geometry_tolerances != self.importer.tolerances):
+            return None
+        if tuple(result.excluded_sources) != tuple(self.excluded_sources):
+            return None
+        if result.waler_splits != self.waler_splits:
+            return None
+        if result.waler_splits.operations:
+            from .waler_split_operations import update_leaf_inputs
+            if update_leaf_inputs(result.waler_splits, result) != self.waler_splits:
+                return None
+            if any(operation.source_fingerprint != result.source_fingerprint
+                   for operation in self.waler_splits.operations if operation.status in {"active", "dormant"}):
+                return None
+            context = result.elevation_context
+            if context is None or not {node.subject for node in self.waler_splits.node_inputs}.issubset(
+                    {record.identity for record in context.records}):
+                return None
+            if result.waler_split_tolerances != self.importer.tolerances:
+                return None
         return result
 
     @property
@@ -472,14 +624,19 @@ class DXFReviewWorkflow:
             elevation_available_groups=tuple(sorted({subject.group for subject in elevations.subjects if subject.group})),
             support_design_state=getattr(self, "support_design_state", None),
             support_design_entries=self.support_design_entries(),
+            double_support_settings=self.world_result.double_support_settings if self.world_result else (),
         )
 
     def support_design_entries(self) -> tuple[ReviewDesignEntry, ...]:
         state = getattr(self, "support_design_state", None)
-        return () if state is None else design_entries(self.result, self.review_items, state)
+        return () if state is None else design_entries(self.result, self.review_items, state,
+            tolerances=getattr(getattr(self, "importer", None), "tolerances", None))
+
+    def _uses_member_design(self) -> bool:
+        return isinstance(getattr(getattr(self, "support_design_state", None), "settings", None), MemberDesignSettings)
 
     def set_support_design_settings(
-        self, settings: SupportDesignSettings, assignments: Mapping[str, str], *,
+        self, settings: SupportDesignSettings | MemberDesignSettings, assignments: Mapping[str, str] | None = None, *,
         expected_revision: int, source_fingerprint: str,
     ) -> ReviewMutation:
         state = getattr(self, "support_design_state", None)
@@ -487,23 +644,72 @@ class DXFReviewWorkflow:
             raise ValueError("此專案使用舊版設定模式；請建立新專案使用設計分區與型式。")
         if expected_revision != self.revision or source_fingerprint != self._current_source_fingerprint():
             raise ValueError("DXF Review 已變更，請重新開啟設計分區與型式。")
+        if isinstance(settings, MemberDesignSettings):
+            return self._set_member_design_settings(settings, expected_revision=expected_revision)
         available = {str(row.get("Spec", "")).strip() for row in self.material_specs
                      if row.get("Usage") == "支撐"}
         for form in settings.forms:
             if form.material_spec and form.material_spec not in available:
                 raise ValueError(f"型式 {form.id} 引用未知支撐材料。")
-        prepared = stage_review_design(state, settings, assignments, self.support_design_entries())
+        prepared = stage_review_design(state, settings, assignments or {}, self.support_design_entries())
         if prepared == state:
             return ReviewMutation(False)
         self.support_design_state = prepared
         self.revision += 1
         return ReviewMutation(True)
 
+    def _set_member_design_settings(self, settings: MemberDesignSettings, *, expected_revision: int) -> ReviewMutation:
+        self.require_no_pending_source_exclusions()
+        if self.world_result is None:
+            raise DXFImportError("請先完成 DXF 辨識。")
+        from bracing_optimizer.application.support_design_settings import validate_form_materials
+        from .member_design_projection import review_design_elevations
+        validate_form_materials(settings, self.material_specs)
+        entries = self.support_design_entries()
+        state = stage_review_design(self.support_design_state, settings, {}, entries)
+        before_elevations = self._elevation_state()
+        # Only this explicit submission can confirm a protected live source.
+        # Passive projections retain requires_review even at the same value.
+        eligible = {(entry.role, entry.key) for entry in entries if entry.eligible}
+        reconfirm = frozenset(subject.identity for subject in before_elevations.subjects
+            if not subject.catalogue_only and (subject.role, subject.identity) in eligible
+            and (record := before_elevations.records.get(
+                before_elevations.source_bindings.get(subject.identity, subject.identity))) is not None
+            and record.status == "requires_review"
+            and resolve_member_design(settings, subject.role, subject.identity).elevation_mm is not None)
+        if state == self.support_design_state and not reconfirm:
+            return ReviewMutation(False)
+        before_confirmed = self._confirmed_snapshot()
+        reset = reconfirm | frozenset(entry.key for entry in entries
+            if entry.eligible and resolve_member_design(settings, entry.role, entry.key).elevation_mm !=
+                resolve_member_design(self.support_design_state.settings, entry.role, entry.key).elevation_mm)
+        staged = review_design_elevations(before_elevations, self.world_result, settings, reset_keys=reset)
+        changed_subjects = tuple((subject.role, subject.member_id) for subject in staged.subjects if not subject.catalogue_only
+            and staged.reading(subject.role, subject.member_id) != before_elevations.reading(subject.role, subject.member_id))
+        prepared = copy.copy(self)
+        prepared.support_design_state = state
+        prepared.review_confirmations = dict(self.review_confirmations)
+        prepared.candidate_point_store = copy.deepcopy(self.candidate_point_store)
+        if changed_subjects:
+            mutation = prepared._commit_elevations(staged, ElevationChange(True, changed_subjects))
+        else:
+            prepared.member_elevations = staged
+            prepared._rebuild_derived_state()
+            prepared.revision = expected_revision + 1
+            mutation = prepared._mutation_result(before_confirmed)
+        if self.revision != expected_revision:
+            raise DXFImportError("DXF Review 已變更，完整設定未提交。")
+        self.__dict__.update(prepared.__dict__)
+        return mutation
+
     def _elevation_state(self) -> MemberElevations:
         state = copy.deepcopy(getattr(self, "member_elevations", MemberElevations()))
         current = getattr(self, "world_result", getattr(self, "result", None))
         if current is not None:
             state.reconcile(current)
+            if self._uses_member_design():
+                from .member_design_projection import review_design_elevations
+                state = review_design_elevations(state, current, self.support_design_state.settings)
         return state
 
     def elevation(self, role: str, member_id: str) -> MemberElevation:
@@ -511,7 +717,21 @@ class DXFReviewWorkflow:
         return self._elevation_state().reading(role, member_id)
 
     def missing_elevations(self) -> tuple[tuple[str, str, str], ...]:
-        return self._elevation_state().missing()
+        state = self._elevation_state()
+        missing = state.missing()
+        if not self._uses_member_design():
+            return missing
+        output = []
+        for role, identifier, reason in missing:
+            subject = next(s for s in state.subjects if (s.role, s.member_id) == (role, identifier))
+            record = state.records.get(state.source_bindings.get(subject.identity, subject.identity))
+            if subject.identity and not subject.error and subject.identity not in state.collisions and record is None:
+                design = resolve_member_design(self.support_design_state.settings, role, subject.identity)
+                reason = ("托梁尚未獨立設定中心高程" if role == "beam" else
+                          "尚未指定設計分區" if design.zone_id is None else f"分區 {design.zone_name} 尚未設定中心高程")
+                reason += "；請至設計分區與型式設定。"
+            output.append((role, identifier, reason))
+        return tuple(output)
 
     def _guard_elevation_request(self, expected_revision: int | None, source_fingerprint: str | None) -> None:
         self.require_no_pending_source_exclusions()
@@ -539,6 +759,7 @@ class DXFReviewWorkflow:
             staged.reconcile(world, rebuilt=True)
             prepared = copy.copy(self)
             prepared.world_result = world
+            prepared.waler_splits = world.waler_splits
             prepared.member_elevations = staged
             prepared.last_manual_replay_report = replay
             prepared.review_confirmations = dict(self.review_confirmations)
@@ -571,6 +792,8 @@ class DXFReviewWorkflow:
     def set_member_elevation(self, role: str, member_id: str, text: str, *,
                              expected_revision: int | None = None,
                              source_fingerprint: str | None = None) -> ReviewMutation:
+        if self._uses_member_design():
+            raise DXFImportError("中心高程請透過設計分區與型式設定。")
         self._guard_elevation_request(expected_revision, source_fingerprint)
         staged = self._elevation_state()
         subjects = [subject for subject in staged.subjects
@@ -583,6 +806,8 @@ class DXFReviewWorkflow:
     def set_elevation_groups(self, inputs: Mapping[str, str], *,
                              expected_revision: int | None = None,
                              source_fingerprint: str | None = None) -> ReviewMutation:
+        if self._uses_member_design():
+            raise DXFImportError("中心高程請透過設計分區與型式設定。")
         self._guard_elevation_request(expected_revision, source_fingerprint)
         staged = self._elevation_state()
         change = staged.set_groups(inputs)
@@ -642,6 +867,14 @@ class DXFReviewWorkflow:
             self.coordinate_valid = False
             self.candidate_point_store.rebuild(())
             return
+        if self._uses_member_design():
+            from .member_design_projection import review_design_materials
+            self.world_result = review_design_materials(self.world_result, self.support_design_state.settings)
+        if self.waler_splits.operations:
+            from .waler_split_operations import update_leaf_inputs
+            self.waler_splits = update_leaf_inputs(self.waler_splits, self.world_result)
+            self.world_result = replace(self.world_result, waler_splits=self.waler_splits,
+                                        waler_split_tolerances=self.importer.tolerances)
         from .elevation_context import ElevationContext
         self.member_elevations = self._elevation_state()
         from .member_elevations import ROLE_COLLECTIONS
@@ -650,7 +883,9 @@ class DXFReviewWorkflow:
                                    for member in getattr(self.world_result, collection) if member.source_handles)
         valid_sources = formal_sources | frozenset(record.source_identity for record in self.member_elevations.records.values())
         self._saved_elevation_independent_subjects = (
-            self._saved_elevation_independent_subjects | formal_sources) & valid_sources
+            self._saved_elevation_independent_subjects | formal_sources)
+        if not self._uses_member_design():
+            self._saved_elevation_independent_subjects &= valid_sources
         context = ElevationContext(
             tuple(self.member_elevations.records.values()),
             source_bindings=tuple(self.member_elevations.source_bindings.items()),
@@ -658,14 +893,37 @@ class DXFReviewWorkflow:
         )
         if self.world_result.elevation_context != context:
             self.world_result = replace(self.world_result, elevation_context=context)
-        if rebuild_associations and self.column_association_decisions:
-            self.world_result = rebuild_component_associations(
+        auto_decisions = tuple(sorted(self.double_support_decisions.items()))
+        if (
+            self.world_result.manual_double_support_pairs != self.manual_double_support_data.definitions
+            or self.world_result.manual_double_support_errors != self.manual_double_support_data.errors
+            or self.world_result.double_support_auto_decisions != auto_decisions
+        ):
+            self.world_result = replace(
+                self.world_result,
+                manual_double_support_pairs=self.manual_double_support_data.definitions,
+                manual_double_support_errors=self.manual_double_support_data.errors,
+                double_support_auto_decisions=auto_decisions,
+            )
+        if rebuild_associations:
+            associated_result = rebuild_component_associations(
                 self.world_result,
                 self.importer.tolerances,
                 column_decisions=tuple(
                     self.column_association_decisions.values()
                 ),
             )
+            # Derived projections may allocate an equal result. Keep a valid
+            # cached object's identity unless its actual contents changed.
+            # Include cache metadata declared with compare=False as well.
+            if any(
+                getattr(associated_result, item.name) != getattr(self.world_result, item.name)
+                for item in fields(self.world_result)
+            ):
+                self.world_result = associated_result
+        from .waler_split_validation import ACTIVE_CUT_INVALID, revalidate_active_cuts
+        if self.waler_splits.operations or any(message.code == ACTIVE_CUT_INVALID for message in self.world_result.messages):
+            self.world_result = revalidate_active_cuts(self.world_result, self.importer.tolerances)
         requested_mode = coordinate_mode or (
             "local" if self.selected_origin_world is not None else "world"
         )
@@ -758,6 +1016,30 @@ class DXFReviewWorkflow:
             effects=effects,
         )
 
+    def _block_line_source_protection(
+        self, state: MemberElevations, excluded_sources: Sequence[ExcludedSource],
+        manual_overrides: Sequence[Any] = (),
+    ) -> SourceProtection:
+        """Existing-source presence wins even when its saved decision is invalid."""
+        from .member_elevations import ROLE_COLLECTIONS
+        sources = [member.source_handles for collection in (*ROLE_COLLECTIONS.values(), "columns")
+                   for member in (getattr(self.world_result, collection) if self.world_result is not None else ())
+                   if member.source_handles]
+        sources.extend(member.source_handles for _, member in (
+            self.world_result.source_member_catalogue if self.world_result is not None else ())
+                       if member.source_handles)
+        sources.extend(source.source_handles for source in excluded_sources)
+        sources.extend(override.source_handles for override in manual_overrides)
+        return project_source_protection(
+            identities=(*self._saved_elevation_independent_subjects,
+                        *(root.root_source_key for root in self.waler_splits.roots),
+                        *(record.source_identity for record in state.records.values()),
+                        *(identity for binding in state.source_bindings.items() for identity in binding),
+                        *self.review_confirmations),
+            handle_sets=sources,
+            saved_state=self.initial_state if self.initial_state_matches_source else None,
+        )
+
     def _recognize_staged(
         self,
         excluded_sources: Sequence[ExcludedSource],
@@ -772,32 +1054,82 @@ class DXFReviewWorkflow:
         state = copy.deepcopy(elevation_state) if elevation_state is not None else self._elevation_state()
         if self.world_result is not None and elevation_state is None:
             state.reconcile(replace(self.world_result, layer_classification=layer_roles))
-        state.prepare_source_restoration(excluded_sources)
+        state.prepare_source_restoration(excluded_sources, hidden_subjects=self.waler_splits.hidden_subjects)
+        if self._uses_member_design():
+            for key, record in tuple(state.records.items()):
+                if (record.status == "active" and record.source_identity in
+                        {source.identity for source in getattr(self, "excluded_sources", ())}
+                        and resolve_member_design(self.support_design_state.settings, record.role, key).elevation_mm != record.value_mm):
+                    state.records[key] = replace(record, status="requires_review", reason="排除期間分區或托梁高程已變更，請明確重設。")
         preserved = self._saved_elevation_independent_subjects | frozenset(
             canonical_source_identity(role, member.source_handles)
             for role, collection in ROLE_COLLECTIONS.items()
             for member in (getattr(self.world_result, collection) if self.world_result is not None else ())
         ) | (frozenset(record.source_identity for record in state.records.values() if record.status in {"active", "dormant"})
              if self.world_result is None and "elevation_independent_subjects" not in self.initial_state else frozenset())
-        context = ElevationContext(tuple(state.records.values()),
-                                   fresh=self.world_result is None and not self.initial_state,
+        excluded_roots = {source.identity for source in excluded_sources}
+        split_roots = {root.root_source_key for root in self.waler_splits.roots
+                       if root.source_fingerprint == self.importer.source_fingerprint}
+        recognition_records = tuple(replace(record, status="active", reason="")
+            if record.identity in split_roots and record.status == "dormant"
+            and record.source_identity not in excluded_roots else record for record in state.records.values())
+        context = ElevationContext(recognition_records,
+                                   fresh=self.world_result is None and not self.initial_state and not self._uses_member_design(),
                                    preserved_subjects=preserved,
-                                   source_bindings=tuple(state.source_bindings.items()))
+                                   source_bindings=tuple(state.source_bindings.items()),
+                                   prepare_unassigned_sources=self._uses_member_design(),
+                                   initial_source_values=getattr(self, '_initial_design_values', ()))
         staged = self.importer.convert(
             layer_roles=layer_roles,
             coordinate_system=CoordinateSystem(),
             material_specs=self.material_specs,
             excluded_sources=excluded_sources,
             elevation_context=context,
+            source_protection=self._block_line_source_protection(state, excluded_sources, manual_overrides),
+            double_waler_state=(self.world_result.double_waler_state if self.world_result is not None
+                                else self._saved_double_waler_state),
         )
+        staged = replace(staged,
+            manual_double_support_pairs=self.manual_double_support_data.definitions,
+            manual_double_support_errors=self.manual_double_support_data.errors,
+            double_support_auto_decisions=tuple(sorted(self.double_support_decisions.items())),
+        )
+        deferred_overrides = tuple(override for override in manual_overrides
+            if override.corner_brace_repair is not None
+            and override.corner_brace_repair.target_waler_identity.startswith("["))
+        root_overrides = tuple(override for override in manual_overrides if override not in deferred_overrides)
         staged, replay_report = replay_manual_overrides(
             staged,
-            manual_overrides,
+            root_overrides,
             material_specs=self.material_specs,
             tolerances=self.importer.tolerances,
             review_confirmations=self.review_confirmations,
             confirmation_coordinate_system=self._current_coordinate_system(),
         )
+        if self.waler_splits.operations:
+            from .waler_split_operations import update_leaf_inputs
+            from .waler_split_replay import replay_waler_splits
+            from .waler_identity import waler_subject_identity
+            saved_splits = update_leaf_inputs(self.waler_splits, self.world_result) if self.world_result is not None else self.waler_splits
+            remaining = list(deferred_overrides)
+            def replay_dependencies(current):
+                subjects = {waler_subject_identity(member) for member in current.walers}
+                ready = tuple(override for override in remaining
+                              if override.corner_brace_repair.target_waler_identity in subjects)
+                if not ready:
+                    return current
+                rebuilt, _ = replay_manual_overrides(current, ready, material_specs=self.material_specs,
+                    tolerances=self.importer.tolerances, review_confirmations={},
+                    confirmation_coordinate_system=self._current_coordinate_system())
+                for override in ready:
+                    remaining.remove(override)
+                return rebuilt
+            staged = replay_waler_splits(staged, saved_splits, state, self.importer.tolerances,
+                                         replay_dependencies=replay_dependencies)
+            if remaining:
+                staged, _ = replay_manual_overrides(staged, tuple(remaining), material_specs=self.material_specs,
+                    tolerances=self.importer.tolerances, review_confirmations={},
+                    confirmation_coordinate_system=self._current_coordinate_system())
         candidates = staged.double_support_candidates
         if self.world_result is not None:
             candidates = preserve_double_support_result_decisions(
@@ -869,6 +1201,7 @@ class DXFReviewWorkflow:
             )
         self.layer_roles = dict(layer_roles)
         self.world_result = world_result
+        self.waler_splits = world_result.waler_splits
         self.excluded_sources = tuple(excluded_sources)
         self.double_support_decisions = decisions
         self.review_confirmations = dict(review_confirmations)
@@ -876,7 +1209,45 @@ class DXFReviewWorkflow:
         self._rebuild_derived_state()
         self.revision += 1
 
+    def _new_source_values(self, layer_roles: Mapping[str, str]):
+        from .initial_design_settings import initial_source_values
+        document = getattr(self.importer, 'document', None)
+        sources = tuple((str(e.dxf.handle), str(e.dxf.layer)) for e in document.modelspace()) if document is not None else ()
+        known = self._saved_elevation_independent_subjects | self._initial_design_seen_sources
+        # Protected records and exact existing identities also establish that
+        # these are not new sources, even when the design value was cleared.
+        if hasattr(self, 'member_elevations'):
+            known |= frozenset(r.source_identity for r in self.member_elevations.records.values())
+        if self.world_result is not None:
+            from .member_elevations import ROLE_COLLECTIONS
+            known |= frozenset(canonical_source_identity(role, m.source_handles)
+                for role, collection in ROLE_COLLECTIONS.items() for m in getattr(self.world_result, collection))
+            known |= frozenset(canonical_source_identity(role, m.source_handles)
+                               for role, m in self.world_result.source_member_catalogue)
+        return initial_source_values(sources, layer_roles, known)
+
     def recognize(self, layer_roles: Mapping[str, str]) -> ReviewMutation:
+        if not self._uses_member_design():
+            return self._recognize_current(layer_roles)
+        self.require_no_pending_source_exclusions()
+        revision = self.revision
+        fingerprint = self.importer.source_fingerprint
+        prepared = copy.copy(self)
+        prepared.member_elevations = copy.deepcopy(self.member_elevations)
+        prepared.review_confirmations = dict(self.review_confirmations)
+        prepared.candidate_point_store = copy.deepcopy(self.candidate_point_store)
+        prepared._initial_design_values = self._new_source_values(layer_roles)
+        mutation = prepared._recognize_current(layer_roles)
+        if prepared.member_elevations.collisions:
+            raise DXFImportError('DXF 來源身分碰撞，辨識與初始設定未提交。')
+        prepared._initial_design_seen_sources |= frozenset(key for key, _ in prepared._initial_design_values)
+        del prepared._initial_design_values
+        if self.revision != revision or self.importer.source_fingerprint != fingerprint:
+            raise DXFImportError('DXF Review 已變更，初始化未提交。')
+        self.__dict__.update(prepared.__dict__)
+        return mutation
+
+    def _recognize_current(self, layer_roles: Mapping[str, str]) -> ReviewMutation:
         self.require_no_pending_source_exclusions()
         before_confirmed = self._confirmed_snapshot()
         if self.world_result is not None:
@@ -884,7 +1255,7 @@ class DXFReviewWorkflow:
         elif self.initial_state_matches_source:
             overrides = manual_overrides_from_review_state(self.initial_state)
         else:
-            overrides = ()
+            overrides = self._cached_manual_overrides
         try:
             staged, replay_report = self._recognize_staged(
                 self.excluded_sources,
@@ -901,16 +1272,49 @@ class DXFReviewWorkflow:
                 self.revision += 1
             # A failed classification edit must not discard committed truth.
             raise
+        if self._uses_member_design() and getattr(self, '_initial_design_values', ()):
+            from .initial_design_settings import initialize_design_settings, INITIAL_DESIGN_POLICY
+            from .initial_support_zoning import initial_support_groups, support_units_from_result
+            eligible = frozenset(key for key, _ in self._initial_design_values)
+            settings = initialize_design_settings(staged, self.support_design_state.settings, eligible,
+                support_groups=initial_support_groups(support_units_from_result(staged)),
+                reserved_form_ids=self.reserved_form_ids, reserved_zone_names=self.reserved_zone_names)
+            self.support_design_state = ReviewDesignState(settings)
+            staged = replace(staged, initial_design_geometry_policy=INITIAL_DESIGN_POLICY)
+        if self._uses_member_design():
+            from .initial_design_settings import INITIAL_DESIGN_POLICY
+            staged = replace(staged, initial_design_geometry_policy=INITIAL_DESIGN_POLICY)
         staged_elevations = self._elevation_state()
         staged_elevations.reconcile(staged, rebuilt=True)
         if self.world_result is None and not self.initial_state:
-            staged_elevations.initialize_fresh_subjects()
+            if not self._uses_member_design():
+                staged_elevations.initialize_fresh_subjects()
         self.layer_roles = dict(layer_roles)
         self.world_result = staged
+        self.waler_splits = staged.waler_splits
         self.member_elevations = staged_elevations
         self.excluded_sources = staged.excluded_sources
         self.last_manual_replay_report = replay_report
         self._rebuild_derived_state()
+        if self._uses_member_design() and getattr(self, '_initial_design_values', ()):
+            # Derived recognition may expose additional auxiliary subjects.
+            # Grow only ordinary settings, with a finite monotone bound; never
+            # publish a bootstrap context or rerun membership on old subjects.
+            from .initial_design_settings import initialize_design_settings
+            eligible = frozenset(key for key, _ in self._initial_design_values)
+            bound = len(eligible) + sum(len(getattr(self.world_result, collection))
+                for collection in ('walers', 'struts', 'braces', 'corner_braces', 'beams')) + 1
+            for _ in range(bound):
+                seed_view = replace(self.world_result, elevation_context=replace(
+                    self.world_result.elevation_context, initial_source_values=self._initial_design_values))
+                settings = initialize_design_settings(seed_view, self.support_design_state.settings, eligible,
+                    reserved_form_ids=self.reserved_form_ids, reserved_zone_names=self.reserved_zone_names)
+                if settings == self.support_design_state.settings:
+                    break
+                self.support_design_state = ReviewDesignState(settings)
+                self._rebuild_derived_state()
+            else:
+                raise DXFImportError('DXF 初始設定未收斂，未提交辨識結果。')
         self.revision += 1
         return self._mutation_result(
             before_confirmed,
@@ -943,6 +1347,184 @@ class DXFReviewWorkflow:
         self.import_mode = normalized
         return changed
 
+    def double_support_settings_draft(self) -> DoubleSupportSettingsDraft:
+        self.require_no_pending_source_exclusions()
+        return DoubleSupportSettingsDraft(self.revision, self.manual_double_support_data.definitions,
+            source_fingerprint=str(self.importer.source_fingerprint).strip().upper(),
+            double_waler_baseline=(self.world_result.double_waler_state if self.world_result is not None
+                                   else self._saved_double_waler_state))
+
+    def _double_support_draft_world(self, draft: DoubleSupportSettingsDraft) -> DXFImportResult:
+        self.require_no_pending_source_exclusions()
+        if draft.revision != self.revision:
+            raise DXFImportError("雙路支撐草稿已失效，請關閉並重新開啟設定。")
+        if self.world_result is None:
+            raise DXFImportError("請先辨識 DXF 構件。")
+        if self.world_result.double_waler_state != draft.double_waler_baseline:
+            raise DXFImportError("雙圍令來源或解除狀態已變更，請重新開啟設定。")
+        assemblies = {member.double_waler.assembly_key for member in self.world_result.walers
+                      if member.double_waler is not None}
+        if (len(set(draft.unpair_double_walers)) != len(draft.unpair_double_walers)
+                or not set(draft.unpair_double_walers) <= assemblies):
+            raise DXFImportError("只能解除目前唯一辨識的雙圍令來源。")
+        if (str(self.world_result.source_fingerprint).strip().upper() != draft.source_fingerprint
+                or str(self.importer.source_fingerprint).strip().upper() != draft.source_fingerprint):
+            raise DXFImportError("DXF 來源已變更，請重新開啟雙路支撐設定。")
+        baseline = set(self.manual_double_support_data.definitions)
+        decisions = dict(self.double_support_decisions)
+        for item in baseline - set(draft.manual_pairs):
+            decisions[item.identity] = False
+        for identity in draft.excluded_auto_pairs:
+            decisions[identity] = False
+        world = replace(
+            self.world_result, manual_double_support_pairs=draft.manual_pairs,
+            double_support_auto_decisions=tuple(sorted(decisions.items())),
+            double_waler_state=replace(self.world_result.double_waler_state, suppressed_assemblies=tuple(sorted(
+                set(self.world_result.double_waler_state.suppressed_assemblies) | set(draft.unpair_double_walers)))),
+        )
+        from .double_waler_contact_refresh import refresh_double_waler_contacts
+        world = refresh_double_waler_contacts(world, self.importer.tolerances)
+        return rebuild_double_support_projection(world, self.importer.tolerances)
+
+    def double_waler_draft_settings(self, draft: DoubleSupportSettingsDraft):
+        from .double_waler_settings import double_waler_settings
+        return double_waler_settings(self._double_support_draft_world(draft))
+
+    def unpair_double_waler_in_draft(self, draft: DoubleSupportSettingsDraft, assembly_key: str):
+        settings = self.double_waler_draft_settings(draft)
+        if not any(setting.assembly_key == assembly_key and not setting.suppressed for setting in settings):
+            raise DXFImportError("此雙圍令來源已失效或已解除。")
+        return replace(draft, unpair_double_walers=tuple(sorted((*draft.unpair_double_walers, assembly_key))))
+
+    def double_support_draft_settings(self, draft: DoubleSupportSettingsDraft) -> tuple[DoubleSupportSetting, ...]:
+        return self._double_support_draft_world(draft).double_support_settings
+
+    def assess_double_support_addition(self, draft: DoubleSupportSettingsDraft,
+                                      definition: ManualDoubleSupportPair) -> DoubleSupportAssessment:
+        world = self._double_support_draft_world(draft)
+        return assess_manual_double_support_pair(world, definition, self.importer.tolerances,
+                                                occupied=double_support_occupation(world.double_support_settings))
+
+    def double_support_addition_options(self, draft: DoubleSupportSettingsDraft) -> tuple[tuple[Strut, ...], Mapping[str, str]]:
+        world = self._double_support_draft_world(draft)
+        occupied = double_support_occupation(world.double_support_settings)
+        choices = double_support_member_choices(world)
+        available, unavailable = [], {}
+        for member in choices:
+            identity = tuple(sorted(set(handle.strip().upper() for handle in member.source_handles)))
+            if identity in occupied:
+                unavailable[member.id] = occupied[identity]
+            else:
+                available.append(member)
+        return tuple(available), MappingProxyType(unavailable)
+
+    def double_support_setting_detail(self, setting: DoubleSupportSetting) -> str:
+        assessment = assess_manual_double_support_pair(self.world_result, setting.definition, self.importer.tolerances)
+        return self.double_support_assessment_detail(assessment)
+
+    def double_support_assessment_detail(self, assessment: DoubleSupportAssessment) -> str:
+        world = self.world_result
+        lines = ["來源：" + " / ".join("、".join(source) for source in assessment.definition.identity)]
+        for identifier in (assessment.first_strut_id, assessment.second_strut_id):
+            member = next((member for member in world.struts if member.id == identifier), None)
+            if member is not None:
+                value = world.elevation_context.reading("strut", member).value_mm if world.elevation_context else None
+                lines.append(f"{identifier}：圍令 {member.from_waler or '未定'} → {member.to_waler or '未定'}；高程 {value if value is not None else '未定'} mm")
+        measurement = assessment.measurement
+        if measurement:
+            lines.append(f"間距 {measurement.centerline_spacing:g} mm；角差 {measurement.angle_difference_deg:g}°；"
+                         f"重疊 {measurement.overlap_ratio:.1%}；長差 {measurement.length_difference:g} mm")
+        return "\n".join((*lines, *assessment.reasons, *assessment.reminders))
+
+    def add_double_support_to_draft(self, draft: DoubleSupportSettingsDraft,
+                                   definition: ManualDoubleSupportPair) -> DoubleSupportSettingsDraft:
+        if self.manual_double_support_data.unknown_block is not None:
+            raise DXFImportError("人工配對保存格式未知，請先檢查保存檔；原始資料已保留。")
+        assessment = self.assess_double_support_addition(draft, definition)
+        if not assessment.valid:
+            raise DXFImportError("；".join(assessment.reasons))
+        return replace(draft, manual_pairs=tuple(sorted((*draft.manual_pairs, definition))))
+
+    def remove_double_support_from_draft(self, draft: DoubleSupportSettingsDraft,
+                                        definition: ManualDoubleSupportPair, *, origin: str) -> DoubleSupportSettingsDraft:
+        settings = self.double_support_draft_settings(draft)
+        if not any(item.definition == definition and item.origin == origin for item in settings):
+            raise DXFImportError("原配對已變更，請重新開啟設定。")
+        if origin == "manual":
+            return replace(draft, manual_pairs=tuple(item for item in draft.manual_pairs if item != definition))
+        if origin != "auto":
+            raise DXFImportError("未知的配對來源。")
+        return replace(draft, excluded_auto_pairs=tuple(sorted(set((*draft.excluded_auto_pairs, definition.identity)))))
+
+    def commit_double_support_settings(self, draft: DoubleSupportSettingsDraft) -> ReviewMutation:
+        world = self._double_support_draft_world(draft)
+        baseline = set(self.manual_double_support_data.definitions)
+        current_auto = {item.identity for item in self.world_result.double_support_settings if item.origin == "auto"}
+        if not set(draft.excluded_auto_pairs) <= current_auto:
+            raise DXFImportError("只能排除目前正式自動配對，請重新開啟設定。")
+        # Validate new definitions against the final retained settings, including
+        # baseline auto occupation before the new definition could suppress it.
+        retained_world = self._double_support_draft_world(replace(
+            draft, manual_pairs=tuple(item for item in draft.manual_pairs if item in baseline)))
+        occupied = double_support_occupation(retained_world.double_support_settings)
+        for item in draft.manual_pairs:
+            if item not in baseline:
+                assessment = assess_manual_double_support_pair(world, item, self.importer.tolerances, occupied=occupied)
+                if not assessment.valid:
+                    raise DXFImportError("；".join(assessment.reasons))
+                outcome = next(setting for setting in world.double_support_settings if setting.definition == item)
+                if not outcome.valid:
+                    raise DXFImportError("；".join(outcome.reasons))
+                occupied.update(double_support_occupation((outcome,)))
+        if (tuple(sorted(draft.manual_pairs)) == tuple(sorted(self.manual_double_support_data.definitions))
+                and not draft.excluded_auto_pairs and not draft.unpair_double_walers):
+            return ReviewMutation(changed=False)
+        if self.manual_double_support_data.unknown_block is not None and draft.manual_pairs != self.manual_double_support_data.definitions:
+            raise DXFImportError("人工配對保存格式未知，原資料已保留，不能覆寫。")
+        before_confirmed = self._confirmed_snapshot()
+        prepared = copy.copy(self)
+        prepared.manual_double_support_data = replace(self.manual_double_support_data, definitions=tuple(sorted(draft.manual_pairs)))
+        prepared.double_support_decisions = dict(world.double_support_auto_decisions)
+        prepared.world_result = world
+        prepared._saved_double_waler_state = world.double_waler_state
+        prepared.review_confirmations = dict(self.review_confirmations)
+        prepared.candidate_point_store = copy.deepcopy(self.candidate_point_store)
+        prepared._rebuild_derived_state()
+        prepared.revision += 1
+        mutation = prepared._mutation_result(before_confirmed)
+        self.__dict__.update(prepared.__dict__)
+        return mutation
+
+    def cancel_legacy_double_support_decision(self, identity: DoubleSupportSourceIdentity,
+                                            *, expected_revision: int) -> ReviewMutation:
+        self.require_no_pending_source_exclusions()
+        if expected_revision != self.revision or self.double_support_decisions.get(identity) is not True:
+            raise DXFImportError("原自動配對決策已變更，請重新整理問題資訊。")
+        before = self._confirmed_snapshot()
+        prepared = copy.copy(self)
+        prepared.double_support_decisions = dict(self.double_support_decisions)
+        prepared.double_support_decisions[identity] = False
+        prepared.review_confirmations = dict(self.review_confirmations)
+        prepared.candidate_point_store = copy.deepcopy(self.candidate_point_store)
+        from .elevation_relations import revalidate_elevation_relations
+        prepared.world_result = revalidate_elevation_relations(
+            self.world_result, self.importer.tolerances,
+            column_decisions=tuple(self.column_association_decisions.values()),
+            double_support_decisions=prepared.double_support_decisions,
+        )
+        prepared._rebuild_derived_state()
+        prepared.revision += 1
+        mutation = prepared._mutation_result(before)
+        self.__dict__.update(prepared.__dict__)
+        return mutation
+
+    def legacy_double_support_decisions_for_problem(self, record: ProblemRecord | None) -> tuple[DoubleSupportSourceIdentity, ...]:
+        if record is None or record.code != "DOUBLE_SUPPORT_LEGACY_REQUIRES_REVIEW":
+            return ()
+        handles = {handle.strip().upper() for handle in record.source_handles}
+        return tuple(identity for identity, accepted in self.double_support_decisions.items()
+                     if accepted and {handle for source in identity for handle in source} == handles)
+
     def commit_double_support_candidates(
         self,
         updated: Sequence[Any],
@@ -950,6 +1532,7 @@ class DXFReviewWorkflow:
         cancel_decisions: Sequence[str] = (),
         expected_revision: int | None = None,
     ) -> ReviewMutation:
+        """Legacy candidate adapter; the settings UI uses the typed draft command."""
         self.require_no_pending_source_exclusions()
         if expected_revision is not None and expected_revision != self.revision:
             raise DXFImportError("雙路支撐草稿已失效，請重新開啟設定。")
@@ -1110,6 +1693,110 @@ class DXFReviewWorkflow:
             initiating_member_ids=(member_id,),
         )
 
+    def waler_split_eligibility(self, member_id: str) -> ParentEligibilityAssessment:
+        from .waler_split import ParentEligibilityAssessment, committed_split_facts
+
+        if self.world_result is None:
+            return ParentEligibilityAssessment("", ("請先完成 DXF 辨識。",))
+        if self.pending_mutation_disabled_reason():
+            return ParentEligibilityAssessment("", ("請先套用或取消待排除來源。",))
+        try:
+            return self.waler_split_baseline(member_id).assessment
+        except ValueError as exc:
+            return ParentEligibilityAssessment("", (str(exc),))
+
+    def waler_split_baseline(self, member_id: str) -> PreSplitProtectionFacts:
+        from .waler_split import committed_split_facts, evidence_signature
+        from .waler_split_operations import update_leaf_inputs
+
+        self.require_no_pending_source_exclusions()
+        if self.world_result is None:
+            raise DXFImportError("請先完成 DXF 辨識。")
+        facts = committed_split_facts(self.world_result, member_id, self.importer.tolerances,
+            revision=self.revision, state=update_leaf_inputs(self.waler_splits, self.world_result))
+        if str(self.world_result.source_fingerprint).strip().upper() != str(self.importer.source_fingerprint).strip().upper():
+            facts = replace(facts, assessment=replace(facts.assessment,
+                reasons=(*facts.assessment.reasons, "DXF 來源已變更，請重新辨識後再切割。")))
+        owner = self._elevation_state()
+        record = owner.records.get(facts.parent_subject)
+        reading = owner.reading("waler", member_id)
+        if (record is None or record.status != "active" or not reading.is_set
+                or record.source_identity != facts.root_source_key):
+            facts = replace(facts, assessment=replace(facts.assessment,
+                reasons=(*facts.assessment.reasons, "請先設定父段實際中心高程，不能使用組值歷史補值。")))
+        elif self.world_result.elevation_context is not None and self.world_result.elevation_context.reading("waler", next(
+                member for member in self.world_result.walers if member.id == member_id)).value_mm != reading.value_mm:
+            facts = replace(facts, assessment=replace(facts.assessment,
+                reasons=(*facts.assessment.reasons, "父段高程與目前工程投影不一致，請重新整理。")))
+        return replace(facts, parent_input_signature=evidence_signature((facts.parent_input_signature, owner.to_data(),
+                                                                         asdict(self.importer.tolerances))))
+
+    def plan_waler_split(self, member_id: str, distance_mm: Any, *,
+                         expected_baseline: PreSplitProtectionFacts | None = None) -> WalerSplitPlan:
+        from .waler_split_transaction import plan_split
+
+        try:
+            return plan_split(self, member_id, distance_mm, expected_baseline=expected_baseline)
+        except ValueError as exc:
+            raise DXFImportError(str(exc)) from exc
+
+    def commit_waler_split(self, plan: WalerSplitPlan) -> ReviewMutation:
+        self.require_no_pending_source_exclusions()
+        if plan.token in self._committed_waler_split_tokens:
+            return ReviewMutation(False)
+        if self.world_result is None:
+            raise DXFImportError("請先完成 DXF 辨識。")
+        current = self.waler_split_baseline(plan.member_id)
+        if current != plan.pre or str(self.importer.source_fingerprint) != plan.pre.source_fingerprint:
+            raise DXFImportError("圍令或必要連接已變更，請重新開啟切割視窗。")
+        return self._commit_waler_split_projection(plan, tuple(
+            member.id for member in plan.prepared.world_result.walers
+            if getattr(member, "split_subject", None) is not None
+            and member.split_subject.identity in plan.post.child_subjects))
+
+    def plan_cancel_last_waler_split(self) -> WalerSplitCancelPlan | None:
+        from .waler_split_transaction import plan_cancel
+
+        try:
+            return plan_cancel(self)
+        except ValueError as exc:
+            raise DXFImportError(str(exc)) from exc
+
+    def commit_cancel_last_waler_split(self, plan: WalerSplitCancelPlan | None) -> ReviewMutation:
+        from .waler_split_transaction import cancel_facts
+
+        self.require_no_pending_source_exclusions()
+        if plan is None or plan.token in self._committed_waler_split_tokens:
+            return ReviewMutation(False)
+        if (not self.waler_splits.operations or cancel_facts(self) != plan.pre
+                or str(self.importer.source_fingerprint) != plan.pre.source_fingerprint):
+            raise DXFImportError("切割紀錄或目前連接已變更，請重新取消切割。")
+        return self._commit_waler_split_projection(plan, (plan.restored_parent_id,) if plan.restored_parent_id else ())
+
+    def _commit_waler_split_projection(self, plan: WalerSplitPlan | WalerSplitCancelPlan,
+                                      initiating_ids: tuple[str, ...]) -> ReviewMutation:
+        from .waler_split_transaction import staged_projection_signature
+        if staged_projection_signature(plan.prepared) != plan.staged_signature:
+            raise DXFImportError("切割 staged 資料已變更，未提交；請重新操作。")
+        before_confirmed = self._confirmed_snapshot()
+        snapshot = self.__dict__.copy()
+        try:
+            self._adopt_waler_split_plan(plan)
+            self.revision = snapshot["revision"] + 1
+            self._committed_waler_split_tokens = self._committed_waler_split_tokens | {plan.token}
+            return self._mutation_result(before_confirmed, initiating_member_ids=initiating_ids)
+        except Exception:
+            self.__dict__.clear()
+            self.__dict__.update(snapshot)
+            raise
+
+    def _adopt_waler_split_plan(self, plan: WalerSplitPlan | WalerSplitCancelPlan) -> None:
+        # All fallible projections are already built; keep adoption plain.
+        for name in ("world_result", "result", "problem_records", "review_items", "review_confirmations",
+                     "candidate_point_store", "member_elevations", "waler_splits", "coordinate_valid", "excluded_sources",
+                     "support_design_state"):
+            setattr(self, name, getattr(plan.prepared, name))
+
     def plan_waler_engineering_line_repair(
         self,
         member_id: str,
@@ -1146,7 +1833,13 @@ class DXFReviewWorkflow:
             input_kind=input_kind,
             tolerances=self.importer.tolerances,
             selected_candidate_id=selected_candidate_id,
+            subject_key=target.split_subject,
         )
+        if self.waler_splits.operations:
+            from .waler_split_operations import update_leaf_inputs
+            from .waler_split_validation import revalidate_active_cuts
+            split_state = update_leaf_inputs(self.waler_splits, staged_world)
+            staged_world = revalidate_active_cuts(replace(staged_world, waler_splits=split_state), self.importer.tolerances)
         staged_result = apply_coordinate_system(
             staged_world,
             self._current_coordinate_system(),
@@ -1226,6 +1919,7 @@ class DXFReviewWorkflow:
 
         before_confirmed = self._confirmed_snapshot()
         self.world_result = plan.world_result
+        self.waler_splits = plan.world_result.waler_splits
         self.result = plan.result
         self.problem_records = plan.problem_records
         self.review_items = plan.review_items
@@ -1272,6 +1966,8 @@ class DXFReviewWorkflow:
         self.require_no_pending_source_exclusions()
         if self.world_result is None:
             raise DXFImportError("請先完成 DXF 辨識。")
+        if self._uses_member_design():
+            raise DXFImportError("材料規格請透過設計分區與型式設定。")
         if getattr(self, "support_design_state", None) is not None and any(
             member.id == member_id for member in self.world_result.struts
         ):
@@ -1608,6 +2304,9 @@ class DXFReviewWorkflow:
         staged_world = revalidate_elevation_relations(staged_world, self.importer.tolerances,
             column_decisions=tuple(self.column_association_decisions.values()),
             double_support_decisions=self.double_support_decisions)
+        if self.waler_splits.operations:
+            from .waler_split_validation import revalidate_active_cuts
+            staged_world = revalidate_active_cuts(staged_world, self.importer.tolerances)
         staged_result = apply_coordinate_system(
             staged_world,
             self.result.coordinate_system,
@@ -1759,7 +2458,7 @@ class DXFReviewWorkflow:
         identity = (
             item_or_identity
             if isinstance(item_or_identity, str)
-            else self.review_item_identity(item_or_identity)
+            else canonical_source_identity(item_or_identity.role, item_or_identity.source_handles)
         )
         sources = tuple(
             source for source in draft.sources if source.identity != identity
@@ -2121,6 +2820,7 @@ class DXFReviewWorkflow:
             self.revision,
             self._pending_source_exclusion_draft,
             self.member_elevations,
+            self.waler_splits,
         )
         try:
             self._adopt_source_exclusion_plan(plan)
@@ -2144,6 +2844,7 @@ class DXFReviewWorkflow:
                 self.revision,
                 self._pending_source_exclusion_draft,
                 self.member_elevations,
+                self.waler_splits,
             ) = previous
             raise
         return mutation
@@ -2159,6 +2860,7 @@ class DXFReviewWorkflow:
         staged_elevations.reconcile(plan.world_result, rebuilt=True)
         self.excluded_sources = plan.excluded_sources
         self.world_result = plan.world_result
+        self.waler_splits = plan.world_result.waler_splits
         self.result = plan.result
         self.problem_records = plan.problem_records
         self.review_items = plan.review_items
@@ -2170,7 +2872,9 @@ class DXFReviewWorkflow:
 
     @staticmethod
     def review_item_identity(item: ReviewItem) -> str:
-        return canonical_source_identity(item.role, item.source_handles)
+        from .waler_identity import review_subject_identity
+
+        return review_subject_identity(item)
 
     @classmethod
     def review_item_for_identity(
@@ -2277,6 +2981,13 @@ class DXFReviewWorkflow:
                 ),
             }
         )
+        data = self.manual_double_support_data
+        if self.manual_double_support_requires_review is not None:
+            state["manual_double_support_pairs_requires_review"] = copy.deepcopy(self.manual_double_support_requires_review)
+        if data.definitions or data.rejected_entries or data.unknown_block is not None:
+            state["manual_double_support_pairs"] = serialize_manual_double_support(data)
+        else:
+            state.pop("manual_double_support_pairs", None)
         elevations = self._elevation_state()
         if elevations.has_data():
             state["center_elevations"] = elevations.to_data()
@@ -2284,11 +2995,34 @@ class DXFReviewWorkflow:
             state.pop("center_elevations", None)
         if self.world_result is not None:
             from .member_elevations import ROLE_COLLECTIONS
-            subjects = sorted(self._saved_elevation_independent_subjects | {canonical_source_identity(role, member.source_handles)
+            formal_sources = {canonical_source_identity(role, member.source_handles)
                                for role, collection in ROLE_COLLECTIONS.items()
-                               for member in getattr(self.world_result, collection) if member.source_handles})
+                               for member in getattr(self.world_result, collection) if member.source_handles}
+            protected_sources = self._block_line_source_protection(
+                elevations, self.excluded_sources, manual_overrides,
+            ).source_identities
+            if self._uses_member_design():
+                # Drawing aliases are protected by their formal owner's full
+                # handle set. Saving them as independent members would split
+                # an unassigned owner on resume: there is no elevation record
+                # to carry its aliases until the user actually sets a value.
+                aliases = {source for source, owner in elevations.source_bindings.items()
+                           if owner in formal_sources and source not in formal_sources}
+                protected_sources = protected_sources - aliases
+            subjects = sorted(self._saved_elevation_independent_subjects | formal_sources | protected_sources)
             state["elevation_independent_subjects"] = {"format_version": 1, "subjects": subjects}
         design_state = getattr(self, "support_design_state", None)
+        from .waler_split_operations import update_leaf_inputs
+        split_state = update_leaf_inputs(self.waler_splits, replay_source) if replay_source is not None else self.waler_splits
+        double_state = replay_source.double_waler_state if replay_source is not None else self._saved_double_waler_state
+        if double_state.members:
+            state["double_waler_state"] = double_state.to_dict()
+        else:
+            state.pop("double_waler_state", None)
+        if split_state.operations:
+            state["waler_splits"] = split_state.to_dict()
+        else:
+            state.pop("waler_splits", None)
         if design_state is not None:
             state["support_design_settings"] = design_state.to_data()
         else:

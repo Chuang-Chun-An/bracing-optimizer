@@ -116,6 +116,7 @@ class SingleWalerApplyPlan:
     search_diagnostics: Any
     project_results: Any = None
     changed: bool = True
+    member_ids: tuple[str, ...] = ()
 
 
 @dataclass(init=False)
@@ -173,11 +174,37 @@ class ProjectResultModel:
             from .result_history_projection import current_projection_context
             self._history_projection_context = current_projection_context(project_data, self._history)
 
-    def select_plan(self, member_kind: str, member_id: str, plan_id: str | None) -> bool:
+    def select_plan(self, member_kind: str, member_id: str, plan_id: str | None, *, project_data=None) -> bool:
+        if member_kind == "waler" and project_data is not None:
+            from .double_waler_results import select_waler_shared_history
+            staged = copy.deepcopy(self.enable_history())
+            changed = select_waler_shared_history(staged, project_data, member_id, plan_id)
+            if changed:
+                self._history = staged
+            return changed
+        if member_kind == "waler":
+            record = self.enable_history().plan_records.get(plan_id or self.selected_plan_ids.get((member_kind, member_id)))
+            if record is not None and record.calculation.get("shared_layout_candidate") is not None:
+                raise ValueError("選用雙圍令歷史需要目前完整 Project context。")
         return self.enable_history().select((member_kind, member_id), plan_id)
 
-    def select_batch(self, batch_id: str) -> bool:
-        return self.enable_history().select_batch(batch_id)
+    def select_batch(self, batch_id: str, *, project_data=None) -> bool:
+        if project_data is None:
+            history = self.enable_history()
+            if any(history.plan_records[key].calculation.get("shared_layout_candidate") is not None
+                   for key in history.batches[batch_id].plan_ids):
+                raise ValueError("選用雙圍令歷史需要目前完整 Project context。")
+            return self.enable_history().select_batch(batch_id)
+        staged = copy.deepcopy(self)
+        history = staged.enable_history()
+        batch = history.batches[batch_id]
+        changed = False
+        for key in batch.plan_ids:
+            record = history.plan_records[key]
+            changed = staged.select_plan(*record.member, key, project_data=project_data) or changed
+        if changed:
+            self._history = staged.enable_history()
+        return changed
 
     def overwrite_plan(self, plan_id: str, pieces, *, calculation=None) -> bool:
         return self.enable_history().overwrite(plan_id, pieces, calculation=calculation)
@@ -579,6 +606,7 @@ class ProjectResultModel:
         global_result,
         *,
         excluded_waler_ids: Sequence[str] = (),
+        project_data=None,
     ) -> GlobalWalerApplyPlan:
         """Validate and stage all result items selected by a global solve."""
 
@@ -586,6 +614,15 @@ class ProjectResultModel:
         diagnostics = getattr(global_result, "diagnostics", None)
         if solution is None or not bool(getattr(solution, "valid", False)):
             raise ValueError("全域圍令結果無效，未套用任何成果。")
+        from .waler_solve_scope import validate_waler_scope_result
+        validate_waler_scope_result(project_data, global_result)
+        has_shared = any(candidate.payload.get("shared_layout_candidate") is not None
+                         for candidate in solution.selected_candidates)
+        if project_data is not None:
+            from .double_waler_results import validate_global_waler_pairs
+            validate_global_waler_pairs(project_data, global_result)
+        elif has_shared:
+            raise ValueError("採用雙圍令成果需要目前完整 Project context。")
 
         selected_candidates = tuple(
             getattr(solution, "selected_candidates", ()) or ()
@@ -709,8 +746,12 @@ class ProjectResultModel:
             result = copy.deepcopy(item["result"])
             result.pop("global_search_diagnostics", None)
             layouts.append(waler_layout(result["waler_id"], result))
+        batch_provenance = {"global_selection": provenance, "diagnostics": global_diagnostics}
+        solve_scope = getattr(global_result, "solve_scope", None)
+        if solve_scope is not None:
+            batch_provenance["waler_solve_scope"] = solve_scope.provenance
         staged_results.adopt_batch(layouts, source="global-waler", event_id=event_id,
-                                   provenance={"global_selection": provenance, "diagnostics": global_diagnostics})
+                                   provenance=batch_provenance)
         return GlobalWalerApplyPlan(
             result_items=staged_results.result_items,
             selected_candidates=selected_candidates,
@@ -724,12 +765,20 @@ class ProjectResultModel:
         self,
         result: Mapping,
         walers: Sequence[Mapping],
+        *, project_data=None,
     ) -> SingleWalerApplyPlan:
         """Validate and stage the top plans produced for one Waler."""
 
         waler_id = str(result.get("waler_id", "") or "").strip()
         if not waler_id:
             raise ValueError("錯誤：圍令結果缺少圍令編號")
+        grouped = any(str(row.get("WalerID", "")).strip() == waler_id and row.get("SharedLayoutGroup") for row in walers)
+        linked = isinstance(result.get("selected_plan"), Mapping) and result["selected_plan"].get("shared_layout_candidate") is not None
+        if grouped or linked:
+            if project_data is None:
+                raise ValueError("採用雙圍令成果需要目前完整 Project context，禁止只更新半組。")
+            from .double_waler_results import stage_double_waler_single_result
+            return stage_double_waler_single_result(self, project_data, result)
 
         top_results = result.get("top_results")
         if top_results is None:

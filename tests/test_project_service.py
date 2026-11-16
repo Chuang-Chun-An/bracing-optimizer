@@ -371,7 +371,7 @@ class ProjectServiceTests(unittest.TestCase):
                 )
 
                 persisted = json.loads(path.read_text(encoding="utf-8"))
-                self.assertEqual(persisted["schema_version"], 5)
+                self.assertEqual(persisted["schema_version"], 6)
                 ProjectSerializer.validate(persisted)
 
     def test_exact_relink_is_accepted_without_candidate_import(self):
@@ -1011,7 +1011,7 @@ class ProjectServiceTests(unittest.TestCase):
             now=lambda: datetime(2026, 1, 2, 3, 4, 5),
         )
 
-        self.assertEqual(payload["schema_version"], 5)
+        self.assertEqual(payload["schema_version"], 6)
         self.assertEqual(payload["project_information"]["project_name"], "case-a")
         self.assertEqual(payload["dxf_workflow_status"], "NONE")
         self.assertEqual(payload["result"]["format_version"], 1)

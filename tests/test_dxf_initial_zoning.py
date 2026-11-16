@@ -1,3 +1,4 @@
+"""Legacy/raw ingestion remains manual; only fresh v2 Review initializes zones."""
 import copy
 import unittest
 from dataclasses import replace
@@ -60,6 +61,43 @@ def result(*, walers, struts, candidates=()):
 
 
 class ManualZoningIngressTests(unittest.TestCase):
+    def test_v2_review_initializes_while_legacy_and_v1_remain_unassigned(self):
+        import tempfile
+        from pathlib import Path
+        from dxf_import.importer import DXFImporter
+        from dxf_import.review_workflow import DXFReviewWorkflow
+        from tests.test_dxf_initial_design_settings import two_level_source
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'modes.dxf'
+            roles = two_level_source(path)
+            # Legacy historically initializes all elevations at zero. Use a
+            # single Waler layer to avoid a true same-plane duplicate blocker.
+            roles['SECONDARY'] = 'ignore'
+            for enabled, version in ((False, 1), (True, 1), (True, 2)):
+                with self.subTest(enabled=enabled, version=version):
+                    session = DXFReviewWorkflow(DXFImporter(path).read(), path,
+                        support_design_enabled=enabled, support_design_version=version)
+                    session.recognize(roles)
+                    self.assertEqual(len(session.result.struts), 1)
+                    if version == 2:
+                        entries = [e for e in session.support_design_entries() if e.role == 'strut']
+                        self.assertTrue(entries[0].zone_id)
+                    elif enabled:
+                        self.assertFalse(session.support_design_state.assignments)
+                    self.assert_unassigned(session.result)  # Raw rows never gain a second zoning authority.
+
+    def test_only_formally_accepted_shared_pairs_become_initial_units(self):
+        from dxf_import.initial_support_zoning import support_units_from_result
+        for status, count in (('eligible', 1), ('pending_waler', 2)):
+            source = self.source(candidates=(self.candidate(status),))
+            before = copy.deepcopy(source)
+            units = support_units_from_result(source)
+            self.assertEqual(len(units), count)
+            self.assertEqual(source, before)
+            if count == 1:
+                self.assertEqual(units[0].member_ids, ('S1', 'S2'))
+                self.assertEqual(units[0].position.y, 500.)
+
     def source(self, struts=None, candidates=()):
         return result(walers=(waler("WL",(0,-1000),(0,2000)),waler("WR",(10000,-1000),(10000,2000))),
                       struts=struts or (strut("S1",0),strut("S2",1000)),candidates=candidates)

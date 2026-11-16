@@ -13,6 +13,7 @@ from bracing_optimizer.algorithms.waler_global import (
     build_global_candidate,
     merge_equivalent_candidates,
     solve_global_waler_candidates,
+    SharedWalerCandidateOptions,
 )
 from bracing_optimizer.algorithms.cancellation import (
     CancellationToken,
@@ -27,12 +28,16 @@ from bracing_optimizer.application.optimize_waler import (
 )
 from bracing_optimizer.application.solver_input_builder import WalerProblemInput
 from bracing_optimizer.domain.material_rules import MaterialRatioTargets
+from .optimize_waler_pair import WalerPairInput, OptimizeWalerPair, OptimizeWalerPairRequest
+from .waler_solve_scope import WalerSolveScope
 
 
 @dataclass(frozen=True)
 class OptimizeWalerGlobalRequest:
     waler_inputs: tuple[WalerProblemInput, ...]
     material_ratio_targets: MaterialRatioTargets
+    pair_inputs: tuple[WalerPairInput, ...] = ()
+    solve_scope: WalerSolveScope | None = None
 
 
 @dataclass(frozen=True)
@@ -53,6 +58,9 @@ class OptimizeWalerGlobalResult:
     diagnostics: WalerGlobalDiagnostics
     local_results: tuple[WalerLocalOptimizationRecord, ...] = ()
     adoption_event_id: str = field(default_factory=lambda: str(uuid4()), compare=False)
+    solve_scope: WalerSolveScope | None = None
+    request_inputs: tuple[WalerProblemInput, ...] = ()
+    request_ratio_targets: MaterialRatioTargets | None = None
 
     def local_result_for(self, waler_id: str) -> WalerLocalOptimizationRecord | None:
         normalized_id = str(waler_id or "").strip()
@@ -104,7 +112,14 @@ class OptimizeWalerGlobal:
             tuple(request.waler_inputs)
         )
         waler_order = tuple(item.waler_id for item in inputs)
-        log("=== 全部圍令最佳化 ===")
+        scope = request.solve_scope
+        if scope is not None and (
+            not isinstance(scope, WalerSolveScope) or scope.issues or excluded_inputs
+            or waler_order != scope.eligible_ids or len(set(waler_order)) != len(waler_order)
+        ):
+            raise ValueError("分區圍令請求與完整參與集合不一致。")
+        scope_title = f"分區 {scope.zone_name} 圍令最佳化" if scope is not None else "全部圍令最佳化"
+        log(f"=== {scope_title} ===")
         log(f"圍令數：{len(inputs)}")
         if excluded_inputs:
             log(
@@ -118,8 +133,49 @@ class OptimizeWalerGlobal:
         candidates_by_waler: dict[str, tuple[WalerGlobalCandidate, ...]] = {}
         raw_candidate_count = 0
         raw_candidate_counts_by_waler: dict[str, int] = {}
+        input_by_id = {item.waler_id: item for item in inputs}
+        shared_options = []
+        paired_ids = set()
+        original_inputs = {item.waler_id: item for item in request.waler_inputs}
+        for pair in request.pair_inputs:
+            if all(item.waler_id not in input_by_id for item in pair.inputs):
+                if all(item.waler_id in original_inputs and original_inputs[item.waler_id] == item
+                       for item in pair.inputs):
+                    continue  # Both RC members were excluded by the existing policy.
+                raise ValueError("雙圍令 context 含有不在目前全域輸入中的成員。")
+            if any(item.waler_id in paired_ids or input_by_id.get(item.waler_id) != item for item in pair.inputs):
+                raise ValueError("雙圍令 context 與目前全域輸入不一致。")
+            pair_result = OptimizeWalerPair(self.optimize_waler_factory).execute(
+                OptimizeWalerPairRequest(pair, request.material_ratio_targets), logger=log,
+                cancellation_token=cancellation_token, retention_profile=GLOBAL_FINAL_POPULATION)
+            if not pair_result.candidates:
+                return self._failure_result(inputs=inputs, targets=request.material_ratio_targets,
+                    local_records=local_records, raw_candidate_count=raw_candidate_count,
+                    raw_candidate_counts_by_waler=raw_candidate_counts_by_waler,
+                    failed_waler_id=pair.member_ids[0], message=pair_result.reason)
+            candidates = {}
+            for lane, item in enumerate(pair.inputs):
+                plans = tuple({**candidate.plans[lane], "shared_layout_candidate": candidate.link}
+                              for candidate in pair_result.candidates)
+                cfg = self.optimize_waler_factory()._build_config(OptimizeWalerRequest(item, request.material_ratio_targets))
+                local = OptimizeWalerResult(plans, pair_result.diagnostics, cfg,
+                                             pair_result.baseline_result.search_policy_token)
+                local_records.append(WalerLocalOptimizationRecord(item, local))
+                raw_candidate_count += len(plans)
+                raw_candidate_counts_by_waler[item.waler_id] = len(plans)
+                candidates[item.waler_id] = tuple(build_global_candidate(
+                    waler_id=item.waler_id, candidate_rank=rank, payload=plan, local_best_score=plans[0]["score"])
+                    for rank, plan in enumerate(plans, start=1))
+                candidates_by_waler[item.waler_id] = candidates[item.waler_id]
+            shared_options.append(SharedWalerCandidateOptions(pair.member_ids,
+                                   tuple(zip(*(candidates[identifier] for identifier in pair.member_ids)))))
+            paired_ids.update(pair.member_ids)
+        if any(item.shared_layout_group and item.waler_id not in paired_ids for item in inputs):
+            raise ValueError("全域求解缺少完整雙圍令 context，禁止逐支獨立配置。")
 
         for index, waler_input in enumerate(inputs, start=1):
+            if waler_input.waler_id in paired_ids:
+                continue
             if cancellation_token is not None:
                 cancellation_token.raise_if_cancelled()
             waler_id = str(waler_input.waler_id or "").strip()
@@ -218,6 +274,8 @@ class OptimizeWalerGlobal:
             "raw_candidate_count": raw_candidate_count,
             "raw_candidate_counts_by_waler": raw_candidate_counts_by_waler,
         }
+        if shared_options:
+            solve_kwargs["shared_options"] = tuple(shared_options)
         if cancellation_token is not None:
             solve_kwargs["cancellation_token"] = cancellation_token
         solution, diagnostics = solve_global_waler_candidates(
@@ -231,12 +289,15 @@ class OptimizeWalerGlobal:
         self._emit_progress(
             on_progress,
             "completed" if solution.valid else "failed",
-            "全部圍令最佳化完成。" if solution.valid else solution.reason,
+            f"{scope_title}完成。" if solution.valid else solution.reason,
         )
         return OptimizeWalerGlobalResult(
             solution=solution,
             diagnostics=diagnostics,
             local_results=tuple(local_records),
+            solve_scope=scope,
+            request_inputs=tuple(request.waler_inputs),
+            request_ratio_targets=request.material_ratio_targets,
         )
 
     @staticmethod

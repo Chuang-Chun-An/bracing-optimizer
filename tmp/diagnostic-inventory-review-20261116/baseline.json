@@ -1,0 +1,23 @@
+{
+  "command": [
+    "C:\\Users\\ChunAn\\support_distribution_uv\\.venv\\Scripts\\python.exe",
+    "-B",
+    "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\diagnostic-inventory-review-20261116\\run_probe.py",
+    "baseline",
+    "test_dxf_review_items.ReviewProjectionTests.test_diagnostic_code_inventory_has_one_explicit_description_source"
+  ],
+  "test_names": [
+    "test_dxf_review_items.ReviewProjectionTests.test_diagnostic_code_inventory_has_one_explicit_description_source"
+  ],
+  "tests_run": 1,
+  "passed": 0,
+  "failures": [
+    {
+      "test": "test_dxf_review_items.ReviewProjectionTests.test_diagnostic_code_inventory_has_one_explicit_description_source",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_dxf_review_items.py\", line 353, in test_diagnostic_code_inventory_has_one_explicit_description_source\n    self.assertEqual(producer_codes, DXF_REVIEW_DIAGNOSTIC_CODES)\nAssertionError: {'BRACE_TERMINAL_VERDICT_MISSING', 'CANDI[3417 chars]LED'} != frozenset({'BRACE_TERMINAL_VERDICT_MISSIN[3395 chars]ED'})\n"
+    }
+  ],
+  "errors": [],
+  "skipped": [],
+  "returncode": 1
+}

@@ -333,7 +333,8 @@ class EngineeringMemberEditing(EngineeringProblemPresentation):
         self._applying_member_draft = True
         try:
             changed = self._commit_engineering_row(
-                draft.table, draft.index, parsed.row, elevation_mm=parsed.elevation_mm,
+                draft.table, draft.index, parsed.row,
+                elevation_mm=None if self._ensure_project_data().uses_member_design else parsed.elevation_mm,
                 expected_row=draft.baseline, expected_elevation_mm=draft.elevation_mm,
                 expected_source_facts=draft.source_facts,
             )

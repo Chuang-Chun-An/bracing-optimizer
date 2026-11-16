@@ -1,0 +1,20 @@
+{
+  "protected_files_before": 1325,
+  "protected_files_after": 1326,
+  "changed": [
+    "dxf_import/dialog.py",
+    "tests/test_dxf_preview_elevation_filter.py",
+    "tests/test_dxf_preview_interaction_refresh.py",
+    "docs/WORKFLOW.md"
+  ],
+  "added": [
+    "tests/test_dxf_preview_visibility_refresh.py"
+  ],
+  "unexpected": [],
+  "pan_scheduler_projection_unchanged": {
+    "dxf_import/preview.py": true,
+    "dxf_import/preview_pan.py": true,
+    "dxf_import/preview_visibility.py": true
+  },
+  "main_specs_and_other_changes_unchanged": true
+}

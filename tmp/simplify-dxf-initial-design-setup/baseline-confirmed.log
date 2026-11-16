@@ -1,0 +1,45 @@
+test_b8_rejects_local_160_width_and_uses_300_outer_envelope (tests.test_dxf_bim_block_recognition.Y05BraceCenterAuthorityRegressionTests.test_b8_rejects_local_160_width_and_uses_300_outer_envelope) ... FAIL
+test_characterization_separates_general_pure_and_connection_outcomes (tests.test_dxf_bim_block_recognition.Y05BraceSourceCharacterizationTests.test_characterization_separates_general_pure_and_connection_outcomes) ... FAIL
+
+======================================================================
+FAIL: test_b8_rejects_local_160_width_and_uses_300_outer_envelope (tests.test_dxf_bim_block_recognition.Y05BraceCenterAuthorityRegressionTests.test_b8_rejects_local_160_width_and_uses_300_outer_envelope)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_bim_block_recognition.py", line 973, in test_b8_rejects_local_160_width_and_uses_300_outer_envelope
+    self.assertEqual(member[2:4], ("W14", "W13"))
+AssertionError: Tuples differ: ('W12', 'W11') != ('W14', 'W13')
+
+First differing element 0:
+'W12'
+'W14'
+
+- ('W12', 'W11')
+?     ^      ^
+
++ ('W14', 'W13')
+?     ^      ^
+
+
+======================================================================
+FAIL: test_characterization_separates_general_pure_and_connection_outcomes (tests.test_dxf_bim_block_recognition.Y05BraceSourceCharacterizationTests.test_characterization_separates_general_pure_and_connection_outcomes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_bim_block_recognition.py", line 842, in test_characterization_separates_general_pure_and_connection_outcomes
+    self.assertEqual(de9["formal"][0][2:4], ("W14", "W13"))
+AssertionError: Tuples differ: ('W12', 'W11') != ('W14', 'W13')
+
+First differing element 0:
+'W12'
+'W14'
+
+- ('W12', 'W11')
+?     ^      ^
+
++ ('W14', 'W13')
+?     ^      ^
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 44.896s
+
+FAILED (failures=2)

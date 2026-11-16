@@ -1,0 +1,22 @@
+{
+  "command": [
+    "C:\\Users\\ChunAn\\support_distribution_uv\\.venv\\Scripts\\python.exe",
+    "-B",
+    "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\fix-diagnostic-inventory-export-classification\\evidence\\run_tests.py",
+    "boundary-regression",
+    "test_dxf_module_boundaries",
+    "test_presentation_module_boundaries",
+    "test_application_domain_boundaries"
+  ],
+  "test_names": [
+    "test_dxf_module_boundaries",
+    "test_presentation_module_boundaries",
+    "test_application_domain_boundaries"
+  ],
+  "tests_run": 27,
+  "passed": 27,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "returncode": 0
+}

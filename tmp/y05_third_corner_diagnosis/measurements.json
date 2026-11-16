@@ -1,0 +1,2582 @@
+[
+  {
+    "root": "1635",
+    "waler": "W9",
+    "strut": "S7",
+    "assessment": {
+      "body_signature": "C6B0DBD42D1CCE146DD8B49CA4C31EACC8B5BEC4C0B5A1EFD8B5D9AB773B55C6",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1507"
+      ],
+      "finite_intersections": [
+        [
+          -37205.499999999854,
+          8178.999999999802
+        ],
+        [
+          -35498.50000000013,
+          6472.0000000000855
+        ]
+      ],
+      "expected_span_mm": 2414.0625509704805,
+      "expected_slenderness_ratio": 8.0468751699017,
+      "per_rail_union_coverage": [
+        0.5776569457321608,
+        0.5776569457321592
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717795471,
+        369.75237919093706
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16C5",
+    "waler": "W9",
+    "strut": "S7",
+    "assessment": {
+      "body_signature": "A2D0930254AA42C3255F5A4A4A63181EADA91A13D121DABB966159CCFDFCB47D",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1507"
+      ],
+      "finite_intersections": [
+        [
+          -33791.50000000041,
+          8178.999999999802
+        ],
+        [
+          -35498.50000000013,
+          6472.000000000089
+        ]
+      ],
+      "expected_span_mm": 2414.0625509704732,
+      "expected_slenderness_ratio": 8.046875169901675,
+      "per_rail_union_coverage": [
+        0.577656945732164,
+        0.577656945732161
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717795507,
+        369.7523791909225
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16C6",
+    "waler": "W10",
+    "strut": "S7",
+    "assessment": {
+      "body_signature": "FC26D9B2CA119DA45C134A0631A085495A1A6B9845FAD9E4DAF32FFE6779B354",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1507"
+      ],
+      "finite_intersections": [
+        [
+          -37619.50000000021,
+          -23693.000000000247
+        ],
+        [
+          -35498.50000000014,
+          -21572.0000000002
+        ]
+      ],
+      "expected_span_mm": 2999.5469657934227,
+      "expected_slenderness_ratio": 9.998489885978318,
+      "per_rail_union_coverage": [
+        0.46490353906865234,
+        0.46490353906865234
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866023801,
+        369.75237919104256
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16C7",
+    "waler": "W10",
+    "strut": "S7",
+    "assessment": {
+      "body_signature": "2CF3DB4811EFB3FEAA0A04A2B9611AEB0BA89310FD17B0909337370B6201E100",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1507"
+      ],
+      "finite_intersections": [
+        [
+          -33377.5000000003,
+          -23693.000000000247
+        ],
+        [
+          -35498.50000000014,
+          -21572.000000000375
+        ]
+      ],
+      "expected_span_mm": 2999.5469657931317,
+      "expected_slenderness_ratio": 9.998489885977348,
+      "per_rail_union_coverage": [
+        0.46490353906869863,
+        0.4649035390686956
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.294586602322,
+        369.7523791908043
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16C8",
+    "waler": "W9",
+    "strut": "S8",
+    "assessment": {
+      "body_signature": "7B9ED6B9DB2A152739EBD30E558ED2EBB18288C1B960E0E4B2C5E3B82C49936D",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1508"
+      ],
+      "finite_intersections": [
+        [
+          -32205.49999999987,
+          8178.999999999802
+        ],
+        [
+          -30498.500000000102,
+          6472.000000000041
+        ]
+      ],
+      "expected_span_mm": 2414.0625509705424,
+      "expected_slenderness_ratio": 8.046875169901906,
+      "per_rail_union_coverage": [
+        0.5776569457321444,
+        0.5776569457321474
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717795762,
+        369.75237919096617
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16C9",
+    "waler": "W9",
+    "strut": "S8",
+    "assessment": {
+      "body_signature": "13AFFD94302B688B1C1F5BC4EA5EF6ABAA849FB00C9D027537E5B530E4C537B5",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1508"
+      ],
+      "finite_intersections": [
+        [
+          -28791.500000000382,
+          8178.999999999802
+        ],
+        [
+          -30498.500000000102,
+          6472.00000000008
+        ]
+      ],
+      "expected_span_mm": 2414.062550970484,
+      "expected_slenderness_ratio": 8.046875169901712,
+      "per_rail_union_coverage": [
+        0.5776569457321583,
+        0.5776569457321614
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717795689,
+        369.75237919091524
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16CA",
+    "waler": "W10",
+    "strut": "S8",
+    "assessment": {
+      "body_signature": "1631DA1913600394B6A8A11D9F67254E16C696B5D3FC757E186C43CCF7E3C5C3",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1508"
+      ],
+      "finite_intersections": [
+        [
+          -32619.500000000196,
+          -23693.000000000247
+        ],
+        [
+          -30498.50000000016,
+          -21572.00000000024
+        ]
+      ],
+      "expected_span_mm": 2999.546965793372,
+      "expected_slenderness_ratio": 9.998489885978058,
+      "per_rail_union_coverage": [
+        0.4649035390686602,
+        0.4649035390686602
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866023656,
+        369.7523791910062
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16CB",
+    "waler": "W10",
+    "strut": "S8",
+    "assessment": {
+      "body_signature": "DF6006A8EE34B43485C2965E2C9B6247BA19CA64E20BAA2C6994E972B1A592CF",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1508"
+      ],
+      "finite_intersections": [
+        [
+          -28377.50000000028,
+          -23693.000000000247
+        ],
+        [
+          -30498.50000000016,
+          -21572.000000000335
+        ]
+      ],
+      "expected_span_mm": 2999.5469657931862,
+      "expected_slenderness_ratio": 9.998489885977287,
+      "per_rail_union_coverage": [
+        0.46490353906868837,
+        0.46490353906868714
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.294586602322,
+        369.7523791908661
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16CC",
+    "waler": "W9",
+    "strut": "S9",
+    "assessment": {
+      "body_signature": "7C07D0F36F59F1D9BCF9831479A184B9C1423B6FB9259DA4C32898E7E9B0D096",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1509"
+      ],
+      "finite_intersections": [
+        [
+          -27205.49999999988,
+          8178.999999999801
+        ],
+        [
+          -25498.500000000102,
+          6472.000000000021
+        ]
+      ],
+      "expected_span_mm": 2414.062550970564,
+      "expected_slenderness_ratio": 8.046875169901929,
+      "per_rail_union_coverage": [
+        0.5776569457321407,
+        0.5776569457321422
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717795944,
+        369.7523791909698
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16CD",
+    "waler": "W9",
+    "strut": "S9",
+    "assessment": {
+      "body_signature": "D21186CDCFB9470533FF7BBA51906E3BEE23435734EE279C3C2F3B699578E3C1",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1509"
+      ],
+      "finite_intersections": [
+        [
+          -23791.500000000357,
+          8178.999999999801
+        ],
+        [
+          -25498.500000000102,
+          6472.000000000059
+        ]
+      ],
+      "expected_span_mm": 2414.0625509705114,
+      "expected_slenderness_ratio": 8.046875169901803,
+      "per_rail_union_coverage": [
+        0.5776569457321519,
+        0.5776569457321541
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717795944,
+        369.7523791909189
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16CE",
+    "waler": "W10",
+    "strut": "S9",
+    "assessment": {
+      "body_signature": "8D61F2571B5C639398994D3C46EA54B1FEACAFAD926240FD65F1AB1E85BC0AE4",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1509"
+      ],
+      "finite_intersections": [
+        [
+          -27619.50000000018,
+          -23693.000000000247
+        ],
+        [
+          -25498.50000000016,
+          -21572.00000000026
+        ]
+      ],
+      "expected_span_mm": 2999.5469657933354,
+      "expected_slenderness_ratio": 9.998489885977966,
+      "per_rail_union_coverage": [
+        0.464903539068661,
+        0.46490353906866344
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866023365,
+        369.7523791910062
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16CF",
+    "waler": "W10",
+    "strut": "S9",
+    "assessment": {
+      "body_signature": "F325D92A20B3AB5D1BA58A558A63A665A2D4FFD3B41C437BB9D0FE1DC34CBBDB",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1509"
+      ],
+      "finite_intersections": [
+        [
+          -23377.500000000306,
+          -23693.000000000247
+        ],
+        [
+          -25498.50000000016,
+          -21572.000000000367
+        ]
+      ],
+      "expected_span_mm": 2999.5469657931444,
+      "expected_slenderness_ratio": 9.998489885977149,
+      "per_rail_union_coverage": [
+        0.46490353906869486,
+        0.46490353906869364
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866022874,
+        369.75237919085885
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16D0",
+    "waler": "W9",
+    "strut": "S10",
+    "assessment": {
+      "body_signature": "3699D1A44B40B86295D560BF129616602AA925E3FBD4EC9FAD25223A60E51BE6",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "150A"
+      ],
+      "finite_intersections": [
+        [
+          -22205.499999999887,
+          8178.999999999801
+        ],
+        [
+          -20498.500000000102,
+          6472.000000000016
+        ]
+      ],
+      "expected_span_mm": 2414.062550970568,
+      "expected_slenderness_ratio": 8.046875169902039,
+      "per_rail_union_coverage": [
+        0.5776569457321383,
+        0.5776569457321383
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717796198,
+        369.75237919095525
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16D1",
+    "waler": "W9",
+    "strut": "S10",
+    "assessment": {
+      "body_signature": "9EF62E806DA8B3AB77EB03E6D48370C1D4A7E995AE635334FAA9C3845A63E8E4",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "150A"
+      ],
+      "finite_intersections": [
+        [
+          -18791.50000000035,
+          8178.999999999801
+        ],
+        [
+          -20498.500000000102,
+          6472.000000000046
+        ]
+      ],
+      "expected_span_mm": 2414.062550970526,
+      "expected_slenderness_ratio": 8.04687516990185,
+      "per_rail_union_coverage": [
+        0.5776569457321502,
+        0.5776569457321502
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717796135,
+        369.75237919091524
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16D2",
+    "waler": "W10",
+    "strut": "S10",
+    "assessment": {
+      "body_signature": "FEE7147CA12FC5045E0F7C73A90068CBF1BEEAFE28BD97A810108BAB38FEB468",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "150A"
+      ],
+      "finite_intersections": [
+        [
+          -22619.500000000146,
+          -23693.000000000247
+        ],
+        [
+          -20498.50000000016,
+          -21572.00000000029
+        ]
+      ],
+      "expected_span_mm": 2999.5469657932954,
+      "expected_slenderness_ratio": 9.998489885977826,
+      "per_rail_union_coverage": [
+        0.4649035390686696,
+        0.4649035390686708
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866023074,
+        369.75237919099163
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16D3",
+    "waler": "W10",
+    "strut": "S10",
+    "assessment": {
+      "body_signature": "A4282225C69D5BE258080551F1AA017C1A1D43574935BF586BC64310AE282376",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "150A"
+      ],
+      "finite_intersections": [
+        [
+          -18377.50000000031,
+          -23693.000000000247
+        ],
+        [
+          -20498.50000000016,
+          -21572.000000000382
+        ]
+      ],
+      "expected_span_mm": 2999.5469657931335,
+      "expected_slenderness_ratio": 9.998489885977111,
+      "per_rail_union_coverage": [
+        0.4649035390686965,
+        0.4649035390686953
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866022656,
+        369.75237919086976
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16D4",
+    "waler": "W9",
+    "strut": "S11",
+    "assessment": {
+      "body_signature": "35B050FA4D4AE6FAF4AEBFDDA388CFEF308BCCBEFB35D59297F0CB1CE144F0A6",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "150B"
+      ],
+      "finite_intersections": [
+        [
+          -17205.499999999913,
+          8178.9999999998
+        ],
+        [
+          -15498.500000000106,
+          6472.000000000011
+        ]
+      ],
+      "expected_span_mm": 2414.062550970586,
+      "expected_slenderness_ratio": 8.046875169902075,
+      "per_rail_union_coverage": [
+        0.5776569457321354,
+        0.577656945732137
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717796453,
+        369.7523791909407
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16D5",
+    "waler": "W9",
+    "strut": "S11",
+    "assessment": {
+      "body_signature": "D4B291784763A246BFB11552F112306F739FDBE0AAA86CFB20238D2572C7AF14",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "150B"
+      ],
+      "finite_intersections": [
+        [
+          -13791.500000000331,
+          8178.9999999998
+        ],
+        [
+          -15498.500000000106,
+          6472.000000000025
+        ]
+      ],
+      "expected_span_mm": 2414.062550970556,
+      "expected_slenderness_ratio": 8.046875169902048,
+      "per_rail_union_coverage": [
+        0.5776569457321427,
+        0.5776569457321427
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.810171779639,
+        369.7523791909207
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16D6",
+    "waler": "W10",
+    "strut": "S11",
+    "assessment": {
+      "body_signature": "2FF40053052672D3F10EECB1DD291E9F1DCA2C429953090BD2794B95EA08BB62",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "150B"
+      ],
+      "finite_intersections": [
+        [
+          -17619.500000000135,
+          -23693.000000000244
+        ],
+        [
+          -15498.500000000156,
+          -21572.000000000302
+        ]
+      ],
+      "expected_span_mm": 2999.546965793281,
+      "expected_slenderness_ratio": 9.998489885977754,
+      "per_rail_union_coverage": [
+        0.4649035390686731,
+        0.4649035390686731
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866022928,
+        369.75237919099163
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16D7",
+    "waler": "W10",
+    "strut": "S11",
+    "assessment": {
+      "body_signature": "382881E900915DBE59A32F60E254EB9823C1C9C96D01FF666C1217AB815A6F3D",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "150B"
+      ],
+      "finite_intersections": [
+        [
+          -13377.500000000333,
+          -23693.000000000244
+        ],
+        [
+          -15498.500000000156,
+          -21572.000000000397
+        ]
+      ],
+      "expected_span_mm": 2999.5469657931026,
+      "expected_slenderness_ratio": 9.99848988597713,
+      "per_rail_union_coverage": [
+        0.4649035390687013,
+        0.4649035390687013
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866022346,
+        369.75237919086794
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16D8",
+    "waler": "W9",
+    "strut": "S12",
+    "assessment": {
+      "body_signature": "45CFFB7E9ECC87087D2C90FA5D3221E1C8C6E113B37316422B6A76B5BF8842EA",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "150C"
+      ],
+      "finite_intersections": [
+        [
+          -12205.49999999992,
+          8178.9999999998
+        ],
+        [
+          -10498.500000000095,
+          6471.999999999982
+        ]
+      ],
+      "expected_span_mm": 2414.0625509706188,
+      "expected_slenderness_ratio": 8.04687516990221,
+      "per_rail_union_coverage": [
+        0.5776569457321277,
+        0.5776569457321291
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717796599,
+        369.7523791909589
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16D9",
+    "waler": "W9",
+    "strut": "S12",
+    "assessment": {
+      "body_signature": "E1A3BB14C6409C60596ADADB00B2B47273AF1D59B4558892132EE42617C0B0C3",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "150C"
+      ],
+      "finite_intersections": [
+        [
+          -8791.500000000311,
+          8178.9999999998
+        ],
+        [
+          -10498.500000000095,
+          6472.000000000014
+        ]
+      ],
+      "expected_span_mm": 2414.0625509705696,
+      "expected_slenderness_ratio": 8.046875169902044,
+      "per_rail_union_coverage": [
+        0.5776569457321394,
+        0.5776569457321398
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.810171779658,
+        369.7523791909143
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16DA",
+    "waler": "W10",
+    "strut": "S12",
+    "assessment": {
+      "body_signature": "C0B908A4734D8FD6BE208C844E36EEDC74B2391EAE962F18EDF2404828DE682F",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "150C"
+      ],
+      "finite_intersections": [
+        [
+          -12619.500000000116,
+          -23693.000000000244
+        ],
+        [
+          -10498.500000000146,
+          -21572.000000000306
+        ]
+      ],
+      "expected_span_mm": 2999.54696579327,
+      "expected_slenderness_ratio": 9.99848988597775,
+      "per_rail_union_coverage": [
+        0.46490353906867476,
+        0.46490353906867476
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866022637,
+        369.7523791910098
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16DB",
+    "waler": "W10",
+    "strut": "S12",
+    "assessment": {
+      "body_signature": "ADEF5D77E72564D4620A003B9F7044B0DBE0C5340FBD522CF15EBFA95DDD1E2D",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "150C"
+      ],
+      "finite_intersections": [
+        [
+          -8377.500000000338,
+          -23693.000000000244
+        ],
+        [
+          -10498.500000000146,
+          -21572.000000000415
+        ]
+      ],
+      "expected_span_mm": 2999.546965793079,
+      "expected_slenderness_ratio": 9.99848988597693,
+      "per_rail_union_coverage": [
+        0.4649035390687056,
+        0.4649035390687044
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.294586602222,
+        369.752379190857
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16DC",
+    "waler": "W9",
+    "strut": "S13",
+    "assessment": {
+      "body_signature": "788BCBAC7141AA7FEC03387B73D4469C9E31CC1D942DD834369AF7F5B01F787B",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "150D"
+      ],
+      "finite_intersections": [
+        [
+          -7205.49999999993,
+          8178.9999999998
+        ],
+        [
+          -5498.500000000095,
+          6471.999999999969
+        ]
+      ],
+      "expected_span_mm": 2414.062550970637,
+      "expected_slenderness_ratio": 8.046875169902242,
+      "per_rail_union_coverage": [
+        0.577656945732124,
+        0.577656945732124
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717796853,
+        369.75237919095343
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16DD",
+    "waler": "W9",
+    "strut": "S13",
+    "assessment": {
+      "body_signature": "AB26E5C93A595F11CA5AC6B839C9DA25992511B72832CC842E4888943BDE680B",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "150D"
+      ],
+      "finite_intersections": [
+        [
+          -3791.500000000291,
+          8178.9999999998
+        ],
+        [
+          -5498.500000000095,
+          6471.999999999996
+        ]
+      ],
+      "expected_span_mm": 2414.0625509705956,
+      "expected_slenderness_ratio": 8.046875169902131,
+      "per_rail_union_coverage": [
+        0.5776569457321332,
+        0.5776569457321332
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717796835,
+        369.7523791909157
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16DE",
+    "waler": "W10",
+    "strut": "S13",
+    "assessment": {
+      "body_signature": "F459CBA7647F1207ADAE063BD0691C40853040751DE7BF9946888AA1037609EA",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "150D"
+      ],
+      "finite_intersections": [
+        [
+          -7619.500000000088,
+          -23693.000000000244
+        ],
+        [
+          -5498.500000000151,
+          -21572.000000000335
+        ]
+      ],
+      "expected_span_mm": 2999.5469657932263,
+      "expected_slenderness_ratio": 9.998489885977541,
+      "per_rail_union_coverage": [
+        0.46490353906868154,
+        0.46490353906868154
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866022274,
+        369.75237919100255
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16DF",
+    "waler": "W10",
+    "strut": "S13",
+    "assessment": {
+      "body_signature": "03BDA386D3DAE4598D91B2B7B95185029206CC4F832D525D95143F1FF9F810C0",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "150D"
+      ],
+      "finite_intersections": [
+        [
+          -3377.5000000003583,
+          -23693.000000000244
+        ],
+        [
+          -5498.500000000151,
+          -21572.00000000043
+        ]
+      ],
+      "expected_span_mm": 2999.546965793057,
+      "expected_slenderness_ratio": 9.998489885976978,
+      "per_rail_union_coverage": [
+        0.46490353906870896,
+        0.4649035390687078
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866021928,
+        369.7523791908643
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16E0",
+    "waler": "W10",
+    "strut": "S14",
+    "assessment": {
+      "body_signature": "0359266B45D52E04B362098534748436519BAE3E33C4BCD0396EDB4E62003498",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "150E"
+      ],
+      "finite_intersections": [
+        [
+          -2619.5000000000646,
+          -23693.000000000244
+        ],
+        [
+          -498.5000000001485,
+          -21572.000000000353
+        ]
+      ],
+      "expected_span_mm": 2999.546965793197,
+      "expected_slenderness_ratio": 9.998489885977385,
+      "per_rail_union_coverage": [
+        0.46490353906868664,
+        0.46490353906868603
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866021983,
+        369.7523791910007
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16E1",
+    "waler": "W10",
+    "strut": "S14",
+    "assessment": {
+      "body_signature": "8090890E03F32B62FB785685E6770A0D0C55E17087CC89BA9021E5DBC3FAE8F5",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "150E"
+      ],
+      "finite_intersections": [
+        [
+          1622.4999999996303,
+          -23693.000000000244
+        ],
+        [
+          -498.5000000001484,
+          -21572.00000000044
+        ]
+      ],
+      "expected_span_mm": 2999.546965793037,
+      "expected_slenderness_ratio": 9.99848988597691,
+      "per_rail_union_coverage": [
+        0.46490353906871207,
+        0.46490353906871146
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866021655,
+        369.7523791908716
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16E2",
+    "waler": "W9",
+    "strut": "S15",
+    "assessment": {
+      "body_signature": "F1CB1C9FF7E788A35ACA881F48AED204067C783A2BAE5C3EEF0BA472F8AF23F0",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "150F"
+      ],
+      "finite_intersections": [
+        [
+          2794.5000000000414,
+          8178.999999999799
+        ],
+        [
+          4501.49999999991,
+          6471.9999999999345
+        ]
+      ],
+      "expected_span_mm": 2414.062550970684,
+      "expected_slenderness_ratio": 8.046875169902401,
+      "per_rail_union_coverage": [
+        0.5776569457321117,
+        0.5776569457321127
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717797308,
+        369.75237919095525
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16E3",
+    "waler": "W9",
+    "strut": "S15",
+    "assessment": {
+      "body_signature": "556876D96C3B3BCE54626614E13769432A09B0C8DEB4150C62C6C30BEB79DF82",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "150F"
+      ],
+      "finite_intersections": [
+        [
+          6208.499999999748,
+          8178.999999999799
+        ],
+        [
+          4501.49999999991,
+          6471.999999999961
+        ]
+      ],
+      "expected_span_mm": 2414.062550970644,
+      "expected_slenderness_ratio": 8.046875169902263,
+      "per_rail_union_coverage": [
+        0.5776569457321216,
+        0.5776569457321216
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.810171779729,
+        369.7523791909189
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16E4",
+    "waler": "W10",
+    "strut": "S15",
+    "assessment": {
+      "body_signature": "3508F90B76DCD1D2B251367F1146D1A19DF0C8C57F91A176CB68E21C0FBD73E2",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "150F"
+      ],
+      "finite_intersections": [
+        [
+          2380.49999999994,
+          -23693.000000000244
+        ],
+        [
+          4501.499999999853,
+          -21572.00000000036
+        ]
+      ],
+      "expected_span_mm": 2999.54696579319,
+      "expected_slenderness_ratio": 9.998489885977664,
+      "per_rail_union_coverage": [
+        0.4649035390686878,
+        0.4649035390686872
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.294586602191,
+        369.7523791910007
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16E5",
+    "waler": "W10",
+    "strut": "S15",
+    "assessment": {
+      "body_signature": "F7B3EA9CCC775BE93CBC68CC8E559E89402A52FAC2A6CEDF9070BDF3AF0E4D66",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "150F"
+      ],
+      "finite_intersections": [
+        [
+          6622.499999999618,
+          -23693.000000000244
+        ],
+        [
+          4501.499999999854,
+          -21572.00000000045
+        ]
+      ],
+      "expected_span_mm": 2999.5469657930225,
+      "expected_slenderness_ratio": 9.998489885976923,
+      "per_rail_union_coverage": [
+        0.4649035390687131,
+        0.4649035390687131
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.294586602151,
+        369.7523791908752
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16E6",
+    "waler": "W9",
+    "strut": "S16",
+    "assessment": {
+      "body_signature": "AFD8A40CA7136D98587825496BC17EA306886148F3F1F71932B68267D6853887",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1510"
+      ],
+      "finite_intersections": [
+        [
+          7794.500000000028,
+          8178.999999999799
+        ],
+        [
+          9501.499999999913,
+          6471.99999999992
+        ]
+      ],
+      "expected_span_mm": 2414.062550970705,
+      "expected_slenderness_ratio": 8.046875169902497,
+      "per_rail_union_coverage": [
+        0.577656945732107,
+        0.5776569457321074
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717797526,
+        369.75237919095525
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16E7",
+    "waler": "W9",
+    "strut": "S16",
+    "assessment": {
+      "body_signature": "6281E19192CA467D930A72EF12D86D678D5C9C082CA403E63125F2A280FD03C6",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1510"
+      ],
+      "finite_intersections": [
+        [
+          11208.499999999764,
+          8178.999999999799
+        ],
+        [
+          9501.499999999913,
+          6471.99999999995
+        ]
+      ],
+      "expected_span_mm": 2414.0625509706606,
+      "expected_slenderness_ratio": 8.046875169902323,
+      "per_rail_union_coverage": [
+        0.5776569457321177,
+        0.5776569457321183
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717797526,
+        369.7523791909098
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16E8",
+    "waler": "W10",
+    "strut": "S16",
+    "assessment": {
+      "body_signature": "7A97B167AE10F40653FD1D0B69768B78B149A3FF63E45C20C5374D704D64E8AA",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1510"
+      ],
+      "finite_intersections": [
+        [
+          7380.499999999963,
+          -23693.000000000244
+        ],
+        [
+          9501.499999999862,
+          -21572.000000000382
+        ]
+      ],
+      "expected_span_mm": 2999.5469657931644,
+      "expected_slenderness_ratio": 9.998489885977335,
+      "per_rail_union_coverage": [
+        0.46490353906869114,
+        0.46490353906869175
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866021619,
+        369.75237919100255
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16E9",
+    "waler": "W10",
+    "strut": "S16",
+    "assessment": {
+      "body_signature": "62C992D413D506A4467C949DAE72D2EDB32A27169691F1DCB64A97B3DE963F6A",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1510"
+      ],
+      "finite_intersections": [
+        [
+          11622.4999999996,
+          -23693.000000000244
+        ],
+        [
+          9501.499999999862,
+          -21572.00000000048
+        ]
+      ],
+      "expected_span_mm": 2999.546965792986,
+      "expected_slenderness_ratio": 9.998489885976802,
+      "per_rail_union_coverage": [
+        0.4649035390687188,
+        0.46490353906871995
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866021255,
+        369.75237919086067
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16EA",
+    "waler": "W9",
+    "strut": "S17",
+    "assessment": {
+      "body_signature": "E7291975C635D4A35F423DAF4C43F34712DE34D1E71F0CC82F7605FC05DAEB52",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1511"
+      ],
+      "finite_intersections": [
+        [
+          12794.500000000025,
+          8178.999999999799
+        ],
+        [
+          14501.499999999916,
+          6471.999999999911
+        ]
+      ],
+      "expected_span_mm": 2414.062550970717,
+      "expected_slenderness_ratio": 8.046875169902439,
+      "per_rail_union_coverage": [
+        0.5776569457321038,
+        0.5776569457321049
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717797736,
+        369.75237919094525
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16EB",
+    "waler": "W9",
+    "strut": "S17",
+    "assessment": {
+      "body_signature": "B6990E59654C15BC4505C4196AA09F330074B5E684451EC73443BB385FBF0CBE",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1511"
+      ],
+      "finite_intersections": [
+        [
+          16208.499999999787,
+          8178.999999999798
+        ],
+        [
+          14501.499999999916,
+          6471.999999999928
+        ]
+      ],
+      "expected_span_mm": 2414.0625509706915,
+      "expected_slenderness_ratio": 8.046875169902426,
+      "per_rail_union_coverage": [
+        0.5776569457321087,
+        0.5776569457321118
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717797726,
+        369.7523791909189
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16EC",
+    "waler": "W10",
+    "strut": "S17",
+    "assessment": {
+      "body_signature": "AC35B34206C3005BC07C53882FF4609B7B6429329FBC6CDE639B7041BEE9741B",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1511"
+      ],
+      "finite_intersections": [
+        [
+          12380.50000000001,
+          -23693.000000000244
+        ],
+        [
+          14501.499999999865,
+          -21572.00000000041
+        ]
+      ],
+      "expected_span_mm": 2999.5469657931153,
+      "expected_slenderness_ratio": 9.998489885977051,
+      "per_rail_union_coverage": [
+        0.46490353906869936,
+        0.46490353906869875
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866021237,
+        369.75237919099345
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16ED",
+    "waler": "W10",
+    "strut": "S17",
+    "assessment": {
+      "body_signature": "73C2FAEE59F8EA12C6D8350B7AFBFBCBD14D4893EBE22EDB8C55761F7E4D1A2B",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1511"
+      ],
+      "finite_intersections": [
+        [
+          16622.49999999959,
+          -23693.000000000244
+        ],
+        [
+          14501.499999999865,
+          -21572.000000000495
+        ]
+      ],
+      "expected_span_mm": 2999.5469657929643,
+      "expected_slenderness_ratio": 9.998489885976669,
+      "per_rail_union_coverage": [
+        0.46490353906872217,
+        0.46490353906872095
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866020964,
+        369.7523791908716
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16EE",
+    "waler": "W9",
+    "strut": "S18",
+    "assessment": {
+      "body_signature": "FF987624CE14F100602FD5F777A5FD5A9C36A2DDC1892D75556DF420104A6C94",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1512"
+      ],
+      "finite_intersections": [
+        [
+          17794.5,
+          8178.999999999798
+        ],
+        [
+          19501.499999999905,
+          6471.999999999899
+        ]
+      ],
+      "expected_span_mm": 2414.062550970735,
+      "expected_slenderness_ratio": 8.046875169902549,
+      "per_rail_union_coverage": [
+        0.577656945732099,
+        0.5776569457321009
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717797954,
+        369.7523791909407
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16EF",
+    "waler": "W9",
+    "strut": "S18",
+    "assessment": {
+      "body_signature": "2169C30218AE684E5BBE395F424D00FB236B31C38B7D012B17F9230049B68C10",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1512"
+      ],
+      "finite_intersections": [
+        [
+          21208.4999999998,
+          8178.999999999798
+        ],
+        [
+          19501.499999999905,
+          6471.999999999906
+        ]
+      ],
+      "expected_span_mm": 2414.0625509707206,
+      "expected_slenderness_ratio": 8.046875169902549,
+      "per_rail_union_coverage": [
+        0.5776569457321048,
+        0.5776569457321048
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717797981,
+        369.7523791909225
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16F0",
+    "waler": "W10",
+    "strut": "S18",
+    "assessment": {
+      "body_signature": "F717D639B714494014AFEE2C73964E0DE555DD96F42F54BC738BC453D10AA257",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1512"
+      ],
+      "finite_intersections": [
+        [
+          17380.500000000007,
+          -23693.000000000244
+        ],
+        [
+          19501.499999999847,
+          -21572.000000000426
+        ]
+      ],
+      "expected_span_mm": 2999.5469657930935,
+      "expected_slenderness_ratio": 9.998489885977222,
+      "per_rail_union_coverage": [
+        0.4649035390687015,
+        0.46490353906870213
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866021128,
+        369.75237919098436
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16F1",
+    "waler": "W10",
+    "strut": "S18",
+    "assessment": {
+      "body_signature": "91FCC93F992963504C065DAB37815179974A03BCA110180A756775E7B43AA306",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1512"
+      ],
+      "finite_intersections": [
+        [
+          21622.499999999567,
+          -23693.00000000024
+        ],
+        [
+          19501.499999999847,
+          -21572.00000000051
+        ]
+      ],
+      "expected_span_mm": 2999.546965792946,
+      "expected_slenderness_ratio": 9.998489885976593,
+      "per_rail_union_coverage": [
+        0.46490353906872495,
+        0.4649035390687237
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.294586602071,
+        369.75237919087886
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16F2",
+    "waler": "W9",
+    "strut": "S19",
+    "assessment": {
+      "body_signature": "7071E8430F65A09C1571EB799D6E81C3658303E20E5B58CFBC8A6E2794AA4A02",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1513"
+      ],
+      "finite_intersections": [
+        [
+          22794.499999999993,
+          8178.999999999798
+        ],
+        [
+          24501.49999999992,
+          6471.999999999879
+        ]
+      ],
+      "expected_span_mm": 2414.0625509707625,
+      "expected_slenderness_ratio": 8.046875169902737,
+      "per_rail_union_coverage": [
+        0.5776569457320925,
+        0.5776569457320948
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717798181,
+        369.75237919094434
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16F3",
+    "waler": "W9",
+    "strut": "S19",
+    "assessment": {
+      "body_signature": "8BCE8D61C7F1E8CCDFDC28AA8C6FB4606B493906528D5D4153DD147650AE0902",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1513"
+      ],
+      "finite_intersections": [
+        [
+          26208.49999999982,
+          8178.999999999798
+        ],
+        [
+          24501.49999999992,
+          6471.9999999998945
+        ]
+      ],
+      "expected_span_mm": 2414.062550970739,
+      "expected_slenderness_ratio": 8.04687516990256,
+      "per_rail_union_coverage": [
+        0.5776569457320975,
+        0.5776569457321005
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717798199,
+        369.7523791909189
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16F4",
+    "waler": "W10",
+    "strut": "S19",
+    "assessment": {
+      "body_signature": "C2704C2955BBF873D92208A6C8615289A439C7F365DE21D49A8F33F413BE8FD1",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1513"
+      ],
+      "finite_intersections": [
+        [
+          22380.500000000036,
+          -23693.00000000024
+        ],
+        [
+          24501.49999999986,
+          -21572.000000000447
+        ]
+      ],
+      "expected_span_mm": 2999.5469657930644,
+      "expected_slenderness_ratio": 9.998489885977124,
+      "per_rail_union_coverage": [
+        0.46490353906870663,
+        0.46490353906870724
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.29458660208,
+        369.7523791909862
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16F5",
+    "waler": "W10",
+    "strut": "S19",
+    "assessment": {
+      "body_signature": "F02FE84C1303F8F16C020A94248669BF44896C9360E8C60AB4AE95A0A307CD3E",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1513"
+      ],
+      "finite_intersections": [
+        [
+          26622.499999999556,
+          -23693.00000000024
+        ],
+        [
+          24501.49999999986,
+          -21572.000000000535
+        ]
+      ],
+      "expected_span_mm": 2999.546965792906,
+      "expected_slenderness_ratio": 9.998489885976513,
+      "per_rail_union_coverage": [
+        0.46490353906872994,
+        0.46490353906872994
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866020527,
+        369.75237919086067
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16F6",
+    "waler": "W9",
+    "strut": "S20",
+    "assessment": {
+      "body_signature": "62886E23B131074E14C3789BC4701BD5D7FF17DAC1DDC6807BDEB78A4CF62F35",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1514"
+      ],
+      "finite_intersections": [
+        [
+          27794.499999999985,
+          8178.999999999798
+        ],
+        [
+          29501.499999999927,
+          6471.999999999865
+        ]
+      ],
+      "expected_span_mm": 2414.062550970786,
+      "expected_slenderness_ratio": 8.04687516990262,
+      "per_rail_union_coverage": [
+        0.5776569457320868,
+        0.5776569457320876
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717798418,
+        369.752379190948
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16F7",
+    "waler": "W9",
+    "strut": "S20",
+    "assessment": {
+      "body_signature": "D8F53EBF4D66FAE86F3589F844DDCA8F2ECD8487B451E5B8C163FCCD0BB820CA",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1514"
+      ],
+      "finite_intersections": [
+        [
+          31208.499999999844,
+          8178.999999999798
+        ],
+        [
+          29501.499999999927,
+          6471.999999999882
+        ]
+      ],
+      "expected_span_mm": 2414.0625509707534,
+      "expected_slenderness_ratio": 8.04687516990256,
+      "per_rail_union_coverage": [
+        0.5776569457320955,
+        0.5776569457320955
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717798418,
+        369.75237919091524
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16F8",
+    "waler": "W10",
+    "strut": "S20",
+    "assessment": {
+      "body_signature": "627596AEA499F315267C7BD8A9CD86C9652AFFF51B359B857001D21BE4367450",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1514"
+      ],
+      "finite_intersections": [
+        [
+          27380.50000000007,
+          -23693.00000000024
+        ],
+        [
+          29501.49999999987,
+          -21572.000000000473
+        ]
+      ],
+      "expected_span_mm": 2999.546965793028,
+      "expected_slenderness_ratio": 9.998489885977003,
+      "per_rail_union_coverage": [
+        0.4649035390687123,
+        0.4649035390687129
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866020455,
+        369.75237919098436
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16F9",
+    "waler": "W10",
+    "strut": "S20",
+    "assessment": {
+      "body_signature": "965B6A9FC6869278F57AD588A9A23AAA7677A893F5E8BD4DE436FF2185836E70",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1514"
+      ],
+      "finite_intersections": [
+        [
+          31622.49999999954,
+          -23693.00000000024
+        ],
+        [
+          29501.49999999987,
+          -21572.00000000054
+        ]
+      ],
+      "expected_span_mm": 2999.5469657928916,
+      "expected_slenderness_ratio": 9.998489885976396,
+      "per_rail_union_coverage": [
+        0.46490353906873466,
+        0.4649035390687322
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866020164,
+        369.7523791908752
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16FA",
+    "waler": "W9",
+    "strut": "S21",
+    "assessment": {
+      "body_signature": "BBBAACDE779EAF6ABE0671E359B62CCCE0631097E4CEFA3986C7C42D0654B6E0",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1515"
+      ],
+      "finite_intersections": [
+        [
+          32794.49999999996,
+          8178.999999999797
+        ],
+        [
+          34501.49999999994,
+          6471.999999999817
+        ]
+      ],
+      "expected_span_mm": 2414.062550970848,
+      "expected_slenderness_ratio": 8.046875169902924,
+      "per_rail_union_coverage": [
+        0.5776569457320728,
+        0.5776569457320728
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717798672,
+        369.7523791909807
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16FB",
+    "waler": "W9",
+    "strut": "S21",
+    "assessment": {
+      "body_signature": "431B1E43A404FF7F503ECE78DEC3FA80D22558A2484FE40454691F7EB3D6F90B",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "1515"
+      ],
+      "finite_intersections": [
+        [
+          36208.49999999987,
+          8178.999999999797
+        ],
+        [
+          34501.49999999994,
+          6471.999999999871
+        ]
+      ],
+      "expected_span_mm": 2414.0625509707716,
+      "expected_slenderness_ratio": 8.046875169902572,
+      "per_rail_union_coverage": [
+        0.5776569457320911,
+        0.5776569457320896
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717798672,
+        369.75237919090796
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16FC",
+    "waler": "W10",
+    "strut": "S21",
+    "assessment": {
+      "body_signature": "FF4BAD8F6EAED7F5159A7130D8AF4F6AE5FE793DDD43CEE59C9C2717064FCCF1",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1515"
+      ],
+      "finite_intersections": [
+        [
+          32380.500000000095,
+          -23693.00000000024
+        ],
+        [
+          34501.49999999989,
+          -21572.000000000462
+        ]
+      ],
+      "expected_span_mm": 2999.5469657930353,
+      "expected_slenderness_ratio": 9.998489885977026,
+      "per_rail_union_coverage": [
+        0.46490353906871057,
+        0.4649035390687111
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.29458660202,
+        369.7523791910153
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "16FD",
+    "waler": "W10",
+    "strut": "S21",
+    "assessment": {
+      "body_signature": "6245267E11146C91381A669CCE3E000327893665EC493DEB683C28432A18D7AA",
+      "waler_source_handles": [
+        "12E6"
+      ],
+      "strut_source_handles": [
+        "1515"
+      ],
+      "finite_intersections": [
+        [
+          36622.49999999953,
+          -23693.00000000024
+        ],
+        [
+          34501.49999999989,
+          -21572.00000000057
+        ]
+      ],
+      "expected_span_mm": 2999.5469657928406,
+      "expected_slenderness_ratio": 9.998489885976257,
+      "per_rail_union_coverage": [
+        0.4649035390687401,
+        0.46490353906874254
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        1235.2945866019872,
+        369.7523791908534
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "rail_1_coverage_below_minimum",
+        "rail_2_coverage_below_minimum",
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "1F4A",
+    "waler": "W9",
+    "strut": "S14",
+    "assessment": {
+      "body_signature": "BF6E702DF57CE28149B0367C5940C730223240C9C275A7885D78000E7B579608",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "150E"
+      ],
+      "finite_intersections": [
+        [
+          -2205.499999999947,
+          8178.9999999998
+        ],
+        [
+          -498.5000000000905,
+          6471.999999999949
+        ]
+      ],
+      "expected_span_mm": 2414.062550970667,
+      "expected_slenderness_ratio": 8.046875169902357,
+      "per_rail_union_coverage": [
+        0.5776569457321161,
+        0.5776569457321161
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717797099,
+        369.7523791909607
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  },
+  {
+    "root": "1F4B",
+    "waler": "W9",
+    "strut": "S14",
+    "assessment": {
+      "body_signature": "E22C9C958BA03E6B22B8DD805D9ECDF5BB96220AA2437606A525C5663131DFA9",
+      "waler_source_handles": [
+        "1272"
+      ],
+      "strut_source_handles": [
+        "150E"
+      ],
+      "finite_intersections": [
+        [
+          1208.499999999727,
+          8178.999999999799
+        ],
+        [
+          -498.50000000009055,
+          6471.999999999982
+        ]
+      ],
+      "expected_span_mm": 2414.062550970614,
+      "expected_slenderness_ratio": 8.046875169902169,
+      "per_rail_union_coverage": [
+        0.5776569457321288,
+        0.5776569457321288
+      ],
+      "internal_gaps": [],
+      "terminal_gaps": [],
+      "gap_occluder_assignments": [],
+      "per_end_extensions_mm": [
+        649.8101717797063,
+        369.7523791909116
+      ],
+      "classification": "hard_invalid",
+      "hard_valid": false,
+      "rejection_reasons": [
+        "waler_end_extension_above_maximum"
+      ]
+    }
+  }
+]

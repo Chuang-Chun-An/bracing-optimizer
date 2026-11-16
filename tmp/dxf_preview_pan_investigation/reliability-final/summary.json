@@ -1,0 +1,411 @@
+{
+  "pairs": [
+    {
+      "baseline": {
+        "minimal": {
+          "stats": {
+            "n": 20,
+            "median": 129.742,
+            "p95": 143.127,
+            "max": 145.164
+          },
+          "first_ms": 201.618,
+          "press_ms": 0.083,
+          "press_drain_ms": 49.203,
+          "release_ms": 47.281,
+          "full": 21,
+          "pan": 0
+        },
+        "instrumented": {
+          "stats": {
+            "n": 20,
+            "median": 131.99,
+            "p95": 139.412,
+            "max": 144.021
+          },
+          "first_ms": 191.96,
+          "press_ms": 0.087,
+          "press_drain_ms": 46.321,
+          "release_ms": 47.164,
+          "full": 21,
+          "pan": 0
+        },
+        "events": {
+          "stats": {
+            "n": 20,
+            "median": 128.198,
+            "p95": 136.516,
+            "max": 138.165
+          },
+          "first_ms": 206.274,
+          "press_ms": 0.533,
+          "press_drain_ms": 49.619,
+          "release_ms": 48.22,
+          "full": 21,
+          "pan": 0
+        }
+      },
+      "m1": {
+        "minimal": {
+          "stats": {
+            "n": 20,
+            "median": 73.391,
+            "p95": 79.014,
+            "max": 80.741
+          },
+          "first_ms": 135.683,
+          "press_ms": 0.188,
+          "press_drain_ms": 48.052,
+          "release_ms": 135.656,
+          "full": 0,
+          "pan": 21
+        },
+        "instrumented": {
+          "stats": {
+            "n": 20,
+            "median": 74.347,
+            "p95": 80.564,
+            "max": 82.947
+          },
+          "first_ms": 143.642,
+          "press_ms": 0.178,
+          "press_drain_ms": 48.227,
+          "release_ms": 131.911,
+          "full": 0,
+          "pan": 21
+        },
+        "events": {
+          "stats": {
+            "n": 20,
+            "median": 73.853,
+            "p95": 76.118,
+            "max": 79.487
+          },
+          "first_ms": 139.983,
+          "press_ms": 0.287,
+          "press_drain_ms": 46.361,
+          "release_ms": 131.782,
+          "full": 0,
+          "pan": 21
+        }
+      },
+      "minimal_reduction_percent": 43.43
+    },
+    {
+      "baseline": {
+        "events": {
+          "stats": {
+            "n": 20,
+            "median": 127.417,
+            "p95": 131.988,
+            "max": 134.365
+          },
+          "first_ms": 194.328,
+          "press_ms": 0.235,
+          "press_drain_ms": 46.709,
+          "release_ms": 53.657,
+          "full": 21,
+          "pan": 0
+        },
+        "instrumented": {
+          "stats": {
+            "n": 20,
+            "median": 137.304,
+            "p95": 166.45,
+            "max": 175.051
+          },
+          "first_ms": 213.583,
+          "press_ms": 0.096,
+          "press_drain_ms": 51.803,
+          "release_ms": 52.501,
+          "full": 21,
+          "pan": 0
+        },
+        "minimal": {
+          "stats": {
+            "n": 20,
+            "median": 127.894,
+            "p95": 135.357,
+            "max": 140.094
+          },
+          "first_ms": 206.661,
+          "press_ms": 0.2,
+          "press_drain_ms": 56.02,
+          "release_ms": 48.19,
+          "full": 21,
+          "pan": 0
+        }
+      },
+      "m1": {
+        "events": {
+          "stats": {
+            "n": 20,
+            "median": 74.016,
+            "p95": 76.416,
+            "max": 76.699
+          },
+          "first_ms": 137.922,
+          "press_ms": 0.33,
+          "press_drain_ms": 48.064,
+          "release_ms": 139.066,
+          "full": 0,
+          "pan": 21
+        },
+        "instrumented": {
+          "stats": {
+            "n": 20,
+            "median": 75.724,
+            "p95": 88.311,
+            "max": 106.743
+          },
+          "first_ms": 143.311,
+          "press_ms": 0.157,
+          "press_drain_ms": 52.344,
+          "release_ms": 166.165,
+          "full": 0,
+          "pan": 21
+        },
+        "minimal": {
+          "stats": {
+            "n": 20,
+            "median": 74.517,
+            "p95": 79.677,
+            "max": 86.763
+          },
+          "first_ms": 139.067,
+          "press_ms": 0.151,
+          "press_drain_ms": 46.384,
+          "release_ms": 131.284,
+          "full": 0,
+          "pan": 21
+        }
+      },
+      "minimal_reduction_percent": 41.74
+    },
+    {
+      "baseline": {
+        "minimal": {
+          "stats": {
+            "n": 20,
+            "median": 128.081,
+            "p95": 135.266,
+            "max": 137.907
+          },
+          "first_ms": 189.335,
+          "press_ms": 0.087,
+          "press_drain_ms": 48.254,
+          "release_ms": 46.598,
+          "full": 21,
+          "pan": 0
+        },
+        "instrumented": {
+          "stats": {
+            "n": 20,
+            "median": 132.865,
+            "p95": 148.364,
+            "max": 152.48
+          },
+          "first_ms": 227.13,
+          "press_ms": 0.119,
+          "press_drain_ms": 52.44,
+          "release_ms": 61.199,
+          "full": 21,
+          "pan": 0
+        },
+        "events": {
+          "stats": {
+            "n": 20,
+            "median": 133.761,
+            "p95": 195.017,
+            "max": 199.189
+          },
+          "first_ms": 200.154,
+          "press_ms": 0.212,
+          "press_drain_ms": 48.221,
+          "release_ms": 69.907,
+          "full": 21,
+          "pan": 0
+        }
+      },
+      "m1": {
+        "minimal": {
+          "stats": {
+            "n": 20,
+            "median": 72.732,
+            "p95": 79.007,
+            "max": 79.885
+          },
+          "first_ms": 136.962,
+          "press_ms": 0.199,
+          "press_drain_ms": 48.21,
+          "release_ms": 131.714,
+          "full": 0,
+          "pan": 21
+        },
+        "instrumented": {
+          "stats": {
+            "n": 20,
+            "median": 74.631,
+            "p95": 79.602,
+            "max": 79.744
+          },
+          "first_ms": 142.141,
+          "press_ms": 0.177,
+          "press_drain_ms": 50.605,
+          "release_ms": 133.833,
+          "full": 0,
+          "pan": 21
+        },
+        "events": {
+          "stats": {
+            "n": 20,
+            "median": 74.287,
+            "p95": 77.509,
+            "max": 84.272
+          },
+          "first_ms": 138.271,
+          "press_ms": 0.303,
+          "press_drain_ms": 45.47,
+          "release_ms": 134.499,
+          "full": 0,
+          "pan": 21
+        }
+      },
+      "minimal_reduction_percent": 43.21
+    }
+  ],
+  "setup": {
+    "baseline-1": {
+      "total": 7915.263200062327,
+      "exclusive_ms": {
+        "DXFImporter.read": 2314.396,
+        "DXFReviewWorkflow.reapply_coordinate_system": 1668.519,
+        "DXFImportDialog._refresh_result_views": 884.237,
+        "Tk.drain": 797.266,
+        "DXFReviewWorkflow.__init__": 776.077,
+        "DXFReviewWorkflow.serialize_review_state": 722.06,
+        "DXFImportDialog._rebuild_preview_scene": 266.363,
+        "DXFImportDialog._build_high_impact_settings": 137.813,
+        "DXFImportDialog._build_engineering_review": 129.976,
+        "DXFImportDialog._open_preview_window": 111.066,
+        "DXFReviewWorkflow.snapshot": 51.557,
+        "DXFImportDialog.__init__": 32.179,
+        "DXFImportDialog._build_diagnostics_tab": 19.019,
+        "DXFImportDialog._sync_review_workflow_state": 4.144,
+        "DXFImportDialog._restore_memory_review": 0.264
+      },
+      "accounted_ms": 7914.9375
+    },
+    "m1-1": {
+      "total": 7761.885300045833,
+      "exclusive_ms": {
+        "DXFImporter.read": 2398.304,
+        "DXFReviewWorkflow.reapply_coordinate_system": 1553.033,
+        "Tk.drain": 852.273,
+        "DXFImportDialog._refresh_result_views": 821.452,
+        "DXFReviewWorkflow.__init__": 817.702,
+        "DXFReviewWorkflow.serialize_review_state": 590.208,
+        "DXFImportDialog._rebuild_preview_scene": 324.624,
+        "DXFImportDialog._build_high_impact_settings": 160.135,
+        "DXFImportDialog._open_preview_window": 80.56,
+        "DXFImportDialog._build_engineering_review": 76.127,
+        "DXFReviewWorkflow.snapshot": 50.181,
+        "DXFImportDialog.__init__": 18.763,
+        "DXFImportDialog._build_diagnostics_tab": 13.333,
+        "DXFImportDialog._sync_review_workflow_state": 4.787,
+        "DXFImportDialog._restore_memory_review": 0.176
+      },
+      "accounted_ms": 7761.6583
+    },
+    "baseline-2": {
+      "total": 8599.800300085917,
+      "exclusive_ms": {
+        "DXFImporter.read": 2383.209,
+        "DXFReviewWorkflow.reapply_coordinate_system": 1641.034,
+        "DXFImportDialog._refresh_result_views": 1159.172,
+        "Tk.drain": 1083.765,
+        "DXFReviewWorkflow.__init__": 758.267,
+        "DXFReviewWorkflow.serialize_review_state": 739.299,
+        "DXFImportDialog._rebuild_preview_scene": 377.996,
+        "DXFImportDialog._build_high_impact_settings": 152.929,
+        "DXFImportDialog._open_preview_window": 106.789,
+        "DXFImportDialog._build_engineering_review": 95.385,
+        "DXFReviewWorkflow.snapshot": 56.805,
+        "DXFImportDialog.__init__": 24.172,
+        "DXFImportDialog._build_diagnostics_tab": 14.249,
+        "DXFImportDialog._sync_review_workflow_state": 6.116,
+        "DXFImportDialog._restore_memory_review": 0.342
+      },
+      "accounted_ms": 8599.5326
+    },
+    "m1-2": {
+      "total": 7575.405800016597,
+      "exclusive_ms": {
+        "DXFImporter.read": 2348.436,
+        "DXFReviewWorkflow.reapply_coordinate_system": 1615.695,
+        "DXFImportDialog._refresh_result_views": 872.312,
+        "DXFReviewWorkflow.__init__": 795.054,
+        "Tk.drain": 652.035,
+        "DXFReviewWorkflow.serialize_review_state": 577.913,
+        "DXFImportDialog._rebuild_preview_scene": 245.203,
+        "DXFImportDialog._build_high_impact_settings": 158.279,
+        "DXFImportDialog._build_engineering_review": 127.603,
+        "DXFImportDialog._open_preview_window": 87.473,
+        "DXFReviewWorkflow.snapshot": 54.805,
+        "DXFImportDialog.__init__": 20.606,
+        "DXFImportDialog._build_diagnostics_tab": 15.409,
+        "DXFImportDialog._sync_review_workflow_state": 4.133,
+        "DXFImportDialog._restore_memory_review": 0.168
+      },
+      "accounted_ms": 7575.1243
+    },
+    "baseline-3": {
+      "total": 7461.20110002812,
+      "exclusive_ms": {
+        "DXFImporter.read": 2325.872,
+        "DXFReviewWorkflow.reapply_coordinate_system": 1553.25,
+        "DXFImportDialog._refresh_result_views": 834.971,
+        "Tk.drain": 726.626,
+        "DXFReviewWorkflow.__init__": 723.292,
+        "DXFReviewWorkflow.serialize_review_state": 637.137,
+        "DXFImportDialog._rebuild_preview_scene": 225.688,
+        "DXFImportDialog._build_high_impact_settings": 133.838,
+        "DXFImportDialog._open_preview_window": 101.198,
+        "DXFImportDialog._build_engineering_review": 99.643,
+        "DXFReviewWorkflow.snapshot": 48.718,
+        "DXFImportDialog.__init__": 28.527,
+        "DXFImportDialog._build_diagnostics_tab": 15.981,
+        "DXFImportDialog._sync_review_workflow_state": 6.04,
+        "DXFImportDialog._restore_memory_review": 0.21
+      },
+      "accounted_ms": 7460.9918
+    },
+    "m1-3": {
+      "total": 7498.7526999320835,
+      "exclusive_ms": {
+        "DXFImporter.read": 2297.857,
+        "DXFReviewWorkflow.reapply_coordinate_system": 1652.007,
+        "DXFImportDialog._refresh_result_views": 833.108,
+        "DXFReviewWorkflow.__init__": 723.316,
+        "Tk.drain": 701.032,
+        "DXFReviewWorkflow.serialize_review_state": 584.678,
+        "DXFImportDialog._rebuild_preview_scene": 244.775,
+        "DXFImportDialog._build_high_impact_settings": 145.134,
+        "DXFImportDialog._build_engineering_review": 131.835,
+        "DXFImportDialog._open_preview_window": 91.144,
+        "DXFReviewWorkflow.snapshot": 49.146,
+        "DXFImportDialog.__init__": 22.244,
+        "DXFImportDialog._build_diagnostics_tab": 18.118,
+        "DXFImportDialog._sync_review_workflow_state": 3.979,
+        "DXFImportDialog._restore_memory_review": 0.171
+      },
+      "accounted_ms": 7498.5441
+    }
+  },
+  "validation": {
+    "tool_hashes_equal": true,
+    "product_hashes_equal_per_version": true,
+    "formal_state_equal": true,
+    "callback_errors": []
+  }
+}

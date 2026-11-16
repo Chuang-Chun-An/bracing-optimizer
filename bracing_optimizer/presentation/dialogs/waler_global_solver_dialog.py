@@ -39,7 +39,7 @@ CAD_STALE_RUNNING_MESSAGE = "CAD 更新，計算已停止；請關閉後重新�
 ADOPTION_BLOCKED_MESSAGE = "計算完成，但CAD ACK尚未完成，結果未採用"
 
 
-def format_waler_global_result_summary(solution, diagnostics) -> str:
+def format_waler_global_result_summary(solution, diagnostics, solve_scope=None) -> str:
     """Format the result from persisted diagnostics, without Tk state."""
 
     out_lengths = [
@@ -60,7 +60,8 @@ def format_waler_global_result_summary(solution, diagnostics) -> str:
         else "未提供"
     )
     return (
-        "全場材料："
+        (f"分區 {solve_scope.zone_name}（{len(solution.selected_candidates)} 支）材料："
+         if solve_scope is not None else "全場材料：") +
         f"短 {solution.total_short}／中 {solution.total_mid}／長 {solution.total_long}／"
         f"非目標材料區間 {solution.total_out} 支（{out_text}）\n"
         "比例："
@@ -86,8 +87,12 @@ class WalerGlobalSolverDialog(SolverDialogThreadBridge):
         operation_registry: SolverOperationRegistry,
         snapshot_handle: SolverSnapshotHandle,
         adoption_guard,
+        pair_inputs=(),
+        solve_scope=None,
     ):
+        self.solve_scope = solve_scope
         self.waler_inputs = tuple(waler_inputs)
+        self.pair_inputs = tuple(pair_inputs)
         self.callback = callback
         self.optimize_waler_global = optimize_waler_global
         self.waler_solver_guard = waler_solver_guard
@@ -99,7 +104,7 @@ class WalerGlobalSolverDialog(SolverDialogThreadBridge):
         self._snapshot_stale = False
 
         self.dialog = tk.Toplevel(parent)
-        self.dialog.title("全部圍令最佳化")
+        self.dialog.title(self.scope_title)
         self.dialog.geometry("980x760")
         self.dialog.minsize(800, 600)
         self.dialog.transient(parent)
@@ -111,9 +116,10 @@ class WalerGlobalSolverDialog(SolverDialogThreadBridge):
         frame.rowconfigure(2, weight=1)
         frame.rowconfigure(3, weight=1)
 
-        settings = ttk.LabelFrame(frame, text="全場材料比例目標")
+        settings = ttk.LabelFrame(frame, text="本區材料比例目標" if solve_scope is not None else "全場材料比例目標")
         settings.grid(row=0, column=0, sticky="ew", pady=(0, 8))
-        ttk.Label(settings, text=f"圍令數：{len(self.waler_inputs)}").grid(
+        ttk.Label(settings, text=(f"分區 {solve_scope.zone_name}；" if solve_scope is not None else "")
+                  + f"圍令數：{len(self.waler_inputs)}").grid(
             row=0, column=0, padx=(8, 18), pady=6
         )
         self.short_ratio_var = tk.StringVar(value="20")
@@ -133,7 +139,9 @@ class WalerGlobalSolverDialog(SolverDialogThreadBridge):
         ttk.Label(
             settings,
             text=(
-                "第一版會先避免非目標材料，再比較全場比例、單支品質犧牲與調整圍令數；"
+                ("會先避免非目標材料，再比較本區比例、單支品質犧牲與調整圍令數；"
+                 if solve_scope is not None else
+                 "第一版會先避免非目標材料，再比較全場比例、單支品質犧牲與調整圍令數；") +
                 "只在目前單支求解器保留的候選內做精確選擇，尚未共用扣除全場庫存。"
             ),
             foreground="#4b5563",
@@ -198,7 +206,7 @@ class WalerGlobalSolverDialog(SolverDialogThreadBridge):
         buttons.grid(row=4, column=0, sticky="ew")
         self.run_button = ttk.Button(
             buttons,
-            text="開始全部圍令最佳化",
+            text=f"開始{self.scope_title}",
             command=self._run,
         )
         self.run_button.pack(side="left", padx=(0, 8))
@@ -280,6 +288,8 @@ class WalerGlobalSolverDialog(SolverDialogThreadBridge):
             request = OptimizeWalerGlobalRequest(
                 waler_inputs=self.waler_inputs,
                 material_ratio_targets=targets,
+                pair_inputs=getattr(self, "pair_inputs", ()),
+                solve_scope=getattr(self, "solve_scope", None),
             )
             worker = threading.Thread(
                 target=self._worker,
@@ -304,7 +314,7 @@ class WalerGlobalSolverDialog(SolverDialogThreadBridge):
             )
             LOGGER.exception("Global Waler Solver thread start failed")
             messagebox.showerror(
-                "全部圍令最佳化失敗",
+                f"{self.scope_title}失敗",
                 "無法啟動圍令最佳化背景工作。",
                 parent=self.dialog,
             )
@@ -430,19 +440,28 @@ class WalerGlobalSolverDialog(SolverDialogThreadBridge):
             solver_stale_message(self._snapshot_stale_reason, running=self._calculation_running)
         )
 
+    @property
+    def scope_title(self) -> str:
+        scope = getattr(self, "solve_scope", None)
+        return f"分區 {scope.zone_name} 圍令最佳化" if scope is not None else "全部圍令最佳化"
+
+    @property
+    def adoption_label(self) -> str:
+        return "分區結果" if getattr(self, "solve_scope", None) is not None else "全域結果"
+
     def _display_error(self, exc):
         self.current_result = None
-        self.summary_var.set(f"全部圍令最佳化失敗：{exc}")
+        self.summary_var.set(f"{self.scope_title}失敗：{exc}")
 
     def _display_result(self, result):
         self.current_result = result if result.solution.valid else None
         solution = result.solution
         if not solution.valid:
-            self.summary_var.set(f"全部圍令最佳化失敗：{solution.reason}")
+            self.summary_var.set(f"{self.scope_title}失敗：{solution.reason}")
             return False
 
         self.summary_var.set(
-            format_waler_global_result_summary(solution, result.diagnostics)
+            format_waler_global_result_summary(solution, result.diagnostics, getattr(self, "solve_scope", None))
         )
         for item in solution.selected_candidates:
             self.result_tree.insert(
@@ -467,18 +486,19 @@ class WalerGlobalSolverDialog(SolverDialogThreadBridge):
         result_summary = format_waler_global_result_summary(
             self.current_result.solution,
             self.current_result.diagnostics,
+            getattr(self, "solve_scope", None),
         )
         try:
             outcome = self.callback(self.current_result)
         except Exception as exc:
             LOGGER.exception("Global Waler apply callback failed")
             self.summary_var.set(
-                "全域結果未採用：套用失敗，原成果未變更。\n"
+                f"{self.adoption_label}未採用：套用失敗，原成果未變更。\n"
                 + result_summary
             )
             messagebox.showerror(
                 "套用失敗",
-                "全域圍令成果套用失敗，原成果未變更。\n"
+                f"{self.scope_title}成果套用失敗，原成果未變更。\n"
                 f"原因：{exc}",
                 parent=self.dialog,
             )
@@ -486,19 +506,19 @@ class WalerGlobalSolverDialog(SolverDialogThreadBridge):
         if not bool(getattr(outcome, "committed", False)):
             detail = str(getattr(outcome, "error", "") or "").strip()
             self.summary_var.set(
-                "全域結果未採用：套用失敗，原成果未變更。\n"
+                f"{self.adoption_label}未採用：套用失敗，原成果未變更。\n"
                 + result_summary
             )
             messagebox.showerror(
                 "套用失敗",
-                "全域圍令成果套用失敗，原成果未變更。"
+                f"{self.scope_title}成果套用失敗，原成果未變更。"
                 + (f"\n原因：{detail}" if detail else ""),
                 parent=self.dialog,
             )
             return
         if not bool(getattr(outcome, "refreshed", False)):
             self.summary_var.set(
-                "全域結果已採用（畫面更新失敗）。\n" + result_summary
+                f"{self.adoption_label}已採用（畫面更新失敗）。\n" + result_summary
             )
             messagebox.showwarning(
                 "畫面更新失敗",
@@ -508,7 +528,7 @@ class WalerGlobalSolverDialog(SolverDialogThreadBridge):
             )
             return
         self.summary_var.set(
-            "全域結果已採用。\n" + result_summary
+            f"{self.adoption_label}已採用。\n" + result_summary
         )
 
     def _on_close(self):

@@ -1,0 +1,28 @@
+.F........................................F...................
+======================================================================
+FAIL: test_full_route_skips_old_visibility_but_keeps_final_projection (test_dxf_preview_visibility_refresh.VisibilityRefreshTests.test_full_route_skips_old_visibility_but_keeps_final_projection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_preview_visibility_refresh.py", line 116, in test_full_route_skips_old_visibility_but_keeps_final_projection
+    self.settled()
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_preview_visibility_refresh.py", line 39, in settled
+    self.case.reference.compare()
+  File "C:\Users\ChunAn\support_distribution_uv\tools\dxf_preview_pan_prepared_probe.py", line 223, in compare
+    assert_scene_equal(native_scene(d.canvas), native_scene(self.canvas))
+  File "C:\Users\ChunAn\support_distribution_uv\tools\dxf_preview_pan_measurements.py", line 26, in assert_scene_equal
+    assert len(actual) == len(expected), (len(actual), len(expected))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (14, 17)
+
+======================================================================
+FAIL: test_error_source_hits_follow_elevation_focus_and_same_result_new_snapshot (test_dxf_preview_elevation_filter.ElevationPreviewTests.test_error_source_hits_follow_elevation_focus_and_same_result_new_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_preview_elevation_filter.py", line 321, in test_error_source_hits_follow_elevation_focus_and_same_result_new_snapshot
+    self.assertIn("W2", dialog._error_source_hits(point))
+AssertionError: 'W2' not found in ()
+
+----------------------------------------------------------------------
+Ran 62 tests in 1.956s
+
+FAILED (failures=2)

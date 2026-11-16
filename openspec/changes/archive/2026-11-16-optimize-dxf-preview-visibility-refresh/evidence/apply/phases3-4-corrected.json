@@ -1,0 +1,11 @@
+{
+  "arguments": [
+    "-B",
+    "-m",
+    "unittest",
+    "test_dxf_preview_visibility_refresh",
+    "test_dxf_preview_elevation_filter",
+    "test_dxf_preview_elevation_gui"
+  ],
+  "returncode": 0
+}

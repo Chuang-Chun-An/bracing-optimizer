@@ -1,5 +1,11 @@
 # dxf-corner-brace-occluded-rail-recognition Specification
 
+## 閱讀導航
+
+- **現在必讀（P0）**：「完整候選必須全部列舉並優先於遮蔽 fallback」；端板附屬判定另讀[端板歸屬規格](../dxf-corner-brace-end-plate-ownership/spec.md)。
+- **實作前閱讀（P1）**：「本體 rail 寬度是正式材料規則與 automatic recognition hard gate」、「遮蔽 rail fallback 必須由保守證據共同成立」及「無唯一合法解必須阻止 DXF Review 完成」，確認材料、遮蔽與失敗邊界。
+- **需要時再讀（P2）**：「遮蔽辨識不得建立第二份工程 truth」與[端板歸屬設計](../../changes/archive/2026-11-05-add-corner-brace-end-plate-ownership/design.md) D2～D4；Solver 與圍令辨識規格可先跳過。
+
 ## Purpose
 定義 CornerBrace 本體 rail 正交間距的正式材料規則，以及 DXF automatic recognition 如何以此排除材料尺度不合理的窄線組合；當一側 rail 因其他斜撐或來源有限幾何在 terminal neighborhood 實際遮蔽而截短時，系統使用保守且可追溯的 fallback 建立唯一候選，若無安全解則保留來源並阻止 DXF Review 完成。
 
@@ -64,7 +70,11 @@
 
 系統 MUST 建立 relationship-independent `BodyGeometryEvidence`，且只保存 exact source identity、fragments、RailTracks、selected pair、normalized supporting lines、canonical direction／normal、midline、separation、merged source intervals 與 terminal-plate evidence。Expected span、slenderness、coverage、gaps、occluders、extension、complete／occluded classification 及 hard-valid outcome MUST NOT 保存於 body evidence。
 
-每個 body 對每組 active finite Waler／Strut identities MUST 建立獨立 `BodyRelationshipAssessment`。Complete／occluded classification 只可在 assessment 完成逐軌 coverage、extension 與 gap validation 後產生。端板可作 terminal evidence 或在唯一實際連接某 pair 時協助消歧，但零、一或兩端板均不得單獨改變 eligibility。
+在完整列舉之後、body set 選擇之前，系統 SHALL 依 `dxf-corner-brace-end-plate-ownership`，以原始來源圖 → 全部 body／terminal 的錨定完整外框 → 附屬關係 → 互相影響 component 的完整唯一分解 → 篩除已證明附屬 eligibility 的順序處理。未通過錨定的一般閉合輪廓 MUST NOT 進入端板候選或端板歧義計數；每筆排除 MUST 證明實際閉合 polygon 的全段包含、B 的全部本體支持與相關競爭反證，而非只測 selected pair 或 bounding box。
+
+此為有結構化來源證據的附屬分類，不是以端板存在與否決定所有 body 的資格。系統 MUST 保留全部原始線段、原端板線／遮蔽證據、宿主幾何與 signature，以及沒有歸屬證明的競爭假設；不得先以最大候選數量、最長本體、Waler／Strut 連接成功或輸入順序決定宿主，再倒推端板歸屬。僅衍生假設的獨立資格可在選擇、assessment 及診斷之前被篩除；不得事後按 code／handle／source 清除錯誤。未決 component 保留原有 ambiguity／unresolved；無交互依賴的已證明 component 可獨立採用，真正多本體及同 source 其他問題繼續依原流程處理。
+
+每個通過附屬分類及本體集合選擇、保留供工程判定的 body，對每組 active finite Waler／Strut identities MUST 建立獨立 `BodyRelationshipAssessment`。Complete／occluded classification 只可在 assessment 完成逐軌 coverage、extension 與 gap validation 後產生。端板可作 terminal evidence 或在唯一實際連接某 pair 時協助消歧，但零、一或兩端板均不得單獨改變 eligibility。
 
 #### Scenario: 零端板、單端板與雙端板使用相同 body 類型
 - **WHEN** 同等 selected RailTracks 分別具有零、一或兩片 terminal plates
@@ -127,6 +137,17 @@
 #### Scenario: 只有窄線完整候選
 - **WHEN** 所有候選 separation 都不大於 `250 mm`
 - **THEN** 系統 MUST 保持 body零解，不得進入relationship assessment
+
+#### Scenario: 完整端板只排除有唯一歸屬的附屬假候選
+- **WHEN** A 與端板細線 B、C 全部完成列舉，特定 A／terminal／P 通過原始有限支持錨定，B、C 的全部本體支持位於 P 實際多邊形且無獨立反證，相關 component 分解唯一無循環
+- **THEN** 系統 SHALL 保留原始來源與完整證據鏈，僅排除 B、C 的獨立本體資格，再對其餘本體執行既有集合選擇、relationship assessments 及診斷
+- **AND** SHALL 保持 A signature／rails／width／midline 不變，保留 A 及同來源其他假設的正常 blocker；獨立 component 的歧義不否定本次證明
+- **AND** MUST NOT 將這項排除擴及缺外框、歸屬不明或有獨立本體證據的候選
+
+#### Scenario: 完整外框不足時仍保留原列舉結果
+- **WHEN** 端板只有殘線、缺邊、未錨定輪廓、無真正原始板外 continuation，或相關 component 不能證明唯一宿主／完整附屬分解
+- **THEN** 系統 SHALL 保留該 component 原有假設及既有 ambiguity／unresolved 處理，不補邊、不以 25／50 mm 拼合、不用關聯結果反推
+- **AND** 沒有端板的 body SHALL 仍可依既有條件成立
 
 ### Requirement: 遮蔽 rail fallback 必須由保守證據共同成立
 

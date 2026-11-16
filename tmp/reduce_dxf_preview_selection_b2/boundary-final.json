@@ -1,0 +1,17 @@
+{
+  "modules": [
+    "test_dxf_module_boundaries"
+  ],
+  "tests_run": 13,
+  "duration_seconds": 144.166287,
+  "successful": true,
+  "counts": {
+    "test_dxf_module_boundaries": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "failures": [],
+  "skipped": []
+}

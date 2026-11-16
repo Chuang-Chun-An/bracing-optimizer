@@ -13,6 +13,7 @@ from bracing_optimizer.presentation.cad_view_interaction import (
 )
 
 from .models import CandidatePoint
+from .preview_pan import PreparedPanScene
 
 
 class PreviewController(CADViewInteractionController):
@@ -55,6 +56,7 @@ class RenderDirty(IntFlag):
     TEMP_LINE = auto()
     DETAIL_PANEL = auto()
     TREE_SELECTION = auto()
+    PAN = auto()
 
 
 @dataclass
@@ -68,6 +70,11 @@ class PerformanceDiagnostics:
     selection_controller_calls: int = 0
     idempotent_skips: int = 0
     canvas_item_count: int = 0
+    pan_updates: int = 0
+    pan_recenters: int = 0
+    pan_fallback_reason: str = ""
+    pan_preparation_fallbacks: int = 0
+    pan_preparation_reason: str = ""
     render_pending: bool = False
     last_update_ms: dict[str, float] = field(default_factory=dict)
 
@@ -89,13 +96,24 @@ class RenderScheduler:
         after_idle: Callable[[Callable[[], None]], Any],
         render: Callable[[RenderDirty], None],
         diagnostics: PerformanceDiagnostics | None = None,
+        *,
+        after_delay: Callable[[int, Callable[[], None]], Any] | None = None,
+        after_cancel: Callable[[Any], None] | None = None,
+        before_request: Callable[[RenderDirty], RenderDirty] | None = None,
     ) -> None:
         self._after_idle = after_idle
         self._render = render
         self._diagnostics = diagnostics
+        self._after_delay = after_delay
+        self._after_cancel = after_cancel
+        self._before_request = before_request
         self._dirty = RenderDirty.NONE
         self._pending_token: Any = None
         self._drawing = False
+        self._generation = 0
+        self._closed = False
+
+    PAN_INTERVAL_MS = 8
 
     @property
     def dirty(self) -> RenderDirty:
@@ -106,17 +124,54 @@ class RenderScheduler:
         return self._pending_token is not None
 
     def request(self, dirty: RenderDirty) -> None:
+        if self._closed or dirty == RenderDirty.NONE:
+            return
+        if self._before_request is not None:
+            dirty = self._before_request(dirty)
         if dirty == RenderDirty.NONE:
             return
         self._dirty |= dirty
         if self._diagnostics is not None:
             self._diagnostics.render_pending = True
-        if self._drawing or self._pending_token is not None:
+        self._schedule()
+
+    def _schedule(self) -> None:
+        if self._closed or self._drawing or self._pending_token is not None or not self._dirty:
             return
-        self._pending_token = self._after_idle(self.flush)
+        self._generation += 1
+        generation = self._generation
+
+        def run() -> None:
+            if generation == self._generation and not self._closed:
+                self.flush()
+
+        if self._dirty == RenderDirty.PAN and self._after_delay is not None:
+            self._pending_token = self._after_delay(self.PAN_INTERVAL_MS, run)
+        else:
+            self._pending_token = self._after_idle(run)
+
+    def discard(self, dirty: RenderDirty) -> None:
+        """Remove obsolete pan work without dropping unrelated UI updates."""
+        self._dirty &= ~dirty
+        if not self._dirty:
+            self._cancel_pending()
+            if self._diagnostics is not None:
+                self._diagnostics.render_pending = False
+
+    def _cancel_pending(self) -> None:
+        self._generation += 1
+        token, self._pending_token = self._pending_token, None
+        if token is not None and self._after_cancel is not None:
+            self._after_cancel(token)
+
+    def close(self) -> None:
+        self._closed = True
+        self.discard(self._dirty)
 
     def flush(self) -> None:
-        self._pending_token = None
+        self._cancel_pending()
+        if self._closed:
+            return
         if self._drawing:
             self.request(self._dirty)
             return
@@ -132,7 +187,7 @@ class RenderScheduler:
         finally:
             self._drawing = False
             if self._dirty != RenderDirty.NONE:
-                self.request(self._dirty)
+                self._schedule()
             elif self._diagnostics is not None:
                 self._diagnostics.render_pending = False
 
@@ -147,7 +202,9 @@ class PreviewScene:
     candidate_point_items: dict[str, int] = field(default_factory=dict)
     selection_items: dict[str, int] = field(default_factory=dict)
     temporary_line_items: list[int] = field(default_factory=list)
+    pending_line_item: int | None = None
     axis_items: list[int] = field(default_factory=list)
+    zone_annotation_items: list[int] = field(default_factory=list)
     source_handle_items: dict[str, list[int]] = field(default_factory=dict)
     item_to_component: dict[int, str] = field(default_factory=dict)
     item_to_candidate_point: dict[int, str] = field(default_factory=dict)
@@ -159,7 +216,9 @@ class PreviewScene:
         self.candidate_point_items.clear()
         self.selection_items.clear()
         self.temporary_line_items.clear()
+        self.pending_line_item = None
         self.axis_items.clear()
+        self.zone_annotation_items.clear()
         self.source_handle_items.clear()
         self.item_to_component.clear()
         self.item_to_candidate_point.clear()
@@ -178,6 +237,7 @@ class PreviewScene:
             self.selection_items.clear()
         elif layer == "temporary_overlay":
             self.temporary_line_items.clear()
+            self.pending_line_item = None
         elif layer == "source_geometry":
             self.source_geometry_items.clear()
             self.source_handle_items.clear()
@@ -185,6 +245,8 @@ class PreviewScene:
             self.auxiliary_geometry_items.clear()
         elif layer == "coordinate_axis":
             self.axis_items.clear()
+        elif layer == "zone_annotations":
+            self.zone_annotation_items.clear()
 
 
 class PreviewRenderer:
@@ -194,6 +256,7 @@ class PreviewRenderer:
         "source_geometry",
         "auxiliary_geometry",
         "engineering_members",
+        "zone_annotations",
         "candidate_overlay",
         "selection_overlay",
         "temporary_overlay",
@@ -203,6 +266,7 @@ class PreviewRenderer:
     def __init__(self, canvas: Any, scene: PreviewScene) -> None:
         self.canvas = canvas
         self.scene = scene
+        self.pan_preparation: PreparedPanScene | None = None
 
     @staticmethod
     def _tags(layer: str, extra_tags: Sequence[str]) -> tuple[str, ...]:
@@ -250,6 +314,8 @@ class PreviewRenderer:
         source_handle: str = "",
         overlay_key: str = "",
     ) -> int:
+        if self.pan_preparation is not None:
+            self.pan_preparation.record_item(item_id, layer, component_id)
         if layer == "source_geometry":
             self.scene.source_geometry_items.append(item_id)
         elif layer == "auxiliary_geometry":
@@ -264,8 +330,12 @@ class PreviewRenderer:
             self.scene.selection_items[overlay_key] = item_id
         elif layer == "temporary_overlay":
             self.scene.temporary_line_items.append(item_id)
+            if overlay_key == "pending_line":
+                self.scene.pending_line_item = item_id
         elif layer == "coordinate_axis":
             self.scene.axis_items.append(item_id)
+        elif layer == "zone_annotations":
+            self.scene.zone_annotation_items.append(item_id)
         if source_handle:
             self.scene.source_handle_items.setdefault(source_handle, []).append(
                 item_id
@@ -283,6 +353,8 @@ class PreviewRenderer:
         extra_tags: Sequence[str] = (),
         **options: Any,
     ) -> int:
+        if self.pan_preparation is not None:
+            self.pan_preparation.before_item(layer)
         options["tags"] = self._tags(layer, extra_tags)
         item_id = self.canvas.create_line(*coordinates, **options)
         return self._register(
@@ -304,6 +376,8 @@ class PreviewRenderer:
         extra_tags: Sequence[str] = (),
         **options: Any,
     ) -> int:
+        if self.pan_preparation is not None:
+            self.pan_preparation.before_item(layer)
         options["tags"] = self._tags(layer, extra_tags)
         item_id = self.canvas.create_oval(*coordinates, **options)
         return self._register(
@@ -324,6 +398,8 @@ class PreviewRenderer:
         extra_tags: Sequence[str] = (),
         **options: Any,
     ) -> int:
+        if self.pan_preparation is not None:
+            self.pan_preparation.before_item(layer)
         options["tags"] = self._tags(layer, extra_tags)
         item_id = self.canvas.create_text(*coordinates, **options)
         return self._register(
@@ -342,6 +418,8 @@ class PreviewRenderer:
         extra_tags: Sequence[str] = (),
         **options: Any,
     ) -> int:
+        if self.pan_preparation is not None:
+            self.pan_preparation.before_item(layer)
         options["tags"] = self._tags(layer, extra_tags)
         item_id = self.canvas.create_rectangle(*coordinates, **options)
         return self._register(

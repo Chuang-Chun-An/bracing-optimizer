@@ -1,0 +1,13 @@
+after profile final reading DXF
+after profile final creating Dialog
+after profile final ready
+after profile final warm candidate_canvas
+after profile final warm candidate_tree
+after profile final warm swap
+after profile final warm restore
+after profile final warm cancel
+after profile final candidate_canvas 3
+after profile final candidate_tree 6
+after profile final swap 9
+after profile final restore 12
+after profile final cancel 15

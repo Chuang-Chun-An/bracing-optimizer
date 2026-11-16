@@ -127,6 +127,8 @@ class WalerPlanEditResult:
     changed: bool
     result: dict
     plan: dict
+    paired_results: tuple[tuple[str, dict], ...] = ()
+    pair_baseline: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -850,11 +852,12 @@ class SupportPlanEditing:
 class WalerPlanEditing:
     """Re-evaluate one edited Waler result against project data."""
 
-    def __init__(self, project_data: ProjectDataModel):
+    def __init__(self, project_data: ProjectDataModel, *, project_results=None):
         from .elevation_validation import require_valid_project
         require_valid_project(project_data)
         self.project_data = project_data
         self.inventory = InventoryLookup(project_data.inventory)
+        self.project_results = project_results
 
     def required_length(self, waler_id: str, result=None) -> int | None:
         result = result or {}
@@ -958,6 +961,10 @@ class WalerPlanEditing:
             result.get("result_series"),
             bool(result.get("global_selected", False)),
         )
+        row = next((row for row in self.project_data.walers if str(row.get("WalerID", "")).strip() == waler_id), {})
+        if row.get("SharedLayoutGroup"):
+            from .double_waler_editing import paired_editor_context
+            context = (*context, paired_editor_context(self, str(result_id))[3])
         return WalerPlanEditBaseline(
             result_id=str(result_id),
             identity=identity,
@@ -979,13 +986,20 @@ class WalerPlanEditing:
             return False
         return current == baseline
 
-    def stage_edit(self, result, segments) -> WalerPlanEditResult:
+    def stage_edit(self, result, segments, *, result_id: str | None = None) -> WalerPlanEditResult:
         from .elevation_validation import require_valid_project
         require_valid_project(self.project_data)
         """Stage one Waler edit without mutating the committed result."""
 
         if not isinstance(result, dict):
             raise ValueError("圍令方案資料格式不正確")
+        identifier = str(result.get("waler_id", "")).strip()
+        if any(str(row.get("WalerID", "")).strip() == identifier and row.get("SharedLayoutGroup")
+               for row in self.project_data.walers):
+            from .double_waler_editing import stage_paired_waler_edit
+            if result_id is None:
+                raise ValueError("雙圍令 Editor 缺少確切歷史方案身分。")
+            return stage_paired_waler_edit(self, result_id, result, segments)
         base_plan = result.get("selected_plan") or {}
         if not isinstance(base_plan, dict):
             raise ValueError("圍令方案資料格式不正確")

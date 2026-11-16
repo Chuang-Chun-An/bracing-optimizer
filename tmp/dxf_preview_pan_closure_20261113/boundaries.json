@@ -1,0 +1,21 @@
+{
+  "group": "boundaries",
+  "modules": [
+    "test_dxf_module_boundaries",
+    "test_presentation_module_boundaries"
+  ],
+  "run": 16,
+  "failures": [],
+  "errors": [
+    [
+      "test_repository_uses_owner_modules_instead_of_package_root (test_dxf_module_boundaries.DXFModuleBoundaryTests.test_repository_uses_owner_modules_instead_of_package_root)",
+      "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_dxf_module_boundaries.py\", line 134, in test_repository_uses_owner_modules_instead_of_package_root\n    tree = ast.parse(path.read_text(encoding=\"utf-8\"))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\ast.py\", line 52, in parse\n    return compile(source, filename, mode, flags,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<unknown>\", line 1\n    ﻿import logging,json\n    ^\nSyntaxError: invalid non-printable character U+FEFF\n"
+    ]
+  ],
+  "skipped": [],
+  "seconds": 45.34473959999741,
+  "test_hashes": {
+    "test_dxf_module_boundaries": "d51c7e8dd6216eaa071fa6b0442e31654b3ae8b5a376c89057fa94b15b61db6a",
+    "test_presentation_module_boundaries": "91ea80f03a3130f79cc8287243f83266e181957cc65b38567992002fd8849376"
+  }
+}

@@ -1,0 +1,183 @@
+--- before/dxf_import/dialog.py
++++ after/dxf_import/dialog.py
+@@ -581,6 +581,7 @@
+         ] = []
+         self._error_source_hit_index_stamp: ErrorSourceHitIndexStamp | None = None
+         self._preview_render_generation = 0
++        self._preview_visibility_pending: tuple[Any, object] | None = None
+         self._preview_scene_revision = -1
+         self._preview_source_geometry_signature: tuple[Any, ...] | None = None
+         self._pending_source_style_handles: set[str] = set()
+@@ -1854,6 +1855,8 @@
+         self.preview_transform = None
+         self.preview_scene = PreviewScene()
+         self.preview_renderer = PreviewRenderer(self.canvas, self.preview_scene)
++        if getattr(self, "_preview_visibility_pending", None) is not None:
++            self._mark_preview_visibility_pending()
+         self._draw_preview()
+ 
+     def _open_preview_window(self) -> None:
+@@ -2045,11 +2048,7 @@
+             return
+         self.preview_elevation_filter = choice
+         self._refresh_preview_elevation_options()
+-        self._invalidate_error_source_hit_index()
+-        self._update_source_layer_visibility()
+-        scheduler = getattr(self, "render_scheduler", None)
+-        if scheduler is not None:
+-            scheduler.request(RenderDirty.COMPONENT_LAYER | RenderDirty.TEMP_LINE)
++        self._request_preview_visibility_update(RenderDirty.COMPONENT_LAYER | RenderDirty.TEMP_LINE)
+ 
+     def _refresh_preview_visibility_summary(self) -> None:
+         """Derive the label from the canonical role variables, never the scene."""
+@@ -6932,6 +6931,8 @@
+         )
+ 
+     def _ensure_error_source_hit_index_current(self) -> bool:
++        if not self._ensure_preview_visibility_current():
++            return False
+         current_stamp = self._current_error_source_hit_index_stamp()
+         if getattr(self, "_error_source_hit_index_stamp", None) != current_stamp:
+             self._rebuild_error_source_hit_index()
+@@ -6952,6 +6953,8 @@
+         return tuple(dict.fromkeys(hits))
+ 
+     def _pending_endpoint_hits(self, point: Point) -> tuple[str, ...]:
++        if not self._ensure_preview_visibility_current():
++            return ()
+         component_id = self.selection_state.selected_component_id
+         if not component_id:
+             return ()
+@@ -6971,8 +6974,10 @@
+ 
+     def _on_canvas_click(self, event: Any) -> None:
+         pan = getattr(self, "_pan_gesture", None)
+-        if pan is not None and pan.target is not None:
+-            self.render_scheduler.flush()
++        if not self._ensure_preview_visibility_current(
++            flush_pending=pan is not None and pan.target is not None,
++        ):
++            return
+         canvas_point = (float(event.x), float(event.y))
+         if self.selection_state.mode == "idle":
+             endpoint_hits = self._pending_endpoint_hits(canvas_point)
+@@ -7048,6 +7053,8 @@
+         self._draw_preview()
+ 
+     def _on_canvas_motion(self, event: Any) -> None:
++        if not self._ensure_preview_visibility_current():
++            return
+         pan = getattr(self, "_pan_gesture", None)
+         if pan is not None and pan.active:
+             return
+@@ -7131,7 +7138,8 @@
+ 
+     def _start_canvas_pan(self, event: Any) -> None:
+         started = time.perf_counter()
+-        self.render_scheduler.flush()
++        if not self._ensure_preview_visibility_current(flush_pending=True):
++            return
+         if self.preview_view_bounds is not None:
+             pan = getattr(self, "_pan_gesture", None)
+             if pan is None:
+@@ -7620,6 +7628,8 @@
+         self.window.after_idle(finish_if_outside)
+ 
+     def _flush_render_updates(self, dirty: RenderDirty) -> None:
++        visibility = getattr(self, "_preview_visibility_pending", None)
++        render_generation = getattr(self, "_preview_render_generation", 0)
+         detail_refreshed = getattr(self, "_selection_detail_refreshed", None)
+         local = bool(getattr(self, "_preview_local_pending", False))
+         kind = self._preview_local_kind(dirty) if local else ""
+@@ -7654,6 +7664,7 @@
+             # Repair a partial overlay/hit/index update once using the existing
+             # authoritative renderer. Failure of that rebuild remains observable.
+             self._flush_preview_render_updates(dirty | RenderDirty.FULL_SCENE)
++        self._finish_preview_visibility_update(visibility, dirty, render_generation)
+ 
+     def _flush_preview_render_updates(
+         self, dirty: RenderDirty, *, preserve_layer_order: bool = False,
+@@ -9118,10 +9129,80 @@
+         """Project one role-toggle snapshot without changing Review truth."""
+ 
+         self._refresh_preview_visibility_summary()
+-        self._update_source_layer_visibility()
++        self._request_preview_visibility_update(RenderDirty.COMPONENT_LAYER)
++
++    def _mark_preview_visibility_pending(self) -> None:
++        # A fresh token is the request generation; it holds no filter/model copy.
++        self._preview_visibility_pending = (getattr(self, "canvas", None), object())
++        self._invalidate_error_source_hit_index()
++
++    def _request_preview_visibility_update(self, dirty: RenderDirty) -> None:
+         scheduler = getattr(self, "render_scheduler", None)
+-        if scheduler is not None:
+-            scheduler.request(RenderDirty.COMPONENT_LAYER)
++        if scheduler is None:
++            self._update_source_layer_visibility()
++            return
++        self._mark_preview_visibility_pending()
++        # Hide only stale hover graphics; preserve selection, tree hover and drafts.
++        state = getattr(self, "selection_state", None)
++        if state is not None and (state.hovered_component_id or state.hovered_candidate_point_id):
++            try:
++                for key in ("hovered_component", "hovered_candidate", "candidate_tooltip",
++                            "component_tooltip_bg", "component_tooltip"):
++                    item = self.preview_scene.selection_items.get(key)
++                    if item:
++                        self.canvas.itemconfigure(item, state="hidden")
++                self._set_preview_cursor("crosshair")
++            except self.tk.TclError:
++                pass
++        scheduler.request(dirty)
++        # Read the scheduler's actual normalized/coalesced work. An injected view
++        # without that contract retains direct projection; it never skips work.
++        effective = getattr(scheduler, "dirty", RenderDirty.NONE)
++        if not isinstance(effective, RenderDirty) or not effective & RenderDirty.FULL_SCENE:
++            self._update_source_layer_visibility()
++
++    def _ensure_preview_visibility_current(self, *, flush_pending: bool = False) -> bool:
++        """One interaction boundary for filter adoption, including lazy queries."""
++        pending = getattr(self, "_preview_visibility_pending", None)
++        scheduler = getattr(self, "render_scheduler", None)
++        if pending is not None:
++            if (pending[0] is not getattr(self, "canvas", None)
++                    or not self._preview_canvas_is_displayable()
++                    or scheduler is None or scheduler._closed or scheduler._drawing
++                    or not scheduler.dirty):
++                return False
++            flush_pending = True
++        if flush_pending:
++            try:
++                scheduler.flush()
++            except Exception:
++                # The failed render remains unadopted. Do not retry it here or
++                # mutate a draft using the last scene; normal redraw can recover.
++                if pending is not None:
++                    return False
++                raise
++        return getattr(self, "_preview_visibility_pending", None) is None
++
++    def _finish_preview_visibility_update(
++        self, pending: tuple[Any, object] | None, dirty: RenderDirty, render_generation: int,
++    ) -> None:
++        if (pending is None or pending is not getattr(self, "_preview_visibility_pending", None)
++                or pending[0] is not getattr(self, "canvas", None)
++                or not dirty & (RenderDirty.FULL_SCENE | RenderDirty.COMPONENT_LAYER)
++                or not self._preview_canvas_is_displayable()
++                or self.preview_transform is None):
++            return
++        if dirty & RenderDirty.FULL_SCENE:
++            coverage = getattr(self, "_pan_coverage", None)
++            if (self._preview_render_generation <= render_generation
++                    or coverage is None or not coverage.ready):
++                return
++        else:
++            # Partial member rendering has finished; only the affected error
++            # index needs new visibility evidence. Candidate/pending stay intact.
++            self._rebuild_error_source_hit_index()
++        if pending is self._preview_visibility_pending and pending[0] is self.canvas:
++            self._preview_visibility_pending = None
+ 
+     def _update_source_layer_visibility(self) -> None:
+         self._invalidate_error_source_hit_index()

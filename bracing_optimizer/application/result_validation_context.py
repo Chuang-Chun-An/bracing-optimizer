@@ -47,7 +47,7 @@ class CurrentResultContext:
         if duplicates:
             raise ResultContextUnavailable("；".join(duplicates))
         if not shared:
-            raise ResultContextUnavailable(f"{identifier} 的雙路成員數量或高程不符合共同契約。")
+            raise ResultContextUnavailable(f"{identifier} 的雙路成員數量、分區或高程不符合共同契約。")
 
     def _traced(self, identifiers: set[str]) -> None:
         state = self.data.engineering_constraint_sources
@@ -70,6 +70,9 @@ class CurrentResultContext:
         group = str(row.get("SharedLayoutGroup", "") or "").strip()
         rows = [item for item in self.data.struts if group and str(item.get("SharedLayoutGroup", "") or "").strip() == group] if group else [row]
         ids = {str(item.get("StrutID", "")).strip() for item in rows}
+        from .support_design_settings import design_readiness_issues
+        if issues := design_readiness_issues(self.data, rows):
+            raise ResultContextUnavailable("；".join(issues))
         for key in ids:
             self._eligibility("struts", key)
         self._traced(ids)
@@ -82,6 +85,10 @@ class CurrentResultContext:
     @_context_errors
     def waler(self, identifier: str):
         self._eligibility("walers", identifier)
+        from bracing_optimizer.domain.member_design import MemberDesignSettings, resolve_member_design
+        if isinstance(self.data.support_design_settings, MemberDesignSettings):
+            if reason := resolve_member_design(self.data.support_design_settings, "waler", identifier).readiness_reason:
+                raise ResultContextUnavailable(f"圍令 {identifier}：{reason}")
         struts = [row for row in self.data.struts if identifier in {str(row.get(field, "") or "").strip() for field in ("FromWaler", "ToWaler")}]
         braces = [row for row in self.data.braces if identifier in {str(row.get(field, "") or "").strip() for field in ("FromWaler", "ToWaler")}]
         for table, rows in (("struts", struts), ("braces", braces)):

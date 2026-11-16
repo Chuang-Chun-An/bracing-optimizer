@@ -1,3 +1,4 @@
+from tests.dxf_waler_fixtures import add_waler_face
 import copy
 import json
 import shutil
@@ -116,6 +117,149 @@ class FakeVariable:
 
     def set(self, value):
         self.value = value
+
+
+class DxfLayerPreselectionWorkflowTests(unittest.TestCase):
+    """Exercise real initialization, refresh, Pause and Resume without preview IO."""
+
+    def setUp(self):
+        import tkinter as tk
+
+        try:
+            self.root = tk.Tk()
+        except tk.TclError as exc:
+            self.skipTest(f"Tk display unavailable: {exc}")
+        self.root.withdraw()
+        self.addCleanup(self.destroy_root)
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.source = Path(temporary.name) / "new-case.dxf"
+        document = ezdxf.new("R2018")
+        for layer in ("圍令", "支撐", "圍令背填"):
+            document.layers.add(layer)
+        model = document.modelspace()
+        for y in (-350, 10000):
+            hatch = model.add_hatch(dxfattribs={"layer": "圍令"})
+            hatch.paths.add_polyline_path(
+                ((0, y), (10000, y), (10000, y + 350), (0, y + 350)),
+                is_closed=True,
+            )
+        model.add_lwpolyline(
+            ((4800, 0), (5200, 0), (5200, 10000), (4800, 10000)),
+            close=True, dxfattribs={"layer": "支撐"},
+        )
+        model.add_line((15000, 0), (15000, 3000), dxfattribs={"layer": "圍令背填"})
+        document.saveas(self.source)
+        for method, options in (
+            ("_load_ui_state", {"return_value": {}}),
+            ("_save_ui_state", {}),
+            ("_open_preview_window", {}),
+        ):
+            patcher = patch.object(DXFImportDialog, method, **options)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        error_patcher = patch("tkinter.messagebox.showerror", side_effect=AssertionError("Unexpected conversion error"))
+        error_patcher.start()
+        self.addCleanup(error_patcher.stop)
+
+    def destroy_root(self):
+        for timer in self.root.tk.call("after", "info"):
+            # Child widgets own their registered Tcl commands; let their
+            # destroy() delete them after cancelling the pending timer only.
+            self.root.tk.call("after", "cancel", timer)
+        self.root.destroy()
+
+    def dialog(self, **kwargs):
+        dialog = DXFImportDialog(self.root, self.source, cad_event_watcher=Mock(), **kwargs)
+        dialog.window.withdraw()
+        return dialog
+
+    def test_real_initialization_uses_partial_saved_legacy_and_restore_gate(self):
+        cases = (
+            ({}, "圍令（第一層）"),
+            ({"initial_state": {"layer_classification": {"圍令背填": "ignore"}}}, "忽略"),
+            ({"initial_state": {"layer_assignments": [
+                {"layer_name": "圍令背填", "layer_type": "auxiliary"},
+            ]}}, "輔助線"),
+            ({"initial_state": {
+                "source_path": "different-source.dxf",
+                "layer_classification": {"圍令背填": "auxiliary"},
+            }}, "圍令（第一層）"),
+            ({"initial_state": {"layer_classification": {"圍令背填": "auxiliary"}},
+              "restore_saved_layer_classification": False}, "圍令（第一層）"),
+        )
+        for kwargs, expected in cases:
+            with self.subTest(kwargs=kwargs):
+                dialog = self.dialog(**kwargs)
+                self.assertEqual(dialog.layer_use_vars["圍令背填"].get(), expected)
+                self.assertEqual(dialog.layer_use_vars["圍令"].get(), "圍令（第一層）")
+                self.assertEqual(dialog.layer_use_vars["支撐"].get(), "支撐")
+                dialog.window.destroy()
+
+    def test_manual_choices_survive_actual_refresh_and_re_recognition(self):
+        dialog = self.dialog()
+        self.assertEqual(dialog.layer_use_vars["圍令背填"].get(), "圍令（第一層）")
+        with patch("dxf_import.dialog.infer_layer_usage", side_effect=AssertionError("Re-inference after initialization")) as inference:
+            for label, usage in (("輔助線", "auxiliary"), ("忽略", "ignore"), ("圍令（第二層）", "waler_secondary")):
+                with self.subTest(usage=usage):
+                    dialog.layer_use_vars["圍令背填"].set(label)
+                    dialog._perform_conversion()
+                    dialog._refresh_result_views()
+                    dialog._perform_conversion()
+                    self.assertEqual(dialog.layer_use_vars["圍令背填"].get(), label)
+                    self.assertEqual(dialog.world_result.layer_classification["圍令背填"], usage)
+            inference.assert_not_called()
+
+    def test_known_template_initialization_and_conversion_ignore_unlisted_layers(self):
+        self.source = self.source.rename(self.source.with_name("Y29_test.dxf"))
+        with patch("dxf_import.dialog.infer_layer_usage", side_effect=AssertionError("Template must skip inference")) as inference:
+            dialog = self.dialog()
+            self.assertEqual(dialog.layer_use_vars["圍令"].get(), "圍令（第一層）")
+            self.assertEqual(dialog.layer_use_vars["支撐"].get(), "支撐")
+            self.assertEqual(dialog.layer_use_vars["圍令背填"].get(), "忽略")
+            dialog._perform_conversion()
+            self.assertEqual(dialog.world_result.layer_classification["圍令背填"], "ignore")
+            dialog.layer_use_vars["圍令背填"].set("輔助線")
+            dialog._perform_conversion()
+            self.assertEqual(dialog.world_result.layer_classification["圍令背填"], "auxiliary")
+            inference.assert_not_called()
+
+    def test_manual_choices_roundtrip_pause_json_disk_and_cached_resume(self):
+        for label, usage in (("輔助線", "auxiliary"), ("忽略", "ignore"), ("圍令（第二層）", "waler_secondary")):
+            with self.subTest(usage=usage):
+                dialog = self.dialog()
+                dialog._perform_conversion()
+                baseline_keys = set(dialog._build_review_state())
+                dialog.layer_use_vars["圍令背填"].set(label)
+                dialog._perform_conversion()
+                cached_world = dialog.world_result
+                expected = dict(dialog._current_layer_roles())
+                dialog._pause()
+                self.assertEqual(dialog.dialog_action, "pause")
+                state = json.loads(json.dumps(dialog.review_state))
+                self.assertEqual(set(state), baseline_keys)
+                self.assertEqual(state["review_state_version"], 2)
+                self.assertEqual(state["layer_classification"], expected)
+                self.assertEqual(
+                    {item["layer_name"]: item["layer_type"] for item in state["layer_assignments"]}, expected,
+                )
+                for cache in (None, cached_world):
+                    with patch("dxf_import.dialog.infer_layer_usage") as inference:
+                        restored = self.dialog(initial_state=state, resume_review=True, initial_world_result=cache)
+                        inference.assert_not_called()
+                    if cache is not None:
+                        # Dialog initialization may rebuild projections while
+                        # replaying saved decisions, so verify cache contents.
+                        self.assertIsNotNone(restored.world_result)
+                        self.assertEqual(restored.world_result.layer_classification, expected)
+                        self.assertEqual(restored.world_result.source_fingerprint, cached_world.source_fingerprint)
+                    else:
+                        self.assertIsNone(restored.world_result)
+                    self.assertEqual(restored.layer_use_vars["圍令背填"].get(), label)
+                    restored._perform_conversion()
+                    self.assertEqual(restored.world_result.layer_classification, expected)
+                    self.assertEqual(restored._build_review_state()["layer_classification"]["圍令背填"], usage)
+                    restored.window.destroy()
 
 
 class DxfReviewWorkflowTests(unittest.TestCase):
@@ -480,8 +624,8 @@ class DxfReviewWorkflowTests(unittest.TestCase):
         document.layers.add("STRUT")
         document.layers.add("BRACE")
         model = document.modelspace()
-        model.add_line((0.0, -500.0), (0.0, 500.0), dxfattribs={"layer": "WALER"})
-        model.add_line((2000.0, -500.0), (2000.0, 500.0), dxfattribs={"layer": "WALER"})
+        add_waler_face(model, (0.0, -500.0), (0.0, 500.0), offset=(-350, 0), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (2000.0, -500.0), (2000.0, 500.0), offset=(350, 0), dxfattribs={'layer': 'WALER'})
         model.add_line((500.0, 0.0), (1500.0, 0.0), dxfattribs={"layer": "BRACE"})
         document.saveas(source)
         roles = {"WALER": "waler", "STRUT": "strut", "BRACE": "brace"}
@@ -975,7 +1119,7 @@ class DxfReviewWorkflowTests(unittest.TestCase):
             source_file_fingerprint(managed_path),
             source_file_fingerprint(candidate),
         )
-        self.assertEqual(saved["schema_version"], 5)
+        self.assertEqual(saved["schema_version"], 6)
         self.assertEqual(
             saved["dxf_import_state"]["review_state_version"],
             2,
@@ -1650,6 +1794,189 @@ class DxfWorkflowPersistenceTests(unittest.TestCase):
             dxf_workflow_status_from_payload(self.payload()),
             DxfWorkflowStatus.NONE,
         )
+
+
+class FinalizationDiagnosticWorkflowTests(unittest.TestCase):
+    """Exercise the real importer, shared repair transaction and durable replay."""
+
+    def setUp(self):
+        from tests.test_dxf_waler_engineering_line_repair import _write_natural_dxf
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.source = Path(self.directory.name) / "finalization.dxf"
+        _write_natural_dxf(self.source)
+        self.roles = {"WALER": "waler", "STRUT": "strut"}
+
+    def workflow(self, **kwargs):
+        flow = DXFReviewWorkflow(DXFImporter(self.source).read(), self.source, **kwargs)
+        flow.recognize(self.roles)
+        return flow
+
+    @staticmethod
+    def target(flow):
+        return next(w for w in flow.world_result.walers if w.world_start[1] == 175.0)
+
+    def plan(self, flow, kind="manual_candidate_points"):
+        target = self.target(flow)
+        if kind == "cad_manual":
+            start, end, _mutation = flow.add_cad_candidate_line(
+                target.id, target.world_start, target.world_end,
+            )
+        else:
+            start, end = target.selected_start_point_id, target.selected_end_point_id
+        before = self.committed(flow)
+        plan = flow.plan_waler_engineering_line_repair(target.id, start, end, kind)
+        self.assertEqual(self.committed(flow), before)
+        return plan
+
+    @staticmethod
+    def committed(flow):
+        return (
+            flow.world_result, flow.result, flow.problem_records, flow.review_items,
+            dict(flow.review_confirmations), copy.deepcopy(flow.candidate_point_store.__dict__),
+            flow.revision,
+        )
+
+    def assert_current(self, flow):
+        from dxf_import.validation import build_review_items
+        self.assertEqual(self.target(flow).engineering_line_authority, "manual_repair")
+        self.assertFalse(any(m.role == "strut" and m.code == "WALER_CONTACT_FINALIZE_FAILED"
+                             for m in flow.world_result.messages))
+        self.assertFalse(any(r.code == "WALER_CONTACT_FINALIZE_FAILED" for r in flow.problem_records))
+        self.assertEqual(flow.problem_records, build_problem_records(flow.result, flow.importer.tolerances))
+        self.assertEqual(flow.review_items, build_review_items(flow.result, flow.problem_records))
+
+    def test_point_cad_and_readoption_commit_the_same_current_diagnostics(self):
+        outcomes = []
+        for kind in ("manual_candidate_points", "cad_manual"):
+            flow = self.workflow()
+            plan = self.plan(flow, kind)
+            flow.commit_waler_engineering_line_repair(plan)
+            self.assert_current(flow)
+            self.assertTrue(flow.result.can_import)
+            outcomes.append(tuple((s.world_start, s.world_end, s.from_waler, s.to_waler)
+                                  for s in flow.world_result.struts))
+            second = self.plan(flow, kind)
+            flow.commit_waler_engineering_line_repair(second)
+            self.assert_current(flow)
+        self.assertEqual(outcomes[0], outcomes[1])
+
+    def test_complete_invalid_and_ambiguous_old_provenance_commit_atomically(self):
+        from dxf_import.source_exclusion import capture_manual_overrides, replay_manual_overrides
+        for ambiguous in (False, True):
+            flow = self.workflow()
+            world = flow.world_result
+            if ambiguous:
+                old = next(m for m in world.messages if m.role == "strut"
+                           and m.code == "WALER_CONTACT_FINALIZE_FAILED")
+                retained = replace(old, source_handles=tuple(h for s in world.struts for h in s.source_handles))
+                world = replace(world, messages=tuple(retained if m is old else m for m in world.messages))
+            else:
+                world = replace(world, walers=tuple(
+                    replace(w, contact_face_state="provisional") if w.world_start[1] == 3000.0 else w
+                    for w in world.walers
+                ))
+            flow.world_result = world
+            flow._rebuild_derived_state()
+            plan = self.plan(flow)
+            flow.commit_waler_engineering_line_repair(plan)
+            self.assertFalse(flow.result.can_import)
+            self.assertEqual(self.target(flow).engineering_line_authority, "manual_repair")
+            if ambiguous:
+                self.assertTrue(any(m is retained for m in flow.world_result.messages))
+                self.assertEqual(sum(m.code == "WALER_CONTACT_FINALIZE_FAILED" and m.role == "strut"
+                                     for m in flow.world_result.messages), 1)
+            else:
+                self.assert_current(flow)
+                self.assertIn("WALER_CONTACT_FACE_UNRESOLVED", {m.code for m in flow.world_result.messages})
+            replayed, _report = replay_manual_overrides(world, capture_manual_overrides(flow.world_result))
+            self.assertFalse(replayed.can_import)
+            self.assertEqual(self.target(SimpleNamespace(world_result=replayed)).engineering_line_authority,
+                             "manual_repair")
+            if ambiguous:
+                self.assertIn(retained, replayed.messages)
+            else:
+                self.assertFalse(any(m.role == "strut" and m.code == "WALER_CONTACT_FINALIZE_FAILED"
+                                     for m in replayed.messages))
+                self.assertIn("WALER_CONTACT_FACE_UNRESOLVED", {m.code for m in replayed.messages})
+
+    def test_incomplete_third_member_rolls_back_every_committed_field(self):
+        import dxf_import.waler_engineering_line_repair as repair
+        for failure in (None, "exception", "inconsistent", "partial"):
+            flow = self.workflow()
+            third = replace(flow.world_result.struts[0], id="S3", source_handles=("THIRD",))
+            old = next(m for m in flow.world_result.messages
+                       if m.role == "strut" and m.code == "WALER_CONTACT_FINALIZE_FAILED")
+            third_failure = replace(old, source_handles=third.source_handles)
+            flow.world_result = replace(
+                flow.world_result, struts=(*flow.world_result.struts, third),
+                messages=(*flow.world_result.messages, third_failure),
+            )
+            flow._rebuild_derived_state()
+            before = self.committed(flow)
+            assess = repair._assess_current_member
+            completed = []
+            def incomplete(*args):
+                if args[1].id == "S3":
+                    if failure == "exception":
+                        raise RuntimeError("incomplete third member")
+                    if failure == "inconsistent":
+                        return repair._CurrentMemberAssessment(("strut", ("WRONG",)), ())
+                    if failure == "partial":
+                        return repair._CurrentMemberAssessment(("strut", ("THIRD",)), None)
+                    return None
+                result = assess(*args)
+                completed.append(result.key)
+                return result
+            with patch.object(repair, "_assess_current_member", side_effect=incomplete):
+                with self.assertRaises((DXFImportError, RuntimeError)):
+                    self.plan(flow)
+            self.assertEqual(len(completed), 2)
+            self.assertEqual(self.committed(flow), before)
+            self.assertIn(third_failure, flow.world_result.messages)
+
+    def test_stale_commit_and_projection_failure_leave_complete_old_state(self):
+        flow = self.workflow()
+        plan = self.plan(flow)
+        before = self.committed(flow)
+        with patch("dxf_import.review_workflow.build_problem_records", side_effect=RuntimeError("projection")):
+            with self.assertRaises(RuntimeError):
+                flow.commit_waler_engineering_line_repair(plan)
+        self.assertEqual(self.committed(flow), before)
+        flow.revision += 1
+        before = self.committed(flow)
+        with self.assertRaises(DXFImportError):
+            flow.commit_waler_engineering_line_repair(plan)
+        self.assertEqual(self.committed(flow), before)
+
+    def test_replay_resume_and_exact_source_restore_use_current_assessment(self):
+        from dxf_import.source_exclusion import capture_manual_overrides, replay_manual_overrides
+        flow = self.workflow()
+        flow.commit_waler_engineering_line_repair(self.plan(flow))
+        self.assert_current(flow)
+        fresh = self.workflow().world_result
+        replayed, _report = replay_manual_overrides(fresh, capture_manual_overrides(flow.world_result))
+        self.assertFalse(any(m.role == "strut" and m.code == "WALER_CONTACT_FINALIZE_FAILED"
+                             for m in replayed.messages))
+        self.assertTrue(replayed.can_import)
+        saved = flow.serialize_review_state(layer_roles=self.roles)
+        for cache in (None, flow.world_result):
+            resumed = self.workflow(initial_state=saved, resume_review=True, initial_world_result=cache)
+            self.assert_current(resumed)
+            self.assertTrue(resumed.result.can_import)
+        target = self.target(flow)
+        item = flow.review_item_for_member(target.id)
+        exclusion, restoring, _identity = flow.plan_source_exclusion_for_item(item)
+        self.assertFalse(restoring)
+        flow.commit_source_exclusion_plan(exclusion)
+        self.assertFalse(any(w.source_handles == target.source_handles for w in flow.world_result.walers))
+        item = next(i for i in flow.review_items
+                    if i.status == "excluded" and i.source_handles == target.source_handles)
+        restore, restoring, _identity = flow.plan_source_exclusion_for_item(item)
+        self.assertTrue(restoring)
+        flow.commit_source_exclusion_plan(restore)
+        self.assert_current(flow)
+        self.assertTrue(flow.result.can_import)
 
 
 if __name__ == "__main__":

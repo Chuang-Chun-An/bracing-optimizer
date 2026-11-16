@@ -1,0 +1,10 @@
+{
+  "parsed": 2383,
+  "issues": [
+    {
+      "path": "tmp/reduce_dxf_preview_selection_b2/tcl/tix8.4.3/pref/WmDefault.py",
+      "error": "inconsistent use of tabs and spaces in indentation (<unknown>, line 86)",
+      "line": 86
+    }
+  ]
+}

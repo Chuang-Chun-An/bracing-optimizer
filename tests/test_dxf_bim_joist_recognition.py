@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from tests.dxf_waler_fixtures import add_waler_face
+
 from collections import Counter
 import unittest
 from dataclasses import replace
@@ -268,8 +270,8 @@ class BIMJoistRecognitionTests(unittest.TestCase):
         for layer in ("WALER", "STRUT", "BEAM"):
             document.layers.add(layer)
         model = document.modelspace()
-        model.add_line((0.0, 0.0), (1000.0, 0.0), dxfattribs={"layer": "WALER"})
-        model.add_line((0.0, 1000.0), (1000.0, 1000.0), dxfattribs={"layer": "WALER"})
+        add_waler_face(model, (0.0, 0.0), (1000.0, 0.0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (0.0, 1000.0), (1000.0, 1000.0), offset=(0, 350), dxfattribs={'layer': 'WALER'})
         model.add_line((500.0, 0.0), (500.0, 1000.0), dxfattribs={"layer": "STRUT"})
         block = document.blocks.new("LEGACY_BEAM_ROOT")
         block.add_line((100.0, 500.0), (900.0, 500.0))
@@ -296,8 +298,8 @@ class BIMJoistRecognitionTests(unittest.TestCase):
             for layer in ("WALER", "STRUT", "COLUMN", "BEAM"):
                 document.layers.add(layer)
             model = document.modelspace()
-            model.add_line((0.0, -1000.0), (3500.0, -1000.0), dxfattribs={"layer": "WALER"})
-            model.add_line((0.0, 2000.0), (3500.0, 2000.0), dxfattribs={"layer": "WALER"})
+            add_waler_face(model, (0.0, -1000.0), (3500.0, -1000.0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+            add_waler_face(model, (0.0, 2000.0), (3500.0, 2000.0), offset=(0, 350), dxfattribs={'layer': 'WALER'})
             for x in (500.0, 2500.0):
                 model.add_line((x, -1000.0), (x, 2000.0), dxfattribs={"layer": "STRUT"})
                 model.add_line((x - 50.0, 309.0), (x + 50.0, 309.0), dxfattribs={"layer": "COLUMN"})
@@ -338,8 +340,8 @@ class BIMJoistRecognitionTests(unittest.TestCase):
         for layer in ("WALER", "STRUT", "COLUMN", "BEAM"):
             document.layers.add(layer)
         model = document.modelspace()
-        model.add_line((0.0, 0.0), (1000.0, 0.0), dxfattribs={"layer": "WALER"})
-        model.add_line((0.0, 1000.0), (1000.0, 1000.0), dxfattribs={"layer": "WALER"})
+        add_waler_face(model, (0.0, 0.0), (1000.0, 0.0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (0.0, 1000.0), (1000.0, 1000.0), offset=(0, 350), dxfattribs={'layer': 'WALER'})
         model.add_line((500.0, 0.0), (500.0, 1000.0), dxfattribs={"layer": "STRUT"})
         model.add_line((450.0, 500.0), (550.0, 500.0), dxfattribs={"layer": "COLUMN"})
         block = document.blocks.new("BEAM_ROOT")

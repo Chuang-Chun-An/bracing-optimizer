@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import FrozenInstanceError, dataclass, replace
+import json
 import math
 from pathlib import Path
 import unittest
@@ -44,6 +45,9 @@ from dxf_import.recognition import (
 from dxf_import.validation import build_problem_records, build_review_items
 from dxf_import.waler_engineering_line_repair import (
     formalize_waler_engineering_line,
+)
+from dxf_import.waler_block_line_suppression import (
+    AUTO_SUPPRESSED_BY_WALER_BLOCK_GEOMETRY, segments_equivalent,
 )
 from dxf_import.waler_contact_face import (
     BraceTerminalStatus,
@@ -2186,14 +2190,39 @@ class WalerWidthFixtureCharacterizationTests(unittest.TestCase):
 
         for fixture, expected_rows in WALER_WIDTH_CHARACTERIZATION.items():
             result = self.results[fixture]
+            # CA2 is the complete physical lower edge of C90.  It now remains
+            # source evidence instead of an additional zero-width Waler.
+            duplicate_boundaries = {"CA2": "C90"} if fixture == "Y05" else {}
+            rejected_single_lines = {"C72"} if fixture == "Y05" else set()
             actual_by_handle = {
                 waler.source_handles[0]: waler
                 for waler in result.walers
                 if len(waler.source_handles) == 1
             }
-            self.assertEqual(set(actual_by_handle), set(expected_rows))
+            self.assertEqual(set(actual_by_handle) | set(duplicate_boundaries) | rejected_single_lines, set(expected_rows))
+            self.assertTrue(set(actual_by_handle).isdisjoint(duplicate_boundaries))
             for handle, row in expected_rows.items():
                 legacy_width, new_width, legacy_material, new_material, gate_applies = row
+                if handle in rejected_single_lines:
+                    self.assertNotIn(handle, actual_by_handle)
+                    self.assertEqual(row, (0.0, 0.0, "", "", False))
+                    self.assertTrue(any(message.code == "WALER_LOOSE_UNPAIRED_SOURCE"
+                                        and message.source_handles == (handle,) for message in result.messages))
+                    continue
+                if handle in duplicate_boundaries:
+                    root = duplicate_boundaries[handle]
+                    self.assertEqual(row, (0.0, 0.0, "", "", False))
+                    trace, = (item for item in result.entity_debug if item.handle == handle
+                              and AUTO_SUPPRESSED_BY_WALER_BLOCK_GEOMETRY in item.detail)
+                    matches = json.loads(trace.detail.split("; ")[-1])
+                    self.assertEqual([match["matched_root"] for match in matches], [[root]])
+                    self.assertTrue(all(match["containment"] and match["geometry_equivalence"] for match in matches))
+                    raw, = (geometry for geometry in result.source_geometry if geometry.source_handle == handle)
+                    self.assertEqual(raw.source_entity_type, "LINE")
+                    self.assertTrue(any(segments_equivalent(tuple(raw.points), segment)
+                                        for geometry in result.source_geometry if geometry.source_handle == root
+                                        for segment in zip(geometry.points, geometry.points[1:])))
+                    continue
                 waler = actual_by_handle[handle]
                 with self.subTest(fixture=fixture, handle=handle):
                     self.assertAlmostEqual(
@@ -2524,11 +2553,14 @@ class Y29WalerOverlapRegressionTests(unittest.TestCase):
             "EndY",
             "material_spec",
             "Remark",
+            "SharedLayoutGroup",
         }
 
         self.assertEqual(set(competing_side_formal.to_project_row()), expected_keys)
         self.assertEqual(set(formal.to_project_row()), expected_keys)
         self.assertNotIn("contact_face_state", competing_side_formal.to_project_row())
+        self.assertEqual(competing_side_formal.to_project_row()["SharedLayoutGroup"], "")
+        self.assertEqual(formal.to_project_row()["SharedLayoutGroup"], "")
 
     def test_debug_snapshot_serializes_state_and_legacy_waler_defaults_safely(self):
         waler = self._waler_by_source(self.result, "69C")
@@ -2883,11 +2915,11 @@ class Y05WalerContactCharacterizationTests(unittest.TestCase):
         )
         self.assertAlmostEqual(outcome.facts[0].source_width, 350.0, places=3)
 
-    def test_w7_and_w12_keep_distinct_source_identities(self):
-        by_id = {waler.id: waler for waler in self.result.walers}
-        self.assertEqual(by_id["W7"].source_handles, ("C86",))
-        self.assertEqual(by_id["W12"].source_handles, ("C97",))
-        self.assertNotEqual(by_id["W7"].source_handles, by_id["W12"].source_handles)
+    def test_c86_and_c97_keep_distinct_source_identities(self):
+        by_source = {waler.source_handles: waler for waler in self.result.walers}
+        c86, c97 = by_source[("C86",)], by_source[("C97",)]
+        self.assertNotEqual(c86.id, c97.id)
+        self.assertNotEqual(c86.source_handles, c97.source_handles)
 
     def test_w7_and_contextual_struts_commit_one_shared_outer_contact_face(self):
         walers = {waler.id: waler for waler in self.result.walers}
@@ -2938,7 +2970,7 @@ class Y05WalerContactCharacterizationTests(unittest.TestCase):
         }
         self.assertTrue({"C86", "C97"}.isdisjoint(ambiguous_sources))
 
-    def test_unresolved_w12_is_reviewable_and_keeps_import_blocked(self):
+    def test_unresolved_c97_is_reviewable_and_keeps_import_blocked(self):
         contact_message = next(
             message
             for message in self.result.messages
@@ -2947,14 +2979,15 @@ class Y05WalerContactCharacterizationTests(unittest.TestCase):
         )
         problems = build_problem_records(self.result)
         review_items = build_review_items(self.result, problems)
-        w12_item = next(item for item in review_items if item.member_id == "W12")
+        c97, = (waler for waler in self.result.walers if waler.source_handles == ("C97",))
+        c97_item = next(item for item in review_items if item.member_id == c97.id)
 
         self.assertEqual(contact_message.severity, "error")
         self.assertFalse(self.result.can_import)
-        self.assertIn("C97", w12_item.source_handles)
+        self.assertEqual(c97_item.source_handles, ("C97",))
         self.assertIn(
             "WALER_CONTACT_FACE_UNRESOLVED",
-            {problem.code for problem in w12_item.problems},
+            {problem.code for problem in c97_item.problems},
         )
 
     def test_w7_related_struts_have_large_reliable_body_vectors(self):

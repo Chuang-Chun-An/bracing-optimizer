@@ -1,0 +1,10 @@
+{
+  "arguments": [
+    "-B",
+    "-m",
+    "unittest",
+    "test_dxf_preview_visibility_refresh.VisibilityRefreshTests.test_full_route_skips_old_visibility_but_keeps_final_projection",
+    "test_dxf_preview_visibility_refresh.VisibilityRefreshTests.test_lazy_error_query_cannot_certify_old_scene"
+  ],
+  "returncode": 1
+}

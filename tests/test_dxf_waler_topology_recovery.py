@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import FrozenInstanceError
 from pathlib import Path
 import math
+import json
 import unittest
 from unittest.mock import patch
 
@@ -525,7 +526,10 @@ class Y29FirstFloorTopologyRecoveryRegressionTests(unittest.TestCase):
         )
         first_identities = {tuple(waler.source_handles) for waler in self.first.walers}
         test_identities = {tuple(waler.source_handles) for waler in self.y29_test.walers}
-        self.assertTrue(set(self.TARGETS.values()).issubset(first_identities))
+        self.assertTrue({self.TARGETS[key] for key in ("W3", "W4", "W6")}.issubset(first_identities))
+        self.assertNotIn(self.TARGETS["W7"], first_identities)
+        self.assertTrue(any(message.code == "WALER_LOOSE_TOPOLOGY_GATE_FAILED"
+                            and message.source_handles == self.TARGETS["W7"] for message in self.first.messages))
         self.assertTrue(set(self.TARGETS.values()).isdisjoint(test_identities))
 
     def test_w3_gap_is_polyline_corner_and_recovers_in_production(self):
@@ -570,7 +574,7 @@ class Y29FirstFloorTopologyRecoveryRegressionTests(unittest.TestCase):
             )
         )
 
-    def test_w4_w6_w7_recover_with_expected_closure_provenance(self):
+    def test_original_recovery_evidence_is_preserved_but_line_route_obeys_new_gates(self):
         expected = {
             "W4": (0.021249935962, 0.021249935962),
             "W6": (0.019508120720,),
@@ -595,21 +599,35 @@ class Y29FirstFloorTopologyRecoveryRegressionTests(unittest.TestCase):
                 self.assertEqual(len(actual), len(distances))
                 for measured, target in zip(actual, sorted(distances)):
                     self.assertAlmostEqual(measured, target, places=9)
+                if label == "W7":
+                    self.assertFalse(any(item.source_handles == handles for item in self.first.walers))
+                    debug = next(item for item in self.first.entity_debug if item.handle == "16AA72")
+                    evidence = json.loads(debug.detail)
+                    pair = next(pair for pair in evidence["measurements"]
+                                if {pair["first"]["handles"][0], pair["second"]["handles"][0]} == {"16AA72", "19C33A"})
+                    self.assertFalse(pair["accepted"])
+                    self.assertEqual(pair["reason"], "spacing_variation")
+                    self.assertAlmostEqual(pair["spacing_variation_mm"], 1.4910475919173791)
+                    self.assertLess(pair["start_difference_mm"], 5)
+                    self.assertLess(pair["end_difference_mm"], 5)
+                    continue
                 waler = next(
                     item for item in self.first.walers
                     if item.source_handles == handles
                 )
                 self.assertEqual(
                     waler.recognition_method,
-                    "waler_source_topology_recovery",
+                    "loose_line_widest",
                 )
                 detail = next(
                     message
                     for message in self.first.messages
-                    if message.code == "WALER_TOPOLOGY_RECOVERED"
+                    if message.code == "WALER_LOOSE_WIDEST"
                     and message.source_handles == handles
                 )
-                self.assertIn(f"closure count={len(distances)}", detail.message)
+                self.assertIn("maximum matching=1", detail.message)
+                self.assertFalse(any(message.code == "WALER_TOPOLOGY_RECOVERED" and message.source_handles == handles
+                                     for message in self.first.messages))
 
 
 if __name__ == "__main__":

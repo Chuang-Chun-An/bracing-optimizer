@@ -36,6 +36,7 @@ class SupportDesignEntryGuiTests(unittest.TestCase):
         self.app = SupportInputApp(self.root)
         material_fixtures.SupportDesignMaterialChangesTests.setUp(self)
         self.app.project_data, self.app._project_results = self.data, self.results
+        self.prepare_current_editor_fixture()
         self.app._project_results.enable_history()
         self.app._member_draft = None
         self.app._confirm_engineering_impact = Mock(return_value=True)
@@ -61,6 +62,24 @@ class SupportDesignEntryGuiTests(unittest.TestCase):
             self.root.update()
             self.assertEqual(self.errors, [])
 
+    def prepare_current_editor_fixture(self):
+        if not self.app.project_data.uses_member_design:
+            # These tests exercise the current editor; legacy conversion itself
+            # has its own cancel/difference/atomic owner tests.
+            from bracing_optimizer.application.design_conversion import build_project_conversion, conversion_report
+            from bracing_optimizer.domain.member_design import MemberForm, MemberAssignment, ZoneForms
+            from bracing_optimizer.application.support_design_editing import SupportDesignEditing, SupportDesignEditRequest
+            data, results = self.app.project_data, self.app._project_results
+            draft = build_project_conversion(data, results)
+            settings = replace(draft.settings, forms=(*draft.settings.forms, MemberForm('WT', 'waler')),
+                zones=tuple(replace(zone, form_ids=replace(zone.form_ids, waler='WT')) for zone in draft.settings.zones),
+                assignments=(*draft.settings.assignments, *(MemberAssignment('waler', row['WalerID'], 'Z1') for row in data.walers)))
+            report = conversion_report(draft.members, settings)
+            prepared = SupportDesignEditing().prepare(data, results, SupportDesignEditRequest(draft.baseline, settings,
+                conversion=draft, acknowledged_differences=report.differences))
+            self.app.project_data, self.app._project_results = prepared.project_data, prepared.project_results
+            self.app._member_draft = None
+
     def open_main(self):
         self.app.context_toolbar_buttons["support_design"].invoke()
         self.root.update()
@@ -76,7 +95,7 @@ class SupportDesignEntryGuiTests(unittest.TestCase):
         self.assertIn("T1", app.strut_design_form_var.get())
         self.assertFalse(app._begin_cell_edit("struts", 0, "material_spec"))
         editor = self.open_main()
-        editor.right_list.selection_set("S1")
+        editor.right_list.selection_set("strut:S1")
         editor._select_member(editor.right_list)
         self.assertIn("無法比較", editor.width_var.get())
         editor.cancel_button.invoke()
@@ -108,8 +127,8 @@ class SupportDesignEntryGuiTests(unittest.TestCase):
         editor = self.open_main()
         editor.add_zone()
         editor.zone_name.set("B區")
-        editor.zone_form_combo.current(1)
-        editor.left_list.selection_set("S1")
+        editor.zone_form_combos['strut'].current(1)
+        editor.left_list.selection_set("strut:S1")
         editor.move_right_button.invoke()
         editor.apply_button.invoke()
         self.root.update()
@@ -117,11 +136,11 @@ class SupportDesignEntryGuiTests(unittest.TestCase):
         self.assertEqual(self.app.struts[1]["Zoning"], "Z1")
         self.assertEqual(sum(len(item["result"].plans) for item in self.app.result_items.values()), 6)
 
-    def test_manual_empty_v1_can_create_catalog_assign_and_prepare_calculation(self):
+    def test_manual_empty_v2_can_create_catalog_assign_and_prepare_calculation(self):
         app = self.app
-        app.project_data.support_design_settings = SupportDesignSettings()
-        for row in app.struts:
-            row["Zoning"], row["material_spec"] = "", ""
+        from bracing_optimizer.domain.member_design import MemberDesignSettings
+        from bracing_optimizer.application.member_design_projection import apply_design_projection
+        apply_design_projection(app.project_data, MemberDesignSettings())
         app._project_results = ProjectResultModel()
         app._member_draft = None
         app.dxf_last_import_debug = None
@@ -131,7 +150,16 @@ class SupportDesignEntryGuiTests(unittest.TestCase):
         editor.form_id.set("手動型式")
         editor.add_zone()
         editor.zone_name.set("手動區")
-        editor.zone_form_combo.current(1)
+        editor.zone_elevation.set('0')
+        editor.zone_form_combos['strut'].current(1)
+        editor.left_list.selection_set(editor.left_list.get_children())
+        editor.move_right_button.invoke()
+        editor.form_role_var.set('圍令')
+        editor._select_form_role()
+        editor.add_form()
+        editor.zone_form_combos['waler'].current(1)
+        editor.member_role_var.set('圍令')
+        editor._select_member_role()
         editor.left_list.selection_set(editor.left_list.get_children())
         editor.move_right_button.invoke()
         editor.apply_button.invoke()
@@ -141,10 +169,11 @@ class SupportDesignEntryGuiTests(unittest.TestCase):
 
     def test_inline_zone_draft_projects_material_and_form_before_apply_without_committing(self):
         app = self.app
+        from bracing_optimizer.domain.member_design import MemberDesignZone, MemberForm, ZoneForms
         settings = app.project_data.support_design_settings
         app.project_data.support_design_settings = replace(settings,
-            forms=(*settings.forms, SupportForm("T2", "第二型式", "乙")),
-            zones=(*settings.zones, DesignZone("Z2", "B區", "T2")))
+            forms=(*settings.forms, MemberForm('T2', 'strut', '乙')),
+            zones=(*settings.zones, MemberDesignZone('Z2', 'B區', 0, ZoneForms(strut='T2'))))
         app._member_draft = None
         self.refresh()
         self.assertTrue(app._begin_cell_edit("struts", 0, "Zoning"))
@@ -173,15 +202,21 @@ class SupportDesignEntryGuiTests(unittest.TestCase):
         self.assertEqual(app.struts[0]["StartX"], 1000)
         editor.close()
 
-    def test_legacy_toolbar_hidden_and_original_inputs_remain_editable(self):
+    def test_legacy_toolbar_opens_cancellable_conversion_and_original_inputs_remain_editable(self):
         app = self.app
         app._member_draft = None
         app.project_data.support_design_settings = None
         self.refresh()
-        self.assertFalse(app.context_toolbar_buttons["support_design"].winfo_ismapped())
+        self.assertTrue(app.context_toolbar_buttons["support_design"].winfo_ismapped())
         self.assertEqual(str(app.strut_detail_widgets["Zoning"].cget("state")), "normal")
         self.assertEqual(str(app.strut_detail_widgets["material_spec"].cget("state")), "readonly")
         self.assertFalse(app.strut_design_form_label.winfo_ismapped())
+        before = copy.deepcopy(app.project_data.__dict__)
+        editor = app._open_support_design_settings()
+        self.assertIsNotNone(editor.context.conversion)
+        editor.close()
+        self.assertEqual(app.project_data.__dict__, before)
+        self.assertIsNone(app.project_data.support_design_settings)
 
     def test_whole_member_draft_apply_commits_before_management_and_standard_size_is_usable(self):
         app = self.app
@@ -224,15 +259,17 @@ class SupportDesignEntryGuiTests(unittest.TestCase):
         self.assertEqual(self.app.project_data.__dict__, before)
         dialog._refresh_result_views.assert_called_once()
 
-    def test_review_button_beside_elevation_opens_component_and_legacy_is_disabled(self):
+    def test_review_design_button_replaces_elevation_and_legacy_is_disabled(self):
         dialog = self.review_dialog()
         dialog.ttk = ttk
         dialog._set_widget_tooltip = Mock()
         frame = ttk.Frame(self.root)
         frame.pack()
         dialog._build_high_impact_settings(frame)
-        buttons = dialog.elevation_settings_button.master.pack_slaves()
-        self.assertEqual(buttons.index(dialog.support_design_settings_button), buttons.index(dialog.elevation_settings_button) + 1)
+        buttons = dialog.support_design_settings_button.master.pack_slaves()
+        self.assertFalse(hasattr(dialog, 'elevation_settings_button'))
+        self.assertFalse(hasattr(dialog, '_open_elevation_settings'))
+        self.assertEqual(buttons[-1], dialog.support_design_settings_button)
         dialog.support_design_settings_button.invoke()
         self.assertEqual(len(dialog.support_design_settings_editor.notebook.tabs()), 2)
         dialog.support_design_settings_editor.close()
@@ -341,7 +378,7 @@ class SupportDesignEntryGuiTests(unittest.TestCase):
                                      "ST-Imported" if mode == "append" else "T1")
                     history = copy.deepcopy(app.dxf_last_import_debug["support_design_settings"])
                     editor = self.open_main()
-                    self.assertEqual(len(editor.members), len(app.struts))
+                    self.assertEqual(len(editor.members), len(app.struts) + len(app.walers) + len(app.braces))
                     self.assertEqual(editor.context.owner_label, "目前工程")
                     editor.close()
                     self.assertEqual(app.dxf_last_import_debug["support_design_settings"], history)

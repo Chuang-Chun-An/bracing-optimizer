@@ -1,0 +1,789 @@
+{
+  "version": "after",
+  "mode": "pointer",
+  "run": "2",
+  "samples": [
+    {
+      "kind": "candidate_mouse",
+      "index": 0,
+      "ablation": "none",
+      "initial": {
+        "state": {
+          "selected_component_id": "W3",
+          "hovered_component_id": "",
+          "mode": "idle",
+          "selected_candidate_point_id": "P01",
+          "selected_candidate_source": "canvas",
+          "hovered_candidate_point_id": "",
+          "preview_candidate_point_id": "P01",
+          "selected_start_point_id": "P01",
+          "selected_end_point_id": "P02",
+          "pending_start_point_id": "P01",
+          "pending_end_point_id": "P02",
+          "selection_source": "canvas",
+          "pending_selection_source": "auto",
+          "pick_baseline_start_point_id": "P01",
+          "pick_baseline_end_point_id": "P02",
+          "revision": 6
+        },
+        "rows": [
+          [
+            "P01｜圍令內側線端點（起點）",
+            "338238.287",
+            "-724845.506",
+            "推薦起點、目前起點、待套用起點、目前選取"
+          ],
+          [
+            "P02｜圍令內側線端點（終點）",
+            "433838.390",
+            "-724845.506",
+            "推薦終點、目前終點、待套用終點"
+          ],
+          [
+            "P03｜外側線起點",
+            "338238.287",
+            "-725195.506",
+            "候選"
+          ],
+          [
+            "P04｜外側線終點",
+            "433838.390",
+            "-725195.506",
+            "候選"
+          ],
+          [
+            "P05｜中心線起點",
+            "338238.287",
+            "-725020.506",
+            "候選"
+          ],
+          [
+            "P06｜中心線終點",
+            "433838.390",
+            "-725020.506",
+            "候選"
+          ],
+          [
+            "P07｜原始外框頂點（起點側）",
+            "349335.774",
+            "-724845.569",
+            "候選"
+          ]
+        ],
+        "detail": "P01｜圍令內側線端點（起點）\n世界座標：(338238.287, -724845.506)　局部座標：(338238.287, -724845.506)",
+        "status": "可直接在預覽圖點擊藍色起點或紅色終點，再點選新的黃色候選點。",
+        "tree": [
+          "candidate::W3::P01"
+        ],
+        "bounds": [
+          311265.3184056526,
+          454552.8076900137,
+          -750259.3858663574,
+          -670373.4405131295
+        ],
+        "scale": 0.006308994626920757,
+        "transform": [
+          311265.3184056526,
+          -750259.3858663574,
+          0.006308994626920757,
+          600.0,
+          48.0
+        ],
+        "displayable": true,
+        "mapped": 1,
+        "generation": 276,
+        "pending": false,
+        "live_N": 1456,
+        "resource": [
+          1456,
+          1435,
+          1435,
+          1456
+        ],
+        "coverage": "PreparedPanScene"
+      },
+      "final": {
+        "state": {
+          "selected_component_id": "W3",
+          "hovered_component_id": "",
+          "mode": "idle",
+          "selected_candidate_point_id": "P07",
+          "selected_candidate_source": "canvas",
+          "hovered_candidate_point_id": "",
+          "preview_candidate_point_id": "P07",
+          "selected_start_point_id": "P01",
+          "selected_end_point_id": "P02",
+          "pending_start_point_id": "P01",
+          "pending_end_point_id": "P02",
+          "selection_source": "canvas",
+          "pending_selection_source": "auto",
+          "pick_baseline_start_point_id": "P01",
+          "pick_baseline_end_point_id": "P02",
+          "revision": 7
+        },
+        "rows": [
+          [
+            "P01｜圍令內側線端點（起點）",
+            "338238.287",
+            "-724845.506",
+            "推薦起點、目前起點、待套用起點"
+          ],
+          [
+            "P02｜圍令內側線端點（終點）",
+            "433838.390",
+            "-724845.506",
+            "推薦終點、目前終點、待套用終點"
+          ],
+          [
+            "P03｜外側線起點",
+            "338238.287",
+            "-725195.506",
+            "候選"
+          ],
+          [
+            "P04｜外側線終點",
+            "433838.390",
+            "-725195.506",
+            "候選"
+          ],
+          [
+            "P05｜中心線起點",
+            "338238.287",
+            "-725020.506",
+            "候選"
+          ],
+          [
+            "P06｜中心線終點",
+            "433838.390",
+            "-725020.506",
+            "候選"
+          ],
+          [
+            "P07｜原始外框頂點（起點側）",
+            "349335.774",
+            "-724845.569",
+            "目前選取"
+          ]
+        ],
+        "detail": "P07｜原始外框頂點（起點側）\n世界座標：(349335.774, -724845.569)　局部座標：(349335.774, -724845.569)",
+        "status": "可直接在預覽圖點擊藍色起點或紅色終點，再點選新的黃色候選點。",
+        "tree": [
+          "candidate::W3::P07"
+        ],
+        "bounds": [
+          311265.3184056526,
+          454552.8076900137,
+          -750259.3858663574,
+          -670373.4405131295
+        ],
+        "scale": 0.006308994626920757,
+        "transform": [
+          311265.3184056526,
+          -750259.3858663574,
+          0.006308994626920757,
+          600.0,
+          48.0
+        ],
+        "displayable": true,
+        "mapped": 1,
+        "generation": 276,
+        "pending": false,
+        "live_N": 1456,
+        "resource": [
+          1456,
+          1435,
+          1435,
+          1456
+        ],
+        "coverage": "PreparedPanScene"
+      },
+      "handler_ms": 5.1583,
+      "drain_ms": 249.6182,
+      "total_ms": 254.7765,
+      "flush_ms": 46.1413,
+      "flushes": [
+        {
+          "start_ms": 5.2466,
+          "end_ms": 51.3879,
+          "dirty": 928
+        }
+      ],
+      "residual_ms": 208.6352,
+      "full": 0,
+      "validation_ms": 2753.9584,
+      "reference_before_repair": true,
+      "preparation_ms": 815.3229,
+      "serialization_before_ms": 0.0023,
+      "serialization_after_ms": 1962.6643,
+      "reference_error": "",
+      "reference_final": true,
+      "formal_equal": true,
+      "changed": true,
+      "gc_collections": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "candidate_mouse",
+      "index": 1,
+      "ablation": "none",
+      "initial": {
+        "state": {
+          "selected_component_id": "W3",
+          "hovered_component_id": "",
+          "mode": "idle",
+          "selected_candidate_point_id": "P01",
+          "selected_candidate_source": "canvas",
+          "hovered_candidate_point_id": "",
+          "preview_candidate_point_id": "P01",
+          "selected_start_point_id": "P01",
+          "selected_end_point_id": "P02",
+          "pending_start_point_id": "P01",
+          "pending_end_point_id": "P02",
+          "selection_source": "canvas",
+          "pending_selection_source": "auto",
+          "pick_baseline_start_point_id": "P01",
+          "pick_baseline_end_point_id": "P02",
+          "revision": 8
+        },
+        "rows": [
+          [
+            "P01｜圍令內側線端點（起點）",
+            "338238.287",
+            "-724845.506",
+            "推薦起點、目前起點、待套用起點、目前選取"
+          ],
+          [
+            "P02｜圍令內側線端點（終點）",
+            "433838.390",
+            "-724845.506",
+            "推薦終點、目前終點、待套用終點"
+          ],
+          [
+            "P03｜外側線起點",
+            "338238.287",
+            "-725195.506",
+            "候選"
+          ],
+          [
+            "P04｜外側線終點",
+            "433838.390",
+            "-725195.506",
+            "候選"
+          ],
+          [
+            "P05｜中心線起點",
+            "338238.287",
+            "-725020.506",
+            "候選"
+          ],
+          [
+            "P06｜中心線終點",
+            "433838.390",
+            "-725020.506",
+            "候選"
+          ],
+          [
+            "P07｜原始外框頂點（起點側）",
+            "349335.774",
+            "-724845.569",
+            "候選"
+          ]
+        ],
+        "detail": "P01｜圍令內側線端點（起點）\n世界座標：(338238.287, -724845.506)　局部座標：(338238.287, -724845.506)",
+        "status": "可直接在預覽圖點擊藍色起點或紅色終點，再點選新的黃色候選點。",
+        "tree": [
+          "candidate::W3::P01"
+        ],
+        "bounds": [
+          311265.3184056526,
+          454552.8076900137,
+          -750259.3858663574,
+          -670373.4405131295
+        ],
+        "scale": 0.006308994626920757,
+        "transform": [
+          311265.3184056526,
+          -750259.3858663574,
+          0.006308994626920757,
+          600.0,
+          48.0
+        ],
+        "displayable": true,
+        "mapped": 1,
+        "generation": 276,
+        "pending": false,
+        "live_N": 1456,
+        "resource": [
+          1456,
+          1435,
+          1435,
+          1456
+        ],
+        "coverage": "PreparedPanScene"
+      },
+      "final": {
+        "state": {
+          "selected_component_id": "W3",
+          "hovered_component_id": "",
+          "mode": "idle",
+          "selected_candidate_point_id": "P07",
+          "selected_candidate_source": "canvas",
+          "hovered_candidate_point_id": "",
+          "preview_candidate_point_id": "P07",
+          "selected_start_point_id": "P01",
+          "selected_end_point_id": "P02",
+          "pending_start_point_id": "P01",
+          "pending_end_point_id": "P02",
+          "selection_source": "canvas",
+          "pending_selection_source": "auto",
+          "pick_baseline_start_point_id": "P01",
+          "pick_baseline_end_point_id": "P02",
+          "revision": 9
+        },
+        "rows": [
+          [
+            "P01｜圍令內側線端點（起點）",
+            "338238.287",
+            "-724845.506",
+            "推薦起點、目前起點、待套用起點"
+          ],
+          [
+            "P02｜圍令內側線端點（終點）",
+            "433838.390",
+            "-724845.506",
+            "推薦終點、目前終點、待套用終點"
+          ],
+          [
+            "P03｜外側線起點",
+            "338238.287",
+            "-725195.506",
+            "候選"
+          ],
+          [
+            "P04｜外側線終點",
+            "433838.390",
+            "-725195.506",
+            "候選"
+          ],
+          [
+            "P05｜中心線起點",
+            "338238.287",
+            "-725020.506",
+            "候選"
+          ],
+          [
+            "P06｜中心線終點",
+            "433838.390",
+            "-725020.506",
+            "候選"
+          ],
+          [
+            "P07｜原始外框頂點（起點側）",
+            "349335.774",
+            "-724845.569",
+            "目前選取"
+          ]
+        ],
+        "detail": "P07｜原始外框頂點（起點側）\n世界座標：(349335.774, -724845.569)　局部座標：(349335.774, -724845.569)",
+        "status": "可直接在預覽圖點擊藍色起點或紅色終點，再點選新的黃色候選點。",
+        "tree": [
+          "candidate::W3::P07"
+        ],
+        "bounds": [
+          311265.3184056526,
+          454552.8076900137,
+          -750259.3858663574,
+          -670373.4405131295
+        ],
+        "scale": 0.006308994626920757,
+        "transform": [
+          311265.3184056526,
+          -750259.3858663574,
+          0.006308994626920757,
+          600.0,
+          48.0
+        ],
+        "displayable": true,
+        "mapped": 1,
+        "generation": 276,
+        "pending": false,
+        "live_N": 1456,
+        "resource": [
+          1456,
+          1435,
+          1435,
+          1456
+        ],
+        "coverage": "PreparedPanScene"
+      },
+      "handler_ms": 3.9182,
+      "drain_ms": 261.3122,
+      "total_ms": 265.2304,
+      "flush_ms": 44.1978,
+      "flushes": [
+        {
+          "start_ms": 4.0287,
+          "end_ms": 48.2265,
+          "dirty": 928
+        }
+      ],
+      "residual_ms": 221.0326,
+      "full": 0,
+      "validation_ms": 2694.2475,
+      "reference_before_repair": true,
+      "preparation_ms": 733.4867,
+      "serialization_before_ms": 0.0034,
+      "serialization_after_ms": 1922.7591,
+      "reference_error": "",
+      "reference_final": true,
+      "formal_equal": true,
+      "changed": true,
+      "gc_collections": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "candidate_mouse",
+      "index": 2,
+      "ablation": "none",
+      "initial": {
+        "state": {
+          "selected_component_id": "W3",
+          "hovered_component_id": "",
+          "mode": "idle",
+          "selected_candidate_point_id": "P01",
+          "selected_candidate_source": "canvas",
+          "hovered_candidate_point_id": "",
+          "preview_candidate_point_id": "P01",
+          "selected_start_point_id": "P01",
+          "selected_end_point_id": "P02",
+          "pending_start_point_id": "P01",
+          "pending_end_point_id": "P02",
+          "selection_source": "canvas",
+          "pending_selection_source": "auto",
+          "pick_baseline_start_point_id": "P01",
+          "pick_baseline_end_point_id": "P02",
+          "revision": 10
+        },
+        "rows": [
+          [
+            "P01｜圍令內側線端點（起點）",
+            "338238.287",
+            "-724845.506",
+            "推薦起點、目前起點、待套用起點、目前選取"
+          ],
+          [
+            "P02｜圍令內側線端點（終點）",
+            "433838.390",
+            "-724845.506",
+            "推薦終點、目前終點、待套用終點"
+          ],
+          [
+            "P03｜外側線起點",
+            "338238.287",
+            "-725195.506",
+            "候選"
+          ],
+          [
+            "P04｜外側線終點",
+            "433838.390",
+            "-725195.506",
+            "候選"
+          ],
+          [
+            "P05｜中心線起點",
+            "338238.287",
+            "-725020.506",
+            "候選"
+          ],
+          [
+            "P06｜中心線終點",
+            "433838.390",
+            "-725020.506",
+            "候選"
+          ],
+          [
+            "P07｜原始外框頂點（起點側）",
+            "349335.774",
+            "-724845.569",
+            "候選"
+          ]
+        ],
+        "detail": "P01｜圍令內側線端點（起點）\n世界座標：(338238.287, -724845.506)　局部座標：(338238.287, -724845.506)",
+        "status": "可直接在預覽圖點擊藍色起點或紅色終點，再點選新的黃色候選點。",
+        "tree": [
+          "candidate::W3::P01"
+        ],
+        "bounds": [
+          311265.3184056526,
+          454552.8076900137,
+          -750259.3858663574,
+          -670373.4405131295
+        ],
+        "scale": 0.006308994626920757,
+        "transform": [
+          311265.3184056526,
+          -750259.3858663574,
+          0.006308994626920757,
+          600.0,
+          48.0
+        ],
+        "displayable": true,
+        "mapped": 1,
+        "generation": 276,
+        "pending": false,
+        "live_N": 1456,
+        "resource": [
+          1456,
+          1435,
+          1435,
+          1456
+        ],
+        "coverage": "PreparedPanScene"
+      },
+      "final": {
+        "state": {
+          "selected_component_id": "W3",
+          "hovered_component_id": "",
+          "mode": "idle",
+          "selected_candidate_point_id": "P07",
+          "selected_candidate_source": "canvas",
+          "hovered_candidate_point_id": "",
+          "preview_candidate_point_id": "P07",
+          "selected_start_point_id": "P01",
+          "selected_end_point_id": "P02",
+          "pending_start_point_id": "P01",
+          "pending_end_point_id": "P02",
+          "selection_source": "canvas",
+          "pending_selection_source": "auto",
+          "pick_baseline_start_point_id": "P01",
+          "pick_baseline_end_point_id": "P02",
+          "revision": 11
+        },
+        "rows": [
+          [
+            "P01｜圍令內側線端點（起點）",
+            "338238.287",
+            "-724845.506",
+            "推薦起點、目前起點、待套用起點"
+          ],
+          [
+            "P02｜圍令內側線端點（終點）",
+            "433838.390",
+            "-724845.506",
+            "推薦終點、目前終點、待套用終點"
+          ],
+          [
+            "P03｜外側線起點",
+            "338238.287",
+            "-725195.506",
+            "候選"
+          ],
+          [
+            "P04｜外側線終點",
+            "433838.390",
+            "-725195.506",
+            "候選"
+          ],
+          [
+            "P05｜中心線起點",
+            "338238.287",
+            "-725020.506",
+            "候選"
+          ],
+          [
+            "P06｜中心線終點",
+            "433838.390",
+            "-725020.506",
+            "候選"
+          ],
+          [
+            "P07｜原始外框頂點（起點側）",
+            "349335.774",
+            "-724845.569",
+            "目前選取"
+          ]
+        ],
+        "detail": "P07｜原始外框頂點（起點側）\n世界座標：(349335.774, -724845.569)　局部座標：(349335.774, -724845.569)",
+        "status": "可直接在預覽圖點擊藍色起點或紅色終點，再點選新的黃色候選點。",
+        "tree": [
+          "candidate::W3::P07"
+        ],
+        "bounds": [
+          311265.3184056526,
+          454552.8076900137,
+          -750259.3858663574,
+          -670373.4405131295
+        ],
+        "scale": 0.006308994626920757,
+        "transform": [
+          311265.3184056526,
+          -750259.3858663574,
+          0.006308994626920757,
+          600.0,
+          48.0
+        ],
+        "displayable": true,
+        "mapped": 1,
+        "generation": 276,
+        "pending": false,
+        "live_N": 1456,
+        "resource": [
+          1456,
+          1435,
+          1435,
+          1456
+        ],
+        "coverage": "PreparedPanScene"
+      },
+      "handler_ms": 3.8547,
+      "drain_ms": 262.9537,
+      "total_ms": 266.8084,
+      "flush_ms": 37.5659,
+      "flushes": [
+        {
+          "start_ms": 3.9403,
+          "end_ms": 41.5062,
+          "dirty": 928
+        }
+      ],
+      "residual_ms": 229.2425,
+      "full": 0,
+      "validation_ms": 2609.0364,
+      "reference_before_repair": true,
+      "preparation_ms": 790.9388,
+      "serialization_before_ms": 0.0014,
+      "serialization_after_ms": 1885.2457,
+      "reference_error": "",
+      "reference_final": true,
+      "formal_equal": true,
+      "changed": true,
+      "gc_collections": [
+        2,
+        0,
+        0
+      ]
+    }
+  ],
+  "errors": [],
+  "warmup": 2,
+  "setup_protocol": "coalesced_full_v2",
+  "routes": {
+    "candidate_canvas": "_select_candidate_point(source='canvas'), not a physical pointer click",
+    "candidate_mouse": "native <Button-1> at unique non-endpoint P07, fixed prior P01",
+    "candidate_tree": "natural <<TreeviewSelect>> from selection_set",
+    "pending": "real dialog command -> SelectionController"
+  },
+  "hashes": {
+    "dxf_import/dialog.py": "8604afcce83a2ffc187935a98bf987f9006487167e1d929f97251c602229df01",
+    "dxf_import/preview.py": "c637295873c707a37b2a9f4320d979b5febf25e86ed98e650bfd5479e5608491",
+    "dxf_import/preview_pan.py": "b4d010c2875861f3ed09bf4484c3e02344992a8e6473aaa8129a9595161ca44b",
+    "dxf_import/candidate_points.py": "e19c8419c78b71b2bb64c31d436944f6a7443db5576b673a38da4462cda1f057"
+  },
+  "recognized_input_hash": "d86800a117fb621eeb164cd34db0fae676ca044e7108e34e55a066435cac5fbe",
+  "environment": {
+    "canvas": [
+      1000,
+      600
+    ],
+    "bounds": [
+      311265.31840565265,
+      454552.80769001367,
+      -750259.3858663574,
+      -670373.4405131295
+    ],
+    "python": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+    "tk": "8.6.13",
+    "scaling": 1.334646962233169,
+    "roles": {
+      "waler": true,
+      "waler_secondary": true,
+      "strut": true,
+      "brace": true,
+      "column": true,
+      "beam": true,
+      "corner_brace": true,
+      "continuous_wall": true,
+      "auxiliary": true
+    },
+    "source": true,
+    "elevation": "ElevationFilter(mode='all', value_mm=None)",
+    "member": "W3",
+    "points": [
+      {
+        "id": "P01",
+        "world_point": [
+          338238.2870494365,
+          -724845.5055624783
+        ],
+        "local_point": [
+          338238.2870494365,
+          -724845.5055624783
+        ],
+        "point_type": "waler_inner_line_endpoint",
+        "label": "圍令內側線端點（起點）",
+        "source_handles": [
+          "CE83C"
+        ],
+        "source_entity_types": [
+          "LWPOLYLINE"
+        ],
+        "recommended_for": [
+          "start"
+        ],
+        "score": 1.0,
+        "point_types": [
+          "waler_inner_line_endpoint",
+          "source_geometry_vertex"
+        ],
+        "valid_for": [
+          "start"
+        ],
+        "component_id": "W3"
+      },
+      {
+        "id": "P02",
+        "world_point": [
+          433838.3901963694,
+          -724845.5055624784
+        ],
+        "local_point": [
+          433838.3901963694,
+          -724845.5055624784
+        ],
+        "point_type": "waler_inner_line_endpoint",
+        "label": "圍令內側線端點（終點）",
+        "source_handles": [
+          "CE83C"
+        ],
+        "source_entity_types": [
+          "LWPOLYLINE"
+        ],
+        "recommended_for": [
+          "end"
+        ],
+        "score": 1.0,
+        "point_types": [
+          "waler_inner_line_endpoint",
+          "source_geometry_vertex"
+        ],
+        "valid_for": [
+          "end"
+        ],
+        "component_id": "W3"
+      }
+    ],
+    "source_hash": "c3352e9e830d49c699ad17c8faaca7b8b3f95e098b2850f8e2804e458e35e315",
+    "gc_enabled": true,
+    "gc_threshold": [
+      700,
+      10,
+      10
+    ]
+  }
+}

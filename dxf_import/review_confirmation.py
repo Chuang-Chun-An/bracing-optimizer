@@ -9,6 +9,7 @@ from typing import Any, Mapping, Sequence
 
 from .models import DXFImportResult, ReviewItem
 from .source_exclusion import canonical_source_identity
+from .waler_identity import review_subject_identity, waler_subject_identity
 
 
 FORMAL_REVIEW_ROLES = frozenset(
@@ -67,7 +68,25 @@ def review_confirmation_identity(item: ReviewItem) -> str | None:
 
     if item.status != "recognized" or item.role not in FORMAL_REVIEW_ROLES:
         return None
-    identity = canonical_source_identity(item.role, item.source_handles)
+    if item.role == 'corner_brace' and item.corner_confirmation_subject:
+        root = canonical_source_identity('corner_brace', item.source_handles)
+        if item.corner_confirmation_subject == root:
+            return root if item.source_handles else None
+        try:
+            value = json.loads(item.corner_confirmation_subject)
+            if not isinstance(value, list) or len(value) != 2:
+                return None
+            if isinstance(value[1], dict):
+                from .models import CornerBraceRepairSubjectKey
+                subject = CornerBraceRepairSubjectKey(**value[1])
+                if value[0] != 'corner_brace' or canonical_source_identity('corner_brace', subject.source_handles) != root:
+                    return None
+            elif value[0] != root or not isinstance(value[1], str) or not value[1]:
+                return None
+        except (TypeError, ValueError):
+            return None
+    identity = (item.corner_confirmation_subject if item.role == 'corner_brace' and item.corner_confirmation_subject
+                else review_subject_identity(item))
     return identity if item.source_handles and identity else None
 
 
@@ -86,11 +105,19 @@ def _member_for_item(result: DXFImportResult, item: ReviewItem) -> Any | None:
     if collection_name is None or not item.member_id:
         return None
     identity = review_confirmation_identity(item)
+    from .member_elevations import elevation_identity
+    def subject(member):
+        if item.role == 'corner_brace' and item.corner_confirmation_subject:
+            return elevation_identity('corner_brace', member)
+        return (waler_subject_identity(member) if item.role == 'waler'
+                else canonical_source_identity(item.role, member.source_handles))
+    if item.role == 'corner_brace' and sum(subject(m) == identity for m in getattr(result, collection_name)) != 1:
+        return None
     matches = [
         member
         for member in getattr(result, collection_name)
         if member.id == item.member_id
-        and canonical_source_identity(item.role, member.source_handles) == identity
+        and subject(member) == identity
     ]
     return matches[0] if len(matches) == 1 else None
 
@@ -150,8 +177,28 @@ def _corner_brace_confirmation_member_payload(member: Any) -> dict[str, Any]:
 
 def _confirmation_member_payload(role: str, member: Any) -> dict[str, Any]:
     if role == "corner_brace":
-        return _corner_brace_confirmation_member_payload(member)
-    return asdict(member)
+        payload = _corner_brace_confirmation_member_payload(member)
+        _remove_absent_waler_subjects(payload)
+        return payload
+    payload = asdict(member)
+    if role == "waler" and payload.get("split_subject") is None:
+        payload.pop("split_subject", None)
+    elif role == "waler":
+        payload["id"] = waler_subject_identity(member)
+    _remove_absent_waler_subjects(payload)
+    return payload
+
+
+def _remove_absent_waler_subjects(value: Any) -> None:
+    if isinstance(value, dict):
+        for key, item in tuple(value.items()):
+            if key in {"waler_subject", "split_subject", "double_waler"} and item is None:
+                value.pop(key)
+            else:
+                _remove_absent_waler_subjects(item)
+    elif isinstance(value, (tuple, list)):
+        for item in value:
+            _remove_absent_waler_subjects(item)
 
 
 def _confirmation_problem_payload(
@@ -160,7 +207,7 @@ def _confirmation_problem_payload(
     stable_identity: str | None,
 ) -> dict[str, Any]:
     payload = asdict(problem)
-    if item.role != "corner_brace" or stable_identity is None:
+    if (item.role != "corner_brace" and item.split_subject is None) or stable_identity is None:
         return payload
     member_id = str(item.member_id or "")
     if payload.get("component") == member_id:
@@ -217,6 +264,8 @@ def review_confirmation_signature(
             ),
             None,
         )
+        if contact_review is not None and item.split_subject is not None:
+            contact_review["waler_id"] = review_confirmation_identity(item)
     if len(assembly_members) > 1:
         handles = set(item.source_handles)
         problem_data = sorted(
@@ -295,8 +344,20 @@ def review_item_is_confirmed(
     if identity is None or not isinstance(confirmations, Mapping):
         return False
     current = review_confirmation_signature(result, item)
-    saved = str(confirmations.get(identity, "") or "").strip().upper()
+    saved = _saved_confirmation_signature(result, item, confirmations)
     return bool(current and saved == current)
+
+
+def _saved_confirmation_signature(result, item, confirmations) -> str:
+    identity = review_confirmation_identity(item)
+    saved = confirmations.get(identity, '')
+    if not saved and item.role == 'corner_brace':
+        root = canonical_source_identity('corner_brace', item.source_handles)
+        # A root confirmation never fans out to multiple physical subjects.
+        if sum(canonical_source_identity('corner_brace', m.source_handles) == root
+               for m in result.corner_braces) == 1:
+            saved = confirmations.get(root, '')
+    return str(saved or '').strip().upper()
 
 
 def confirm_review_item(
@@ -330,7 +391,7 @@ def valid_review_confirmations(
         if identity is None:
             continue
         if review_item_is_confirmed(result, item, confirmations):
-            valid[identity] = str(confirmations[identity]).strip().upper()
+            valid[identity] = _saved_confirmation_signature(result, item, confirmations)
     return serialize_review_confirmations(valid)
 
 

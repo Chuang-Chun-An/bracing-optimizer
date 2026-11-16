@@ -1,0 +1,36 @@
+test_bim_geometry_interpretation_is_pure_and_stays_out_of_dialog (test_dxf_module_boundaries.DXFModuleBoundaryTests.test_bim_geometry_interpretation_is_pure_and_stays_out_of_dialog) ... ok
+test_core_modules_do_not_depend_on_dialog_or_importer (test_dxf_module_boundaries.DXFModuleBoundaryTests.test_core_modules_do_not_depend_on_dialog_or_importer) ... ok
+test_dialog_does_not_assign_workflow_owned_review_fields (test_dxf_module_boundaries.DXFModuleBoundaryTests.test_dialog_does_not_assign_workflow_owned_review_fields) ... ok
+test_ezdxf_is_confined_to_importer_module (test_dxf_module_boundaries.DXFModuleBoundaryTests.test_ezdxf_is_confined_to_importer_module) ... ok
+test_package_init_is_an_import_only_public_api (test_dxf_module_boundaries.DXFModuleBoundaryTests.test_package_init_is_an_import_only_public_api) ... ok
+test_package_root_does_not_export_private_helpers (test_dxf_module_boundaries.DXFModuleBoundaryTests.test_package_root_does_not_export_private_helpers) ... ok
+test_package_root_exports_only_the_stable_public_api (test_dxf_module_boundaries.DXFModuleBoundaryTests.test_package_root_exports_only_the_stable_public_api) ... ok
+test_recognition_core_does_not_depend_on_review_or_presentation (test_dxf_module_boundaries.DXFModuleBoundaryTests.test_recognition_core_does_not_depend_on_review_or_presentation) ... ok
+test_recovery_matching_and_replay_stay_out_of_main_and_dialog (test_dxf_module_boundaries.DXFModuleBoundaryTests.test_recovery_matching_and_replay_stay_out_of_main_and_dialog) ... ok
+test_repository_uses_owner_modules_instead_of_package_root (test_dxf_module_boundaries.DXFModuleBoundaryTests.test_repository_uses_owner_modules_instead_of_package_root) ... ERROR
+test_retired_initial_zoning_has_no_production_entrypoint (test_dxf_module_boundaries.DXFModuleBoundaryTests.test_retired_initial_zoning_has_no_production_entrypoint) ... ok
+test_review_workflow_has_no_presentation_dependency (test_dxf_module_boundaries.DXFModuleBoundaryTests.test_review_workflow_has_no_presentation_dependency) ... ok
+test_tkinter_is_confined_to_dialog_module (test_dxf_module_boundaries.DXFModuleBoundaryTests.test_tkinter_is_confined_to_dialog_module) ... ok
+test_main_no_longer_defines_moved_classes (test_presentation_module_boundaries.PresentationModuleBoundaryTests.test_main_no_longer_defines_moved_classes) ... ok
+test_main_reexports_moved_classes_for_compatibility (test_presentation_module_boundaries.PresentationModuleBoundaryTests.test_main_reexports_moved_classes_for_compatibility) ... ok
+test_moved_presentation_modules_do_not_import_main (test_presentation_module_boundaries.PresentationModuleBoundaryTests.test_moved_presentation_modules_do_not_import_main) ... ok
+
+======================================================================
+ERROR: test_repository_uses_owner_modules_instead_of_package_root (test_dxf_module_boundaries.DXFModuleBoundaryTests.test_repository_uses_owner_modules_instead_of_package_root)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_module_boundaries.py", line 134, in test_repository_uses_owner_modules_instead_of_package_root
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\ast.py", line 52, in parse
+    return compile(source, filename, mode, flags,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<unknown>", line 1
+    ﻿import logging,json
+    ^
+SyntaxError: invalid non-printable character U+FEFF
+
+----------------------------------------------------------------------
+Ran 16 tests in 29.689s
+
+FAILED (errors=1)

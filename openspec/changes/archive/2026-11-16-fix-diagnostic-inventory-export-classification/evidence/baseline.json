@@ -1,0 +1,20 @@
+{
+  "command": [
+    "C:\\Users\\ChunAn\\support_distribution_uv\\.venv\\Scripts\\python.exe",
+    "-B",
+    "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\fix-diagnostic-inventory-export-classification\\evidence\\run_tests.py",
+    "baseline",
+    "test_dxf_review_items.ReviewProjectionTests.test_diagnostic_code_inventory_has_one_explicit_description_source"
+  ],
+  "test_names": [
+    "test_dxf_review_items.ReviewProjectionTests.test_diagnostic_code_inventory_has_one_explicit_description_source"
+  ],
+  "tests_run": 1,
+  "passed": 0,
+  "failures": [
+    "test_dxf_review_items.ReviewProjectionTests.test_diagnostic_code_inventory_has_one_explicit_description_source"
+  ],
+  "errors": [],
+  "skipped": [],
+  "returncode": 1
+}

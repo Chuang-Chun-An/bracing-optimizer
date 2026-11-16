@@ -1,0 +1,7173 @@
+{
+  "phase": "before-final",
+  "samples": [
+    {
+      "name": "member",
+      "handler_ms": 70.25599997723475,
+      "drain_ms": 554.9728000187315,
+      "total_ms": 625.2287999959663,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 0,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "member",
+      "handler_ms": 237.12579999119043,
+      "drain_ms": 432.85859999014065,
+      "total_ms": 669.9843999813311,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 0,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "member",
+      "handler_ms": 242.3916999832727,
+      "drain_ms": 285.2359000244178,
+      "total_ms": 527.6276000076905,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 0,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "candidate",
+      "handler_ms": 0.5634999834001064,
+      "drain_ms": 236.3364999764599,
+      "total_ms": 236.89999995986,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 0,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "candidate",
+      "handler_ms": 0.5323999794200063,
+      "drain_ms": 154.64730001986027,
+      "total_ms": 155.17969999928027,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 0,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "candidate",
+      "handler_ms": 0.6157000316306949,
+      "drain_ms": 163.30029995879158,
+      "total_ms": 163.91599999042228,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 0,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pending_swap",
+      "handler_ms": 0.6080999737605453,
+      "drain_ms": 150.93080000951886,
+      "total_ms": 151.5388999832794,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 0,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pending_restore",
+      "handler_ms": 0.546199968084693,
+      "drain_ms": 149.55120004015043,
+      "total_ms": 150.09740000823513,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 0,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pending_cancel",
+      "handler_ms": 0.007100054062902927,
+      "drain_ms": 0.0496999709866941,
+      "total_ms": 0.056800025049597025,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 0,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "member_before_pan",
+      "handler_ms": 129.5862999977544,
+      "drain_ms": 419.8854999849573,
+      "total_ms": 549.4717999827117,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 0,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "member_press",
+      "handler_ms": 0.17359998309984803,
+      "drain_ms": 0.1474000164307654,
+      "total_ms": 0.3209999995306134,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 0,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "member_motion",
+      "handler_ms": 0.10000000474974513,
+      "drain_ms": 67.5710000214167,
+      "total_ms": 67.67100002616644,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 1,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "member_motion",
+      "handler_ms": 0.07870001718401909,
+      "drain_ms": 71.5780999744311,
+      "total_ms": 71.65679999161512,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "bounds_after": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 2,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "member_motion",
+      "handler_ms": 0.07230002665892243,
+      "drain_ms": 69.87010000739247,
+      "total_ms": 69.94240003405139,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 3,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "member_release",
+      "handler_ms": 0.19619998056441545,
+      "drain_ms": 157.9829000402242,
+      "total_ms": 158.1791000207886,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 3,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "candidate_before_pan",
+      "handler_ms": 1.0891000274568796,
+      "drain_ms": 327.20870000775903,
+      "total_ms": 328.2978000352159,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 3,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "candidate_press",
+      "handler_ms": 0.15999999595806003,
+      "drain_ms": 0.15119998715817928,
+      "total_ms": 0.3111999831162393,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 3,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "candidate_motion",
+      "handler_ms": 0.07189996540546417,
+      "drain_ms": 69.53710003290325,
+      "total_ms": 69.60899999830872,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 4,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "candidate_motion",
+      "handler_ms": 0.09819999104365706,
+      "drain_ms": 64.80699998792261,
+      "total_ms": 64.90519997896627,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "bounds_after": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 5,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "candidate_motion",
+      "handler_ms": 0.07139996159821749,
+      "drain_ms": 69.62880003266037,
+      "total_ms": 69.70019999425858,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 6,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "candidate_release",
+      "handler_ms": 0.14000001829117537,
+      "drain_ms": 261.4354999968782,
+      "total_ms": 261.5755000151694,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2,
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86
+      },
+      "full": 1,
+      "bounds_before": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 6,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pending_before_pan",
+      "handler_ms": 0.5548000335693359,
+      "drain_ms": 165.50869995262474,
+      "total_ms": 166.06349998619407,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 6,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pending_press",
+      "handler_ms": 0.1514999894425273,
+      "drain_ms": 0.15209999401122332,
+      "total_ms": 0.3035999834537506,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 6,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "pending_motion",
+      "handler_ms": 0.07010000990703702,
+      "drain_ms": 96.81219997582957,
+      "total_ms": 96.88229998573661,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 7,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "pending_motion",
+      "handler_ms": 0.07460004417225718,
+      "drain_ms": 63.96239995956421,
+      "total_ms": 64.03700000373647,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "bounds_after": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 8,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "pending_motion",
+      "handler_ms": 0.07509998977184296,
+      "drain_ms": 69.85510000959039,
+      "total_ms": 69.93019999936223,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "pending_release",
+      "handler_ms": 0.21329999435693026,
+      "drain_ms": 157.6686999760568,
+      "total_ms": 157.88199997041374,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "list_refit",
+      "handler_ms": 276.63129998836666,
+      "drain_ms": 581.6865999950096,
+      "total_ms": 858.3178999833763,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        321030.2684829886,
+        451046.4087628173,
+        -739788.9889200436,
+        -667302.1142507585
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pick_begin",
+      "handler_ms": 0.7756000268273056,
+      "drain_ms": 278.7077999673784,
+      "total_ms": 279.4833999942057,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 4,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        321030.2684829886,
+        451046.4087628173,
+        -739788.9889200436,
+        -667302.1142507585
+      ],
+      "bounds_after": [
+        321030.2684829886,
+        451046.4087628173,
+        -739788.9889200436,
+        -667302.1142507585
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1453,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pick_cancel",
+      "handler_ms": 0.6656000041402876,
+      "drain_ms": 187.9789000377059,
+      "total_ms": 188.6445000418462,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 4,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        321030.2684829886,
+        451046.4087628173,
+        -739788.9889200436,
+        -667302.1142507585
+      ],
+      "bounds_after": [
+        321030.2684829886,
+        451046.4087628173,
+        -739788.9889200436,
+        -667302.1142507585
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "zoom",
+      "handler_ms": 0.6105999927967787,
+      "drain_ms": 175.42699998011813,
+      "total_ms": 176.0375999729149,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        321030.2684829886,
+        451046.4087628173,
+        -739788.9889200436,
+        -667302.1142507585
+      ],
+      "bounds_after": [
+        328278.9559499171,
+        432291.86817378004,
+        -731102.0698128515,
+        -673112.5700774235
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "formal_refresh",
+      "handler_ms": 1215.570000000298,
+      "drain_ms": 347.40669996244833,
+      "total_ms": 1562.9766999627464,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        328278.9559499171,
+        432291.86817378004,
+        -731102.0698128515,
+        -673112.5700774235
+      ],
+      "bounds_after": [
+        328278.9559499171,
+        432291.86817378004,
+        -731102.0698128515,
+        -673112.5700774235
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "formal_mutation",
+      "handler_ms": 2391.1676999996416,
+      "drain_ms": 274.6416000300087,
+      "total_ms": 2665.8093000296503,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        328278.9559499171,
+        432291.86817378004,
+        -731102.0698128515,
+        -673112.5700774235
+      ],
+      "bounds_after": [
+        328278.9559499171,
+        432291.86817378004,
+        -731102.0698128515,
+        -673112.5700774235
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "coverage_press",
+      "handler_ms": 0.15259999781847,
+      "drain_ms": 0.1564000267535448,
+      "total_ms": 0.3090000245720148,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        378431.3290076968,
+        387386.7970879695,
+        -712812.8489820318,
+        -707819.977397455
+      ],
+      "bounds_after": [
+        378431.3290076968,
+        387386.7970879695,
+        -712812.8489820318,
+        -707819.977397455
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 51,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "coverage_fallback",
+      "handler_ms": 0.07599999662488699,
+      "drain_ms": 46.41270003048703,
+      "total_ms": 46.48870002711192,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 41,
+        "auxiliary_geometry": 4,
+        "engineering_members": 24,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 14,
+        "auxiliary_geometry": 2,
+        "engineering_members": 14,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        378431.3290076968,
+        387386.7970879695,
+        -712812.8489820318,
+        -707819.977397455
+      ],
+      "bounds_after": [
+        333584.55300930014,
+        342540.0210895728,
+        -716693.0057034608,
+        -711700.134118884
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 90,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "coverage_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "coverage_release",
+      "handler_ms": 0.12479996075853705,
+      "drain_ms": 29.889099998399615,
+      "total_ms": 30.013899959158152,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 41,
+        "auxiliary_geometry": 4,
+        "engineering_members": 24,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 41,
+        "auxiliary_geometry": 4,
+        "engineering_members": 24,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        333584.55300930014,
+        342540.0210895728,
+        -716693.0057034608,
+        -711700.134118884
+      ],
+      "bounds_after": [
+        333584.55300930014,
+        342540.0210895728,
+        -716693.0057034608,
+        -711700.134118884
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 90,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "coverage_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "guard_press",
+      "handler_ms": 0.16190001042559743,
+      "drain_ms": 0.15599996550008655,
+      "total_ms": 0.317899975925684,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "coverage_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "guard_fallback",
+      "handler_ms": 0.11419999646022916,
+      "drain_ms": 238.31039998913184,
+      "total_ms": 238.42459998559207,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        310789.8068261691,
+        454077.2961105302,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "guard_release",
+      "handler_ms": 0.031100003980100155,
+      "drain_ms": 0.045199994929134846,
+      "total_ms": 0.076299998909235,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        310789.8068261691,
+        454077.2961105302,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "bounds_after": [
+        310789.8068261691,
+        454077.2961105302,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "fallback_budget",
+      "handler_ms": 229.19840004760772,
+      "drain_ms": 295.674399996642,
+      "total_ms": 524.8728000442497,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "fallback_ratio",
+      "handler_ms": 158.8375000283122,
+      "drain_ms": 420.77669996069744,
+      "total_ms": 579.6141999890096,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "fallback_registration",
+      "handler_ms": 243.55710000963882,
+      "drain_ms": 465.7636999618262,
+      "total_ms": 709.320799971465,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 2,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "member",
+      "handler_ms": 128.5209000343457,
+      "drain_ms": 412.02399996109307,
+      "total_ms": 540.5448999954388,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "member",
+      "handler_ms": 256.53569999849424,
+      "drain_ms": 539.2333000199869,
+      "total_ms": 795.7690000184812,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "member",
+      "handler_ms": 234.85419998178259,
+      "drain_ms": 281.28399996785447,
+      "total_ms": 516.138199949637,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "candidate",
+      "handler_ms": 0.5813000025227666,
+      "drain_ms": 229.9446999677457,
+      "total_ms": 230.52599997026846,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "candidate",
+      "handler_ms": 0.6076000281609595,
+      "drain_ms": 160.047699988354,
+      "total_ms": 160.65530001651496,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "candidate",
+      "handler_ms": 0.5814000032842159,
+      "drain_ms": 161.66899999370798,
+      "total_ms": 162.2503999969922,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pending_swap",
+      "handler_ms": 0.5742000066675246,
+      "drain_ms": 161.39720001956448,
+      "total_ms": 161.971400026232,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pending_restore",
+      "handler_ms": 0.5821000086143613,
+      "drain_ms": 153.1824999838136,
+      "total_ms": 153.76459999242797,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pending_cancel",
+      "handler_ms": 0.008200004231184721,
+      "drain_ms": 0.053499999921768904,
+      "total_ms": 0.061700004152953625,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "member_before_pan",
+      "handler_ms": 114.33599999872968,
+      "drain_ms": 623.851399985142,
+      "total_ms": 738.1873999838717,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "member_press",
+      "handler_ms": 0.13920001219958067,
+      "drain_ms": 0.15320000238716602,
+      "total_ms": 0.2924000145867467,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 9,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "member_motion",
+      "handler_ms": 0.07489998824894428,
+      "drain_ms": 67.0535999815911,
+      "total_ms": 67.12849996984005,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 10,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "member_motion",
+      "handler_ms": 0.07209996692836285,
+      "drain_ms": 74.03489999705926,
+      "total_ms": 74.10699996398762,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "bounds_after": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 11,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "member_motion",
+      "handler_ms": 0.07419998291879892,
+      "drain_ms": 71.04000000981614,
+      "total_ms": 71.11419999273494,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 12,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "member_release",
+      "handler_ms": 0.13080000644549727,
+      "drain_ms": 157.4352000025101,
+      "total_ms": 157.5660000089556,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 12,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "candidate_before_pan",
+      "handler_ms": 0.653600029181689,
+      "drain_ms": 228.5783999832347,
+      "total_ms": 229.2320000124164,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 12,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "candidate_press",
+      "handler_ms": 0.14409999130293727,
+      "drain_ms": 0.15650002751499414,
+      "total_ms": 0.3006000188179314,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 12,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "candidate_motion",
+      "handler_ms": 0.08050003089010715,
+      "drain_ms": 70.22850000066683,
+      "total_ms": 70.30900003155693,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 13,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "candidate_motion",
+      "handler_ms": 0.07379997987300158,
+      "drain_ms": 69.41589998314157,
+      "total_ms": 69.48969996301457,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "bounds_after": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 14,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "candidate_motion",
+      "handler_ms": 0.09980000322684646,
+      "drain_ms": 98.41239999514073,
+      "total_ms": 98.51219999836758,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 15,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "candidate_release",
+      "handler_ms": 0.13289996422827244,
+      "drain_ms": 222.91170002426952,
+      "total_ms": 223.0445999884978,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 15,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pending_before_pan",
+      "handler_ms": 0.7253000512719154,
+      "drain_ms": 221.0468999692239,
+      "total_ms": 221.7722000204958,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 15,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pending_press",
+      "handler_ms": 0.14730001566931605,
+      "drain_ms": 0.14900002861395478,
+      "total_ms": 0.29630004428327084,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 15,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "pending_motion",
+      "handler_ms": 0.07590005407109857,
+      "drain_ms": 70.0827999971807,
+      "total_ms": 70.1587000512518,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 16,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "pending_motion",
+      "handler_ms": 0.07299997378140688,
+      "drain_ms": 86.62050002021715,
+      "total_ms": 86.69349999399856,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "bounds_after": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 17,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "pending_motion",
+      "handler_ms": 0.1537000061944127,
+      "drain_ms": 68.57009994564578,
+      "total_ms": 68.72379995184019,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "pending_release",
+      "handler_ms": 0.12260000221431255,
+      "drain_ms": 146.96460001869127,
+      "total_ms": 147.08720002090558,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "list_refit",
+      "handler_ms": 434.5016000443138,
+      "drain_ms": 472.7017999975942,
+      "total_ms": 907.203400041908,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        321029.2684829886,
+        451045.4087628173,
+        -739789.9889200436,
+        -667303.1142507585
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pick_begin",
+      "handler_ms": 0.7483999943360686,
+      "drain_ms": 162.3941999860108,
+      "total_ms": 163.14259998034686,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 4,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        321029.2684829886,
+        451045.4087628173,
+        -739789.9889200436,
+        -667303.1142507585
+      ],
+      "bounds_after": [
+        321029.2684829886,
+        451045.4087628173,
+        -739789.9889200436,
+        -667303.1142507585
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1453,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pick_cancel",
+      "handler_ms": 0.610699993558228,
+      "drain_ms": 166.5868000127375,
+      "total_ms": 167.19750000629574,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 4,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        321029.2684829886,
+        451045.4087628173,
+        -739789.9889200436,
+        -667303.1142507585
+      ],
+      "bounds_after": [
+        321029.2684829886,
+        451045.4087628173,
+        -739789.9889200436,
+        -667303.1142507585
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "zoom",
+      "handler_ms": 0.6511000101454556,
+      "drain_ms": 161.85949998907745,
+      "total_ms": 162.5105999992229,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        321029.2684829886,
+        451045.4087628173,
+        -739789.9889200436,
+        -667303.1142507585
+      ],
+      "bounds_after": [
+        328277.9559499171,
+        432290.86817378004,
+        -731103.0698128515,
+        -673113.5700774235
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "formal_refresh",
+      "handler_ms": 1086.8273000232875,
+      "drain_ms": 293.6502000084147,
+      "total_ms": 1380.4775000317022,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        328277.9559499171,
+        432290.86817378004,
+        -731103.0698128515,
+        -673113.5700774235
+      ],
+      "bounds_after": [
+        328277.9559499171,
+        432290.86817378004,
+        -731103.0698128515,
+        -673113.5700774235
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "formal_mutation",
+      "handler_ms": 2518.3533999952488,
+      "drain_ms": 281.76519996486604,
+      "total_ms": 2800.118599960115,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        328277.9559499171,
+        432290.86817378004,
+        -731103.0698128515,
+        -673113.5700774235
+      ],
+      "bounds_after": [
+        328277.9559499171,
+        432290.86817378004,
+        -731103.0698128515,
+        -673113.5700774235
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "coverage_press",
+      "handler_ms": 0.1449999981559813,
+      "drain_ms": 0.15510001685470343,
+      "total_ms": 0.30010001501068473,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        378431.3290076968,
+        387386.7970879695,
+        -712812.8489820318,
+        -707819.977397455
+      ],
+      "bounds_after": [
+        378431.3290076968,
+        387386.7970879695,
+        -712812.8489820318,
+        -707819.977397455
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 51,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "coverage_fallback",
+      "handler_ms": 0.07420004112645984,
+      "drain_ms": 43.77659998135641,
+      "total_ms": 43.85080002248287,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 41,
+        "auxiliary_geometry": 4,
+        "engineering_members": 24,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2,
+        "source_geometry": 14,
+        "auxiliary_geometry": 2,
+        "engineering_members": 14,
+        "candidate_overlay": 7
+      },
+      "full": 1,
+      "bounds_before": [
+        378431.3290076968,
+        387386.7970879695,
+        -712812.8489820318,
+        -707819.977397455
+      ],
+      "bounds_after": [
+        333583.55300930014,
+        342539.0210895728,
+        -716694.0057034608,
+        -711701.134118884
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 90,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "coverage_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "coverage_release",
+      "handler_ms": 0.28220005333423615,
+      "drain_ms": 127.6676999987103,
+      "total_ms": 127.94990005204454,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 41,
+        "auxiliary_geometry": 4,
+        "engineering_members": 24,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 41,
+        "auxiliary_geometry": 4,
+        "engineering_members": 24,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        333583.55300930014,
+        342539.0210895728,
+        -716694.0057034608,
+        -711701.134118884
+      ],
+      "bounds_after": [
+        333583.55300930014,
+        342539.0210895728,
+        -716694.0057034608,
+        -711701.134118884
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 90,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "coverage_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "guard_press",
+      "handler_ms": 0.20140002015978098,
+      "drain_ms": 0.16310001956298947,
+      "total_ms": 0.36450003972277045,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "coverage_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "guard_fallback",
+      "handler_ms": 0.076299998909235,
+      "drain_ms": 164.3894999870099,
+      "total_ms": 164.46579998591915,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        310789.8068261691,
+        454077.2961105302,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "guard_release",
+      "handler_ms": 0.029499991796910763,
+      "drain_ms": 0.04299997817724943,
+      "total_ms": 0.0724999699741602,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        310789.8068261691,
+        454077.2961105302,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "bounds_after": [
+        310789.8068261691,
+        454077.2961105302,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "fallback_budget",
+      "handler_ms": 241.2044999655336,
+      "drain_ms": 333.9058000128716,
+      "total_ms": 575.1102999784052,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "fallback_ratio",
+      "handler_ms": 113.02639998029917,
+      "drain_ms": 394.619100028649,
+      "total_ms": 507.64550000894815,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "fallback_registration",
+      "handler_ms": 237.84580000210553,
+      "drain_ms": 457.3549999622628,
+      "total_ms": 695.2007999643683,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 2,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "member",
+      "handler_ms": 131.390199996531,
+      "drain_ms": 444.9264999711886,
+      "total_ms": 576.3166999677196,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "member",
+      "handler_ms": 256.5974000026472,
+      "drain_ms": 466.29990002838895,
+      "total_ms": 722.8973000310361,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "member",
+      "handler_ms": 243.8620000029914,
+      "drain_ms": 301.06979998527095,
+      "total_ms": 544.9317999882624,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "candidate",
+      "handler_ms": 0.674600014463067,
+      "drain_ms": 237.32379998546094,
+      "total_ms": 237.998399999924,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2,
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "candidate",
+      "handler_ms": 0.699999975040555,
+      "drain_ms": 178.1046999967657,
+      "total_ms": 178.80469997180626,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "candidate",
+      "handler_ms": 0.6570999976247549,
+      "drain_ms": 374.02729998575523,
+      "total_ms": 374.68439998338,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pending_swap",
+      "handler_ms": 0.7071000291034579,
+      "drain_ms": 155.1894000149332,
+      "total_ms": 155.89650004403666,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pending_restore",
+      "handler_ms": 1.426599978003651,
+      "drain_ms": 475.82400002283975,
+      "total_ms": 477.2506000008434,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pending_cancel",
+      "handler_ms": 0.009400013368576765,
+      "drain_ms": 0.2747999969869852,
+      "total_ms": 0.28420001035556197,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "member_before_pan",
+      "handler_ms": 151.84220002265647,
+      "drain_ms": 583.6458999547176,
+      "total_ms": 735.4880999773741,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "member_press",
+      "handler_ms": 0.14980003470554948,
+      "drain_ms": 0.17600000137463212,
+      "total_ms": 0.3258000360801816,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 18,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "member_motion",
+      "handler_ms": 0.07210002513602376,
+      "drain_ms": 69.13540000095963,
+      "total_ms": 69.20750002609566,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 19,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "member_motion",
+      "handler_ms": 0.10800000745803118,
+      "drain_ms": 68.62209999235347,
+      "total_ms": 68.7300999998115,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "bounds_after": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 20,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "member_motion",
+      "handler_ms": 0.07660000119358301,
+      "drain_ms": 70.87250001495704,
+      "total_ms": 70.94910001615062,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 21,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "member_release",
+      "handler_ms": 0.1303000026382506,
+      "drain_ms": 165.1848999899812,
+      "total_ms": 165.31519999261945,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 21,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "candidate_before_pan",
+      "handler_ms": 1.110800018068403,
+      "drain_ms": 230.48119997838512,
+      "total_ms": 231.59199999645352,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 21,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "candidate_press",
+      "handler_ms": 0.1566999708302319,
+      "drain_ms": 0.1778000150807202,
+      "total_ms": 0.3344999859109521,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 21,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "candidate_motion",
+      "handler_ms": 0.07399998139590025,
+      "drain_ms": 73.01420002477244,
+      "total_ms": 73.08820000616834,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 22,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "candidate_motion",
+      "handler_ms": 0.07850001566112041,
+      "drain_ms": 62.758299987763166,
+      "total_ms": 62.83680000342429,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "bounds_after": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 23,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "candidate_motion",
+      "handler_ms": 0.07449998520314693,
+      "drain_ms": 64.63030003942549,
+      "total_ms": 64.70480002462864,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 24,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "candidate_release",
+      "handler_ms": 0.13349996879696846,
+      "drain_ms": 151.52620000299066,
+      "total_ms": 151.65969997178763,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 24,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pending_before_pan",
+      "handler_ms": 0.5950999911874533,
+      "drain_ms": 150.77330003259704,
+      "total_ms": 151.3684000237845,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 24,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pending_press",
+      "handler_ms": 0.1561000244691968,
+      "drain_ms": 0.16420002793893218,
+      "total_ms": 0.320300052408129,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 24,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "pending_motion",
+      "handler_ms": 0.07319997530430555,
+      "drain_ms": 68.52179998531938,
+      "total_ms": 68.59499996062368,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 25,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "pending_motion",
+      "handler_ms": 0.08919998072087765,
+      "drain_ms": 70.44710003538057,
+      "total_ms": 70.53630001610145,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310948.31068599696,
+        454235.7999703581,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "bounds_after": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 26,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "pending_motion",
+      "handler_ms": 0.07680000271648169,
+      "drain_ms": 66.65680004516616,
+      "total_ms": 66.73360004788265,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "coordinate_axis": 2
+      },
+      "full": 0,
+      "bounds_before": [
+        310631.30296634126,
+        453918.7922507024,
+        -749942.3781467017,
+        -670056.4327934738
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 27,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "pending_release",
+      "handler_ms": 0.1251999638043344,
+      "drain_ms": 149.2337000090629,
+      "total_ms": 149.35889997286722,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "bounds_after": [
+        310314.2952466856,
+        453601.78453104675,
+        -749783.8742868738,
+        -669897.928933646
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 27,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "list_refit",
+      "handler_ms": 224.35350000159815,
+      "drain_ms": 462.0880999718793,
+      "total_ms": 686.4415999734774,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        321028.2684829886,
+        451044.4087628173,
+        -739790.9889200436,
+        -667304.1142507585
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 27,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pick_begin",
+      "handler_ms": 0.5897999508306384,
+      "drain_ms": 177.46490001445636,
+      "total_ms": 178.054699965287,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 4,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        321028.2684829886,
+        451044.4087628173,
+        -739790.9889200436,
+        -667304.1142507585
+      ],
+      "bounds_after": [
+        321028.2684829886,
+        451044.4087628173,
+        -739790.9889200436,
+        -667304.1142507585
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 27,
+      "live_N": 1453,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "pick_cancel",
+      "handler_ms": 0.7534999749623239,
+      "drain_ms": 280.930700013414,
+      "total_ms": 281.68419998837635,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 4,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        321028.2684829886,
+        451044.4087628173,
+        -739790.9889200436,
+        -667304.1142507585
+      ],
+      "bounds_after": [
+        321028.2684829886,
+        451044.4087628173,
+        -739790.9889200436,
+        -667304.1142507585
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 27,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "zoom",
+      "handler_ms": 0.6368000176735222,
+      "drain_ms": 172.37599997315556,
+      "total_ms": 173.01279999082908,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        321028.2684829886,
+        451044.4087628173,
+        -739790.9889200436,
+        -667304.1142507585
+      ],
+      "bounds_after": [
+        328276.9559499171,
+        432289.86817378004,
+        -731104.0698128515,
+        -673114.5700774235
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 27,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "formal_refresh",
+      "handler_ms": 1047.8485000203364,
+      "drain_ms": 288.9920999878086,
+      "total_ms": 1336.840600008145,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        328276.9559499171,
+        432289.86817378004,
+        -731104.0698128515,
+        -673114.5700774235
+      ],
+      "bounds_after": [
+        328276.9559499171,
+        432289.86817378004,
+        -731104.0698128515,
+        -673114.5700774235
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 27,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "formal_mutation",
+      "handler_ms": 2742.769100004807,
+      "drain_ms": 315.4748000088148,
+      "total_ms": 3058.243900013622,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        328276.9559499171,
+        432289.86817378004,
+        -731104.0698128515,
+        -673114.5700774235
+      ],
+      "bounds_after": [
+        328276.9559499171,
+        432289.86817378004,
+        -731104.0698128515,
+        -673114.5700774235
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 27,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "coverage_press",
+      "handler_ms": 0.14570000348612666,
+      "drain_ms": 0.1523000537417829,
+      "total_ms": 0.29800005722790956,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        378431.3290076968,
+        387386.7970879695,
+        -712812.8489820318,
+        -707819.977397455
+      ],
+      "bounds_after": [
+        378431.3290076968,
+        387386.7970879695,
+        -712812.8489820318,
+        -707819.977397455
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 27,
+      "live_N": 51,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "coverage_fallback",
+      "handler_ms": 0.07370003731921315,
+      "drain_ms": 40.18670000368729,
+      "total_ms": 40.260400041006505,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 41,
+        "auxiliary_geometry": 4,
+        "engineering_members": 24,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 14,
+        "auxiliary_geometry": 2,
+        "engineering_members": 14,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        378431.3290076968,
+        387386.7970879695,
+        -712812.8489820318,
+        -707819.977397455
+      ],
+      "bounds_after": [
+        333582.55300930014,
+        342538.0210895728,
+        -716695.0057034608,
+        -711702.134118884
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 27,
+      "live_N": 90,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "coverage_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "coverage_release",
+      "handler_ms": 0.17150002531707287,
+      "drain_ms": 39.00059999432415,
+      "total_ms": 39.17210001964122,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 41,
+        "auxiliary_geometry": 4,
+        "engineering_members": 24,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 41,
+        "auxiliary_geometry": 4,
+        "engineering_members": 24,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        333582.55300930014,
+        342538.0210895728,
+        -716695.0057034608,
+        -711702.134118884
+      ],
+      "bounds_after": [
+        333582.55300930014,
+        342538.0210895728,
+        -716695.0057034608,
+        -711702.134118884
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 27,
+      "live_N": 90,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "coverage_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "guard_press",
+      "handler_ms": 0.15439995331689715,
+      "drain_ms": 0.16300001880154014,
+      "total_ms": 0.3173999721184373,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 27,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "coverage_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "fleur"
+    },
+    {
+      "name": "guard_fallback",
+      "handler_ms": 0.07080001523718238,
+      "drain_ms": 159.15329998824745,
+      "total_ms": 159.22410000348464,
+      "canvas_cursor": 0,
+      "parent_cursor": 1,
+      "detail": 0,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        310789.8068261691,
+        454077.2961105302,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 27,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "guard_release",
+      "handler_ms": 0.02840004162862897,
+      "drain_ms": 0.04269997589290142,
+      "total_ms": 0.07110001752153039,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 0,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0,
+      "create": {},
+      "delete": {},
+      "full": 0,
+      "bounds_before": [
+        310789.8068261691,
+        454077.2961105302,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "bounds_after": [
+        310789.8068261691,
+        454077.2961105302,
+        -750100.8820065295,
+        -670214.9366533016
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 27,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 0,
+      "detail_text": "目前構件：W2｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "fallback_budget",
+      "handler_ms": 304.40289998659864,
+      "drain_ms": 338.13950000330806,
+      "total_ms": 642.5423999899067,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 27,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "fallback_ratio",
+      "handler_ms": 137.76640000287443,
+      "drain_ms": 433.32950002513826,
+      "total_ms": 571.0959000280127,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 27,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W1｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    },
+    {
+      "name": "fallback_registration",
+      "handler_ms": 369.48389996541664,
+      "drain_ms": 570.019900042098,
+      "total_ms": 939.5038000075147,
+      "canvas_cursor": 0,
+      "parent_cursor": 0,
+      "detail": 1,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1,
+      "create": {
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86,
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 1,
+        "coordinate_axis": 2
+      },
+      "delete": {
+        "engineering_members": 320,
+        "candidate_overlay": 7,
+        "selection_overlay": 11,
+        "temporary_overlay": 2,
+        "coordinate_axis": 2,
+        "source_geometry": 1029,
+        "auxiliary_geometry": 86
+      },
+      "full": 1,
+      "bounds_before": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "bounds_after": [
+        311265.3184056526,
+        454552.8076900137,
+        -750259.3858663574,
+        -670373.4405131295
+      ],
+      "coverage_type": "PreparedPanScene",
+      "pan_updates": 27,
+      "live_N": 1456,
+      "resource": null,
+      "local_fallback": "",
+      "pan_fallback": "scene_changed",
+      "selection_updates": 1,
+      "detail_text": "目前構件：W3｜圍令｜圖層 ES-圍令L1H350x350",
+      "engineering_text": "",
+      "canvas_cursor_value": "",
+      "parent_cursor_value": "crosshair"
+    }
+  ],
+  "errors": [],
+  "validation": [
+    {
+      "name": "member",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_swap",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_restore",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_cancel",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_before_pan",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_press",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_release",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_before_pan",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_press",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_release",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_before_pan",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_press",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_release",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "list_refit",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pick_begin",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pick_cancel",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "zoom",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "formal_refresh",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "formal_mutation",
+      "normal_scene_hits": true,
+      "formal_unchanged": false
+    },
+    {
+      "name": "coverage_press",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "coverage_fallback",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "coverage_release",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "guard_press",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "guard_fallback",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "guard_release",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "fallback_budget",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "fallback_ratio",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "fallback_registration",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_swap",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_restore",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_cancel",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_before_pan",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_press",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_release",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_before_pan",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_press",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_release",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_before_pan",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_press",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_release",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "list_refit",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pick_begin",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pick_cancel",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "zoom",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "formal_refresh",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "formal_mutation",
+      "normal_scene_hits": true,
+      "formal_unchanged": false
+    },
+    {
+      "name": "coverage_press",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "coverage_fallback",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "coverage_release",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "guard_press",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "guard_fallback",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "guard_release",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "fallback_budget",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "fallback_ratio",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "fallback_registration",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_swap",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_restore",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_cancel",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_before_pan",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_press",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "member_release",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_before_pan",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_press",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "candidate_release",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_before_pan",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_press",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_motion",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pending_release",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "list_refit",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pick_begin",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "pick_cancel",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "zoom",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "formal_refresh",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "formal_mutation",
+      "normal_scene_hits": true,
+      "formal_unchanged": false
+    },
+    {
+      "name": "coverage_press",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "coverage_fallback",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "coverage_release",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "guard_press",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "guard_fallback",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "guard_release",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "fallback_budget",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "fallback_ratio",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    },
+    {
+      "name": "fallback_registration",
+      "normal_scene_hits": true,
+      "formal_unchanged": true
+    }
+  ],
+  "environment": {
+    "source_sha256": "c3352e9e830d49c699ad17c8faaca7b8b3f95e098b2850f8e2804e458e35e315",
+    "canvas": [
+      1000,
+      600
+    ],
+    "bounds": [
+      311265.31840565265,
+      454552.80769001367,
+      -750259.3858663574,
+      -670373.4405131295
+    ],
+    "python": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+    "tk": "8.6.13",
+    "scaling": 1.334646962233169,
+    "roles": {
+      "waler": true,
+      "waler_secondary": true,
+      "strut": true,
+      "brace": true,
+      "column": true,
+      "beam": true,
+      "corner_brace": true,
+      "continuous_wall": true,
+      "auxiliary": true
+    },
+    "elevation": "ElevationFilter(mode='all', value_mm=None)",
+    "source": true,
+    "members": 137,
+    "geometry": 982,
+    "texts": 68
+  },
+  "member_ids": [
+    "W1",
+    "W2",
+    "W3"
+  ],
+  "formal_ui_invariant": true,
+  "summary": {
+    "candidate": {
+      "handler_ms": 0.6076000281609595,
+      "drain_ms": 178.1046999967657,
+      "total_ms": 178.80469997180626,
+      "detail": 0,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "candidate_before_pan": {
+      "handler_ms": 1.0891000274568796,
+      "drain_ms": 230.48119997838512,
+      "total_ms": 231.59199999645352,
+      "detail": 0,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "candidate_motion": {
+      "handler_ms": 0.07449998520314693,
+      "drain_ms": 69.53710003290325,
+      "total_ms": 69.60899999830872,
+      "detail": 0,
+      "full": 0,
+      "live_N": 1456,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0
+    },
+    "candidate_press": {
+      "handler_ms": 0.1566999708302319,
+      "drain_ms": 0.15650002751499414,
+      "total_ms": 0.3111999831162393,
+      "detail": 0,
+      "full": 0,
+      "live_N": 1456,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0
+    },
+    "candidate_release": {
+      "handler_ms": 0.13349996879696846,
+      "drain_ms": 222.91170002426952,
+      "total_ms": 223.0445999884978,
+      "detail": 0,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "coverage_fallback": {
+      "handler_ms": 0.07420004112645984,
+      "drain_ms": 43.77659998135641,
+      "total_ms": 43.85080002248287,
+      "detail": 0,
+      "full": 1,
+      "live_N": 90,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "coverage_press": {
+      "handler_ms": 0.14570000348612666,
+      "drain_ms": 0.15510001685470343,
+      "total_ms": 0.30010001501068473,
+      "detail": 0,
+      "full": 0,
+      "live_N": 51,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0
+    },
+    "coverage_release": {
+      "handler_ms": 0.17150002531707287,
+      "drain_ms": 39.00059999432415,
+      "total_ms": 39.17210001964122,
+      "detail": 0,
+      "full": 1,
+      "live_N": 90,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "fallback_budget": {
+      "handler_ms": 241.2044999655336,
+      "drain_ms": 333.9058000128716,
+      "total_ms": 575.1102999784052,
+      "detail": 1,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "fallback_ratio": {
+      "handler_ms": 137.76640000287443,
+      "drain_ms": 420.77669996069744,
+      "total_ms": 571.0959000280127,
+      "detail": 1,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "fallback_registration": {
+      "handler_ms": 243.55710000963882,
+      "drain_ms": 465.7636999618262,
+      "total_ms": 709.320799971465,
+      "detail": 1,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "formal_mutation": {
+      "handler_ms": 2518.3533999952488,
+      "drain_ms": 281.76519996486604,
+      "total_ms": 2800.118599960115,
+      "detail": 1,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "formal_refresh": {
+      "handler_ms": 1086.8273000232875,
+      "drain_ms": 293.6502000084147,
+      "total_ms": 1380.4775000317022,
+      "detail": 1,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "guard_fallback": {
+      "handler_ms": 0.076299998909235,
+      "drain_ms": 164.3894999870099,
+      "total_ms": 164.46579998591915,
+      "detail": 0,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "guard_press": {
+      "handler_ms": 0.16190001042559743,
+      "drain_ms": 0.16300001880154014,
+      "total_ms": 0.317899975925684,
+      "detail": 0,
+      "full": 0,
+      "live_N": 1456,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0
+    },
+    "guard_release": {
+      "handler_ms": 0.029499991796910763,
+      "drain_ms": 0.04299997817724943,
+      "total_ms": 0.0724999699741602,
+      "detail": 0,
+      "full": 0,
+      "live_N": 1456,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0
+    },
+    "list_refit": {
+      "handler_ms": 276.63129998836666,
+      "drain_ms": 472.7017999975942,
+      "total_ms": 858.3178999833763,
+      "detail": 1,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "member": {
+      "handler_ms": 237.12579999119043,
+      "drain_ms": 432.85859999014065,
+      "total_ms": 576.3166999677196,
+      "detail": 1,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "member_before_pan": {
+      "handler_ms": 129.5862999977544,
+      "drain_ms": 583.6458999547176,
+      "total_ms": 735.4880999773741,
+      "detail": 1,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "member_motion": {
+      "handler_ms": 0.07489998824894428,
+      "drain_ms": 69.87010000739247,
+      "total_ms": 69.94240003405139,
+      "detail": 0,
+      "full": 0,
+      "live_N": 1456,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0
+    },
+    "member_press": {
+      "handler_ms": 0.14980003470554948,
+      "drain_ms": 0.15320000238716602,
+      "total_ms": 0.3209999995306134,
+      "detail": 0,
+      "full": 0,
+      "live_N": 1456,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0
+    },
+    "member_release": {
+      "handler_ms": 0.13080000644549727,
+      "drain_ms": 157.9829000402242,
+      "total_ms": 158.1791000207886,
+      "detail": 0,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "pending_before_pan": {
+      "handler_ms": 0.5950999911874533,
+      "drain_ms": 165.50869995262474,
+      "total_ms": 166.06349998619407,
+      "detail": 0,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "pending_cancel": {
+      "handler_ms": 0.008200004231184721,
+      "drain_ms": 0.053499999921768904,
+      "total_ms": 0.061700004152953625,
+      "detail": 0,
+      "full": 0,
+      "live_N": 1456,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0
+    },
+    "pending_motion": {
+      "handler_ms": 0.07509998977184296,
+      "drain_ms": 69.85510000959039,
+      "total_ms": 69.93019999936223,
+      "detail": 0,
+      "full": 0,
+      "live_N": 1456,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0
+    },
+    "pending_press": {
+      "handler_ms": 0.1514999894425273,
+      "drain_ms": 0.15209999401122332,
+      "total_ms": 0.3035999834537506,
+      "detail": 0,
+      "full": 0,
+      "live_N": 1456,
+      "candidate_rebuild": 0,
+      "error_hits": 0,
+      "member_hits": 0
+    },
+    "pending_release": {
+      "handler_ms": 0.1251999638043344,
+      "drain_ms": 149.2337000090629,
+      "total_ms": 149.35889997286722,
+      "detail": 0,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "pending_restore": {
+      "handler_ms": 0.5821000086143613,
+      "drain_ms": 153.1824999838136,
+      "total_ms": 153.76459999242797,
+      "detail": 0,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "pending_swap": {
+      "handler_ms": 0.6080999737605453,
+      "drain_ms": 155.1894000149332,
+      "total_ms": 155.89650004403666,
+      "detail": 0,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "pick_begin": {
+      "handler_ms": 0.7483999943360686,
+      "drain_ms": 177.46490001445636,
+      "total_ms": 178.054699965287,
+      "detail": 0,
+      "full": 1,
+      "live_N": 1453,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "pick_cancel": {
+      "handler_ms": 0.6656000041402876,
+      "drain_ms": 187.9789000377059,
+      "total_ms": 188.6445000418462,
+      "detail": 0,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    },
+    "zoom": {
+      "handler_ms": 0.6368000176735222,
+      "drain_ms": 172.37599997315556,
+      "total_ms": 173.01279999082908,
+      "detail": 0,
+      "full": 1,
+      "live_N": 1456,
+      "candidate_rebuild": 1,
+      "error_hits": 1,
+      "member_hits": 1
+    }
+  }
+}

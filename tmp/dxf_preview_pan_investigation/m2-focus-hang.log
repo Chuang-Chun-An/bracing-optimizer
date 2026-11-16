@@ -1,0 +1,6 @@
+test_background_callbacks_respect_other_and_subsequently_changed_focus (test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_background_callbacks_respect_other_and_subsequently_changed_focus) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.952s
+
+OK

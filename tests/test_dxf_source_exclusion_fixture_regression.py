@@ -203,9 +203,11 @@ class Y05SourceExclusionReplayRegressionTests(unittest.TestCase):
         expected_targets = {
             "CB66": ("W5", "W5", "waler:B29", "S5", "S5", "strut:B05"),
             "CB67": ("W6", "W6", "waler:B34", "S5", "S5", "strut:B05"),
-            "CB68": ("W13", "W13", "waler:1647", "S21", "S20", "strut:D74"),
-            "CB69": ("W13", "W13", "waler:1647", "S20", "S19", "strut:D4B"),
-            "CB70": ("W13", "W13", "waler:1647", "S19", "S18", "strut:D34"),
+            # The saved-state protected single LINE subjects C72 / CA2 now
+            # remain source errors without W* numbers. Exact targets are kept.
+            "CB68": ("W11", "W11", "waler:1647", "S21", "S20", "strut:D74"),
+            "CB69": ("W11", "W11", "waler:1647", "S20", "S19", "strut:D4B"),
+            "CB70": ("W11", "W11", "waler:1647", "S19", "S18", "strut:D34"),
         }
         expected_references = {
             "CB66": ("CB61", "CB57", ("11D0",)),

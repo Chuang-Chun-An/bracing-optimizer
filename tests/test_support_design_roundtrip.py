@@ -15,7 +15,8 @@ from bracing_optimizer.infrastructure.project_persistence import ProjectSerializ
 from dxf_import.importer import DXFImporter
 from dxf_import.review_workflow import DXFReviewWorkflow
 from dxf_import.design_zones import ReviewDesignState
-from dxf_import.models import DXFImportError
+from dxf_import.models import DXFImportError, GeometryTolerances
+from dxf_import.waler_loose_line_recognition import waler_loose_policy_signature
 from dxf_import.source_exclusion import source_file_fingerprint
 from tests import test_support_design_regrouping as regroup_fixtures
 from tests import test_support_design_result_changes as material_fixtures
@@ -41,7 +42,7 @@ class SupportDesignRoundtripTests(unittest.TestCase):
             ProjectSerializer.validate_for_load(saved)
             reopened = ProjectService().hydrate_project(saved)
         self.assertEqual(payload, before)
-        self.assertEqual(saved["schema_version"], 5)
+        self.assertEqual(saved["schema_version"], 6)
         self.assertEqual(reopened.project_results.to_payload([]), loaded.project_results.to_payload([]))
         self.assertEqual(loaded.project_results.last_calculated_time, "original-time")
         self.assertTrue(all(v["state"] == "pending" for v in loaded.project_results.current_validation["plans"].values()))
@@ -105,7 +106,7 @@ class SupportDesignRoundtripTests(unittest.TestCase):
                     loaded = service.load_project(second)
                     data, results = loaded.hydrated_project.project_data, loaded.hydrated_project.project_results
                     self.assertTrue(ensure_validation_fresh(data, results))
-                self.assertEqual(again.payload["schema_version"], 5)
+                self.assertEqual(again.payload["schema_version"], 6)
                 self.assertEqual(data.support_design_settings.forms[0].id, "ST-A")
                 self.assertEqual(data.support_design_settings.forms[0].name, fixture.settings.forms[0].name)
                 self.assertEqual(results.current_validation, before)
@@ -130,7 +131,7 @@ class SupportDesignRoundtripTests(unittest.TestCase):
         loaded = ProjectService().hydrate_project(payload)
         saved = self.payload(loaded.project_data, loaded.project_results)
         self.assertEqual(payload, before)
-        self.assertEqual(saved["schema_version"], 5)
+        self.assertEqual(saved["schema_version"], 6)
         self.assertEqual(saved["support_design_settings"], catalog)
         self.assertEqual([form.id for form in loaded.project_data.support_design_settings.forms], ["T01", "T02"])
 
@@ -138,7 +139,9 @@ class SupportDesignRoundtripTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir="tmp") as directory:
             source = create_dxf(Path(directory) / "review.dxf")
             importer = DXFImporter(source).read()
-            result = replace(formal_result(), source_path=str(source), source_fingerprint=source_file_fingerprint(source))
+            result = replace(formal_result(), source_path=str(source), source_fingerprint=source_file_fingerprint(source),
+                             waler_loose_geometry_policy=waler_loose_policy_signature(),
+                             waler_loose_geometry_tolerances=GeometryTolerances())
             workflow = DXFReviewWorkflow(importer, source, initial_world_result=result, support_design_enabled=True)
             workflow.set_support_design_settings(rename_support_form(design(), "T01", "ST-Review"), {"strut:A": "Z01"},
                 expected_revision=workflow.revision, source_fingerprint=result.source_fingerprint)

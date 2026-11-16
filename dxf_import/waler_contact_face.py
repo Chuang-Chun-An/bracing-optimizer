@@ -6,7 +6,7 @@ Presentation, Project, persistence, or Solver dependency.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from collections import defaultdict, deque
 import math
@@ -14,6 +14,7 @@ from typing import Callable, Iterable, Sequence
 
 from .geometry import (
     Point,
+    _align_line_direction,
     _angle_difference_deg,
     _distance,
     _dot,
@@ -32,6 +33,8 @@ from .geometry import (
     _vector,
 )
 from .models import GeometryTolerances
+from .waler_identity import WalerSubjectKey, waler_subject_identity, waler_reference_identity
+from .double_waler_models import DoubleWalerMember
 from .waler_topology_recovery import (
     WalerTopologyRecoveryStatus,
     WalerVirtualClosure,
@@ -46,6 +49,7 @@ Segment = tuple[Point, Point]
 # distance must never be collapsed as floating-point duplication.
 NUMERICAL_GEOMETRY_PRECISION_MM = 1e-6
 SIGNIFICANT_WALER_OVERLAP_RATIO = 0.50
+WALER_CONTACT_GEOMETRY_POLICY = ('planar_side_formal_topology', 1)
 
 
 class WalerEnvelopeStatus(str, Enum):
@@ -67,6 +71,8 @@ class WalerEnvelopeFacts:
     evidence_segments: tuple[Segment, ...]
     provenance_kind: str = "connected_contour"
     virtual_closures: tuple[WalerVirtualClosure, ...] = ()
+    split_subject: WalerSubjectKey | None = None
+    double_waler: DoubleWalerMember | None = None
 
     @property
     def has_physical_envelope(self) -> bool:
@@ -112,6 +118,7 @@ class MemberGeometryFacts:
     axis: Segment
     selected_waler_source_handles: tuple[tuple[str, ...], ...] = ()
     allow_axis_extension: bool = True
+    selected_waler_subjects: tuple[WalerSubjectKey, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -128,6 +135,12 @@ class WalerTerminalRelation:
     source_handles: tuple[str, ...]
     intersection_axis: Segment
     distance_segments: tuple[Segment, ...]
+    split_subject: WalerSubjectKey | None = None
+    double_waler: DoubleWalerMember | None = None
+
+    def __post_init__(self) -> None:
+        if self.split_subject is not None:
+            waler_subject_identity(self)
 
 
 @dataclass(frozen=True)
@@ -136,6 +149,12 @@ class CanonicalWalerContactLine:
 
     source_handles: tuple[str, ...]
     selected_line: Segment
+    split_subject: WalerSubjectKey | None = None
+    double_waler: DoubleWalerMember | None = None
+
+    def __post_init__(self) -> None:
+        if self.split_subject is not None:
+            waler_subject_identity(self)
 
 
 class TerminalIdentityState(str, Enum):
@@ -157,6 +176,11 @@ class MemberTerminalEvidence:
     body_point: Point
     relation_kind: str
     identity_state: TerminalIdentityState = TerminalIdentityState.UNIQUE
+    waler_subject: WalerSubjectKey | None = None
+
+    def __post_init__(self) -> None:
+        if self.waler_subject is not None:
+            waler_reference_identity(self.waler_source_handles, self.waler_subject)
 
     @property
     def body_vector(self) -> Point:
@@ -208,6 +232,9 @@ class WalerContactResolution:
     provisional_axis: Segment
     side_sign: int
     supporting_evidence: tuple[MemberTerminalEvidence, ...] = ()
+    waler_subject: WalerSubjectKey | None = None
+    contact_face_state: str = "formal"
+    engineering_line_authority: str = "automatic"
 
 
 @dataclass(frozen=True)
@@ -247,6 +274,7 @@ class BraceTerminalVerdict:
     ] = ()
     terminal_points: tuple[tuple[str, Point], ...] = ()
     reason_codes: tuple[str, ...] = ()
+    terminal_subjects: tuple[tuple[str, WalerSubjectKey | None], ...] = ()
 
     @property
     def is_resolved(self) -> bool:
@@ -1151,12 +1179,13 @@ def _extension_terminal_candidates(
 
 
 def _selected_identity_candidate(
-    identity: tuple[str, ...],
+    identity: tuple[str, ...] | str,
     axis: Segment,
-    walers_by_identity: dict[tuple[str, ...], WalerTerminalRelation],
+    walers_by_identity: dict[str, WalerTerminalRelation],
     tolerances: GeometryTolerances,
 ) -> tuple[WalerTerminalRelation, Point] | None:
-    waler = walers_by_identity.get(_source_identity(identity))
+    key = identity if isinstance(identity, str) else waler_reference_identity(identity, None)
+    waler = walers_by_identity.get(key)
     if waler is None:
         return None
     intersection = _line_segment_intersection_point(
@@ -1186,6 +1215,7 @@ def _terminal_evidence(
         body_point=_terminal_body_point(member.axis, terminal_name),
         relation_kind=relation_kind,
         identity_state=identity_state,
+        waler_subject=waler.split_subject,
     )
 
 
@@ -1203,6 +1233,8 @@ def waler_terminal_relations_from_envelopes(
                 if waler.has_physical_envelope
                 else (waler.provisional_axis,)
             ),
+            split_subject=waler.split_subject,
+            double_waler=waler.double_waler,
         )
         for waler in walers
     )
@@ -1218,6 +1250,8 @@ def waler_terminal_relations_from_canonical_lines(
             source_handles=_source_identity(waler.source_handles),
             intersection_axis=_ordered_line(*waler.selected_line),
             distance_segments=(_ordered_line(*waler.selected_line),),
+            split_subject=waler.split_subject,
+            double_waler=waler.double_waler,
         )
         for waler in walers
     )
@@ -1300,7 +1334,10 @@ def build_member_terminal_relations(
     ):
         eligible_walers = tuple(waler for waler in walers
                                 if eligible_relation is None or eligible_relation(member, waler))
-        walers_by_identity = {_source_identity(waler.source_handles): waler for waler in eligible_walers}
+        walers_by_identity = {waler_subject_identity(waler): waler for waler in eligible_walers}
+        child_identities = tuple(waler_subject_identity(waler) for waler in eligible_walers if waler.split_subject is not None)
+        if len(set(child_identities)) != len(child_identities):
+            raise ValueError("Canonical Waler subjects must be unique")
         axis = _ordered_line(*member.axis)
         direction = _unit(*axis)
         if direction is None:
@@ -1318,7 +1355,7 @@ def build_member_terminal_relations(
         selected = tuple(
             _source_identity(identity)
             for identity in member.selected_waler_source_handles
-        )
+        ) + tuple(subject.identity for subject in member.selected_waler_subjects)
         if selected:
             resolved_selected = []
             for identity in selected:
@@ -1336,7 +1373,8 @@ def build_member_terminal_relations(
                             "已選定的圍令來源無法與構件軸線建立 provisional 交點。",
                             member.role,
                             _source_identity(member.source_handles),
-                            (identity,),
+                            (tuple(WalerSubjectKey.parse(identity).root_source_key[6:].split("|"))
+                             if isinstance(identity, str) else identity,),
                         )
                     )
                     continue
@@ -1381,6 +1419,8 @@ def build_member_terminal_relations(
                 relation_kind = "axis_extension"
             if not ranked:
                 continue
+            from .double_waler_contacts import first_double_waler_contacts
+            ranked = first_double_waler_contacts(ranked, axis, terminal_name, tolerances)
             best = ranked[0]
             numerically_equal = tuple(
                 item
@@ -1567,6 +1607,7 @@ def support_normal_from_terminal_evidence(
     source_handles: Sequence[str],
     evidence: Sequence[MemberTerminalEvidence],
     tolerances: GeometryTolerances | None = None,
+    *, subject_key: WalerSubjectKey | None = None,
 ) -> Point | None:
     """Return the unique-first support normal for one manual contact line."""
 
@@ -1579,6 +1620,7 @@ def support_normal_from_terminal_evidence(
         item
         for item in evidence
         if _source_identity(item.waler_source_handles) == identity
+        and item.waler_subject == subject_key
     )
     unique, competing, _degenerate = _classified_side_evidence(
         contact_line,
@@ -1594,6 +1636,41 @@ def support_normal_from_terminal_evidence(
     return left[0] * sign, left[1] * sign
 
 
+@dataclass(frozen=True)
+class WalerPlanarSideEvidence:
+    """Direction authority only; never a formal terminal-topology outcome."""
+
+    evidence: tuple[MemberTerminalEvidence, ...]
+
+
+def build_planar_side_evidence(
+    members: Sequence[MemberGeometryFacts],
+    walers: Sequence[WalerEnvelopeFacts],
+    formal: TerminalTopologyOutcome,
+    tolerances: GeometryTolerances,
+    *,
+    eligible_relation: Callable[[MemberGeometryFacts, WalerEnvelopeFacts], bool] | None,
+) -> WalerPlanarSideEvidence:
+    """Borrow qualified cross-plane directions without changing identity.
+
+    Formal evidence retains its established precedence. The separate planar
+    query removes only the formal selected-target restriction, never source
+    axes, finite geometry gates, or the original formal outcome itself.
+    """
+    if eligible_relation is None or all(eligible_relation(member, waler)
+                                        for member in members for waler in walers):
+        return WalerPlanarSideEvidence(formal.evidence)
+    planar_members = tuple(replace(member, selected_waler_source_handles=(),
+                                   selected_waler_subjects=()) for member in members)
+    planar = build_member_terminal_evidence(planar_members, walers, tolerances)
+    by_member = {(member.role, _source_identity(member.source_handles)): member for member in members}
+    by_waler = {waler_subject_identity(waler): waler for waler in walers}
+    cross_plane = tuple(item for item in planar.evidence
+        if not eligible_relation(by_member[item.member_role, item.member_source_handles],
+                                 by_waler[_evidence_waler_identity(item)]))
+    return WalerPlanarSideEvidence(tuple(dict.fromkeys((*formal.evidence, *cross_plane))))
+
+
 def resolve_waler_contact_faces(
     walers: Sequence[WalerEnvelopeFacts],
     evidence: Sequence[MemberTerminalEvidence],
@@ -1602,9 +1679,9 @@ def resolve_waler_contact_faces(
     """Select the support-side outer face for every Waler envelope."""
 
     tolerances = tolerances or GeometryTolerances()
-    by_waler: dict[tuple[str, ...], list[MemberTerminalEvidence]] = defaultdict(list)
+    by_waler: dict[str, list[MemberTerminalEvidence]] = defaultdict(list)
     for item in evidence:
-        by_waler[_source_identity(item.waler_source_handles)].append(item)
+        by_waler[_evidence_waler_identity(item)].append(item)
 
     resolutions: list[WalerContactResolution] = []
     issues: list[WalerContactIssue] = []
@@ -1619,7 +1696,7 @@ def resolve_waler_contact_faces(
         identity = _fact_identity(waler)
         related = tuple(
             sorted(
-                by_waler.get(identity, ()),
+                by_waler.get(waler_subject_identity(waler), ()),
                 key=lambda item: (
                     item.member_role,
                     item.member_source_handles,
@@ -1639,6 +1716,7 @@ def resolve_waler_contact_faces(
                     waler.provisional_axis,
                     0,
                     related,
+                    waler_subject=waler.split_subject,
                 )
             )
             continue
@@ -1740,13 +1818,19 @@ def resolve_waler_contact_faces(
         resolutions.append(
             WalerContactResolution(
                 identity,
-                _ordered_line(*selected),
+                (_align_line_direction(selected, waler.provisional_axis)
+                 if waler.double_waler is not None else _ordered_line(*selected)),
                 waler.provisional_axis,
                 side_sign,
                 tuple(item for _sign, item in authoritative),
+                waler_subject=waler.split_subject,
             )
         )
     return WalerContactOutcome(tuple(resolutions), tuple(issues))
+
+
+def _evidence_waler_identity(item: MemberTerminalEvidence) -> str:
+    return waler_reference_identity(item.waler_source_handles, item.waler_subject)
 
 
 def build_brace_terminal_verdicts_from_contact_lines(
@@ -1764,7 +1848,7 @@ def build_brace_terminal_verdicts_from_contact_lines(
 
     tolerances = tolerances or GeometryTolerances()
     resolutions = {
-        _source_identity(item.source_handles): item.selected_line
+        waler_subject_identity(item): item.selected_line
         for item in contact_lines
     }
     evidence_by_member: dict[
@@ -1825,7 +1909,7 @@ def build_brace_terminal_verdicts_from_contact_lines(
             if len(by_terminal[name]) == 1
         )
         waler_identities = tuple(
-            _source_identity(item.waler_source_handles)
+            _evidence_waler_identity(item)
             for item in ordered_evidence
         )
         if len(waler_identities) == 2 and waler_identities[0] == waler_identities[1]:
@@ -1835,7 +1919,7 @@ def build_brace_terminal_verdicts_from_contact_lines(
         terminal_sources: list[tuple[str, tuple[str, ...], str]] = []
         if not reasons:
             for item in ordered_evidence:
-                waler_identity = _source_identity(item.waler_source_handles)
+                waler_identity = _evidence_waler_identity(item)
                 selected_line = resolutions.get(waler_identity)
                 if selected_line is None or not _finite_segment(selected_line):
                     reasons.add("WALER_CONTACT_FACE_UNRESOLVED")
@@ -1852,7 +1936,7 @@ def build_brace_terminal_verdicts_from_contact_lines(
                     continue
                 terminal_points.append((item.terminal_name, intersection))
                 terminal_sources.append(
-                    (item.terminal_name, waler_identity, item.relation_kind)
+                    (item.terminal_name, _source_identity(item.waler_source_handles), item.relation_kind)
                 )
 
         formal_axis: Segment | None = None
@@ -1882,6 +1966,8 @@ def build_brace_terminal_verdicts_from_contact_lines(
                 ),
                 terminal_points=(tuple(sorted(terminal_points)) if resolved else ()),
                 reason_codes=tuple(sorted(reasons)),
+                terminal_subjects=(tuple((item.terminal_name, item.waler_subject) for item in ordered_evidence)
+                                   if resolved else ()),
             )
         )
     return tuple(verdicts)
@@ -1899,8 +1985,9 @@ def build_brace_terminal_verdicts(
         members,
         topology,
         tuple(
-            CanonicalWalerContactLine(item.source_handles, item.selected_face)
+            CanonicalWalerContactLine(item.source_handles, item.selected_face, item.waler_subject)
             for item in contact.resolutions
+            if item.contact_face_state == "formal"
         ),
         tolerances,
     )
@@ -1924,12 +2011,15 @@ __all__ = [
     "WalerEnvelopeFacts",
     "WalerEnvelopeOutcome",
     "WalerEnvelopeStatus",
+    "WalerPlanarSideEvidence",
+    "WALER_CONTACT_GEOMETRY_POLICY",
     "WalerOverlapCompetition",
     "WalerOverlapFact",
     "WalerTerminalRelation",
     "build_brace_terminal_verdicts_from_contact_lines",
     "build_manual_member_terminal_evidence",
     "build_member_terminal_evidence",
+    "build_planar_side_evidence",
     "build_member_terminal_relations",
     "project_member_terminal_candidates",
     "build_brace_terminal_verdicts",

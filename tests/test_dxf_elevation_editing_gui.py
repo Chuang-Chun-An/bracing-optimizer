@@ -57,56 +57,36 @@ class MemberElevationGuiTests(unittest.TestCase):
         dialog._refresh_result_views = refresh
         return dialog
 
-    def open_settings(self, dialog):
-        dialog._open_elevation_settings()
-        dialog.elevation_settings_window.withdraw()
-        self.root.update_idletasks()
-        self.assertFalse(self.callback_errors)
-        return list(descendants(dialog.elevation_settings_window))
-
-    def assert_member_only_settings(self, widgets):
-        self.assertEqual(sum(isinstance(widget, ttk.Checkbutton) for widget in widgets), 4)
-        self.assertEqual(sum(isinstance(widget, ttk.Entry) for widget in widgets), 4)
-        self.assertFalse(any(isinstance(widget, (ttk.Combobox, ttk.LabelFrame)) for widget in widgets))
-        self.assertCountEqual([widget.cget('text') for widget in widgets if isinstance(widget, ttk.Button)],
-                              ['套用', '取消'])
-        for widget in widgets:
-            if isinstance(widget, ttk.Checkbutton):
-                self.assertFalse(self.root.getvar(widget.cget('variable')))
-
-    def test_open_cancel_and_reopen_preserve_state_with_catalogue_sources(self):
-        dialog = self.dialog
-        workflow = dialog.review_workflow
-        self.assertTrue(any(subject.catalogue_only for subject in workflow.member_elevations.subjects))
+    def test_legacy_individual_panel_reopens_without_group_editor_or_state_change(self):
+        workflow = self.dialog.review_workflow
         before, revision = copy.deepcopy(workflow.serialize_review_state()), workflow.revision
+        self.assertTrue(any(subject.catalogue_only for subject in workflow.member_elevations.subjects))
+        self.assertFalse(hasattr(self.dialog, '_open_elevation_settings'))
+        self.assertFalse(hasattr(self.dialog, '_elevation_settings_draft'))
         for _ in range(2):
-            widgets = self.open_settings(dialog)
-            self.assert_member_only_settings(widgets)
-            next(widget for widget in widgets
-                 if isinstance(widget, ttk.Button) and widget.cget('text') == '取消').invoke()
-            self.assertIsNone(dialog.elevation_settings_window)
+            self.dialog._update_engineering_data_panel(workflow.result.walers[0])
+            self.assertIsNotNone(self.dialog.center_elevation_entry)
             self.assertEqual(workflow.serialize_review_state(), before)
             self.assertEqual(workflow.revision, revision)
-
-    def test_batch_still_overwrites_member_exception_and_bound_source_values(self):
-        dialog = self.dialog
-        workflow = dialog.review_workflow
-        combined = next(member for member in workflow.result.walers if len(member.source_handles) == 2)
-        workflow.set_member_elevation('waler', combined.id, '-1')
-        widgets = self.open_settings(dialog)
-        self.assert_member_only_settings(widgets)
-        checks = [widget for widget in widgets if isinstance(widget, ttk.Checkbutton)]
-        entries = [widget for widget in widgets if isinstance(widget, ttk.Entry)]
-        checks[0].invoke()
-        entries[0].delete(0, tk.END)
-        entries[0].insert(0, '-3.500')
-        next(widget for widget in widgets
-             if isinstance(widget, ttk.Button) and widget.cget('text') == '套用').invoke()
-        self.assertIsNone(dialog.elevation_settings_window)
         self.assertFalse(self.callback_errors)
-        self.assertEqual(workflow.snapshot.elevation_group_values_mm['primary_support'], -3500)
-        for subject in workflow.member_elevations.subjects:
-            self.assertEqual(workflow.elevation(subject.role, subject.member_id).value_mm, -3500)
+
+    def test_v2_has_no_group_or_individual_elevation_bypass(self):
+        from tests import test_dxf_member_design as fixtures
+        fixture = fixtures.DxfMemberDesignTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        fixture.commit(fixture.settings())
+        dialog = self.make_dialog(fixture.session)
+        dialog._update_engineering_data_panel(fixture.session.result.walers[0])
+        self.assertIsNone(dialog.center_elevation_entry)
+        self.assertFalse(any(isinstance(widget, ttk.Button) and widget.cget('text') == '套用'
+                             for widget in descendants(dialog.engineering_data_rows_frame)))
+        self.assertFalse(hasattr(dialog, '_open_elevation_settings'))
+        before = fixture.session.serialize_review_state()
+        from dxf_import.models import DXFImportError
+        with self.assertRaisesRegex(DXFImportError, '設計分區'):
+            dialog._commit_review_member_elevation()
+        self.assertEqual(fixture.session.serialize_review_state(), before)
 
     def test_selection_targets_current_member_and_stale_source_context_is_rejected(self):
         dialog = self.dialog
@@ -154,9 +134,7 @@ class MemberElevationGuiTests(unittest.TestCase):
         workflow = DXFReviewWorkflow(importer, Y1A_DXF_PATH)
         workflow.recognize(roles)
         dialog = self.make_dialog(workflow)
-        widgets = self.open_settings(dialog)
-        self.assert_member_only_settings(widgets)
-        dialog._close_settings_window('elevation_settings_window')
+        self.assertFalse(hasattr(dialog, '_open_elevation_settings'))
         self.assertEqual(len(workflow.result.braces), 16)
         sources = [subject for subject in workflow.member_elevations.subjects if subject.catalogue_only]
         self.assertEqual(len(sources), 32)

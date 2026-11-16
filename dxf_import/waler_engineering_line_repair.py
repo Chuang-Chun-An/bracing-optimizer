@@ -26,6 +26,7 @@ from .models import (
     ValidationMessage,
     Waler,
 )
+from .geometry import _length, _line_segment_intersection_point
 from .support_pairing import (
     detect_double_support_candidates,
     preserve_double_support_decisions,
@@ -85,11 +86,13 @@ def _replace_exact_waler(
     result: DXFImportResult,
     source_identity: tuple[str, ...],
     updater,
+    subject_key=None,
 ) -> DXFImportResult:
     matches = tuple(
         waler
         for waler in result.walers
         if normalized_source_identity(waler.source_handles) == source_identity
+        and waler.split_subject == subject_key
     )
     if len(matches) != 1:
         raise DXFImportError("找不到唯一且來源相符的圍令。")
@@ -155,6 +158,139 @@ class _ManualTerminalRebuild:
     topology: TerminalTopologyOutcome
     target_support_normal: tuple[float, float] | None
     affected_member_ids: tuple[str, ...]
+
+
+_MemberKey = tuple[str, tuple[str, ...]]
+
+
+@dataclass(frozen=True)
+class _CurrentMemberAssessment:
+    """A completed assessment may contain blocking engineering outcomes."""
+
+    key: _MemberKey
+    diagnostics: tuple[ValidationMessage, ...]
+
+
+def _assess_current_member(
+    original: Strut | Brace,
+    current: Strut | Brace,
+    topology: TerminalTopologyOutcome,
+    staged: DXFImportResult,
+    tolerances: GeometryTolerances,
+    verdict: BraceTerminalVerdict | None,
+) -> _CurrentMemberAssessment:
+    """Consume complete current facts, not just a pair of connection IDs."""
+
+    role = "strut" if isinstance(current, Strut) else "brace"
+    walers = staged.walers
+    identity = normalized_source_identity(current.source_handles)
+    key = role, identity
+    if not isinstance(topology, TerminalTopologyOutcome) or not identity:
+        raise DXFImportError("構件正式連接 assessment 缺少必要資料。")
+    evidence = tuple(item for item in topology.unique_evidence
+                     if item.member_role == role
+                     and normalized_source_identity(item.member_source_handles) == identity)
+    if (any(item.terminal_name not in {"start", "end"} for item in evidence)
+        or len({item.terminal_name for item in evidence}) != len(evidence)):
+        raise DXFImportError("構件正式連接 assessment 的端點資料不一致。")
+    messages = list(_connection_messages(
+        (current,) if role == "strut" else (),
+        (current,) if role == "brace" else (), topology, frozenset({key}),
+    ))
+
+    def report(code: str) -> None:
+        if not any(message.code == code for message in messages):
+            messages.append(ValidationMessage(
+                "error", code, f"{current.id} 依目前正式接觸面無法完成合法連接。",
+                role, current.source_handles,
+            ))
+
+    if role == "brace":
+        if (not isinstance(verdict, BraceTerminalVerdict)
+            or normalized_source_identity(verdict.member_source_handles) != identity
+            or (verdict.is_resolved and (
+                verdict.formal_axis is None or verdict.reason_codes
+                or len(verdict.terminal_points) != 2
+                or {name for name, _point in verdict.terminal_points} != {"start", "end"}
+                or len(verdict.terminal_source_handles) != 2
+                or {name for name, _source, _kind in verdict.terminal_source_handles}
+                != {"start", "end"}
+                or _world_line(current) != verdict.formal_axis
+            )) or (not verdict.is_resolved and not verdict.reason_codes)):
+            raise DXFImportError("斜撐正式連接 assessment 缺少完整且一致的 verdict。")
+        for code in verdict.reason_codes:
+            report(code)
+    else:
+        from .waler_identity import waler_subject_identity, waler_reference_identity
+        by_identity: dict[str, list[Waler]] = {}
+        for waler in walers:
+            by_identity.setdefault(waler_subject_identity(waler), []).append(waler)
+        for item in evidence:
+            matches = by_identity.get(waler_reference_identity(item.waler_source_handles, item.waler_subject), ())
+            if len(matches) != 1:
+                raise DXFImportError("支撐正式連接 assessment 無法唯一定位圍令來源。")
+            waler = matches[0]
+            if (staged.elevation_context is not None
+                and not staged.elevation_context.compatible(role, current, "waler", waler)):
+                raise DXFImportError("端點 evidence 與目前高程資格不一致。")
+            expected_id = current.from_waler if item.terminal_name == "start" else current.to_waler
+            if expected_id != waler.id:
+                raise DXFImportError("支撐正式連接 assessment 與目前 from/to 不一致。")
+            if not waler.has_formal_contact_face:
+                report("WALER_CONTACT_FACE_UNRESOLVED")
+            elif _line_segment_intersection_point(
+                _world_line(original), _world_line(waler), tolerances.endpoint_tolerance_mm,
+            ) is None:
+                report("WALER_CONTACT_FINALIZE_FAILED")
+        if (not _finite_line(_world_line(current))
+            or _length(*_world_line(current)) < tolerances.minimum_component_length_mm):
+            report("WALER_CONTACT_FINALIZE_FAILED")
+    return _CurrentMemberAssessment(key, tuple(messages))
+
+
+def _replaceable_member_diagnostics(
+    messages: Sequence[ValidationMessage],
+    members: Sequence[Strut | Brace],
+    walers: Sequence[Waler],
+    reevaluated: dict[_MemberKey, _CurrentMemberAssessment],
+) -> frozenset[int]:
+    """Select old message occurrences using full ownership and known producers.
+
+    ValidationMessage has no persisted producer field. These role/code families
+    are the established recognition finalization producers; complete member
+    sources and optional known Waler context must independently prove ownership.
+    An index retains occurrence identity only after ownership is established.
+    """
+
+    active = tuple((
+        ("strut" if isinstance(member, Strut) else "brace",
+         normalized_source_identity(member.source_handles)), member,
+    ) for member in members)
+    waler_handles = frozenset(handle for waler in walers
+                             for handle in normalized_source_identity(waler.source_handles))
+    replaceable: set[int] = set()
+    for index, message in enumerate(messages):
+        sources = frozenset(normalized_source_identity(message.source_handles))
+        owners = tuple((key, member) for key, member in active
+                       if key[0] == message.role and key[1]
+                       and frozenset(key[1]).issubset(sources))
+        if len(owners) != 1:
+            continue
+        key, member = owners[0]
+        if key not in reevaluated:
+            continue
+        # Code classifies a producer only after role and complete owner proof.
+        family = (
+            message.code == "WALER_CONTACT_FINALIZE_FAILED"
+            and key[0] in {"strut", "brace"}
+        ) or (message.code == "BIM_BLOCK_WALER_FINALIZE_FAILED" and key[0] == "strut")
+        if not family or not sources.issubset(frozenset(key[1]) | waler_handles):
+            continue
+        known_ids = {member.id, *(waler.id for waler in walers)}
+        if any(identifier not in known_ids for identifier in message.member_ids):
+            continue
+        replaceable.add(index)
+    return frozenset(replaceable)
 
 
 def _world_line(
@@ -308,11 +444,13 @@ def _rebuild_manual_terminal_state(
     staged: DXFImportResult,
     target_identity: tuple[str, ...],
     tolerances: GeometryTolerances,
+    subject_key=None,
 ) -> _ManualTerminalRebuild:
     target_matches = tuple(
         waler
         for waler in staged.walers
         if normalized_source_identity(waler.source_handles) == target_identity
+        and waler.split_subject == subject_key
     )
     if len(target_matches) != 1:
         raise DXFImportError("人工正式線重建時找不到唯一目標圍令。")
@@ -321,8 +459,11 @@ def _rebuild_manual_terminal_state(
         CanonicalWalerContactLine(
             normalized_source_identity(waler.source_handles),
             _world_line(waler),
+            waler.split_subject,
+            waler.double_waler,
         )
         for waler in staged.walers
+        if waler.engineering_line_authority != "paired_axis"
     )
     if any(
         not line.source_handles or not _finite_line(line.selected_line)
@@ -340,8 +481,11 @@ def _rebuild_manual_terminal_state(
     )
     formal_contact_lines = tuple(
         line
-        for line, waler in zip(canonical_lines, staged.walers)
-        if waler.has_formal_contact_face
+        for line in canonical_lines
+        if any(waler.has_formal_contact_face
+               and waler.split_subject == line.split_subject
+               and normalized_source_identity(waler.source_handles) == line.source_handles
+               for waler in staged.walers)
     )
     brace_verdicts = build_brace_terminal_verdicts_from_contact_lines(
         member_facts,
@@ -353,8 +497,9 @@ def _rebuild_manual_terminal_state(
         normalized_source_identity(verdict.member_source_handles): verdict
         for verdict in brace_verdicts
     }
+    from .waler_identity import waler_subject_identity, waler_reference_identity
     waler_id_by_identity = {
-        normalized_source_identity(waler.source_handles): waler.id
+        waler_subject_identity(waler): waler.id
         for waler in staged.walers
     }
 
@@ -425,6 +570,7 @@ def _rebuild_manual_terminal_state(
             StrutTerminalTopology(
                 terminal_name=item.terminal_name,
                 waler_source_handles=normalized_source_identity(item.waler_source_handles),
+                waler_subject=item.waler_subject,
             )
             for item in resolved
         ]
@@ -452,17 +598,13 @@ def _rebuild_manual_terminal_state(
                 local_start=axis["start"],
                 local_end=axis["end"],
                 from_waler=waler_id_by_identity.get(
-                    normalized_source_identity(
-                        by_terminal["start"].waler_source_handles
-                    ),
+                    waler_reference_identity(by_terminal["start"].waler_source_handles, by_terminal["start"].waler_subject),
                     "",
                 )
                 if "start" in by_terminal
                 else "",
                 to_waler=waler_id_by_identity.get(
-                    normalized_source_identity(
-                        by_terminal["end"].waler_source_handles
-                    ),
+                    waler_reference_identity(by_terminal["end"].waler_source_handles, by_terminal["end"].waler_subject),
                     "",
                 )
                 if "end" in by_terminal
@@ -493,6 +635,9 @@ def _rebuild_manual_terminal_state(
             rebuilt_braces.append(current)
             continue
         verdict: BraceTerminalVerdict | None = verdict_by_identity.get(identity)
+        if sum(normalized_source_identity(item.member_source_handles) == identity
+               for item in brace_verdicts) != 1:
+            raise DXFImportError("斜撐重建沒有唯一完整 verdict。")
         original = baseline_braces[identity]
         if verdict is None:
             raise DXFImportError("人工正式線重建缺少斜撐 terminal verdict。")
@@ -513,8 +658,9 @@ def _rebuild_manual_terminal_state(
                 )
             )
             continue
+        terminal_subjects = dict(verdict.terminal_subjects)
         terminal_sources = {
-            name: waler_identity
+            name: waler_reference_identity(waler_identity, terminal_subjects.get(name))
             for name, waler_identity, _kind in verdict.terminal_source_handles
         }
         rebuilt_braces.append(
@@ -536,6 +682,36 @@ def _rebuild_manual_terminal_state(
         )
 
     affected_set = frozenset(affected)
+    # Affected is a work list. Only completed assessments authorize projection.
+    reevaluated: dict[_MemberKey, _CurrentMemberAssessment] = {}
+    original_by_key = {
+        ("strut" if isinstance(member, Strut) else "brace",
+         normalized_source_identity(member.source_handles)): member
+        for member in (*baseline.struts, *baseline.braces)
+    }
+    for member in (*rebuilt_struts, *rebuilt_braces):
+        key = ("strut" if isinstance(member, Strut) else "brace",
+               normalized_source_identity(member.source_handles))
+        if key not in affected_set:
+            continue
+        if key in reevaluated:
+            raise DXFImportError("構件重驗來源身分重複。")
+        assessment = _assess_current_member(
+            original_by_key[key], member, topology, staged, tolerances,
+            verdict_by_identity.get(key[1]) if key[0] == "brace" else None,
+        )
+        if (not isinstance(assessment, _CurrentMemberAssessment)
+            or assessment.key != key
+            or not isinstance(assessment.diagnostics, tuple)
+            or any(not isinstance(message, ValidationMessage)
+                   for message in assessment.diagnostics)):
+            raise DXFImportError("構件重驗未回傳完整 current outcome。")
+        reevaluated[key] = assessment
+    if frozenset(reevaluated) != affected_set:
+        raise DXFImportError("部分受影響構件缺少完整重驗結果。")
+    replaceable_diagnostics = _replaceable_member_diagnostics(
+        staged.messages, (*baseline.struts, *baseline.braces), staged.walers, reevaluated,
+    )
 
     def message_belongs_to_affected_member(message: ValidationMessage) -> bool:
         message_handles = frozenset(
@@ -554,11 +730,8 @@ def _rebuild_manual_terminal_state(
         if message.code in CONNECTION_VALIDATION_CODES
         and not message_belongs_to_affected_member(message)
     )
-    current_connection_messages = _connection_messages(
-        rebuilt_struts,
-        rebuilt_braces,
-        topology,
-        affected_set,
+    current_connection_messages = tuple(
+        message for assessment in reevaluated.values() for message in assessment.diagnostics
     )
     double_support = preserve_double_support_decisions(
         staged.double_support_candidates,
@@ -601,10 +774,11 @@ def _rebuild_manual_terminal_state(
     )
     base_messages = tuple(
         message
-        for message in staged.messages
+        for index, message in enumerate(staged.messages)
         if message.code not in CONNECTION_VALIDATION_CODES
         and message.code not in COMPONENT_ASSOCIATION_CODES
         and message.code != "DUPLICATE_ENGINEERING_COMPONENT"
+        and index not in replaceable_diagnostics
         and not (
             message.code == "WALER_CONTACT_FACE_UNRESOLVED"
             and message_belongs_to_affected_member(message)
@@ -642,11 +816,14 @@ def _rebuild_manual_terminal_state(
         tolerances,
         selection_source="waler_engineering_line_rebuild",
     )
+    from .candidate_points import rebuild_component_associations
+    rebuilt = rebuild_component_associations(rebuilt, tolerances)
     target_normal = support_normal_from_terminal_evidence(
         _world_line(target),
         target_identity,
         topology.evidence,
         tolerances,
+        subject_key=target.split_subject,
     )
     return _ManualTerminalRebuild(
         rebuilt,
@@ -666,6 +843,7 @@ def formalize_waler_engineering_line(
     tolerances: GeometryTolerances | None = None,
     selected_candidate_id: str = "",
     allow_automatic_replacement: bool = False,
+    subject_key=None,
 ) -> DXFImportResult:
     """Adopt one validated WCS line as the Waler's formal contact face.
 
@@ -687,6 +865,7 @@ def formalize_waler_engineering_line(
         waler
         for waler in result.walers
         if normalized_source_identity(waler.source_handles) == identity
+        and waler.split_subject == subject_key
     )
     if len(matches) != 1 or not (
         is_waler_engineering_line_repair_eligible(matches[0])
@@ -719,7 +898,7 @@ def formalize_waler_engineering_line(
             changes.update(material_spec="", material_spec_source="")
         return replace(waler, **changes)
 
-    staged = _replace_exact_waler(staged, identity, grant_authority)
+    staged = _replace_exact_waler(staged, identity, grant_authority, subject_key)
     staged = apply_candidate_point_selection(
         staged,
         target.id,
@@ -752,12 +931,13 @@ def formalize_waler_engineering_line(
             changes["selected_candidate_id"] = selected_candidate_id
         return replace(waler, **changes) if changes else waler
 
-    staged = _replace_exact_waler(staged, identity, record_selection)
+    staged = _replace_exact_waler(staged, identity, record_selection, subject_key)
     terminal_rebuild = _rebuild_manual_terminal_state(
         result,
         staged,
         identity,
         tolerances,
+        subject_key,
     )
     staged = terminal_rebuild.result
     staged = replace(
@@ -768,7 +948,7 @@ def formalize_waler_engineering_line(
             staged.walers,
         ),
     )
-    return initialize_waler_contact_review(
+    initialized = initialize_waler_contact_review(
         staged,
         tolerances,
         rebuild_baselines=True,
@@ -776,3 +956,8 @@ def formalize_waler_engineering_line(
             target.id: terminal_rebuild.target_support_normal,
         },
     )
+    if result.waler_splits.operations:
+        previous = {review.waler_id: review for review in result.waler_contact_reviews if review.waler_id != target.id}
+        initialized = replace(initialized, waler_contact_reviews=tuple(
+            previous.get(review.waler_id, review) for review in initialized.waler_contact_reviews))
+    return initialized

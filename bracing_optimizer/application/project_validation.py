@@ -234,6 +234,8 @@ class ProjectDataValidator:
                 if _line_length(start_x, start_y, end_x, end_y) <= 0:
                     row_errors.append(located("圍令長度必須大於 0", "StartX", "StartY", "EndX", "EndY"))
             material_spec = str(row.get("material_spec", "") or "").strip()
+            if not isinstance(row.get("SharedLayoutGroup", ""), str):
+                row_errors.append(located("雙圍令群組必須是字串。", "SharedLayoutGroup"))
             if material_spec and material_spec not in material_options["圍令"]:
                 row_errors.append(located("材料規格必須從設定頁的圍令規格選擇", "material_spec"))
             errors.extend(self._issues("error", "walers", row_index, row_errors))
@@ -379,9 +381,12 @@ class ProjectDataValidator:
                 )
             else:
                 (_first_index, first), (_second_index, second) = grouped_rows
+                from .member_design_projection import shared_design_zone_valid
+                same_design_zone = shared_design_zone_valid(project_data, tuple(str(row.get("StrutID", "")).strip()
+                                                                                 for row in (first, second)))
                 if str(first.get("Zoning", "") or "").strip() != str(
                     second.get("Zoning", "") or ""
-                ).strip():
+                ).strip() or not same_design_zone:
                     details = (f"（{first.get('StrutID', '')}：{first.get('Zoning', '') or '未分區'}；"
                         f"{second.get('StrutID', '')}：{second.get('Zoning', '') or '未分區'}）"
                         if project_data.support_design_settings is not None else "")
@@ -539,6 +544,11 @@ class ProjectDataValidator:
 
         from .elevation_validation import elevation_issues
         errors.extend(elevation_issues(project_data))
+        from .waler_group_contract import build_waler_group_contract
+        for issue in build_waler_group_contract(project_data).issues:
+            for row_index, row in enumerate(project_data.walers, start=1):
+                if str(row.get("WalerID", "")).strip() in issue.member_ids:
+                    errors.append(ValidationIssue("error", "walers", row_index, issue.message, "SharedLayoutGroup"))
         for row_index, member, piles in _support_direction_contexts(project_data, errors):
             for conflict in validate_required_joint_target_directions(
                 member.required_joints, member.target_jack_regions, piles,

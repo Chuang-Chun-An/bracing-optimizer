@@ -1,0 +1,24 @@
+FF
+======================================================================
+FAIL: test_full_route_skips_old_visibility_but_keeps_final_projection (test_dxf_preview_visibility_refresh.VisibilityRefreshTests.test_full_route_skips_old_visibility_but_keeps_final_projection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_preview_visibility_refresh.py", line 114, in test_full_route_skips_old_visibility_but_keeps_final_projection
+    project.assert_not_called()
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 908, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected '_update_source_layer_visibility' to not have been called. Called 1 times.
+Calls: [call()].
+
+======================================================================
+FAIL: test_lazy_error_query_cannot_certify_old_scene (test_dxf_preview_visibility_refresh.VisibilityRefreshTests.test_lazy_error_query_cannot_certify_old_scene)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_preview_visibility_refresh.py", line 143, in test_lazy_error_query_cannot_certify_old_scene
+    self.assertEqual(d.performance_diagnostics.full_scene_rebuilds, before+1)
+AssertionError: 4 != 5
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.435s
+
+FAILED (failures=2)

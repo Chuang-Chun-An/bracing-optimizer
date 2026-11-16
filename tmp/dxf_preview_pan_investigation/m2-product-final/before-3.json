@@ -1,0 +1,1176 @@
+{
+  "module_root": "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\dxf_preview_pan_investigation\\m1-before-m2",
+  "source": "C:\\Users\\ChunAn\\support_distribution_uv\\assets\\sample_dxf\\Y1A擋土支撐簡化版.dxf",
+  "source_sha256": "c3352e9e830d49c699ad17c8faaca7b8b3f95e098b2850f8e2804e458e35e315",
+  "python": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "groups": [],
+  "source_hashes": {
+    "dxf_import/dialog.py": "fec2cbc6286aa63727faa378cc3dbbf24b271633b823e43c693c67e0a90ae69a",
+    "dxf_import/preview.py": "a5d1cb77d0aa24049e1e917792771af4c767aa4c74df571fbc8e1931c2024d54",
+    "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\dxf_preview_pan_investigation\\m1-before-m2\\dxf_import\\preview_pan.py": "3a16d70d2ca40de8d768b37a9908fb991e3ff2cbe456d0737efe45d7696dfeea",
+    "C:\\Users\\ChunAn\\support_distribution_uv\\bracing_optimizer\\presentation\\cad_view_interaction.py": "22b24973531e22af090e5067f4fecf0bf7a701d206bf777109f97884701c4885"
+  },
+  "tool_hashes": {
+    "benchmark_dxf_preview_pan.py": "d9835020370d2268ca19f74d10ff7eac146a720763ede980c4cc892af14ed36f",
+    "dxf_preview_pan_measurements.py": "efbf3ab1365d12deca12b9d834142c52844da23303d8c7d72df7a8b9fcfb92f0",
+    "dxf_preview_pan_prepared_probe.py": "d9eb6114a65d06681e7e29633536122a33fbda2a9f30d31d517b5e4e645d0adb"
+  },
+  "occlusion": "not measured; Tk mapped/viewable flags recorded separately",
+  "setup_trace": [
+    {
+      "name": "DXFReviewWorkflow.serialize_review_state",
+      "start_ns": 737715971075800,
+      "depth": 0,
+      "end_ns": 737716934073100,
+      "cpu_ns": 906250000,
+      "inclusive_ns": 962997300,
+      "exclusive_ns": 962997300
+    },
+    {
+      "name": "DXFImporter.read",
+      "start_ns": 737716940526800,
+      "depth": 1,
+      "end_ns": 737719415084000,
+      "cpu_ns": 2406250000,
+      "inclusive_ns": 2474557200,
+      "exclusive_ns": 2474557200
+    },
+    {
+      "name": "DXFReviewWorkflow.__init__",
+      "start_ns": 737719415133300,
+      "depth": 1,
+      "end_ns": 737720120469100,
+      "cpu_ns": 687500000,
+      "inclusive_ns": 705335800,
+      "exclusive_ns": 705335800
+    },
+    {
+      "name": "DXFReviewWorkflow.snapshot",
+      "start_ns": 737720120510700,
+      "depth": 2,
+      "end_ns": 737720139064700,
+      "cpu_ns": 15625000,
+      "inclusive_ns": 18554000,
+      "exclusive_ns": 18554000
+    },
+    {
+      "name": "DXFImportDialog._sync_review_workflow_state",
+      "start_ns": 737720120494900,
+      "depth": 1,
+      "end_ns": 737720139110600,
+      "cpu_ns": 15625000,
+      "inclusive_ns": 18615700,
+      "exclusive_ns": 61700
+    },
+    {
+      "name": "DXFImportDialog._build_high_impact_settings",
+      "start_ns": 737720143476900,
+      "depth": 1,
+      "end_ns": 737720278606100,
+      "cpu_ns": 31250000,
+      "inclusive_ns": 135129200,
+      "exclusive_ns": 135129200
+    },
+    {
+      "name": "DXFImportDialog._build_engineering_review",
+      "start_ns": 737720279166800,
+      "depth": 1,
+      "end_ns": 737720385441500,
+      "cpu_ns": 78125000,
+      "inclusive_ns": 106274700,
+      "exclusive_ns": 106274700
+    },
+    {
+      "name": "DXFImportDialog._build_diagnostics_tab",
+      "start_ns": 737720385899000,
+      "depth": 1,
+      "end_ns": 737720398145800,
+      "cpu_ns": 15625000,
+      "inclusive_ns": 12246800,
+      "exclusive_ns": 12246800
+    },
+    {
+      "name": "DXFImportDialog.__init__",
+      "start_ns": 737716934094100,
+      "depth": 0,
+      "end_ns": 737720404102000,
+      "cpu_ns": 3265625000,
+      "inclusive_ns": 3470007900,
+      "exclusive_ns": 17848500
+    },
+    {
+      "name": "DXFImportDialog._open_preview_window",
+      "start_ns": 737720404118900,
+      "depth": 0,
+      "end_ns": 737720455534900,
+      "cpu_ns": 46875000,
+      "inclusive_ns": 51416000,
+      "exclusive_ns": 51416000
+    },
+    {
+      "name": "DXFImportDialog._open_preview_window",
+      "start_ns": 737720466585900,
+      "depth": 1,
+      "end_ns": 737720507613600,
+      "cpu_ns": 0,
+      "inclusive_ns": 41027700,
+      "exclusive_ns": 41027700
+    },
+    {
+      "name": "DXFReviewWorkflow.reapply_coordinate_system",
+      "start_ns": 737720507718500,
+      "depth": 2,
+      "end_ns": 737722001054000,
+      "cpu_ns": 1468750000,
+      "inclusive_ns": 1493335500,
+      "exclusive_ns": 1493335500
+    },
+    {
+      "name": "DXFReviewWorkflow.snapshot",
+      "start_ns": 737722001092200,
+      "depth": 3,
+      "end_ns": 737722016568600,
+      "cpu_ns": 31250000,
+      "inclusive_ns": 15476400,
+      "exclusive_ns": 15476400
+    },
+    {
+      "name": "DXFImportDialog._sync_review_workflow_state",
+      "start_ns": 737722001070100,
+      "depth": 2,
+      "end_ns": 737722019110900,
+      "cpu_ns": 31250000,
+      "inclusive_ns": 18040800,
+      "exclusive_ns": 2564400
+    },
+    {
+      "name": "DXFReviewWorkflow.snapshot",
+      "start_ns": 737722019141000,
+      "depth": 4,
+      "end_ns": 737722034774700,
+      "cpu_ns": 15625000,
+      "inclusive_ns": 15633700,
+      "exclusive_ns": 15633700
+    },
+    {
+      "name": "DXFImportDialog._sync_review_workflow_state",
+      "start_ns": 737722019128800,
+      "depth": 3,
+      "end_ns": 737722036088200,
+      "cpu_ns": 15625000,
+      "inclusive_ns": 16959400,
+      "exclusive_ns": 1325700
+    },
+    {
+      "name": "DXFImportDialog._refresh_result_views",
+      "start_ns": 737722019124400,
+      "depth": 2,
+      "end_ns": 737722849231300,
+      "cpu_ns": 734375000,
+      "inclusive_ns": 830106900,
+      "exclusive_ns": 813147500
+    },
+    {
+      "name": "DXFImportDialog._restore_memory_review",
+      "start_ns": 737720507687800,
+      "depth": 1,
+      "end_ns": 737722849347100,
+      "cpu_ns": 2234375000,
+      "inclusive_ns": 2341659300,
+      "exclusive_ns": 176100
+    },
+    {
+      "name": "DXFImportDialog._rebuild_preview_scene",
+      "start_ns": 737722849520900,
+      "depth": 1,
+      "end_ns": 737722849537800,
+      "cpu_ns": 0,
+      "inclusive_ns": 16900,
+      "exclusive_ns": 16900
+    },
+    {
+      "name": "DXFImportDialog._rebuild_preview_scene",
+      "start_ns": 737722944113700,
+      "depth": 1,
+      "end_ns": 737723093298800,
+      "cpu_ns": 93750000,
+      "inclusive_ns": 149185100,
+      "exclusive_ns": 149185100
+    },
+    {
+      "name": "Tk.drain",
+      "start_ns": 737720455546300,
+      "depth": 0,
+      "end_ns": 737723483692500,
+      "cpu_ns": 2718750000,
+      "inclusive_ns": 3028146200,
+      "exclusive_ns": 496257200
+    },
+    {
+      "name": "Tk.drain",
+      "start_ns": 737723483762500,
+      "depth": 0,
+      "end_ns": 737723489597000,
+      "cpu_ns": 15625000,
+      "inclusive_ns": 5834500,
+      "exclusive_ns": 5834500
+    },
+    {
+      "name": "DXFImportDialog._rebuild_preview_scene",
+      "start_ns": 737723575750500,
+      "depth": 1,
+      "end_ns": 737723660169000,
+      "cpu_ns": 93750000,
+      "inclusive_ns": 84418500,
+      "exclusive_ns": 84418500
+    },
+    {
+      "name": "Tk.drain",
+      "start_ns": 737723489642300,
+      "depth": 0,
+      "end_ns": 737723727292600,
+      "cpu_ns": 234375000,
+      "inclusive_ns": 237650300,
+      "exclusive_ns": 153231800
+    }
+  ],
+  "setup": {
+    "read_and_recognize_ms": 8622.583899996243,
+    "cached_dialog_to_ready_ms": 7756.261500064284
+  },
+  "tk": "8.6.13",
+  "scaling": 1.334646962233169,
+  "canvas": [
+    1000,
+    600
+  ],
+  "ready_memory": {
+    "working_set": 217858048,
+    "peak_working_set": 217858048
+  },
+  "bounds": [
+    311265.31840565265,
+    454552.80769001367,
+    -750259.3858663574,
+    -670373.4405131295
+  ],
+  "display_state": {
+    "roles": {
+      "waler": true,
+      "waler_secondary": true,
+      "strut": true,
+      "brace": true,
+      "column": true,
+      "beam": true,
+      "corner_brace": true,
+      "continuous_wall": true,
+      "auxiliary": true
+    },
+    "source": true,
+    "elevation": "ElevationFilter(mode='all', value_mm=None)",
+    "selected_component": "",
+    "mode": "idle",
+    "source_geometry": 982,
+    "source_texts": 68
+  },
+  "prepared_probe": [
+    {
+      "group": "sustained",
+      "round": 1,
+      "margin": null,
+      "zoom": 1.0,
+      "path": [
+        [
+          2,
+          1
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          10,
+          5
+        ],
+        [
+          12,
+          6
+        ],
+        [
+          14,
+          7
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          18,
+          9
+        ],
+        [
+          20,
+          10
+        ],
+        [
+          22,
+          11
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          26,
+          13
+        ],
+        [
+          28,
+          14
+        ],
+        [
+          30,
+          15
+        ],
+        [
+          32,
+          16
+        ],
+        [
+          34,
+          17
+        ],
+        [
+          36,
+          18
+        ],
+        [
+          38,
+          19
+        ],
+        [
+          40,
+          20
+        ],
+        [
+          42,
+          21
+        ]
+      ],
+      "samples": [
+        {
+          "wall_ms": 77.95140007510781,
+          "cpu_ms": 62.5,
+          "since_press_ms": 95.3645,
+          "full": 0
+        },
+        {
+          "wall_ms": 72.16159999370575,
+          "cpu_ms": 46.875,
+          "since_press_ms": 185.1039,
+          "full": 0
+        },
+        {
+          "wall_ms": 76.30469999276102,
+          "cpu_ms": 46.875,
+          "since_press_ms": 278.5924,
+          "full": 0
+        },
+        {
+          "wall_ms": 73.61359999049455,
+          "cpu_ms": 46.875,
+          "since_press_ms": 369.3647,
+          "full": 0
+        },
+        {
+          "wall_ms": 72.3958999151364,
+          "cpu_ms": 62.5,
+          "since_press_ms": 459.2707,
+          "full": 0
+        },
+        {
+          "wall_ms": 70.73899998795241,
+          "cpu_ms": 62.5,
+          "since_press_ms": 547.3491,
+          "full": 0
+        },
+        {
+          "wall_ms": 76.92739996127784,
+          "cpu_ms": 62.5,
+          "since_press_ms": 641.6532,
+          "full": 0
+        },
+        {
+          "wall_ms": 71.9948000041768,
+          "cpu_ms": 62.5,
+          "since_press_ms": 731.0305,
+          "full": 0
+        },
+        {
+          "wall_ms": 75.52319997921586,
+          "cpu_ms": 62.5,
+          "since_press_ms": 823.9401,
+          "full": 0
+        },
+        {
+          "wall_ms": 72.30160001199692,
+          "cpu_ms": 31.25,
+          "since_press_ms": 913.6568,
+          "full": 0
+        },
+        {
+          "wall_ms": 73.2797000091523,
+          "cpu_ms": 62.5,
+          "since_press_ms": 1004.8171,
+          "full": 0
+        },
+        {
+          "wall_ms": 71.79850002285093,
+          "cpu_ms": 78.125,
+          "since_press_ms": 1094.2899,
+          "full": 0
+        },
+        {
+          "wall_ms": 71.28169992938638,
+          "cpu_ms": 62.5,
+          "since_press_ms": 1182.776,
+          "full": 0
+        },
+        {
+          "wall_ms": 73.67299997713417,
+          "cpu_ms": 78.125,
+          "since_press_ms": 1273.7141,
+          "full": 0
+        },
+        {
+          "wall_ms": 70.6592999631539,
+          "cpu_ms": 62.5,
+          "since_press_ms": 1362.2064,
+          "full": 0
+        },
+        {
+          "wall_ms": 80.56350005790591,
+          "cpu_ms": 62.5,
+          "since_press_ms": 1460.2085,
+          "full": 0
+        },
+        {
+          "wall_ms": 72.02270010020584,
+          "cpu_ms": 62.5,
+          "since_press_ms": 1549.7162,
+          "full": 0
+        },
+        {
+          "wall_ms": 76.46760006900877,
+          "cpu_ms": 78.125,
+          "since_press_ms": 1643.374,
+          "full": 0
+        },
+        {
+          "wall_ms": 72.3554000724107,
+          "cpu_ms": 62.5,
+          "since_press_ms": 1732.9623,
+          "full": 0
+        },
+        {
+          "wall_ms": 76.06200000736862,
+          "cpu_ms": 46.875,
+          "since_press_ms": 1826.4958,
+          "full": 0
+        },
+        {
+          "wall_ms": 72.65720004215837,
+          "cpu_ms": 46.875,
+          "since_press_ms": 1916.5951,
+          "full": 0
+        }
+      ],
+      "ready": {
+        "wall_ms": 128.478099941276,
+        "cpu_ms": 109.375
+      },
+      "press_drain": {
+        "wall_ms": 0.37809996865689754,
+        "cpu_ms": 0.0
+      },
+      "median_ms": 72.52654997864738,
+      "max_ms": 80.56350005790591,
+      "motion_full": 0,
+      "release": {
+        "wall_ms": 125.47769991215318,
+        "cpu_ms": 125.0
+      },
+      "release_full": 1,
+      "peak_items": 1449,
+      "memory": {
+        "working_set": 232583168,
+        "peak_working_set": 235753472
+      },
+      "prepared_rebuilds": [],
+      "verify_each": false
+    },
+    {
+      "group": "recenter",
+      "round": 1,
+      "margin": null,
+      "zoom": 4.0,
+      "path": [
+        [
+          24,
+          8
+        ],
+        [
+          48,
+          16
+        ],
+        [
+          72,
+          24
+        ]
+      ],
+      "samples": [
+        {
+          "wall_ms": 64.45379997603595,
+          "cpu_ms": 62.5,
+          "since_press_ms": 83.2181,
+          "full": 1
+        },
+        {
+          "wall_ms": 65.22900005802512,
+          "cpu_ms": 46.875,
+          "since_press_ms": 165.6654,
+          "full": 1
+        },
+        {
+          "wall_ms": 68.30639997497201,
+          "cpu_ms": 46.875,
+          "since_press_ms": 251.4002,
+          "full": 1
+        }
+      ],
+      "ready": {
+        "wall_ms": 46.11320002004504,
+        "cpu_ms": 46.875
+      },
+      "press_drain": {
+        "wall_ms": 1.257500029169023,
+        "cpu_ms": 0.0
+      },
+      "median_ms": 65.22900005802512,
+      "max_ms": 68.30639997497201,
+      "motion_full": 3,
+      "release": {
+        "wall_ms": 54.17619994841516,
+        "cpu_ms": 62.5
+      },
+      "release_full": 1,
+      "peak_items": 388,
+      "memory": {
+        "working_set": 232587264,
+        "peak_working_set": 235753472
+      },
+      "prepared_rebuilds": [],
+      "verify_each": false
+    },
+    {
+      "group": "dense",
+      "round": 1,
+      "margin": null,
+      "zoom": 8.0,
+      "path": [
+        [
+          80,
+          24
+        ],
+        [
+          160,
+          48
+        ],
+        [
+          240,
+          72
+        ]
+      ],
+      "samples": [
+        {
+          "wall_ms": 53.7064999807626,
+          "cpu_ms": 31.25,
+          "since_press_ms": 71.1026,
+          "full": 1
+        },
+        {
+          "wall_ms": 46.308399992994964,
+          "cpu_ms": 31.25,
+          "since_press_ms": 134.5406,
+          "full": 1
+        },
+        {
+          "wall_ms": 54.609499988146126,
+          "cpu_ms": 46.875,
+          "since_press_ms": 206.2678,
+          "full": 1
+        }
+      ],
+      "ready": {
+        "wall_ms": 23.801499977707863,
+        "cpu_ms": 15.625
+      },
+      "press_drain": {
+        "wall_ms": 0.3130000550299883,
+        "cpu_ms": 0.0
+      },
+      "median_ms": 53.7064999807626,
+      "max_ms": 54.609499988146126,
+      "motion_full": 3,
+      "release": {
+        "wall_ms": 33.9198000729084,
+        "cpu_ms": 31.25
+      },
+      "release_full": 1,
+      "peak_items": 145,
+      "memory": {
+        "working_set": 232587264,
+        "peak_working_set": 235753472
+      },
+      "prepared_rebuilds": [],
+      "verify_each": false
+    },
+    {
+      "group": "large_jump",
+      "round": 1,
+      "margin": null,
+      "zoom": 4.0,
+      "path": [
+        [
+          1200,
+          300
+        ],
+        [
+          2400,
+          600
+        ],
+        [
+          3600,
+          900
+        ]
+      ],
+      "samples": [
+        {
+          "wall_ms": 101.98629996739328,
+          "cpu_ms": 46.875,
+          "since_press_ms": 119.4169,
+          "full": 1
+        },
+        {
+          "wall_ms": 37.56030008662492,
+          "cpu_ms": 15.625,
+          "since_press_ms": 174.2946,
+          "full": 1
+        },
+        {
+          "wall_ms": 20.41500003542751,
+          "cpu_ms": 15.625,
+          "since_press_ms": 212.0275,
+          "full": 0
+        }
+      ],
+      "ready": {
+        "wall_ms": 49.726099940016866,
+        "cpu_ms": 46.875
+      },
+      "press_drain": {
+        "wall_ms": 0.3464999608695507,
+        "cpu_ms": 0.0
+      },
+      "median_ms": 37.56030008662492,
+      "max_ms": 101.98629996739328,
+      "motion_full": 2,
+      "release": {
+        "wall_ms": 21.070999908261,
+        "cpu_ms": 15.625
+      },
+      "release_full": 1,
+      "peak_items": 365,
+      "memory": {
+        "working_set": 232587264,
+        "peak_working_set": 235753472
+      },
+      "prepared_rebuilds": [],
+      "verify_each": false
+    },
+    {
+      "group": "reverse",
+      "round": 1,
+      "margin": null,
+      "zoom": 4.0,
+      "path": [
+        [
+          24,
+          8
+        ],
+        [
+          48,
+          16
+        ],
+        [
+          72,
+          24
+        ],
+        [
+          96,
+          32
+        ],
+        [
+          120,
+          40
+        ],
+        [
+          144,
+          48
+        ],
+        [
+          168,
+          56
+        ],
+        [
+          192,
+          64
+        ],
+        [
+          216,
+          72
+        ],
+        [
+          240,
+          80
+        ],
+        [
+          264,
+          88
+        ],
+        [
+          288,
+          96
+        ],
+        [
+          312,
+          104
+        ],
+        [
+          336,
+          112
+        ],
+        [
+          360,
+          120
+        ],
+        [
+          384,
+          128
+        ],
+        [
+          408,
+          136
+        ],
+        [
+          432,
+          144
+        ],
+        [
+          456,
+          152
+        ],
+        [
+          480,
+          160
+        ],
+        [
+          504,
+          168
+        ],
+        [
+          480,
+          160
+        ],
+        [
+          456,
+          152
+        ],
+        [
+          432,
+          144
+        ],
+        [
+          408,
+          136
+        ],
+        [
+          384,
+          128
+        ],
+        [
+          360,
+          120
+        ],
+        [
+          336,
+          112
+        ],
+        [
+          312,
+          104
+        ],
+        [
+          288,
+          96
+        ],
+        [
+          264,
+          88
+        ],
+        [
+          240,
+          80
+        ],
+        [
+          216,
+          72
+        ],
+        [
+          192,
+          64
+        ],
+        [
+          168,
+          56
+        ],
+        [
+          144,
+          48
+        ],
+        [
+          120,
+          40
+        ],
+        [
+          96,
+          32
+        ],
+        [
+          72,
+          24
+        ],
+        [
+          48,
+          16
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "samples": [
+        {
+          "wall_ms": 68.52600001730025,
+          "cpu_ms": 62.5,
+          "since_press_ms": 86.2824,
+          "full": 1
+        },
+        {
+          "wall_ms": 69.09330002963543,
+          "cpu_ms": 46.875,
+          "since_press_ms": 172.5482,
+          "full": 1
+        },
+        {
+          "wall_ms": 65.72670000605285,
+          "cpu_ms": 62.5,
+          "since_press_ms": 255.5495,
+          "full": 1
+        },
+        {
+          "wall_ms": 66.39839999843389,
+          "cpu_ms": 62.5,
+          "since_press_ms": 339.3957,
+          "full": 1
+        },
+        {
+          "wall_ms": 70.22620004136115,
+          "cpu_ms": 46.875,
+          "since_press_ms": 427.2146,
+          "full": 1
+        },
+        {
+          "wall_ms": 71.31849997676909,
+          "cpu_ms": 46.875,
+          "since_press_ms": 515.9503,
+          "full": 1
+        },
+        {
+          "wall_ms": 66.58410001546144,
+          "cpu_ms": 46.875,
+          "since_press_ms": 600.0269,
+          "full": 1
+        },
+        {
+          "wall_ms": 67.6036000950262,
+          "cpu_ms": 46.875,
+          "since_press_ms": 684.7518,
+          "full": 1
+        },
+        {
+          "wall_ms": 66.98609993327409,
+          "cpu_ms": 46.875,
+          "since_press_ms": 768.7824,
+          "full": 1
+        },
+        {
+          "wall_ms": 68.97400005254894,
+          "cpu_ms": 78.125,
+          "since_press_ms": 854.9235,
+          "full": 1
+        },
+        {
+          "wall_ms": 63.27400007285178,
+          "cpu_ms": 46.875,
+          "since_press_ms": 935.4981,
+          "full": 1
+        },
+        {
+          "wall_ms": 60.172899975441396,
+          "cpu_ms": 46.875,
+          "since_press_ms": 1012.6564,
+          "full": 1
+        },
+        {
+          "wall_ms": 60.14889990910888,
+          "cpu_ms": 46.875,
+          "since_press_ms": 1089.9023,
+          "full": 1
+        },
+        {
+          "wall_ms": 63.04859998635948,
+          "cpu_ms": 46.875,
+          "since_press_ms": 1170.2578,
+          "full": 1
+        },
+        {
+          "wall_ms": 63.42030002269894,
+          "cpu_ms": 31.25,
+          "since_press_ms": 1250.9895,
+          "full": 1
+        },
+        {
+          "wall_ms": 62.997099943459034,
+          "cpu_ms": 46.875,
+          "since_press_ms": 1331.6511,
+          "full": 1
+        },
+        {
+          "wall_ms": 61.26750004477799,
+          "cpu_ms": 46.875,
+          "since_press_ms": 1410.1829,
+          "full": 1
+        },
+        {
+          "wall_ms": 68.92819993663579,
+          "cpu_ms": 62.5,
+          "since_press_ms": 1496.663,
+          "full": 1
+        },
+        {
+          "wall_ms": 63.1035000551492,
+          "cpu_ms": 46.875,
+          "since_press_ms": 1576.8708,
+          "full": 1
+        },
+        {
+          "wall_ms": 63.96800000220537,
+          "cpu_ms": 46.875,
+          "since_press_ms": 1658.2763,
+          "full": 1
+        },
+        {
+          "wall_ms": 63.54839995037764,
+          "cpu_ms": 46.875,
+          "since_press_ms": 1739.0639,
+          "full": 1
+        },
+        {
+          "wall_ms": 68.89670004602522,
+          "cpu_ms": 62.5,
+          "since_press_ms": 1825.1891,
+          "full": 1
+        },
+        {
+          "wall_ms": 66.7580000590533,
+          "cpu_ms": 46.875,
+          "since_press_ms": 1909.2907,
+          "full": 1
+        },
+        {
+          "wall_ms": 64.01099998038262,
+          "cpu_ms": 62.5,
+          "since_press_ms": 1990.7928,
+          "full": 1
+        },
+        {
+          "wall_ms": 62.51029996201396,
+          "cpu_ms": 46.875,
+          "since_press_ms": 2070.4578,
+          "full": 1
+        },
+        {
+          "wall_ms": 66.58470002003014,
+          "cpu_ms": 78.125,
+          "since_press_ms": 2154.4319,
+          "full": 1
+        },
+        {
+          "wall_ms": 76.66420005261898,
+          "cpu_ms": 62.5,
+          "since_press_ms": 2248.4899,
+          "full": 1
+        },
+        {
+          "wall_ms": 65.37210009992123,
+          "cpu_ms": 46.875,
+          "since_press_ms": 2331.0615,
+          "full": 1
+        },
+        {
+          "wall_ms": 62.66880000475794,
+          "cpu_ms": 31.25,
+          "since_press_ms": 2410.9421,
+          "full": 1
+        },
+        {
+          "wall_ms": 63.293999992311,
+          "cpu_ms": 78.125,
+          "since_press_ms": 2491.3275,
+          "full": 1
+        },
+        {
+          "wall_ms": 60.983600094914436,
+          "cpu_ms": 46.875,
+          "since_press_ms": 2569.2618,
+          "full": 1
+        },
+        {
+          "wall_ms": 68.27719998545945,
+          "cpu_ms": 46.875,
+          "since_press_ms": 2655.202,
+          "full": 1
+        },
+        {
+          "wall_ms": 67.85909994505346,
+          "cpu_ms": 46.875,
+          "since_press_ms": 2740.4979,
+          "full": 1
+        },
+        {
+          "wall_ms": 69.22179996035993,
+          "cpu_ms": 46.875,
+          "since_press_ms": 2826.9869,
+          "full": 1
+        },
+        {
+          "wall_ms": 67.26169993635267,
+          "cpu_ms": 31.25,
+          "since_press_ms": 2911.6866,
+          "full": 1
+        },
+        {
+          "wall_ms": 67.08339997567236,
+          "cpu_ms": 62.5,
+          "since_press_ms": 2996.0646,
+          "full": 1
+        },
+        {
+          "wall_ms": 65.59930008370429,
+          "cpu_ms": 46.875,
+          "since_press_ms": 3078.6159,
+          "full": 1
+        },
+        {
+          "wall_ms": 67.06050003413111,
+          "cpu_ms": 62.5,
+          "since_press_ms": 3163.0527,
+          "full": 1
+        },
+        {
+          "wall_ms": 68.02719994448125,
+          "cpu_ms": 46.875,
+          "since_press_ms": 3248.342,
+          "full": 1
+        },
+        {
+          "wall_ms": 68.3435999089852,
+          "cpu_ms": 62.5,
+          "since_press_ms": 3333.6963,
+          "full": 1
+        },
+        {
+          "wall_ms": 67.59390002116561,
+          "cpu_ms": 46.875,
+          "since_press_ms": 3418.5349,
+          "full": 1
+        },
+        {
+          "wall_ms": 68.01809999160469,
+          "cpu_ms": 46.875,
+          "since_press_ms": 3503.9109,
+          "full": 1
+        }
+      ],
+      "ready": {
+        "wall_ms": 48.61149995122105,
+        "cpu_ms": 46.875
+      },
+      "press_drain": {
+        "wall_ms": 0.3206999972462654,
+        "cpu_ms": 0.0
+      },
+      "median_ms": 66.58470002003014,
+      "max_ms": 76.66420005261898,
+      "motion_full": 42,
+      "release": {
+        "wall_ms": 49.64989994186908,
+        "cpu_ms": 46.875
+      },
+      "release_full": 1,
+      "peak_items": 398,
+      "memory": {
+        "working_set": 232587264,
+        "peak_working_set": 235753472
+      },
+      "prepared_rebuilds": [],
+      "verify_each": false
+    }
+  ],
+  "formal_state_equal": true,
+  "callback_errors": [],
+  "prepared_limits": {
+    "margins": [
+      0.0,
+      0.1,
+      0.25
+    ],
+    "items": 5000,
+    "normal_item_factor": 4,
+    "extra_working_set_mib": 32
+  }
+}

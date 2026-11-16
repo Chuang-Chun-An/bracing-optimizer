@@ -1,0 +1,33 @@
+{
+  "completeness": {
+    "tasks": "28/28",
+    "requirements": "7/7",
+    "scenarios": "42/42"
+  },
+  "correctness": {
+    "regression": "448 passed / 0 failed / 0 skipped",
+    "paired_samples": 300,
+    "native_reference_and_formal": "300/300",
+    "new_focused_tests": [
+      "test_property_only_candidate_and_each_pending_skip_restore_and_pan_once",
+      "test_local_missing_selection_or_temporary_items_restore_native_order",
+      "test_temporary_helper_restores_created_hidden_item_and_unknown_proof",
+      "test_candidate_replacement_canvas_replacement_and_fallback_keep_restore"
+    ]
+  },
+  "coherence": {
+    "source_safety_audit": "pass",
+    "base_pan_renderer_store_unchanged": true,
+    "no_inventory_cache_or_layer_framework": true,
+    "historical_files_unchanged": 46
+  },
+  "critical": [],
+  "warnings": [],
+  "suggestions": [],
+  "blocking": false,
+  "archive_recommended": true,
+  "archive_performed": false,
+  "limitations": [
+    "Single Y1A/native Tk environment; timings include OS/Tk scheduling and do not measure display presentation FPS."
+  ]
+}

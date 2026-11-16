@@ -1,0 +1,33 @@
+{
+  "protected_files": 1440,
+  "changed_files": [
+    "tests/test_dxf_review_items.py"
+  ],
+  "new_files_outside_change": [],
+  "production_files_unchanged": 201,
+  "tests_paths_protected": 254,
+  "main_spec_files_unchanged": 75,
+  "archive_files_unchanged": 860,
+  "existing_functions_changed": [
+    "_producer_diagnostic_codes"
+  ],
+  "new_fixture_methods": [
+    "test_export_only_policy_list_is_not_a_diagnostic",
+    "test_export_only_symbol_names_in_tuple_are_not_diagnostics",
+    "test_same_export_and_diagnostic_text_keeps_the_diagnostic_occurrence",
+    "test_true_diagnostic_policy_suffix_is_collected",
+    "test_unproven_export_contexts_keep_their_literals",
+    "test_special_files_keep_producer_context_and_generated_role_codes",
+    "test_unknown_true_diagnostic_still_fails_catalogue_completeness",
+    "test_missing_diagnostic_still_fails_catalogue_completeness",
+    "test_duplicate_description_source_still_fails",
+    "test_missing_display_type_or_formatter_still_fails"
+  ],
+  "unexpected_diff": [],
+  "catalogue_unchanged": true,
+  "original_inventory_assertions_unchanged": true,
+  "non_message_classification_unchanged": true,
+  "no_product_delta": true,
+  "archived": false,
+  "synced_main_specs": false
+}

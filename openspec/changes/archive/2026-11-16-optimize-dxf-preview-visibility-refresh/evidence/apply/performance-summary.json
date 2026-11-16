@@ -1,0 +1,521 @@
+{
+  "input_equal": true,
+  "groups": {
+    "role": {
+      "before": {
+        "n_low": 8,
+        "time": {
+          "handler_ms": {
+            "median": 13.21975002065301,
+            "min": 12.260399991646409,
+            "max": 19.92920000338927
+          },
+          "tk_drain_ms": {
+            "median": 181.8658500269521,
+            "min": 175.40930001996458,
+            "max": 321.5658999979496
+          },
+          "total_ms": {
+            "median": 198.97970001329668,
+            "min": 196.60329999169335,
+            "max": 337.767300021369
+          }
+        },
+        "pre_full_itemconfigure": [
+          1115,
+          1118
+        ],
+        "full_counts": [
+          1
+        ],
+        "source_visibility_calls": [
+          2
+        ],
+        "invalidations": [
+          3
+        ],
+        "full_renderer_median_ms": 105.38370002177544,
+        "member_error_candidate_rebuilds": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "after": {
+        "n_low": 8,
+        "time": {
+          "handler_ms": {
+            "median": 0.4226500168442726,
+            "min": 0.3510999958962202,
+            "max": 0.6528999656438828
+          },
+          "tk_drain_ms": {
+            "median": 135.74805000098422,
+            "min": 128.5171000054106,
+            "max": 178.08490002062172
+          },
+          "total_ms": {
+            "median": 139.56590002635494,
+            "min": 132.1425000205636,
+            "max": 181.60130002070218
+          }
+        },
+        "pre_full_itemconfigure": [
+          0
+        ],
+        "full_counts": [
+          1
+        ],
+        "source_visibility_calls": [
+          1
+        ],
+        "invalidations": [
+          3
+        ],
+        "full_renderer_median_ms": 108.35930000757799,
+        "member_error_candidate_rebuilds": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "observed_total_median_reduction_percent": 29.859226837195685
+    },
+    "elevation": {
+      "before": {
+        "n_low": 8,
+        "time": {
+          "handler_ms": {
+            "median": 15.410349995363504,
+            "min": 11.835500015877187,
+            "max": 18.229899986181408
+          },
+          "tk_drain_ms": {
+            "median": 190.47395000234246,
+            "min": 184.32990001747385,
+            "max": 204.42339999135584
+          },
+          "total_ms": {
+            "median": 211.1120999616105,
+            "min": 201.72559999627993,
+            "max": 225.30659998301417
+          }
+        },
+        "pre_full_itemconfigure": [
+          1115,
+          1118
+        ],
+        "full_counts": [
+          1
+        ],
+        "source_visibility_calls": [
+          2
+        ],
+        "invalidations": [
+          4
+        ],
+        "full_renderer_median_ms": 110.38699996424839,
+        "member_error_candidate_rebuilds": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "after": {
+        "n_low": 8,
+        "time": {
+          "handler_ms": {
+            "median": 0.44804997742176056,
+            "min": 0.4140000091865659,
+            "max": 0.5154000245966017
+          },
+          "tk_drain_ms": {
+            "median": 152.28789998218417,
+            "min": 137.64189998619258,
+            "max": 175.45709997648373
+          },
+          "total_ms": {
+            "median": 156.52844999567606,
+            "min": 141.51299995137379,
+            "max": 180.83129997830838
+          }
+        },
+        "pre_full_itemconfigure": [
+          0
+        ],
+        "full_counts": [
+          1
+        ],
+        "source_visibility_calls": [
+          1
+        ],
+        "invalidations": [
+          3
+        ],
+        "full_renderer_median_ms": 111.47059997892939,
+        "member_error_candidate_rebuilds": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "observed_total_median_reduction_percent": 25.85529203482897
+    }
+  },
+  "normal_reference_comparisons": {
+    "before": 32,
+    "after": 32
+  },
+  "all_formal_selection_focus_view_equal": true,
+  "native_counts_equal": true,
+  "pan": [
+    {
+      "context": "no_focus",
+      "kind": "role",
+      "stages": [
+        {
+          "name": "filter_intent",
+          "handler_ms": 0.44949998846277595,
+          "tk_drain_ms": 0.000300002284348011,
+          "total_ms": 0.44979999074712396,
+          "full": 0
+        },
+        {
+          "name": "press_adopts_filter_full",
+          "handler_ms": 89.66830000281334,
+          "tk_drain_ms": 49.54020003788173,
+          "total_ms": 139.20850004069507,
+          "full": 1
+        },
+        {
+          "name": "first_pan",
+          "handler_ms": 0.10110001312568784,
+          "tk_drain_ms": 70.73509995825589,
+          "total_ms": 70.83619997138157,
+          "full": 0
+        },
+        {
+          "name": "sustained",
+          "handler_ms": 0.11800002539530396,
+          "tk_drain_ms": 89.50349997030571,
+          "total_ms": 89.62149999570101,
+          "full": 0
+        },
+        {
+          "name": "release",
+          "handler_ms": 0.1881999778561294,
+          "tk_drain_ms": 143.55360000627115,
+          "total_ms": 143.74179998412728,
+          "full": 1
+        },
+        {
+          "name": "duplicate_release",
+          "handler_ms": 0.0377000542357564,
+          "tk_drain_ms": 0.11729996185749769,
+          "total_ms": 0.1550000160932541,
+          "full": 0
+        }
+      ],
+      "normal_reference_equal": true,
+      "selection_and_formal_equal": true
+    },
+    {
+      "context": "no_focus",
+      "kind": "elevation",
+      "stages": [
+        {
+          "name": "filter_intent",
+          "handler_ms": 0.7319999858736992,
+          "tk_drain_ms": 0.000600004568696022,
+          "total_ms": 0.7325999904423952,
+          "full": 0
+        },
+        {
+          "name": "press_adopts_filter_full",
+          "handler_ms": 140.83219994790852,
+          "tk_drain_ms": 71.64270000066608,
+          "total_ms": 212.4748999485746,
+          "full": 1
+        },
+        {
+          "name": "first_pan",
+          "handler_ms": 0.08600001456215978,
+          "tk_drain_ms": 80.49729996128008,
+          "total_ms": 80.58329997584224,
+          "full": 0
+        },
+        {
+          "name": "sustained",
+          "handler_ms": 0.08630001684650779,
+          "tk_drain_ms": 79.41019994905218,
+          "total_ms": 79.49649996589869,
+          "full": 0
+        },
+        {
+          "name": "release",
+          "handler_ms": 0.20020001102238894,
+          "tk_drain_ms": 195.48689998919144,
+          "total_ms": 195.68710000021383,
+          "full": 1
+        },
+        {
+          "name": "duplicate_release",
+          "handler_ms": 0.050200033001601696,
+          "tk_drain_ms": 0.16759999562054873,
+          "total_ms": 0.21780002862215042,
+          "full": 0
+        }
+      ],
+      "normal_reference_equal": true,
+      "selection_and_formal_equal": true
+    },
+    {
+      "context": "pending_tool",
+      "kind": "role",
+      "stages": [
+        {
+          "name": "filter_intent",
+          "handler_ms": 0.5391999729909003,
+          "tk_drain_ms": 0.000300002284348011,
+          "total_ms": 0.5394999752752483,
+          "full": 0
+        },
+        {
+          "name": "press_adopts_filter_full",
+          "handler_ms": 127.42690002778545,
+          "tk_drain_ms": 66.24040001770481,
+          "total_ms": 193.66730004549026,
+          "full": 1
+        },
+        {
+          "name": "first_pan",
+          "handler_ms": 0.08259998867288232,
+          "tk_drain_ms": 78.1571000115946,
+          "total_ms": 78.23970000026748,
+          "full": 0
+        },
+        {
+          "name": "sustained",
+          "handler_ms": 0.08219998562708497,
+          "tk_drain_ms": 84.6284999861382,
+          "total_ms": 84.71069997176528,
+          "full": 0
+        },
+        {
+          "name": "release",
+          "handler_ms": 0.1799999736249447,
+          "tk_drain_ms": 175.94110005302355,
+          "total_ms": 176.1211000266485,
+          "full": 1
+        },
+        {
+          "name": "duplicate_release",
+          "handler_ms": 0.04329998046159744,
+          "tk_drain_ms": 0.14319998444989324,
+          "total_ms": 0.18649996491149068,
+          "full": 0
+        }
+      ],
+      "normal_reference_equal": true,
+      "selection_and_formal_equal": true
+    },
+    {
+      "context": "pending_tool",
+      "kind": "elevation",
+      "stages": [
+        {
+          "name": "filter_intent",
+          "handler_ms": 0.49919995944947004,
+          "tk_drain_ms": 0.000300002284348011,
+          "total_ms": 0.49949996173381805,
+          "full": 0
+        },
+        {
+          "name": "press_adopts_filter_full",
+          "handler_ms": 129.41930000670254,
+          "tk_drain_ms": 78.63469998119399,
+          "total_ms": 208.05399998789653,
+          "full": 1
+        },
+        {
+          "name": "first_pan",
+          "handler_ms": 0.10760000441223383,
+          "tk_drain_ms": 89.46149999974295,
+          "total_ms": 89.56910000415519,
+          "full": 0
+        },
+        {
+          "name": "sustained",
+          "handler_ms": 0.08249998791143298,
+          "tk_drain_ms": 73.79160000709817,
+          "total_ms": 73.8740999950096,
+          "full": 0
+        },
+        {
+          "name": "release",
+          "handler_ms": 0.1449999981559813,
+          "tk_drain_ms": 180.43969996506348,
+          "total_ms": 180.58469996321946,
+          "full": 1
+        },
+        {
+          "name": "duplicate_release",
+          "handler_ms": 0.03539997851476073,
+          "tk_drain_ms": 0.12060004519298673,
+          "total_ms": 0.15600002370774746,
+          "full": 0
+        }
+      ],
+      "normal_reference_equal": true,
+      "selection_and_formal_equal": true
+    }
+  ]
+}

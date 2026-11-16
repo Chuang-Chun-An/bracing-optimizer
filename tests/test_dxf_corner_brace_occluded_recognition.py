@@ -1,3 +1,4 @@
+from tests.dxf_waler_fixtures import add_waler_face
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -1164,11 +1165,7 @@ class CornerBraceUnresolvedReviewIntegrationTests(unittest.TestCase):
         for layer in ("WALER", "STRUT", "CORNER"):
             document.layers.add(layer)
         model = document.modelspace()
-        model.add_line(
-            (0.0, -100.0),
-            (0.0, 500.0),
-            dxfattribs={"layer": "WALER"},
-        )
+        add_waler_face(model, (0.0, -100.0), (0.0, 500.0), offset=(-350, 0), dxfattribs={'layer': 'WALER'})
         model.add_line(
             (1000.0, -100.0),
             (1000.0, 500.0),

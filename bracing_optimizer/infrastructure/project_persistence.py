@@ -26,7 +26,7 @@ from bracing_optimizer.application.project_mapper import (
 )
 
 
-PROJECT_SCHEMA_VERSION = 5
+PROJECT_SCHEMA_VERSION = 6
 PROJECT_SCHEMA_FORMAT_ERROR_STAGE = "schema_version 格式錯誤"
 PROJECT_SCHEMA_FUTURE_ERROR_STAGE = "專案版本不相容"
 PROJECT_SCHEMA_UNREADABLE_STAGE = (
@@ -200,17 +200,41 @@ class ProjectSerializer:
     def validate_support_design(payload: Mapping[str, Any]) -> None:
         """Keep catalog errors distinct from unrelated elevation diagnostics."""
         try:
+            from bracing_optimizer.domain.member_design import MemberDesignSettings
+            settings = None
             if "support_design_settings" in payload:
                 from bracing_optimizer.application.support_design_settings import settings_from_data, validate_settings_projection
                 settings = settings_from_data(payload["support_design_settings"])
                 inputs = payload.get("input_data", {})
-                validate_settings_projection(settings, inputs.get("struts", ()), inputs.get("material_specs", ()))
+                if isinstance(settings, MemberDesignSettings):
+                    from bracing_optimizer.application.project_data import ProjectDataModel
+                    ProjectDataModel.from_case_data(inputs, support_design_settings=settings,
+                        member_elevations=payload.get("member_elevations"),
+                        engineering_constraint_sources=payload.get("engineering_constraint_sources"),
+                        auxiliary_design_members=payload.get("auxiliary_design_members"))
+                else:
+                    validate_settings_projection(settings, inputs.get("struts", ()), inputs.get("material_specs", ()))
+            sources = payload.get("engineering_constraint_sources")
+            new_metadata = (isinstance(settings, MemberDesignSettings) or "auxiliary_design_members" in payload
+                            or isinstance(sources, Mapping) and sources.get("format_version") == 2)
+            if new_metadata:
+                if type(payload.get("schema_version")) is not int or payload["schema_version"] != 6:
+                    raise ValueError("新版設計設定及輔助身分僅可由 schema 6 承載。")
+                if not isinstance(settings, MemberDesignSettings):
+                    raise ValueError("輔助設定清冊及來源 format 2 必須與設計設定 v2 一起保存。")
+                if "auxiliary_design_members" in payload and payload["auxiliary_design_members"] is None:
+                    raise ValueError("auxiliary_design_members 不可為 null。")
             review_state = payload.get("dxf_import_state")
             if isinstance(review_state, Mapping) and "support_design_settings" in review_state:
                 from dxf_import.design_zones import review_design_from_data
                 if "support_design_settings" not in payload:
                     raise ValueError("legacy 專案不能包含新 Review 設計設定。")
-                review_design_from_data(review_state["support_design_settings"])
+                review = review_design_from_data(review_state["support_design_settings"])
+                if payload.get("dxf_workflow_status") == "REVIEW" and isinstance(review.settings, MemberDesignSettings) != isinstance(settings, MemberDesignSettings):
+                    raise ValueError("Project 與 paused Review 的設計設定模式不一致。")
+                if isinstance(review.settings, MemberDesignSettings):
+                    from dxf_import.member_design_projection import validate_review_design_projection
+                    validate_review_design_projection(review.settings, review_state.get("center_elevations"))
         except (ValueError, TypeError, KeyError) as exc:
             raise ProjectPersistenceError("設計分區與型式驗證失敗", str(exc)) from exc
 
@@ -228,6 +252,12 @@ class ProjectSerializer:
                 from bracing_optimizer.application.member_elevations import validate_member_elevations
                 validate_member_elevations(payload["member_elevations"], payload.get("input_data", {}))
             state = payload.get("dxf_import_state")
+            if isinstance(state, Mapping):
+                from dxf_import.double_waler_persistence import validate_double_waler_references
+                validate_double_waler_references(state)
+            if isinstance(state, Mapping) and "waler_splits" in state:
+                from dxf_import.waler_split_persistence import validate_waler_split_references
+                validate_waler_split_references(state)
             if isinstance(state, Mapping) and "elevation_independent_subjects" in state:
                 from dxf_import.member_elevations import validate_independent_subjects
                 validate_independent_subjects(state["elevation_independent_subjects"])
@@ -275,6 +305,11 @@ class ProjectSerializer:
                 raise ProjectPersistenceError(
                     PROJECT_SCHEMA_UNREADABLE_STAGE, f"schema 3 專案轉換失敗：{exc}"
                 ) from exc
+        from bracing_optimizer.application.schema6_waler_adapter import adapt_legacy_waler_groups
+        try:
+            prepared = adapt_legacy_waler_groups(prepared)
+        except (ValueError, TypeError, KeyError) as exc:
+            raise ProjectPersistenceError(PROJECT_SCHEMA_UNREADABLE_STAGE, str(exc)) from exc
         try:
             cls.validate(prepared)
         except ProjectPersistenceError as exc:
@@ -338,6 +373,9 @@ class ProjectSerializer:
                         PROJECT_ROW_SCHEMA_ERROR_STAGE,
                         f"{location} " + "；".join(details),
                     )
+                if table_name == "walers" and not isinstance(row["SharedLayoutGroup"], str):
+                    raise ProjectPersistenceError(PROJECT_ROW_SCHEMA_ERROR_STAGE,
+                                                  f"{location}.SharedLayoutGroup 必須是字串")
                 if table_name == "struts":
                     from bracing_optimizer.domain.support_required_joints import required_joints_from_data
                     try:

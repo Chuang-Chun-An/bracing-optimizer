@@ -305,6 +305,8 @@ class SupportInputApp(EngineeringMemberEditing):
     EXPORT_BASE_FIGSIZE = (16, 10)
     EXPORT_DPI = 100
     EXPORT_SCALE_OPTIONS = (100, 200, 400, 800)
+    EXPORT_STATUS_POSITION = (0.125, 0.02)
+    EXPORT_STATUS_FONT_SIZE = 10
     PREVIEW_SCROLL_DEBOUNCE_MS = 60
     PREVIEW_EMBEDDED_ACTIVE = "EMBEDDED_ACTIVE"
     PREVIEW_POPOUT_STAGING = "POPOUT_STAGING"
@@ -331,7 +333,7 @@ class SupportInputApp(EngineeringMemberEditing):
         "Zoning",
     )
     GEOMETRY_SUMMARY_COLUMNS = {
-        "walers": ("No", "WalerID", "material_spec"),
+        "walers": ("No", "WalerID", "SharedLayoutGroup", "material_spec"),
         "braces": ("No", "BraceID", "FromWaler", "ToWaler"),
     }
     DXF_BINDING_FIELDS = PROJECT_DXF_BINDING_FIELDS
@@ -1131,6 +1133,7 @@ class SupportInputApp(EngineeringMemberEditing):
         widths = {
             "No": (52, False),
             "WalerID": (120, True),
+            "SharedLayoutGroup": (110, True),
             "BraceID": (120, True),
             "FromWaler": (110, True),
             "ToWaler": (110, True),
@@ -1172,6 +1175,7 @@ class SupportInputApp(EngineeringMemberEditing):
         fields = (
             (
                 ("WalerID", "entry"),
+                ("SharedLayoutGroup", "entry"),
                 ("material_spec", "material"),
                 ("StartX", "entry"),
                 ("StartY", "entry"),
@@ -1575,7 +1579,12 @@ class SupportInputApp(EngineeringMemberEditing):
         variable = getattr(self, "strut_design_form_var", None)
         if variable is not None:
             from bracing_optimizer.application.support_design_settings import resolve_design
-            design = resolve_design(settings, str(row.get("Zoning", "") or "")) if settings is not None and row else None
+            if self._ensure_project_data().uses_member_design and row:
+                from bracing_optimizer.domain.member_design import resolve_member_design
+                identifier = str(row.get('StrutID', '') or '').strip()
+                design = resolve_member_design(settings, 'strut', identifier) if identifier else None
+            else:
+                design = resolve_design(settings, str(row.get("Zoning", "") or "")) if settings is not None and row else None
             variable.set(design.form_id if design is not None and design.form_id else "")
 
     def _project_support_design_draft(self):
@@ -1585,7 +1594,15 @@ class SupportInputApp(EngineeringMemberEditing):
             return
         from bracing_optimizer.application.support_design_settings import resolve_design
         try:
-            design = resolve_design(settings, variables["Zoning"].get())
+            if self._ensure_project_data().uses_member_design:
+                from bracing_optimizer.domain.member_design import resolve_zone_design
+                name = variables['Zoning'].get().strip()
+                zone = next((zone for zone in settings.zones if zone.name == name), None)
+                if name and zone is None:
+                    raise ValueError('未知設計分區')
+                design = resolve_zone_design(settings, 'strut', zone.id if zone else None)
+            else:
+                design = resolve_design(settings, variables["Zoning"].get())
         except ValueError:
             return
         if variables["material_spec"].get() != design.material_spec:
@@ -1681,6 +1698,8 @@ class SupportInputApp(EngineeringMemberEditing):
         for column, widget in self.geometry_detail_widgets.get(table_name, {}).items():
             if not enabled:
                 widget.configure(state="disabled")
+            elif column == 'material_spec' and self._ensure_project_data().uses_member_design:
+                widget.configure(state='disabled')
             elif column in ("material_spec", "FromWaler", "ToWaler"):
                 widget.configure(state="readonly")
             else:
@@ -1900,7 +1919,7 @@ class SupportInputApp(EngineeringMemberEditing):
     def _set_member_elevation_enabled(self, table_name, enabled):
         entry = getattr(self, "member_elevation_entries", {}).get(table_name)
         if entry is not None:
-            entry.configure(state="normal" if enabled else "disabled")
+            entry.configure(state=("readonly" if self._ensure_project_data().uses_member_design else "normal") if enabled else "disabled")
         if not enabled and table_name in getattr(self, "member_elevation_vars", {}):
             self.member_elevation_vars[table_name].set("")
             self.member_elevation_status_vars[table_name].set("未設定")
@@ -1916,6 +1935,10 @@ class SupportInputApp(EngineeringMemberEditing):
         reading = project_member_elevation(data, table_name, identifier)
         self.member_elevation_vars[table_name].set(format_elevation_m(reading.value_mm, unset=""))
         self.member_elevation_status_vars[table_name].set("未設定" if reading.value_mm is None else "")
+        if data.uses_member_design and identifier:
+            from bracing_optimizer.domain.member_design import resolve_member_design
+            design = resolve_member_design(data.support_design_settings, {'walers': 'waler', 'struts': 'strut', 'braces': 'brace'}[table_name], identifier)
+            self.member_elevation_status_vars[table_name].set(f"分區：{design.zone_name or '未分區'}；型式：{design.form_id or '未選'}；材料：{design.material_spec or '留白'}")
         self.member_elevation_contexts[table_name] = (index, identifier)
 
     def _reload_member_elevation_editor(self, table_name):
@@ -1928,6 +1951,8 @@ class SupportInputApp(EngineeringMemberEditing):
         if table_name not in ID_FIELDS:
             raise ValueError("此構件不提供正式高程欄位。")
         data = self._ensure_project_data()
+        if data.uses_member_design:
+            raise ValueError('中心高程由設計分區統一設定，不可逐支覆寫。')
         if not 0 <= index < len(data.rows(table_name)):
             raise ValueError("高程編輯的構件已不存在，請重新選取。")
         identifier = str(data.rows(table_name)[index].get(ID_FIELDS[table_name], "")).strip()
@@ -1948,6 +1973,8 @@ class SupportInputApp(EngineeringMemberEditing):
         return True
 
     def _commit_member_elevation_editor(self, table_name):
+        if self._ensure_project_data().uses_member_design:
+            return True
         context = getattr(self, "member_elevation_contexts", {}).get(table_name)
         if context is not None:
             self._stage_member_detail_field(table_name, context[0], "CenterElevation")
@@ -2136,13 +2163,19 @@ class SupportInputApp(EngineeringMemberEditing):
         if not self._resolve_pending_engineering_draft():
             return None
         data = self._ensure_project_data()
-        if data.support_design_settings is None:
-            messagebox.showinfo("設計分區與型式", "此專案使用舊版設定模式；請建立新專案使用此功能。", parent=self.root)
-            return None
         if self._ensure_solver_operation_registry().has_current_snapshots():
             messagebox.showwarning("設計分區與型式", "請先關閉目前 Solver 視窗，再編輯設定。", parent=self.root)
             return None
         baseline = support_design_baseline(data, self._ensure_project_results())
+        if not data.uses_member_design:
+            return self._open_legacy_design_conversion(data)
+        if data.uses_member_design:
+            from bracing_optimizer.presentation.design_dialog_context import project_design_dialog_context
+            context = project_design_dialog_context(data, getattr(self, 'dxf_last_import_debug', None))
+            self._support_design_dialog = SupportDesignSettingsDialog(self.root, context,
+                lambda settings, _assignments: self._commit_support_design_edit(SupportDesignEditRequest(baseline, settings)),
+                on_close=lambda: setattr(self, '_support_design_dialog', None))
+            return self._support_design_dialog
         members = tuple(DesignDialogMember(row["StrutID"], row["StrutID"],
             resolve_design(data.support_design_settings, row.get("Zoning", "")).zone_id,
             source_width=source_width_for_strut(getattr(self, "dxf_last_import_debug", None), row["StrutID"]),
@@ -2152,6 +2185,61 @@ class SupportInputApp(EngineeringMemberEditing):
         self._support_design_dialog = SupportDesignSettingsDialog(self.root, context,
             lambda settings, assignments: self._commit_support_design_edit(SupportDesignEditRequest(baseline, settings, assignments)),
             on_close=lambda: setattr(self, "_support_design_dialog", None))
+        return self._support_design_dialog
+
+    def _open_legacy_design_conversion(self, data):
+        from bracing_optimizer.application.design_conversion import build_project_conversion
+        from bracing_optimizer.application.member_design_projection import apply_design_projection
+        from bracing_optimizer.application.support_design_editing import SupportDesignEditRequest
+        from bracing_optimizer.presentation.design_dialog_context import project_design_dialog_context
+        from bracing_optimizer.presentation.dialogs.support_design_settings_dialog import (
+            DesignConversionContext, DesignDialogBeam, DesignDialogContext, DesignDialogMember, SupportDesignSettingsDialog,
+        )
+        try:
+            paused = None
+            if getattr(self, 'dxf_workflow_status', DxfWorkflowStatus.NONE) == DxfWorkflowStatus.REVIEW:
+                from dxf_import.design_conversion import build_review_conversion
+                paused = build_review_conversion(copy.deepcopy(getattr(self, 'dxf_last_import_debug', None)), data.material_specs)
+            draft = build_project_conversion(data, self._ensure_project_results(), paused_review=paused)
+            candidate = copy.deepcopy(data)
+            candidate.auxiliary_design_members, candidate.engineering_constraint_sources = draft.auxiliaries, draft.sources
+            apply_design_projection(candidate, draft.settings)
+            context = project_design_dialog_context(candidate, getattr(self, 'dxf_last_import_debug', None))
+        except ValueError as exc:
+            messagebox.showerror('舊案整理', str(exc), parent=self.root)
+            return None
+        staged_review = {}
+
+        def open_paused():
+            previous = getattr(self, '_paused_design_conversion_dialog', None)
+            if previous is not None and previous.window.winfo_exists():
+                previous.window.lift()
+                return
+            settings = staged_review.get('settings', paused.settings)
+            from bracing_optimizer.domain.member_design import resolve_member_design
+            members = tuple(DesignDialogMember(m.member_id, m.label,
+                resolve_member_design(settings, m.role, m.member_id).zone_id, m.eligible, m.reason,
+                role=m.role, member_id=m.member_id) for m in paused.members if m.role != 'beam')
+            beams = tuple(DesignDialogBeam(m.member_id, m.label, eligible=m.eligible, reason=m.reason)
+                          for m in paused.members if m.role == 'beam')
+            child_context = DesignDialogContext(settings, members, context.material_options, '暫停 DXF 整理（尚未套用）', beams,
+                                                conversion=DesignConversionContext(paused.members))
+            def submit_review(settings, _assignments, *, acknowledged):
+                paused.stage(settings, acknowledged)  # Validate only, without adopting either owner.
+                staged_review.update(settings=settings, acknowledged=acknowledged)
+                self._support_design_dialog.conversion_paused_status.set('已整理，將與目前工程一起套用')
+                return True
+            self._paused_design_conversion_dialog = SupportDesignSettingsDialog(self._support_design_dialog.window,
+                child_context, submit_review, on_close=lambda: setattr(self, '_paused_design_conversion_dialog', None))
+
+        def submit(settings, _assignments, *, acknowledged):
+            return self._commit_support_design_edit(SupportDesignEditRequest(draft.baseline, settings, conversion=draft,
+                acknowledged_differences=acknowledged, paused_review_settings=staged_review.get('settings'),
+                paused_review_acknowledged=staged_review.get('acknowledged', ())))
+        context = replace(context, conversion=DesignConversionContext(draft.members, open_paused if paused else None,
+            (lambda: '已整理，尚未套用' if staged_review else '尚未整理') if paused else None))
+        self._support_design_dialog = SupportDesignSettingsDialog(self.root, context, submit,
+            on_close=lambda: setattr(self, '_support_design_dialog', None))
         return self._support_design_dialog
 
     def _commit_support_design_edit(self, request):
@@ -2164,6 +2252,8 @@ class SupportInputApp(EngineeringMemberEditing):
             return False
         self._pending_engineering_edit = True
         try:
+            if request.conversion is not None:
+                request = replace(request, current_review_state=copy.deepcopy(getattr(self, 'dxf_last_import_debug', None)))
             prepared = SupportDesignEditing().prepare(self._ensure_project_data(), self._ensure_project_results(), request)
             if not prepared.changed:
                 return False
@@ -2173,6 +2263,7 @@ class SupportInputApp(EngineeringMemberEditing):
             validate_prepared_design_edit(prepared, self._ensure_project_data(), self._ensure_project_results())
             outcome = replace(self._current_runtime_outcome(), project_data=prepared.project_data,
                 project_results=prepared.project_results,
+                dxf_last_import_debug=prepared.dxf_import_state if prepared.update_dxf_state else getattr(self, 'dxf_last_import_debug', None),
                 solver_memory={} if prepared.has_result_effects else getattr(self, "solver_memory", {}),
                 support_candidate_cache={} if prepared.has_result_effects else getattr(self, "support_candidate_cache", {}),
                 project_dirty=True, project_dirty_reason="設計分區與型式已變更")
@@ -2182,11 +2273,14 @@ class SupportInputApp(EngineeringMemberEditing):
             if errors:
                 self._mark_projection_stale(errors[0])
             def refresh():
-                self._refresh_tree("struts")
+                for table in ('walers', 'struts', 'braces'):
+                    self._refresh_tree(table)
                 self._refresh_results_tree()
                 self._update_material_summary()
                 self.update_preview(preserve_view=True)
                 self._mark_project_dirty("設計分區與型式已變更")
+                if hasattr(self, "context_toolbar"):
+                    self._update_context_toolbar()
             try:
                 self._project_after_commit(refresh)
             except Exception:
@@ -5487,7 +5581,7 @@ class SupportInputApp(EngineeringMemberEditing):
 
         result = item.get("result") or {}
         plan = result.get("selected_plan") or {}
-        editing_service = WalerPlanEditing(self._ensure_project_data())
+        editing_service = WalerPlanEditing(self._ensure_project_data(), project_results=self._ensure_project_results())
         try:
             baseline = editing_service.semantic_baseline(result_id, result)
         except (TypeError, ValueError) as exc:
@@ -5514,7 +5608,11 @@ class SupportInputApp(EngineeringMemberEditing):
             return
 
         editor = tk.Toplevel(self.root)
-        editor.title(f"圍令方案編輯 - {waler_id} / {option_label}")
+        pair_link = (result.get("shared_layout_candidate") if any(
+            str(row.get("WalerID", "")).strip() == waler_id and row.get("SharedLayoutGroup")
+            for row in self.walers) else None)
+        editor.title((f"雙圍令共同編輯 - {'／'.join(pair_link['member_ids'])} / {option_label}"
+                      if pair_link else f"圍令方案編輯 - {waler_id} / {option_label}"))
         editor.transient(self.root)
         configure_responsive_dialog(
             editor,
@@ -5639,6 +5737,10 @@ class SupportInputApp(EngineeringMemberEditing):
                 ),
             ]
             errors = list(latest_plan.get("errors", []) or [])
+            if latest_plan.get("paired_gaps"):
+                lines.extend(["", "共同排列／各支 Gap：" + "；".join(
+                    f"{identifier}：{self._format_result_value(gap)} mm"
+                    for identifier, gap in latest_plan["paired_gaps"])])
             legality_details = list(legality.get("details", []) or [])
             if legality_details:
                 lines.extend(["", "合法性檢查：", *legality_details])
@@ -5662,7 +5764,7 @@ class SupportInputApp(EngineeringMemberEditing):
 
         def stage_segments(segments):
             try:
-                staged = editing_service.stage_edit(result, segments)
+                staged = editing_service.stage_edit(result, segments, result_id=result_id)
             except ValueError as exc:
                 input_state["valid"] = False
                 show_error(exc)
@@ -6057,7 +6159,13 @@ class SupportInputApp(EngineeringMemberEditing):
         staged = copy.deepcopy(self._ensure_project_results())
         record = staged.enable_history().plan_records[plan_id]
         selected = staged.selected_plan_ids.get(record.member)
-        if not staged.select_plan(*record.member, None if selected == plan_id else plan_id):
+        try:
+            changed = staged.select_plan(*record.member, None if selected == plan_id else plan_id,
+                                         project_data=self._ensure_project_data())
+        except ValueError as exc:
+            self.show_result(str(exc))
+            return
+        if not changed:
             return
         outcome = self._stage_result_model_outcome(staged)
         self._ensure_mutation_allowed()
@@ -6067,7 +6175,12 @@ class SupportInputApp(EngineeringMemberEditing):
     def _select_history_batch(self, batch_id):
         self._ensure_mutation_allowed()
         staged = copy.deepcopy(self._ensure_project_results())
-        if not staged.select_batch(batch_id):
+        try:
+            changed = staged.select_batch(batch_id, project_data=self._ensure_project_data())
+        except ValueError as exc:
+            self.show_result(str(exc))
+            return
+        if not changed:
             return
         outcome = self._stage_result_model_outcome(staged)
         self._ensure_mutation_allowed()
@@ -6181,9 +6294,9 @@ class SupportInputApp(EngineeringMemberEditing):
             raise ValueError("正式圍令結果已移除或變更，請重新開啟編輯器。")
         current_result = current_item.get("result")
         current_editing_service = WalerPlanEditing(
-            self._ensure_project_data()
+            self._ensure_project_data(), project_results=self._ensure_project_results()
         )
-        staged = current_editing_service.stage_edit(current_result, segments)
+        staged = current_editing_service.stage_edit(current_result, segments, result_id=result_id)
         if not current_editing_service.semantic_baseline_matches(
             result_id,
             current_result,
@@ -6237,8 +6350,8 @@ class SupportInputApp(EngineeringMemberEditing):
             raise ValueError("圍令方案資料格式不正確")
 
         staged = WalerPlanEditing(
-            self._ensure_project_data()
-        ).stage_edit(result, segments)
+            self._ensure_project_data(), project_results=self._ensure_project_results()
+        ).stage_edit(result, segments, result_id=result_id)
         self._adopt_waler_plan_edit(
             item,
             staged,
@@ -7048,6 +7161,8 @@ class SupportInputApp(EngineeringMemberEditing):
             return
 
         artists = list(ax.texts)
+        if resolved.zone_annotation_artist is not None:
+            artists.append(resolved.zone_annotation_artist)
         artists.extend([
             ax.title,
             ax.xaxis.label,
@@ -7190,6 +7305,7 @@ class SupportInputApp(EngineeringMemberEditing):
 
         try:
             self._render_preview_surface(export_surface, preserve_view=False)
+            self._draw_export_validation_status(export_surface)
             export_surface.figure.savefig(
                 file_path,
                 dpi=self.EXPORT_DPI,
@@ -7213,6 +7329,20 @@ class SupportInputApp(EngineeringMemberEditing):
             f"已匯出完整配置圖。\n倍率：{scale_percent}%\n尺寸："
             f"{pixel_width} × {pixel_height} px",
             parent=dialog_parent,
+        )
+
+    def _draw_export_validation_status(self, surface: MainPreviewSurface) -> None:
+        """Label an exported image without evaluating or changing its results."""
+        from bracing_optimizer.application.result_status import status_text
+
+        model = self._ensure_project_results()
+        text = (
+            f"組合驗證狀態：{status_text(model.current_validation['combination'])}"
+            if model.selected_plan_ids else "無勾選配置成果"
+        )
+        surface.figure.text(
+            *self.EXPORT_STATUS_POSITION, text,
+            fontsize=self.EXPORT_STATUS_FONT_SIZE, color="#8a5300", va="bottom",
         )
 
     def _register_preview_segment(
@@ -8299,6 +8429,11 @@ class SupportInputApp(EngineeringMemberEditing):
                 resume_review=resume_review,
                 initial_world_result=initial_world_result,
                 support_design_enabled=self._ensure_project_data().support_design_settings is not None,
+                support_design_version=2 if self._ensure_project_data().uses_member_design else 1,
+                reserved_form_ids=tuple(form.id for form in self._ensure_project_data().support_design_settings.forms)
+                    if self._ensure_project_data().uses_member_design else (),
+                reserved_zone_names=tuple(zone.name for zone in self._ensure_project_data().support_design_settings.zones)
+                    if self._ensure_project_data().uses_member_design else (),
             ).show()
         finally:
             self.dxf_dialog_active = False
@@ -9175,6 +9310,10 @@ class SupportInputApp(EngineeringMemberEditing):
         toolbar = getattr(self, "context_toolbar", None)
         if toolbar is None:
             return
+        batch_button = getattr(self, "context_toolbar_buttons", {}).get("waler_global_solver")
+        if batch_button is not None:
+            batch_button.configure(text=("分區圍令配置" if self._ensure_project_data().uses_member_design
+                                         else "全部圍令配置"))
         self._sync_current_table_from_active_tabs()
         selected = self._selected_notebook_text(self.notebook)
         context_name = selected
@@ -9204,11 +9343,13 @@ class SupportInputApp(EngineeringMemberEditing):
             "material_specs": ("add", "delete", "validate"),
             "inventory": ("add", "delete", "validate"),
         }.get(self.current_table, ())
+        if selected == self.workspace_tab_labels['engineering'] and self.current_table in ('walers', 'struts', 'braces'):
+            settings_index = actions.index('redraw') + 1
+            actions = (*actions[:settings_index], 'support_design', *actions[settings_index:])
         if (selected == self.workspace_tab_labels["engineering"]
                 and self.current_table == "struts"
                 and child_name == self.table_tab_labels["struts"]):
-            design = (("support_design",) if self._ensure_project_data().support_design_settings is not None else ())
-            actions = (*actions[:-1], *design, "single_support_solver", actions[-1])
+            actions = (*actions[:-1], 'single_support_solver', actions[-1])
         for button in self.context_toolbar_buttons.values():
             button.pack_forget()
         for name in actions:
@@ -9308,7 +9449,7 @@ class SupportInputApp(EngineeringMemberEditing):
             f"庫存：{len(values('inventory'))} 筆\n"
             f"圍令：{len(values('walers'))} 筆\n"
             f"支撐：{len(values('struts'))} 筆"
-            + (f"\n支撐型式：{len(values('forms'))} 筆" if values('forms') else "")
+            + (f"\n構件型式：{len(values('forms'))} 筆" if values('forms') else "")
         )
 
     @staticmethod
@@ -9456,6 +9597,8 @@ class SupportInputApp(EngineeringMemberEditing):
     def _cell_editor_options(self, table_name, column, index):
         """Return (choices, state) for table cells with controlled values."""
 
+        if table_name in ('walers', 'struts') and column == 'material_spec' and self._ensure_project_data().uses_member_design:
+            return None, 'disabled'
         if table_name == "struts" and self._ensure_project_data().support_design_settings is not None:
             if column == "Zoning":
                 return ("", *(zone.name for zone in self._ensure_project_data().support_design_settings.zones)), "readonly"
@@ -9463,7 +9606,7 @@ class SupportInputApp(EngineeringMemberEditing):
                 return None, "disabled"
 
         if table_name == "material_specs" and column == "Usage":
-            return ("支撐", "圍令"), "readonly"
+            return ("支撐", "圍令", "斜撐", "角撐", "托梁"), "readonly"
         if table_name == "inventory" and column == "Usage":
             return ("支撐", "圍令"), "readonly"
         if table_name == "inventory" and column == "Spec":
@@ -10271,6 +10414,12 @@ class SupportInputApp(EngineeringMemberEditing):
                 preserved_xlim = None
                 preserved_ylim = None
 
+        previous_zone_artist = resolved.zone_annotation_artist
+        if previous_zone_artist is not None:
+            previous_zone_artist.dispose()
+            if previous_zone_artist in ax.get_children():
+                previous_zone_artist.remove()
+            resolved.zone_annotation_artist = None
         ax.clear()
         resolved.selection_targets.clear()
         resolved.selection_overlay.clear()
@@ -10550,17 +10699,6 @@ class SupportInputApp(EngineeringMemberEditing):
             self._remember_committed_preview_snapshot(resolved)
 
     def _draw_result_overlays(self, surface=None):
-        resolved = self._resolve_preview_surface(surface)
-        model = self._ensure_project_results()
-        if model._history is not None and resolved is not None:
-            from bracing_optimizer.application.result_status import status_text, status_rows, STATE_LABELS
-            combo = model.current_validation["combination"]
-            lines = [f"目前組合：{status_text(combo)}　{combo.get('reason', '')}"]
-            lines.extend(f"{row.member_id}：{STATE_LABELS[row.state]} {row.reason}"
-                         for row in status_rows(self._ensure_project_data(), model) if row.state != "passed")
-            resolved.ax.text(.01, .98, "\n".join(lines), transform=resolved.ax.transAxes,
-                fontsize=9, color="#8a5300", va="top",
-                bbox={"facecolor": "white", "alpha": .85, "edgecolor": "none"})
         for result_id, item in self.result_items.items():
             if not item.get("visible", True):
                 continue
@@ -10957,23 +11095,32 @@ class SupportInputApp(EngineeringMemberEditing):
         if waler_input != eligible_by_id[selected_waler]:
             self.show_result("圍令輸入已在選取或確認期間變更，請重新開啟計算。")
             return
-        operation_registry = self._ensure_solver_operation_registry()
-        snapshot_handle = operation_registry.register_snapshot(
-            SolverKind.SINGLE_WALER
+        from bracing_optimizer.application.optimize_waler_pair import (
+            build_waler_pair_input, OptimizeWalerPair, WalerPairSingleAdapter,
         )
+        pair_input = (build_waler_pair_input(self._ensure_project_data(), selected_waler)
+                      if waler_input.shared_layout_group else None)
+        selected_input = waler_input
+        optimizer = self.make_waler_optimizer()
+        if pair_input is not None:
+            waler_input = pair_input.inputs[0]
+            optimizer = WalerPairSingleAdapter(pair_input, OptimizeWalerPair(lambda optimizer=optimizer: optimizer))
         def current_waler_guard():
             self._ensure_calculation_allowed()
             current = waler_builder.build_all(self._ensure_project_data()).get(selected_waler)
-            if current != waler_input:
+            if current != selected_input or (pair_input is not None and
+                    build_waler_pair_input(self._ensure_project_data(), selected_waler) != pair_input):
                 raise ValueError("圍令工程或材料條件已改變，請重新開啟計算。")
 
+        operation_registry = self._ensure_solver_operation_registry()
+        snapshot_handle = operation_registry.register_snapshot(SolverKind.SINGLE_WALER)
         try:
             solver_dialog = WalerSolverDialog(
                 self.root,
                 waler_input,
                 self.solver_memory,
                 self._store_waler_result,
-                optimize_waler=self.make_waler_optimizer(),
+                optimize_waler=optimizer,
                 waler_solver_guard=waler_solver_guard,
                 operation_registry=operation_registry,
                 snapshot_handle=snapshot_handle,
@@ -10993,6 +11140,10 @@ class SupportInputApp(EngineeringMemberEditing):
             return
         if not self._check_calculation_basics():
             return
+
+        from bracing_optimizer.application.waler_solve_scope import uses_waler_design_zones
+        if uses_waler_design_zones(self._ensure_project_data()):
+            return self._open_waler_zone_solver()
 
         _, waler_builder = self._ensure_solver_input_builders()
         try:
@@ -11028,6 +11179,13 @@ class SupportInputApp(EngineeringMemberEditing):
             SolverKind.GLOBAL_WALER
         )
         try:
+            from bracing_optimizer.application.optimize_waler_pair import build_waler_pair_input
+            pair_inputs = {}
+            for item in eligible_inputs:
+                if item.shared_layout_group:
+                    pair = build_waler_pair_input(self._ensure_project_data(), item.waler_id)
+                    pair_inputs[pair.group_id] = pair
+            pair_dialog_options = {"pair_inputs": tuple(pair_inputs.values())} if pair_inputs else {}
             dialog = WalerGlobalSolverDialog(
                 self.root,
                 tuple(eligible_inputs),
@@ -11037,10 +11195,75 @@ class SupportInputApp(EngineeringMemberEditing):
                 operation_registry=operation_registry,
                 snapshot_handle=snapshot_handle,
                 adoption_guard=self._ensure_calculation_allowed,
+                **pair_dialog_options,
             )
             dialog.open()
         finally:
             operation_registry.close_snapshot(snapshot_handle)
+
+    def _open_waler_zone_solver(self) -> None:
+        """Select exactly one canonical zone before allocating an operation."""
+        from bracing_optimizer.application.waler_solve_scope import (
+            waler_scope_choices, resolve_waler_scope,
+        )
+        from bracing_optimizer.application.optimize_waler_pair import build_waler_pair_input
+        _, builder = self._ensure_solver_input_builders()
+        while True:
+            try:
+                choices = {scope.label: scope.zone_id for scope in waler_scope_choices(self._ensure_project_data())}
+            except ValueError as exc:
+                self.show_result(str(exc))
+                return
+            if not choices:
+                self.show_result("請先在「設計分區與型式」建立分區並加入圍令。")
+                return
+            label = SingleSupportSelectionDialog(
+                self.root, choices, title="選擇圍令分區", prompt="請選擇本次要配置圍令的一個分區：",
+            ).open()
+            if label is None:
+                return
+            try:
+                scope = resolve_waler_scope(self._ensure_project_data(), choices[label])
+                if not scope.owned_ids or (not scope.eligible_ids and not scope.issues):
+                    self.show_result(f"分區 {scope.zone_name} 沒有圍令。" if not scope.owned_ids
+                                     else f"分區 {scope.zone_name} 沒有可進行材料配置的 non-RC 圍令。")
+                    continue
+                if not self._check_calculation_preparation(CalculationOperation.WALER_ZONE, scope.zone_id):
+                    return
+                inputs = tuple(builder.build_zone(self._ensure_project_data(), scope.zone_id).values())
+                pairs = {}
+                for item in inputs:
+                    if item.shared_layout_group:
+                        pair = build_waler_pair_input(self._ensure_project_data(), item.waler_id)
+                        pairs[pair.group_id] = pair
+            except (ValueError, KeyError) as exc:
+                self.show_result(f"無法開始分區圍令配置：{exc}")
+                return
+            break
+
+        def current_guard() -> None:
+            self._ensure_calculation_allowed()
+            data = self._ensure_project_data()
+            if (resolve_waler_scope(data, scope.zone_id) != scope
+                    or tuple(builder.build_zone(data, scope.zone_id).values()) != inputs):
+                raise ValueError("圍令分區或工程條件已變更，請重新開啟計算。")
+
+        def adopt(result):
+            if result.solve_scope != scope or result.request_inputs != inputs:
+                raise ValueError("圍令結果與本次選區範圍不一致。")
+            return self._apply_waler_global_result(result)
+
+        registry = self._ensure_solver_operation_registry()
+        handle = registry.register_snapshot(SolverKind.GLOBAL_WALER)
+        try:
+            WalerGlobalSolverDialog(
+                self.root, inputs, adopt, optimize_waler_global=self.make_waler_global_optimizer(),
+                waler_solver_guard=self._ensure_waler_solver_guard(), operation_registry=registry,
+                snapshot_handle=handle, adoption_guard=current_guard,
+                pair_inputs=tuple(pairs.values()), solve_scope=scope,
+            ).open()
+        finally:
+            registry.close_snapshot(handle)
 
     def _apply_waler_global_result(self, global_result):
         """Commit selected Waler data, then refresh the UI independently."""
@@ -11055,7 +11278,8 @@ class SupportInputApp(EngineeringMemberEditing):
             )
 
         try:
-            staged = self._ensure_project_results().stage_waler_global_result(global_result)
+            staged = self._ensure_project_results().stage_waler_global_result(
+                global_result, project_data=self._ensure_project_data())
             self._ensure_calculation_allowed()
             if not staged.changed:
                 return WalerGlobalApplyOutcome(committed=True, refreshed=True)
@@ -11082,7 +11306,10 @@ class SupportInputApp(EngineeringMemberEditing):
                 else "無（皆採用單支 #1）"
             )
             self.show_result(
-                "已一次套用全部圍令最佳化結果。\n"
+                (f"已採用分區 {global_result.solve_scope.zone_name} 的圍令結果"
+                 f"（{len(staged.selected_candidates)} 支）。\n"
+                 if getattr(global_result, "solve_scope", None) is not None
+                 else "已一次套用全部圍令最佳化結果。\n") +
                 f"短／中／長／非目標材料：{solution.total_short}／"
                 f"{solution.total_mid}／{solution.total_long}／"
                 f"{solution.total_out}\n"
@@ -11257,7 +11484,8 @@ class SupportInputApp(EngineeringMemberEditing):
     def _store_waler_result(self, result):
         self._ensure_calculation_allowed()
         try:
-            staged = self._ensure_project_results().stage_single_waler_result(result, self.walers)
+            staged = self._ensure_project_results().stage_single_waler_result(
+                result, self.walers, project_data=self._ensure_project_data())
             self._ensure_calculation_allowed()
             if not staged.changed:
                 return True
@@ -11270,7 +11498,7 @@ class SupportInputApp(EngineeringMemberEditing):
         try:
             self._project_after_commit(lambda: self._project_result_adoption(
                 selected_id=self._result_group_iid("waler", staged.waler_id),
-                message=f"已加入並勾選 {staged.waler_id} 所選方案，舊方案已保留。"))
+                message=f"已加入並勾選 {'／'.join(staged.member_ids or (staged.waler_id,))} 所選方案，舊方案已保留。"))
         except Exception:
             LOGGER.exception("Single Waler projection failed after adoption")
             return "所選方案已加入並勾選，畫面尚待重新整理。"

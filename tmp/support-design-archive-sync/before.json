@@ -1,0 +1,46 @@
+{
+  "root": "C:\\Users\\ChunAn\\support_distribution_uv",
+  "change": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\add-support-design-zones-and-forms",
+  "files": {
+    "engineering-input-change-impact.delta": {
+      "path": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\add-support-design-zones-and-forms\\specs\\engineering-input-change-impact\\spec.md",
+      "sha256": "0d7224be6a73d6dcde57babc1ce46420b36ede13c285d49d86753efa74634474"
+    },
+    "engineering-input-change-impact.main": {
+      "path": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\specs\\engineering-input-change-impact\\spec.md",
+      "sha256": "8e1426c973d0a5b6d5cff5e80aca9d89cab0d2f3adf98af5c247cfe9e618475d"
+    },
+    "main-project-validation.delta": {
+      "path": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\add-support-design-zones-and-forms\\specs\\main-project-validation\\spec.md",
+      "sha256": "1380e1fa53fcc4c4c325a99fbf128a8dd720eda835247e17cd4b7ad0ad06f37f"
+    },
+    "main-project-validation.main": {
+      "path": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\specs\\main-project-validation\\spec.md",
+      "sha256": "55fb9ba2b93dd487c9b314640bb8c4c46e013beb1c43aa2b4d8fd966c74c6b5a"
+    },
+    "partial-result-lifecycle.delta": {
+      "path": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\add-support-design-zones-and-forms\\specs\\partial-result-lifecycle\\spec.md",
+      "sha256": "0120b81e95eed4c3adb4228ff163b20460b9997aac63da144c6a7c3272c733e4"
+    },
+    "partial-result-lifecycle.main": {
+      "path": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\specs\\partial-result-lifecycle\\spec.md",
+      "sha256": "d1c6f82bddcf5791e534bfd85b3a1f792651cb7eaa034219e6ccd92ca40254ce"
+    },
+    "project-schema-compatibility.delta": {
+      "path": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\add-support-design-zones-and-forms\\specs\\project-schema-compatibility\\spec.md",
+      "sha256": "afc37acb500ec95e59ce51033d56d54ae41fde576b04c53eae1d62a0dc3c78aa"
+    },
+    "project-schema-compatibility.main": {
+      "path": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\specs\\project-schema-compatibility\\spec.md",
+      "sha256": "9e55999760fef1fc4da9a416861b6b7becacddc1701c349200b4cf0a7651d202"
+    },
+    "support-design-zone-settings.delta": {
+      "path": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\add-support-design-zones-and-forms\\specs\\support-design-zone-settings\\spec.md",
+      "sha256": "f4bacded86c91af7419ccccc0c7ba457cff210566443b7aa3121eea3c0d97954"
+    },
+    "support-design-zone-settings.main": {
+      "path": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\specs\\support-design-zone-settings\\spec.md",
+      "sha256": "a4729edcacbc3bbb2987b08b71846cc918ed3cbecf0441538d49f492cbb5504f"
+    }
+  }
+}

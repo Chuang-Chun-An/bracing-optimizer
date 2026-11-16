@@ -1,0 +1,103 @@
+{
+  "tests": 3442,
+  "raw_failure_entries": 13,
+  "raw_error_entries": 2,
+  "skipped": [
+    [
+      "test_compare_source_saveas_dimension_block_and_full_export (test_dxf_saveas_minimal_repro.DXFSaveasMinimalReproTests.test_compare_source_saveas_dimension_block_and_full_export)",
+      "Missing fixture: C:\\Users\\ChunAn\\support_distribution_uv\\source_配置標註.dxf"
+    ]
+  ],
+  "results": [
+    {
+      "kind": "failures",
+      "test": "test_b8_rejects_local_160_width_and_uses_300_outer_envelope (test_dxf_bim_block_recognition.Y05BraceCenterAuthorityRegressionTests.test_b8_rejects_local_160_width_and_uses_300_outer_envelope)",
+      "classification": "reproduced_before_apply",
+      "evidence": "baseline-confirmed.log / baseline-extra-confirmed.log"
+    },
+    {
+      "kind": "failures",
+      "test": "test_characterization_separates_general_pure_and_connection_outcomes (test_dxf_bim_block_recognition.Y05BraceSourceCharacterizationTests.test_characterization_separates_general_pure_and_connection_outcomes)",
+      "classification": "reproduced_before_apply",
+      "evidence": "baseline-confirmed.log / baseline-extra-confirmed.log"
+    },
+    {
+      "kind": "failures",
+      "test": "test_actual_d4b_characterizes_local_pair_then_imports_whole_section (test_dxf_bim_block_recognition.Y05S19WalerConstrainedRegressionTests.test_actual_d4b_characterizes_local_pair_then_imports_whole_section)",
+      "classification": "reproduced_before_apply",
+      "evidence": "baseline-confirmed.log / baseline-extra-confirmed.log"
+    },
+    {
+      "kind": "failures",
+      "test": "test_confirmation_key_isolates_sources_and_other_roles_keep_existing_signature (test_dxf_corner_brace_repair.CornerBraceConfirmationIdentityTests.test_confirmation_key_isolates_sources_and_other_roles_keep_existing_signature)",
+      "classification": "fixed_and_focused_passed",
+      "evidence": "final-delta.log"
+    },
+    {
+      "kind": "failures",
+      "test": "test_legacy_source_pairs_survive_unset_pause_assignment_clear_and_resume (test_dxf_unassigned_source_deduplication.Y1AUnassignedSourceTests.test_legacy_source_pairs_survive_unset_pause_assignment_clear_and_resume)",
+      "classification": "fixed_and_focused_passed",
+      "evidence": "unassigned-source-final.log"
+    },
+    {
+      "kind": "failures",
+      "test": "test_changed_fingerprint_recovery_preserves_second_group_in_isolated_stage (test_dxf_waler_level_groups.WalerLevelGroupTests.test_changed_fingerprint_recovery_preserves_second_group_in_isolated_stage)",
+      "classification": "fixed_and_focused_passed",
+      "evidence": "level-groups-final.log"
+    },
+    {
+      "kind": "failures",
+      "test": "test_invalid_producer_adoption_preserves_all_committed_state (test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='True')",
+      "classification": "reproduced_before_apply",
+      "evidence": "baseline-forbidden-confirmed.log"
+    },
+    {
+      "kind": "failures",
+      "test": "test_invalid_producer_adoption_preserves_all_committed_state (test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='False')",
+      "classification": "reproduced_before_apply",
+      "evidence": "baseline-forbidden-confirmed.log"
+    },
+    {
+      "kind": "failures",
+      "test": "test_invalid_producer_adoption_preserves_all_committed_state (test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid=\"'5700.4'\")",
+      "classification": "reproduced_before_apply",
+      "evidence": "baseline-forbidden-confirmed.log"
+    },
+    {
+      "kind": "failures",
+      "test": "test_invalid_producer_adoption_preserves_all_committed_state (test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='None')",
+      "classification": "reproduced_before_apply",
+      "evidence": "baseline-forbidden-confirmed.log"
+    },
+    {
+      "kind": "failures",
+      "test": "test_invalid_producer_adoption_preserves_all_committed_state (test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='nan')",
+      "classification": "reproduced_before_apply",
+      "evidence": "baseline-forbidden-confirmed.log"
+    },
+    {
+      "kind": "failures",
+      "test": "test_invalid_producer_adoption_preserves_all_committed_state (test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='inf')",
+      "classification": "reproduced_before_apply",
+      "evidence": "baseline-forbidden-confirmed.log"
+    },
+    {
+      "kind": "failures",
+      "test": "test_invalid_producer_adoption_preserves_all_committed_state (test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='-inf')",
+      "classification": "reproduced_before_apply",
+      "evidence": "baseline-forbidden-confirmed.log"
+    },
+    {
+      "kind": "errors",
+      "test": "test_repository_uses_owner_modules_instead_of_package_root (test_dxf_module_boundaries.DXFModuleBoundaryTests.test_repository_uses_owner_modules_instead_of_package_root)",
+      "classification": "existing_probe_bom",
+      "evidence": "runtime-ast-audit.json (supplement only)"
+    },
+    {
+      "kind": "errors",
+      "test": "test_review_engineering_material_and_width_are_projected_without_changing_source (test_support_design_entry_gui.SupportDesignEntryGuiTests.test_review_engineering_material_and_width_are_projected_without_changing_source)",
+      "classification": "fixed_and_focused_passed",
+      "evidence": "source-info-compat-final.log"
+    }
+  ]
+}

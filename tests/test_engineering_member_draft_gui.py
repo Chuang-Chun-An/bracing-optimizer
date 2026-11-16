@@ -311,9 +311,16 @@ class EngineeringMemberDraftGuiTests(unittest.TestCase):
                 self.root.after_cancel(timer)
         for key, expected in (("<Return>", "apply"), ("<Escape>", "stay")):
             def press(event=key):
-                dialog = next(w for w in self.root.winfo_children() if isinstance(w, tk.Toplevel))
-                focused = dialog.focus_get()
-                (focused or dialog).event_generate(event)
+                dialog = next((w for w in self.root.winfo_children()
+                               if isinstance(w, tk.Toplevel) and w.title() == "尚未套用工程修改"), None)
+                focused = dialog.focus_get() if dialog is not None else None
+                # Native focus may still belong to the canvas at 100 ms.
+                # Send the key only once the intended modal owns focus; the
+                # original timeout still fails if that never happens.
+                if focused is None or focused.winfo_toplevel() != dialog:
+                    self.root.after(20, press, event)
+                    return
+                focused.event_generate(event)
             self.root.after(100, press)
             self.assertEqual(guarded_call(lambda: original(a)), expected)
             self.root.update()

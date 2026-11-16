@@ -1,0 +1,482 @@
+{
+  "rows": [
+    {
+      "context": "unfocused_error",
+      "action": "all_to_-3500",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [
+        "W1",
+        "W2"
+      ],
+      "member_hits": [
+        "W1"
+      ],
+      "error_hits": [],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "unfocused_error",
+      "action": "-3500_to_-6000",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [
+        "W1"
+      ],
+      "member_hits": [
+        "W2"
+      ],
+      "error_hits": [],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "unfocused_error",
+      "action": "-6000_to_unset",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [
+        "W2"
+      ],
+      "member_hits": [],
+      "error_hits": [
+        "error:ERR"
+      ],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "unfocused_error",
+      "action": "unset_to_all",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [],
+      "member_hits": [
+        "W1",
+        "W2"
+      ],
+      "error_hits": [
+        "error:ERR"
+      ],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "unfocused_error",
+      "action": "beam_role_False",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "error_hits": []
+    },
+    {
+      "context": "unfocused_error",
+      "action": "beam_role_True",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "error_hits": [
+        "error:ERR"
+      ]
+    },
+    {
+      "context": "focused_error",
+      "action": "all_to_-3500",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [
+        "W1",
+        "W2"
+      ],
+      "member_hits": [
+        "W1"
+      ],
+      "error_hits": [
+        "error:ERR"
+      ],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "focused_error",
+      "action": "-3500_to_-6000",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [
+        "W1"
+      ],
+      "member_hits": [
+        "W2"
+      ],
+      "error_hits": [
+        "error:ERR"
+      ],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "focused_error",
+      "action": "-6000_to_unset",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [
+        "W2"
+      ],
+      "member_hits": [],
+      "error_hits": [
+        "error:ERR"
+      ],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "focused_error",
+      "action": "unset_to_all",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [],
+      "member_hits": [
+        "W1",
+        "W2"
+      ],
+      "error_hits": [
+        "error:ERR"
+      ],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "focused_error",
+      "action": "beam_role_False",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "error_hits": [
+        "error:ERR"
+      ]
+    },
+    {
+      "context": "focused_error",
+      "action": "beam_role_True",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "error_hits": [
+        "error:ERR"
+      ]
+    },
+    {
+      "context": "focused_member",
+      "action": "all_to_-3500",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [
+        "W1",
+        "W2"
+      ],
+      "member_hits": [
+        "W1"
+      ],
+      "error_hits": [],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "focused_member",
+      "action": "-3500_to_-6000",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [
+        "W1"
+      ],
+      "member_hits": [
+        "W2"
+      ],
+      "error_hits": [],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "focused_member",
+      "action": "-6000_to_unset",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [
+        "W2"
+      ],
+      "member_hits": [],
+      "error_hits": [
+        "error:ERR"
+      ],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "focused_member",
+      "action": "unset_to_all",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [],
+      "member_hits": [
+        "W1",
+        "W2"
+      ],
+      "error_hits": [
+        "error:ERR"
+      ],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "focused_member",
+      "action": "beam_role_False",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "error_hits": []
+    },
+    {
+      "context": "focused_member",
+      "action": "beam_role_True",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "error_hits": [
+        "error:ERR"
+      ]
+    },
+    {
+      "context": "selected_candidate",
+      "action": "all_to_-3500",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [
+        "W1",
+        "W2"
+      ],
+      "member_hits": [
+        "W1"
+      ],
+      "error_hits": [],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "selected_candidate",
+      "action": "-3500_to_-6000",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [
+        "W1"
+      ],
+      "member_hits": [
+        "W2"
+      ],
+      "error_hits": [],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "selected_candidate",
+      "action": "-6000_to_unset",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [
+        "W2"
+      ],
+      "member_hits": [],
+      "error_hits": [
+        "error:ERR"
+      ],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "selected_candidate",
+      "action": "unset_to_all",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [],
+      "member_hits": [
+        "W1",
+        "W2"
+      ],
+      "error_hits": [
+        "error:ERR"
+      ],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "selected_candidate",
+      "action": "beam_role_False",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "error_hits": []
+    },
+    {
+      "context": "selected_candidate",
+      "action": "beam_role_True",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "error_hits": [
+        "error:ERR"
+      ]
+    },
+    {
+      "context": "pending_tool",
+      "action": "all_to_-3500",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [
+        "W1",
+        "W2"
+      ],
+      "member_hits": [
+        "W1"
+      ],
+      "error_hits": [],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "pending_tool",
+      "action": "-3500_to_-6000",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [
+        "W1"
+      ],
+      "member_hits": [
+        "W2"
+      ],
+      "error_hits": [],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "pending_tool",
+      "action": "-6000_to_unset",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [
+        "W2"
+      ],
+      "member_hits": [],
+      "error_hits": [
+        "error:ERR"
+      ],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "pending_tool",
+      "action": "unset_to_all",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "selection_equal": true,
+      "gap_members": [],
+      "member_hits": [
+        "W1",
+        "W2"
+      ],
+      "error_hits": [
+        "error:ERR"
+      ],
+      "candidate_hits": [
+        "P1",
+        "P2"
+      ],
+      "outside_hidden": true
+    },
+    {
+      "context": "pending_tool",
+      "action": "beam_role_False",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "error_hits": []
+    },
+    {
+      "context": "pending_tool",
+      "action": "beam_role_True",
+      "full_count": 1,
+      "normal_reference_equal": true,
+      "error_hits": [
+        "error:ERR"
+      ]
+    }
+  ],
+  "callback_errors": [],
+  "fixture": "PreparedNativePanTests: W1=-3500, W2=-6000, unresolved ERR with incoming source/text"
+}

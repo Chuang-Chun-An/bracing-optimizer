@@ -1,0 +1,12 @@
+{
+  "arguments": [
+    "-B",
+    "-m",
+    "unittest",
+    "test_dxf_preview_visibility_refresh",
+    "test_dxf_preview_interaction_refresh.MemberDetailRefreshTests.test_visibility_intent_before_canvas_creation_is_adopted_when_opened",
+    "test_dxf_preview_interaction_refresh.ColumnOverlayLifecycleTests.test_role_and_elevation_refresh_keep_current_column_choice",
+    "test_dxf_preview_local_refresh.LocalWorkflowTests.test_visibility_intent_before_canvas_creation_is_adopted_when_opened"
+  ],
+  "returncode": 0
+}

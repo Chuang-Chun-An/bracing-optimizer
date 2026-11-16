@@ -1,0 +1,22 @@
+..E..........F..................................
+======================================================================
+ERROR: test_exact_zero_and_unset_are_independent_native_memberships (test_dxf_preview_visibility_refresh.VisibilityRefreshTests.test_exact_zero_and_unset_are_independent_native_memberships)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_preview_visibility_refresh.py", line 282, in test_exact_zero_and_unset_are_independent_native_memberships
+    ('waler', 'W2'): MemberElevation()}
+                     ^^^^^^^^^^^^^^^^^
+TypeError: MemberElevation.__init__() missing 1 required positional argument: 'value_mm'
+
+======================================================================
+FAIL: test_shared_source_union_and_qualified_source_reading_remain_distinct (test_dxf_preview_visibility_refresh.VisibilityRefreshTests.test_shared_source_union_and_qualified_source_reading_remain_distinct)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_preview_visibility_refresh.py", line 302, in test_shared_source_union_and_qualified_source_reading_remain_distinct
+    self.assertTrue(all(d.canvas.itemcget(i, 'state') != 'hidden'
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 48 tests in 23.763s
+
+FAILED (failures=1, errors=1)

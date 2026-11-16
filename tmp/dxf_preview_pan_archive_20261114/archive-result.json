@@ -1,0 +1,24 @@
+{
+  "archived": true,
+  "archive": "openspec\\changes\\archive\\2026-11-14-optimize-dxf-preview-pan",
+  "schema": "spec-driven",
+  "all_original_files_preserved": true,
+  "metadata_preserved": true,
+  "requirements": 6,
+  "scenarios": 21,
+  "complete_tasks": 47,
+  "main_specs_validation": "72/72 passed",
+  "existing_main_specs_unchanged": true,
+  "product_tests_unchanged": true,
+  "external_links_relocated": 184,
+  "external_link_files": 7,
+  "history": {
+    "status": "updated",
+    "archive_path": "openspec/changes/archive/2026-11-14-optimize-dxf-preview-pan",
+    "history_path": "docs/DEVELOPMENT_HISTORY.md",
+    "key": "2026-11-14-optimize-dxf-preview-pan",
+    "error": null,
+    "pending_marker": null
+  },
+  "known_warnings_retained": true
+}

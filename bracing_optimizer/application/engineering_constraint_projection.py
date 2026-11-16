@@ -13,6 +13,7 @@ from bracing_optimizer.domain.auxiliary_constraints import (
     qualify_joist_pair_columns, unique_auxiliary_stations,
 )
 from bracing_optimizer.domain.member_elevation import MemberElevation, same_member_elevation
+from bracing_optimizer.domain.member_design import MemberDesignSettings, resolve_member_design
 from .engineering_constraints import (
     AuxiliarySourceFact, ConstraintContribution, EngineeringConstraintSources,
     _equivalent, _positions, materialized_constraint, validate_constraint_sources,
@@ -39,6 +40,7 @@ def _axis(row: Mapping[str, Any] | None):
 class ConstraintProjection:
     state: EngineeringConstraintSources | None
     values: tuple[tuple[str, str, Any], ...] = ()
+    qualified_beam_sources: frozenset[str] = frozenset()
 
 
 def project_traced_constraints(data: ProjectDataModel) -> ConstraintProjection:
@@ -46,6 +48,12 @@ def project_traced_constraints(data: ProjectDataModel) -> ConstraintProjection:
     if state is None:
         return ConstraintProjection(None)
     data.validate_engineering_constraint_sources()
+    if isinstance(data.support_design_settings, MemberDesignSettings):
+        data.validate_auxiliary_design_members()
+        if state.format_version != 2:
+            raise ValueError('新設定需要可追溯的輔助構件身分來源。')
+        state = replace(state, sources=tuple(replace(source, elevation_mm=resolve_member_design(
+            data.support_design_settings, source.role, source.member_id).elevation_mm) for source in state.sources))
     hosts = {str(row.get('StrutID', '')).strip(): row for row in data.struts}
     walers = {str(row.get('WalerID', '')).strip(): row for row in data.walers}
     widths = {record.host_id: record.host_width_mm for record in state.fields}
@@ -61,6 +69,8 @@ def project_traced_constraints(data: ProjectDataModel) -> ConstraintProjection:
     def reason(source: AuxiliarySourceFact, host: str) -> str:
         if source.disabled_reason:
             return source.disabled_reason
+        if source.elevation_mm is None:
+            return '輔助構件中心高程尚未有效設定。'
         if _axis(hosts[host]) is None:
             return '支撐工程線尚未具備有效座標。'
         elevation = project_member_elevation(data, 'struts', host)
@@ -184,7 +194,16 @@ def project_traced_constraints(data: ProjectDataModel) -> ConstraintProjection:
     for host, field, value in updates:
         projected_hosts[host][field] = value
     validated = validate_constraint_sources(projected_state.to_data(), geometry_rows)
-    return ConstraintProjection(validated, tuple(updates))
+    qualified = set()
+    for source in state.sources:
+        if source.role != 'beam':
+            continue
+        if source.kind != 'bim_pair':
+            qualified.add(source.key)
+        elif any(all(contacts.get((host, peer.key)) for peer in assemblies[source.assembly_key])
+                 for host in source.qualification_host_ids):
+            qualified.add(source.key)
+    return ConstraintProjection(validated, tuple(updates), frozenset(qualified))
 
 
 def rebuild_traced_constraints(data: ProjectDataModel) -> bool:

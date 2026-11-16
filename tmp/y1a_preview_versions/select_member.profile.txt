@@ -1,0 +1,58 @@
+         200044 function calls (171744 primitive calls) in 3.709 seconds
+
+   Ordered by: cumulative time
+   List reduced from 324 to 50 due to restriction <50>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    604/4    2.703    0.004    3.720    0.930 {method 'call' of '_tkinter.tkapp' objects}
+        2    0.000    0.000    3.720    1.860 benchmark.py:50(drain)
+        2    0.000    0.000    3.720    1.860 __init__.py:1371(update)
+      128    0.004    0.000    2.042    0.016 __init__.py:1963(__call__)
+        4    0.000    0.000    1.988    0.497 __init__.py:860(callit)
+        2    0.000    0.000    1.988    0.994 preview.py:118(flush)
+        2    0.001    0.000    1.988    0.994 dialog.py:7133(_flush_render_updates)
+        2    0.001    0.000    1.934    0.967 dialog.py:5828(_update_selected_member_panel)
+        2    0.007    0.004    1.786    0.893 dialog.py:5330(_update_engineering_data_panel)
+        2    0.001    0.001    0.744    0.372 dialog.py:5209(_engineering_data_rows)
+      116    0.010    0.000    0.742    0.006 ttk.py:719(__init__)
+        2    0.000    0.000    0.739    0.370 review_workflow.py:715(elevation)
+        2    0.003    0.001    0.739    0.369 review_workflow.py:705(_elevation_state)
+      116    0.002    0.000    0.732    0.006 ttk.py:506(__init__)
+      116    0.005    0.000    0.731    0.006 __init__.py:2647(__init__)
+  17508/4    0.183    0.000    0.436    0.109 copy.py:118(deepcopy)
+    992/4    0.043    0.000    0.436    0.109 copy.py:247(_reconstruct)
+   1004/4    0.052    0.000    0.435    0.109 copy.py:217(_deepcopy_dict)
+        2    0.006    0.003    0.360    0.180 member_design_projection.py:13(review_design_elevations)
+        4    0.005    0.001    0.265    0.066 member_elevations.py:202(reconcile)
+      116    0.005    0.000    0.262    0.002 __init__.py:2664(destroy)
+        4    0.016    0.004    0.257    0.064 member_elevations.py:94(elevation_subjects)
+        4    0.003    0.001    0.232    0.058 copy.py:200(_deepcopy_tuple)
+     1010    0.020    0.000    0.194    0.000 member_elevations.py:61(elevation_identity)
+     2894    0.056    0.000    0.176    0.000 source_exclusion.py:47(normalize_source_handles)
+     1594    0.019    0.000    0.122    0.000 source_exclusion.py:65(canonical_source_identity)
+20382/14586    0.041    0.000    0.111    0.000 {built-in method builtins.isinstance}
+     2898    0.014    0.000    0.077    0.000 typing.py:1221(__instancecheck__)
+        2    0.000    0.000    0.073    0.036 dialog.py:5882(_update_review_issue_panel)
+     2898    0.016    0.000    0.063    0.000 typing.py:1492(__subclasscheck__)
+    37742    0.056    0.000    0.056    0.000 {method 'get' of 'dict' objects}
+      124    0.012    0.000    0.050    0.000 __init__.py:1623(_substitute)
+        4    0.000    0.000    0.048    0.012 dialog.py:4122(_is_review_item_confirmed)
+        4    0.000    0.000    0.048    0.012 review_workflow.py:2338(is_review_item_confirmed)
+        4    0.000    0.000    0.048    0.012 review_confirmation.py:338(review_item_is_confirmed)
+        4    0.002    0.000    0.045    0.011 review_confirmation.py:222(review_confirmation_signature)
+        2    0.001    0.000    0.044    0.022 dialog.py:5399(_update_recognition_data_panel)
+     3890    0.011    0.000    0.041    0.000 {built-in method builtins.issubclass}
+       88    0.002    0.000    0.041    0.000 __init__.py:1702(_configure)
+        2    0.000    0.000    0.039    0.020 dialog.py:5958(_update_source_exclusion_action_state)
+       52    0.000    0.000    0.033    0.001 __init__.py:425(set)
+      422    0.012    0.000    0.033    0.000 __init__.py:183(dumps)
+       52    0.033    0.001    0.033    0.001 {method 'globalsetvar' of '_tkinter.tkapp' objects}
+       40    0.000    0.000    0.032    0.001 __init__.py:1715(configure)
+     2898    0.007    0.000    0.031    0.000 <frozen abc>:121(__subclasscheck__)
+        4    0.002    0.001    0.030    0.008 dialog.py:8061(_update_preview_selection_overlay)
+      132    0.003    0.000    0.028    0.000 __init__.py:2565(grid_configure)
+        2    0.001    0.000    0.027    0.014 dialog.py:5928(_update_review_confirmation_action_state)
+    21524    0.026    0.000    0.026    0.000 {built-in method builtins.id}
+      364    0.012    0.000    0.026    0.000 __init__.py:1544(_options)
+
+

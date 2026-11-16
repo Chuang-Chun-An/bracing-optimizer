@@ -7,6 +7,7 @@ from dxf_import.models import Beam, Brace, Column, CoordinateSystem, CornerBrace
 from dxf_import.models import DXFImportError, GeometryTolerances
 from dxf_import.review_workflow import DXFReviewWorkflow
 from dxf_import.review_confirmation import review_confirmation_signature
+from dxf_import.waler_loose_line_recognition import waler_loose_policy_signature
 
 
 def waler(identifier="W1", handle="HW", layer="WALER"):
@@ -14,7 +15,9 @@ def waler(identifier="W1", handle="HW", layer="WALER"):
 
 
 def result(**changes):
-    base = DXFImportResult("probe.dxf", (), {}, (), (), (), (), (), (), {}, source_fingerprint="SAME")
+    base = DXFImportResult("probe.dxf", (), {}, (), (), (), (), (), (), {}, source_fingerprint="SAME",
+                           waler_loose_geometry_policy=waler_loose_policy_signature(),
+                           waler_loose_geometry_tolerances=GeometryTolerances())
     return replace(base, **changes)
 
 

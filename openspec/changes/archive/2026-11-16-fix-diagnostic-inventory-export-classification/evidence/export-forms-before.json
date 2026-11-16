@@ -1,0 +1,410 @@
+[
+  {
+    "path": "dxf_import/beam_contacts.py",
+    "line": 30,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['BEAM_MEMBER_PERPENDICULAR_TOLERANCE_DEG', 'finite_perpendicular_contact']"
+  },
+  {
+    "path": "dxf_import/brace_waler_connection.py",
+    "line": 233,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['BraceConnectionResolution', 'BraceEndpointResolution', 'BraceWalerIntersection', 'outward_waler_intersections', 'resolve_brace_waler_connection']"
+  },
+  {
+    "path": "dxf_import/corner_brace_recognition.py",
+    "line": 669,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['CornerBraceSourceSegment', 'assess_corner_brace_relationship', 'build_corner_brace_body_hypotheses', 'build_corner_brace_rail_tracks', 'canonical_di"
+  },
+  {
+    "path": "dxf_import/corner_brace_repair.py",
+    "line": 2042,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['PRIMARY_REFERENCE', 'REPAIR_RECOGNITION_METHOD', 'REPAIR_SELECTION_SOURCE', 'SECONDARY_REFERENCE', 'CornerBraceReferenceEvidence', 'CornerBraceLocal"
+  },
+  {
+    "path": "dxf_import/diagnostic_projection.py",
+    "line": 285,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['ColumnAssociationProjection', 'ColumnCandidateProjection', 'TerminalAmbiguityProjection', 'TerminalCandidateProjection', 'WalerAuthorityProjection',"
+  },
+  {
+    "path": "dxf_import/hatch_waler_recognition.py",
+    "line": 504,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['HATCH_WALER_CONFIDENCE', 'HatchBoundaryPath', 'HatchWalerRecognition', 'HatchWalerSource', 'recognize_hatch_waler']"
+  },
+  {
+    "path": "dxf_import/joist_recognition.py",
+    "line": 977,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['JOIST_COLUMN_TERMINAL_WINDOW_MM', 'JOIST_PAIR_COLUMN_MIDPOINT_TOLERANCE_MM', 'JOIST_PAIR_NOMINAL_STATION_SPACING_MM', 'JOIST_PAIR_STATION_SPACING_TO"
+  },
+  {
+    "path": "dxf_import/material_recognition.py",
+    "line": 201,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['material_spec_options', 'recognize_material_spec_from_width', 'recognize_result_material_specs', 'restore_manual_material_specs_from_debug', 'sectio"
+  },
+  {
+    "path": "dxf_import/review_confirmation.py",
+    "line": 420,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['FORMAL_REVIEW_ROLES', 'confirm_review_item', 'review_confirmation_identity', 'review_confirmation_signature', 'review_confirmations_from_state', 're"
+  },
+  {
+    "path": "dxf_import/review_recovery.py",
+    "line": 566,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['CRITICAL_MEMBER_ROLES', 'CriticalMemberAddition', 'CriticalMemberMatch', 'CriticalMemberMatchResult', 'ManualOverrideRebindResult', 'RecoveryCategor"
+  },
+  {
+    "path": "dxf_import/review_recovery_planner.py",
+    "line": 900,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['ReviewRecoveryPlanner']"
+  },
+  {
+    "path": "dxf_import/source_exclusion.py",
+    "line": 1477,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['ExclusionRestoreDecision', 'ManualReplayReport', 'SharedHandleConflict', 'canonical_source_identity', 'capture_manual_overrides', 'excluded_source_f"
+  },
+  {
+    "path": "dxf_import/support_pairing.py",
+    "line": 866,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['DoubleSupportSourceIdentity', 'apply_double_support_decisions', 'detect_double_support_candidates', 'double_support_candidate_identity', 'double_sup"
+  },
+  {
+    "path": "dxf_import/waler_contact_adjustment.py",
+    "line": 1955,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['BraceAdjustment', 'BraceRigidTranslation', 'BraceRigidTranslationError', 'CornerBraceAdjustment', 'CornerBraceConnectionEvaluation', 'CornerBraceCon"
+  },
+  {
+    "path": "dxf_import/waler_contact_face.py",
+    "line": 1996,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['BraceTerminalStatus', 'BraceTerminalVerdict', 'CanonicalWalerContactLine', 'MemberGeometryFacts', 'MemberTerminalCandidate', 'MemberTerminalEvidence"
+  },
+  {
+    "path": "dxf_import/waler_topology_recovery.py",
+    "line": 491,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['WalerTopologyInterpretation', 'WalerTopologyRecoveryOutcome', 'WalerTopologyRecoveryStatus', 'WalerVirtualClosure', 'recover_waler_source_topology']"
+  },
+  {
+    "path": "dxf_import/__init__.py",
+    "line": 22,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['CoordinateSystem', 'DXFImportDialog', 'DXFImportDialogOutcome', 'DXFImportError', 'DXFImportResult', 'GeometryTolerances', 'import_dxf', 'read_dxf_l"
+  },
+  {
+    "path": "bracing_optimizer/product_metadata.py",
+    "line": 24,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['PRODUCT_IDENTITY', 'ProductIdentity']"
+  },
+  {
+    "path": "bracing_optimizer/algorithms/cancellation.py",
+    "line": 50,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['CancellationSource', 'CancellationToken', 'SolverCancelled']"
+  },
+  {
+    "path": "bracing_optimizer/algorithms/waler_global.py",
+    "line": 589,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['GLOBAL_WALER_ALGORITHM_VERSION', 'GLOBAL_WALER_PRUNING_TYPE', 'WalerGlobalCandidate', 'WalerGlobalDiagnostics', 'WalerGlobalSolution', 'WalerMateria"
+  },
+  {
+    "path": "bracing_optimizer/application/material_spec_editing.py",
+    "line": 393,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['MaterialSpecEditError', 'MaterialSpecEditOperation', 'MaterialSpecEditOutcome', 'MaterialSpecEditRequest', 'MaterialSpecEditStatus', 'MaterialSpecEd"
+  },
+  {
+    "path": "bracing_optimizer/application/optimize_support_zone.py",
+    "line": 773,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['OptimizationProgress', 'OptimizeSupportZone', 'OptimizeSupportZoneRequest', 'OptimizeSupportZoneResult']"
+  },
+  {
+    "path": "bracing_optimizer/application/optimize_waler.py",
+    "line": 415,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['OptimizeWaler', 'OptimizeWalerRequest', 'OptimizeWalerResult', 'WalerOptimizationProgress', 'WalerOptimizationExcludedError', 'WalerCandidateRetenti"
+  },
+  {
+    "path": "bracing_optimizer/application/optimize_waler_global.py",
+    "line": 375,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['OptimizeWalerGlobal', 'OptimizeWalerGlobalRequest', 'OptimizeWalerGlobalResult', 'WalerGlobalProgress', 'WalerLocalOptimizationRecord']"
+  },
+  {
+    "path": "bracing_optimizer/application/plan_editing.py",
+    "line": 1373,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['SupportEditContext', 'SupportEditOptions', 'SupportGlobalAnalysis', 'SupportPieceValidation', 'SupportPlanAnalysis', 'SupportPlanEditBaseline', 'Sup"
+  },
+  {
+    "path": "bracing_optimizer/application/project_data.py",
+    "line": 554,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['GEOMETRY_TABLES', 'PROJECT_SETTING_TABLES', 'DEFAULT_MATERIAL_SPECS', 'REQUIRED_RC_SPEC', 'TABLE_COLUMNS', 'TABLE_SPECS', 'ProjectDataModel', 'build"
+  },
+  {
+    "path": "bracing_optimizer/application/project_mapper.py",
+    "line": 187,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['ProjectDomainMappingError', 'ProjectRowMapper']"
+  },
+  {
+    "path": "bracing_optimizer/application/project_results.py",
+    "line": 1300,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['ExportLegality', 'GlobalWalerApplyPlan', 'MaterialDetailBuildError', 'MaterialDetailRow', 'ProjectResultModel', 'SingleWalerApplyPlan', 'SolverDiagn"
+  },
+  {
+    "path": "bracing_optimizer/application/project_service.py",
+    "line": 1148,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['ApplyDxfReviewRequest', 'ApplyDxfReviewResult', 'BuildProjectPayloadRequest', 'HydratedProject', 'LoadProjectResult', 'PausedReviewRelinkCommitResul"
+  },
+  {
+    "path": "bracing_optimizer/application/project_state_transactions.py",
+    "line": 52,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['CadEventMutationOutcome', 'ProjectStateMutationOutcome']"
+  },
+  {
+    "path": "bracing_optimizer/application/project_validation.py",
+    "line": 603,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['ProjectDataValidator', 'ProjectValidationReport', 'ValidationIssue']"
+  },
+  {
+    "path": "bracing_optimizer/application/software_information.py",
+    "line": 38,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['HISTORY_UNAVAILABLE_MESSAGE', 'SoftwareHistoryEntry', 'SoftwareHistoryLoadResult', 'SoftwareInformation']"
+  },
+  {
+    "path": "bracing_optimizer/application/solver_input_builder.py",
+    "line": 802,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['InventoryLookup', 'SolverInputBuildError', 'format_support_input_build_error', 'SupportAdjacencyContract', 'SupportAdjacencyPair', 'SupportOptimizat"
+  },
+  {
+    "path": "bracing_optimizer/application/solver_operation_registry.py",
+    "line": 280,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['CompletionDisposition', 'InvalidatedSnapshot', 'SnapshotState', 'SolverExecution', 'SolverKind', 'SolverOperationRegistry', 'SolverOperationUnavaila"
+  },
+  {
+    "path": "bracing_optimizer/application/support_design_settings.py",
+    "line": 111,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['DesignZone', 'ResolvedSupportDesign', 'SupportDesignSettings', 'SupportForm', 'resolve_design', 'settings_from_data', 'validate_settings_projection'"
+  },
+  {
+    "path": "bracing_optimizer/application/waler_solver_guard.py",
+    "line": 79,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['WalerSolverBusyGuard', 'WalerSolverLease']"
+  },
+  {
+    "path": "bracing_optimizer/domain/material_rules.py",
+    "line": 149,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['DEFAULT_MATERIAL_LENGTH_RULES', 'MATERIAL_CATEGORIES', 'MaterialCategory', 'MaterialLengthRules', 'MaterialRatioAnalysis', 'MaterialRatioTargets', '"
+  },
+  {
+    "path": "bracing_optimizer/domain/project_domain.py",
+    "line": 168,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['Brace', 'LineSegment', 'Point', 'ProjectDomainModel', 'Strut', 'SupportGroup', 'Waler']"
+  },
+  {
+    "path": "bracing_optimizer/domain/support_adjacency.py",
+    "line": 294,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['LENGTH_TOLERANCE_MM', 'PARALLEL_ANGLE_TOLERANCE_DEG', 'PROJECTION_TIE_TOLERANCE_MM', 'SupportAxisFact', 'SupportDirectionResult', 'SupportGeometryIs"
+  },
+  {
+    "path": "bracing_optimizer/infrastructure/cad_builder.py",
+    "line": 984,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['DEFAULT_TEMP_PATH', 'DXF_BINDING_MATCH_TOLERANCE_MM', 'EVENT_FILE_NAME', 'POLL_INTERVAL_MS', 'TABLE_SPECS', 'CadEventMapper', 'CadEventReader', 'Cad"
+  },
+  {
+    "path": "bracing_optimizer/infrastructure/dxf_result_export.py",
+    "line": 2122,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['APP_ID', 'BACKGROUND_ROLES', 'CLEAN_DXF_ACAD_VERSION', 'CLEAN_DXF_VERSION', 'DIMSTYLE_NAME', 'DRAWING_UNITS', 'DXFAuditIssue', 'DXFAuditSummary', 'D"
+  },
+  {
+    "path": "bracing_optimizer/infrastructure/excel_result_export.py",
+    "line": 540,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['DETAIL_HEADERS', 'DETAIL_SHEET_NAME', 'ExcelResultExportError', 'ExcelResultExportReport', 'ExcelResultExporter', 'SUMMARY_HEADERS', 'SUMMARY_SHEET_"
+  },
+  {
+    "path": "bracing_optimizer/infrastructure/inventory_repository.py",
+    "line": 100,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['INVENTORY_COLUMNS', 'InventoryRepository', 'InventoryRepositoryError', 'JsonInventoryRepository', 'InMemoryInventoryRepository', 'normalize_inventor"
+  },
+  {
+    "path": "bracing_optimizer/infrastructure/project_persistence.py",
+    "line": 1321,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['CRITICAL_COMPONENT_TABLES', 'DXF_GEOMETRY_TOLERANCE_MM', 'DxfAssetManager', 'DxfAssetStatusReport', 'DxfCompatibilityChecker', 'DxfCompatibilityRepo"
+  },
+  {
+    "path": "bracing_optimizer/infrastructure/software_history.py",
+    "line": 101,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['SOFTWARE_HISTORY_SCHEMA_VERSION', 'SOFTWARE_HISTORY_SOURCE_HEADING', 'SoftwareHistoryRepository', 'SoftwareHistoryValidationError']"
+  },
+  {
+    "path": "bracing_optimizer/presentation/field_labels.py",
+    "line": 229,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['CORNER_BRACE_TRANSFER_MODE_LABELS', 'DXF_ENGINEERING_FIELD_LABELS', 'DXF_ENTITY_TYPE_LABELS', 'MEMBER_ROLE_LABELS', 'RECOGNITION_METHOD_LABELS', 'TA"
+  },
+  {
+    "path": "bracing_optimizer/presentation/main_preview_surface.py",
+    "line": 281,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['MainPreviewSurface', 'PreviewTargetKey', 'ViewLimits']"
+  },
+  {
+    "path": "bracing_optimizer/presentation/project_navigation.py",
+    "line": 46,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['NavigationGuardOutcome', 'ProjectSaveOutcome', 'ProjectSaveStatus']"
+  },
+  {
+    "path": "bracing_optimizer/presentation/__init__.py",
+    "line": 25,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['PreviewNavigationToolbar', 'MainPreviewSurface', 'PreviewTargetKey', 'ProjectSelectionDialog', 'SolverDialogThreadBridge', 'SoftwareInformationDialo"
+  },
+  {
+    "path": "bracing_optimizer/presentation/dialogs/software_information_dialog.py",
+    "line": 82,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['SoftwareInformationDialog', 'format_history_text']"
+  },
+  {
+    "path": "bracing_optimizer/presentation/dialogs/waler_global_solver_dialog.py",
+    "line": 557,
+    "module_body": true,
+    "form": "Assign",
+    "value_form": "List",
+    "expression": "__all__ = ['WalerGlobalSolverDialog', 'format_waler_global_result_summary']"
+  }
+]

@@ -1,0 +1,40 @@
+test_coverage_crossing_rebuilds_before_move_and_rebases_without_jump (test_dxf_preview_pan.DialogPanTests.test_coverage_crossing_rebuilds_before_move_and_rebases_without_jump) ... ok
+test_destroy_cancels_timers_and_deferred_focus_without_touching_widget (test_dxf_preview_pan.DialogPanTests.test_destroy_cancels_timers_and_deferred_focus_without_touching_widget) ... ok
+test_each_scene_dirty_invalidates_pending_pan_without_losing_other_updates (test_dxf_preview_pan.DialogPanTests.test_each_scene_dirty_invalidates_pending_pan_without_losing_other_updates) ... ok
+test_external_fit_and_hidden_canvas_do_not_replay_old_target (test_dxf_preview_pan.DialogPanTests.test_external_fit_and_hidden_canvas_do_not_replay_old_target) ... ok
+test_external_viewport_change_wins_over_pending_input (test_dxf_preview_pan.DialogPanTests.test_external_viewport_change_wins_over_pending_input) ... ok
+test_fast_path_matches_normal_scene_and_all_three_nonempty_hits (test_dxf_preview_pan.DialogPanTests.test_fast_path_matches_normal_scene_and_all_three_nonempty_hits) ... ok
+test_filters_focus_and_pick_modes_remain_equivalent_during_pan (test_dxf_preview_pan.DialogPanTests.test_filters_focus_and_pick_modes_remain_equivalent_during_pan) ... ok
+test_guard_changes_reject_reuse_without_rehashing_models (test_dxf_preview_pan.DialogPanTests.test_guard_changes_reject_reuse_without_rehashing_models) ... ok
+test_hover_cleanup_preserves_pick_draft_and_later_escape (test_dxf_preview_pan.DialogPanTests.test_hover_cleanup_preserves_pick_draft_and_later_escape) ... ok
+test_idle_hover_does_not_discard_coverage_or_force_first_pan_rebuild (test_dxf_preview_pan.DialogPanTests.test_idle_hover_does_not_discard_coverage_or_force_first_pan_rebuild) ... ok
+test_internal_focus_keeps_pan_external_focus_finishes_without_grab (test_dxf_preview_pan.DialogPanTests.test_internal_focus_keeps_pan_external_focus_finishes_without_grab) ... ok
+test_left_click_flushes_latest_pan_and_keeps_endpoint_priority (test_dxf_preview_pan.DialogPanTests.test_left_click_flushes_latest_pan_and_keeps_endpoint_priority) ... ok
+test_live_sessions_have_independent_disposable_pan_state (test_dxf_preview_pan.DialogPanTests.test_live_sessions_have_independent_disposable_pan_state) ... ok
+test_new_gesture_before_old_final_full_uses_pending_origin (test_dxf_preview_pan.DialogPanTests.test_new_gesture_before_old_final_full_uses_pending_origin) ... ok
+test_new_hit_positions_are_valid_and_old_positions_are_stale (test_dxf_preview_pan.DialogPanTests.test_new_hit_positions_are_valid_and_old_positions_are_stale) ... ok
+test_no_motion_does_not_add_full_or_change_drafts (test_dxf_preview_pan.DialogPanTests.test_no_motion_does_not_add_full_or_change_drafts) ... ok
+test_real_review_serialization_and_revision_survive_all_pan_paths (test_dxf_preview_pan.DialogPanTests.test_real_review_serialization_and_revision_survive_all_pan_paths) ... ok
+test_rebuild_exception_does_not_install_coverage (test_dxf_preview_pan.DialogPanTests.test_rebuild_exception_does_not_install_coverage) ... ok
+test_release_before_timer_is_single_final_normalization (test_dxf_preview_pan.DialogPanTests.test_release_before_timer_is_single_final_normalization) ... ok
+test_repair_overlays_move_with_scene_without_committing_plan (test_dxf_preview_pan.DialogPanTests.test_repair_overlays_move_with_scene_without_committing_plan) ... ok
+test_repeated_release_before_full_keeps_the_first_release_target (test_dxf_preview_pan.DialogPanTests.test_repeated_release_before_full_keeps_the_first_release_target) ... ok
+test_reverse_motion_and_repeated_gestures_have_no_item_growth (test_dxf_preview_pan.DialogPanTests.test_reverse_motion_and_repeated_gestures_have_no_item_growth) ... ok
+test_visibility_change_invalidates_old_motion_and_preserves_latest_target (test_dxf_preview_pan.DialogPanTests.test_visibility_change_invalidates_old_motion_and_preserves_latest_target) ... ok
+test_inclusive_long_line_empty_and_unknown (test_dxf_preview_pan.PanCoverageTests.test_inclusive_long_line_empty_and_unknown) ... ok
+test_new_content_and_exiting_content_require_rebuild (test_dxf_preview_pan.PanCoverageTests.test_new_content_and_exiting_content_require_rebuild) ... ok
+test_latest_input_and_release_win_without_replaying_old_callbacks (test_dxf_preview_pan.PanSchedulingTests.test_latest_input_and_release_win_without_replaying_old_callbacks) ... ok
+test_no_motion_and_move_back_are_different_gestures (test_dxf_preview_pan.PanSchedulingTests.test_no_motion_and_move_back_are_different_gestures) ... ok
+test_pan_timer_and_reentrant_dirty_preserve_other_work (test_dxf_preview_pan.PanSchedulingTests.test_pan_timer_and_reentrant_dirty_preserve_other_work) ... ok
+setUpClass (test_dxf_preview_pan_gui.NativePanTests) ... skipped "Can't find a usable init.tcl in the following directories: \n    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}\n\n\n\nThis probably means that Tcl wasn't installed properly.\n"
+test_crossing_line_and_empty_scene_do_not_depend_only_on_region_rectangle (test_dxf_preview_pan_prepared.PreparedFactsTests.test_crossing_line_and_empty_scene_do_not_depend_only_on_region_rectangle) ... ok
+test_native_budget_is_checked_before_creating_the_next_item (test_dxf_preview_pan_prepared.PreparedFactsTests.test_native_budget_is_checked_before_creating_the_next_item) ... ok
+test_ratio_and_ambiguous_mapping_cannot_be_installed (test_dxf_preview_pan_prepared.PreparedFactsTests.test_ratio_and_ambiguous_mapping_cannot_be_installed) ... ok
+test_required_groups_visibility_and_hits_share_the_same_predicate (test_dxf_preview_pan_prepared.PreparedFactsTests.test_required_groups_visibility_and_hits_share_the_same_predicate) ... ok
+setUpClass (test_dxf_preview_pan_prepared.PreparedNativePanTests) ... skipped "Can't find a usable init.tcl in the following directories: \n    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}\n\n\n\nThis probably means that Tcl wasn't installed properly.\n"
+setUpClass (test_dxf_preview_pan_invariants.PanDataIsolationTests) ... skipped "Can't find a usable init.tcl in the following directories: \n    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}\n\n\n\nThis probably means that Tcl wasn't installed properly.\n"
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.284s
+
+OK (skipped=3)

@@ -1,0 +1,330 @@
+--- openspec\changes\optimize-dxf-preview-pan\proposal.md (before)
++++ openspec\changes\optimize-dxf-preview-pan\proposal.md
+@@ -4,30 +4,30 @@
+ 
+ | 優先級 | 閱讀位置 | 用途 |
+ | --- | --- | --- |
+-| P0 現在必讀 | 本文「快速摘要」「現況與目標」 | 確認想改善的體驗 |
+-| P0 現在必讀 | 本文「主要流程」「不變事項」 | 確認放開後重畫與操作邊界 |
+-| P0 現在必讀 | 本文「範圍與重新評估條件」 | 確認第一階段只處理拖曳 |
+-| P1 實作前閱讀 | [design.md](design.md) D1～D6；[拖曳規格](specs/dxf-review-preview-pan/spec.md)全部 Requirements；[tasks.md](tasks.md)第 1～5 組 | M1 最小閉環、精確行為與驗收 |
+-| P2 需要時再讀 | 本文「量測依據」；design D3 的 M2／M3；tasks「後續里程碑」；既有 [角色／高程顯示規格](../../specs/dxf-review-layer-visibility/spec.md)「隱藏內容不得保留圖面命中」「Candidate／temporary overlay 只保留既有工具語意」「高程切換與更新須保持互動及生命週期一致」 | 有量測證據才評估後續工程；核對相容性 |
++| P0 現在必讀 | 本文「快速摘要」「現況與目標」 | 確認 M1 已改善但尚未流暢，以及下一步順序 |
++| P0 現在必讀 | 本文「主要流程」「不變事項」 | 確認收尾與既有操作邊界 |
++| P0 現在必讀 | 本文「範圍與重新評估條件」 | 確認本輪調查及後續修法的範圍 |
++| P1 實作前閱讀 | [design.md](design.md) D1～D6 的既有 contract、D7 的調查與 M2 規劃；[拖曳規格](specs/dxf-review-preview-pan/spec.md)全部 Requirements；[tasks.md](tasks.md)「目前進度與恢復順序」及第 6～7 組 | 保留 M1 正確性，先定位 Tk 成本，再選修法 |
++| P2 需要時再讀 | 本文「量測依據」；[實測報告](performance-report.md)各組 raw；design D3 的 M3；既有 [角色／高程顯示規格](../../specs/dxf-review-layer-visibility/spec.md)「隱藏內容不得保留圖面命中」「Candidate／temporary overlay 只保留既有工具語意」「高程切換與更新須保持互動及生命週期一致」 | 追溯證據與核對相容性，M3 尚未觸發 |
+ 
+ 目前可先跳過辨識、Solver、工程資料面板、Main 預覽及匯出 specs；本次不改其行為。
+ 
+ ## 快速摘要
+ 
+-- 目前中鍵移動會要求完整重畫；即使 requests 已合併，每次實際更新仍反覆刪除及建立圖元，讓 Y1A 預覽明顯停頓。
++- apply 前中鍵移動會反覆完整重畫；第一階段（M1）已能在內容足夠時搬動現有圖元，但實測仍有明顯停頓。
+ - 第一階段採用已確認的體驗：**拖動中持續更新；放開後允許短暫停一下完成完整重畫**。
+-- 先完成 M1：重用現有圖元、合併最新位置、同步命中及安全收尾；現有內容不足以正確顯示新視野時，允許受控完整重畫，不能先顯示缺圖的新畫面。
++- M1 三輪交替測試持續段 median 改善約 52～57%，仍約 211～213 ms；該段已無完整重畫。下一步先拆清 Tk 剩餘成本及首步／準備延遲，再選有證據支持的修法。
+ - 最後畫面、點選位置、角色／高程篩選、目前選取及工具狀態保持正確，不改正式工程資料。
+-- 先量 M1，再決定是否需要 M2 有界預載；只有量測仍顯示必要，才評估 M3 的空間索引或增量 renderer。它們不是第一版的先決條件。
++- 放大跨區域 27 次更新有 24 次完整重畫，已支持規劃 M2 有限預載；它只處理跨區停頓，不能代替持續段問題的解法。先完成量測與規劃，再決定實作；M3 保留條件式評估。
+ 
+ ## 現況與目標
+ 
+-| 操作 | Before：目前程式 | After：本次目標 |
+-| --- | --- | --- |
+-| 按住中鍵拖動 | 每個移動事件要求完整場景重畫 | 合併至最新位置，重用已有圖元更新視野 |
+-| 拖進原畫面外區域 | 每次更新均依完整重畫重新繪製 | 先確認現有場景能否正確顯示；不足時在最新目標完整重畫，再繼續重用。跨界成本獨立量測 |
+-| 放開中鍵 | 結束平移狀態，沒有獨立收尾重畫 | 有實際移動時合併成一次最終完整重畫，保留最後位置 |
+-| 在新位置點選 | 使用完整重畫後的命中資料 | 拖動及收尾都須使用目前位置與可見內容，不留下舊命中 |
++| 操作 | apply 前 | M1 目前狀態 | 本次目標及待解缺口 |
++| --- | --- | --- | --- |
++| 按住中鍵拖動 | 每次實際更新完整重畫 | coverage 足夠時搬動圖元，但持續段仍約 212 ms | 持續跟隨最新位置；定位並減少剩餘 Tk 成本 |
++| 拖進原畫面外區域 | 每次完整重畫 | 正確 guarded rebuild；放大後跨界仍頻繁發生 | 有限預載降低頻率，保持正常顯示與命中資格；分組驗收 |
++| 放開中鍵 | 結束平移，沒有獨立收尾重畫 | 採最後位置並合併一次 full；主測約 0.44～0.49 秒 | 保留最後視野，允許收尾短暫暫停；獨立揭露成本 |
++| 在新位置點選 | 使用完整重畫後命中資料 | 三類 hits 同步，已有非空 fixtures 及原生 Tk 測試 | 持續維持新位置命中、舊位置無殘留及工具語意 |
+ 
+ 「完整重畫」指重新準備目前顯示資料、刪除及建立整個 Canvas 場景與命中索引。「Coverage」指現有已準備內容足以正確顯示及命中新視野的證據，不只是舊畫面矩形。「受控重畫」指不足時由同一排程機制按最新目標完整重畫，並防止舊工作回寫。「緩衝區」是 M2 才考慮的有限畫面外預載，不改 DXF 或工程幾何。
+ 
+@@ -39,7 +39,7 @@
+ 4. 放開時採用最後滑鼠位置，取消過期的待執行移動，排一次完整重畫，畫面保持最後視野。
+ 5. 若期間有真正的場景變更或視窗生命週期事件，結束舊拖曳並沿既有更新流程處理，舊 callback 不得覆寫新狀態。
+ 
+-完成 M1 後，以持續段、跨界停頓及頻率判斷是否已滿足體驗。M2／M3 僅於證據支持時具體化；M1 程式完成不代表整個 change 自動驗收通過。
++目前 M1 更新流程已接上；下一階段先調查「無 full 仍慢」與「首步／準備」的成本，再選同一 Tk renderer 內的修法。同時規劃跨界 M2 的有限預載及驗證，不能以減少跨界次數推定持續段已解決。量測與計畫見 design D7、tasks 第 6～7 組。全部行為與整段 UX 通過才可結案。
+ 
+ ## 不變事項
+ 
+@@ -47,13 +47,13 @@
+ 
+ ## Why
+ 
+-Y1A 的分段量測與隔離原型顯示，持續拖動主要受重複重建圖元及 Tk 工作影響；單獨減少少量 Python 計算無法避開這條重工作路徑。使用者已接受放開後短暫重畫，因此先把完整重建從持續拖曳移走，有直接證據及明確的驗收邊界。
++Y1A 的最終 M1 量測證明移除重複建圖有收益，但不是完整解法：pan flush 約 22 ms，整次更新約 212 ms，Tk 端尚有未拆清的原生處理。另有跨界頻繁 full、首步與 ready 退步待定位。使用者已接受放開後短暫重畫，目標仍是拖動中持續更新；應針對這些分開的成本選擇下一步，而非僅縮短 coverage 掃描或增加預載。
+ 
+ ## What Changes
+ 
+ - 新增 DXF Review Preview 的拖曳場景重用、最新事件合併及單次收尾機制。
+ - 補齊 coverage 不足時的受控重畫、命中同步、場景失效與視窗中斷處理。
+-- 將實作拆成 M1 → evidence → M2／M3，不預先建立完整 subset renderer 或 spatial index。
++- 保留已實作 M1，進入 Tk／首步成本調查與 M2 規劃；選定具體方案並補齊任務後再實作，不預先建立 subset renderer 或 spatial index。
+ - 新增等價性、生命週期及分組效能驗收，分開呈現首步、區域內持續更新、recenter、密集跨界、大跳及放開後耗時。
+ 
+ ### 範圍與重新評估條件
+@@ -62,7 +62,9 @@
+ 
+ **Out of Scope**：Hover 效能專案、選取資訊面板／widget 重用、高程資料讀取優化、一般來源可見性批次化、Main／Matplotlib 預覽、PNG／JPEG、辨識、Solver、工程規則、持久化格式、分區標註恢復及不相關重構。
+ 
+-目前沒有待確認的產品問題。不得漏圖、不得每 motion 完整重畫是硬邊界；coverage 不足時可有重畫成本，但「跨界完全無感」不是已確認的硬需求。若 M1 在實際拖曳中頻繁重畫、持續停頓，應以次數／頻率／延遲證據進入 M2；不能以偶爾重畫的例外掩飾逐事件重建。M2 仍不夠時才分別評估 M3 的查詢索引與增量繪製。排程間隔、預載大小等屬 Implementation Detail。
++目前沒有待確認的產品語意。不得漏圖、coverage 充足時不得 full 是硬邊界；「跨界完全無感」不是固定數值保證。目前已有跨界頻繁重建的證據，M2 進入規劃階段；先取得 Tk 調查結論及有界參數／成本證據，再把具體實作任務寫入 planning。M3 仍需各自的查詢／繪製瓶頸證據。排程間隔、預載大小等屬 Implementation Detail。
++
++本輪新增的量測範圍只涵蓋 pan 的 Tk 更新、cursor／hover 清理、scheduler 及 cached preview 初始化的退步定位；不延伸成一般 hover、辨識或面板優化專案。若修法需要影像快取、新繪圖 backend、畫質／命中語意改變或上述 Out of Scope 工作，先提出具體取捨並修訂範圍；目前未選用這些策略。
+ 
+ 若首步增加數百毫秒準備、初次預覽明顯退步、記憶體失控，或必須犧牲可見內容／命中才能改善，先定位並修正策略；不得以缺圖、無界 native 圖元或降低既有資格換取數字。後續里程碑未被量測觸發時不實作，也不作為完成 M1 的依賴。
+ 
+@@ -82,9 +84,13 @@
+ 
+ ### 量測依據
+ 
+-既有 [分段報告](../../../tmp/y1a_preview_versions/phase-report.md)使用 Y1A、1000×600 Canvas、分區標註已停用的狀態。有事件間隔的三輪測試：原流程後續移動中位數約 633～762 ms；保留圖元原型約 11.5～14.4 ms，但第一步仍約 353～534 ms，放開後完整重畫約 1261～1482 ms。這是 handler 加 Tk flush 的耗時，並非螢幕 FPS，且未模擬事件堆積。
++以 [M1 實測報告](performance-report.md) 為目前決策依據。相同環境三對交替 baseline／M1（每對後 20 步）median 分別為 436.626→211.239、496.756→211.154、478.530→212.527 ms；M1 pooled p95 307.335 ms。baseline 是 apply 前工作樹副本，不是第三版；不能據此回答第三版的精確速度差。詳細 hashes、路徑、raw 及各組限制留在報告。
+ 
+-原型最終 Canvas／命中輸出及正式 Review 序列化比對相同，但為了實驗曾直接繪製全部來源，未完成 coverage／跨界與完整生命週期驗證。本提案以它作方向證據，不宣稱正式實作已完成，也不推算目前固定加速倍數。
++coverage 充足的 63 次 motion 無 full；M1 pan flush median 21.580 ms，其中 coverage 約 3.282 ms。跨界 24/27 次 full；press 後 Tk drain 約 221～278 ms，主測尚缺三輪直接 press-to-first timestamp；第 3 對 cached ready 約 +24% 退步未定位。數字是工具量測的輸入至套用耗時，不是螢幕 FPS，也不能把 Tk `update` 的 C/Tcl 時間全稱為純 paint。不同 probe 數值不混算。
++
++既有 [分段報告](../../../tmp/y1a_preview_versions/phase-report.md) 的 retained prototype 曾報 11.5～14.4 ms，但原生 Tk 測試發現其同類 `all && !coordinate_axis` selector 沒有搬動世界圖元；主要只比對 release 後結果，因此該值不能作為實際拖動速度證據。M1 已改用 `!coordinate_axis`，並逐步核對原生圖元與正常 renderer 等價。保留歷史紀錄追溯，不用其最快值判定正式實作流暢。
++
++原生 scrolling、move all 與停用 native picking 的三輪隔離均未顯示穩定足夠的收益；它們只是工具內對照，沒有導入產品。電腦操作介面已恢復並觀察顯示／zoom／fit；連續中鍵拖動尚未完成目視驗收。完整 correctness／副作用與回歸缺口見 [階段驗證](verification-report.md)。
+ 
+ 唯讀審查的隔離補測確認：Y1A 有 982 筆來源幾何、68 筆文字、137 個工程構件；固定場景有 1449 個 native items、169 筆 member hits，candidate／error-source hits 為零。1050 筆來源／文字 bbox 的線性候選查詢約 0.17～0.18 ms，尚不包含完整資格或繪圖，沒有證據要求第一版建立 spatial index。[補測資料](../../../tmp/y1a_preview_versions/pan-review.experiments.json)
+ 
+--- openspec\changes\optimize-dxf-preview-pan\design.md (before)
++++ openspec\changes\optimize-dxf-preview-pan\design.md
+@@ -2,13 +2,15 @@
+ 
+ ## 閱讀導航
+ 
+-- **P0 現在必讀**：D1「把平移從完整重畫分開」、D2「只保留一份最新位置」、D3「M1 coverage 與受控重畫」。先理解最小閉環，不需要先讀後續增量 renderer。
+-- **P1 實作前閱讀**：D4「畫面與命中同時採用」、D5「場景失效與生命週期」、D6「分組效能及等價驗收」、Architecture Alignment；[規格](specs/dxf-review-preview-pan/spec.md)全部 Requirements 與 [tasks](tasks.md)第 1～5 組。
+-- **P2 需要時再讀**：D3 的「M2／M3 進階條件」只在 M1 量測後閱讀；相容性段落供 session／保存檢查。[proposal.md](proposal.md)「量測依據」供追溯原型。辨識、Solver 及 Main 渲染細節可先跳過。
++- **P0 現在必讀**：D7「M1 實測後的調查與 M2 規劃」、「方案摘要」；先理解下一階段做什麼，以及哪些成本尚未定位。
++- **P1 實作前閱讀**：D1～D5 的既有正確性與生命週期 contract、D6「分組效能及等價驗收」、Architecture Alignment；[規格](specs/dxf-review-preview-pan/spec.md)全部 Requirements 與 [tasks](tasks.md)「目前進度與恢復順序」、第 6～7 組。
++- **P2 需要時再讀**：D3 的 M3 條件、相容性段落及 [performance-report.md](performance-report.md)原始證據。辨識、Solver 及 Main 渲染細節可先跳過。
+ 
+ ## 方案摘要
+ 
+ M1：正常重畫安裝 scene 與 coverage facts → motion 只留下最新位置 → guard／coverage 有效時 move 現有 items 並同步 hits；不足時受控完整重畫 → release 使舊工作失效並合併一次最終 FULL_SCENE → 量測是否需要 M2／M3。
++
++M1 已接上，但三輪實測未通過流暢目標。下一階段依序為：**確認量測與原生事件可比 → 拆清 sustained／首步／ready 的 Tk 成本 → 選擇有證據的局部修法 → 規劃 M2 有限預載 → 寫入具體實作任務 → 重做全部驗收**。本次選定的是調查方法與 M2 邊界；尚未選用新的繪圖策略或固定 buffer 大小。D1～D6 及 spec 的行為繼續適用。
+ 
+ 「Scene guard」確認資料／篩選／工具條件未變；「coverage facts」是判斷新視野所需圖形及 hits 是否已完整準備的可丟棄事實，不是完整 render commands 或空間索引。「Recenter」指 coverage 不足時按最新目標重畫並建立新的重用基準。「Overscan」是 M2 才考慮的有限畫面外預載；M3 的 subset rendering 指只建立／刪除指定 identities，均非 M1 前置工作。
+ 
+@@ -22,16 +24,19 @@
+ | D4 | 集合不變時位移更新 hits；固定小圖層獨立更新 | 只改 stamp、每步全來源掃描、generic overlay framework | spec「圖面與命中須使用相同位置及顯示資格」；tasks 3、4 |
+ | D5 | 真正場景變更終止舊手勢；隱藏時延後顯示 | 跨版本用快取、全域 grab、背景強制恢復視窗 | spec「場景變更及中斷須使舊拖曳安全失效」「平移只改變可丟棄的顯示狀態」；tasks 4 |
+ | D6 | 同 session 交替，首步／持續／recenter／密集跨界／大跳／release 分組 | 混合 p95 迫使增量 patch、把 Tk flush 當 FPS | spec 效能驗收 scenario；tasks 1.1、5 |
++| D7 | 先拆清無 full 時的 Tk 成本，再選局部修法；跨界另規劃有限 prepared region | 只憑 M1 程式完成結案、直接採用 scrolling／disabled 探針、只做 M2 或 spatial 預期解決 sustained | spec「第一幀與跨界成本須納入驗收」「新區域不缺圖」「命中一致」「顯示狀態隔離」；tasks 6、7 及剩餘驗收 |
+ 
+ ## 現況與限制（Context）
+ 
+-動機見 [proposal](proposal.md#why)。目前 `_drag_canvas_pan()` 更新 `preview_view_bounds` 後呼叫 `_draw_preview()`，後者要求 `RenderDirty.FULL_SCENE`。`RenderScheduler` 已能以 `after_idle` 合併 dirty flags，但下一個可執行更新仍會清除全部圖元、重新畫來源／文字／構件／overlay、套用來源可見性及建立錯誤來源命中索引。`_end_canvas_pan()` 現在只結束 controller 與恢復游標。
++動機見 [proposal](proposal.md#why)。apply 前 `_drag_canvas_pan()` 每次要求 `RenderDirty.FULL_SCENE`，即使合併仍會重建全場景；release 僅結束 controller。M1 已改成單一 scheduler 的 PAN 工作，guard／coverage 成立時移動現有圖元，三類 hits 同步，coverage 不足及 release 才正常 full。`preview_pan.py` 保存 runtime gesture／culling facts，正常 full 成功後才安裝；coverage 依 aspect-fit 後實際 viewport 檢查。
+ 
+ `PreviewRenderer`／`PreviewScene` 已有 layer tags 與 source handle／component／candidate 索引，可重用。來源、文字與工程線存在 viewport culling；不能把目前 items 視為整份 DXF。`coordinate_axis` 混合世界原點軸與固定角落資訊，不能無差別 `move('all')`。member／candidate／error source 命中集合保存螢幕座標；error index stamp 同時含 transform 與 render generation。共用 `CADViewInteractionController` 也供 Main 使用，本次不改其按鍵及座標運算 contract。
+ 
+ 已讀 `docs/ARCHITECTURE.md` 的 3.1、3.6，及 Workflow 的 state ownership／OpenSpec 規則。分區標註目前停用，本次保持 dormant renderer，不改其既有決定。
+ 
+-唯讀審查確認：現有 source／text helpers 可接子集合，且已有 source-handle style 局部重畫，但沒有跨 source、member、candidate、overlay 的通用 subset rendering。member 繪製會清空 hit lines，candidate 重建會刪整層；完整 D3 會引入第二種 renderer execution mode。Y1A 來源／文字 bbox 線性候選查詢約 0.17～0.18 ms，沒有第一版必須建 spatial index 的證據；細節及限制見 proposal「量測依據」。
++唯讀審查確認：現有 source／text helpers 可接子集合，且已有 source-handle style 局部重畫，但沒有跨 source、member、candidate、overlay 的通用 subset rendering。member 繪製會清空 hit lines，candidate 重建會刪整層；若實作完整的增量 add/remove，會引入第二種 renderer execution mode。Y1A 來源／文字 bbox 線性候選查詢約 0.17～0.18 ms，沒有第一版必須建 spatial index 的證據；細節及限制見 proposal「量測依據」。
++
++目前 M1 的完整性證據及缺口見 [performance-report](performance-report.md)、[verification-report](verification-report.md)。三輪 sustained median 約 211～213 ms，而 pan flush median 21.580 ms；不能用相減的 medians 作精確分解，但足以要求另查 Tk 剩餘工作。跨界 full=24/27，第三對 cached ready 約 +24%，皆尚待處理。早期原型 selector 沒有搬動圖元，11.5～14.4 ms 不再作為正式拖動證據；產品已使用原生測試驗證的 `!coordinate_axis`。
+ 
+ ## 目標與技術邊界（Goals / Non-Goals）
+ 
+@@ -82,13 +87,13 @@
+ | 里程碑 | 量測觸發條件 | 技術範圍及不提前做的工作 |
+ | --- | --- | --- |
+ | M1 | 現有主要成本是每次更新的 full rebuild | 完成 coverage guard、move／hits、final full、lifecycle 與 D6；可獨立實作及驗證 |
+-| M2 | M1 correctness 通過，但 coverage 不足或保守判定造成頻繁 recenter，實際拖動仍反覆停頓 | 正常 redraw 建有限 overscan；以新 viewport 為中心 guarded rebuild 降低次數。先用線性 prepared facts，不做 identity add/remove、subset renderer 或 grid |
++| M2 | 已有 24/27 跨界 full 的規劃證據；完整副作用／視覺驗收仍有缺口 | 先依 D7／tasks 7 建立有限預載與顯示／命中同步計畫、比較參數成本；規劃完成後才加入具體實作任務。先線性 prepared facts，不做 identity add/remove、subset renderer 或 grid |
+ | M3 查詢 | M2 下候選查詢本身已成主要可量測成本，且線性掃描不足 | 才比較 bbox／grid index 的建立、更新、記憶體與查詢收益；不因啟用索引就連帶要求增量 renderer |
+ | M3 繪製 | M2 的 recenter native create/delete＋Tk 工作仍頻繁主導 UX，且限制 buffer 仍不足 | 才評估 subset rendering、identity diff、增量 add/remove、reverse-index cleanup 及穩定 z-order；它們屬實質 renderer execution mode，必須另具體化測試／tasks |
+ 
+ M2 的 prepared bounds 必須與 CADViewport 的實際 bounds／margin 分開，不可放大 viewport 來假造 overscan。已建立但按目前正常 viewport predicate 不該顯示／命中的項目，需以最小顯示／命中同步處理；這可以是線性狀態更新，不要求增量建立／刪除。預載大小及 recenter 門檻留待 M1 證據決定，不能現在固定九倍面積或任意距離。
+ 
+-M1 完成後 tasks 5.3 記錄是否已達 change 行為與 UX 目標。通過就以 M1 結案，不為未觸發的 M2／M3 留假性必做依賴；未通過則保留驗收缺口，先把證據對應的下一里程碑具體化到既有 planning／tasks，再實作。不能自行擴張到其他效能專案，也不能勾選未實作的條件性工作。
++M1 的目前 disposition 是「有改善，尚未通過流暢目標」，不得結案。下一階段的調查與 M2 規劃已具體化為 D7／tasks 6～7；它們不是已完成的產品修正。tasks 5.3 在新證據及選定方案回填後再審查；M3 尚未觸發，不能因規劃 M2 就自動加入 spatial／subset。全部行為與整段 UX 仍是結案 gate。
+ 
+ ### D4 畫面與命中同時採用
+ 
+@@ -136,13 +141,13 @@
+ | Release | release-to-final、final full 次數、最後 bounds／hits、late callbacks | 一次合併後最終 full、最後位置及無回跳是硬要求；允許暫停但沒有已核准固定秒數上限 |
+ | 初次 preview／資源 | ready 時間、facts 建立成本、peak native items／記憶體、往返及多手勢後集合大小 | 不得把持續段成本搬到首步／初次準備，不得累積歷史 scenes 或取消裁切畫全部 |
+ 
+-33／50 ms 與 75% 是指定基準的初始效能目標，不是所有 DXF／機器的 SLA，也不是工程規則。一次 80 ms recenter 而持續段約 15 ms，不因超過持續段目標就自動判產品失敗；若短距離內反覆發生則可能未達流暢目標。用頻率、最大停頓、input lag 及實際觀察作 gate，不以任意混合樣本比例操縱 p95。數值目標未達時必須明列，不標成已達；由瓶頸證據決定下一步，不能因此預設 C 必做。
++33／50 ms 與 75% 是指定基準的初始效能目標，不是所有 DXF／機器的 SLA，也不是工程規則。一次 80 ms recenter 而持續段約 15 ms，不因超過持續段目標就自動判產品失敗；若短距離內反覆發生則可能未達流暢目標。用頻率、最大停頓、input lag 及實際觀察作 gate，不以任意混合樣本比例操縱 p95。數值目標未達時必須明列，不標成已達；由瓶頸證據決定下一步，不能因此預設增量 renderer 必做。
+ 
+ 每版至少三輪，每輪二十次 coverage 內持續移動；一般 recenter、密集 crossing 與 large jump 各至少三個可重現事件並列原始耗時／次數，小樣本不以 p95 掩飾。完整固定拖曳路徑另統計所有 recenter，避免只挑區域內片段。加入高頻 burst、release 早於 flush、rebuild 前後輸入、連續新手勢；列每組實際樣本數及 baseline 使用的相同路徑。區域內 microbenchmark 與整段拖曳 UX 必須都報，Tk drain 不稱為螢幕 FPS。
+ 
+ #### 首步成本的優先調查
+ 
+-既有原型 353～534 ms 是 first motion handler＋drain，未分段，且 preparation 發生在計時之前。本輪補測的正常首步 handler 約 1.6～2.0 ms，drain 約 53～61 ms；先 drain press 只將約 51～52 ms 移到 press，略過 press cursor 設定的隔離對照則約 0.7～1.0 ms drain。支持優先隔離 cursor 相關 Tk 工作，不能回推歷史全部耗時來源。
++歷史探針中，正常首步 handler 約 1.6～2.0 ms、drain 約 53～61 ms；略過 press cursor 設定時 drain 約 0.7～1.0 ms。這只支持隔離 cursor 相關工作，不能回推早期原型 353～534 ms 的全部來源；原型亦存在 selector 缺口。最終 M1 主三輪 press 後 drain 約 221～278 ms、首 motion＋drain 約 198～250 ms，尚缺三輪直接 press-to-first timestamp。額外單次直接量測 449.867 ms 不能代替三輪驗收。
+ 
+ M1 不在 press／首次 motion 建完整資料索引、枚舉所有 native coords 或做 lazy scene preparation。先量 cursor configure、guard／coverage、hit 位移、axis 更新與 Tk drain；必要的 facts 在正常 full redraw 建立並單獨量成本。游標預熱或減少重複設定是否有效須驗證，不能直接把探針略過 cursor 當修正，也不能以先做 root.update() 隱藏首步成本。初次準備或首步比同輪 baseline 退步超過 20% 時定位原因；低於此比例仍不能掩蓋數百毫秒卡頓。
+ 
+@@ -152,7 +157,64 @@
+ 
+ 比對正式 Review／Project 序列化、dirty、selection／draft／清單／偏好不變，spy 確認無 recognition／Solver。檢查世界內容、座標軸及固定 tooltip／資訊沒有錯位，正常重畫／工具不恢復 dormant annotation。以真實拖動觀察或錄影核對閃爍、回跳及停頓，數字與視覺觀察分開記錄。
+ 
+-tasks 5.3 必須在報告作出具體 disposition：M1 已通過全部行為與整段拖曳驗收，可不實作 M2／M3；或記錄未通過項目、各階段成本與下一里程碑理由。若只是 guarded rebuild 稀少且正確，不能以「任何 crossing 有成本」要求 C；若頻繁 rebuild 破壞持續更新，也不能用 M1 程式已完成就宣告 change 完成。
++tasks 5.3 必須在報告作出具體 disposition：全部行為與整段拖曳驗收通過，記錄足夠的實作階段及未觸發的後續工程；否則記錄未通過項目、各階段成本與下一里程碑理由。若只是 guarded rebuild 稀少且正確，不能以「任何 crossing 有成本」要求增量 renderer；若頻繁 rebuild 破壞持續更新，也不能用 M1 程式已完成就宣告 change 完成。
++
++### D7 M1 實測後的調查與 M2 規劃
++
++#### 目前選擇、證據與未選用方案
++
++本輪先做 tasks 6 的成本調查，再做 tasks 7 的 M2 參數／contract 規劃；這是下一次 apply 可直接執行的範圍。尚未選定的原生修法不以「優化 Tk」籠統任務直接修改產品。調查結束須產出一項有證據的具體修法，或明確說明現行 renderer 邊界內仍無足夠解法；需改變技術邊界時先回到 planning。
++
++| 已有證據 | 能支持的下一步 | 不支持的結論 |
++| --- | --- | --- |
++| coverage median 3.282 ms；pan flush 21.580 ms；整次約 212 ms | 拆 Tk 端及事件節奏；保留目前逐步等價驗證 | 先建 spatial 即可解決百毫秒延遲 |
++| 額外十步 profile 的 `update` 呼叫者 C/Tcl self 約 1999 ms | 進一步區分原生 paint、事件／picking、widget 工作及等待 | 全部時間均是純 paint，或是純 Python 計算 |
++| scrolling／move all 無明顯收益；disabled picking 三輪收益不穩定 | 保留負面結果，必要時僅作同批控制組 | 直接切換 Canvas scrolling 或 disabled 狀態 |
++| 跨界 24/27 full，一般及密集跨界皆每步 full | 規劃 M2 降低沿固定路徑重建頻率 | M2 會同時解決 coverage 已足夠的 sustained |
++| 首步直接時間只有 N=1；第三對 ready 約 +24% | 三輪直接量測及初始化分段 | 首步／初次 ready 已驗收，或退步必由 facts 造成 |
++
++33／50 ms、75% 及 D6 的硬邊界繼續適用。新增調查只補足方法，不能藉更換計時方式把舊失敗改稱通過；若方法需修正，保存舊 raw，對 baseline／M1 重新成對執行並說明差異。
++
++#### 量測入口與直接時間線
++
++沿用 `tools/benchmark_dxf_preview_pan.py`，每個對照獨立命名輸出、保存產品及工具 hashes、環境、input cadence、視窗顯示／遮擋狀態、圖元數及各 full 次數。保留兩個對照：apply 前副本用於整體收益，M1 用於評估新局部變更；不得把 M1 當成第三版。
++
++工具同時保留「最少 instrumentation 的主量測」與「額外 profile／逐圖元核對」模式。昂貴的 `find_all`／coords 查詢、hash、序列化及記錄輸出移至計時區間之外；若仍介於 press 與首步之間，直接時間須包含並標註，不能刪去後宣稱使用者無此延遲。原生 Button-2 事件與直接 handler 的對照先確認同樣 target／full／native 移動，避免只驗證 Python 排程。
++
++每輪直接記錄同一單調時鐘的 press 進入、press 返回、首 motion 送達、scheduler flush 開始／結束、外部 Tk drain 返回及 release 完成。`press-to-first` 從 press 進入至首個完整更新處理完成，包含 cursor／hover、刻意的輸入間隔與 timer 等待；另報 motion-to-applied，不能以兩組 median 相加代替。Tk drain 返回只是工具的處理完成點，不宣稱顯示器已呈現該幀。
++
++主流程至少三對交替，各二十步 sustained，加首步及分組跨界。input 送出頻率、coalescing、pending 及最新位置延遲須一併記錄；以真實原生事件 burst 驗證慢 frame 下不累積過期工作。profile 有額外成本，僅供歸因，不混入主分布。
++
++#### Tk、首步與 ready 的隔離順序
++
++1. **先確認可重現性與計時負擔。** 同批比較少量記錄與完整 diagnostics，確認 window displayability 及 Canvas 實際尺寸；差異若足以改變判讀，先修正工具並重跑 baseline／M1，保留原結果。
++2. **首步／準備分段。** 分開 cursor 設定、hover／暫時提示清理、排程等待、pan flush 與 Tk drain；cached ready 分開 Dialog／widget 建立、既有 snapshot 採用、正常 full、facts 及事件排空。讀檔／辨識另列，不變成此 change 的辨識優化工作。對同對 >20% 退步定位到可量測階段，不能只看平均。
++3. **原生工作歸因。** 先以 Python profile 對應 Tcl 呼叫者，再於可用環境採用能辨識 native stack／CPU 與等待的 profiler；若無法取得，明列工具限制，不能把 `update` aggregate 當純 paint。已測 tag expression、scrolling、picking 不重做為無理由的預設解法。cursor／hover 的 ablation 只用來識別因果，完成後還原同等提示；保持可見場景、三類 hits 及工具 contract 的對照才可評估產品採用。
++4. **選修法及回歸入口。** 寫出具體受影響函式、原生呼叫差異、預期節省的已量得階段、相容性及驗證任務。沿現有 Tk／scheduler 的局部修法，先補入 D7／tasks 再實作；若需要影像快取、新 backend、減少顯示內容或其他 scope 改變，提出產品取捨後再修訂範圍。沒有足夠證據時保留未解，不能用通用 framework 或調整 GC 閾值代替歸因。
++
++#### M2 規劃的技術骨架
++
++M2 的目標只是在放大跨區移動時，減少重新建立 native 圖元的次數。沿正常 full renderer 一次建立有限 prepared region，區域內更新採線性 facts／狀態更新；不建立身份差異 add/remove 或 subset renderer。這是待規劃及驗證的設計骨架，尚不是已實作能力。
++
++| 契約 | 規劃及必須驗證的內容 |
++| --- | --- |
++| 視野／準備範圍 | `CADViewport` 與 transform 僅反映實際可見視野。prepared bounds 為另一份可丟棄的 coverage 範圍，不能用放大 viewport 假造預載；先依 aspect-fit 後實際目標驗證可用性 |
++| normal culling 與群組 | 沿既有 source／text／member／candidate／工具的 culling 邊界記錄 predicate 對應的 native items／hit records；同 source handle 可有多幾何及 issue／closing lines，不能只按 handle 將整組判成可見。audit 須涵蓋沒有 culling 或不適合預載的固定 overlays |
++| 可見資格 | 每步以**原本正常 viewport culling＋既有角色／高程／focus／工具資格**決定實際顯示。prepared 區內但目前不該顯示的項目須隱藏；更新來源樣式／局部 layer 時不得把它誤設 normal。保留長線、文字、箭頭、空畫面及重疊順序，不重寫原 culling／工程資格 |
++| 命中 | 三類 hits 以實際已顯示且合法的內容產生／篩選，與 transform 同一 flush 採用。只在 buffer 中的項目不得可點；未建立或未知的群組即 guarded full，不沿用舊 stamp |
++| 位移／順序 | 預備但 hidden 的世界圖元也要維持正確座標；固定軸及資訊仍依 D4。區域內只更新位置／可見狀態／hits，不逐身份建立刪除；顯示後的正常 draw order 子序列必須等價 |
++| 重建／釋放 | 超界、大跳、guard 改變沿單一 scheduler 在最新目標完成 guarded full，再替換唯一 prepared 集合。release 正規化、invalidation、Canvas 替換、session 結束均沿 D2／D5；不得沿路累積 scenes 或把預載延至 press |
++
++先在 tools 的隔離對照比較「不加 buffer」及至少兩種有限 screen-relative margin，margin 以當前 scale 轉換 world bounds；候選值、item／memory 上限及 recenter 門檻在該次測試開始前記錄，不事後挑最快片段。由 recenter 次數／最大停頓、sustained、ready／press／release、native items 及 working set 的共同結果選值；不能只追求最低 full 次數或固定九倍面積。選中的參數與上限寫成具名 runtime 設定，不新增使用者偏好或 persistence。
++
++候選不可突破明定資源上限，超限時退回已驗證的較小策略／M1 guarded full，不顯示 incomplete scene；具體上限及 fallback 順序須在 tasks 7.3 寫入後才可產品實作。若 buffer 使 sustained 或 ready 惡化，記錄並重新選策略；M2 的進展不能抵銷未通過的 sustained／首步。
++
++#### 階段出口
++
++- tasks 6 完成的證據是可重現量測、首步／ready 歸因與明確修法決策；完成調查不代表效能達標。
++- tasks 7 完成的證據是 culling／visibility／hits 群組 audit、有限候選對照、寫定參數／上限／fallback 及具體實作測試任務；完成規劃不代表 M2 已實作。
++- 具體修法及 M2 進入產品後，須回到剩餘 3.5、4.4、5.1～5.5 的完整驗收。原有未完成 boundary、既有失敗及中鍵視覺驗收各自追蹤，不用本輪 planning 取代。
++- M3 查詢／增量繪製保持 D3 的獨立證據 gate；影像快取／更換 backend 仍在目前技術邊界之外。
+ 
+ ## Architecture Alignment
+ 
+@@ -181,6 +243,6 @@
+ 
+ ## 相容性與導入（Migration Plan）
+ 
+-沒有 schema／保存格式、使用者設定或公開 model contract 變更。沿正常重畫準備最小 facts，先依 tasks 第 1～5 組導入 M1。M1 可獨立驗證；只有全部行為與整段 UX 通過才宣告 change 完成。未觸發的 M2／M3 不產生必做任務，不用虛構已完成／skip checkbox；觸發時先具體化其 planning 再進行。沒有新使用者模式／開關，baseline 僅供測試；不以恢復標註、改 Main 或擴大其他優化掩蓋驗收失敗。
+-
+-目前無待確認產品問題。Coverage facts 的具體容器及排程間隔可在 M1 contract 內選擇；是否進 M2／M3 是實作後的 evidence gate，不是尚未決定的產品語意。後續若需改變既有產品邊界，回報並修訂 planning，不默默變更。
++沒有 schema／保存格式、使用者設定或公開 model contract 變更。M1 已部分實作及驗證，目前保留；下一次 apply 從 tasks 6 的調查開始，再做 tasks 7 的 M2 規劃。選定具體修法及參數後補產品實作任務，完成後回到剩餘最終驗收。只有全部行為與整段 UX 通過才結案；M3 未觸發，不用虛構已完成／skip checkbox。沒有新使用者模式／開關，baseline 僅供測試；不以恢復標註、改 Main 或擴大其他優化掩蓋驗收失敗。
++
++目前產品語意已確定。Tk 剩餘成本及 M2 有界參數是 D7 已定義方法與交付物的調查工作，不假設已找到修法；規劃完成才進入對應產品實作。若調查顯示需要改變 renderer／既有產品邊界，回報具體取捨並修訂 planning，不默默變更。
+--- openspec\changes\optimize-dxf-preview-pan\tasks.md (before)
++++ openspec\changes\optimize-dxf-preview-pan\tasks.md
+@@ -4,19 +4,27 @@
+ 
+ | 優先級／工作組 | Proposal | Design | Spec Requirement |
+ | --- | --- | --- | --- |
+-| P0 現在必讀：全部工作 | [proposal](proposal.md)「快速摘要」「主要流程」「不變事項」 | [design](design.md)「方案摘要」「決策對照」 | [spec](specs/dxf-review-preview-pan/spec.md)「持續拖動須更新最新視野」「放開後完成單次收尾」「拖入新區域不得缺圖」 |
++| P0 現在必讀：恢復工作 | [proposal](proposal.md)「快速摘要」「現況與目標」「不變事項」 | [design](design.md) D7、「方案摘要」；本文件「目前進度與恢復順序」 | [spec](specs/dxf-review-preview-pan/spec.md)「持續拖動須更新最新視野」「放開後完成單次收尾」「拖入新區域不得缺圖」 |
+ | P1 實作前閱讀：第 1 組 | 量測依據、範圍 | D1、D2、D6 | 持續拖動之效能及最新位置 scenarios |
+ | P1 實作前閱讀：第 2 組 | 現況與目標、重新評估條件 | D3 的 M1、Architecture Alignment | 新區域不缺圖、顯示狀態隔離 |
+ | P1 實作前閱讀：第 3 組 | 主要流程、不變事項 | D1、D2、D4 | 持續拖動、放開收尾、圖面與命中一致 |
+ | P1 實作前閱讀：第 4 組 | 不變事項、Impact | D5 | 中斷安全失效、工具 scenario、顯示狀態隔離 |
+ | P1 實作前閱讀：第 5 組 | 量測依據、重新評估條件 | D6、風險、相容性與導入 | 全部 Requirements 及 scenarios |
+-| P2 需要時再讀 | 量測依據的隔離資料 | D3「M2／M3 進階條件」 | 既有角色／高程、錯誤來源選取及清單定位 specs，依新 spec 導航選讀 |
++| P1 實作前閱讀：第 6 組 | 現況與目標、量測依據 | D7「量測入口與直接時間線」「Tk、首步與 ready 的隔離順序」、D6 | 持續拖動的效能 scenario、顯示狀態隔離 |
++| P1 實作前閱讀：第 7 組 | 跨界現況、範圍與重新評估條件 | D7「M2 規劃的技術骨架」、D3／D4／D5 | 新區域不缺圖、命中一致、中斷安全失效 |
++| P2 需要時再讀 | [performance-report](performance-report.md)各組 raw 與負面結果 | D3 的 M3 條件 | 既有角色／高程、錯誤來源選取及清單定位 specs，依新 spec 導航選讀 |
+ 
+-可先跳過 M2／M3 的技術細節、Solver、辨識、Main 及匯出實作。目前可直接 apply 的 checkbox 清單只含 **M1 最小閉環及其驗收**，依 1 → 2 → 3 → 4 → 5 執行；focused tests 通過再進下一組。所有任務尚未實作，本次 planning 修改不勾選任何 checkbox。
++可先跳過 M3 技術細節、Solver、辨識、Main 及匯出實作。目前下一次 apply 的入口是**第 6 組調查，再做第 7 組 M2 規劃**；第 1～5 組保留 M1 履歷及剩餘驗收。本次 planning 不變更既有 checkbox，也不把規劃寫成產品已實作。
+ 
+ 表與任務內的 spec 簡稱：「新區域不缺圖」＝「拖入新區域不得缺圖」；「命中一致」＝「圖面與命中須使用相同位置及顯示資格」；「中斷安全失效」＝「場景變更及中斷須使舊拖曳安全失效」；「顯示狀態隔離」＝「平移只改變可丟棄的顯示狀態」。
+ 
+-M1 可獨立實作、量測及 review，不依賴先完成 overscan／spatial index／subset renderer。但只有全部行為與整段 UX 通過才算 change 完成；tasks 5.3 若判定需 M2／M3，先將量測支持的工作具體化到既有 planning／tasks，再實作，不能以 M1 程式完成掩蓋未通過的驗收。
++## 目前進度與恢復順序
++
++2026-11-11 修訂前為 14/21；M1 三輪量測已有改善但未通過流暢目標，跨界 24/27 次 full。本輪新增 7 個未完成調查／規劃任務，目前 **14/28**。既有 performance／verification reports 保留 M1 階段證據，包含當時的 14/21 快照；目前任務進度以本文件為準。
++
++恢復順序：**6.1 → 6.2 → 6.3 → 6.4 → 7.1 → 7.2 → 7.3 → 選定方案的具體產品實作任務 → 剩餘 3.5／4.4／5.1～5.5**。完整副作用及 focused tests 可隨調查補齊，最終回歸須涵蓋最後產品變更。不能依編號先跳到第 5 組宣告結案。
++
++第 6～7 組是本次已具體化、可執行的下一階段；完成後須將有證據的修法與 M2 參數／上限寫入既有 design／tasks，才進入對應產品實作。沒有證據時記錄限制，不自動加入 spatial／subset／新 backend。調查完成、M2 規劃完成及產品驗收完成是不同里程碑。
+ 
+ ## 1. M1 基準與最新位置排程
+ 
+@@ -37,7 +45,7 @@
+ - [x] 3.2 相同內容集合以同一 transform delta 更新 member／candidate／error-source hit geometry 及有效 stamp；coverage／資格有變才由 guarded full 重建，不僅改 stamp、不逐步掃完整來源。用三類非空 fixtures 測新位置可命中、舊位置不誤中、容差／歧義／候選與端點優先序及 hidden／focus；重用既有 viewport stale-hit 測試作回歸。（D4；spec：命中一致之全部 scenarios）
+ - [x] 3.3 Release position 成為最終 target，取消舊 pending，與已 pending guarded/full 真實更新合併一次 final FULL_SCENE，沿原 renderer 完成排序、visibility、hits、culling 及基準重設。測 release 早於 flush、重複 release、無位移、移動回原點、真實更新交錯及緊接新手勢，確保無回跳／丟失最後位置／多重收尾。（D1、D2；spec：放開後完成單次收尾）
+ - [x] 3.4 Pan 開始清除舊 hover tooltip、隔離 hover callbacks；尤其 selection_overlay 內固定 component_tooltip_bg／component_tooltip 不可跟世界內容 move。測候選／起終點編輯／waler adjustment／corner-brace repair 的 selection、草稿、提示及後續左鍵／Escape 不變，不建立 generic overlay framework 或一般 hover 優化。（D4；spec：工具 scenario、顯示狀態隔離）
+-- [ ] 3.5 依 D6 拆量 press、首次 motion、cursor configure、coverage／hit／axis 及 Tk drain，確認沒有 press-time scene/index 準備。若調整游標初始化／重複設定，驗證其效益與正常操作提示；不直接複製略過 cursor 的探針，不以 press 前 drain 掩蓋延遲。測首步與初次 ready 無新重工作，保留原始分段數字。（D6；spec：第一幀與跨界成本須納入驗收）
++- [ ] 3.5 以 tasks 6 的直接時間線及選定修法完成首步／ready 驗收；保留 press、cursor／hover、首次 motion、coverage／hit／axis、Tk drain 原始樣本，確認沒有 press-time scene/index 準備。維持正常提示，不以略過 cursor 或預先 drain 掩蓋成本；定位第三對 ready 約 +24% 退步，產品修正後再驗證。（D6、D7；spec：第一幀與跨界成本須納入驗收）
+ 
+ ## 4. M1 場景變更與生命週期安全
+ 
+@@ -49,17 +57,30 @@
+ ## 5. M1 回歸、量測與 evidence gate
+ 
+ - [ ] 5.1 執行新 pan tests，及既有 test_dxf_input、test_cad_view_interaction、test_dxf_preview_visibility、test_dxf_preview_elevation_filter、test_dxf_preview_elevation_gui、test_dxf_review_items、test_dxf_review_layout、test_dxf_source_exclusion、test_dxf_design_zone_annotations；再跑 test_dxf_module_boundaries／test_presentation_module_boundaries。記錄 commands／通過或失敗原因，不刪測試或放寬 assertion。（全部 spec；final regression）
+-- [ ] 5.2 依 D6 跑同輪交替 baseline／M1，每版至少三輪各二十次 coverage 內 motion，另列一般 recenter／密集跨界／大跳各至少三次原始事件、完整路徑重建頻率、burst／release／首步／ready 及峰值資源。於本 change 的 performance-report.md 提供閱讀導航、raw samples、分組結果與真實拖動觀察／錄影；未達目標明列，不以混合 p95 或最快片段掩蓋停頓，包含三類非空 hits 與 filters／tools 正確性。（D6；spec：效能及等價驗收）
+-- [ ] 5.3 在驗收報告作出 evidence disposition：全部行為與整段 UX 通過則記錄 M1 足夠、M2／M3 未觸發；若 coverage fallback 頻繁或首步／整段仍明顯卡頓，列原因、成本及待解缺口，先具體化下一里程碑的 design／tasks 再實作。不能自動開始 spatial／subset 工作，也不能把一次 crossing 超過 sustained 50 ms 就當產品失敗。（D3 gate、D6；proposal 重新評估條件）
++- [ ] 5.2 保留已完成的 M1 三對 raw，對最後選定產品方案依 D6／D7 重做同輪交替比較：每版至少三輪各二十次 coverage 內 motion，另列一般 recenter／密集跨界／大跳各至少三次 raw、完整路徑重建頻率、原生 burst／release、三輪直接首步、ready 及峰值資源。於 performance-report.md 記錄工具／產品 hashes、原始資料及方法差異；完成連續真實中鍵拖動觀察／錄影，不能以目前已確認的顯示／zoom／fit 取代。未達目標明列，含三類非空 hits 與 filters／tools 正確性。（D6、D7；spec：效能及等價驗收）
++- [ ] 5.3 以 tasks 6／7 及後續具體實作證據更新最終 disposition。目前 M1 未通過，不能記為足夠；逐項核對 sustained、首步／ready、跨界頻率與最大停頓、資源、全部行為／視覺缺口。仍未通過時列未解原因與下一個已具體化階段，不自行擴張 spatial／subset，也不以一次 crossing 超過 sustained 50 ms 當產品失敗。（D3 gate、D6、D7；proposal 重新評估條件）
+ - [ ] 5.4 僅在實作驗證後，按實際成立的 Presentation facts ownership／DXF pan lifecycle 最小更新 docs/ARCHITECTURE.md／docs/WORKFLOW.md 對應段落；沒有 long-term truth 改變就明記免改，不改 Domain／Solver。驗證沒有把未達效能目標或未做的後續里程碑寫成已成立。（Architecture Alignment；spec：顯示狀態隔離）
+-- [ ] 5.5 對照 proposal scope、全部 spec scenarios、D1～D6 與 evidence disposition 完成 OpenSpec implementation verification；執行 openspec validate optimize-dxf-preview-pan --type change --strict --no-interactive，檢查最終 diff 無不相關修改。全部行為／UX 通過才結案；若已觸發後續里程碑而缺口未解，保留本驗收未勾選，不以 M1 程式完成宣告 change 完成，不自動 sync／archive。（全部 spec；OpenSpec verification）
++- [ ] 5.5 對照 proposal scope、全部 spec scenarios、D1～D7 與 evidence disposition 完成 OpenSpec implementation verification；執行 openspec validate optimize-dxf-preview-pan --type change --strict --no-interactive，檢查最終 diff 無不相關修改。全部行為／UX 通過才結案；若已觸發後續里程碑而缺口未解，保留本驗收未勾選，不以 M1 程式或調查／規劃完成宣告 change 完成，不自動 sync／archive。（全部 spec；OpenSpec verification）
+ 
+-## 後續里程碑：尚未觸發，不是目前 checkbox 依賴
++## 6. Tk、首步及 ready 成本調查
++
++- [ ] 6.1 在 tools/benchmark_dxf_preview_pan.py 建最少 instrumentation 的主量測，保留獨立 profile／逐圖元等價模式。保存工具／產品 hashes、baseline／M1 來源、環境、input cadence、視窗顯示狀態；同批比較 instrumentation 負擔及原生 Button-2／直接 handler 的 target、full／pan 次數與實際圖元移動，記錄三對交替 raw，確認無產品語意變更。驗證方法調整時兩版重跑，舊 raw 不覆蓋、不混算。（D7 量測入口；spec：效能 scenario、命中一致）
++- [ ] 6.2 量測工具加入直接 press-to-first／motion-to-applied 時間線；三輪列 press、cursor／hover、輸入間隔、scheduler 等待、flush、Tk drain 及 release。另拆 cached Dialog／widget 建立、snapshot 採用、正常 full、facts 與 drain，定位同對 ready 約 +24% 退步，讀檔／辨識分列。以同一單調時鐘、raw timestamps 與原生事件核對最後目標；不以相加 medians／預先 drain 代替端到端結果。（D6、D7；spec：第一幀與跨界成本須納入驗收）
++- [ ] 6.3 在同可見場景／樣式／三類 hits／工具資格下，於工具隔離 pan 的 cursor／hover、原生重繪／事件及等待；沿 Python→Tcl 呼叫者取得可用的 native stack／CPU 證據。保留 scrolling／move-all／picking 的既有負面結果；對照至少三輪、與主量測分檔，核對逐步 native 圖元及 hits 等價。工具受限或無法歸因時寫明未解，不能把 update aggregate 稱為純 paint、將 ablation 直接導入產品或調 GC 政策。（D7 隔離順序；spec：顯示狀態隔離、命中一致）
++- [ ] 6.4 在 performance-report.md 更新 Tk／首步／ready 的證據決策表：量得階段、可解釋成本、候選收益及限制。對有穩定收益的局部修法，先在 design D7 寫定受影響函式、原生呼叫差異、正常提示／工具相容性、測試與 rollback，再於本清單加入可直接執行的產品實作任務。若仍無足夠修法，明記缺口；需影像快取／backend 或 scope 變更時提出具體取捨再修訂 planning。驗證沒有降低原 spec／D6 目標或把調查完成當流暢達標。（D7 階段出口；spec：效能 scenario、顯示狀態隔離）
++
++## 7. M2 有限預載規劃（尚非產品實作）
++
++- [ ] 7.1 依 dxf_import/dialog.py 的正常 culling／顯示更新與 preview.py 的 scene 索引，audit source／text／member／candidate／selection／temporary／固定層，寫入 design D7 的 predicate→native items／hit records 對照。涵蓋同 handle 多幾何、issue／closing lines、沒有 culling 的層、來源 style／layer 更新及三類非空 hits；每類指定實際 viewport 資格、buffer hidden 狀態與未知時 fallback，證明不需重寫工程 eligibility 或通用 subset renderer。（D3、D4、D7 M2 骨架；spec：新區域不缺圖、命中一致）
++- [ ] 7.2 在 tools 的獨立隔離對照比較 M1／無 buffer 與至少兩個有限 screen-relative margin；測試前記錄候選值、native items／memory 上限及 recenter 門檻。沿原 renderer 做有限預備、實際 viewport 可見／hit 同步，逐步與同目標正常 full 比較種類／座標／樣式／tags／可見順序及三類 hits。三輪比較固定 recenter／dense／large／反向與 burst 路徑的 full 次數、最大停頓、sustained、ready／首步／release、peak items／working set，不取消裁切畫全部。保留所有候選 raw；若無候選兼顧正確性／成本，記錄否決原因，不把實驗模式當產品。（D6、D7；spec：大幅移動與資源、命中一致）
++- [ ] 7.3 以 6.4 及 7.1／7.2 結果，在既有 design／tasks 寫定 M2 的 margin／上限／recenter 判定、超限 fallback、唯一 prepared 集合 owner、正常 full／release／invalidation 的安裝及釋放邊界，並拆出下一階段產品實作與緊接的等價／lifecycle／回歸任務。驗證實際 viewport／transform 不放大、來源 style 不會誤顯 buffer、buffer-only 項目無命中、未知／大跳按最新目標 guarded full；無法證明時保留 M1 並具體記錄待決範圍。完成規劃不勾產品驗收；M3 仍各自依證據決定。（D3～D7；spec：新區域不缺圖、命中一致、中斷安全失效、顯示狀態隔離）
++
++## 後續產品實作與尚未觸發的 M3
+ 
+ | 里程碑 | 進入證據 | 具體化時應包含的工作及驗證 |
+ | --- | --- | --- |
+-| M2：bounded prepared region | tasks 5.3 顯示 frequent recenter／保守 coverage 導致反覆停頓 | 沿正常 full redraw 建有限 overscan；prepared bounds 與 viewport 分開；優先線性 facts scan；保留正常顯示／命中資格；超界 guarded rebuild。比較 recenter 頻率、ready／首步／memory、每步圖面與 hits；不抽 subset renderer／grid／增量 native patch |
++| M2：bounded prepared region | 已有 24/27 跨界 full；目前進入 tasks 7 規劃 | 7.3 寫定參數／上限／fallback 及具體產品任務後，再開始實作；沿 D7 骨架及全部原 contract，不能只降低 full 次數就宣告達標 |
+ | M3：spatial query | M2 中線性候選查詢已是主要可量測成本 | 才評估 index 結構、建立／更新／失效、長線與記憶體，與線性 baseline 比較；不連帶啟動增量繪製 |
+ | M3：incremental rendering | M2 的 native create/delete＋Tk recenter 仍頻繁主導 UX，bounded region 策略已不足 | 才規劃 source／text／member／candidate／overlay subset execution、identity add/remove、reverse-index cleanup、長線／文字／箭頭範圍及 z-order；逐步等價／資源／效能測試，不重寫工程 eligibility |
+ 
+-以上是候選方向，不是尚未完成的必做工作，也不以已勾選 checkbox 表示略過。只有證據觸發後才在既有 artifacts 增補可執行的小任務；未觸發時保持本表為後續閱讀，M1 可獨立結案。
++M2 的調查／規劃已列為第 6～7 組待辦，產品實作尚未啟動；M3 仍只是候選方向，不以已勾選 checkbox 表示略過。只有具體證據與方案寫入既有 artifacts 後才加入相應產品小任務；所有產品／UX 缺口解決才結案。

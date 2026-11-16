@@ -1,0 +1,68 @@
+{
+  "archive_path": "openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh",
+  "archive_date": "2026-11-16",
+  "timezone": "Asia/Taipei",
+  "active_change_absent": true,
+  "metadata_preserved": true,
+  "original_artifacts_preserved": 66,
+  "original_artifacts_hashes_unchanged": true,
+  "protected_workspace_files": 1357,
+  "production_files_unchanged": 201,
+  "test_files_unchanged": 254,
+  "allowed_modified_files": [
+    "docs/DEVELOPMENT_HISTORY.md",
+    "openspec/specs/dxf-review-layer-visibility/spec.md"
+  ],
+  "unexpected_changes": [],
+  "unexpected_new_files": [],
+  "history_only_one_managed_entry_added": true,
+  "diagnostic_apply_before_archive_before_after_sha256_equal": true,
+  "regression": {
+    "case_executions": 371,
+    "passed": 370,
+    "failed": 1,
+    "skipped": 0,
+    "rerun_during_archive": false,
+    "known_failure": "ReviewProjectionTests.test_diagnostic_code_inventory_has_one_explicit_description_source",
+    "extra_producer_token": "WALER_CONTACT_GEOMETRY_POLICY",
+    "resolution": "unresolved; separately tracked"
+  },
+  "role_local_gate": "closed",
+  "elevation_local_gate": "closed",
+  "formal_baseline": "archived version; known diagnostic inventory failure retained",
+  "broken_authored_markdown_links": [],
+  "immutable_snapshot_external_references": [
+    {
+      "file": "evidence/apply/before/docs/WORKFLOW.md",
+      "target": "ARCHITECTURE.md"
+    },
+    {
+      "file": "evidence/apply/before/docs/WORKFLOW.md",
+      "target": "DOMAIN.md"
+    },
+    {
+      "file": "evidence/apply/before/docs/WORKFLOW.md",
+      "target": "SOLVER.md"
+    },
+    {
+      "file": "evidence/apply/before/docs/WORKFLOW.md",
+      "target": "../openspec/specs/dxf-corner-brace-repair-tool/spec.md"
+    }
+  ],
+  "snapshot_external_references_already_unresolved_before_archive": true,
+  "main_specs_strict": {
+    "items": 74,
+    "passed": 74,
+    "failed": 0
+  },
+  "archived_tasks_strict": {
+    "items": 121,
+    "passed": 121,
+    "failed": 0
+  },
+  "target_archive_tasks_valid": true,
+  "tasks_complete": 20,
+  "tasks_incomplete": 0,
+  "synced_requirements": 7,
+  "synced_scenarios": 18
+}

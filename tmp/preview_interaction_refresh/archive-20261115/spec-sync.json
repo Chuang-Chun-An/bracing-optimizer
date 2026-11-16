@@ -1,0 +1,17 @@
+[
+  {
+    "capability": "dxf-column-association-repair",
+    "added_requirement": "Repair overlay 必須與目前工具狀態一致",
+    "added_scenarios": 5
+  },
+  {
+    "capability": "dxf-review-member-selection",
+    "added_requirement": "Member selection 不重複刷新相同 detail",
+    "added_scenarios": 5
+  },
+  {
+    "capability": "dxf-review-preview-cursor",
+    "added_requirement": "Preview cursor 使用單一 ownership",
+    "added_scenarios": 5
+  }
+]

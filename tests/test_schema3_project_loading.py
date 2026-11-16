@@ -349,7 +349,7 @@ class Schema3ServiceTests(unittest.TestCase):
                 self.save(loaded, target)
                 self.assertEqual(self.path.read_bytes(), original)
                 restored = self.service.load_project(target)
-                self.assertEqual(restored.payload["schema_version"], 5)
+                self.assertEqual(restored.payload["schema_version"], 6)
                 self.assertEqual(restored.hydrated_project.project_results.to_payload([]), history)
                 self.assertNotIn("support_design_settings", restored.payload)
                 self.assertNotIn("member_elevations", restored.payload)

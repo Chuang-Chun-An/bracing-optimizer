@@ -125,6 +125,75 @@ class _Button:
 
 
 class ReviewConfirmationTests(unittest.TestCase):
+    def corner_siblings(self):
+        from tests.test_dxf_corner_brace_occluded_recognition import _group_from_segments
+        from dxf_import.recognition import _corner_brace_candidates_from_group
+        corners = []
+        segments = []
+        for index, y in enumerate((0., 1000.)):
+            length = 1000. + index * 200.
+            points = ((0., y), (length, y), (length, y+300.), (0., y+300.))
+            segments.extend(zip(points, points[1:]+points[:1]))
+        group = _group_from_segments(tuple(segments))
+        candidates, _ = _corner_brace_candidates_from_group(group, GeometryTolerances())
+        self.assertEqual(len(candidates), 2)
+        for index, candidate in enumerate(candidates):
+            values = _base_member_values(f'CB{index+1}', 'H1')
+            values.update(start=candidate.start, end=candidate.end,
+                          body_geometry_evidence=candidate.corner_brace_body_evidence)
+            corners.append(CornerBrace(**values))
+        return replace(_result(), corner_braces=tuple(corners))
+
+    def test_same_source_corner_subjects_are_confirmed_independently(self):
+        result = self.corner_siblings()
+        first, second = (_item(result, name) for name in ('CB1', 'CB2'))
+        self.assertNotEqual(review_confirmation_identity(first), review_confirmation_identity(second))
+        saved = confirm_review_item(result, first)
+        self.assertFalse(review_item_is_confirmed(result, second, saved))
+        saved = confirm_review_item(result, second, saved)
+        self.assertTrue(all(review_item_is_confirmed(result, item, saved) for item in (first, second)))
+        self.assertEqual(len(saved), 2)
+        self.assertEqual(valid_review_confirmations(result, build_review_items(result), saved), saved)
+
+    def test_corner_exact_subject_collision_cannot_choose_by_id(self):
+        result = self.corner_siblings()
+        first = result.corner_braces[0]
+        result = replace(result, corner_braces=(first, replace(first, id='CB999')))
+        for corner in result.corner_braces:
+            self.assertIsNone(review_confirmation_signature(result, _item(result, corner.id)))
+
+    def test_corner_root_legacy_confirmation_does_not_fan_out(self):
+        result = self.corner_siblings()
+        first = _item(result, 'CB1')
+        legacy = {'corner_brace:H1': review_confirmation_signature(result, first)}
+        self.assertFalse(review_item_is_confirmed(result, first, legacy))
+        single = replace(result, corner_braces=(result.corner_braces[0],))
+        self.assertTrue(review_item_is_confirmed(single, _item(single, 'CB1'), legacy))
+        normalized = valid_review_confirmations(single, build_review_items(single), legacy)
+        self.assertEqual(normalized, {review_confirmation_identity(first): legacy['corner_brace:H1']})
+
+    def test_corner_confirmation_renumber_roundtrip_and_engineering_invalidation(self):
+        result = self.corner_siblings()
+        saved = {}
+        for member in result.corner_braces:
+            saved = confirm_review_item(result, _item(result, member.id), saved)
+        restored = review_confirmations_from_state({'review_confirmations': serialize_review_confirmations(saved)})
+        changed = replace(result, corner_braces=tuple(replace(m, id=f'CB{100-i}')
+                                                       for i, m in enumerate(reversed(result.corner_braces))))
+        for member in changed.corner_braces:
+            self.assertTrue(review_item_is_confirmed(changed, _item(changed, member.id), restored))
+        changed = replace(changed, corner_braces=(replace(changed.corner_braces[0], source_width=400.),
+                                                  changed.corner_braces[1]))
+        self.assertFalse(review_item_is_confirmed(changed, _item(changed, 'CB100'), restored))
+
+    def test_changed_content_recovery_does_not_map_corner_children_by_root_only(self):
+        from dxf_import.review_recovery_planner import ReviewRecoveryPlanner
+        result = self.corner_siblings()
+        saved = confirm_review_item(result, _item(result, 'CB1'))
+        rebound, _ = ReviewRecoveryPlanner._rebind_confirmations(
+            {'review_confirmations': saved}, result, ())
+        self.assertEqual(rebound, {})
+
     def test_display_projection_keeps_confirmation_identity_and_round_trip(self):
         message = ValidationMessage(
             "warning",

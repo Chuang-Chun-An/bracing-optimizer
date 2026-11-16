@@ -10,6 +10,7 @@ from tkinter import ttk
 
 from bracing_optimizer.domain.section_width import compare_support_width
 from bracing_optimizer.domain.support_design import SupportDesignSettings, rename_support_form, settings_from_data
+from bracing_optimizer.domain.member_design import MemberDesignSettings
 from window_layout import configure_responsive_dialog
 
 
@@ -22,17 +23,44 @@ class DesignDialogMember:
     reason: str = ""
     source_width: float | None = None
     shared_group: str = ""
+    role: str = "strut"
+    member_id: str = ""
+
+
+@dataclass(frozen=True)
+class DesignDialogBeam:
+    member_id: str
+    label: str
+    relations: tuple[str, ...] = ()
+    eligible: bool = True
+    reason: str = ""
+
+
+@dataclass(frozen=True)
+class DesignConversionContext:
+    members: tuple
+    open_paused_review: Callable[[], None] | None = None
+    paused_status: Callable[[], str] | None = None
 
 
 @dataclass(frozen=True)
 class DesignDialogContext:
-    settings: SupportDesignSettings
+    settings: SupportDesignSettings | MemberDesignSettings
     members: tuple[DesignDialogMember, ...]
-    material_options: tuple[str, ...]
+    material_options: tuple[str, ...] | Mapping[str, tuple[str, ...]]
     owner_label: str
+    beams: tuple[DesignDialogBeam, ...] = ()
+    conversion: object | None = None
+    beam_relations_preview: Callable[[MemberDesignSettings], Mapping[str, tuple[str, ...]]] | None = None
 
 
 class SupportDesignSettingsDialog:
+    def __new__(cls, parent, context, *args, **kwargs):
+        if cls is SupportDesignSettingsDialog and isinstance(context.settings, MemberDesignSettings):
+            from .member_design_settings_dialog import MemberDesignSettingsDialog
+            return object.__new__(MemberDesignSettingsDialog)
+        return object.__new__(cls)
+
     def __init__(
         self, parent, context: DesignDialogContext,
         submit: Callable[[SupportDesignSettings, Mapping[str, str | None]], bool],
@@ -70,9 +98,10 @@ class SupportDesignSettingsDialog:
         self.notebook.pack(fill="both", expand=True, padx=12, pady=(12, 4))
         self.zone_page, self.form_page = ttk.Frame(self.notebook, padding=10), ttk.Frame(self.notebook, padding=10)
         self.notebook.add(self.zone_page, text="設計分區")
-        self.notebook.add(self.form_page, text="支撐型式")
+        self.notebook.add(self.form_page, text="構件型式" if isinstance(context.settings, MemberDesignSettings) else "支撐型式")
         self._build_zone_page()
         self._build_form_page()
+        self._build_conversion_notice()
         ttk.Label(self.window, textvariable=self.error_var, foreground="#b71c1c", wraplength=950).pack(fill="x", padx=14)
         footer = ttk.Frame(self.window, padding=10)
         footer.pack(fill="x")
@@ -87,6 +116,9 @@ class SupportDesignSettingsDialog:
         self._current_page = self.notebook.select()
         self.notebook.bind("<<NotebookTabChanged>>", self._select_page)
         self.window.grab_set()
+
+    def _build_conversion_notice(self):
+        pass
 
     def _build_zone_page(self):
         page = self.zone_page

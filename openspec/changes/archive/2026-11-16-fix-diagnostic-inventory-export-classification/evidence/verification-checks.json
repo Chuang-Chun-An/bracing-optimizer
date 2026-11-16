@@ -1,0 +1,40 @@
+{
+  "change": "fix-diagnostic-inventory-export-classification",
+  "skip_specs": true,
+  "tasks_complete": 8,
+  "tasks_incomplete": 0,
+  "maintenance_acceptance_coverage": "8/8",
+  "product_delta_requirements": "not applicable; no behavior change",
+  "strict_validation": "PASS before implementation and after verification",
+  "implementation_verification": "PASS",
+  "critical": 0,
+  "warnings": 0,
+  "suggestions": 0,
+  "regression_passed": 259,
+  "regression_failed": 0,
+  "regression_errors": 0,
+  "regression_skipped": 0,
+  "production_unchanged": true,
+  "catalogue_unchanged": true,
+  "main_specs_unchanged": true,
+  "archive_unchanged": true,
+  "original_inventory_assertions_unchanged": true,
+  "non_message_classification_unchanged": true,
+  "changed_existing_files": [
+    "tests/test_dxf_review_items.py"
+  ],
+  "broken_links": [],
+  "new_regressions_observed": 0,
+  "blocking": false,
+  "archive_ready": true,
+  "archived": false,
+  "synced_main_specs": false,
+  "current_test_sha256": "84fee6bb1aa78ba6c0361c2bd91fb10278497c33efb0d337a3cda0f610f1a97d",
+  "planning_and_verification_sha256": {
+    ".openspec.yaml": "5638cbfe3054a7515a2ca1e84cb956f4671c104aff9ffda8016358ccea2a2956",
+    "proposal.md": "d66c5df1789e8f442b5b8c81854c1bebb6743fcd17e0faf2d8a09bbefd930f41",
+    "design.md": "48e1e3e705bed9bc45e545c494e38f374be5e0ba5e33ac4bf4aa05fefdce15f4",
+    "tasks.md": "576f2c1b51dc858af1c57111adfcf40d697bb83d8f7523738994705fb146aa8e",
+    "verification.md": "851483eb087dea2cbedf68b2bb77de4a9bac7f1cce7526f6eb57957895d311da"
+  }
+}

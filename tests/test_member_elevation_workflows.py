@@ -193,18 +193,16 @@ class MainElevationWorkflowTests(ProjectStateTransactionFixture):
 
 
 class ReviewElevationPresentationTests(unittest.TestCase):
-    def test_every_open_is_unchecked_history_is_only_display_and_absent_groups_disabled(self):
+    def test_retired_group_editor_is_absent_and_legacy_history_is_preserved(self):
         session = workflow(result(walers=(waler(),)))
         session.set_elevation_groups({"primary_support": "-3.5"})
         dialog = DXFImportDialog.__new__(DXFImportDialog)
         dialog.review_workflow = session
-        first = dialog._elevation_settings_draft()
-        self.assertEqual(first["primary_support"]["text"], "-3.500")
-        self.assertTrue(first["primary_support"]["enabled"])
-        self.assertFalse(first["secondary_waler"]["enabled"])
-        self.assertTrue(all(not row["selected"] for row in first.values()))
-        first["primary_support"]["selected"] = True
-        self.assertTrue(all(not row["selected"] for row in dialog._elevation_settings_draft().values()))
+        before = session.serialize_review_state()
+        self.assertFalse(hasattr(dialog, '_elevation_settings_draft'))
+        self.assertFalse(hasattr(dialog, '_open_elevation_settings'))
+        session.snapshot
+        self.assertEqual(session.serialize_review_state(), before)
         self.assertEqual(session.elevation("waler", "W1").value_mm, -3500)
 
     def test_all_individual_values_enable_height_gate_without_any_batch_history(self):

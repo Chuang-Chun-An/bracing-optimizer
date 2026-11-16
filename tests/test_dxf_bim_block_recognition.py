@@ -60,6 +60,7 @@ from dxf_import.source_exclusion import (
 )
 from dxf_import.validation import build_problem_records, build_review_items
 from tests.sample_dxf_assets import Y05_DXF_PATH, Y1A_DXF_PATH, Y29_DXF_PATH
+from tests.dxf_waler_fixtures import add_waler_face
 
 
 STRUT_LAYER = "STRUT"
@@ -520,14 +521,16 @@ def _convert_document(document, *, material_specs=()):
 
 def _add_horizontal_strut_walers(document, *, start_x=0.0, end_x=12000.0):
     modelspace = document.modelspace()
-    modelspace.add_line(
+    add_waler_face(modelspace,
         (start_x, -1000.0),
         (start_x, 1000.0),
+        offset=(-350.0, 0.0),
         dxfattribs={"layer": WALER_LAYER},
     )
-    modelspace.add_line(
+    add_waler_face(modelspace,
         (end_x, -1000.0),
         (end_x, 1000.0),
+        offset=(350.0, 0.0),
         dxfattribs={"layer": WALER_LAYER},
     )
 
@@ -546,9 +549,10 @@ def _add_y05_s2_insert(document):
 def _add_y05_s2_walers(document):
     modelspace = document.modelspace()
     for y_coordinate in (-9450.0, 9450.0):
-        modelspace.add_line(
+        add_waler_face(modelspace,
             (-54500.0, y_coordinate),
             (-52500.0, y_coordinate),
+            offset=(0.0, -350.0 if y_coordinate < 0 else 350.0),
             dxfattribs={"layer": WALER_LAYER},
         )
 
@@ -567,9 +571,10 @@ def _add_y05_s10_insert(document):
 def _add_y05_s10_walers(document):
     modelspace = document.modelspace()
     for y_coordinate in (-23550.05, 8450.0):
-        modelspace.add_line(
+        add_waler_face(modelspace,
             (-16500.0, y_coordinate),
             (-14500.0, y_coordinate),
+            offset=(0.0, -350.0 if y_coordinate < 0 else 350.0),
             dxfattribs={"layer": WALER_LAYER},
         )
 
@@ -678,8 +683,8 @@ def _add_walers_at_axis(document, axis):
     delta_y = end[1] - start[1]
     axis_length = math.hypot(delta_x, delta_y)
     normal = -delta_y / axis_length, delta_x / axis_length
-    for point in (start, end):
-        document.modelspace().add_line(
+    for side, point in ((-1, start), (1, end)):
+        add_waler_face(document.modelspace(),
             (
                 point[0] - normal[0] * 1000.0,
                 point[1] - normal[1] * 1000.0,
@@ -688,6 +693,7 @@ def _add_walers_at_axis(document, axis):
                 point[0] + normal[0] * 1000.0,
                 point[1] + normal[1] * 1000.0,
             ),
+            offset=(side * delta_x / axis_length * 350.0, side * delta_y / axis_length * 350.0),
             dxfattribs={"layer": WALER_LAYER},
         )
 
@@ -1488,11 +1494,7 @@ class BIMBlockCandidateIntegrationTests(unittest.TestCase):
 
     def test_recognized_brace_with_one_waler_keeps_axis_but_no_partial_connection(self):
         document = _new_document()
-        document.modelspace().add_line(
-            (0.0, -1000.0),
-            (0.0, 1000.0),
-            dxfattribs={"layer": WALER_LAYER},
-        )
+        add_waler_face(document.modelspace(), (0.0, -1000.0), (0.0, 1000.0), offset=(-350, 0), dxfattribs={"layer": WALER_LAYER})
         _add_fragmented_brace_insert(document)
 
         result = _convert_document(document)
@@ -1531,17 +1533,9 @@ class BIMBlockCandidateIntegrationTests(unittest.TestCase):
             document = _new_document()
             _add_fragmented_brace_insert(document)
             if connected_end_count >= 1:
-                document.modelspace().add_line(
-                    (0.0, -1000.0),
-                    (0.0, 1000.0),
-                    dxfattribs={"layer": WALER_LAYER},
-                )
+                add_waler_face(document.modelspace(), (0.0, -1000.0), (0.0, 1000.0), offset=(-350, 0), dxfattribs={"layer": WALER_LAYER})
             if connected_end_count == 2:
-                document.modelspace().add_line(
-                    (12000.0, -1000.0),
-                    (12000.0, 1000.0),
-                    dxfattribs={"layer": WALER_LAYER},
-                )
+                add_waler_face(document.modelspace(), (12000.0, -1000.0), (12000.0, 1000.0), offset=(350, 0), dxfattribs={"layer": WALER_LAYER})
 
             result = _convert_document(document)
             member = result.braces[0]
@@ -1995,9 +1989,10 @@ class BIMBlockSourceGeometryIntegrationTests(unittest.TestCase):
         document = _new_document()
         modelspace = document.modelspace()
         for x_coordinate in (0.0, 12000.0):
-            modelspace.add_line(
+            add_waler_face(modelspace,
                 (x_coordinate, -1000.0),
                 (x_coordinate, 4000.0),
+                offset=(-350.0 if x_coordinate == 0 else 350.0, 0.0),
                 dxfattribs={"layer": WALER_LAYER},
             )
         first = _add_fragmented_strut_insert(document)
@@ -5547,11 +5542,7 @@ class WalerConstrainedStrutRecognitionTests(unittest.TestCase):
 
     def test_incomplete_span_stays_one_unresolved_root_review_item(self):
         document = _new_document()
-        waler = document.modelspace().add_line(
-            (0.0, -1000.0),
-            (0.0, 1000.0),
-            dxfattribs={"layer": WALER_LAYER},
-        )
+        waler = add_waler_face(document.modelspace(), (0.0, -1000.0), (0.0, 1000.0), offset=(-350, 0), dxfattribs={"layer": WALER_LAYER})
         root = _add_fragmented_strut_insert(document)
 
         result = _convert_document(document)
@@ -5583,7 +5574,7 @@ class WalerConstrainedStrutRecognitionTests(unittest.TestCase):
     def test_excluded_waler_is_not_visible_to_strut_context(self):
         document = _new_document()
         _add_horizontal_strut_walers(document)
-        walers = tuple(document.modelspace().query(f'LINE[layer=="{WALER_LAYER}"]'))
+        walers = tuple(document.modelspace().query(f'LWPOLYLINE[layer=="{WALER_LAYER}"]'))
         root = _add_fragmented_strut_insert(document)
         importer = DXFImporter("synthetic-bim-block.dxf")
         importer._document = document

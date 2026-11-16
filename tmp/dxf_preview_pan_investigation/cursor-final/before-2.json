@@ -1,0 +1,1784 @@
+{
+  "module_root": "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\dxf_preview_pan_investigation\\m1-before-cursor",
+  "source": "C:\\Users\\ChunAn\\support_distribution_uv\\assets\\sample_dxf\\Y1A擋土支撐簡化版.dxf",
+  "source_sha256": "c3352e9e830d49c699ad17c8faaca7b8b3f95e098b2850f8e2804e458e35e315",
+  "python": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "groups": [],
+  "source_hashes": {
+    "dxf_import/dialog.py": "fa898adfa91ef785acfc6a7f94340eb11c74b37605566bcbe04a91a938dcacd2",
+    "dxf_import/preview.py": "a5d1cb77d0aa24049e1e917792771af4c767aa4c74df571fbc8e1931c2024d54",
+    "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\dxf_preview_pan_investigation\\m1-before-cursor\\dxf_import\\preview_pan.py": "3a16d70d2ca40de8d768b37a9908fb991e3ff2cbe456d0737efe45d7696dfeea",
+    "C:\\Users\\ChunAn\\support_distribution_uv\\bracing_optimizer\\presentation\\cad_view_interaction.py": "22b24973531e22af090e5067f4fecf0bf7a701d206bf777109f97884701c4885"
+  },
+  "tool_hashes": {
+    "benchmark_dxf_preview_pan.py": "0e7615fbf448ab2fc65271abfa42f69ac46842989e478261c8d6dcb8634069dc",
+    "dxf_preview_pan_measurements.py": "9095565179fa671bda20a68abbece3404e7d3e6a7585696d03a50caaf983f4be"
+  },
+  "occlusion": "not measured; Tk mapped/viewable flags recorded separately",
+  "setup_trace": [
+    {
+      "name": "DXFReviewWorkflow.serialize_review_state",
+      "start_ns": 733920805706400,
+      "depth": 0,
+      "end_ns": 733921400593900,
+      "cpu_ns": 593750000,
+      "inclusive_ns": 594887500,
+      "exclusive_ns": 594887500
+    },
+    {
+      "name": "DXFImporter.read",
+      "start_ns": 733921407546900,
+      "depth": 1,
+      "end_ns": 733923656034300,
+      "cpu_ns": 2203125000,
+      "inclusive_ns": 2248487400,
+      "exclusive_ns": 2248487400
+    },
+    {
+      "name": "DXFReviewWorkflow.__init__",
+      "start_ns": 733923656097700,
+      "depth": 1,
+      "end_ns": 733924380844800,
+      "cpu_ns": 734375000,
+      "inclusive_ns": 724747100,
+      "exclusive_ns": 724747100
+    },
+    {
+      "name": "DXFReviewWorkflow.snapshot",
+      "start_ns": 733924380884300,
+      "depth": 2,
+      "end_ns": 733924398774000,
+      "cpu_ns": 15625000,
+      "inclusive_ns": 17889700,
+      "exclusive_ns": 17889700
+    },
+    {
+      "name": "DXFImportDialog._sync_review_workflow_state",
+      "start_ns": 733924380869200,
+      "depth": 1,
+      "end_ns": 733924398816100,
+      "cpu_ns": 15625000,
+      "inclusive_ns": 17946900,
+      "exclusive_ns": 57200
+    },
+    {
+      "name": "DXFImportDialog._build_high_impact_settings",
+      "start_ns": 733924403706600,
+      "depth": 1,
+      "end_ns": 733924533930600,
+      "cpu_ns": 78125000,
+      "inclusive_ns": 130224000,
+      "exclusive_ns": 130224000
+    },
+    {
+      "name": "DXFImportDialog._build_engineering_review",
+      "start_ns": 733924534617500,
+      "depth": 1,
+      "end_ns": 733924634730800,
+      "cpu_ns": 93750000,
+      "inclusive_ns": 100113300,
+      "exclusive_ns": 100113300
+    },
+    {
+      "name": "DXFImportDialog._build_diagnostics_tab",
+      "start_ns": 733924635337500,
+      "depth": 1,
+      "end_ns": 733924650901300,
+      "cpu_ns": 0,
+      "inclusive_ns": 15563800,
+      "exclusive_ns": 15563800
+    },
+    {
+      "name": "DXFImportDialog.__init__",
+      "start_ns": 733921400617900,
+      "depth": 0,
+      "end_ns": 733924661049000,
+      "cpu_ns": 3156250000,
+      "inclusive_ns": 3260431100,
+      "exclusive_ns": 23348600
+    },
+    {
+      "name": "DXFImportDialog._open_preview_window",
+      "start_ns": 733924661065400,
+      "depth": 0,
+      "end_ns": 733924700367800,
+      "cpu_ns": 31250000,
+      "inclusive_ns": 39302400,
+      "exclusive_ns": 39302400
+    },
+    {
+      "name": "DXFImportDialog._open_preview_window",
+      "start_ns": 733924711780200,
+      "depth": 1,
+      "end_ns": 733924758486700,
+      "cpu_ns": 46875000,
+      "inclusive_ns": 46706500,
+      "exclusive_ns": 46706500
+    },
+    {
+      "name": "DXFReviewWorkflow.reapply_coordinate_system",
+      "start_ns": 733924758582200,
+      "depth": 2,
+      "end_ns": 733926376043300,
+      "cpu_ns": 1593750000,
+      "inclusive_ns": 1617461100,
+      "exclusive_ns": 1617461100
+    },
+    {
+      "name": "DXFReviewWorkflow.snapshot",
+      "start_ns": 733926376079700,
+      "depth": 3,
+      "end_ns": 733926392778500,
+      "cpu_ns": 31250000,
+      "inclusive_ns": 16698800,
+      "exclusive_ns": 16698800
+    },
+    {
+      "name": "DXFImportDialog._sync_review_workflow_state",
+      "start_ns": 733926376057900,
+      "depth": 2,
+      "end_ns": 733926396665400,
+      "cpu_ns": 31250000,
+      "inclusive_ns": 20607500,
+      "exclusive_ns": 3908700
+    },
+    {
+      "name": "DXFReviewWorkflow.snapshot",
+      "start_ns": 733926396721900,
+      "depth": 4,
+      "end_ns": 733926413674000,
+      "cpu_ns": 15625000,
+      "inclusive_ns": 16952100,
+      "exclusive_ns": 16952100
+    },
+    {
+      "name": "DXFImportDialog._sync_review_workflow_state",
+      "start_ns": 733926396697500,
+      "depth": 3,
+      "end_ns": 733926415137400,
+      "cpu_ns": 15625000,
+      "inclusive_ns": 18439900,
+      "exclusive_ns": 1487800
+    },
+    {
+      "name": "DXFImportDialog._refresh_result_views",
+      "start_ns": 733926396691200,
+      "depth": 2,
+      "end_ns": 733927576251700,
+      "cpu_ns": 1078125000,
+      "inclusive_ns": 1179560500,
+      "exclusive_ns": 1161120600
+    },
+    {
+      "name": "DXFImportDialog._restore_memory_review",
+      "start_ns": 733924758554700,
+      "depth": 1,
+      "end_ns": 733927576399500,
+      "cpu_ns": 2703125000,
+      "inclusive_ns": 2817844800,
+      "exclusive_ns": 215700
+    },
+    {
+      "name": "DXFImportDialog._rebuild_preview_scene",
+      "start_ns": 733927576613400,
+      "depth": 1,
+      "end_ns": 733927576635100,
+      "cpu_ns": 0,
+      "inclusive_ns": 21700,
+      "exclusive_ns": 21700
+    },
+    {
+      "name": "DXFImportDialog._rebuild_preview_scene",
+      "start_ns": 733927721649100,
+      "depth": 1,
+      "end_ns": 733927954902700,
+      "cpu_ns": 140625000,
+      "inclusive_ns": 233253600,
+      "exclusive_ns": 233253600
+    },
+    {
+      "name": "Tk.drain",
+      "start_ns": 733924700380500,
+      "depth": 0,
+      "end_ns": 733928712700500,
+      "cpu_ns": 3640625000,
+      "inclusive_ns": 4012320000,
+      "exclusive_ns": 914493400
+    },
+    {
+      "name": "Tk.drain",
+      "start_ns": 733928712798800,
+      "depth": 0,
+      "end_ns": 733928724431600,
+      "cpu_ns": 15625000,
+      "inclusive_ns": 11632800,
+      "exclusive_ns": 11632800
+    },
+    {
+      "name": "DXFImportDialog._rebuild_preview_scene",
+      "start_ns": 733928846977100,
+      "depth": 1,
+      "end_ns": 733928970245200,
+      "cpu_ns": 125000000,
+      "inclusive_ns": 123268100,
+      "exclusive_ns": 123268100
+    },
+    {
+      "name": "Tk.drain",
+      "start_ns": 733928724528600,
+      "depth": 0,
+      "end_ns": 733929054988600,
+      "cpu_ns": 328125000,
+      "inclusive_ns": 330460000,
+      "exclusive_ns": 207191900
+    }
+  ],
+  "setup": {
+    "read_and_recognize_ms": 7228.93879993353,
+    "cached_dialog_to_ready_ms": 8249.329499900341
+  },
+  "tk": "8.6.13",
+  "scaling": 1.334646962233169,
+  "canvas": [
+    1000,
+    600
+  ],
+  "ready_memory": {
+    "working_set": 217440256,
+    "peak_working_set": 217440256
+  },
+  "bounds": [
+    311265.31840565265,
+    454552.80769001367,
+    -750259.3858663574,
+    -670373.4405131295
+  ],
+  "display_state": {
+    "roles": {
+      "waler": true,
+      "waler_secondary": true,
+      "strut": true,
+      "brace": true,
+      "column": true,
+      "beam": true,
+      "corner_brace": true,
+      "continuous_wall": true,
+      "auxiliary": true
+    },
+    "source": true,
+    "elevation": "ElevationFilter(mode='all', value_mm=None)",
+    "selected_component": "",
+    "mode": "idle",
+    "source_geometry": 982,
+    "source_texts": 68
+  },
+  "measurement_probe": [
+    {
+      "method": "events",
+      "samples": [
+        {
+          "input_ns": 733930306875400,
+          "applied_ns": 733930388179100,
+          "handler": {
+            "wall_ms": 0.4317999118939042,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 80.85040003061295,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 81.3037,
+          "since_press_ms": 158.7445,
+          "full_total": 0,
+          "pan_total": 1
+        },
+        {
+          "input_ns": 733930404965800,
+          "applied_ns": 733930490964300,
+          "handler": {
+            "wall_ms": 0.37589995190501213,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 85.59989999048412,
+            "cpu_ms": 46.875
+          },
+          "input_to_applied_ms": 85.9985,
+          "since_press_ms": 261.5297,
+          "full_total": 0,
+          "pan_total": 2
+        },
+        {
+          "input_ns": 733930507759000,
+          "applied_ns": 733930597162100,
+          "handler": {
+            "wall_ms": 0.34010002855211496,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 89.04290001373738,
+            "cpu_ms": 78.125
+          },
+          "input_to_applied_ms": 89.4031,
+          "since_press_ms": 367.7275,
+          "full_total": 0,
+          "pan_total": 3
+        },
+        {
+          "input_ns": 733930614370100,
+          "applied_ns": 733930688281600,
+          "handler": {
+            "wall_ms": 0.3595000598579645,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 73.53390008211136,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 73.9115,
+          "since_press_ms": 458.847,
+          "full_total": 0,
+          "pan_total": 4
+        },
+        {
+          "input_ns": 733930705304200,
+          "applied_ns": 733930782271900,
+          "handler": {
+            "wall_ms": 0.3605000674724579,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 76.58370002172887,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 76.9677,
+          "since_press_ms": 552.8373,
+          "full_total": 0,
+          "pan_total": 5
+        },
+        {
+          "input_ns": 733930799353900,
+          "applied_ns": 733930874442100,
+          "handler": {
+            "wall_ms": 0.3151999553665519,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 74.75259993225336,
+            "cpu_ms": 46.875
+          },
+          "input_to_applied_ms": 75.0882,
+          "since_press_ms": 645.0075,
+          "full_total": 0,
+          "pan_total": 6
+        },
+        {
+          "input_ns": 733930891565900,
+          "applied_ns": 733930965208500,
+          "handler": {
+            "wall_ms": 0.3377000102773309,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 73.28220002818853,
+            "cpu_ms": 46.875
+          },
+          "input_to_applied_ms": 73.6426,
+          "since_press_ms": 735.7739,
+          "full_total": 0,
+          "pan_total": 7
+        },
+        {
+          "input_ns": 733930982347500,
+          "applied_ns": 733931059050800,
+          "handler": {
+            "wall_ms": 0.4151000175625086,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 76.26649993471801,
+            "cpu_ms": 93.75
+          },
+          "input_to_applied_ms": 76.7033,
+          "since_press_ms": 829.6162,
+          "full_total": 0,
+          "pan_total": 8
+        },
+        {
+          "input_ns": 733931076192900,
+          "applied_ns": 733931150864900,
+          "handler": {
+            "wall_ms": 0.3665999975055456,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 74.28199995774776,
+            "cpu_ms": 46.875
+          },
+          "input_to_applied_ms": 74.672,
+          "since_press_ms": 921.4303,
+          "full_total": 0,
+          "pan_total": 9
+        },
+        {
+          "input_ns": 733931168056500,
+          "applied_ns": 733931241670300,
+          "handler": {
+            "wall_ms": 0.5409999284893274,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 73.05230002384633,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 73.6138,
+          "since_press_ms": 1012.2357,
+          "full_total": 0,
+          "pan_total": 10
+        },
+        {
+          "input_ns": 733931258758400,
+          "applied_ns": 733931337757100,
+          "handler": {
+            "wall_ms": 0.3597999457269907,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 78.61880003474653,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 78.9987,
+          "since_press_ms": 1108.3225,
+          "full_total": 0,
+          "pan_total": 11
+        },
+        {
+          "input_ns": 733931354966200,
+          "applied_ns": 733931427584300,
+          "handler": {
+            "wall_ms": 0.29580004047602415,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 72.30439991690218,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 72.6181,
+          "since_press_ms": 1198.1497,
+          "full_total": 0,
+          "pan_total": 12
+        },
+        {
+          "input_ns": 733931444678700,
+          "applied_ns": 733931523726200,
+          "handler": {
+            "wall_ms": 0.3703000256791711,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 78.6575999809429,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 79.0475,
+          "since_press_ms": 1294.2916,
+          "full_total": 0,
+          "pan_total": 13
+        },
+        {
+          "input_ns": 733931540658200,
+          "applied_ns": 733931616436300,
+          "handler": {
+            "wall_ms": 0.33400009851902723,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 75.40390000212938,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 75.7781,
+          "since_press_ms": 1387.0017,
+          "full_total": 0,
+          "pan_total": 14
+        },
+        {
+          "input_ns": 733931633788000,
+          "applied_ns": 733931707083600,
+          "handler": {
+            "wall_ms": 0.3933999687433243,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 72.87969999015331,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 73.2956,
+          "since_press_ms": 1477.649,
+          "full_total": 0,
+          "pan_total": 15
+        },
+        {
+          "input_ns": 733931724470600,
+          "applied_ns": 733931802230100,
+          "handler": {
+            "wall_ms": 0.3413999220356345,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 77.37790001556277,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 77.7595,
+          "since_press_ms": 1572.7955,
+          "full_total": 0,
+          "pan_total": 16
+        },
+        {
+          "input_ns": 733931819412000,
+          "applied_ns": 733931898820000,
+          "handler": {
+            "wall_ms": 0.4143998958170414,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 78.95500003360212,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 79.408,
+          "since_press_ms": 1669.3854,
+          "full_total": 0,
+          "pan_total": 17
+        },
+        {
+          "input_ns": 733931916019600,
+          "applied_ns": 733931992469800,
+          "handler": {
+            "wall_ms": 0.6939999293535948,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 75.72359999176115,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 76.4502,
+          "since_press_ms": 1763.0352,
+          "full_total": 0,
+          "pan_total": 18
+        },
+        {
+          "input_ns": 733932009722700,
+          "applied_ns": 733932089134400,
+          "handler": {
+            "wall_ms": 0.3698000218719244,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 79.02220007963479,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 79.4117,
+          "since_press_ms": 1859.6998,
+          "full_total": 0,
+          "pan_total": 19
+        },
+        {
+          "input_ns": 733932106037200,
+          "applied_ns": 733932182429500,
+          "handler": {
+            "wall_ms": 0.3380000125616789,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 76.03369990829378,
+            "cpu_ms": 93.75
+          },
+          "input_to_applied_ms": 76.3923,
+          "since_press_ms": 1952.9949,
+          "full_total": 0,
+          "pan_total": 20
+        },
+        {
+          "input_ns": 733932199770200,
+          "applied_ns": 733932273459400,
+          "handler": {
+            "wall_ms": 0.582000007852912,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 73.08040000498295,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 73.6892,
+          "since_press_ms": 2044.0248,
+          "full_total": 0,
+          "pan_total": 21
+        }
+      ],
+      "flush_trace": [
+        {
+          "start_ns": 733930324691000,
+          "dirty": 1024,
+          "end_ns": 733930334898400
+        },
+        {
+          "start_ns": 733930422586800,
+          "dirty": 1024,
+          "end_ns": 733930430917100
+        },
+        {
+          "start_ns": 733930525407000,
+          "dirty": 1024,
+          "end_ns": 733930532967300
+        },
+        {
+          "start_ns": 733930630945000,
+          "dirty": 1024,
+          "end_ns": 733930637604700
+        },
+        {
+          "start_ns": 733930723278700,
+          "dirty": 1024,
+          "end_ns": 733930730178700
+        },
+        {
+          "start_ns": 733930817488500,
+          "dirty": 1024,
+          "end_ns": 733930824341700
+        },
+        {
+          "start_ns": 733930908529000,
+          "dirty": 1024,
+          "end_ns": 733930915002500
+        },
+        {
+          "start_ns": 733930998817800,
+          "dirty": 1024,
+          "end_ns": 733931006856100
+        },
+        {
+          "start_ns": 733931093982000,
+          "dirty": 1024,
+          "end_ns": 733931101938300
+        },
+        {
+          "start_ns": 733931185269100,
+          "dirty": 1024,
+          "end_ns": 733931191459300
+        },
+        {
+          "start_ns": 733931276875000,
+          "dirty": 1024,
+          "end_ns": 733931284025300
+        },
+        {
+          "start_ns": 733931372656900,
+          "dirty": 1024,
+          "end_ns": 733931378607100
+        },
+        {
+          "start_ns": 733931462670200,
+          "dirty": 1024,
+          "end_ns": 733931471021500
+        },
+        {
+          "start_ns": 733931557886000,
+          "dirty": 1024,
+          "end_ns": 733931565085700
+        },
+        {
+          "start_ns": 733931650493300,
+          "dirty": 1024,
+          "end_ns": 733931656898200
+        },
+        {
+          "start_ns": 733931742131000,
+          "dirty": 1024,
+          "end_ns": 733931749080000
+        },
+        {
+          "start_ns": 733931836517500,
+          "dirty": 1024,
+          "end_ns": 733931842440800
+        },
+        {
+          "start_ns": 733931934055100,
+          "dirty": 1024,
+          "end_ns": 733931940905900
+        },
+        {
+          "start_ns": 733932026769000,
+          "dirty": 1024,
+          "end_ns": 733932033914600
+        },
+        {
+          "start_ns": 733932123304500,
+          "dirty": 1024,
+          "end_ns": 733932129763300
+        },
+        {
+          "start_ns": 733932217099700,
+          "dirty": 1024,
+          "end_ns": 733932224009700
+        },
+        {
+          "start_ns": 733932280525700,
+          "dirty": 1025,
+          "end_ns": 733932363657200
+        }
+      ],
+      "press_ns": 733930229434600,
+      "press_return_ns": 733930229821200,
+      "press_drained_ns": 733930289599500,
+      "press": {
+        "wall_ms": 0.3792999777942896,
+        "cpu_ms": 0.0
+      },
+      "press_phases": {
+        "render_flush": 96.966,
+        "candidate_layer": 0.18,
+        "selection_overlay": 0.254,
+        "full_scene": 95.009,
+        "pan_cursor": 0.024,
+        "pan_press": 0.136
+      },
+      "press_drain": {
+        "wall_ms": 59.76219999138266,
+        "cpu_ms": 46.875
+      },
+      "first_ms": 158.7445,
+      "median_ms": 76.42125,
+      "max_ms": 89.4031,
+      "motion_full": 0,
+      "release_full": 1,
+      "release": {
+        "wall_ms": 133.1525999121368,
+        "cpu_ms": 140.625
+      },
+      "native_calls": {
+        "create_line": 0,
+        "create_text": 0,
+        "create_oval": 0,
+        "create_rectangle": 0,
+        "delete": 0,
+        "itemconfigure": 0,
+        "move": 0
+      },
+      "peak_items": 1449,
+      "post_motion_geometry_proof_ms": 6.5532,
+      "native_move_equal": true,
+      "final_scene_equal": true,
+      "final_hits_equal": true,
+      "displayable": true,
+      "mapped": true,
+      "viewable": true
+    },
+    {
+      "method": "instrumented",
+      "samples": [
+        {
+          "input_ns": 733932926438600,
+          "applied_ns": 733933009280000,
+          "handler": {
+            "wall_ms": 0.09680003859102726,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 82.72720000240952,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 82.8414,
+          "since_press_ms": 152.4461,
+          "full_total": 0,
+          "pan_total": 1
+        },
+        {
+          "input_ns": 733933026692100,
+          "applied_ns": 733933102587600,
+          "handler": {
+            "wall_ms": 0.17060001846402884,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 75.70320006925613,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 75.8955,
+          "since_press_ms": 245.7537,
+          "full_total": 0,
+          "pan_total": 2
+        },
+        {
+          "input_ns": 733933120064300,
+          "applied_ns": 733933194796800,
+          "handler": {
+            "wall_ms": 0.14049990568310022,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 74.57429997157305,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 74.7325,
+          "since_press_ms": 337.9629,
+          "full_total": 0,
+          "pan_total": 3
+        },
+        {
+          "input_ns": 733933211884800,
+          "applied_ns": 733933292241600,
+          "handler": {
+            "wall_ms": 0.1705000177025795,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 80.1683000754565,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 80.3568,
+          "since_press_ms": 435.4077,
+          "full_total": 0,
+          "pan_total": 4
+        },
+        {
+          "input_ns": 733933309415500,
+          "applied_ns": 733933395210000,
+          "handler": {
+            "wall_ms": 0.1626999583095312,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 85.61519999057055,
+            "cpu_ms": 78.125
+          },
+          "input_to_applied_ms": 85.7945,
+          "since_press_ms": 538.3761,
+          "full_total": 0,
+          "pan_total": 5
+        },
+        {
+          "input_ns": 733933412365000,
+          "applied_ns": 733933490106500,
+          "handler": {
+            "wall_ms": 0.157299917191267,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 77.56640005391091,
+            "cpu_ms": 78.125
+          },
+          "input_to_applied_ms": 77.7415,
+          "since_press_ms": 633.2726,
+          "full_total": 0,
+          "pan_total": 6
+        },
+        {
+          "input_ns": 733933507585800,
+          "applied_ns": 733933588922100,
+          "handler": {
+            "wall_ms": 0.16639998648315668,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 81.13780000712723,
+            "cpu_ms": 78.125
+          },
+          "input_to_applied_ms": 81.3363,
+          "since_press_ms": 732.0882,
+          "full_total": 0,
+          "pan_total": 7
+        },
+        {
+          "input_ns": 733933606785300,
+          "applied_ns": 733933686277000,
+          "handler": {
+            "wall_ms": 0.13409997336566448,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 79.34160006698221,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 79.4917,
+          "since_press_ms": 829.4431,
+          "full_total": 0,
+          "pan_total": 8
+        },
+        {
+          "input_ns": 733933703576400,
+          "applied_ns": 733933776943900,
+          "handler": {
+            "wall_ms": 0.14999997802078724,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 73.17940006032586,
+            "cpu_ms": 46.875
+          },
+          "input_to_applied_ms": 73.3675,
+          "since_press_ms": 920.11,
+          "full_total": 0,
+          "pan_total": 9
+        },
+        {
+          "input_ns": 733933794626100,
+          "applied_ns": 733933873144100,
+          "handler": {
+            "wall_ms": 0.15139998868107796,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 78.34899995941669,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 78.518,
+          "since_press_ms": 1016.3102,
+          "full_total": 0,
+          "pan_total": 10
+        },
+        {
+          "input_ns": 733933890390000,
+          "applied_ns": 733933965764200,
+          "handler": {
+            "wall_ms": 0.17989997286349535,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 75.1665000570938,
+            "cpu_ms": 78.125
+          },
+          "input_to_applied_ms": 75.3742,
+          "since_press_ms": 1108.9303,
+          "full_total": 0,
+          "pan_total": 11
+        },
+        {
+          "input_ns": 733933983118000,
+          "applied_ns": 733934062718600,
+          "handler": {
+            "wall_ms": 0.1911999424919486,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 79.3861000565812,
+            "cpu_ms": 46.875
+          },
+          "input_to_applied_ms": 79.6006,
+          "since_press_ms": 1205.8847,
+          "full_total": 0,
+          "pan_total": 12
+        },
+        {
+          "input_ns": 733934080168400,
+          "applied_ns": 733934154984400,
+          "handler": {
+            "wall_ms": 0.14150002971291542,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 74.65749990660697,
+            "cpu_ms": 46.875
+          },
+          "input_to_applied_ms": 74.816,
+          "since_press_ms": 1298.1505,
+          "full_total": 0,
+          "pan_total": 13
+        },
+        {
+          "input_ns": 733934172277400,
+          "applied_ns": 733934245813000,
+          "handler": {
+            "wall_ms": 0.16380008310079575,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 73.35410011000931,
+            "cpu_ms": 46.875
+          },
+          "input_to_applied_ms": 73.5356,
+          "since_press_ms": 1388.9791,
+          "full_total": 0,
+          "pan_total": 14
+        },
+        {
+          "input_ns": 733934263510400,
+          "applied_ns": 733934341528500,
+          "handler": {
+            "wall_ms": 0.20450004376471043,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 77.79220002703369,
+            "cpu_ms": 78.125
+          },
+          "input_to_applied_ms": 78.0181,
+          "since_press_ms": 1484.6946,
+          "full_total": 0,
+          "pan_total": 15
+        },
+        {
+          "input_ns": 733934358893400,
+          "applied_ns": 733934434521900,
+          "handler": {
+            "wall_ms": 0.1417000312358141,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 75.46899991575629,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 75.6285,
+          "since_press_ms": 1577.688,
+          "full_total": 0,
+          "pan_total": 16
+        },
+        {
+          "input_ns": 733934451991800,
+          "applied_ns": 733934526277900,
+          "handler": {
+            "wall_ms": 0.14869996812194586,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 74.12050000857562,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 74.2861,
+          "since_press_ms": 1669.444,
+          "full_total": 0,
+          "pan_total": 17
+        },
+        {
+          "input_ns": 733934543796500,
+          "applied_ns": 733934627038600,
+          "handler": {
+            "wall_ms": 0.15820004045963287,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 83.06089998222888,
+            "cpu_ms": 78.125
+          },
+          "input_to_applied_ms": 83.2421,
+          "since_press_ms": 1770.2047,
+          "full_total": 0,
+          "pan_total": 18
+        },
+        {
+          "input_ns": 733934644239600,
+          "applied_ns": 733934719054700,
+          "handler": {
+            "wall_ms": 0.24159997701644897,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 74.54719999805093,
+            "cpu_ms": 46.875
+          },
+          "input_to_applied_ms": 74.8151,
+          "since_press_ms": 1862.2208,
+          "full_total": 0,
+          "pan_total": 19
+        },
+        {
+          "input_ns": 733934736287400,
+          "applied_ns": 733934815335800,
+          "handler": {
+            "wall_ms": 0.15849992632865906,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 78.86770006734878,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 79.0484,
+          "since_press_ms": 1958.5019,
+          "full_total": 0,
+          "pan_total": 20
+        },
+        {
+          "input_ns": 733934832938800,
+          "applied_ns": 733934909533600,
+          "handler": {
+            "wall_ms": 0.13229995965957642,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 76.44400000572205,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 76.5948,
+          "since_press_ms": 2052.6997,
+          "full_total": 0,
+          "pan_total": 21
+        }
+      ],
+      "flush_trace": [
+        {
+          "start_ns": 733932943481400,
+          "dirty": 1024,
+          "end_ns": 733932950795300
+        },
+        {
+          "start_ns": 733933043990200,
+          "dirty": 1024,
+          "end_ns": 733933051194000
+        },
+        {
+          "start_ns": 733933138388500,
+          "dirty": 1024,
+          "end_ns": 733933144276900
+        },
+        {
+          "start_ns": 733933229038300,
+          "dirty": 1024,
+          "end_ns": 733933236705800
+        },
+        {
+          "start_ns": 733933325659800,
+          "dirty": 1024,
+          "end_ns": 733933336084100
+        },
+        {
+          "start_ns": 733933428639100,
+          "dirty": 1024,
+          "end_ns": 733933436675400
+        },
+        {
+          "start_ns": 733933524298800,
+          "dirty": 1024,
+          "end_ns": 733933531282500
+        },
+        {
+          "start_ns": 733933624786800,
+          "dirty": 1024,
+          "end_ns": 733933632902400
+        },
+        {
+          "start_ns": 733933719802900,
+          "dirty": 1024,
+          "end_ns": 733933726572600
+        },
+        {
+          "start_ns": 733933812153300,
+          "dirty": 1024,
+          "end_ns": 733933820283500
+        },
+        {
+          "start_ns": 733933908302300,
+          "dirty": 1024,
+          "end_ns": 733933915980400
+        },
+        {
+          "start_ns": 733934001304500,
+          "dirty": 1024,
+          "end_ns": 733934008656900
+        },
+        {
+          "start_ns": 733934097651500,
+          "dirty": 1024,
+          "end_ns": 733934105175000
+        },
+        {
+          "start_ns": 733934189041300,
+          "dirty": 1024,
+          "end_ns": 733934196088200
+        },
+        {
+          "start_ns": 733934281088500,
+          "dirty": 1024,
+          "end_ns": 733934288662300
+        },
+        {
+          "start_ns": 733934375461500,
+          "dirty": 1024,
+          "end_ns": 733934382842400
+        },
+        {
+          "start_ns": 733934468511000,
+          "dirty": 1024,
+          "end_ns": 733934475668100
+        },
+        {
+          "start_ns": 733934561435800,
+          "dirty": 1024,
+          "end_ns": 733934570183500
+        },
+        {
+          "start_ns": 733934661473300,
+          "dirty": 1024,
+          "end_ns": 733934668315100
+        },
+        {
+          "start_ns": 733934753986500,
+          "dirty": 1024,
+          "end_ns": 733934762504200
+        },
+        {
+          "start_ns": 733934850062200,
+          "dirty": 1024,
+          "end_ns": 733934856273800
+        },
+        {
+          "start_ns": 733934916978800,
+          "dirty": 1025,
+          "end_ns": 733934998789600
+        }
+      ],
+      "press_ns": 733932856833900,
+      "press_return_ns": 733932856998800,
+      "press_drained_ns": 733932909296800,
+      "press": {
+        "wall_ms": 0.1602000556886196,
+        "cpu_ms": 0.0
+      },
+      "press_phases": {
+        "render_flush": 83.912,
+        "candidate_layer": 0.145,
+        "selection_overlay": 0.229,
+        "full_scene": 82.501,
+        "pan_cursor": 0.023,
+        "pan_press": 0.148,
+        "pan_coverage": 0.917,
+        "pan_move": 4.322,
+        "pan_hits": 0.703,
+        "pan_axis": 0.441,
+        "pan": 6.852
+      },
+      "press_drain": {
+        "wall_ms": 52.282400080002844,
+        "cpu_ms": 62.5
+      },
+      "first_ms": 152.4461,
+      "median_ms": 77.16815,
+      "max_ms": 85.7945,
+      "motion_full": 0,
+      "release_full": 1,
+      "release": {
+        "wall_ms": 129.65370004530996,
+        "cpu_ms": 109.375
+      },
+      "native_calls": {
+        "create_line": 1233,
+        "create_text": 229,
+        "create_oval": 6,
+        "create_rectangle": 23,
+        "delete": 24,
+        "itemconfigure": 1132,
+        "move": 21
+      },
+      "peak_items": 1449,
+      "post_motion_geometry_proof_ms": 6.3205,
+      "native_move_equal": true,
+      "final_scene_equal": true,
+      "final_hits_equal": true,
+      "displayable": true,
+      "mapped": true,
+      "viewable": true
+    },
+    {
+      "method": "minimal",
+      "samples": [
+        {
+          "input_ns": 733935554109400,
+          "applied_ns": 733935627950900,
+          "handler": {
+            "wall_ms": 0.09349989704787731,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 73.71820008847862,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 73.8415,
+          "since_press_ms": 138.6298,
+          "full_total": 0,
+          "pan_total": 1
+        },
+        {
+          "input_ns": 733935645074400,
+          "applied_ns": 733935719324700,
+          "handler": {
+            "wall_ms": 0.09250000584870577,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 74.14140005130321,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 74.2503,
+          "since_press_ms": 230.0036,
+          "full_total": 0,
+          "pan_total": 2
+        },
+        {
+          "input_ns": 733935736394800,
+          "applied_ns": 733935813054900,
+          "handler": {
+            "wall_ms": 0.09190000128000975,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 76.55040000099689,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 76.6601,
+          "since_press_ms": 323.7338,
+          "full_total": 0,
+          "pan_total": 3
+        },
+        {
+          "input_ns": 733935830345600,
+          "applied_ns": 733935908856100,
+          "handler": {
+            "wall_ms": 0.11700007598847151,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 78.37479992303997,
+            "cpu_ms": 46.875
+          },
+          "input_to_applied_ms": 78.5105,
+          "since_press_ms": 419.535,
+          "full_total": 0,
+          "pan_total": 4
+        },
+        {
+          "input_ns": 733935926073800,
+          "applied_ns": 733936000511200,
+          "handler": {
+            "wall_ms": 0.10830000974237919,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 74.30959993507713,
+            "cpu_ms": 78.125
+          },
+          "input_to_applied_ms": 74.4374,
+          "since_press_ms": 511.1901,
+          "full_total": 0,
+          "pan_total": 5
+        },
+        {
+          "input_ns": 733936017573800,
+          "applied_ns": 733936089686800,
+          "handler": {
+            "wall_ms": 0.09280000813305378,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 72.00249994639307,
+            "cpu_ms": 46.875
+          },
+          "input_to_applied_ms": 72.113,
+          "since_press_ms": 600.3657,
+          "full_total": 0,
+          "pan_total": 6
+        },
+        {
+          "input_ns": 733936106850900,
+          "applied_ns": 733936178898800,
+          "handler": {
+            "wall_ms": 0.09099999442696571,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 71.92649994976819,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 72.0479,
+          "since_press_ms": 689.5777,
+          "full_total": 0,
+          "pan_total": 7
+        },
+        {
+          "input_ns": 733936196029300,
+          "applied_ns": 733936269003500,
+          "handler": {
+            "wall_ms": 0.15029998030513525,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 72.79270002618432,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 72.9742,
+          "since_press_ms": 779.6824,
+          "full_total": 0,
+          "pan_total": 8
+        },
+        {
+          "input_ns": 733936286079400,
+          "applied_ns": 733936367237200,
+          "handler": {
+            "wall_ms": 0.10489998385310173,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 81.03220001794398,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 81.1578,
+          "since_press_ms": 877.9161,
+          "full_total": 0,
+          "pan_total": 9
+        },
+        {
+          "input_ns": 733936384334700,
+          "applied_ns": 733936454957600,
+          "handler": {
+            "wall_ms": 0.08919998072087765,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 70.51710004452616,
+            "cpu_ms": 78.125
+          },
+          "input_to_applied_ms": 70.6229,
+          "since_press_ms": 965.6365,
+          "full_total": 0,
+          "pan_total": 10
+        },
+        {
+          "input_ns": 733936472097700,
+          "applied_ns": 733936547328400,
+          "handler": {
+            "wall_ms": 0.09180000051856041,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 75.11039997916669,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 75.2307,
+          "since_press_ms": 1058.0073,
+          "full_total": 0,
+          "pan_total": 11
+        },
+        {
+          "input_ns": 733936564607500,
+          "applied_ns": 733936639249100,
+          "handler": {
+            "wall_ms": 0.15009997878223658,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 74.46650008205324,
+            "cpu_ms": 46.875
+          },
+          "input_to_applied_ms": 74.6416,
+          "since_press_ms": 1149.928,
+          "full_total": 0,
+          "pan_total": 12
+        },
+        {
+          "input_ns": 733936656510800,
+          "applied_ns": 733936732415900,
+          "handler": {
+            "wall_ms": 0.09280000813305378,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 75.79070003703237,
+            "cpu_ms": 46.875
+          },
+          "input_to_applied_ms": 75.9051,
+          "since_press_ms": 1243.0948,
+          "full_total": 0,
+          "pan_total": 13
+        },
+        {
+          "input_ns": 733936749330000,
+          "applied_ns": 733936841148500,
+          "handler": {
+            "wall_ms": 0.12140010949224234,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 91.67510003317147,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 91.8185,
+          "since_press_ms": 1351.8274,
+          "full_total": 0,
+          "pan_total": 14
+        },
+        {
+          "input_ns": 733936858070700,
+          "applied_ns": 733936942157200,
+          "handler": {
+            "wall_ms": 0.25129993446171284,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 83.80260004196316,
+            "cpu_ms": 109.375
+          },
+          "input_to_applied_ms": 84.0865,
+          "since_press_ms": 1452.8361,
+          "full_total": 0,
+          "pan_total": 15
+        },
+        {
+          "input_ns": 733936959345100,
+          "applied_ns": 733937031171800,
+          "handler": {
+            "wall_ms": 0.11170003563165665,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 71.69510005041957,
+            "cpu_ms": 46.875
+          },
+          "input_to_applied_ms": 71.8267,
+          "since_press_ms": 1541.8507,
+          "full_total": 0,
+          "pan_total": 16
+        },
+        {
+          "input_ns": 733937048092300,
+          "applied_ns": 733937123634700,
+          "handler": {
+            "wall_ms": 0.2039000391960144,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 75.3145000198856,
+            "cpu_ms": 46.875
+          },
+          "input_to_applied_ms": 75.5424,
+          "since_press_ms": 1634.3136,
+          "full_total": 0,
+          "pan_total": 17
+        },
+        {
+          "input_ns": 733937140497700,
+          "applied_ns": 733937216418100,
+          "handler": {
+            "wall_ms": 0.09840005077421665,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 75.80450002569705,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 75.9204,
+          "since_press_ms": 1727.097,
+          "full_total": 0,
+          "pan_total": 18
+        },
+        {
+          "input_ns": 733937233245700,
+          "applied_ns": 733937304332100,
+          "handler": {
+            "wall_ms": 0.0852999510243535,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 70.98509999923408,
+            "cpu_ms": 62.5
+          },
+          "input_to_applied_ms": 71.0864,
+          "since_press_ms": 1815.011,
+          "full_total": 0,
+          "pan_total": 19
+        },
+        {
+          "input_ns": 733937321854000,
+          "applied_ns": 733937399711900,
+          "handler": {
+            "wall_ms": 0.10079995263367891,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 77.7170000365004,
+            "cpu_ms": 46.875
+          },
+          "input_to_applied_ms": 77.8579,
+          "since_press_ms": 1910.3908,
+          "full_total": 0,
+          "pan_total": 20
+        },
+        {
+          "input_ns": 733937417052900,
+          "applied_ns": 733937538776500,
+          "handler": {
+            "wall_ms": 0.09870005305856466,
+            "cpu_ms": 0.0
+          },
+          "drain": {
+            "wall_ms": 121.5888001024723,
+            "cpu_ms": 93.75
+          },
+          "input_to_applied_ms": 121.7236,
+          "since_press_ms": 2049.4554,
+          "full_total": 0,
+          "pan_total": 21
+        }
+      ],
+      "flush_trace": [
+        {
+          "start_ns": 733935571709900,
+          "dirty": 1024,
+          "end_ns": 733935578518000
+        },
+        {
+          "start_ns": 733935661592900,
+          "dirty": 1024,
+          "end_ns": 733935668566200
+        },
+        {
+          "start_ns": 733935753134900,
+          "dirty": 1024,
+          "end_ns": 733935760368400
+        },
+        {
+          "start_ns": 733935846668900,
+          "dirty": 1024,
+          "end_ns": 733935855826300
+        },
+        {
+          "start_ns": 733935942675800,
+          "dirty": 1024,
+          "end_ns": 733935950790700
+        },
+        {
+          "start_ns": 733936034980000,
+          "dirty": 1024,
+          "end_ns": 733936041243000
+        },
+        {
+          "start_ns": 733936123251600,
+          "dirty": 1024,
+          "end_ns": 733936129541900
+        },
+        {
+          "start_ns": 733936212348800,
+          "dirty": 1024,
+          "end_ns": 733936219961800
+        },
+        {
+          "start_ns": 733936303393300,
+          "dirty": 1024,
+          "end_ns": 733936309612200
+        },
+        {
+          "start_ns": 733936400683300,
+          "dirty": 1024,
+          "end_ns": 733936406433900
+        },
+        {
+          "start_ns": 733936489706500,
+          "dirty": 1024,
+          "end_ns": 733936495647800
+        },
+        {
+          "start_ns": 733936581745600,
+          "dirty": 1024,
+          "end_ns": 733936587929800
+        },
+        {
+          "start_ns": 733936673858100,
+          "dirty": 1024,
+          "end_ns": 733936680605800
+        },
+        {
+          "start_ns": 733936765597700,
+          "dirty": 1024,
+          "end_ns": 733936775443300
+        },
+        {
+          "start_ns": 733936875231600,
+          "dirty": 1024,
+          "end_ns": 733936886370400
+        },
+        {
+          "start_ns": 733936976772300,
+          "dirty": 1024,
+          "end_ns": 733936983061100
+        },
+        {
+          "start_ns": 733937064383300,
+          "dirty": 1024,
+          "end_ns": 733937070545900
+        },
+        {
+          "start_ns": 733937157376600,
+          "dirty": 1024,
+          "end_ns": 733937165298500
+        },
+        {
+          "start_ns": 733937249763100,
+          "dirty": 1024,
+          "end_ns": 733937255195500
+        },
+        {
+          "start_ns": 733937340068000,
+          "dirty": 1024,
+          "end_ns": 733937347307700
+        },
+        {
+          "start_ns": 733937434035700,
+          "dirty": 1024,
+          "end_ns": 733937441494600
+        },
+        {
+          "start_ns": 733937549500700,
+          "dirty": 1025,
+          "end_ns": 733937631849200
+        }
+      ],
+      "press_ns": 733935489321100,
+      "press_return_ns": 733935489484600,
+      "press_drained_ns": 733935537006700,
+      "press": {
+        "wall_ms": 0.15870004426687956,
+        "cpu_ms": 0.0
+      },
+      "press_phases": {
+        "render_flush": 87.124,
+        "candidate_layer": 0.146,
+        "selection_overlay": 0.214,
+        "full_scene": 85.602,
+        "pan_cursor": 0.023,
+        "pan_press": 0.146,
+        "pan_coverage": 1.141,
+        "pan_move": 3.92,
+        "pan_hits": 0.614,
+        "pan_axis": 0.417,
+        "pan": 6.174
+      },
+      "press_drain": {
+        "wall_ms": 47.50649991910905,
+        "cpu_ms": 46.875
+      },
+      "first_ms": 138.6298,
+      "median_ms": 75.38655,
+      "max_ms": 121.7236,
+      "motion_full": 0,
+      "release_full": 1,
+      "release": {
+        "wall_ms": 133.66120005957782,
+        "cpu_ms": 125.0
+      },
+      "native_calls": {
+        "create_line": 0,
+        "create_text": 0,
+        "create_oval": 0,
+        "create_rectangle": 0,
+        "delete": 0,
+        "itemconfigure": 0,
+        "move": 0
+      },
+      "peak_items": 1449,
+      "post_motion_geometry_proof_ms": 10.1117,
+      "native_move_equal": true,
+      "final_scene_equal": true,
+      "final_hits_equal": true,
+      "displayable": true,
+      "mapped": true,
+      "viewable": true
+    }
+  ],
+  "formal_state_equal": true,
+  "callback_errors": []
+}

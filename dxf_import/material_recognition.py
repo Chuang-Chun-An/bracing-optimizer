@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from .models import DXFImportError, DXFImportResult, Strut, Waler
+from .waler_identity import WalerSubjectKey, waler_reference_identity, waler_subject_identity
 from bracing_optimizer.domain.section_width import section_plan_width_mm as _section_plan_width_mm
 
 
@@ -163,10 +164,11 @@ def restore_manual_material_specs_from_debug(
         ):
             continue
         current_members = current.walers if role == "waler" else current.struts
-        by_handles = {
-            tuple(sorted(member.source_handles)): member.id
-            for member in current_members
-        }
+        by_identity: dict[object, list[str]] = {}
+        for member in current_members:
+            identity = (waler_subject_identity(member) if role == "waler"
+                        else tuple(sorted(member.source_handles)))
+            by_identity.setdefault(identity, []).append(member.id)
         for raw in raw_members:
             if not isinstance(raw, Mapping):
                 continue
@@ -175,9 +177,20 @@ def restore_manual_material_specs_from_debug(
             handles = raw.get("source_handles", ())
             if not isinstance(handles, Sequence) or isinstance(handles, (str, bytes)):
                 continue
-            member_id = by_handles.get(tuple(sorted(str(value) for value in handles)))
-            if member_id is None:
+            handles = tuple(sorted(str(value) for value in handles))
+            if role == "waler":
+                subject = raw.get("split_subject")
+                try:
+                    subject = WalerSubjectKey(**subject) if isinstance(subject, Mapping) else None
+                    identity = waler_reference_identity(handles, subject)
+                except (ValueError, TypeError):
+                    continue
+            else:
+                identity = handles
+            matches = by_identity.get(identity, ())
+            if len(matches) != 1:
                 continue
+            member_id = matches[0]
             spec = str(raw.get("material_spec", "") or "").strip()
             if spec and allowed and spec.casefold() not in allowed:
                 continue

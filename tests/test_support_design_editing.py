@@ -20,8 +20,8 @@ from tests.test_project_state_transactions import ProjectStateTransactionFixture
 
 class SupportDesignEditingTests(unittest.TestCase):
     def setUp(self):
-        self.data = ProjectDataModel.new_project(material_specs=[{"Usage": "支撐", "Spec": "甲"},
-                                                               {"Usage": "支撐", "Spec": "乙"}])
+        self.data = ProjectDataModel(support_design_settings=SupportDesignSettings(),
+            material_specs=[{"Usage": "支撐", "Spec": "甲"}, {"Usage": "支撐", "Spec": "乙"}])
         self.data.replace_table("struts", [{"StrutID": "S1"}, {"StrutID": "S2"}])
         self.results = ProjectResultModel()
         self.service = SupportDesignEditing()
@@ -151,7 +151,7 @@ class SupportDesignEditingTests(unittest.TestCase):
 class MainSupportDesignTransactionTests(ProjectStateTransactionFixture):
     def setUp(self):
         self.app = self.build_app()
-        self.app.project_data = ProjectDataModel.new_project()
+        self.app.project_data = ProjectDataModel(support_design_settings=SupportDesignSettings())
         self.app._project_results = ProjectResultModel()
         self.app._ensure_solver_operation_registry = Mock()
         self.registry = self.app._ensure_solver_operation_registry.return_value

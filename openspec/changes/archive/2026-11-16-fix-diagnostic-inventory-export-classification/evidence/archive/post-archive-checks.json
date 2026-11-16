@@ -1,0 +1,48 @@
+{
+  "archive_path": "openspec/changes/archive/2026-11-16-fix-diagnostic-inventory-export-classification",
+  "archive_date": "2026-11-16",
+  "timezone": "Asia/Taipei",
+  "skip_specs_preserved": true,
+  "main_spec_sync": false,
+  "product_delta_created": false,
+  "tasks_complete": 8,
+  "tasks_incomplete": 0,
+  "acceptance_evidence": "A1-A8 complete and all 10 fixture methods retained",
+  "active_change_absent": true,
+  "original_files_preserved": 41,
+  "original_file_hashes_unchanged": true,
+  "protected_workspace_files": 1440,
+  "production_files_unchanged": 201,
+  "tests_paths_unchanged": 254,
+  "main_spec_paths_unchanged": 75,
+  "previous_archive_files_unchanged": 860,
+  "catalogue_unchanged": true,
+  "authorized_modified_files": [
+    "docs/DEVELOPMENT_HISTORY.md"
+  ],
+  "unexpected_changes": [],
+  "unexpected_new_files": [],
+  "history_only_one_managed_entry_added": true,
+  "broken_document_links": [],
+  "tests_rerun_during_archive": false,
+  "regression": {
+    "passed": 259,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "inventory": 106,
+  "catalogue": 106,
+  "extra": 0,
+  "missing": 0,
+  "classification_overlap": 0,
+  "baseline_scope": "verified maintenance archive with no unexpected changes; pre-existing user workspace changes preserved",
+  "archived_tasks_validation": {
+    "items": 122,
+    "passed": 122,
+    "failed": 0
+  },
+  "target_archive_valid": true,
+  "change_strict_before_archive": "PASS",
+  "baseline_established": true
+}

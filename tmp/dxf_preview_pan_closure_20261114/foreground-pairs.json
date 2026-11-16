@@ -1,0 +1,290 @@
+[
+  {
+    "case": "test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_displayable_preview_matrix",
+    "state": "visible",
+    "action": "mouse",
+    "before": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "after": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "same": true
+  },
+  {
+    "case": "test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_displayable_preview_matrix",
+    "state": "visible",
+    "action": "keyboard",
+    "before": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "after": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "same": true
+  },
+  {
+    "case": "test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_displayable_preview_matrix",
+    "state": "visible",
+    "action": "unresolved",
+    "before": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "after": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "same": true
+  },
+  {
+    "case": "test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_displayable_preview_matrix",
+    "state": "visible",
+    "action": "excluded",
+    "before": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "after": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "same": true
+  },
+  {
+    "case": "test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_iconified_preview_matrix",
+    "state": "iconic",
+    "action": "mouse",
+    "before": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "after": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "same": true
+  },
+  {
+    "case": "test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_iconified_preview_matrix",
+    "state": "iconic",
+    "action": "keyboard",
+    "before": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "after": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "same": true
+  },
+  {
+    "case": "test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_iconified_preview_matrix",
+    "state": "iconic",
+    "action": "unresolved",
+    "before": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "after": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "same": true
+  },
+  {
+    "case": "test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_iconified_preview_matrix",
+    "state": "iconic",
+    "action": "excluded",
+    "before": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "after": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "same": true
+  },
+  {
+    "case": "test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_not_created_preview_matrix",
+    "state": "not-created",
+    "action": "mouse",
+    "before": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "after": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "same": true
+  },
+  {
+    "case": "test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_not_created_preview_matrix",
+    "state": "not-created",
+    "action": "keyboard",
+    "before": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "after": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "same": true
+  },
+  {
+    "case": "test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_not_created_preview_matrix",
+    "state": "not-created",
+    "action": "unresolved",
+    "before": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "after": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "same": true
+  },
+  {
+    "case": "test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_not_created_preview_matrix",
+    "state": "not-created",
+    "action": "excluded",
+    "before": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "after": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "same": true
+  },
+  {
+    "case": "test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_withdrawn_preview_matrix",
+    "state": "withdrawn",
+    "action": "mouse",
+    "before": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "after": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "same": true
+  },
+  {
+    "case": "test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_withdrawn_preview_matrix",
+    "state": "withdrawn",
+    "action": "keyboard",
+    "before": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "after": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "same": true
+  },
+  {
+    "case": "test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_withdrawn_preview_matrix",
+    "state": "withdrawn",
+    "action": "unresolved",
+    "before": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "after": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "same": true
+  },
+  {
+    "case": "test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_withdrawn_preview_matrix",
+    "state": "withdrawn",
+    "action": "excluded",
+    "before": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "after": {
+      "hwnd": 7211700,
+      "pid": 17392,
+      "thread": 26956,
+      "test_process": false
+    },
+    "same": true
+  }
+]

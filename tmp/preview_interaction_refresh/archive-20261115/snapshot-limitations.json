@@ -1,0 +1,21 @@
+{
+  "missing": [
+    ".archify/architecture-a2-component-20261025-193631/source-snapshot/",
+    ".archify/architecture-bracing-optimizer-20261014-161831/source-snapshot/",
+    ".archify/architecture-system-overview-20261025-102121/source-snapshot/",
+    ".archify/workflow-dxf-review-20261016-225131/source-snapshot/",
+    ".archify/workflow-source-elevation-20261019-145210/source-snapshot/",
+    "openspec/changes/add-support-design-zones-and-forms/.openspec.yaml",
+    "openspec/changes/add-support-design-zones-and-forms/design.md",
+    "openspec/changes/add-support-design-zones-and-forms/proposal.md",
+    "openspec/changes/add-support-design-zones-and-forms/specs/engineering-input-change-impact/spec.md",
+    "openspec/changes/add-support-design-zones-and-forms/specs/main-project-validation/spec.md",
+    "openspec/changes/add-support-design-zones-and-forms/specs/partial-result-lifecycle/spec.md",
+    "openspec/changes/add-support-design-zones-and-forms/specs/project-schema-compatibility/spec.md",
+    "openspec/changes/add-support-design-zones-and-forms/specs/support-design-zone-settings/spec.md",
+    "openspec/changes/add-support-design-zones-and-forms/tasks.md"
+  ],
+  "unreadable": [
+    "tmp/tmpejvmfhej/review.dxf"
+  ]
+}

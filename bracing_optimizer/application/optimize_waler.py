@@ -121,6 +121,8 @@ class OptimizeWaler:
     ) -> OptimizeWalerResult:
         """Execute synchronously and return solutions, diagnostics, and config."""
 
+        if request.input.shared_layout_group:
+            raise ValueError("此圍令屬於共同配置組，必須使用完整雙圍令 context 求解。")
         if is_rc_waler_material(request.input.material_spec):
             raise WalerOptimizationExcludedError(
                 f"圍令 {request.input.waler_id} 為 RC，不進行材料配置最佳化。"

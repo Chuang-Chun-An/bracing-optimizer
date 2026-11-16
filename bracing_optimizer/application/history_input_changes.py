@@ -51,8 +51,14 @@ def rename_history(history: ResultHistory, table: str, old: str, new: str, befor
         record = records[key]
         value["member_id"] = ref(value["member_id"], record.member_kind)
         calculation = value["calculation"]
+        shared_link = calculation.pop("shared_layout_candidate", None)
         plan_meta = calculation.pop("waler_plan", None)
         value["calculation"] = transfer(calculation, record.member_kind)
+        if shared_link is not None:
+            from .waler_shared_link import validate_waler_shared_link
+            shared_link = validate_waler_shared_link(shared_link)
+            shared_link["member_ids"] = [ref(identifier, "waler") for identifier in shared_link["member_ids"]]
+            value["calculation"]["shared_layout_candidate"] = shared_link
         if plan_meta is not None:
             value["calculation"]["waler_plan"] = transfer(plan_meta, "waler", "selected_plan")
     for batch in data["batches"].values():
@@ -80,7 +86,7 @@ def rename_history(history: ResultHistory, table: str, old: str, new: str, befor
             entry["member_id"] = ref(entry["member_id"], entry["member_kind"])
     # Application-only member_id facts currently occur in Waler tail/RC issues;
     # Support core issues use explicit support_id and boundary member fields.
-    combination["issues"] = [issues([issue], "waler" if issue["code"].startswith(("invalid_actual_", "rc_configuration_")) else "support")[0]
+    combination["issues"] = [issues([issue], "waler" if issue["code"].startswith(("invalid_actual_", "rc_configuration_", "waler_shared_")) else "support")[0]
                              for issue in combination["issues"]]
     for scope in combination.get("scopes", []):
         scope["missing_members"] = [ref(identifier, "support") for identifier in scope["missing_members"]]

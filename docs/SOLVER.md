@@ -55,7 +55,7 @@ flowchart LR
 
 此圖表示資料流，不表示 `SolverInputBuilder` 主動執行最佳化。
 
-公開 builders 取得計算輸入前，會共用 `ProjectDataValidator` 的全案 gate：正式 Waler／Strut／Brace 必須有有效整數 mm 高程，指定關係須同高程且符合原幾何規則，不得有同高程 duplicate。單支重算、人工重算、cache 使用與新結果採用前也檢查目前全案資料。Application 先重建有來源的 DXF 托梁／角撐 contribution；舊未附來源的輔助 scalar 仍直接使用原值。Zoning 可混合高程，共用布局兩支則須同高程。高程只決定工程輸入資格，不修改 Algorithms 評分、權重、候選數、Beam Width、Seed 或搜尋階段。
+公開 builders 取得計算輸入前，會共用 `ProjectDataValidator` 的全案 gate：正式 Waler／Strut／Brace 必須有有效整數 mm 高程，指定關係須同高程且符合原幾何規則，不得有同高程 duplicate。單支重算、人工重算、cache 使用與新結果採用前也檢查目前全案資料。Application 先重建有來源的 DXF 托梁／角撐 contribution；舊未附來源的輔助 scalar 仍直接使用原值。legacy／設定 v1 的 Zoning 可混合高程；設定 v2 由分區解析共同高程，托梁獨立解析。v2 共用布局兩支必須屬同一有效非空分區，即使不同區同高程仍不合格。支撐操作 readiness 也檢查本次端點 Waler 的相符型式，不把未選型式猜成鋼材。高程只決定工程輸入資格，不修改 Algorithms 評分、權重、候選數、Beam Width、Seed 或搜尋階段。
 
 主要 Solver 分為三條流程：
 
@@ -635,6 +635,10 @@ Waler 標準鋼材料長目前以 500 mm 為級距。每個 segment 必須使用
 
 Solver 使用此材料規格所形成的離散位置建立搜尋空間。這是「由標準材料級距衍生的搜尋離散化」，不是獨立的 joint-position hard constraint，也不是任意搜尋 tuning。
 
+Domain `waler_constraints` 共用已資格化 station／角撐偏移組合、`WALER_JOINT_CLEARANCE_MM` 與 clearance predicate。
+Builder 與 DXF Review 切割各自保有原連接／高程資格；`wales.Config` 引用同一 300 mm 預設，evaluator 傳入 cfg 自訂值，
+仍每個 joint 最多產生一個 clearance issue，不改 score、候選、搜尋或材料政策。
+
 ### 8.2 Steel target 與尾端解析
 
 搜尋 Waler segmentation 前，Solver 保留既有 500 mm candidate endpoint：
@@ -823,7 +827,7 @@ DEEP 完成後即停止；即使結果仍未穩定，也不再擴大搜尋。
 
 - `SINGLE_TOP_5` 是預設值。每個已執行 stage 最多輸出 5 個 local candidates；跨
   stage 合併後最終仍最多保留 5 個。
-- `GLOBAL_FINAL_POPULATION` 只由 Global Waler orchestration 明確選用。每個已執行
+- `GLOBAL_FINAL_POPULATION` 由 Global Waler 或雙圍令 orchestration 明確選用。每個已執行
   stage 會保留該 stage **最終 population** 中所有合法、完整 solution-signature
   unique candidates；GA 過程中較早世代已被淘汰的方案不會保留。跨 stage 合併不套用
   固定 Top N。
@@ -836,6 +840,14 @@ joints、canonical `tail_adjustment` 與 Gap。相同 signature
 Single Waler runtime cache key 以 `waler_forbidden_point_precision_v3` 作為 schema marker，隔離舊有損禁接點鍵與舊 adjustment 結果。禁接點以驗證後原數值排序 tuple 辨識，不再 `int(point)`；5700 與 5700.4 不同鍵，5700 與 5700.0 為同值。其他既有幾何、材料、ratio 與搜尋 policy token components 不變；原有 clear-cache、operation eligibility 與 stale 保護維持。這不提升 Project persistence schema，也不增加其他材料／庫存 key context。
 
 ---
+
+### 8.12 雙圍令候選協調
+
+Application 的 `waler_group_contract` 從目前正式 rows 與 `WalerConnectionFacts` 檢查完整組合資格；`build_waler_pair_input` 凍結兩支 own inputs、方向、端點、規格及關係。`OptimizeWalerPair` 以有連接者為候選基準；兩側無連接時用 nominal length 較短者，等價時依穩定 ID 包裝，不藉此改方向。
+
+基準支委派原 `OptimizeWaler`，使用既有 `GLOBAL_FINAL_POPULATION`，所有已保留 ordered candidates 分別送入兩支原 `evaluate_waler_plan`。各自 forbidden points、required length、allocation 與 score 不變；兩支都合法且 canonical tail 一致才保留。Single 在共同評估後最多顯示五案，不先截斷單支 Top 5。未找到只表示本輪未找到共同合法方案，不證明無解；原 stages、seeds、budget、retention 數值與 scoring 不變。
+
+各支從目前正式 Start 累加相同 Steel／local joints，尾塊在各自 End 側，其後為 own Gap；縱向起點錯開不搬動 geometry、不新增錯開門檻。沒有 persisted pair frame 或共同世界 station origin。Single cache 包含兩支完整 snapshot，伙伴條件或 Main 正式方向修改會使舊候選失效。
 
 ## 9. Waler Scoring
 
@@ -885,6 +897,17 @@ score
 ---
 
 ## 10. Global Waler Solver
+
+批次入口依正式設定模式分流：統一設定 v2 一次單選一個 DesignZone，只搜尋該區正式
+`waler` 歸屬中的 eligible non-RC 圍令；未轉換舊模式維持全部圍令。分區由共用設定
+resolver 解析，不從連接支撐、材料、同高程或 DXF 層別推算。Application 的 scoped
+builder 保留完整 Project 工程關係，只限定建立哪些圍令輸入，因此區外有效連接的
+禁接點仍保留。既有全案基本工程 gate 不縮小，準備檢查才限定本次集合。
+
+分區 counts、短／中／長比例與既有 Exact DP objective 僅累計本次參與者，不納入
+區外已選成果。比例仍是偏好，不是工程硬限制；候選保留、排序及搜尋 policy 不變，
+單區恰一支也沿用 Global profile。雙圍令必須整組在本次集合內，跨區不得偷加 partner
+或拆開求解。各支仍讀原庫存 snapshot，不新增區內／跨區共享扣除。
 
 ### 10.1 Local candidate generation
 
@@ -1002,8 +1025,7 @@ Global Waler Solver 目前沒有 shared inventory depletion。
 - Global selection 不會在選完 W1 後，扣除庫存再計算 W2。
 - 全場組合可能重複使用同一份庫存可用量假設。
 
-Exact DP 仍依既有 `waler_order` 一支一支擴展 candidate group，state、duplicate-state
-merge 與最終 objective ordering 均未因候選池擴大而改變。
+未分組 Exact DP 仍依既有 `waler_order` 逐支擴展。雙圍令先建立完整共同候選，再以 `SharedWalerCandidateOptions` 作不可拆單位，完成整組 material-signature merge 後擴展；counts、regret 與 changed count 加總兩個實體，rank path 保留原 physical `waler_order`。state、duplicate-state merge 與最終 lexicographic objective 順序不變，不逐支混搭，也不額外乘二。
 
 Diagnostics 會記錄：
 
@@ -1079,6 +1101,8 @@ shared_inventory_optimized = false
 - Global Waler local regret。
 
 ---
+
+雙圍令 Editor 由 `double_waler_editing` 對同批次、同 link 的兩筆歷史建立共同 draft 與 stale baseline；各支依自己的當前 inputs 呼叫原重算流程。確認原子覆寫兩筆、保留 plan／batch／選用，不增批次；可處理 invalid draft 仍可保存並標未通過，但不能繞過正式混向或不完整 group gate。取消、no-op 或伙伴 stale 都不提交。完整結果驗證只檢查原 pieces，發現舊兩支不一致時報錯，不改排或猜配。
 
 ## 12. Solver Models
 

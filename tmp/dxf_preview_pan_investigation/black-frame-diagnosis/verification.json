@@ -1,0 +1,60 @@
+{
+  "scope": "D9 diagnosis complete; current capture route still rejected",
+  "tasks": {
+    "complete": 38,
+    "total": 45
+  },
+  "product_unchanged": {
+    "dxf_import/dialog.py": "37e4c996fa53d71396dedf56e0ac0456f9198f4245f155e7fcc22d6efa01e61e",
+    "dxf_import/preview.py": "c27dccd261224189be6a340f060e72f4d534f6e8040056ddca31107711e4c6b1",
+    "dxf_import/preview_pan.py": "b4d010c2875861f3ed09bf4484c3e02344992a8e6473aaa8129a9595161ca44b"
+  },
+  "failed_prototype_unchanged": "cc9ff22ef1482b05e2c1ad1e88351113a4f58d2f5a4f341c41782afdffe79444",
+  "syntax_checked": [
+    "investigate_dxf_preview_capture.py",
+    "trace_dxf_preview_capture_fixture.py",
+    "check_dxf_capture_rejection.py"
+  ],
+  "local_links_checked": 186,
+  "diagnostic_report_cannot_enable_image_timing": true,
+  "timing_denial": "Image timing blocked: pixel/hit/fallback gates must pass for this exact prototype source",
+  "tool_hashes": {
+    "investigate_dxf_preview_capture.py": "9b3f9d169a4f07f181dcc2ac6ad75bd50d23d4e1e8e54e08b9af83883ff23aa2",
+    "trace_dxf_preview_capture_fixture.py": "792cadc60741547055b218dc99d4a094652c6895de277c063e7ad1c2fffa28e9",
+    "check_dxf_capture_rejection.py": "7a0014c78899a726e4bac956098e73accfd8eba895230fef1eeba892d235b0cc"
+  },
+  "raw_manifest": [
+    {
+      "path": "confirmed-1\\diagnosis.json",
+      "sha256": "00017a659d0c5e5549c38674433d03e2a715a04c63010a688563a0cea69a9855"
+    },
+    {
+      "path": "confirmed-2\\diagnosis.json",
+      "sha256": "8b94d73bba5a85c5417e552533121ffd8fa8d4c454fbe4e449a1bc6421cb8ad4"
+    },
+    {
+      "path": "confirmed-3\\diagnosis.json",
+      "sha256": "c05929666ef0d1997fd5af7a64490e531f9239e6968df03139000526bcd274a7"
+    },
+    {
+      "path": "fixture-none\\fixture-diagnosis.json",
+      "sha256": "1afcd4d1100c916d79150899d4004ae973c95bf5f05ab4fb5a8484c92e6c3f56"
+    },
+    {
+      "path": "fixture-warm-dwm\\fixture-diagnosis.json",
+      "sha256": "768377308cac53633316cbf1e61a85b0b57b79fa3d94c72a86e07e9b5e8cf094"
+    },
+    {
+      "path": "fixture-postflush\\fixture-diagnosis.json",
+      "sha256": "1af4eef36117010e26902df003d3747b924a92cb3ce554ab42d25d636e9cc6f9"
+    },
+    {
+      "path": "fixture-warm-postflush\\fixture-diagnosis.json",
+      "sha256": "2971945d5426b0837496db8276252a33419b58f916ccf10b7b36cd96722bc95c"
+    },
+    {
+      "path": "rejection.json",
+      "sha256": "ca706a204b601d74a07f4c771ebe342880f3f26293c7c0809dd4428cc03809e8"
+    }
+  ]
+}

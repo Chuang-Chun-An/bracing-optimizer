@@ -2,18 +2,19 @@
 
 ## 閱讀導航
 
-### 必讀
+### P0 現在必讀
 
+- 「Repair overlay 必須與目前工具狀態一致」：確認 current draft、重建與 native／scene 清理契約。
 - 「只讓明確的雙候選中間柱進入修補」：確認哪些 Column 可進入人工修補。
 - 「人工選擇決定各支撐的禁止點」與「有效人工決策解除原關聯歧義」：確認單選、雙選及警告處理。
 - 「採用與撤銷必須可預覽且原子提交」：確認預覽、採用、撤銷與失效行為。
 
-### 條件式閱讀
+### P1 實作前閱讀
 
 - 修改 Review 重建／保存時，閱讀「人工決策須安全重建與續作」。
 - 修改雙路支撐或 diagnostics 時，閱讀「修補不得改變一般關聯與雙路資格」。
 
-### 可先跳過
+### P2 需要時再讀
 
 - Solver 搜尋與 Jack spacing、角撐修補幾何模板、Waler contact-face recognition 不屬於本 capability。
 
@@ -247,3 +248,34 @@ Workflow 成功重新驗證並原子提交一筆有效的人工 Column associati
 - **WHEN** 柱的兩支 Struts 另有 `pending_waler` 雙路候選，且本工具選擇兩支作為柱禁止點
 - **THEN** 兩支各自 SHALL 取得人工確認的 Column station
 - **AND** `pending_waler` pair MUST NOT 因該柱關聯變成 accepted 或 `SharedLayoutGroup`
+
+### Requirement: Repair overlay 必須與目前工具狀態一致
+
+Column repair tool 仍 active、current draft／plan 有有效 overlay 且 Preview 可顯示時，FULL_SCENE、Canvas replacement 或合法 Preview rebuild 完成後 SHALL 顯示與目前工具及使用者選項一致的 overlay。清除 SHALL 同步移除 Canvas native items、PreviewScene 對應 registration／reverse indexes 與 runtime item references，且 SHALL 可安全重複呼叫。此為 Presentation Implementation Detail；rebuild／clear MUST NOT 改變工具草稿、提交或取消修補、改正式 geometry、dirty、selection、Review state 或建立新工程 identity。
+
+#### Scenario: 修改選項後完整重建
+
+- **WHEN** 使用者啟動修補、把選項從初始值改為另一支或兩支，接著發生 FULL_SCENE
+- **THEN** SHALL 恢復目前草稿所選的提示，MUST NOT 從初始／default plan 覆蓋當前選項
+- **AND** 原 plan 與正式 Review state SHALL 保持不變
+
+#### Scenario: 清除同步刪除索引
+
+- **WHEN** overlay 重畫、清除或原 native items 已被刪除後再次 clear
+- **THEN** 該 overlay 的 native IDs、scene registration／reverse indexes 與 runtime references SHALL 全部移除，MUST NOT 刪除無關工具的 overlay
+
+#### Scenario: 更換畫布
+
+- **WHEN** 工具仍 active 且更換 Preview Canvas
+- **THEN** 舊畫布 references SHALL 清除，可顯示的新畫布 SHALL 依目前選項重建提示，且 MUST NOT 使用已刪除的舊 ID
+
+#### Scenario: 隱藏再次開啟及銷毀
+
+- **WHEN** Preview hide／unmap、reopen 或 destroy
+- **THEN** hide／destroy SHALL 清除 runtime 圖面及索引，hidden Preview MUST NOT 建立 overlay
+- **AND** reopen 可顯示時若工具仍 active SHALL 恢復目前選項；已關閉工具 MUST NOT 因重繪復活
+
+#### Scenario: 採用取消與撤銷
+
+- **WHEN** 使用者取消、關閉工具、成功採用或撤銷修補
+- **THEN** overlay 與 references SHALL 清除；只有原 Workflow 明確採用／撤銷入口可改正式資料，單純重建 MUST NOT 觸發這些入口

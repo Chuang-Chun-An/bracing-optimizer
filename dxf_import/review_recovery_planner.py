@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import copy
+from dataclasses import replace
+
 import math
 from collections import defaultdict
 from pathlib import Path
@@ -358,6 +361,8 @@ class ReviewRecoveryPlanner:
                 )
                 if handles:
                     identities.add(canonical_source_identity(role, handles))
+                    if role == "waler" and getattr(member, "split_subject", None) is not None:
+                        identities.add(member.split_subject.identity)
         return identities
 
     @classmethod
@@ -368,6 +373,9 @@ class ReviewRecoveryPlanner:
         matches: Sequence[Any],
     ) -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
         identity_map = critical_member_identity_map(matches)
+        child_map = {match.saved_waler_subject.identity: match.candidate_waler_subject.identity
+                     for match in matches if getattr(match, "saved_waler_subject", None) is not None
+                     and getattr(match, "candidate_waler_subject", None) is not None}
         candidate_identities = cls._candidate_member_identities(candidate_result)
         rebound: dict[str, str] = {}
         provenance: dict[str, tuple[str, str]] = {}
@@ -377,7 +385,7 @@ class ReviewRecoveryPlanner:
         ).items():
             role = old_identity.partition(":")[0]
             handles = identity_map.get(old_identity)
-            new_identity = (
+            new_identity = child_map.get(old_identity) or (
                 canonical_source_identity(role, handles)
                 if handles is not None
                 else (old_identity if old_identity in candidate_identities else "")
@@ -547,6 +555,27 @@ class ReviewRecoveryPlanner:
                     ),
                 )
 
+            from .double_waler_models import DoubleWalerState
+            from .double_waler_recovery import match_double_waler_sources
+            saved_double = DoubleWalerState.from_dict(saved_state.get("double_waler_state"))
+            current_double = getattr(candidate_result, "double_waler_state", DoubleWalerState())
+            double_matching = match_double_waler_sources(saved_double, current_double,
+                geometry_tolerance_mm=self.geometry_tolerance_mm, ambiguity_tolerance_mm=self.ambiguity_tolerance_mm)
+            if double_matching.unmatched:
+                entries.extend(RecoverySummaryEntry(RecoveryCategory.REQUIRES_REVIEW, "double_waler",
+                    assembly, "DOUBLE_WALER_SOURCE_REQUIRES_REVIEW",
+                    "雙圍令 parent 與兩個子構件無法唯一對應；保留原配對／解除意圖，請檢查來源。")
+                    for assembly in double_matching.unmatched)
+                return ReviewRecoveryResult(ReviewRecoveryStatus.INCOMPATIBLE_SOURCE, None,
+                                             RecoverySummary(tuple(entries)), ("雙圍令來源需要重新確認。",))
+            if saved_double.members or current_double.members:
+                recovered_double = double_matching.recovered_state(saved_double, current_double)
+                workflow.world_result = replace(candidate_result, double_waler_state=recovered_double)
+                workflow._saved_double_waler_state = recovered_double
+            entries.extend(RecoverySummaryEntry(RecoveryCategory.PRESERVED, "double_waler", old,
+                "DOUBLE_WALER_SOURCE_MATCHED", "雙圍令來源及兩個子構件已一對一對應；解除意圖保留，工程線重新驗證。")
+                for old, _new in double_matching.assemblies)
+
             exclusions, exclusion_entries = self._recover_exclusions(
                 saved_state,
                 candidate_result,
@@ -685,6 +714,20 @@ class ReviewRecoveryPlanner:
                 )
             )
             entries.extend(double_entries)
+            from .support_pairing import manual_double_support_from_review_state
+            manual_pairs = manual_double_support_from_review_state(saved_state)
+            for definition in manual_pairs.definitions:
+                entries.append(RecoverySummaryEntry(
+                    RecoveryCategory.REQUIRES_REVIEW, "manual_double_support_pair",
+                    " / ".join("、".join(source) for source in definition.identity),
+                    "MANUAL_DOUBLE_SUPPORT_CHANGED_SOURCE",
+                    "DXF 內容已變更；原人工配對僅供檢視，請在新內容人工新增重建。",
+                ))
+            for reason in manual_pairs.errors:
+                entries.append(RecoverySummaryEntry(
+                    RecoveryCategory.REQUIRES_REVIEW, "manual_double_support_pair",
+                    "人工雙路支撐保存資料", "MANUAL_DOUBLE_SUPPORT_DATA_INVALID", reason,
+                ))
             rebound_confirmations, confirmation_provenance = (
                 self._rebind_confirmations(
                     saved_state,
@@ -699,6 +742,10 @@ class ReviewRecoveryPlanner:
                 double_support_decisions=double_decisions,
                 review_confirmations=rebound_confirmations,
                 manual_replay_report=manual_report,
+            )
+            workflow.manual_double_support_requires_review = copy.deepcopy(
+                saved_state.get("manual_double_support_pairs",
+                                saved_state.get("manual_double_support_pairs_requires_review"))
             )
             for old_identity, (new_identity, signature) in (
                 confirmation_provenance.items()
@@ -752,18 +799,36 @@ class ReviewRecoveryPlanner:
                         "ELEVATION_DISABLED" if disabled else "ELEVATION_REVIEW_REQUIRED",
                         "舊高程未移轉；來源無法唯一定位。" if disabled else "來源內容改變，請明確重設高程。",
                     ))
+            if "waler_splits" in saved_state:
+                from .waler_split_state import WalerSplitState
+                from .waler_split_recovery import quarantine_waler_splits
+                splits = quarantine_waler_splits(WalerSplitState.from_dict(saved_state["waler_splits"]), final_matching.matches)
+                workflow.waler_splits = splits
+                workflow.world_result = replace(workflow.world_result, waler_splits=splits)
+                for operation in splits.operations:
+                    entries.append(RecoverySummaryEntry(
+                        RecoveryCategory.REQUIRES_REVIEW if operation.status == "requires_review" else RecoveryCategory.DISABLED,
+                        "waler_split", operation.operation_id, "WALER_SPLIT_SOURCE_CHANGED", operation.reason))
             summary = RecoverySummary(tuple(entries))
             recovered_state = workflow.serialize_review_state(
                 layer_roles=safe_roles,
                 import_mode=import_mode,
             )
+            if workflow.manual_double_support_requires_review is not None:
+                recovered_state["manual_double_support_pairs_requires_review"] = copy.deepcopy(
+                    workflow.manual_double_support_requires_review)
             if "support_design_settings" in saved_state:
                 from .design_zones import review_design_from_data, rebind_review_design
                 from .source_exclusion import canonical_source_identity
                 saved_design = review_design_from_data(saved_state["support_design_settings"])
                 identity_map = critical_member_identity_map(final_matching.matches)
-                source_mapping = {source: canonical_source_identity("strut", handles)
-                    for source, handles in identity_map.items() if source.startswith("strut:")}
+                from bracing_optimizer.domain.member_design import MemberDesignSettings
+                if isinstance(saved_design.settings, MemberDesignSettings):
+                    from .design_zones import recovery_design_source_mapping
+                    source_mapping = recovery_design_source_mapping(saved_design.settings, identity_map, workflow.world_result)
+                else:
+                    source_mapping = {source: canonical_source_identity("strut", handles)
+                        for source, handles in identity_map.items() if source.startswith("strut:")}
                 recovered_state["support_design_settings"] = rebind_review_design(saved_design, source_mapping).to_data()
             stage = ReviewRecoveryStage(
                 path,

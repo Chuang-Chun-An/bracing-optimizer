@@ -3,7 +3,7 @@
 ## 閱讀導航
 
 - **P0 現在必讀**：本檔 Purpose 與 「圍令編輯使用隔離的暫存草稿」、「只有確認才提交圍令修改」，確認此功能的主要行為。
-- **P1 實作前閱讀**：本檔與修改範圍直接相關的 Requirement 及其 Scenario；成果保存與驗證另見 [成果格式](../project-schema-compatibility/spec.md) 與 [結果驗證](../result-validation/spec.md)。
+- **P1 實作前閱讀**：本檔與修改範圍直接相關的 Requirement 及其 Scenario；成果保存與驗證另見 [成果格式](../project-schema-compatibility/spec.md) 與 [結果驗證](../result-validation/spec.md)。 雙圍令分支另讀[雙圍令主規格](../double-waler-shared-layout/spec.md)。
 - **P2 需要時再讀**：[封存設計](../../changes/archive/2026-10-24-unify-result-history-and-validation/design.md) 與 [驗證紀錄](../../changes/archive/2026-10-24-unify-result-history-and-validation/verification.md)；可先跳過與本次修改無關的情境。
 
 ## Purpose
@@ -25,6 +25,8 @@ Waler Editor SHALL 以開啟時的 committed Waler result 建立 session draft�
 - **THEN** 系統不修改任何正式 result state 或 dirty metadata
 
 ### Requirement: 只有確認才提交圍令修改
+
+有效雙圍令 Editor SHALL 以兩支共同排列為一份 draft／target baseline；相同 ordered segments／local joints 從各自目前正式對應起端累加，各自使用 own forbidden points／length 及 Gap，tail adjustment 位於兩支對應尾側。確認以各自 context 重驗後原子覆寫兩支原方案，保留 plan／batch identities、選用及歷史數。Main 正式方向或對應端改變 SHALL 使舊 baseline stale，不鏡射舊結果；當前混向須先修正方向，不能以可保存 invalid draft 繞過 group gate。未分組依以下原契約；伙伴 context 或方案對應失配拒絕半組更新。可處理 invalid draft 仍按原政策保存，不宣稱共同合法。
 
 只有確認目前完整 ordered segments 且以目前工程 context staging 成功、通過 target-scoped stale、相對所編輯方案有實際差異時，SHALL 原子覆寫該方案、保留 plan／batch identity、標人工修改、更新原有時間／dirty／保存投影，不新增歷史或批次。原有勾選保持，其他方案不變。人工編輯明確改配置時可沿原尾端 resolver 產生新完整排列；完整結果驗證則不得偷偷改排列。Editor 的當前單支 draft 評估仍保留，正式組合標待驗證且不自動重驗。可 staging 的 invalid draft 仍可確認保存；無差異 no-op、取消、當下解析失敗或 stale 不得提交先前草稿。
 
@@ -59,6 +61,10 @@ Waler Editor SHALL 以開啟時的 committed Waler result 建立 session draft�
 #### Scenario: 無關結果或非語意 metadata 改變
 - **WHEN** 其他 Waler result、visibility、calculated time或可由 staging重建的衍生欄位在 Editor開啟後改變，但同一 target的 editable configuration與必要 recalculation context仍與 baseline一致
 - **THEN** SHALL 不只因無關方案／visibility／時間變化判 stale，合併保留無關較新 state。
+
+#### Scenario: 雙圍令限定行為
+- **WHEN** 共同材料順序修改且兩支 staging 成功
+- **THEN** 確認 SHALL 一次覆寫兩支、Gap 依各自 context；伙伴歷史對應不唯一時明示拒絕，不依時間／相似排列猜配
 
 ### Requirement: 取消與視窗關閉捨棄圍令草稿
 

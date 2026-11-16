@@ -17,7 +17,7 @@
 
 ### Requirement: 圍令用途必須區分同一支撐層內的兩組
 
-DXF 圖層用途選單 SHALL 提供「圍令（第一層）」及「圍令（第二層）」，並以第一層接續原本的「圍令」用途。每個來源圖層 SHALL 只有一個指定用途；同一組 SHALL 允許指定多個圖層。兩組都 SHALL 表示 Waler 工程構件，且組別 MUST NOT 表示 RC／鋼材、開挖支撐樓層、數值高程或既定的連接對象。
+DXF 圖層用途選單 SHALL 提供「圍令（第一層）」及「圍令（第二層）」，並以第一層接續原本的「圍令」用途。每個來源圖層 SHALL 只有一個指定用途；同一組 SHALL 允許指定多個圖層。兩組都 SHALL 表示 Waler 工程構件，且組別 MUST NOT 表示 RC／鋼材、開挖支撐樓層或既定連接對象。只有全新 v2 DXF 初始化 SHALL 按明確用途，給第一層 0 mm、第二層 100 mm；初始化後有效高程完全由使用者的分區設定決定，不永久鎖定組別與高程。
 
 使用者 SHALL 能只指定第一層、只指定第二層或同時指定兩組。原有「需要圍令來源」的檢查 SHALL 使用兩組的聯集，MUST NOT 因第一層空白而拒絕已指定第二層的輸入。其他既有必要角色與完成條件 SHALL 保持不變。
 
@@ -36,15 +36,19 @@ DXF 圖層用途選單 SHALL 提供「圍令（第一層）」及「圍令（第
 - **THEN** 兩者 SHALL 同屬第二層，並各自保持來源追溯
 - **AND** 系統 MUST NOT 由圖層數量推導第三組或新的高程
 
+#### Scenario: 第二層初值與後續改派
+- **WHEN** 新 v2 第二層圍令先取得 100 mm，使用者之後將其改派至 0 mm 或 -3500 mm 的分區並重辨識
+- **THEN** SHALL 保留新分區高程，仍屬第二層來源，不自動補回 100 或因來源用途禁止連接
+
 ### Requirement: 兩組必須共用既有辨識與材料規則
 
-兩組 SHALL 使用既有一般 Waler 與 HATCH Waler 的對應辨識流程、完整來源範圍、寬度與 contact-face 語意。相同來源在第一層或第二層辨識時，除了組別及其顯示投影外，其來源幾何、材料自動判定與同一工程 context 下的辨識結果 SHALL 等價。既有來源專屬寬度限制、容差、拓撲補足與 blocking 行為 MUST NOT 因組別變更而放寬或收緊。
+兩組 SHALL 使用既有一般 Waler 與 HATCH Waler 的對應辨識流程、完整來源範圍、寬度與 contact-face 語意。相同來源在第一層或第二層辨識時，除了組別及其顯示投影外，其來源幾何、來源材料判讀與同一工程 context 下的辨識結果 SHALL 等價。全新 v2 的 0／100 初始值只影響正式高程資格，不修改幾何門檻。既有來源專屬寬度限制、容差、拓撲補足與 blocking 行為 MUST NOT 因組別變更而放寬或收緊。
 
-有效 HATCH SHALL 在任一組自動判定為 RC，並優先於自動寬度材料配對；非 HATCH SHALL 沿用既有材料判定。使用者 SHALL 可在既有 STEP4 材料操作中覆寫任一組的自動結果，且其保存與重播 SHALL 沿用既有驗證契約。系統 MUST NOT 依組別設定材料、鎖定材料或限制 Strut／Brace 的材料連接種類。
+有效 HATCH SHALL 在任一組的來源材料判讀中判定為 RC，並優先於來源寬度材料配對；非 HATCH SHALL 沿用既有來源材料判讀。legacy／v1 SHALL 保留原 STEP4 材料修改及保存重播。v2 的實際設計材料 SHALL 仍由分區型式提供；新初始化型式材料為空白，不以來源判讀自動選 RC／鋼材，後續由使用者在正常型式設定決定。系統 MUST NOT 依組別設定材料、鎖定材料或限制 Strut／Brace 的材料連接種類。
 
 #### Scenario: 第二層 HATCH 維持 RC
 - **WHEN** 一個有效 HATCH 來源圖層指定為第二層，且其寬度同時可匹配鋼材
-- **THEN** 自動材料 SHALL 仍為 RC，且來源 SHALL 可追溯至 HATCH
+- **THEN** 來源材料判讀 SHALL 仍為 RC，但 v2 新型式設計材料保持空白，且來源 SHALL 可追溯至 HATCH
 - **AND** 既有等價外框 suppression SHALL 只在原有來源範圍內作用
 
 #### Scenario: 同組可混合材料
@@ -53,7 +57,7 @@ DXF 圖層用途選單 SHALL 提供「圍令（第一層）」及「圍令（第
 - **AND** MUST NOT 將整組強制變成單一材料
 
 #### Scenario: 人工修改第二層材料
-- **WHEN** 使用者將第二層一支圍令的自動 RC 改為合法的其他材料
+- **WHEN** 使用者將第二層一支圍令的原材料改為合法的其他材料（legacy／v1 用原材料入口，v2 用正常型式設定）
 - **THEN** 系統 SHALL 依既有人工材料流程採用及重驗
 - **AND** 原來源的第二層組別 SHALL 保持不變
 
@@ -64,43 +68,85 @@ DXF 圖層用途選單 SHALL 提供「圍令（第一層）」及「圍令（第
 
 ### Requirement: 不同組的來源不得被去重合併
 
-不同組、不同來源的圍令 SHALL 保留為各自候選／正式構件或待修項目，即使平面軸線／外框在原 duplicate 容差內等價，MUST NOT 因去重合併來源或遺失一組。每支圍令 SHALL 使用共同且唯一的 Waler 識別碼，組別 MUST NOT 由識別碼推定。同組、同有效高程的重複來源 SHALL 繼續依既有規則處理，HATCH 與其合法等價 boundary evidence 語意 SHALL 保持；不同高程 SHALL 另依來源保護規則隔離。
+不同組、不同來源的圍令 SHALL 保留各自候選／正式構件或待修項目，即使平面軸線／外框在原 duplicate 容差內等價，MUST NOT 因跨組去重遺失來源或組別。每支圍令 SHALL 使用共同且唯一的 Waler 識別碼，組別 MUST NOT 由識別碼推定；group 本身 MUST NOT 豁免其他既有工程驗證或選定 winner。
 
-所有會消除、吸收、替代或合併 source identity 的 destructive consolidation SHALL 同時遵守 Waler group 及有效高程邊界，包含 HATCH boundary suppression、connected LINE merge、outline／centerline／rail consolidation、envelope／topology 收斂與一般候選去重。原 source／root／layer scope MUST NOT 放寬；不能只保護最後去重。共同 extraction、geometry normalization 及不遺失來源的純計算 SHALL 可共用；來源自身非法／排除／無 model 的 rejection 與 diagnostics SHALL 維持。
+除下述 raw top-level LINE 例外，既有 source preservation、source consolidation、HATCH claim、connected LINE merge、outline／centerline／rail consolidation、envelope／topology、candidate dedup、duplicate／overlap／terminal competition、connection 及 Strut／Brace finalization SHALL 繼續依原來源 scope 與各自正式契約。共同 extraction／geometry normalization 及不遺失來源的純計算 SHALL 可共用；來源自身 rejection、排除及 diagnostics SHALL 沿原語意，不以隱藏畫面替代原驗證。原 source／root／layer scope MUST NOT 因本例外擴及其他來源整合。
 
-合併各組工程 collection 後，duplicate、重大 overlap、terminal competition、contact-face、Strut／Brace finalization SHALL 先使用同高程必要條件，再執行原幾何／唯一性規則。分組本身 MUST NOT 豁免工程檢核或選定 winner；不同高程對象 MUST NOT 彼此製造工程 duplicate／overlap／competition blocker。缺高程 MUST NOT 猜成同高程或零；高程完整與既有適用 gates 均須通過才能匯入。
+既有工程高程行為 SHALL 僅沿用以下主規格，不由本 change 重述為新的 elevation-aware consolidation：
 
-說明 SHALL 區分「來源已分別保留」與「是否通過同高程及原幾何規則」，不再宣稱未提供高程隔離，亦 MUST NOT 保證填高程就必然合法。當前仍適用的 diagnostic code、severity、identity 與 blocking SHALL 維持；關係改變的過時問題 SHALL 重新建立，不以隱藏畫面取代重驗。
+- `member-elevation-connections`：「來源整合須保留高程隔離並取消來源拆分入口」、「同高程是必要條件而非連接保證」、「候選與方向證據只能使用同高程構件」。
+- `dxf-rc-waler-hatch-recognition`：「HATCH 與等價外框 LINE 不得產生重複辨識」。
+- `dxf-waler-overlap-diagnostics`：「重大共線重疊必須產生來源診斷」、「競爭關係必須升級為 blocking error」。
+
+本 change MUST NOT 新增、刪除或重定義上述工程流程的 elevation eligibility、validation ordering，亦 MUST NOT 改變既有 missing／collision／requires_review 處置、blocker、diagnostic code／severity／identity 或適用範圍。這些正式規則的引用不是本 change 的新增實作或新增工程驗收責任。
+
+本 change 唯一新增的 source-destructive exception SHALL 是 `dxf-waler-block-line-suppression` 所定義的 raw top-level LINE AUTO_SUPPRESS。只有 LINE 無任何 protected independent／manual／persisted facts、與 root 同合法 Waler source usage／group、root 自身第一輪 finite source envelope 唯一可靠、LINE 100% contained，且與 root 實際已確認的有限 source boundary／envelope segment geometry-equivalent 時，才 SHALL 在 loose-line recognition 前略過。只可使用 `NUMERICAL_GEOMETRY_PRECISION_MM = 1e-6 mm`，不得用 5／25／50 mm 擴大。
+
+此 AUTO_SUPPRESS eligibility SHALL NOT read or compare elevation value/status；LINE 的既有 elevation record 僅因紀錄存在而構成 protection，invalid／mismatched／colliding／requires_review 資料亦優先保護。Material、contact face 及 root active／excluded SHALL NOT 參與該資格。例外可在同用途不同 CAD layer 判斷，但 MUST NOT 跨 `waler`／`waler_secondary`；MUST NOT 形成 owner、合併 block source handles、建立 member／elevation subject／人工 exclusion 或恢復 excluded root 的正式工程效果。
+
+以下七個既有 Scenario 因 MODIFIED 完整取代規則保留原名稱；工程內容改以具名主規格引用，不代表新增實作或新增高程驗收。
 
 #### Scenario: 平面等價但分屬兩組
-- **WHEN** 兩個獨立來源平面軸線等價，分屬第一／第二層
-- **THEN** SHALL 保留兩來源與組別；不同高程不互相阻擋，同高程仍執行原重複／重疊／連接檢查
+
+- **WHEN** 兩個獨立圍令來源平面等價但 source usage／group 不同
+- **THEN** 系統 SHALL 保留各來源與組別；其他整合及工程檢查沿用 `member-elevation-connections`「來源整合須保留高程隔離並取消來源拆分入口」，本 change 不新增或重定義高程 eligibility
 
 #### Scenario: 同組去重維持原行為
-- **WHEN** 同組同高程有原有等價外框／中心線
-- **THEN** SHALL 沿原來源範圍合併與保存 provenance，組別保持，不把同一 boundary evidence 造為新構件
+
+- **WHEN** 同組來源進入既有外框／中心線整合或 candidate dedup
+- **THEN** 系統 SHALL 沿用原 source scope、provenance 與 `member-elevation-connections`「來源整合須保留高程隔離並取消來源拆分入口」；MUST NOT 藉本例外新增／移除其高程 filter
 
 #### Scenario: 平面完全重疊的兩組可保留但既有 blocker 仍有效
-- **WHEN** 兩組圍令 XY 完全重疊，但有效高程不同
-- **THEN** SHALL 保留兩組來源、identity、組別，讓支撐／斜撐各只在自身高程找合法候選
-- **AND** MUST NOT 跨組去重或保留僅由另一平面造成的工程 blockers；其他既有 blockers 仍可阻止完成
+
+- **WHEN** 不同組的既有獨立圍令來源 XY 完全重疊
+- **THEN** 來源保護、blocker 及連接 SHALL 沿用 `member-elevation-connections`「來源整合須保留高程隔離並取消來源拆分入口」、「同高程是必要條件而非連接保證」、「候選與方向證據只能使用同高程構件」與既有 overlap diagnostics，不由本案重寫
+- **AND** 系統 MUST NOT 以組別或 raw-source 例外繞過原工程驗證
 
 #### Scenario: 跨組等價 HATCH 不 suppression 另一組來源
-- **WHEN** 第一層 LINE／outline 與第二層 HATCH 平面等價
-- **THEN** HATCH SHALL 保持原 RC 自動判定，只在同組同高程且原來源 scope 合格時 suppression；第一層來源保持可追溯
-- **AND** 同高程兩組仍 SHALL 接受原 duplicate／competition 驗證，不以組別豁免
+
+- **WHEN** 一組的 LINE／outline 與另一組 HATCH 平面等價
+- **THEN** 原 HATCH claim 與 source scope SHALL 沿用 `dxf-rc-waler-hatch-recognition`「HATCH 與等價外框 LINE 不得產生重複辨識」及既有來源契約；本 change MUST NOT 用 block-line 例外跨組消除來源或增減其 elevation filter
 
 #### Scenario: 組內 LINE 與外框整合不得取用另一組證據
-- **WHEN** 多組／多高程 LINE endpoints 相接或 rails／outline 等價
-- **THEN** destructive merge SHALL 僅使用同組同高程且原 source／root／layer scope 允許的證據，各獨立來源可追溯
+
+- **WHEN** 多組 LINE endpoints 相接或 rails／outline 等價，進入一般來源整合
+- **THEN** 系統 SHALL 沿原 group／source／root／layer scope 及 `member-elevation-connections`「來源整合須保留高程隔離並取消來源拆分入口」，MUST NOT 將本案 raw-source 例外擴成一般 consolidation 授權或新高程政策
 
 #### Scenario: 同組 HATCH boundary evidence 維持原有 suppression
-- **WHEN** 同組同高程存在原規則認定的 HATCH 及等價 LINE／POLYLINE boundary，包含原會 claim evidence 的 failed／ambiguous／excluded HATCH
-- **THEN** SHALL 沿原 source-local suppression 與 immutable provenance，不造額外正式／unresolved Waler，也不擴至其他組／高程
+
+- **WHEN** 既有 HATCH 規則認定某同組 LINE／POLYLINE 為 boundary evidence
+- **THEN** 系統 SHALL 沿用 `dxf-rc-waler-hatch-recognition`「HATCH 與等價外框 LINE 不得產生重複辨識」及原生命週期，包括原會 claim evidence 的 failed／ambiguous／excluded 情況；本案不重定義其高程或幾何 eligibility
 
 #### Scenario: 不以組別解除競爭
-- **WHEN** terminal 對兩組同高程圍令皆有原規則認定的等價合法候選
-- **THEN** SHALL 保留原 ambiguity／blocking，不依第一層優先、材料、清單或 Preview 選 winner
+
+- **WHEN** 既有 terminal competition 涉及不同組圍令
+- **THEN** 系統 SHALL 沿用 `dxf-waler-overlap-diagnostics`「競爭關係必須升級為 blocking error」與 `member-elevation-connections`「候選與方向證據只能使用同高程構件」，不由本 change 新增 same-elevation-first 流程或改寫 blocker
+- **AND** group MUST NOT 選定 winner 或解除原有工程驗證
+
+#### Scenario: 圖塊範圍略過不跨組
+
+- **WHEN** LINE 與 root 的有限邊界幾何等價且完整包含，但兩者 source usage／group 不同
+- **THEN** 本 capability MUST 保留 LINE 走原流程，不跨第一／第二層 AUTO_SUPPRESS
+
+#### Scenario: 同組原始 LINE 可在不同 CAD 圖層略過
+
+- **WHEN** 不同 CAD layer 同屬合法 source usage，原始 LINE 無任何既有獨立資料，且可靠 finite envelope、containment 與實際有限邊界等價皆成立
+- **THEN** 系統 SHALL 依新 capability 略過 LINE，block identity 與其他來源整合 scope SHALL 保持
+
+#### Scenario: 舊獨立來源不套用圖塊優先例外
+
+- **WHEN** LINE 有獨立 identity、binding、高程紀錄或人工／保存資料，即使失配／碰撞／待確認且與圖塊邊界等價
+- **THEN** 系統 MUST 保留來源及既有資料，原 validation 照常，不使用 raw-source 例外消除它們
+
+#### Scenario: 同組內部非等價線仍保留
+
+- **WHEN** 同用途 LINE 完整在可靠區域內，但不與 root 實際有限 boundary／envelope segment 等價
+- **THEN** 系統 MUST 保留原散線流程，不以本例外建立 block ownership
+
+#### Scenario: 圖塊高程不是重複幾何資格
+
+- **WHEN** 原始幾何／用途及 LINE 保護事實不變，而 root 高程缺失、待確認或碰撞
+- **THEN** 本項 raw-source AUTO_SUPPRESS 結果 SHALL 不受影響，既有工程高程行為 SHALL 依原主規格處理
 
 ### Requirement: 圍令編號必須先第一層再第二層
 
@@ -161,21 +207,35 @@ W* lifecycle SHALL 維持現行契約：來源辨識／eligibility／組內整�
 
 既有已保存的 Waler 圖層分類值及既有單一圍令來源入口 SHALL 保持第一層語意。Y1A、Y29 與 Y05 預設中原本指定為圍令的全部圖層 SHALL 改以第一層標籤呈現；Y29 的測試圖與第一層圖面預設 SHALL 同樣適用。其餘預設用途 MUST NOT 改變，第二層 MUST NOT 由材料、檔名中的「第一層」文字或新啟發式自動指定。
 
-合法已保存的來源分類 SHALL 繼續優先於案例預設；未知檔案 SHALL 沿用原本的安全預設行為，不得因本功能套用其他案例的圖層對照。
+合法且符合既有恢復條件的已保存來源分類 SHALL 繼續優先於案例預設。有適用案例對照表的範本 SHALL 整份豁免中文名稱通用預選，未列入且未有保存設定的圖層 SHALL 忽略。只有沒有適用對照表且未有保存分類的圖層，才 SHALL 依 `dxf-layer-name-preselection` 使用中文名稱通用預選。未知檔案 MUST NOT 套用其他案例的圖層對照；通用名稱命中圍令 SHALL 預選第一層，未命中 SHALL 忽略。既有案例的明確用途（含忽略）MUST NOT 被通用預選覆蓋。
 
 #### Scenario: 四份案例映射均延續第一層
+
 - **WHEN** 使用者首次開啟 Y1A、Y29_test、y29第一層或 Y05 對應案例圖面
 - **THEN** 該案例原本全部圍令預設 SHALL 顯示為第一層，其他用途 SHALL 維持原值
 - **AND** MUST NOT 預先將其中 RC 或特定鋼材圖層放入第二層
 
 #### Scenario: 舊 Review 不會變成忽略來源
+
 - **WHEN** 舊 Review 保存了原有 Waler 圖層分類
 - **THEN** 恢復後 SHALL 顯示為第一層並繼續參與原 Waler 辨識
 - **AND** MUST NOT 因沒有新的第二層資料而忽略來源、改寫 Project rows 或清除人工決策
 
 #### Scenario: 保存的第二層優先於案例預設
+
 - **WHEN** 使用者已將案例預設的某圍令圖層改為第二層並保存 Review
 - **THEN** 續作 SHALL 使用第二層，不以該案例第一層預設覆蓋
+
+#### Scenario: 未知檔案採用通用第一層而非其他案例對照
+
+- **WHEN** 未知檔案沒有可恢復分類，包含 `ES-圍令背填`、`S-BEAM` 及 `無對應名稱`
+- **THEN** 系統 SHALL 分別預選圍令（第一層）、忽略及忽略
+- **AND** MUST NOT 套用 Y29 的背填輔助線對照或 Y05 的角撐對照
+
+#### Scenario: 已知案例只採用範本對照
+
+- **WHEN** Y29 第一層案例含既有 `ES-圍令背填` 及對照表未列入的 `新增圍令`，兩者均無已保存設定
+- **THEN** 前者 SHALL 維持輔助線，後者 SHALL 預選忽略，兩者均 MUST NOT 呼叫名稱 inference
 
 ### Requirement: Review 清單必須提供組別檢視
 
@@ -293,9 +353,9 @@ Review 構件／來源清單 SHALL 直接呈現等同原「全部構件」檢視
 
 ### Requirement: 分組不得改寫正式 Project 與 Solver 契約
 
-本功能 SHALL 透過既有 DXF state 保存來源分組，並供後續功能從該 state 查詢。Project／Review state 版本及正式 input rows SHALL 維持現行契約；系統 MUST NOT 新增高程、分組 Project 欄位、Domain 分組實體、Solver input 欄位或 schema migration。完成 Review 後，兩組 SHALL 都透過既有 Waler row 映射匯入；沒有 DXF state 的手動／CAD Project SHALL 不因本功能被拒絕或被補造分組資料。
+本功能 SHALL 透過既有 DXF state 保存來源分組，並供後續功能從該 state 查詢。Project／Review state 版本及正式 input rows SHALL 維持現行契約；系統 MUST NOT 新增來源分組專用 Project 欄位、Domain 分組實體、Solver input 欄位或 schema migration；0／100 初值 SHALL 使用現有分區高程／托梁設定，不建立第二份來源高程 authority。完成 Review 後，兩組 SHALL 都透過既有 Waler row 映射匯入；沒有 DXF state 的手動／CAD Project SHALL 不因本功能被拒絕或被補造分組資料。
 
-對只有原第一層來源的案例，辨識、材料、構件命名及下游 row 輸出 SHALL 保持既有等價結果。系統 MUST NOT 在本功能中實作高程比較、依組別排除連接、主畫面分組編輯或成果匯出分組。
+對只有原第一層來源的案例，來源幾何、來源材料判讀、構件命名與 identity SHALL 保持等價；全新 v2 的一般設定輸出依初始化規格變更，legacy／v1 保持原輸出。正式關係 SHALL 依現有有效高程規則，不以來源組別永久排除或強制連接；不新增成果匯出分組。
 
 #### Scenario: 分組隨 DXF state 保存但不增加輸入欄位
 - **WHEN** 使用者完成合法兩組 Review 並保存 Project
@@ -308,5 +368,5 @@ Review 構件／來源清單 SHALL 直接呈現等同原「全部構件」檢視
 
 #### Scenario: 原案例結果不因改名而改變
 - **WHEN** 原本只有單一圍令用途的有效來源使用第一層預設重新辨識
-- **THEN** 幾何、材料、來源身份、構件編號及 Project row 內容 SHALL 與原行為等價
-- **AND** 除用途標籤與顯示分類外，MUST NOT 出現新的工程規則
+- **THEN** 來源幾何、來源材料判讀、來源身份及構件編號 SHALL 等價，v2 Project rows 取得本次初始設定，其餘沿原契約
+- **AND** 除本 change 明定的初始設定與跨高程判側政策外，MUST NOT 改其他工程規則

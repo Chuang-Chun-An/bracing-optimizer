@@ -1,0 +1,76 @@
+{
+  "modified": [
+    "docs/DEVELOPMENT_HISTORY.md",
+    "openspec/specs/dxf-column-association-repair/spec.md",
+    "openspec/specs/dxf-review-member-selection/spec.md"
+  ],
+  "removed": [
+    "openspec/changes/fix-dxf-preview-interaction-refresh/.openspec.yaml",
+    "openspec/changes/fix-dxf-preview-interaction-refresh/design.md",
+    "openspec/changes/fix-dxf-preview-interaction-refresh/proposal.md",
+    "openspec/changes/fix-dxf-preview-interaction-refresh/specs/dxf-column-association-repair/spec.md",
+    "openspec/changes/fix-dxf-preview-interaction-refresh/specs/dxf-review-member-selection/spec.md",
+    "openspec/changes/fix-dxf-preview-interaction-refresh/specs/dxf-review-preview-cursor/spec.md",
+    "openspec/changes/fix-dxf-preview-interaction-refresh/tasks.md",
+    "openspec/changes/fix-dxf-preview-interaction-refresh/verification.md"
+  ],
+  "added": [
+    "openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/.openspec.yaml",
+    "openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/archive-notes.md",
+    "openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/design.md",
+    "openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/proposal.md",
+    "openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/specs/dxf-column-association-repair/spec.md",
+    "openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/specs/dxf-review-member-selection/spec.md",
+    "openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/specs/dxf-review-preview-cursor/spec.md",
+    "openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/tasks.md",
+    "openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/verification.md",
+    "openspec/changes/reduce-dxf-preview-selection-full-redraws/.openspec.yaml",
+    "openspec/changes/reduce-dxf-preview-selection-full-redraws/proposal.md",
+    "openspec/specs/dxf-review-preview-cursor/spec.md"
+  ],
+  "unexpected": [
+    "openspec/changes/reduce-dxf-preview-selection-full-redraws/.openspec.yaml",
+    "openspec/changes/reduce-dxf-preview-selection-full-redraws/proposal.md"
+  ],
+  "archive_move_integrity": {
+    "openspec/changes/fix-dxf-preview-interaction-refresh/.openspec.yaml": true,
+    "openspec/changes/fix-dxf-preview-interaction-refresh/design.md": true,
+    "openspec/changes/fix-dxf-preview-interaction-refresh/proposal.md": true,
+    "openspec/changes/fix-dxf-preview-interaction-refresh/specs/dxf-column-association-repair/spec.md": true,
+    "openspec/changes/fix-dxf-preview-interaction-refresh/specs/dxf-review-member-selection/spec.md": true,
+    "openspec/changes/fix-dxf-preview-interaction-refresh/specs/dxf-review-preview-cursor/spec.md": true,
+    "openspec/changes/fix-dxf-preview-interaction-refresh/tasks.md": true,
+    "openspec/changes/fix-dxf-preview-interaction-refresh/verification.md": true
+  },
+  "all_production_and_tests_unchanged": true,
+  "compared_non_tmp_python_files": 474,
+  "known_problem_files_unchanged": {
+    "dxf_import/validation.py": true,
+    "dxf_import/waler_contact_face.py": true,
+    "tmp/y1a_waler_diagnosis/probe_review.py": true
+  },
+  "unreadable": [
+    "tmp/tmpejvmfhej/review.dxf"
+  ],
+  "active_change_exists": false,
+  "archive_exists": true,
+  "other_change_status_before": {
+    "openspec/changes/reduce-dxf-preview-selection-full-redraws/.openspec.yaml": {
+      "status": "??",
+      "old": null
+    }
+  },
+  "other_change_status_after": {
+    "openspec/changes/reduce-dxf-preview-selection-full-redraws/.openspec.yaml": {
+      "status": "??",
+      "old": null
+    },
+    "openspec/changes/reduce-dxf-preview-selection-full-redraws/proposal.md": {
+      "status": "??",
+      "old": null
+    }
+  },
+  "clean_git_baseline": false,
+  "original_change_artifacts_unchanged_after_move": true,
+  "other_change_files_not_created_or_edited_by_this_task": true
+}

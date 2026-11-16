@@ -1,3 +1,4 @@
+from tests.dxf_waler_fixtures import add_waler_face
 import copy
 import hashlib
 import math
@@ -171,12 +172,8 @@ class SourceExclusionTests(unittest.TestCase):
         for layer in ("WALER", "STRUT", "BEAM"):
             document.layers.add(layer)
         model = document.modelspace()
-        self.waler_1 = model.add_line(
-            (0, 0), (10000, 0), dxfattribs={"layer": "WALER"}
-        )
-        self.waler_2 = model.add_line(
-            (0, 5000), (10000, 5000), dxfattribs={"layer": "WALER"}
-        )
+        self.waler_1 = add_waler_face(model, (0, 0), (10000, 0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+        self.waler_2 = add_waler_face(model, (0, 5000), (10000, 5000), offset=(0, 350), dxfattribs={'layer': 'WALER'})
         self.strut = model.add_line(
             (2000, 0), (2000, 5000), dxfattribs={"layer": "STRUT"}
         )
@@ -583,8 +580,8 @@ class SourceExclusionTests(unittest.TestCase):
         for layer in ("WALER", "STRUT", "COLUMN", "BEAM"):
             document.layers.add(layer)
         model = document.modelspace()
-        model.add_line((0, 0), (1000, 0), dxfattribs={"layer": "WALER"})
-        model.add_line((0, 1000), (1000, 1000), dxfattribs={"layer": "WALER"})
+        add_waler_face(model, (0, 0), (1000, 0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (0, 1000), (1000, 1000), offset=(0, 350), dxfattribs={'layer': 'WALER'})
         model.add_line((200, 0), (200, 1000), dxfattribs={"layer": "STRUT"})
         model.add_line((800, 0), (800, 1000), dxfattribs={"layer": "STRUT"})
         model.add_line((700, 400), (820, 400), dxfattribs={"layer": "COLUMN"})
@@ -623,8 +620,8 @@ class SourceExclusionTests(unittest.TestCase):
         for layer in ("WALER", "STRUT", "CORNER"):
             document.layers.add(layer)
         model = document.modelspace()
-        model.add_line((0, 0), (2000, 0), dxfattribs={"layer": "WALER"})
-        model.add_line((0, 2000), (2000, 2000), dxfattribs={"layer": "WALER"})
+        add_waler_face(model, (0, 0), (2000, 0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (0, 2000), (2000, 2000), offset=(0, 350), dxfattribs={'layer': 'WALER'})
         model.add_line((1000, 0), (1000, 2000), dxfattribs={"layer": "STRUT"})
         offset = 150 / math.sqrt(2)
         model.add_lwpolyline(
@@ -672,8 +669,8 @@ class SourceExclusionTests(unittest.TestCase):
         for layer in ("WALER", "STRUT", "BEAM"):
             document.layers.add(layer)
         model = document.modelspace()
-        model.add_line((0, 0), (1000, 0), dxfattribs={"layer": "WALER"})
-        model.add_line((0, 1000), (1000, 1000), dxfattribs={"layer": "WALER"})
+        add_waler_face(model, (0, 0), (1000, 0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (0, 1000), (1000, 1000), offset=(0, 350), dxfattribs={'layer': 'WALER'})
         model.add_line((500, 0), (500, 1000), dxfattribs={"layer": "STRUT"})
         first = model.add_lwpolyline(
             [(100, 100), (100, 100)], dxfattribs={"layer": "BEAM"}
@@ -709,8 +706,8 @@ class SourceExclusionTests(unittest.TestCase):
         for layer in ("WALER", "STRUT", "BEAM"):
             document.layers.add(layer)
         model = document.modelspace()
-        model.add_line((0, 0), (1000, 0), dxfattribs={"layer": "WALER"})
-        model.add_line((0, 1000), (1000, 1000), dxfattribs={"layer": "WALER"})
+        add_waler_face(model, (0, 0), (1000, 0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (0, 1000), (1000, 1000), offset=(0, 350), dxfattribs={'layer': 'WALER'})
         model.add_line((200, 0), (200, 1000), dxfattribs={"layer": "STRUT"})
         model.add_line((800, 0), (800, 1000), dxfattribs={"layer": "STRUT"})
         model.add_line((100, 500), (900, 500), dxfattribs={"layer": "BEAM"})
@@ -937,6 +934,12 @@ class SourceExclusionTests(unittest.TestCase):
                 ExcludedSource("strut", baseline.struts[0].source_handles),
             ),
         )
+        # Excluding the support removes automatic side evidence. Preserve an
+        # explicit human decision to keep this test about export semantics.
+        for waler in excluded.walers:
+            excluded = formalize_waler_engineering_line(
+                excluded, waler.source_handles, waler.start, waler.end, input_kind="cad_manual",
+            )
         existing_strut = {"StrutID": "S9", "StartX": 9, "StartY": 0}
 
         replacement = excluded.to_project_rows()

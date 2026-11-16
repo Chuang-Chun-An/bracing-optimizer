@@ -1,10 +1,11 @@
-# 同高程連接規格
+# 分區高程與跨區工程連接
 
 ## 閱讀導航
 
-- **P0 現在必讀**：本檔 Purpose 與 「同高程是必要條件而非連接保證」、「中間柱維持原關聯規則」，確認此功能的主要行為。
-- **P1 實作前閱讀**：本檔與修改範圍直接相關的 Requirement 及其 Scenario；成果保存與驗證另見 [成果格式](../project-schema-compatibility/spec.md) 與 [結果驗證](../result-validation/spec.md)。
-- **P2 需要時再讀**：[封存設計](../../changes/archive/2026-10-24-unify-result-history-and-validation/design.md) 與 [驗證紀錄](../../changes/archive/2026-10-24-unify-result-history-and-validation/verification.md)；可先跳過與本次修改無關的情境。
+- **P0 現在必讀（2 項）**：「分區不新增同高程限制」與「設定歸屬不得成為跨區連接障礙」。
+- **P1 實作前閱讀**：「來源整合須保留高程隔離並取消來源拆分入口」與 [高程操作](../member-center-elevations/spec.md) 交易條款。
+- **P2 需要時再讀**：本檔 的同高程、全案 gate、人工指定及結果 pending requirements 繼續適用；可先跳過搜尋與評分細節。
+- **分類**：同區高程來源為明確修改的 Product／工程資料契約；既有同高程完全相等、方向／幾何資格保持 Engineering Hard Constraint。
 
 ## Purpose
 
@@ -15,6 +16,8 @@
 ### Requirement: 同高程是必要條件而非連接保證
 
 Waler、Strut、Brace、CornerBrace、Beam 之間的正式連接與工程關聯 SHALL 先要求參與構件有有效中心高程，且保存的整數 mm 完全相等，再依原有適用幾何規則成立。差 `1 mm` 即不同高程；MUST NOT 使用平面距離容差、浮點 epsilon、四捨五入或材料／來源組別代替相等判斷。缺值或 requires_review 值 MUST NOT 視為零或有效同高程，包括雙方皆空白。系統 MUST NOT 因同高程而繞過既有有限範圍、方向、唯一性、材料資料合法性或整支原子條件，也 MUST NOT 新增材料與構件種類的配對限制。
+
+圍令接觸側的平面判讀 SHALL 依「正式候選與平面判側證據必須分開」使用有界跨高程 side-only evidence；它不是本條定義的正式連接或工程關聯。該例外 MUST NOT 改寫正式 identity、endpoint、From／To、CandidatePoint 採用、forbidden points、Beam／CornerBrace association 或 Solver 限制。
 
 #### Scenario: 完全相等與一毫米差
 - **WHEN** 兩支構件分別保存 `-3500/-3500 mm` 或 `-3500/-3501 mm`，且 XY 條件相同
@@ -28,6 +31,10 @@ Waler、Strut、Brace、CornerBrace、Beam 之間的正式連接與工程關聯 
 - **WHEN** 舊資料兩構件均缺高程
 - **THEN** SHALL 保留缺值並提示設定，不認定兩者已滿足工程同高程
 
+#### Scenario: 判側成功仍不是跨高程連接
+- **WHEN** 0 mm 支撐的合格平面證據協助 100 mm 圍令選出實體外緣
+- **THEN** 該圍令 SHALL 可取得正式接觸面，但支撐 MUST NOT 因此連至該圍令或對其產生禁接點
+
 ### Requirement: 中間柱維持原關聯規則
 
 Column SHALL 不設定高程，其原有幾何、斷面、最近合法對象、歧義修補及雙路關聯規則 SHALL 維持。系統 MUST NOT 對 Column 加高程 gate，也 MUST NOT 因此把它複製關聯至每個高程；原唯一性與競爭限制仍 SHALL 適用。托梁配對使用 Column station 時，Column 本身仍不受高程限制，但各 Beam／Strut 之間 SHALL 符合同高程。
@@ -38,53 +45,60 @@ Column SHALL 不設定高程，其原有幾何、斷面、最近合法對象、�
 
 ### Requirement: 來源整合須保留高程隔離並取消來源拆分入口
 
-任何會吸收、刪除、替代或合併獨立工程來源的辨識步驟 SHALL 在作用前使用有效高程隔離，包含 connected LINE merge、HATCH 等價 boundary suppression、outline／rail／centerline consolidation、候選去重與最終工程重複檢查。不同高程的獨立構件 SHALL 分別保留可追溯 identity，即使 XY 完全重合；MUST NOT 先合併再依代表構件高程篩選。未知高程的不同 identity MUST NOT 被猜成相同高程而合併。
+吸收／刪除／替代／合併來源的辨識步驟 SHALL 繼續在作用前以有效高程隔離，包括 LINE merge、HATCH suppression、outline／rail／centerline consolidation、候選去重及工程重複檢查。不同高程獨立來源保留各自 identity，即使 XY 完全重合；未知高程不得猜成相同後合併。Waler 跨第一／第二層不合併及既有 source／root／layer scope 保護維持；同高程不授權跨來源組合。合法同高程同來源的等價 evidence 仍依原規則整合，不製造額外構件。
 
-既有 Waler 跨組不合併保護及 source／root／layer scope SHALL 繼續生效；高程相同不能授權跨組合併。合法新辨識中同高程、同原來源範圍的等價外框／中心線仍 SHALL 沿用既有去重，不把同一構件的 boundary evidence 製造成額外構件。尚未構成工程構件的任意圖元 MUST NOT 被造假為 member。
+SHALL 不提供整合前來源個別高程／來源拆分命令，不從 CAD 圖層名稱自動推定高程或增加 DXF 用途層別。v2 新增設計分區指派 SHALL 只作用於目前可安全識別的正式構件，並非新的辨識來源分組；不可只因不同設定分區就拆開尚未辨識的原始圖元，也不可為設定高程假造工程構件。既有獨立歷史構件及來源保護保持。
 
-系統 MUST NOT 提供透過整合前來源個別高程命令，將初次整合結果拆成不同高程構件的操作。現行使用者可設定的辨識用途分組 SHALL 維持圍令第一層／第二層；其他構件類型 MUST NOT 因本次移除而新增層別或分組入口。不同 CAD 圖層名稱 MUST NOT 自動成為新的用途組別或數值高程，亦 MUST NOT 承諾僅靠圖層名稱不同就不會整合。
+#### Scenario: 分區不是來源拆分工具
+- **WHEN** 同一來源的外框與中心線已合法整合成一支 Waler，使用者建立兩區
+- **THEN** SHALL 不將原圖元拆成兩支或接受原始來源 ID 作為兩個構件；需先有合法獨立正式身分才能分別設定
 
-既有保存且可依原規則唯一恢復的獨立來源高程、來源綁定及已分離構件 SHALL 繼續恢復及參與隔離；入口移除 MUST NOT 清除、補零、合併或要求重新輸入原有效值。正常構件修改、批次明確覆蓋及既有失效／歧義處理 SHALL 維持原契約。系統 SHALL 保留來源追溯資料；只因開啟、保存或續作而遇到已取消的編輯入口 MUST NOT 變更工程資料或新增 dirty。
+#### Scenario: 不同高程來源與同高程跨組
+- **WHEN** 已有可證明的不同高程獨立來源，或第一／第二層圍令同高程
+- **THEN** SHALL 分別維持高程隔離及跨組保護，不因設定清冊重建就合併
 
 #### Scenario: 同組來源在不同高程完全重疊
-
 - **WHEN** 同一角色／組別的兩個獨立可辨識來源已有可恢復的不同有效高程，重跑辨識
 - **THEN** SHALL 保留兩支來源及各自高程，不因最後去重、早期 LINE 合併或 HATCH suppression 遺失其一
 
 #### Scenario: 初次整合只對整合後構件設定高程
-
-- **WHEN** 新辨識的同一斜撐外框與中心線具有相同有效高程，並符合原有等價整合規則
-- **THEN** SHALL 保留單一構件及兩者來源追溯，使用者只能對整合後構件設定個別高程，MUST NOT 提供來源高程拆分入口
+- **WHEN** 新辨識同一斜撐外框與中心線具相同可靠有效高程且原等價整合合法
+- **THEN** SHALL 保留單一構件及兩者來源追溯；v2 只指派此構件分區，舊模式只對整合後構件個別設定，均不提供來源拆分
 
 #### Scenario: 圍令跨組在相同高程仍分開
-
 - **WHEN** 兩個獨立圍令來源分別分類為第一層與第二層，XY 重合且高程相同
 - **THEN** SHALL 沿原規格分別保留，不跨組合併；仍適用的同高程重複／競爭問題 SHALL 照常回報，組別不豁免工程檢查
 
 #### Scenario: 其他構件不新增圖層隔離保證
-
 - **WHEN** 使用者將兩個不同 CAD 圖層都分類為斜撐
 - **THEN** SHALL 沿現有斜撐辨識及去重規則處理，不新增斜撐第一／第二層選項，也不以本次 UI 移除改變原整合範圍
 
 #### Scenario: 舊來源高程及已分離構件可續作
-
 - **WHEN** 舊 paused Review 保存可唯一恢復且不同高程的獨立來源，或保存同一構件的外框／中心線 owner 綁定，使用者開啟、保存及續作
 - **THEN** SHALL 按原規則恢復其值、綁定及構件身分，不要求已取消的來源設定操作，不因入口移除產生新構件或重新合併已分離構件
 - **AND** 原有失配、碰撞及 requires_review SHALL 依既有契約處理，不以此相容性要求繞過
 
-### Requirement: 候選與方向證據只能使用同高程構件
+### Requirement: 正式候選與平面判側證據必須分開
 
-連接候選、terminal competition、Waler 接觸面判側證據、BIM Strut contextual finite span 與候選點來源 SHALL 在最近、unique／competing、多解及 XY 合併前篩除不同高程對象。不同高程的平面 overlap MUST NOT 單獨造成工程 duplicate／significant-overlap／terminal-competition blocker。相同高程的原有 blockers、severity 與幾何條件 SHALL 維持。
+正式連接候選、terminal competition、BIM Strut contextual finite span 與候選點來源 SHALL 在最近、unique／competing、多解及 XY 合併前篩除不同高程對象。Waler 接觸面另以通過原平面 terminal 幾何資格的 member 建立判側證據；此查詢 SHALL 不分高程，只授權選出該 Waler 來源 envelope 的實體外緣。不同高程的平面 overlap MUST NOT 單獨造成工程 duplicate／significant-overlap／terminal-competition blocker。相同高程的原有 blockers、severity 與幾何條件 SHALL 維持。
 
-unique evidence 優先、competing evidence 的有限判側權限及 member verdict 不反向撤銷已消費方向證據的單向流程 SHALL 維持。不能連接的不同高程構件 MUST NOT 留下 side-only evidence 影響另一平面；不同 members 中同 XY 的候選點 SHALL 可各自存在。
+unique evidence 優先、competing evidence 的有限判側權限及 member verdict 不反向撤銷已消費方向證據的單向流程 SHALL 維持。不同高程的 side-only evidence SHALL 只供接觸面選側，MUST NOT 流入正式 terminal competition 或任何關聯／限制；不同 members 中同 XY 的候選點 SHALL 可各自存在。
 
 #### Scenario: 排除其他平面後唯一
 - **WHEN** terminal 平面上有兩個合格 Waler，但只有一個與 host 同高程
-- **THEN** SHALL 只在同高程集合依原有規則判斷唯一性，不保留另一高程造成的競爭或判側效果
+- **THEN** SHALL 只在同高程集合依原有規則判斷唯一性，不保留另一高程造成的正式連接競爭；另一高程只有通過獨立平面幾何資格才可提供 side-only 判側證據
 
 #### Scenario: 同平面仍兩解
 - **WHEN** terminal 有兩個同高程且同樣合格的 Waler
 - **THEN** SHALL 維持原 ambiguity，不以組別、材料、ID 或列表順序選一個
+
+#### Scenario: 側向幾何相同但高程不同
+- **WHEN** 只有不同高程 member 通過目標圍令的平面 terminal 資格，且依原 unique-first 政策有唯一可靠側向
+- **THEN** SHALL 以該證據選接觸側；其高程、用途及來源仍可追溯，正式關係維持未連接
+
+#### Scenario: 其他高程不能搶走既有正式身分
+- **WHEN** terminal 已正式指向同高程 W1，另有不同高程 W2 與其平面重疊
+- **THEN** W2 SHALL 可依平面資格獨立取得判側證據，但 MUST NOT 改派 W1 的 terminal、延長／移動該 member 或製造 W2 的連接競爭
 
 ### Requirement: 既有關係與預先計算結果也必須重驗
 
@@ -130,17 +144,45 @@ DXF Review 的自動關係 SHALL 可在高程修改後重新辨識／配對，�
 
 ### Requirement: 輔助構件關聯與修補證據須分清權限
 
-Beam–Strut crossing、Beam–Brace contact、CornerBrace–Strut–Waler attachment 及雙路 Strut 正式配對 SHALL 對參與工程關係的適用 members 要求同高程；其原有有限接觸、角度、距離、寬度、pair spacing／midpoint、精確 Waler identity 及多解規則 SHALL 不變。Beam–Brace contact MUST NOT 因此新增 Strut station 或 Solver constraint。
+Beam–Strut crossing、Beam–Brace contact、CornerBrace–Strut–Waler attachment 及雙路 Strut 正式關係 SHALL 對適用參與 members 要求有效且相同的整數 mm 高程；原有有限接觸、寬度、pair spacing／midpoint、exact Waler identity 與各自工程限制 SHALL 維持。Beam–Brace contact MUST NOT 因此新增 Strut station 或 Solver constraint。
 
-角撐修補 SHALL 允許使用其他高程的合格參考模板；缺 rail 的遮蔽證據 SHALL 允許其他高程來源線。模板與遮蔽屬圖面證據，MUST NOT 授權跨高程工程連接、放寬原辨識門檻或改寫目標高程。paired Beam 的兩個 slot SHALL 各保留其設定，不為滿足配對而強制同值。
+唯一新增權限為明確人工雙路設定：可略過自動找尋的間距、自動角度、overlap 與 automatic 長差門檻，亦可在未正式自動 edges 間裁決 partner 選誰；MUST NOT 解除高程不符／缺值、來源不唯一、Waler identity 未唯一、exact canonical Waler pair 不同、正式無向角差 > 5°、長差 > 5 mm、既有設定占用或其他正式工程 blocker。數值界限沿用既有比較政策，不能把所有自動 graph ambiguity 當成正式 occupation，也不能以人工來源覆蓋已有正式 pair。
+
+Canonical Waler 比較 SHALL 使用既有方向正規化；相反 axis 表示同一 exact pair 不視為不同連接，其他正式條件仍獨立。自動與人工有效設定使用同一正式效果 contract；保存人工定義日後失效 SHALL 保留設定／原因、暫停 shared effects、依既有 blocker 阻止完成且不自動換 partner，同來源恢復合法後重驗恢復。
+
+角撐修補 SHALL 允許其他高程的合格模板與缺 rail 遮蔽來源；這些屬圖面證據，MUST NOT 授權跨高程連接、放寬該修補辨識門檻或改寫目標高程。paired Beam 兩 slot SHALL 保留各自設定，不為滿足配對強制同值。上述人工雙路例外不得延伸到 Beam／CornerBrace 等其他關係。
 
 #### Scenario: 跨高程模板修補
-- **WHEN** 參考角撐不同高程，但符合既有模板資格
-- **THEN** SHALL 可作模板；目標最終連接仍須符合目標、Strut、Waler 同高程
+
+- **WHEN** 參考角撐不同高程但符合原模板資格
+- **THEN** SHALL 可作模板；目標最終連接仍須符合其適用 members 同高程
 
 #### Scenario: 雙路接受後一支改高程
-- **WHEN** 已接受 pair 中一支改到不同高程
-- **THEN** SHALL 撤銷不再成立的正式 shared effects 並要求修正，不自動選另一支補成 pair
+
+- **WHEN** 已保存人工 pair 中一支改到不同高程
+- **THEN** SHALL 保留失效設定、撤回正式 shared effects 並要求修正，不自動改 partner；同來源合法後重驗恢復
+
+#### Scenario: 人工可解 partner 歧義但不能解高程不符
+
+- **WHEN** S1 在自動圖有 S1/S2 與 S1/S3 未正式 partner ambiguity，使用者人工指定 S1/S2
+- **THEN** 若全部正式條件通過 SHALL 可建立設定，不被未正式 S1/S3 edge 阻擋
+- **AND** 若 S1/S2 高程差 1 mm、缺值或待確認，MUST NOT 因指定 partner 建立正式效果
+
+#### Scenario: 相反方向同一 exact Waler pair
+
+- **WHEN** S1 W10→W20、S2 W20→W10，僅 axis direction 相反且既有 canonical normalization 等價
+- **THEN** SHALL 視為同一 exact pair，不以 from/to order 相反拒絕人工配對
+- **AND** W10/W20 與 W10/W21 不能因同 chain、鄰近或 type 視為相同
+
+#### Scenario: 自動間距超限但其他正式條件通過
+
+- **WHEN** 人工選兩支間距 1,280 mm，來源、高程、精確圍令、5°／5 mm 及 occupation 等正式條件皆合法
+- **THEN** SHALL 允許人工設定並只提醒超出自動搜尋範圍，不改自動門檻
+
+#### Scenario: 既有托梁及角撐不取得人工雙路例外
+
+- **WHEN** 人工雙路設定後重建 Beam crossing、Joist pair 或 CornerBrace attachment
+- **THEN** SHALL 仍遵守各自原有高程、有限幾何、spacing／midpoint 及多解規則，不因人工雙路取得額外工程權限
 
 ### Requirement: Main 指定連接保持 IDs 並回報不符
 
@@ -198,11 +240,39 @@ Main 的 Waler／Strut／Brace 高程變更 SHALL 保留目前指定 FromWaler�
 
 ### Requirement: 分區不新增同高程限制
 
-同一 Zoning SHALL 允許不同高程 Strut，只要各自必要連接符合規則及既有分區幾何 gates；MUST NOT 因高程不同自動拆區、改名或跳過原有 Jack 協調。SharedLayoutGroup 的正式 pair 仍 SHALL 依同高程與既有兩 lane 規則驗證，不把 Zoning 允許混合解讀成允許無效 pair。
+此舊條款 SHALL 僅適用尚未明確轉換的 legacy／設定 v1：原 Zoning 可含不同高程 Strut，只要各自連接與分區幾何 gate 通過，不自動拆區／改名或跳過 Jack 協調。新設定 v2 SHALL 明確取代其混高程操作語意：同區四類一般構件高程必須從同一分區值解析，不接受逐支例外。不同方向支撐仍分區；同區 physical Struts 的原 `<= 5°`、From→To 同向、排序投影及全部 Jack 規則維持，不藉同高程放寬。
+
+SharedLayoutGroup 兩支正式 Strut SHALL 屬於同一有效設計分區，才可繼續驗證既有雙路高程、pair membership、canonical orientation／axis、Support Zoning 方向、排列、Jack／Shim／必要接點及兩 lane 等資格；任一未分區或分屬不同區 SHALL 無正式雙路計算資格，即使型式及高程完全相同也不例外，不合併分區或跨區協調 Jack。同區只是計算資格的必要條件，不代表其他工程資格自動成立。
+
+單支明確改派造成的暫時跨區 SHALL 可提交／保存，保留 SharedLayoutGroup、partner、pair origin 與歷史成果／選用，沿原 pending 政策，不自動搬 partner、解散配對或改成普通支撐。同區檢查 SHALL 由現有共同驗證依 Strut assignment、DesignZone 與 SharedLayoutGroup 推導，MUST NOT 新增 group 分區／材料／高程 authority 或持久 cross-zone invalid 旗標。改回同區 SHALL 按目前正式資料重驗，其他條件均成立即恢復資格，不要求重新配對、建立 group、匯入或 restore command。舊模式轉換遇到原同區混高程 SHALL 顯示衝突，使用者明確拆區或統一，不選第一支高程、不自動丟值。
+
+#### Scenario: v2 區內無個別高程
+- **WHEN** A 區支撐與圍令分別有已保存的舊個別值，而 v2 區高程 -3.500
+- **THEN** v2 SHALL 全部以區值解析；不採彼此衝突的舊個別投影，保存時依結構驗證拒絕漂移
+
+#### Scenario: 舊案混高程仍可開啟
+- **WHEN** 有效設定 v1 的 A 區含不同高程，尚未啟用 v2
+- **THEN** SHALL 原樣可讀並保留原模式；轉換草稿列出衝突，由使用者處理，不自動重分區
 
 #### Scenario: 兩個平面同區
-- **WHEN** S1、S2 高程不同，但各與自己同高程 Walers 正確連接且原分區幾何 gates 通過
-- **THEN** SHALL 允許同區計算並沿用原相鄰及 Jack 間距規則，不以高程重組
+- **WHEN** 尚未轉換的 legacy／v1 S1、S2 高程不同，各自必要連接及原分區幾何 gates 合法
+- **THEN** SHALL 保留原同區計算能力，不自動重組；v2 不接受此逐支異高程表達，轉換須明確拆區或統一
+
+#### Scenario: 雙路兩支同區
+- **WHEN** G1 由正式 S1、S2 組成，兩支都歸屬有效 A 區，且其他既有雙路資格全部成立
+- **THEN** 同區條件 SHALL 通過，G1 繼續按既有雙路規則取得計算資格；同區本身不豁免其他資格
+
+#### Scenario: 只搬一支造成跨區
+- **WHEN** G1 原 S1、S2 均在 A 區，使用者只明確將 S1 改派 B 區
+- **THEN** SHALL 保留可提交／保存的 S1→B、S2→A 與 G1／partner／pair origin，不自動搬 S2、不解除配對；共同驗證回報可定位的跨區 error，G1 無雙路計算資格，歷史成果／選用依既有 pending 政策保留
+
+#### Scenario: 同高程不同區仍不合格
+- **WHEN** G1 的 S1 屬 A 區、S2 屬 B 區，A、B 中心高程恰好都為 -3500 mm
+- **THEN** G1 SHALL 仍因不同設計分區無雙路計算資格，不因同高程合併分區、跨區協調 Jack、自動搬 partner 或新增 group 高程同步
+
+#### Scenario: 修正成同區恢復資格
+- **WHEN** 跨區 G1 的 S2 後續也由使用者明確改派至 S1 所在的 B 區
+- **THEN** SHALL 依目前正式資料重新驗證，其他既有雙路條件均成立即恢復計算資格，不要求重新配對／建立 SharedLayoutGroup／匯入或 restore command，不另保存恢復狀態或自動將歷史 pending 判定改為通過
 
 ### Requirement: 高程修改須依有效相依影響確認及提交
 
@@ -243,3 +313,19 @@ Main 的 Waler／Strut／Brace 高程變更 SHALL 保留目前指定 FromWaler�
 #### Scenario: 填齊高程但未重新計算
 - **WHEN** 使用者填齊高程並通過資料驗證，而某舊布局依有效相依政策仍被保留
 - **THEN** SHALL 資料驗證通過後仍待驗證；明確結果驗證可更新目前判定，不必重跑搜尋。
+
+### Requirement: 設定歸屬不得成為跨區連接障礙
+
+Waler／Strut／Brace／CornerBrace／Beam 的工程連接 SHALL 使用當前有效高程及既有幾何／明確引用規則，不要求設定歸屬相同。一般構件仍只有一個分區決定材料／高程；被其他區支撐服務或連接不增加第二個設定歸屬。托梁獨立設定不從任一關聯區自動取值。相同高程只是必要條件，不自動建立關係，不跨區新增 Jack 比較。
+
+前述一般 connection 的跨區允許 MUST NOT 解讀為允許 SharedLayoutGroup partner 跨區取得共同計算資格；只有同一 Support Zoning 計算單元的兩支 Strut 套前述同區檢查，generic connection 不增加 zone 相等條件。Beam 跨區服務及共用 Waler 由唯一 owner 區設定的行為 SHALL 保持。
+
+跨區其中一側高程變更 SHALL 重建相依關係／來源限制與確認。Main 明確連接 IDs 保留並回報失配，不換最近對象；Review 自動關係沿原資格可重配，人工關係保留但失效待確認。成果仍保留＋pending，原全案新計算 gate 及範圍式結果驗證政策不變。不得為消除失配而同步改其他區、複製共用圍令／托梁或鬆綁原同高程相等規則。
+
+#### Scenario: 共用圍令服務另一區
+- **WHEN** A 區 W1 與 B 區 S1 同高程且原有限幾何／指定關係合法
+- **THEN** SHALL 接受工程連接，W1 材料只由 A 區取得，B 區圍令型式不得覆寫 W1
+
+#### Scenario: 只改 A 區
+- **WHEN** A 區改高程使 W1 與 B 區 S1 失配
+- **THEN** SHALL 保留 W1／S1 IDs 與 B 區值，定位兩區及高程，保留歷史待驗證；新計算沿既有全案 gate 停止

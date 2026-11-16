@@ -1,0 +1,21 @@
+{
+  "archive": "openspec/changes/archive/2026-11-16-reduce-dxf-preview-selection-full-redraws/",
+  "changed_after_path_mapping": [
+    "docs/DEVELOPMENT_HISTORY.md",
+    "openspec/changes/archive/2026-11-16-reduce-dxf-preview-selection-full-redraws/verification.md",
+    "openspec/specs/dxf-review-member-selection/spec.md"
+  ],
+  "added": [
+    "openspec/changes/archive/2026-11-16-reduce-dxf-preview-selection-full-redraws/archive-report.md",
+    "openspec/specs/dxf-review-preview-local-refresh/spec.md"
+  ],
+  "missing": [],
+  "production_and_tests_unchanged": true,
+  "delta_synced": true,
+  "all_document_links_resolve": true,
+  "main_specs_strict": "74 passed / 0 failed",
+  "history": "updated",
+  "tasks": "28/28",
+  "artifacts": "4/4",
+  "product_tests_rerun": false
+}

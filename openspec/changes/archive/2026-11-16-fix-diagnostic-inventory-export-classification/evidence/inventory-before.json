@@ -1,0 +1,15 @@
+{
+  "scanner_count": 107,
+  "catalogue_count": 106,
+  "extra": [
+    "WALER_CONTACT_GEOMETRY_POLICY"
+  ],
+  "missing": [],
+  "overlap": [],
+  "policy_value": [
+    "planar_side_formal_topology",
+    1
+  ],
+  "policy_type": "tuple",
+  "direct_ValidationMessage_literal_count": 59
+}

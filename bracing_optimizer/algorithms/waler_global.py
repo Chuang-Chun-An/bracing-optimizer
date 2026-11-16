@@ -74,6 +74,35 @@ class WalerGlobalCandidate:
 
 
 @dataclass(frozen=True)
+class SharedWalerCandidateOptions:
+    """An indivisible choice of two already evaluated physical plans."""
+    member_ids: tuple[str, str]
+    options: tuple[tuple[WalerGlobalCandidate, WalerGlobalCandidate], ...]
+
+
+def _shared_option_key(option: Sequence[WalerGlobalCandidate]) -> tuple:
+    return (_normalized_score(sum(candidate.local_regret for candidate in option)),
+            sum(candidate.candidate_rank != 1 for candidate in option),
+            tuple(candidate.candidate_rank for candidate in option))
+
+
+def _merge_shared_options(unit: SharedWalerCandidateOptions, order: Sequence[str]) -> tuple:
+    representatives = {}
+    for option in unit.options:
+        if len(option) != 2 or {candidate.waler_id for candidate in option} != set(unit.member_ids):
+            raise ValueError("共同圍令候選必須包含完整兩支實體方案。")
+        if (option[0].segments != option[1].segments or option[0].joints != option[1].joints
+                or option[0].payload.get("tail_adjustment", 0) != option[1].payload.get("tail_adjustment", 0)):
+            raise ValueError("共同圍令候選的排列、接頭與尾端調整必須一致。")
+        option = tuple(sorted(option, key=lambda candidate: order.index(candidate.waler_id)))
+        signature = tuple(sum(candidate.material_signature[index] for candidate in option) for index in range(5))
+        previous = representatives.get(signature)
+        if previous is None or _shared_option_key(option) < _shared_option_key(previous):
+            representatives[signature] = option
+    return tuple(sorted(representatives.values(), key=_shared_option_key))
+
+
+@dataclass(frozen=True)
 class WalerGlobalSolution:
     selected_candidates: tuple[WalerGlobalCandidate, ...] = ()
     total_short: int = 0
@@ -334,6 +363,7 @@ def solve_global_waler_candidates(
     raw_candidate_count: int | None = None,
     raw_candidate_counts_by_waler: Mapping[str, int] | None = None,
     cancellation_token: CancellationToken | None = None,
+    shared_options: Sequence[SharedWalerCandidateOptions] = (),
 ) -> tuple[WalerGlobalSolution, WalerGlobalDiagnostics]:
     """Select exactly one candidate per Waler by deterministic exact DP."""
 
@@ -346,6 +376,14 @@ def solve_global_waler_candidates(
         )
     )
     groups: dict[str, tuple[WalerGlobalCandidate, ...]] = {}
+    shared_by_member = {}
+    retained_shared = {}
+    for unit in shared_options:
+        if (len(unit.member_ids) != 2 or len(set(unit.member_ids)) != 2
+                or any(identifier not in order or identifier in shared_by_member for identifier in unit.member_ids)):
+            raise ValueError("共同圍令的計算單位不完整、重複或含未知成員。")
+        retained_shared[unit.member_ids] = _merge_shared_options(unit, order)
+        shared_by_member.update((identifier, unit.member_ids) for identifier in unit.member_ids)
     missing = []
     calculated_raw_count = 0
     for waler_id in order:
@@ -353,10 +391,13 @@ def solve_global_waler_candidates(
             cancellation_token.raise_if_cancelled()
         raw_candidates = tuple(candidates_by_waler.get(waler_id, ()) or ())
         calculated_raw_count += len(raw_candidates)
-        retained = merge_equivalent_candidates(
-            raw_candidates,
-            cancellation_token=cancellation_token,
-        )
+        if waler_id in shared_by_member:
+            retained = tuple(option[index] for option in retained_shared[shared_by_member[waler_id]]
+                             for index in range(2) if option[index].waler_id == waler_id)
+            if any(candidate not in raw_candidates for candidate in retained):
+                raise ValueError("共同圍令候選不在目前合法候選集合中。")
+        else:
+            retained = merge_equivalent_candidates(raw_candidates, cancellation_token=cancellation_token)
         if not retained:
             missing.append(waler_id)
         groups[waler_id] = retained
@@ -407,34 +448,46 @@ def solve_global_waler_candidates(
     cumulative_state_count = 1
     max_active_state_count = 1
 
+    units = []
+    visited = set()
     for waler_id in order:
+        if waler_id in visited:
+            continue
+        pair = shared_by_member.get(waler_id)
+        if pair is not None:
+            units.append(retained_shared[pair])
+            visited.update(pair)
+        else:
+            units.append(tuple((candidate,) for candidate in groups[waler_id]))
+            visited.add(waler_id)
+    for options in units:
         if cancellation_token is not None:
             cancellation_token.raise_if_cancelled()
         next_states: dict[tuple[int, int, int, int], _PartialPath] = {}
         for state, path in states.items():
             if cancellation_token is not None:
                 cancellation_token.raise_if_cancelled()
-            for candidate in groups[waler_id]:
+            for option in options:
                 transition_count += 1
                 next_state = tuple(
-                    state[index] + candidate.state_delta[index]
+                    state[index] + sum(candidate.state_delta[index] for candidate in option)
                     for index in range(4)
                 )
+                selected = tuple(sorted((*path.selected_candidates, *option),
+                                        key=lambda candidate: order.index(candidate.waler_id)))
                 next_path = _PartialPath(
                     out_distance_mm=(
-                        path.out_distance_mm + candidate.out_distance_mm
+                        path.out_distance_mm + sum(candidate.out_distance_mm for candidate in option)
                     ),
                     local_regret=_normalized_score(
-                        path.local_regret + candidate.local_regret
+                        path.local_regret + sum(candidate.local_regret for candidate in option)
                     ),
                     changed_waler_count=(
                         path.changed_waler_count
-                        + (candidate.candidate_rank != 1)
+                        + sum(candidate.candidate_rank != 1 for candidate in option)
                     ),
-                    rank_path=path.rank_path + (candidate.candidate_rank,),
-                    selected_candidates=(
-                        path.selected_candidates + (candidate,)
-                    ),
+                    rank_path=tuple(candidate.candidate_rank for candidate in selected),
+                    selected_candidates=selected,
                 )
                 current = next_states.get(next_state)
                 if current is not None:

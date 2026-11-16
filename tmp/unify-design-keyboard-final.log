@@ -1,0 +1,6 @@
+test_guard_keyboard_enter_applies_and_escape_stays (tests.test_engineering_member_draft_gui.EngineeringMemberDraftGuiTests.test_guard_keyboard_enter_applies_and_escape_stays) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 12.422s
+
+OK

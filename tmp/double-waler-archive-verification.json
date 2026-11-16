@@ -1,0 +1,14 @@
+{
+  "archive": "openspec\\changes\\archive\\2026-11-06-add-double-waler-shared-layout",
+  "schema": "spec-driven",
+  "tasks_completed": 49,
+  "capabilities": {
+    "new": 2,
+    "modified": 9
+  },
+  "delta_requirements_synced": 33,
+  "main_specs_validated": 67,
+  "relative_links_checked": 49,
+  "history": "updated",
+  "baseline_warnings_preserved": true
+}

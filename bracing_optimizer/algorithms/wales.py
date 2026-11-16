@@ -14,6 +14,9 @@ from bracing_optimizer.domain.material_rules import (
 )
 from bracing_optimizer.algorithms.solver_search import DEFAULT_SEARCH_POLICY
 from bracing_optimizer.algorithms.cancellation import CancellationToken
+from bracing_optimizer.domain.waler_constraints import (
+    WALER_JOINT_CLEARANCE_MM, waler_joint_has_clearance,
+)
 
 evaluate_count = 0
 evaluate_total_time = 0.0
@@ -156,7 +159,7 @@ class Config:
     min_piece_length: int = 1000
     preferred_min_piece_length: int = 4000
     max_piece_length: int = 10000
-    joint_clearance_to_support: int = 300
+    joint_clearance_to_support: int = WALER_JOINT_CLEARANCE_MM
     candidate_joint_step: int = 500
     purchasable_lengths: Optional[List[int]] = None
     max_gap: int = WALER_MAX_GAP
@@ -290,7 +293,7 @@ def _material_length_rules(cfg: Config) -> MaterialLengthRules:
 def is_joint_allowed(point: int, cfg: Config) -> bool:
     """檢查接頭位置是否離支撐點太近。"""
     for support in cfg.support_points:
-        if abs(point - support) < cfg.joint_clearance_to_support:
+        if not waler_joint_has_clearance(point, support, cfg.joint_clearance_to_support):
             return False
     return True
 
@@ -366,7 +369,7 @@ def _scan_waler_plan_issues(
 
     for joint_index, joint in enumerate(joints):
         for forbidden_index, forbidden_point in enumerate(cfg.support_points):
-            if abs(joint - forbidden_point) < cfg.joint_clearance_to_support:
+            if not waler_joint_has_clearance(joint, forbidden_point, cfg.joint_clearance_to_support):
                 has_issue = True
                 if issue_sink is None:
                     return True

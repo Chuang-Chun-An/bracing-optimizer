@@ -1,0 +1,24 @@
+F.....................................................................................................
+======================================================================
+FAIL: test_active_pan_filter_keeps_latest_target_and_discards_late_timer (test_dxf_preview_visibility_refresh.VisibilityRefreshTests.test_active_pan_filter_keeps_latest_target_and_discards_late_timer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_preview_visibility_refresh.py", line 355, in test_active_pan_filter_keeps_latest_target_and_discards_late_timer
+    self.assertEqual(d.preview_view_bounds, target)
+AssertionError: Tuples differ: (-4.059405940594061, 13.881188118811885, -1.970297029702973, 10.02970297029703) != (-4.05940594059406, 13.881188118811883, -1.9702970297029703, 10.029702970297029)
+
+First differing element 0:
+-4.059405940594061
+-4.05940594059406
+
+- (-4.059405940594061, 13.881188118811885, -1.970297029702973, 10.02970297029703)
+?                   -                   ^                                      ^
+
++ (-4.05940594059406, 13.881188118811883, -1.9702970297029703, 10.029702970297029)
+?                                      ^                   +                   ^^
+
+
+----------------------------------------------------------------------
+Ran 102 tests in 61.996s
+
+FAILED (failures=1)

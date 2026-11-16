@@ -32,6 +32,9 @@ class ElevationContext:
     source_bindings: tuple[tuple[str, str], ...] = ()
     session_values: tuple[tuple[tuple[str, str], int], ...] = ()
     unavailable_subjects: frozenset[str] = frozenset()
+    prepare_unassigned_sources: bool = False
+    # Exact new root values, scoped to one private initialization transaction.
+    initial_source_values: tuple[tuple[str, int], ...] = ()
 
     def __post_init__(self) -> None:
         # Persistence orders assignments by key. Projection equality must not
@@ -39,6 +42,7 @@ class ElevationContext:
         object.__setattr__(self, 'records', tuple(sorted(self.records, key=lambda record:record.identity)))
         object.__setattr__(self, 'source_bindings', tuple(sorted(self.source_bindings)))
         object.__setattr__(self, 'session_values', tuple(sorted(self.session_values)))
+        object.__setattr__(self, 'initial_source_values', tuple(sorted(self.initial_source_values)))
 
     def validate_source_groups(self, groups: Mapping[str, str | None]) -> ElevationContext:
         """Reject moved roots before their elevation can affect recognition."""
@@ -70,6 +74,7 @@ class ElevationContext:
             repair_provenance=getattr(member, "repair_provenance", None),
             joist_assembly_key=getattr(member, "joist_assembly_key", ""),
             joist_axis_slot=getattr(member, "joist_axis_slot", None),
+            split_subject=getattr(member, "split_subject", None),
             body_geometry_evidence=getattr(member, "body_geometry_evidence",
                                            getattr(member, "corner_brace_body_evidence", None)),
         )
@@ -109,6 +114,11 @@ class ElevationContext:
                                    record.status != "active", record.reason)
         if found:
             return MemberElevation(None, True, "高程來源身分不唯一。")
+        initial = dict(self.initial_source_values)
+        values = tuple(initial.get(canonical_source_identity(role, (handle,)))
+                       for handle in _member_handles(member))
+        if values and all(value is not None for value in values) and len(set(values)) == 1:
+            return MemberElevation(values[0])
         return MemberElevation(0) if self.fresh else MemberElevation(None, True, "未設定中心高程。")
 
     def compatible(self, first_role: str, first: Any, second_role: str, second: Any) -> bool:
@@ -152,3 +162,34 @@ class ElevationContext:
         if left != right and left in self.preserved_subjects and right in self.preserved_subjects:
             return False
         return self.compatible(role, first, role, second)
+
+    def can_deduplicate(self, role: str, first: Any, second: Any) -> bool:
+        """Accept proven duplicate geometry without inventing an elevation.
+
+        Only source preparation opts in. The caller must have checked the
+        existing geometry equivalence rules. Unassigned drawing evidence can
+        form its first subject, or reassemble that exact saved subject; it
+        cannot absorb any independently established or unavailable source.
+        Engineering connections continue to use ``compatible``.
+        """
+        if self.can_consolidate(role, first, second):
+            return True
+        if not self.prepare_unassigned_sources:
+            return False
+        keys = (self.identity(role, first), self.identity(role, second))
+        if any(key is None or key in self.unavailable_subjects for key in keys):
+            return False
+        handles = set(_member_handles(first)) | set(_member_handles(second))
+        # Any elevation fact (including a recovery-only fact) keeps the
+        # ordinary elevation gate authoritative. Missing is never equal zero.
+        if any(record.role == role and handles.intersection(
+                record.source_identity.removeprefix(role + ":").split("|"))
+               for record in self.records):
+            return False
+        owner = canonical_source_identity(role, tuple(handles))
+        for established in self.preserved_subjects:
+            if not established.startswith(role + ":") or established == owner:
+                continue
+            if handles.intersection(established.removeprefix(role + ":").split("|")):
+                return False
+        return True

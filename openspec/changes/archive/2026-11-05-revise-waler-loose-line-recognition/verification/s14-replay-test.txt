@@ -1,0 +1,14 @@
+.venv/Scripts/python.exe : test_s14_exclusion_replays_stable_references_and_same_target_entities (tests.test_dxf_source
+_exclusion_fixture_regression.Y05SourceExclusionReplayRegressionTests.test_s14_exclusion_replays_stable_references_and_
+same_target_entities) ... ok
+位於 線路:2 字元:1
++ .venv/Scripts/python.exe -m unittest tests.test_dxf_source_exclusion_ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_s14_exclus...ntities) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+----------------------------------------------------------------------
+Ran 1 test in 200.816s
+
+OK

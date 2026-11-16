@@ -1,0 +1,8 @@
+{
+  "protected_file_count_before": 1325,
+  "protected_file_count_after": 1325,
+  "changed_or_missing": [],
+  "added": [],
+  "scope": "dxf_import, bracing_optimizer, tests, docs, all main specs and other active/archive changes; main.py, README, pyproject, uv.lock, AGENTS; exclude __pycache__ and this change",
+  "unchanged": true
+}

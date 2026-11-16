@@ -20,6 +20,8 @@ from dxf_import.models import (
     Waler,
 )
 from dxf_import.review_workflow import DXFReviewWorkflow, ReviewMutation
+from dxf_import.support_pairing import rebuild_double_support_projection
+from dxf_import.double_support_settings import DoubleSupportSettingsEditor
 
 
 class _Variable:
@@ -103,6 +105,7 @@ def _candidate(identifier, component_id, point):
 
 
 def _result(*, walers=(), struts=(), double_support_candidates=()):
+    from dxf_import.waler_loose_line_recognition import waler_loose_policy_signature
     if struts and not walers:
         walers=tuple(replace(_waler(identifier,handle),start=(x,-2000.),end=(x,2000.))
                      for identifier,handle,x in (('W1','HW1',0.),('W2','HW2',10000.)))
@@ -118,6 +121,8 @@ def _result(*, walers=(), struts=(), double_support_candidates=()):
         messages=(),
         source_entity_counts={"waler": len(walers), "strut": len(struts)},
         double_support_candidates=tuple(double_support_candidates),
+        waler_loose_geometry_policy=waler_loose_policy_signature(),
+        waler_loose_geometry_tolerances=GeometryTolerances(),
     )
 
 
@@ -282,19 +287,21 @@ class DxfReviewSettingsTests(unittest.TestCase):
             initial_world_result=result,
         )
         dialog._sync_review_workflow_state()
+        candidate = dialog.result.double_support_candidates[0]
         refreshes = []
         dialog._refresh_result_views = lambda **kwargs: refreshes.append(kwargs)
         dialog._show_workflow_confirmation_invalidations = lambda *_args: None
 
-        with patch(
-            "dxf_import.elevation_relations.revalidate_elevation_relations",
-            side_effect=lambda staged, _tolerances, **_options: staged,
-        ) as rebuild:
-            changed = dialog._commit_double_support_candidates(
-                (replace(candidate, accepted=False),)
-            )
-
-        self.assertTrue(changed)
+        review = dialog.review_workflow
+        setting = review.world_result.double_support_settings[0]
+        editor = DoubleSupportSettingsEditor.__new__(DoubleSupportSettingsEditor)
+        editor.workflow = review
+        editor.dialog = dialog
+        editor.draft = review.remove_double_support_from_draft(review.double_support_settings_draft(), setting.definition, origin="auto")
+        editor.close = lambda: None
+        from dxf_import.candidate_points import rebuild_component_associations
+        with patch("dxf_import.review_workflow.rebuild_component_associations", wraps=rebuild_component_associations) as rebuild:
+            editor.apply()
         self.assertEqual(rebuild.call_count, 1)
         self.assertEqual(len(refreshes), 1)
         self.assertFalse(dialog.result.double_support_candidates[0].accepted)
@@ -309,9 +316,10 @@ class DxfReviewSettingsTests(unittest.TestCase):
 
         staged = dialog._double_support_candidates_for_settings()
 
-        self.assertFalse(staged[0].accepted)
+        self.assertEqual(staged, ())
+        self.assertFalse(dialog.result.double_support_candidates[0].accepted)
 
-    def test_double_support_settings_surface_pending_but_hide_incompatible(self):
+    def test_double_support_settings_hide_unconfigured_candidates_but_keep_details(self):
         issue = DoubleSupportQualificationIssue(
             code="AMBIGUOUS_WALER_CONNECTION",
             member_id="S1",
@@ -337,7 +345,8 @@ class DxfReviewSettingsTests(unittest.TestCase):
 
         staged = dialog._double_support_candidates_for_settings()
 
-        self.assertEqual(staged, (pending,))
+        self.assertEqual(staged, ())
+        self.assertEqual(dialog.result.double_support_candidates, (pending, incompatible))
         self.assertEqual(
             dialog._double_support_status_text(pending),
             "警告：圍令待確認",
@@ -359,7 +368,7 @@ class DxfReviewSettingsTests(unittest.TestCase):
         self.assertNotIn("FUTURE_INTERNAL_WARNING", unknown)
 
     def test_workflow_ignores_pending_candidate_decision_mutation(self):
-        struts = (_strut("S1", "HA"), _strut("S2", "HB", 1000.0))
+        struts = (replace(_strut("S1", "HA"), terminal_topology_authoritative=True), _strut("S2", "HB", 1000.0))
         pending = DoubleSupportCandidate(
             "DS1", "S1", "S2", 1000.0, 0.0, 1.0, 0.0, 1.0,
             qualification_status="pending_waler",
@@ -374,7 +383,7 @@ class DxfReviewSettingsTests(unittest.TestCase):
             "settings.dxf",
             initial_world_result=result,
         )
-        malformed = replace(pending)
+        malformed = replace(workflow.world_result.double_support_candidates[0])
         object.__setattr__(malformed, "accepted", True)
 
         mutation = workflow.commit_double_support_candidates((malformed,))
@@ -423,17 +432,18 @@ class DxfReviewSettingsTests(unittest.TestCase):
             initial_world_result=result,
         )
 
-        mutation = workflow.commit_double_support_candidates(
-            (replace(eligible, accepted=False),)
-        )
+        actual = next(item for item in workflow.world_result.double_support_candidates if item.qualification_status == "eligible")
+        mutation = workflow.commit_double_support_candidates((replace(actual, accepted=True),))
 
         self.assertTrue(mutation.changed)
         self.assertEqual(
             [item.qualification_status for item in workflow.world_result.double_support_candidates],
             ["eligible", "pending_waler"],
         )
+        self.assertFalse(any(item.is_formally_accepted for item in workflow.world_result.double_support_candidates))
+        self.assertEqual(workflow.world_result.double_support_settings, ())
 
-    def test_pending_row_toggle_is_a_presentation_no_op(self):
+    def test_candidate_acceptance_toggle_is_not_a_presentation_command(self):
         pending = DoubleSupportCandidate(
             "DS1", "S1", "S2", 1000.0, 0.0, 1.0, 0.0, 1.0,
             qualification_status="pending_waler",
@@ -444,10 +454,8 @@ class DxfReviewSettingsTests(unittest.TestCase):
         dialog.double_support_settings_tree = SimpleNamespace(
             selection=lambda: ("DS1",)
         )
-        dialog._refresh_double_support_settings_tree = lambda: None
-
-        dialog._toggle_double_support_settings_candidate()
-
+        self.assertFalse(hasattr(dialog, "_toggle_double_support_settings_candidate"))
+        self.assertFalse(hasattr(dialog, "_commit_double_support_candidates"))
         self.assertEqual(dialog.double_support_settings_candidates, (pending,))
 
     def test_reopening_settings_projects_latest_canonical_status(self):
@@ -460,18 +468,18 @@ class DxfReviewSettingsTests(unittest.TestCase):
             accepted=False,
         )
         dialog = DXFImportDialog.__new__(DXFImportDialog)
-        dialog.result = _result(double_support_candidates=(eligible,))
+        result = _result(struts=(_strut("S1", "HA"), _strut("S2", "HB", 1000.0)))
+        dialog.result = rebuild_double_support_projection(result)
         self.assertEqual(
-            dialog._double_support_candidates_for_settings()[0].qualification_status,
-            "eligible",
+            dialog._double_support_candidates_for_settings()[0].status,
+            "有效",
         )
 
-        dialog.result = _result(double_support_candidates=(pending,))
+        dialog.result = rebuild_double_support_projection(replace(result, struts=(
+            replace(result.struts[0], terminal_topology_authoritative=True), result.struts[1])))
 
-        self.assertEqual(
-            dialog._double_support_candidates_for_settings()[0].qualification_status,
-            "pending_waler",
-        )
+        self.assertEqual(dialog._double_support_candidates_for_settings(), ())
+        self.assertEqual(dialog.result.double_support_candidate_graph[0].qualification_status, "pending_waler")
 
     def test_high_impact_coordinate_apply_uses_confirmation_boundary(self):
         candidate = _candidate("W1-P1", "W1", (10.0, 20.0))

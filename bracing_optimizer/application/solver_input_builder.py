@@ -147,6 +147,7 @@ class WalerProblemInput:
     material_spec: str
     stock_items: tuple[dict[str, object], ...]
     purchasable_lengths: tuple[int, ...]
+    shared_layout_group: str = ""
 
 
 def validate_waler_forbidden_points(
@@ -671,6 +672,21 @@ class WalerInputBuilder:
     """Translate all project Waler rows while preserving eager-build behavior."""
 
     @staticmethod
+    def build_zone(project_data: ProjectDataModel, zone_id: str) -> dict[str, WalerProblemInput]:
+        """Prepare only the zone's targets while retaining all engineering facts."""
+        from .elevation_validation import require_valid_project
+        from .project_checks import check_project
+        from .project_solver_readiness import CalculationOperation
+        from .waler_solve_scope import resolve_waler_scope, require_complete_waler_units
+        require_valid_project(project_data)
+        scope = resolve_waler_scope(project_data, zone_id)
+        blockers = check_project(project_data).blockers(CalculationOperation.WALER_ZONE, zone_id)
+        if blockers:
+            raise SolverInputBuildError(tuple(issue.message for issue in blockers))
+        require_complete_waler_units(project_data, scope)
+        return WalerInputBuilder._build_prepared(project_data, target_ids=frozenset(scope.eligible_ids))
+
+    @staticmethod
     def build_all(
         project_data: ProjectDataModel,
     ) -> dict[str, WalerProblemInput]:
@@ -682,6 +698,8 @@ class WalerInputBuilder:
     def _build_prepared(project_data: ProjectDataModel, *, domain: ProjectDomainModel | None = None,
                         target_ids: frozenset[str] | None = None) -> dict[str, WalerProblemInput]:
         from .elevation_validation import relation_eligible
+        from .waler_group_contract import require_waler_group_contract
+        require_waler_group_contract(project_data, target_ids=target_ids)
         lookup = InventoryLookup(project_data.inventory)
         domain = project_data.to_domain(strict=False) if domain is None else domain
         prepared = {}
@@ -713,6 +731,8 @@ class WalerInputBuilder:
             raise SolverInputBuildError(issues)
 
         def add_projected_point(waler_id, point, before=None, after=None):
+            from bracing_optimizer.domain.waler_constraints import waler_connection_forbidden_points
+
             if not waler_id or waler_id not in prepared or None in point:
                 return
             data = prepared[waler_id]
@@ -724,11 +744,7 @@ class WalerInputBuilder:
             )
             if position is None:
                 return
-            data["forbidden_points"].append(position)
-            if before is not None:
-                data["forbidden_points"].append(position - before)
-            if after is not None:
-                data["forbidden_points"].append(position + after)
+            data["forbidden_points"].extend(waler_connection_forbidden_points(position, before, after))
 
         for strut in domain.struts:
             row = next(row for row in project_data.struts if str(row.get('StrutID', '')).strip() == strut.id)
@@ -778,6 +794,7 @@ class WalerInputBuilder:
                 purchasable_lengths=tuple(
                     lookup.purchasable_lengths(material_spec, WALER_USAGE)
                 ),
+                shared_layout_group=next(waler.shared_layout_group for waler in domain.walers if waler.id == waler_id),
             )
         return results
 

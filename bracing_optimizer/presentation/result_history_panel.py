@@ -5,6 +5,7 @@ from typing import Literal
 from bracing_optimizer.application.result_status import status_rows, status_text, verdict_reason, STATE_LABELS
 
 from bracing_optimizer.application.result_status import BATCH_SOURCE_LABELS as SOURCE_LABELS
+from bracing_optimizer.application.result_status import batch_source_label
 
 
 class ResultHistoryPanel(ttk.Frame):
@@ -100,7 +101,7 @@ class ResultHistoryPanel(ttk.Frame):
         else:
             for key, batch in sorted(history.batches.items(), key=lambda item: item[1].sequence):
                 used = sum(key in history.selected_plan_ids.values() for key in batch.plan_ids)
-                self.batches.insert("", "end", iid=key, values=(batch.sequence, SOURCE_LABELS[batch.source], batch.calculated_at or "未知",
+                self.batches.insert("", "end", iid=key, values=(batch.sequence, batch_source_label(batch), batch.calculated_at or "未知",
                                                                    len(batch.plan_ids), used))
         if old_source and self.source_tree.exists(old_source[0]):
             self.source_tree.selection_set(old_source)
@@ -123,7 +124,7 @@ class ResultHistoryPanel(ttk.Frame):
             batch = history.batches.get(chosen.batch_id) if chosen else None
             self.members.insert("", "end", iid=key, values=("支撐" if row.member_kind == "support" else "圍令",
                 row.member_id, zones.get(ref, ""), len(records), f"批次 {batch.sequence}" if batch else "待解多選" if ref in history.legacy_selection_conflicts else "未完成",
-                (("人工修改／" if chosen.origin == "manual" else "") + SOURCE_LABELS[batch.source]) if chosen else "", STATE_LABELS[row.state]))
+                (("人工修改／" if chosen.origin == "manual" else "") + batch_source_label(batch)) if chosen else "", STATE_LABELS[row.state]))
 
     def _show_plans(self, ids):
         old_plan = self.plans.selection()
@@ -134,7 +135,7 @@ class ResultHistoryPanel(ttk.Frame):
             batch = self.history.batches[record.batch_id]
             verdict = current[key]
             self.plans.insert("", "end", iid=key, values=("☑" if key in self.history.selected_plan_ids.values() else "☐",
-                f"{record.member_id}／批次 {batch.sequence}", ("人工修改／" if record.origin == "manual" else "") + SOURCE_LABELS[batch.source],
+                f"{record.member_id}／批次 {batch.sequence}", ("人工修改／" if record.origin == "manual" else "") + batch_source_label(batch),
                 record.calculation.get("manual_modified_at", ""), status_text(verdict), verdict_reason(verdict)))
         self.canvas.delete("all")
         self._details("")

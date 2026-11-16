@@ -1,0 +1,42 @@
+{
+  "errors": [],
+  "kind": "unprofiled fresh open; product diagnostics are inclusive, not separately additive",
+  "constructor_ms": 11833.107299986295,
+  "open_handler_ms": 263.81360000232235,
+  "drain_ms": 2228.2973999972455,
+  "first_operable_ms": 14325.218299985863,
+  "workflow_revision": 0,
+  "has_result": false,
+  "geometry": null,
+  "items": 0,
+  "hits": [
+    0,
+    0,
+    0
+  ],
+  "canvas": [
+    1084,
+    618
+  ],
+  "scaling": 1.334646962233169,
+  "diagnostics": {
+    "full_scene_rebuilds": 0,
+    "engineering_member_rebuilds": 0,
+    "candidate_layer_rebuilds": 0,
+    "selection_overlay_updates": 0,
+    "temporary_overlay_updates": 0,
+    "candidate_tree_rebuilds": 0,
+    "selection_controller_calls": 0,
+    "idempotent_skips": 0,
+    "canvas_item_count": 0,
+    "pan_updates": 0,
+    "pan_recenters": 0,
+    "pan_fallback_reason": "",
+    "pan_preparation_fallbacks": 0,
+    "pan_preparation_reason": "",
+    "render_pending": false,
+    "last_update_ms": {
+      "render_flush": 2.548
+    }
+  }
+}

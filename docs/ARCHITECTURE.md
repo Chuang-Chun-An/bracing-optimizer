@@ -179,6 +179,8 @@ DXF Models / Geometry
 
 - `dialog.py`：Tkinter Presentation。
 - `preview.py`、`controllers.py`：顯示、selection 與 preview interaction。
+- `preview_pan.py`：純 Presentation 的拖曳手勢、coverage facts 與唯一 prepared scene；不保存正式模型、Tk widget 或歷史 scenes。`dialog.py` 協調原生圖元／hits 同步，`preview.py::RenderScheduler` 合併最新位置、正常重畫與收尾，正常 full renderer 仍是顯示資格的依據。
+  固定視域的 idle selection／pending 顯示更新可保留 base coverage；完成 overlays、hits、登記及 live 資源檢查後，只採用已驗證的 selection guard 差異。prepared overlay inventory 不作目前 Canvas ownership 的依據。失效可撤銷重用資格，但 native replacement 前仍保留當前 culling mask，避免直接 visibility 投影露出預載圖元。
 - `review_workflow.py`：一個 live DXF Review session 的 Application workflow。
 - `importer.py`：DXF reader 與 recognition pipeline adapter。
 - `recognition.py`、`joist_recognition.py`、`validation.py`：辨識與驗證；
@@ -187,6 +189,13 @@ DXF Models / Geometry
 - `source_exclusion.py`、`review_confirmation.py`：Review decision persistence。
 - `corner_brace_repair.py`：STEP4 CornerBrace repair 的 pure WCS planning、reference eligibility、hard filtering 與 staged derived rebuild；automatic recognition 不依賴此模組。
 - `models.py`、`geometry.py`：DXF models 與幾何操作。
+- `waler_loose_line_recognition.py`：頂層圍令 LINE 的 immutable 政策、完整縱向配對、
+  最大基數鏡射匹配、競爭解析及最後的細部歸屬；只依賴 DXF models／geometry。
+  `waler_loose_line_adapter.py` 把已解析 outcome 轉成共同 `_Candidate`／
+  `WalerEnvelopeFacts`，保留原來源、高程資格及 debug 證據。Importer 在圖塊第一輪、
+  HATCH claims、duplicate-LINE suppression 後分流，失敗來源不回舊單線 fallback。
+  新 provenance 的外緣直接進既有 contact-face finalization，不補造端板；其他來源與
+  角色辨識維持原路徑。Workflow 只擁有 cache／replay，不重算幾何政策。
 
 DXF 構件辨識的長期 stage dependency order 為：
 
@@ -233,6 +242,29 @@ DXF 圍令來源分組由 `layer_roles.py` 提供 pure 用途投影與查詢：`
 rail consolidation 與 envelope recovery 保持 layer/root scope；跨 layer candidate
 dedup 再以組別隔離，之後合併為同一 engineering collection 做既有工程檢核。
 組別不提供高程、材料或連接豁免。獨立來源高程先於破壞性整合恢復，僅同有效高程的獨立構件可再依原規則整合；不同高程的平面重疊不產生彼此的工程 blocker。
+
+上述來源 scope 有一項 raw-source 辨識前例外：同合法 Waler usage 的 root
+INSERT 與未具獨立／人工／保存資料的頂層 LINE，即使在不同 CAD layer，若 LINE
+完整包含於 root 自身可靠有限 envelope，且與其實際有限 boundary segment
+在 `1e-6 mm` 數值精度內等價，Importer 在一般 LINE merge／catalogue 前略過該
+重複表示。containment 不足以略過內部其他線，5／25／50 mm 不參與等價放寬。
+這是圖面來源分類，不使用 elevation value/status、material 或 contact face；
+既有獨立 source／member 的整合、工程高程與 validation ordering 不變。
+
+`waler_block_line_suppression.py` 擁有純有限區域、整條線包含及實際有限段等價
+操作；虛擬端部／拓撲補線不能當實體匹配邊。Importer 在各 layer 分流前只分析
+各 root 一次，凍結來源幾何事實，正式候選重用結果；外部 LINE 不加入 root
+handles。被人工排除的 root 仍可提供原始幾何證據，但沒有正式 member／material／
+connection／contact-face 效果；LINE 不因排除或下游失敗回流。
+
+Workflow 透過 `source_protection.py` 投影既有來源事實，優先序為獨立／人工／保存
+資料、automatic block geometry suppression、loose-line recognition。高程紀錄
+只以存在事實保護，不查值／狀態；失配／碰撞／待確認資料仍保護，無法安全還原的
+引用會保守停用本項自動略過，原驗證仍擁有 verdict。原始幾何與非阻擋 evidence
+debug 保留 LINE、usage、matched root／boundary、兩項幾何判定及 root excluded
+狀態；不建立人工 exclusion、owner 或高程 subject。舊獨立待修來源沿既有
+`elevation_independent_subjects` 清單保存，cache 不能保留與新恢復保護資料衝突的
+略過結果；不新增 Project／Review schema 或第二份正式來源所有權。
 
 Workflow 擁有完整用途分類、同 fingerprint cache eligibility 與第二層 confirmation
 discriminator；兩組 signature 均包含高程規則版本與相關有效高程事實。Dialog 的清單 filter 和九個
@@ -324,19 +356,31 @@ flowchart TD
 | Solver result | `ProjectResultModel` | Tree selection、顯示文字、選用 action 的 UI 投影；正式 selected map 由 Application 擁有 |
 | Live DXF Review session | `DXFReviewWorkflow` | Read-only snapshot、selection 與 UI draft |
 | DXF Preview 高程顯示選值 | Live `DXFImportDialog` Presentation | 全部／未設定／整數 mm 單選；僅當次 session，非工程 assignment |
+| DXF Preview viewport | Live Dialog 的 `CADViewport` | gesture 只保留最新待套用目標；Canvas 與三類 hits 為同次更新的投影 |
+| DXF Preview pan／prepared scene | Live `DXFImportDialog` Presentation | 唯一可丟棄的手勢／coverage／圖元映射；重建、失效、替換及 session 結束釋放，不寫 Project、paused Review 或偏好 |
 | DXF WCS canonical result | `DXFReviewWorkflow.world_result` | Read-only snapshot |
 | DXF active projected result | `DXFReviewWorkflow.result` | Read-only snapshot |
 | DXF problems／ReviewItems | `DXFReviewWorkflow` | Treeview projection、目前選取項目 |
 | DXF confirmation／exclusion／manual replay | `DXFReviewWorkflow` | 操作狀態與 staged impact 顯示 |
+| DXF 人工雙路配對定義、舊 auto decisions | `DXFReviewWorkflow` | `DoubleSupportSettingsDraft`；四欄已設定關係與 assessment 投影 |
 | DXF coordinate origin | `DXFReviewWorkflow` | 座標設定視窗的 temporary draft |
 | Main preview selection | `SupportInputApp` Presentation projection | Stable `PreviewTargetKey`；不保存 artist identity |
 | Main preview surface／viewport／hover | committed `MainPreviewSurface` | 每個 surface 自有 viewport、home、toolbar history、callbacks 與 artists |
+| v2 分區標註核心（目前停用接入） | Project／Review 各自的正式 DesignZone assignments 與 geometry | 保留唯讀 projection／幾何與 renderer 核心；正常預覽與圖片不產生標註，不保存顯示設定或位置 |
 | Paused serialized DXF resume state | Main／Application session（live session 已關閉） | 狀態與繼續 Review 操作的 UI projection |
 | Durable DXF Review state | Project payload／persistence boundary | 載入後交給 Application session；恢復 live session 時交給 Workflow |
 | Solver runtime cache | Main application session | Solver Dialog 可詢問是否載入相同條件結果 |
 | Solver snapshot／execution lifecycle | Application `SolverOperationRegistry` | Dialog 只保存 opaque handle、目前 execution 與 button／close projection |
 
 DXF Dialog 透過 immutable `DXFReviewSnapshot` 取得 Workflow projection。Workflow command 成功後，Dialog 重新取得 snapshot 並刷新畫面，不直接修改正式 Review fields。
+
+v2 分區標註目前暫停接入：DXF Review、Main embedded／popout 及 PNG／JPEG 完整配置圖皆不產生區名、範圍線或端點短記號，也不執行標註專用 facts、分塊、文字量測、排版或額外 fit。沒有顯示開關、持久化偏好或自動恢復條件；實際內容的 padding、比例與 viewport 契約維持。
+
+原有 Application／DXF 的 `design_zone_annotation_projection`、共用 `presentation/design_zone_annotations.py` 與 Matplotlib／Canvas renderer 核心及其獨立測試保留，維持 `Presentation → Application／Domain`。原 45° 分群、A／B／A 分段及排版算法未修改，也不參與工程連接、Solver 或計算資格。Review 的標註刷新入口只清理 `zone_annotations` layer 與顯示快取；Main 重建時釋放舊 artist 並清空 surface 引用，原 layer registration／surface disposal 能力保留。正式分區清冊、指派、型式、高程及工程用途仍由 Project／Review 各自 owner 管理，純顯示清理不回寫資料或 dirty。
+
+雙路支撐的人工定義、自動候選圖與當前有效關係分開處理。`support_pairing.py` 接收 result 上的 immutable source-pair definitions／auto compatibility context，產生完整候選圖、正式設定列及供下游使用的有效候選 adapter；純函式不讀取 Workflow 或 Dialog。`double_support_settings.py` 透過 Dialog 注入的 Tk／ttk 與 Workflow commands 呈現主視窗和新增小視窗，不判斷工程資格。Tkinter import 仍集中在 Dialog。
+
+設定套用先在隔離 Workflow copy 重建 association、問題、ReviewItems 與 confirmation signatures，全部成功才一次換入正式欄位並遞增 revision。人工失效定義仍屬設定，由目前可唯一辨識的來源保留占用；候選邊本身不占用。Persistence 只保存 v1 兩支完整來源定義，當前 validity、量測與 UI 草稿不作權威保存；無法解析的原資料以隔離診斷保留。
 
 `preview_visibility.py` 只讀目前 result provenance 與 snapshot 已解析的有效高程，派生選項、構件與來源顯示索引；不解析 owner 綁定、不補零、不回寫。高程切換僅更新 Preview 工程層、來源 state 與必要 overlay，不刷新清單或工程資訊面板。正式資料重建後由 snapshot 同步安排必要的 Preview 完整投影；選值不進本機偏好、paused Review 或 Project。
 
@@ -386,6 +430,15 @@ flowchart LR
 
 完成 Review 後，`DXFImportResult.to_project_rows()` 將 active coordinates 轉成 Project rows。只有正式 Waler、Strut 與 Brace rows 進入 `ProjectDataModel`；DXF source handle、layer、recognition metadata、Column、Beam 與 CornerBrace 詳細資料保留在 DXF state。
 
+圍令切割以 `waler_identity.WalerSubjectKey` 區分工程子段，真實 handles 與 root source identity 保留來源用途。
+`WalerSplitState` 保存全 Review 有序操作與節點自有輸入；`DXFReviewWorkflow` 是唯一 live owner，
+`DXFImportResult.waler_splits` 是其不可變投影。高程仍由 `MemberElevations` 擁有，隱藏父段的紀錄保留 dormant。
+切割前的 immutable protection facts 與切割後 staged facts 分開；pure operations／canonical terminal core 負責幾何與證據，
+transaction adapter 在所有投影完成後才採用。取消保護當前有效依賴，沒有全案 snapshot undo。
+同指紋的 recognition／disk Resume／來源還原共用 `waler_split_replay`；不同內容僅按 root 配對並隔離舊切割。
+Review 2 選用 `waler_splits` v1，Project schema 5 與 Solver rows 不變；正式集合與同次 ID mapping 只含現存葉節點。
+禁止點組合及 300 mm predicate 由 Domain `waler_constraints` 共用，DXF 不依賴 Algorithms。
+
 ### 7.2 Solver
 
 ```mermaid
@@ -399,7 +452,13 @@ flowchart LR
     ResultModel --> Output[Preview / Material Summary / Export]
 ```
 
-Support Solver 以 Zoning 為 use-case boundary。Single Waler Solver 針對一根 Waler 建立前幾名候選。Global Waler Solver 先取得各 Waler 的 local candidates，再以 exact global selection 選出全場組合。Solver Dialog 負責背景執行與顯示，不應自行實作搜尋流程。
+Support Solver 以 Zoning 為 use-case boundary。Single Waler Solver 以一根獨立 Waler 或完整雙圍令建立候選。Global Waler Solver 先取得獨立候選／不可拆的共同候選，再作 exact global selection。Solver Dialog 負責背景執行與顯示，不自行實作搜尋流程。
+
+雙圍令的 owner 分工如下：`dxf_import/double_waler_recognition.py` 在原 source scope 內產生 immutable 對稱／子 envelope facts；adapter 負責 prepared-root 與合法 LINE assembly 接點。`double_waler_models` 保存真實 parent、兩 child subject 與解除意圖，不建立人工切割操作。`double_waler_contacts`／`double_waler_contact_refresh` 管理真實 terminal、伙伴 own face 與只供排料的 own axis；formal contact 與 layout permission 分開查詢。
+
+`waler_group_contract`／`waler_connection_facts` 是 Application 的正式 row 組合驗證與關係投影 owner；`optimize_waler_pair` 包裝當前 immutable inputs，委派既有搜尋及 evaluator。Algorithms 的 `SharedWalerCandidateOptions` 只表示已評估的不可拆兩 plan，不讀 DXF／Project／GUI。`double_waler_results`／`double_waler_editing` 負責採用、歷史選用及 Editor 原子 staging；歷史只存 versioned 共同候選 link，正式 rows 仍是目前分組唯一 truth，沒有另存 station frame。
+
+DXF 設定兩頁籤共用既有 Workflow revision draft，一次提交。`double_waler_persistence` 與 `double_waler_recovery` 驗證巢狀 v1 source state，parent 與兩 child 都須一對一匹配；來源失配時保留原資料並要求確認，不用 parent 證據代替 child 幾何。Project schema 6 的限定空欄 adapter 在原 schema 3 adapter 之後、現行 hydration 之前執行；result format 維持 1。
 
 Main 在 Solver input snapshot 建立後立即向 Application `SolverOperationRegistry` 登記；Dialog 啟動 worker 時再建立 execution identity 與 read-only cancellation token。有效且非 no-op 的 CAD add／update 在正式 Project mutation 前使所有 open／running handles stale，並只對 running execution 發出合作式取消。Dialog completion 必須同時通過 registry disposition 與 Main 既有 mutation guard，才可採用 result、diagnostics、calculated time、Support candidate cache 或 Single Waler memory。registry 是 runtime-only lifecycle truth，不複製 `ProjectDataModel` 或 `ProjectResultModel`。
 
@@ -484,9 +543,15 @@ Architecture tests 保護責任與依賴方向，不保證所有檔案都小，�
 
 ## 設計分區與型式的 ownership
 
-`domain/support_design.py` 定義不可變清冊及純解析，`domain/section_width.py` 提供 H 斷面寬度與 1 mm 非阻擋比較。`ProjectDataModel.support_design_settings` 擁有已採用清冊，row Zoning 是唯一正式歸屬；`DXFReviewWorkflow.support_design_state` 另擁有 Live Review 清冊與來源指派。兩者不互相同步。
+`domain/member_design.py` 定義 v2 不可變型式、四槽分區、typed assignments、托梁設定及純 resolver；`domain/support_design.py` 保留 v1 相容。`domain/section_width.py` 提供 H 斷面寬度與 1 mm 非阻擋比較。`ProjectDataModel.support_design_settings` 擁有已採用清冊；v2 的 typed assignments 為歸屬真相，row Zoning／材料、高程 map 及來源高程均為同次產生的相容投影，v1 保留原 row 歸屬。`DXFReviewWorkflow.support_design_state` 另擁有 source-bound Live Review 設定，與 Main 不互相同步。
 
-中立的 `SupportDesignSettingsDialog` 接收 immutable context 與提交 callback，Main／Review adapters 各自提供成員與資格。Main 接受全部正式 Strut；Review 使用 DXF-owned 唯一來源與既有 ReviewItem 資格，不要求已人工確認。共用元件不讀取 importer 或另一個 owner。
+中立的 `SupportDesignSettingsDialog` 接收 immutable context 與提交 callback，v2 使用 `MemberDesignSettingsDialog` 三頁草稿，Main／Review adapters 各自提供五類成員與資格。Main 使用正式 rows 及輔助設定清冊；Review 使用 DXF-owned 唯一來源與正式幾何，缺分區／高程可回設定修正，幾何／來源 blockers 不能繞過，不要求先人工確認。共用元件不讀取 importer 或另一個 owner。
+
+`application/member_design_projection.py` 負責完整引用、材料用途及 canonical 投影驗證；`auxiliary_design_members.py` 保存 Beam／CornerBrace 最小身分，以來源 key 與 sources v2 一對一。`engineering_constraint_projection.py` 仍以原純工程 predicates 重建有效 contribution；`beam_design_relations.py` 只產生唯讀關聯。Application 不依賴 DXF model，正式交接由 `member_design_port.py` 與一次性 role mapping 連接兩個 owner。
+
+v2 Review 的來源準備以既有幾何條件辨別重複圖元，不向高程查詢提供臨時零值；既有高程紀錄、獨立來源與不可用來源仍走原護欄。來源 alias 不保存為第二個獨立構件，正式 owner 的完整 handles 仍保護原圖元。工程連接始終要求有效同高程。此設定只在來源準備 context 生效，不發布為工程資格。
+
+`design_conversion.py` 以獨立 Application 草稿保留舊材料／高程並列差異，既有 paused Review 由 DXF-owned adapter 另行準備；Main 最後一次採用兩份設定，取消／stale／失敗不改正式 owner。schema 6 承載 settings v2／auxiliary v1／sources v2，Review 外層 2 與結果格式 1 不變；保存只驗證投影，不觸發辨識、求解或驗證成果。
 
 `support_design_editing.py` 準備完整 Project 交易並比較 baseline；`support_design_result_changes.py`、工程編輯、材料定義與 CAD adapter 都改接 `history_input_changes.py` 的保留／pending 交易。換料不立即重驗 issue，改派不拆容器。正式提交保留 registry barrier、合作取消、兩類 cache 清除與 projection guard；一般修改不再要求清成果確認。`support_design_import.py` 的設定清冊、resolver、寬度比較、首次匯入 mapping 與 Review ownership 維持原責任。
 
@@ -501,3 +566,11 @@ Project schema 5 保留選用 top-level `support_design_settings` v1，缺省保
 `result_validation.py` 負責不可變 snapshot、適用簽章及原子發布；`result_validation_context.py` 建立攜帶必要高程／來源相依的目前工程投影；`result_validation_engineering.py` 重用 Domain／Algorithms 的固定排列 predicate。完整幾何先建鄰接，再套目前選用，缺失中間成員不 bridge。舊 worker 在 input／layout／selection／rule signature 改變時丟棄，不自動重跑。
 
 `manual_result_history.py` 保留同案人工覆寫與必要 shared 原子性；Editor 僅評估 draft 單支，不自動重算組合。`result_status.py` 供雙頁籤、主／popout renderer、材料摘要及 exporters 使用同一目前狀態。保存與匯出只做結構驗證及投影，不呼叫工程 evaluator。Infrastructure 維持暫存、重讀驗證、atomic replace 與 rollback，Domain／Algorithms 不依賴 GUI 或檔案。
+
+### v2 DXF 初始設定責任
+
+`initial_design_settings.py` 是 source-bound 純規劃服務，只為確定新來源提供暫時的 0／100 mm context 與正常設定。`initial_support_zoning.py` 消費正式 subjects pair 及 Domain support adjacency facts，以保守集合規劃初始 membership；不直接使用 Solver builder、不新增 Domain grouping authority 或距離政策。`DXFReviewWorkflow` 擁有私有 stage、來源生命周期、bounded 補齊與 revision／fingerprint publish，成功後仍只有普通 MemberDesignSettings／Beam setting truth。Main／Dialog 僅提供只讀保留名稱及既有呈現，不複製幾何規則。
+
+`WalerPlanarSideEvidence` 與正式 terminal topology 為不同 outcomes。跨高程 query 共用有限幾何 helper，但只進入接觸側解析；From／To、端點、forbidden points、association、初始分區 formal pair 仍消費同高程正式事實。來源材料量測在設計投影前保存運行期間的唯讀 facts，未新增 Project 設計材料權威或 wire version。
+
+ReviewItem 的角撐確認 subject 是既有 body／repair identity 的運行期間投影；confirmation map 格式不變。獨立確認不依賴顯示編號，既有 source exclusion 仍按根來源處理，不能混用確認與排除身分。

@@ -107,8 +107,13 @@ class PlanRecord:
         calculation = value.get("calculation")
         if not isinstance(calculation, dict):
             raise ValueError("方案來源資料無效。")
+        if "shared_layout_candidate" in calculation:
+            from .waler_shared_link import validate_waler_shared_link
+            if kind != "waler":
+                raise ValueError("雙圍令候選 link 只能附於圍令方案。")
+            validate_waler_shared_link(calculation["shared_layout_candidate"], member_id=value.get("member_id"))
         # The complete actual layout has one writable representation only.
-        if any(key in calculation for key in ("pieces", "segments", "assignments", "selected_plan", "retained_design_source")):
+        if any(key in calculation for key in ("pieces", "segments", "assignments", "selected_plan", "retained_design_source", "shared_layout_plans")):
             raise ValueError("方案來源資料不可另存一份材料排列或舊容器。")
         for field in ("joints", "jack_placements", "gap", "steel_length", "tail_adjustment"):
             if field in calculation:
@@ -167,6 +172,16 @@ class CalculationBatch:
         if "global_selection" in provenance:
             from .result_lifecycle import validate_global_provenance
             validate_global_provenance(provenance["global_selection"])
+        if "waler_solve_scope" in provenance:
+            scope = provenance["waler_solve_scope"]
+            if (value["source"] != "global-waler" or "global_selection" not in provenance
+                    or not isinstance(scope, dict)
+                    or set(scope) != {"version", "mode", "zone_name_at_calculation"}
+                    or type(scope["version"]) is not int or scope["version"] != 1
+                    or scope["mode"] != "design-zone"
+                    or not isinstance(scope["zone_name_at_calculation"], str)
+                    or not scope["zone_name_at_calculation"].strip()):
+                raise ValueError("圍令分區計算來源格式無效。")
         return cls(_identifier(value.get("batch_id"), "batch_id"), value["source"], sequence,
                    tuple(ids), _identifier(value.get("event_id"), "event_id"), time, _json(provenance))
 

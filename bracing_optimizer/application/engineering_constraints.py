@@ -29,7 +29,7 @@ Scalar = str | int | float
 class AuxiliarySourceFact:
     key: str
     role: str
-    elevation_mm: int
+    elevation_mm: int | None
     geometry: tuple[tuple[float, float], ...]
     kind: str = 'generic'
     assembly_key: str = ''
@@ -39,6 +39,7 @@ class AuxiliarySourceFact:
     target_waler_id: str = ''
     disabled_reason: str = ''
     qualification_host_ids: tuple[str, ...] = ()
+    member_id: str = ''
 
 
 @dataclass(frozen=True)
@@ -67,11 +68,15 @@ class EngineeringConstraintSources:
     sources: tuple[AuxiliarySourceFact, ...] = ()
     fields: tuple[ConstraintFieldFact, ...] = ()
     geometry_policy: AuxiliaryGeometryPolicy = AuxiliaryGeometryPolicy()
+    format_version: int = 1
 
     def to_data(self) -> dict[str, Any]:
         data = asdict(self)
+        if self.format_version == 1:
+            for source in data['sources']:
+                source.pop('member_id')
         # A JSON round-trip produces only the declared durable JSON types.
-        return {'format_version': 1, **json.loads(json.dumps(data, allow_nan=False))}
+        return json.loads(json.dumps(data, allow_nan=False))
 
 
 def _finite_number(value: object, *, nonnegative: bool = False) -> float:
@@ -133,7 +138,7 @@ def _equivalent(field: str, first: Scalar, second: Scalar) -> bool:
 
 def validate_constraint_sources(raw: object, input_data: Mapping[str, Any]) -> EngineeringConstraintSources:
     if (not isinstance(raw, Mapping) or set(raw) != {'format_version', 'sources', 'fields', 'geometry_policy'}
-            or type(raw['format_version']) is not int or raw['format_version'] != 1
+            or type(raw['format_version']) is not int or raw['format_version'] not in (1, 2)
             or not isinstance(raw['sources'], list) or not isinstance(raw['fields'], list)):
         raise ValueError('engineering_constraint_sources 格式或版本錯誤。')
     policy = AuxiliaryGeometryPolicy(**_record(raw['geometry_policy'], AuxiliaryGeometryPolicy))
@@ -141,7 +146,13 @@ def validate_constraint_sources(raw: object, input_data: Mapping[str, Any]) -> E
               for table, field in (('struts', 'StrutID'), ('walers', 'WalerID'))}
     rows = {str(row.get('StrutID', '')).strip(): row for row in input_data.get('struts', ())}
     sources = {}
+    member_ids = set()
+    version = raw['format_version']
     for item in raw['sources']:
+        if version == 1:
+            if not isinstance(item, Mapping) or set(item) != set(AuxiliarySourceFact.__dataclass_fields__) - {'member_id'}:
+                raise ValueError('AuxiliarySourceFact 欄位不完整或含未知欄位。')
+            item = {**item, 'member_id': ''}
         values = _record(item, AuxiliarySourceFact)
         if (not all(isinstance(values[field], str) for field in
                     ('key', 'role', 'kind', 'assembly_key', 'target_strut_id', 'target_waler_id', 'disabled_reason'))
@@ -157,7 +168,14 @@ def validate_constraint_sources(raw: object, input_data: Mapping[str, Any]) -> E
         if (namespace_role != values['role'] or namespace == namespace_role + ':'
                 or parsed_key is not None and (not isinstance(parsed_key, list) or len(parsed_key) < 2)):
             raise ValueError('輔助來源身分與角色不符。')
-        validate_elevation_mm(values['elevation_mm'])
+        if version == 1 or values['elevation_mm'] is not None:
+            validate_elevation_mm(values['elevation_mm'])
+        if version == 2:
+            identifier = values['member_id']
+            if (not isinstance(identifier, str) or not identifier.strip() or identifier != identifier.strip()
+                    or identifier in member_ids):
+                raise ValueError('輔助來源的設定身分缺漏或重複。')
+            member_ids.add(identifier)
         geometry = values['geometry']
         if (not isinstance(geometry, list) or len(geometry) < 2
                 or any(not isinstance(point, list) or len(point) != 2 for point in geometry)):
@@ -247,7 +265,8 @@ def validate_constraint_sources(raw: object, input_data: Mapping[str, Any]) -> E
                         raise ValueError('角撐來源與人工指定宿主不一致。')
                     corner_hosts[source.key] = host
                 active = contribution['status'] == 'active'
-                if (active != bool(contribution['values']) or active and (contribution['reason'] or source.disabled_reason)
+                if (active != bool(contribution['values']) or active and (contribution['reason'] or source.disabled_reason
+                                                                         or source.elevation_mm is None)
                         or not active and (not contribution['reason'] or contribution['score_mm'] is not None)):
                     raise ValueError('DXF contribution 狀態與有效數值互相矛盾。')
                 if active and field != 'BeamPositions':
@@ -266,7 +285,7 @@ def validate_constraint_sources(raw: object, input_data: Mapping[str, Any]) -> E
                 or not _equivalent(field, record.materialized, materialized_constraint(record, policy))):
             raise ValueError('限制來源與目前正式欄位或 contribution 摘要互相矛盾。')
         fields.append(record)
-    return EngineeringConstraintSources(tuple(sources.values()), tuple(fields), policy)
+    return EngineeringConstraintSources(tuple(sources.values()), tuple(fields), policy, version)
 
 
 def merge_constraint_sources(
@@ -277,8 +296,10 @@ def merge_constraint_sources(
         return validate_constraint_sources(imported.to_data(), input_data)
     if previous.geometry_policy != imported.geometry_policy:
         raise ValueError('限制來源的幾何政策不一致，不能混合同一專案的來源區塊。')
+    if previous.format_version != imported.format_version:
+        raise ValueError('限制來源的設定模式不一致，請先完成明確轉換。')
     merged = EngineeringConstraintSources((*previous.sources, *imported.sources), (*previous.fields, *imported.fields),
-                                          previous.geometry_policy)
+                                          previous.geometry_policy, previous.format_version)
     return validate_constraint_sources(merged.to_data(), input_data)
 
 

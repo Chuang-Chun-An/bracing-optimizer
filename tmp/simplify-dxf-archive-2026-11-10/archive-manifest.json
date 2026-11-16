@@ -1,0 +1,19 @@
+{
+  "archive_path": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-11-10-simplify-dxf-initial-design-setup",
+  "files": {
+    ".openspec.yaml": "5fd2cc7d290b25cf909218418df74e542dd2eb03ebf67a63a38a9bee04d94037",
+    "design.md": "98dc20cd48aa6e6b3f7db80d41d0c2296a80f7086bda37161963f4bbd7a172a7",
+    "implementation-status.md": "ecc58720dd4bbe96ba5814983e10f9c0c5b4f1754ec3f8ed9a66d8b3b66a2a71",
+    "proposal.md": "6dbb12bc20cdb426ba1020187aebef83338fbabd07cd95e44945d9d655e1eb24",
+    "tasks.md": "ac862aaf54aeebc8385fb84334ec5c81df21b9c89909a685665143d1ea140489",
+    "verification.md": "613ef00c54f5c56a3f795c8417ab60b1e1109c185e8c0e1d1bf81b49e712f18e",
+    "specs/dxf-corner-brace-repair-tool/spec.md": "4d4220827ceb3b443b9f8835f401928d59dfea8baf8f0dd4db784a9dfde4fda5",
+    "specs/dxf-review-initial-design-settings/spec.md": "500138f39fcc16c201377b872a1d42e0a8676bc9dedd890532bcad3c480f84bf",
+    "specs/dxf-waler-contact-face-recognition/spec.md": "9c0844f8b85835b34bf5173f088414731c984f72ec16281312edb0f0b09004e5",
+    "specs/dxf-waler-level-groups/spec.md": "5785d1869aa30bf4255516e4aa1296de8cbed11b47de540c1b4682c400880fae",
+    "specs/member-center-elevations/spec.md": "e34a73e8153dd91e911600f495a2790574e135012c30b1090c19673ac125d7eb",
+    "specs/member-elevation-connections/spec.md": "1ddaf76360c5a6a869399b85614c52e4f61404b05ecca01d13654f923622a6c5",
+    "specs/support-adjacency/spec.md": "30caa731e335bce53d343ad5b5dc15d112e57af5557f353ef25600a9ae801594",
+    "specs/support-design-zone-settings/spec.md": "a05d697e68a3f7699f10e1e795e3093dd08e6f4763fb9cc687a715001dbe148c"
+  }
+}

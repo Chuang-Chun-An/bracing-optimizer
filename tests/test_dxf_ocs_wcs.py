@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from tests.dxf_waler_fixtures import add_waler_face
+
 import math
 from pathlib import Path
 import tempfile
@@ -283,12 +285,8 @@ class MirroredColumnImportTests(unittest.TestCase):
             for layer in ("WALER", "STRUT", "COLUMN"):
                 document.layers.add(layer)
             model = document.modelspace()
-            model.add_line((-2000.0, 0.0), (3000.0, 0.0), dxfattribs={"layer": "WALER"})
-            model.add_line(
-                (-2000.0, 10000.0),
-                (3000.0, 10000.0),
-                dxfattribs={"layer": "WALER"},
-            )
+            add_waler_face(model, (-2000.0, 0.0), (3000.0, 0.0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+            add_waler_face(model, (-2000.0, 10000.0), (3000.0, 10000.0), offset=(0, 350), dxfattribs={'layer': 'WALER'})
             for center_x in (0.0, 1000.0):
                 model.add_lwpolyline(
                     (

@@ -1,0 +1,605 @@
+ M README.md
+ M bracing_optimizer/algorithms/waler_global.py
+ M bracing_optimizer/algorithms/wales.py
+ M bracing_optimizer/application/elevation_validation.py
+ M bracing_optimizer/application/engineering_constraint_projection.py
+ M bracing_optimizer/application/engineering_constraints.py
+ M bracing_optimizer/application/engineering_facts.py
+ M bracing_optimizer/application/engineering_input_editing.py
+ M bracing_optimizer/application/history_input_changes.py
+ M bracing_optimizer/application/manual_result_history.py
+ M bracing_optimizer/application/material_spec_editing.py
+ M bracing_optimizer/application/member_elevations.py
+ M bracing_optimizer/application/optimize_waler.py
+ M bracing_optimizer/application/optimize_waler_global.py
+ M bracing_optimizer/application/plan_editing.py
+ M bracing_optimizer/application/project_checks.py
+ M bracing_optimizer/application/project_data.py
+ M bracing_optimizer/application/project_mapper.py
+ M bracing_optimizer/application/project_results.py
+ M bracing_optimizer/application/project_service.py
+ M bracing_optimizer/application/project_solver_readiness.py
+ M bracing_optimizer/application/project_validation.py
+ M bracing_optimizer/application/result_history.py
+ M bracing_optimizer/application/result_history_persistence.py
+ M bracing_optimizer/application/result_history_projection.py
+ M bracing_optimizer/application/result_status.py
+ M bracing_optimizer/application/result_validation_context.py
+ M bracing_optimizer/application/result_validation_engineering.py
+ M bracing_optimizer/application/solver_input_builder.py
+ M bracing_optimizer/application/support_design_editing.py
+ M bracing_optimizer/application/support_design_import.py
+ M bracing_optimizer/application/support_design_result_changes.py
+ M bracing_optimizer/application/support_design_settings.py
+ M bracing_optimizer/domain/project_domain.py
+ M bracing_optimizer/domain/support_design.py
+ M bracing_optimizer/infrastructure/project_persistence.py
+ M bracing_optimizer/presentation/dialogs/support_design_settings_dialog.py
+ M bracing_optimizer/presentation/dialogs/waler_global_solver_dialog.py
+ M bracing_optimizer/presentation/dialogs/waler_solver_dialog.py
+ M bracing_optimizer/presentation/field_labels.py
+ M bracing_optimizer/presentation/main_preview_surface.py
+ M bracing_optimizer/presentation/member_draft.py
+ M bracing_optimizer/presentation/result_history_panel.py
+ M docs/ARCHITECTURE.md
+ M docs/DEVELOPMENT_HISTORY.md
+ M docs/DOMAIN.md
+ M docs/SOLVER.md
+ M docs/WORKFLOW.md
+ M dxf_import/block_member_recognition.py
+ M dxf_import/candidate_points.py
+ M dxf_import/constraint_sources.py
+ M dxf_import/corner_brace_repair.py
+ M dxf_import/design_zones.py
+ M dxf_import/dialog.py
+ M dxf_import/elevation_context.py
+ M dxf_import/elevation_relations.py
+ M dxf_import/geometry.py
+ M dxf_import/importer.py
+ M dxf_import/layer_roles.py
+ M dxf_import/material_recognition.py
+ M dxf_import/member_elevations.py
+ M dxf_import/models.py
+ M dxf_import/preview.py
+ M dxf_import/recognition.py
+ M dxf_import/review_confirmation.py
+ M dxf_import/review_recovery.py
+ M dxf_import/review_recovery_planner.py
+ M dxf_import/review_workflow.py
+ M dxf_import/source_exclusion.py
+ M dxf_import/support_pairing.py
+ M dxf_import/validation.py
+ M dxf_import/waler_contact_adjustment.py
+ M dxf_import/waler_contact_face.py
+ M dxf_import/waler_engineering_line_repair.py
+ M main.py
+ D openspec/changes/add-support-design-zones-and-forms/.openspec.yaml
+ D openspec/changes/add-support-design-zones-and-forms/design.md
+ D openspec/changes/add-support-design-zones-and-forms/proposal.md
+ D openspec/changes/add-support-design-zones-and-forms/specs/engineering-input-change-impact/spec.md
+ D openspec/changes/add-support-design-zones-and-forms/specs/main-project-validation/spec.md
+ D openspec/changes/add-support-design-zones-and-forms/specs/partial-result-lifecycle/spec.md
+ D openspec/changes/add-support-design-zones-and-forms/specs/project-schema-compatibility/spec.md
+ D openspec/changes/add-support-design-zones-and-forms/specs/support-design-zone-settings/spec.md
+ D openspec/changes/add-support-design-zones-and-forms/tasks.md
+ M openspec/specs/dxf-column-association-repair/spec.md
+ M openspec/specs/dxf-corner-brace-occluded-rail-recognition/spec.md
+ M openspec/specs/dxf-corner-brace-repair-tool/spec.md
+ M openspec/specs/dxf-double-support-recognition/spec.md
+ M openspec/specs/dxf-review-layer-visibility/spec.md
+ M openspec/specs/dxf-source-exclusion-workflow/spec.md
+ M openspec/specs/dxf-waler-contact-face-recognition/spec.md
+ M openspec/specs/dxf-waler-engineering-line-repair/spec.md
+ M openspec/specs/dxf-waler-level-groups/spec.md
+ M openspec/specs/dxf-waler-source-topology-recovery/spec.md
+ M openspec/specs/global-waler-result-adoption/spec.md
+ M openspec/specs/main-project-validation/spec.md
+ M openspec/specs/member-center-elevations/spec.md
+ M openspec/specs/member-elevation-connections/spec.md
+ M openspec/specs/member-elevation-persistence/spec.md
+ M openspec/specs/paused-dxf-review-source-relink/spec.md
+ M openspec/specs/project-input-row-schema/spec.md
+ M openspec/specs/project-schema-compatibility/spec.md
+ M openspec/specs/release-package-assets/spec.md
+ M openspec/specs/result-validation/spec.md
+ M openspec/specs/single-waler-candidate-selection/spec.md
+ M openspec/specs/support-adjacency/spec.md
+ M openspec/specs/support-design-zone-settings/spec.md
+ M openspec/specs/waler-editor-result-mutation/spec.md
+ M tests/fixtures/README.md
+ M tests/sample_dxf_assets.py
+ M tests/test_cad_builder_integration.py
+ M tests/test_double_support.py
+ M tests/test_dxf_bim_block_recognition.py
+ M tests/test_dxf_bim_joist_recognition.py
+ M tests/test_dxf_constraint_sources.py
+ M tests/test_dxf_corner_brace_occluded_recognition.py
+ M tests/test_dxf_corner_brace_repair.py
+ M tests/test_dxf_elevation_editing_gui.py
+ M tests/test_dxf_elevation_relations.py
+ M tests/test_dxf_elevation_review_refresh.py
+ M tests/test_dxf_elevation_sources.py
+ M tests/test_dxf_hatch_waler_recognition.py
+ M tests/test_dxf_initial_zoning.py
+ M tests/test_dxf_input.py
+ M tests/test_dxf_member_elevations.py
+ M tests/test_dxf_ocs_wcs.py
+ M tests/test_dxf_preview_elevation_filter.py
+ M tests/test_dxf_review_application.py
+ M tests/test_dxf_review_confirmation.py
+ M tests/test_dxf_review_items.py
+ M tests/test_dxf_review_layout.py
+ M tests/test_dxf_review_recovery.py
+ M tests/test_dxf_review_settings.py
+ M tests/test_dxf_review_workflow.py
+ M tests/test_dxf_source_exclusion.py
+ M tests/test_dxf_source_exclusion_fixture_regression.py
+ M tests/test_dxf_waler_contact_face_recognition.py
+ M tests/test_dxf_waler_engineering_line_repair.py
+ M tests/test_dxf_waler_level_groups.py
+ M tests/test_dxf_waler_topology_recovery.py
+ M tests/test_engineering_member_draft_gui.py
+ M tests/test_interface_presentation.py
+ M tests/test_main_preview_popout.py
+ M tests/test_material_spec_editing.py
+ M tests/test_material_spec_settings.py
+ M tests/test_member_elevation_workflows.py
+ M tests/test_project_persistence.py
+ M tests/test_project_service.py
+ M tests/test_result_history_delivery.py
+ M tests/test_result_history_ui.py
+ M tests/test_schema3_project_loading.py
+ M tests/test_support_design_editing.py
+ M tests/test_support_design_entry_gui.py
+ M tests/test_support_design_integration.py
+ M tests/test_support_design_roundtrip.py
+ M tests/test_support_design_runtime.py
+ M tests/test_support_design_settings.py
+ M tests/test_support_plural_workflows.py
+ M tests/test_waler_global_persistence.py
+?? bracing_optimizer/application/auxiliary_design_members.py
+?? bracing_optimizer/application/beam_design_relations.py
+?? bracing_optimizer/application/design_conversion.py
+?? bracing_optimizer/application/design_zone_annotation_projection.py
+?? bracing_optimizer/application/double_waler_editing.py
+?? bracing_optimizer/application/double_waler_results.py
+?? bracing_optimizer/application/member_design_projection.py
+?? bracing_optimizer/application/optimize_waler_pair.py
+?? bracing_optimizer/application/schema6_waler_adapter.py
+?? bracing_optimizer/application/waler_connection_facts.py
+?? bracing_optimizer/application/waler_group_contract.py
+?? bracing_optimizer/application/waler_shared_link.py
+?? bracing_optimizer/application/waler_solve_scope.py
+?? bracing_optimizer/domain/member_design.py
+?? bracing_optimizer/domain/waler_constraints.py
+?? bracing_optimizer/presentation/design_dialog_context.py
+?? bracing_optimizer/presentation/design_zone_annotations.py
+?? bracing_optimizer/presentation/dialogs/member_design_settings_dialog.py
+?? bracing_optimizer/presentation/zone_annotation_matplotlib.py
+?? dxf_import/beam_design_relations.py
+?? dxf_import/corner_brace_end_plate_geometry.py
+?? dxf_import/corner_brace_end_plate_ownership.py
+?? dxf_import/design_conversion.py
+?? dxf_import/design_zone_annotation_projection.py
+?? dxf_import/double_support_settings.py
+?? dxf_import/double_waler_adapter.py
+?? dxf_import/double_waler_contact_refresh.py
+?? dxf_import/double_waler_contacts.py
+?? dxf_import/double_waler_models.py
+?? dxf_import/double_waler_persistence.py
+?? dxf_import/double_waler_recognition.py
+?? dxf_import/double_waler_recovery.py
+?? dxf_import/double_waler_settings.py
+?? dxf_import/initial_design_settings.py
+?? dxf_import/initial_support_zoning.py
+?? dxf_import/member_design_port.py
+?? dxf_import/member_design_projection.py
+?? dxf_import/preview_pan.py
+?? dxf_import/source_protection.py
+?? dxf_import/waler_block_line_suppression.py
+?? dxf_import/waler_identity.py
+?? dxf_import/waler_loose_line_adapter.py
+?? dxf_import/waler_loose_line_recognition.py
+?? dxf_import/waler_split.py
+?? dxf_import/waler_split_dialog.py
+?? dxf_import/waler_split_operations.py
+?? dxf_import/waler_split_persistence.py
+?? dxf_import/waler_split_recovery.py
+?? dxf_import/waler_split_relations.py
+?? dxf_import/waler_split_replay.py
+?? dxf_import/waler_split_state.py
+?? dxf_import/waler_split_transaction.py
+?? dxf_import/waler_split_validation.py
+?? dxf_import/zone_annotation_rendering.py
+?? openspec/changes/archive/2026-11-03-preserve-dxf-member-list-focus/.openspec.yaml
+?? openspec/changes/archive/2026-11-03-preserve-dxf-member-list-focus/design.md
+?? openspec/changes/archive/2026-11-03-preserve-dxf-member-list-focus/proposal.md
+?? openspec/changes/archive/2026-11-03-preserve-dxf-member-list-focus/specs/dxf-review-member-selection/spec.md
+?? openspec/changes/archive/2026-11-03-preserve-dxf-member-list-focus/tasks.md
+?? openspec/changes/archive/2026-11-03-suppress-lines-contained-in-waler-blocks/.openspec.yaml
+?? openspec/changes/archive/2026-11-03-suppress-lines-contained-in-waler-blocks/design.md
+?? openspec/changes/archive/2026-11-03-suppress-lines-contained-in-waler-blocks/proposal.md
+?? openspec/changes/archive/2026-11-03-suppress-lines-contained-in-waler-blocks/specs/dxf-waler-block-line-suppression/spec.md
+?? openspec/changes/archive/2026-11-03-suppress-lines-contained-in-waler-blocks/specs/dxf-waler-level-groups/spec.md
+?? openspec/changes/archive/2026-11-03-suppress-lines-contained-in-waler-blocks/tasks.md
+?? openspec/changes/archive/2026-11-03-suppress-lines-contained-in-waler-blocks/verification.md
+?? openspec/changes/archive/2026-11-05-add-corner-brace-end-plate-ownership/.openspec.yaml
+?? openspec/changes/archive/2026-11-05-add-corner-brace-end-plate-ownership/design.md
+?? openspec/changes/archive/2026-11-05-add-corner-brace-end-plate-ownership/proposal.md
+?? openspec/changes/archive/2026-11-05-add-corner-brace-end-plate-ownership/specs/dxf-corner-brace-end-plate-ownership/spec.md
+?? openspec/changes/archive/2026-11-05-add-corner-brace-end-plate-ownership/specs/dxf-corner-brace-occluded-rail-recognition/spec.md
+?? openspec/changes/archive/2026-11-05-add-corner-brace-end-plate-ownership/tasks.md
+?? openspec/changes/archive/2026-11-05-add-corner-brace-end-plate-ownership/verification.md
+?? openspec/changes/archive/2026-11-05-add-dxf-chinese-layer-preselection/.openspec.yaml
+?? openspec/changes/archive/2026-11-05-add-dxf-chinese-layer-preselection/design.md
+?? openspec/changes/archive/2026-11-05-add-dxf-chinese-layer-preselection/proposal.md
+?? openspec/changes/archive/2026-11-05-add-dxf-chinese-layer-preselection/specs/dxf-layer-name-preselection/spec.md
+?? openspec/changes/archive/2026-11-05-add-dxf-chinese-layer-preselection/specs/dxf-waler-level-groups/spec.md
+?? openspec/changes/archive/2026-11-05-add-dxf-chinese-layer-preselection/tasks.md
+?? openspec/changes/archive/2026-11-05-add-dxf-manual-double-support-pairing/.openspec.yaml
+?? openspec/changes/archive/2026-11-05-add-dxf-manual-double-support-pairing/design.md
+?? openspec/changes/archive/2026-11-05-add-dxf-manual-double-support-pairing/proposal.md
+?? openspec/changes/archive/2026-11-05-add-dxf-manual-double-support-pairing/specs/dxf-double-support-recognition/spec.md
+?? openspec/changes/archive/2026-11-05-add-dxf-manual-double-support-pairing/specs/member-elevation-connections/spec.md
+?? openspec/changes/archive/2026-11-05-add-dxf-manual-double-support-pairing/tasks.md
+?? openspec/changes/archive/2026-11-05-add-dxf-manual-double-support-pairing/ui-mockup.png
+?? openspec/changes/archive/2026-11-05-add-dxf-manual-double-support-pairing/verification.md
+?? openspec/changes/archive/2026-11-05-fix-waler-formalization-stale-member-diagnostics/.openspec.yaml
+?? openspec/changes/archive/2026-11-05-fix-waler-formalization-stale-member-diagnostics/design.md
+?? openspec/changes/archive/2026-11-05-fix-waler-formalization-stale-member-diagnostics/proposal.md
+?? openspec/changes/archive/2026-11-05-fix-waler-formalization-stale-member-diagnostics/specs/dxf-waler-engineering-line-repair/spec.md
+?? openspec/changes/archive/2026-11-05-fix-waler-formalization-stale-member-diagnostics/tasks.md
+?? openspec/changes/archive/2026-11-05-fix-waler-formalization-stale-member-diagnostics/verification.md
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/.openspec.yaml
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/design.md
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/proposal.md
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/specs/dxf-waler-contact-face-recognition/spec.md
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/specs/dxf-waler-loose-line-recognition/spec.md
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/specs/dxf-waler-source-topology-recovery/spec.md
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/tasks.md
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/verification/after.json
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/verification/baseline-existing-tests.txt
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/verification/baseline-y05-tests.txt
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/verification/before.json
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/verification/exact-source-comparison.json
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/verification/fixture-report.md
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/verification/focused-new-tests.txt
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/verification/full-regression.txt
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/verification/implementation-verification.md
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/verification/post-regression-tests.txt
+?? openspec/changes/archive/2026-11-05-revise-waler-loose-line-recognition/verification/s14-replay-test.txt
+?? openspec/changes/archive/2026-11-06-add-double-waler-shared-layout/.openspec.yaml
+?? openspec/changes/archive/2026-11-06-add-double-waler-shared-layout/design.md
+?? openspec/changes/archive/2026-11-06-add-double-waler-shared-layout/implementation-verification.md
+?? openspec/changes/archive/2026-11-06-add-double-waler-shared-layout/proposal.md
+?? openspec/changes/archive/2026-11-06-add-double-waler-shared-layout/specs/double-waler-shared-layout/spec.md
+?? openspec/changes/archive/2026-11-06-add-double-waler-shared-layout/specs/dxf-double-support-recognition/spec.md
+?? openspec/changes/archive/2026-11-06-add-double-waler-shared-layout/specs/dxf-double-waler-recognition/spec.md
+?? openspec/changes/archive/2026-11-06-add-double-waler-shared-layout/specs/dxf-waler-contact-face-recognition/spec.md
+?? openspec/changes/archive/2026-11-06-add-double-waler-shared-layout/specs/dxf-waler-loose-line-recognition/spec.md
+?? openspec/changes/archive/2026-11-06-add-double-waler-shared-layout/specs/dxf-waler-source-topology-recovery/spec.md
+?? openspec/changes/archive/2026-11-06-add-double-waler-shared-layout/specs/global-waler-result-adoption/spec.md
+?? openspec/changes/archive/2026-11-06-add-double-waler-shared-layout/specs/project-input-row-schema/spec.md
+?? openspec/changes/archive/2026-11-06-add-double-waler-shared-layout/specs/project-schema-compatibility/spec.md
+?? openspec/changes/archive/2026-11-06-add-double-waler-shared-layout/specs/single-waler-candidate-selection/spec.md
+?? openspec/changes/archive/2026-11-06-add-double-waler-shared-layout/specs/waler-editor-result-mutation/spec.md
+?? openspec/changes/archive/2026-11-06-add-double-waler-shared-layout/tasks.md
+?? openspec/changes/archive/2026-11-06-add-dxf-waler-splitting/.openspec.yaml
+?? openspec/changes/archive/2026-11-06-add-dxf-waler-splitting/design.md
+?? openspec/changes/archive/2026-11-06-add-dxf-waler-splitting/proposal.md
+?? openspec/changes/archive/2026-11-06-add-dxf-waler-splitting/specs/dxf-double-support-recognition/spec.md
+?? openspec/changes/archive/2026-11-06-add-dxf-waler-splitting/specs/dxf-source-exclusion-workflow/spec.md
+?? openspec/changes/archive/2026-11-06-add-dxf-waler-splitting/specs/dxf-waler-splitting/spec.md
+?? openspec/changes/archive/2026-11-06-add-dxf-waler-splitting/specs/paused-dxf-review-source-relink/spec.md
+?? openspec/changes/archive/2026-11-06-add-dxf-waler-splitting/tasks.md
+?? openspec/changes/archive/2026-11-06-add-dxf-waler-splitting/verification.md
+?? openspec/changes/archive/2026-11-06-relocate-preview-validation-status/.openspec.yaml
+?? openspec/changes/archive/2026-11-06-relocate-preview-validation-status/design.md
+?? openspec/changes/archive/2026-11-06-relocate-preview-validation-status/proposal.md
+?? openspec/changes/archive/2026-11-06-relocate-preview-validation-status/specs/result-validation/spec.md
+?? openspec/changes/archive/2026-11-06-relocate-preview-validation-status/tasks.md
+?? openspec/changes/archive/2026-11-06-relocate-preview-validation-status/verification.md
+?? openspec/changes/archive/2026-11-07-add-design-zone-preview-annotations/.openspec.yaml
+?? openspec/changes/archive/2026-11-07-add-design-zone-preview-annotations/design.md
+?? openspec/changes/archive/2026-11-07-add-design-zone-preview-annotations/proposal.md
+?? openspec/changes/archive/2026-11-07-add-design-zone-preview-annotations/specs/design-zone-preview-annotations/spec.md
+?? openspec/changes/archive/2026-11-07-add-design-zone-preview-annotations/tasks.md
+?? openspec/changes/archive/2026-11-07-add-design-zone-preview-annotations/verification.md
+?? openspec/changes/archive/2026-11-07-add-support-design-zones-and-forms/.openspec.yaml
+?? openspec/changes/archive/2026-11-07-add-support-design-zones-and-forms/design.md
+?? openspec/changes/archive/2026-11-07-add-support-design-zones-and-forms/proposal.md
+?? openspec/changes/archive/2026-11-07-add-support-design-zones-and-forms/specs/engineering-input-change-impact/spec.md
+?? openspec/changes/archive/2026-11-07-add-support-design-zones-and-forms/specs/main-project-validation/spec.md
+?? openspec/changes/archive/2026-11-07-add-support-design-zones-and-forms/specs/partial-result-lifecycle/spec.md
+?? openspec/changes/archive/2026-11-07-add-support-design-zones-and-forms/specs/project-schema-compatibility/spec.md
+?? openspec/changes/archive/2026-11-07-add-support-design-zones-and-forms/specs/support-design-zone-settings/spec.md
+?? openspec/changes/archive/2026-11-07-add-support-design-zones-and-forms/sync-report.md
+?? openspec/changes/archive/2026-11-07-add-support-design-zones-and-forms/tasks.md
+?? openspec/changes/archive/2026-11-07-add-zone-waler-optimization/.openspec.yaml
+?? openspec/changes/archive/2026-11-07-add-zone-waler-optimization/design.md
+?? openspec/changes/archive/2026-11-07-add-zone-waler-optimization/proposal.md
+?? openspec/changes/archive/2026-11-07-add-zone-waler-optimization/specs/global-waler-result-adoption/spec.md
+?? openspec/changes/archive/2026-11-07-add-zone-waler-optimization/specs/main-project-validation/spec.md
+?? openspec/changes/archive/2026-11-07-add-zone-waler-optimization/specs/zone-waler-optimization/spec.md
+?? openspec/changes/archive/2026-11-07-add-zone-waler-optimization/tasks.md
+?? openspec/changes/archive/2026-11-07-add-zone-waler-optimization/verification.md
+?? openspec/changes/archive/2026-11-07-unify-design-zones-forms-and-elevations/.openspec.yaml
+?? openspec/changes/archive/2026-11-07-unify-design-zones-forms-and-elevations/design.md
+?? openspec/changes/archive/2026-11-07-unify-design-zones-forms-and-elevations/implementation-status.md
+?? openspec/changes/archive/2026-11-07-unify-design-zones-forms-and-elevations/proposal.md
+?? openspec/changes/archive/2026-11-07-unify-design-zones-forms-and-elevations/specs/auxiliary-design-members/spec.md
+?? openspec/changes/archive/2026-11-07-unify-design-zones-forms-and-elevations/specs/main-project-validation/spec.md
+?? openspec/changes/archive/2026-11-07-unify-design-zones-forms-and-elevations/specs/member-center-elevations/spec.md
+?? openspec/changes/archive/2026-11-07-unify-design-zones-forms-and-elevations/specs/member-elevation-connections/spec.md
+?? openspec/changes/archive/2026-11-07-unify-design-zones-forms-and-elevations/specs/member-elevation-persistence/spec.md
+?? openspec/changes/archive/2026-11-07-unify-design-zones-forms-and-elevations/specs/project-schema-compatibility/spec.md
+?? openspec/changes/archive/2026-11-07-unify-design-zones-forms-and-elevations/specs/support-design-zone-settings/spec.md
+?? openspec/changes/archive/2026-11-07-unify-design-zones-forms-and-elevations/tasks.md
+?? openspec/changes/archive/2026-11-07-unify-design-zones-forms-and-elevations/verification.md
+?? openspec/changes/archive/2026-11-10-simplify-dxf-initial-design-setup/.openspec.yaml
+?? openspec/changes/archive/2026-11-10-simplify-dxf-initial-design-setup/design.md
+?? openspec/changes/archive/2026-11-10-simplify-dxf-initial-design-setup/implementation-status.md
+?? openspec/changes/archive/2026-11-10-simplify-dxf-initial-design-setup/proposal.md
+?? openspec/changes/archive/2026-11-10-simplify-dxf-initial-design-setup/specs/dxf-corner-brace-repair-tool/spec.md
+?? openspec/changes/archive/2026-11-10-simplify-dxf-initial-design-setup/specs/dxf-review-initial-design-settings/spec.md
+?? openspec/changes/archive/2026-11-10-simplify-dxf-initial-design-setup/specs/dxf-waler-contact-face-recognition/spec.md
+?? openspec/changes/archive/2026-11-10-simplify-dxf-initial-design-setup/specs/dxf-waler-level-groups/spec.md
+?? openspec/changes/archive/2026-11-10-simplify-dxf-initial-design-setup/specs/member-center-elevations/spec.md
+?? openspec/changes/archive/2026-11-10-simplify-dxf-initial-design-setup/specs/member-elevation-connections/spec.md
+?? openspec/changes/archive/2026-11-10-simplify-dxf-initial-design-setup/specs/support-adjacency/spec.md
+?? openspec/changes/archive/2026-11-10-simplify-dxf-initial-design-setup/specs/support-design-zone-settings/spec.md
+?? openspec/changes/archive/2026-11-10-simplify-dxf-initial-design-setup/tasks.md
+?? openspec/changes/archive/2026-11-10-simplify-dxf-initial-design-setup/verification.md
+?? openspec/changes/archive/2026-11-10-suspend-design-zone-preview-annotations/.openspec.yaml
+?? openspec/changes/archive/2026-11-10-suspend-design-zone-preview-annotations/design.md
+?? openspec/changes/archive/2026-11-10-suspend-design-zone-preview-annotations/proposal.md
+?? openspec/changes/archive/2026-11-10-suspend-design-zone-preview-annotations/specs/design-zone-preview-annotations/spec.md
+?? openspec/changes/archive/2026-11-10-suspend-design-zone-preview-annotations/tasks.md
+?? openspec/changes/archive/2026-11-10-suspend-design-zone-preview-annotations/verification.md
+?? openspec/changes/archive/2026-11-14-optimize-dxf-preview-pan/.openspec.yaml
+?? openspec/changes/archive/2026-11-14-optimize-dxf-preview-pan/capture-diagnosis-report.md
+?? openspec/changes/archive/2026-11-14-optimize-dxf-preview-pan/design.md
+?? openspec/changes/archive/2026-11-14-optimize-dxf-preview-pan/displayed-cache-report.md
+?? openspec/changes/archive/2026-11-14-optimize-dxf-preview-pan/image-cache-prototype-report.md
+?? openspec/changes/archive/2026-11-14-optimize-dxf-preview-pan/performance-report.md
+?? openspec/changes/archive/2026-11-14-optimize-dxf-preview-pan/proposal.md
+?? openspec/changes/archive/2026-11-14-optimize-dxf-preview-pan/specs/dxf-review-preview-pan/spec.md
+?? openspec/changes/archive/2026-11-14-optimize-dxf-preview-pan/tasks.md
+?? openspec/changes/archive/2026-11-14-optimize-dxf-preview-pan/verification-report.md
+?? openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/.openspec.yaml
+?? openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/archive-notes.md
+?? openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/design.md
+?? openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/proposal.md
+?? openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/specs/dxf-column-association-repair/spec.md
+?? openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/specs/dxf-review-member-selection/spec.md
+?? openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/specs/dxf-review-preview-cursor/spec.md
+?? openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/tasks.md
+?? openspec/changes/archive/2026-11-15-fix-dxf-preview-interaction-refresh/verification.md
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/.openspec.yaml
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/archive-review.md
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/design.md
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/analysis.md
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/WORKFLOW.md.diff
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/after-paired/current-baseline.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/before-manifest.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/before-paired/current-baseline.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/before/current-baseline.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/before/docs/WORKFLOW.md
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/before/dxf_import/dialog.py
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/before/dxf_import/preview.py
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/before/dxf_import/preview_pan.py
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/before/dxf_import/preview_visibility.py
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/coalesced-formal.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/coalesced-formal.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/diagnostic-baseline-check.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/dialog.py.diff
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/final-regression-corrected.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/final-regression-corrected.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/final-regression.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/final-regression.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/lifecycle-corrected.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/lifecycle-corrected.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/measure.py
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/measure_pan.py
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/pan-after/current-baseline.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/performance-summary.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phase1-corrected.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phase1-corrected.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phase1.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phase1.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phase2-controls.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phase2-controls.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phase2-focused-corrected.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phase2-focused-corrected.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phase2-focused.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phase2-focused.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phase2-red.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phase2-red.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phase5-native-corrected.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phase5-native-corrected.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phase5.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phase5.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phases3-4-corrected.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phases3-4-corrected.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phases3-4.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/phases3-4.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/run_tests.py
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/scope-review.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/apply/verification-checks.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/archive/archive-operation.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/archive/archives-after-archive.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/archive/artifacts-before.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/archive/change-strict-before-archive.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/archive/diagnostic-sha256-after-archive.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/archive/formal-baseline.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/archive/git-status-before.txt
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/archive/history-before.md
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/archive/history-update.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/archive/main-spec-before.md
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/archive/main-specs-after-archive.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/archive/main-specs-before-archive.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/archive/post-archive-checks.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/archive/spec-sync-check.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/archive/workspace-after.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/archive/workspace-before.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/current-baseline.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/current-focused-corrected.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/current-focused.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/current-source-interaction.log
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/integrity.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/planning-checks.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/probe.py
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/source-interaction-run.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/supplement.py
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/evidence/synthetic-baseline.json
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/performance-report.md
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/planning-review.md
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/proposal.md
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/specs/dxf-review-layer-visibility/spec.md
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/tasks.md
+?? openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh/verification.md
+?? openspec/changes/archive/2026-11-16-reduce-dxf-preview-selection-full-redraws/.openspec.yaml
+?? openspec/changes/archive/2026-11-16-reduce-dxf-preview-selection-full-redraws/archive-report.md
+?? openspec/changes/archive/2026-11-16-reduce-dxf-preview-selection-full-redraws/design.md
+?? openspec/changes/archive/2026-11-16-reduce-dxf-preview-selection-full-redraws/proposal.md
+?? openspec/changes/archive/2026-11-16-reduce-dxf-preview-selection-full-redraws/specs/dxf-review-member-selection/spec.md
+?? openspec/changes/archive/2026-11-16-reduce-dxf-preview-selection-full-redraws/specs/dxf-review-preview-local-refresh/spec.md
+?? openspec/changes/archive/2026-11-16-reduce-dxf-preview-selection-full-redraws/tasks.md
+?? openspec/changes/archive/2026-11-16-reduce-dxf-preview-selection-full-redraws/verification.md
+?? openspec/changes/fix-diagnostic-inventory-export-classification/.openspec.yaml
+?? openspec/changes/fix-diagnostic-inventory-export-classification/design.md
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/after-manifest.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/apply-complete.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/archive/history-before.md
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/archive/workspace-before.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/baseline.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/baseline.log
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/before-manifest.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/boundary-regression.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/boundary-regression.log
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/catalogue-green.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/catalogue-green.log
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/classification-green.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/classification-green.log
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/collection-green.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/collection-green.log
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/export-forms-before.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/final-strict.log
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/fixtures-red.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/fixtures-red.log
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/implementation-strict.log
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/inventory-after.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/inventory-before.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/planning-strict.log
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/recognition-regression.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/recognition-regression.log
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/regression-summary.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/review-regression.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/review-regression.log
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/run_tests.py
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/scope-review.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/test_dxf_review_items.before.py
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/test_dxf_review_items.diff
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/unchanged-contracts.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/verification-apply-before.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/verification-checks.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/verification-status-before.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/waler-regression.json
+?? openspec/changes/fix-diagnostic-inventory-export-classification/evidence/waler-regression.log
+?? openspec/changes/fix-diagnostic-inventory-export-classification/proposal.md
+?? openspec/changes/fix-diagnostic-inventory-export-classification/tasks.md
+?? openspec/changes/fix-diagnostic-inventory-export-classification/verification.md
+?? openspec/specs/auxiliary-design-members/spec.md
+?? openspec/specs/design-zone-preview-annotations/spec.md
+?? openspec/specs/double-waler-shared-layout/spec.md
+?? openspec/specs/dxf-corner-brace-end-plate-ownership/spec.md
+?? openspec/specs/dxf-double-waler-recognition/spec.md
+?? openspec/specs/dxf-layer-name-preselection/spec.md
+?? openspec/specs/dxf-review-initial-design-settings/spec.md
+?? openspec/specs/dxf-review-member-selection/spec.md
+?? openspec/specs/dxf-review-preview-cursor/spec.md
+?? openspec/specs/dxf-review-preview-local-refresh/spec.md
+?? openspec/specs/dxf-review-preview-pan/spec.md
+?? openspec/specs/dxf-waler-block-line-suppression/spec.md
+?? openspec/specs/dxf-waler-loose-line-recognition/spec.md
+?? openspec/specs/dxf-waler-splitting/spec.md
+?? openspec/specs/zone-waler-optimization/spec.md
+?? tests/corner_brace_end_plate_samples.py
+?? tests/dxf_waler_fixtures.py
+?? tests/test_auxiliary_design_members.py
+?? tests/test_beam_design_relations.py
+?? tests/test_design_conversion.py
+?? tests/test_design_conversion_gui.py
+?? tests/test_design_zone_annotations.py
+?? tests/test_double_waler_contacts.py
+?? tests/test_double_waler_editing.py
+?? tests/test_double_waler_global.py
+?? tests/test_double_waler_groups.py
+?? tests/test_double_waler_outputs.py
+?? tests/test_double_waler_recognition.py
+?? tests/test_double_waler_recovery.py
+?? tests/test_double_waler_results.py
+?? tests/test_double_waler_schema.py
+?? tests/test_double_waler_settings.py
+?? tests/test_double_waler_settings_ui.py
+?? tests/test_double_waler_single_ui.py
+?? tests/test_double_waler_sources.py
+?? tests/test_double_waler_state.py
+?? tests/test_double_waler_y05.py
+?? tests/test_dxf_corner_brace_end_plate_ownership.py
+?? tests/test_dxf_design_zone_annotations.py
+?? tests/test_dxf_initial_design_gui.py
+?? tests/test_dxf_initial_design_settings.py
+?? tests/test_dxf_initial_support_zoning.py
+?? tests/test_dxf_layer_name_preselection.py
+?? tests/test_dxf_manual_double_support.py
+?? tests/test_dxf_manual_double_support_ui.py
+?? tests/test_dxf_member_design.py
+?? tests/test_dxf_preview_interaction_refresh.py
+?? tests/test_dxf_preview_local_refresh.py
+?? tests/test_dxf_preview_pan.py
+?? tests/test_dxf_preview_pan_gui.py
+?? tests/test_dxf_preview_pan_invariants.py
+?? tests/test_dxf_preview_pan_prepared.py
+?? tests/test_dxf_preview_visibility_refresh.py
+?? tests/test_dxf_unassigned_source_deduplication.py
+?? tests/test_dxf_waler_block_line_suppression.py
+?? tests/test_dxf_waler_loose_line_integration.py
+?? tests/test_dxf_waler_loose_line_recognition.py
+?? tests/test_dxf_waler_split.py
+?? tests/test_dxf_waler_split_gui.py
+?? tests/test_dxf_waler_split_identity.py
+?? tests/test_dxf_waler_split_lifecycle.py
+?? tests/test_dxf_waler_split_project.py
+?? tests/test_dxf_waler_split_state.py
+?? tests/test_dxf_waler_split_workflow.py
+?? tests/test_main_design_zone_annotations.py
+?? tests/test_member_design_editing.py
+?? tests/test_member_design_integration.py
+?? tests/test_member_design_preview_gui.py
+?? tests/test_member_design_readiness.py
+?? tests/test_member_design_roundtrip.py
+?? tests/test_member_design_settings.py
+?? tests/test_member_design_settings_gui.py
+?? tests/test_optimize_waler_pair.py
+?? tests/test_waler_connection_facts.py
+?? tests/test_waler_zone_scope.py
+?? tests/test_waler_zone_workflow.py
+?? tests/waler_loose_line_characterization.py
+?? tests/waler_loose_line_report.py
+?? tests/waler_split_fixtures.py
+?? tests/zone_annotation_fixtures.py
+?? tools/benchmark_dxf_preview_image_cache.py
+?? tools/benchmark_dxf_preview_pan.py
+?? tools/check_dxf_capture_rejection.py
+?? tools/dxf_preview_image_cache_experiment.py
+?? tools/dxf_preview_pan_measurements.py
+?? tools/dxf_preview_pan_native_content.py
+?? tools/dxf_preview_pan_prepared_probe.py
+?? tools/dxf_preview_pan_scheduler_probe.py
+?? tools/investigate_dxf_displayed_cache.py
+?? tools/investigate_dxf_preview_capture.py
+?? tools/probe_dxf_preview_image_cache.py
+?? tools/probe_dxf_preview_image_fixtures.py
+?? tools/probe_dxf_preview_image_resources.py
+?? tools/trace_dxf_preview_capture_fixture.py

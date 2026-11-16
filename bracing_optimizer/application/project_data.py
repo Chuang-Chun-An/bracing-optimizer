@@ -10,6 +10,8 @@ from typing import Any
 
 from bracing_optimizer.domain.project_domain import ProjectDomainModel
 from bracing_optimizer.domain.support_design import SupportDesignSettings
+from bracing_optimizer.domain.member_design import MemberDesignSettings
+from .auxiliary_design_members import AuxiliaryDesignMembers, auxiliary_members_from_data, validate_auxiliary_members
 from bracing_optimizer.domain.support_jack_configuration import (
     canonical_jack_regions,
     DEFAULT_JACK_COUNT,
@@ -28,6 +30,7 @@ TABLE_SPECS = {
         "id_prefix": "W",
         "columns": (
             "WalerID",
+            "SharedLayoutGroup",
             "StartX",
             "StartY",
             "EndX",
@@ -36,6 +39,7 @@ TABLE_SPECS = {
             "Remark",
         ),
         "defaults": {
+            "SharedLayoutGroup": "",
             "StartX": "",
             "StartY": "",
             "EndX": "",
@@ -300,7 +304,8 @@ class ProjectDataModel:
         material_specs: Sequence[Mapping[str, Any]] = DEFAULT_MATERIAL_SPECS,
         member_elevations: Mapping[str, Any] | None = None,
         engineering_constraint_sources: Mapping[str, Any] | None = None,
-        support_design_settings: SupportDesignSettings | Mapping[str, Any] | None = None,
+        support_design_settings: SupportDesignSettings | MemberDesignSettings | Mapping[str, Any] | None = None,
+        auxiliary_design_members: AuxiliaryDesignMembers | Mapping[str, Any] | None = None,
     ) -> None:
         self.walers: list[dict[str, Any]] = []
         self.struts: list[dict[str, Any]] = []
@@ -321,8 +326,13 @@ class ProjectDataModel:
         self.engineering_constraint_sources = (None if engineering_constraint_sources is None else
             validate_constraint_sources(engineering_constraint_sources, self.geometry_rows()))
         from .support_design_settings import SupportDesignSettings, settings_from_data
-        self.support_design_settings = (support_design_settings if isinstance(support_design_settings, SupportDesignSettings)
+        from bracing_optimizer.domain.member_design import MemberDesignSettings
+        self.support_design_settings = (support_design_settings if isinstance(support_design_settings, (SupportDesignSettings, MemberDesignSettings))
             else None if support_design_settings is None else settings_from_data(support_design_settings))
+        self.auxiliary_design_members = (auxiliary_design_members if isinstance(auxiliary_design_members, AuxiliaryDesignMembers)
+            else AuxiliaryDesignMembers() if auxiliary_design_members is None else auxiliary_members_from_data(auxiliary_design_members))
+        if auxiliary_design_members is not None:
+            self.validate_auxiliary_design_members()
         self.validate_support_design_settings()
 
     @classmethod
@@ -330,17 +340,28 @@ class ProjectDataModel:
         cls, *, inventory: Sequence[Mapping[str, Any]] = (),
         material_specs: Sequence[Mapping[str, Any]] = DEFAULT_MATERIAL_SPECS,
     ) -> "ProjectDataModel":
-        """Create empty v1 explicitly; generic construction and load stay legacy."""
-        from .support_design_settings import SupportDesignSettings
+        """Create empty v2 explicitly; generic construction and load stay legacy."""
         return cls(inventory=inventory, material_specs=material_specs,
-                   support_design_settings=SupportDesignSettings())
+                   support_design_settings=MemberDesignSettings())
 
     def validate_support_design_settings(self) -> None:
         from .support_design_settings import SupportDesignSettings, validate_settings_projection
+        from bracing_optimizer.domain.member_design import MemberDesignSettings
         if self.support_design_settings is not None:
-            if not isinstance(self.support_design_settings, SupportDesignSettings):
+            if not isinstance(self.support_design_settings, (SupportDesignSettings, MemberDesignSettings)):
                 raise ValueError("設計分區設定必須使用已驗證的不可變 state。")
-            validate_settings_projection(self.support_design_settings, self.struts, self.material_specs)
+            if isinstance(self.support_design_settings, MemberDesignSettings):
+                from .member_design_projection import validate_design_projection
+                validate_design_projection(self)
+            else:
+                validate_settings_projection(self.support_design_settings, self.struts, self.material_specs)
+
+    def validate_auxiliary_design_members(self) -> None:
+        validate_auxiliary_members(self.auxiliary_design_members, self.engineering_constraint_sources)
+
+    @property
+    def uses_member_design(self) -> bool:
+        return isinstance(self.support_design_settings, MemberDesignSettings)
 
     @classmethod
     def from_case_data(
@@ -350,7 +371,8 @@ class ProjectDataModel:
         default_inventory: Sequence[Mapping[str, Any]] = (),
         member_elevations: Mapping[str, Any] | None = None,
         engineering_constraint_sources: Mapping[str, Any] | None = None,
-        support_design_settings: SupportDesignSettings | Mapping[str, Any] | None = None,
+        support_design_settings: SupportDesignSettings | MemberDesignSettings | Mapping[str, Any] | None = None,
+        auxiliary_design_members: AuxiliaryDesignMembers | Mapping[str, Any] | None = None,
     ) -> "ProjectDataModel":
         """Build a complete project model from one persisted input payload."""
 
@@ -368,6 +390,7 @@ class ProjectDataModel:
             member_elevations=member_elevations,
             engineering_constraint_sources=engineering_constraint_sources,
             support_design_settings=support_design_settings,
+            auxiliary_design_members=auxiliary_design_members,
         )
 
     def rows(self, table_name: str) -> list[dict[str, Any]]:
@@ -398,6 +421,8 @@ class ProjectDataModel:
                 self.member_elevations[table_name].pop(identifier, None)
                 from .engineering_constraints import sync_constraint_references
                 sync_constraint_references(self, table_name, identifier)
+                from .member_design_projection import sync_design_member_reference
+                sync_design_member_reference(self, table_name, identifier)
             if table_name == 'struts':
                 from .engineering_constraints import mark_constraint_fields_manual, CONSTRAINT_FIELDS
                 for row in normalized:
@@ -416,6 +441,15 @@ class ProjectDataModel:
         if not 0 <= index < len(rows):
             raise IndexError(f"{table_name} 資料列索引超出範圍：{index}")
         normalized = normalize_project_row(table_name, row)
+        if table_name in GEOMETRY_TABLES and isinstance(self.support_design_settings, MemberDesignSettings):
+            from .member_design_projection import stage_design_row_replace
+            staged = stage_design_row_replace(self, table_name, index, normalized)
+            for name in GEOMETRY_TABLES:
+                self.rows(name)[:] = staged.rows(name)
+            for name, value in staged.__dict__.items():
+                if name not in GEOMETRY_TABLES:
+                    setattr(self, name, value)
+            return self.rows(table_name)[index]
         if table_name in GEOMETRY_TABLES:
             from .member_elevations import ID_FIELDS
             field = ID_FIELDS[table_name]
@@ -445,6 +479,10 @@ class ProjectDataModel:
         or from missing elevation metadata in an existing Project.
         """
         if table_name not in GEOMETRY_TABLES:
+            return
+        if isinstance(self.support_design_settings, MemberDesignSettings):
+            from .member_design_projection import apply_design_projection
+            apply_design_projection(self, self.support_design_settings)
             return
         from .member_elevations import ID_FIELDS
         from bracing_optimizer.domain.member_elevation import DEFAULT_NEW_MEMBER_ELEVATION_MM
@@ -481,12 +519,16 @@ class ProjectDataModel:
             values[new_id] = values.pop(old_id)
         from .engineering_constraints import sync_constraint_references
         sync_constraint_references(self, table_name, old_id, new_id)
+        from .member_design_projection import sync_design_member_reference
+        sync_design_member_reference(self, table_name, old_id, new_id)
 
     def delete_member_elevation(self, table_name: str, identifier: str) -> None:
         if table_name in GEOMETRY_TABLES:
             self.member_elevations[table_name].pop(identifier, None)
             from .engineering_constraints import sync_constraint_references
             sync_constraint_references(self, table_name, identifier)
+            from .member_design_projection import sync_design_member_reference
+            sync_design_member_reference(self, table_name, identifier)
 
     def geometry_rows(self) -> dict[str, list[dict[str, Any]]]:
         return {

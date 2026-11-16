@@ -95,7 +95,7 @@ class ResultHistoryDeliveryTests(unittest.TestCase):
                     ProjectSerializer.validate_for_load(payload)
                     reopened = service.hydrate_project(payload)
                 self.assertEqual(source, original)
-                self.assertEqual(payload["schema_version"], 5)
+                self.assertEqual(payload["schema_version"], 6)
                 self.assertNotIn("retained_design_source", str(payload["result"]))
                 self.assertEqual(payload["support_design_settings"], source["support_design_settings"])
                 self.assertEqual(len(reopened.project_results.plan_records), 6)

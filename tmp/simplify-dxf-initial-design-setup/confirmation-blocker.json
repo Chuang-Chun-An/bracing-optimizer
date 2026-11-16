@@ -1,0 +1,92 @@
+[
+  {
+    "mode": "legacy",
+    "walers": 4,
+    "struts": 15,
+    "corner_braces": 52,
+    "duplicate_confirmation_keys": {
+      "corner_brace:CD52C": 2,
+      "corner_brace:CD54B": 2,
+      "corner_brace:CD54C": 2,
+      "corner_brace:CD54D": 2,
+      "corner_brace:CD54E": 2,
+      "corner_brace:CD54F": 2,
+      "corner_brace:CD550": 2,
+      "corner_brace:CD551": 2,
+      "corner_brace:CD552": 2,
+      "corner_brace:CD553": 2,
+      "corner_brace:CD554": 2,
+      "corner_brace:CD555": 2,
+      "corner_brace:CD556": 2,
+      "corner_brace:CD557": 2,
+      "corner_brace:CD558": 2,
+      "corner_brace:CD559": 2,
+      "corner_brace:CD55A": 2,
+      "corner_brace:CD55B": 2,
+      "corner_brace:CD55C": 2,
+      "corner_brace:CD55D": 2,
+      "corner_brace:CD55E": 2,
+      "corner_brace:CD55F": 2,
+      "corner_brace:CD560": 2,
+      "corner_brace:CD561": 2,
+      "corner_brace:CD562": 2,
+      "corner_brace:CD563": 2
+    },
+    "remaining_unconfirmed": 26,
+    "example": [
+      {
+        "id": "CB1",
+        "key": "corner_brace:CD52C"
+      },
+      {
+        "id": "CB2",
+        "key": "corner_brace:CD52C"
+      }
+    ]
+  },
+  {
+    "mode": "v2",
+    "walers": 4,
+    "struts": 15,
+    "corner_braces": 52,
+    "duplicate_confirmation_keys": {
+      "corner_brace:CD52C": 2,
+      "corner_brace:CD54B": 2,
+      "corner_brace:CD54C": 2,
+      "corner_brace:CD54D": 2,
+      "corner_brace:CD54E": 2,
+      "corner_brace:CD54F": 2,
+      "corner_brace:CD550": 2,
+      "corner_brace:CD551": 2,
+      "corner_brace:CD552": 2,
+      "corner_brace:CD553": 2,
+      "corner_brace:CD554": 2,
+      "corner_brace:CD555": 2,
+      "corner_brace:CD556": 2,
+      "corner_brace:CD557": 2,
+      "corner_brace:CD558": 2,
+      "corner_brace:CD559": 2,
+      "corner_brace:CD55A": 2,
+      "corner_brace:CD55B": 2,
+      "corner_brace:CD55C": 2,
+      "corner_brace:CD55D": 2,
+      "corner_brace:CD55E": 2,
+      "corner_brace:CD55F": 2,
+      "corner_brace:CD560": 2,
+      "corner_brace:CD561": 2,
+      "corner_brace:CD562": 2,
+      "corner_brace:CD563": 2
+    },
+    "remaining_unconfirmed": 26,
+    "example": [
+      {
+        "id": "CB1",
+        "key": "corner_brace:CD52C"
+      },
+      {
+        "id": "CB2",
+        "key": "corner_brace:CD52C"
+      }
+    ]
+  }
+]

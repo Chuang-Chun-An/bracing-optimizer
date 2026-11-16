@@ -1,9 +1,11 @@
+from tests.dxf_waler_fixtures import add_waler_face
 import json
 import math
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import ezdxf
 from bracing_optimizer.presentation.cad_view_interaction import CADViewport
@@ -33,7 +35,13 @@ from dxf_import.importer import (
 from dxf_import.waler_engineering_line_repair import (
     formalize_waler_engineering_line,
 )
-from tests.sample_dxf_assets import Y29_DXF_PATH, Y29_FIRST_FLOOR_DXF_PATH
+from tests.sample_dxf_assets import (
+    SAMPLE_DXF_PATHS,
+    Y05_DXF_PATH,
+    Y05_THIRD_FLOOR_DXF_PATH,
+    Y29_DXF_PATH,
+    Y29_FIRST_FLOOR_DXF_PATH,
+)
 from dxf_import.models import (
     CandidatePoint,
     Column,
@@ -72,6 +80,96 @@ from window_layout import fit_window_geometry_to_work_areas
 
 
 LAYERS = ("WALER", "STRUT", "BRACE", "EMPTY")
+
+
+class DXFLayerPreselectionTests(unittest.TestCase):
+    def test_explicit_saved_and_case_settings_stop_before_inference(self):
+        layer = "ES-圍令背填"
+        cases = (
+            ({layer: "ignore"}, {layer: "輔助線"}, "忽略"),
+            ({layer: "waler_secondary"}, {layer: "輔助線"}, "圍令（第二層）"),
+            ({}, Y29_FIRST_FLOOR_LAYER_MAPPING, "輔助線"),
+            ({}, {layer: "忽略"}, "忽略"),
+            # Invalid or empty explicit values must reach existing validation,
+            # rather than becoming a trigger to infer a replacement.
+            ({layer: ""}, {}, ""),
+            ({layer: "illegal"}, {}, "illegal"),
+            ({}, {layer: ""}, ""),
+        )
+        for saved, mapping, expected in cases:
+            with self.subTest(saved=saved, mapping=mapping):
+                with patch("dxf_import.dialog.infer_layer_usage") as inference:
+                    self.assertEqual(
+                        DXFImportDialog._initial_layer_use(layer, saved, mapping), expected,
+                    )
+                    inference.assert_not_called()
+
+    def test_case_entry_presence_does_not_depend_on_mapping_truthiness(self):
+        class FalsyMapping(dict):
+            def __bool__(self):
+                return False
+
+        mapping = FalsyMapping({"圍令": "忽略"})
+        with patch("dxf_import.dialog.infer_layer_usage") as inference:
+            self.assertEqual(DXFImportDialog._initial_layer_use("圍令", {}, mapping), "忽略")
+            inference.assert_not_called()
+
+    def test_case_templates_ignore_unlisted_layers_and_preserve_partial_saved_values(self):
+        saved = {"圍令": "waler_secondary", "新增-托樑": "beam"}
+        for layer, expected in (
+            ("圍令", "圍令（第二層）"), ("新增-托樑", "托梁"),
+            ("新增圍令", "忽略"), ("無對應", "忽略"),
+        ):
+            with self.subTest(layer=layer):
+                with patch("dxf_import.dialog.infer_layer_usage") as inference:
+                    self.assertEqual(
+                        DXFImportDialog._initial_layer_use(layer, saved, Y29_FIRST_FLOOR_LAYER_MAPPING),
+                        expected,
+                    )
+                    inference.assert_not_called()
+
+    def test_all_sample_templates_and_project_code_matches_skip_name_inference(self):
+        sources = (*SAMPLE_DXF_PATHS, "Y1A_新版.dxf", "Y29車站.dxf", "施工圖-Y05-rev2.dxf")
+        for source in sources:
+            with self.subTest(source=source):
+                mapping = default_layer_mapping_for_file(source)
+                self.assertGreater(len(mapping), 0)
+                with patch("dxf_import.dialog.infer_layer_usage") as inference:
+                    for layer, expected in mapping.items():
+                        self.assertEqual(DXFImportDialog._initial_layer_use(layer, {}, mapping), expected)
+                    self.assertEqual(DXFImportDialog._initial_layer_use("新增-托樑", {}, mapping), "忽略")
+                    self.assertEqual(DXFImportDialog._initial_layer_use("新增圍令", {}, mapping), "忽略")
+                    inference.assert_not_called()
+
+    def test_unknown_case_partial_saved_values_still_allow_name_inference(self):
+        for mapping in (None, {}):
+            with self.subTest(mapping=mapping):
+                saved = {"圍令": "waler_secondary"}
+                self.assertEqual(DXFImportDialog._initial_layer_use("圍令", saved, mapping), "圍令（第二層）")
+                self.assertEqual(DXFImportDialog._initial_layer_use("新增-托樑", saved, mapping), "托梁")
+
+    def test_unknown_files_use_chinese_names_without_borrowing_other_case_tables(self):
+        for filename in ("unknown.dxf", "Y290.dxf", "MY05.dxf", "Y05-to-Y29.dxf"):
+            mapping = default_layer_mapping_for_file(filename)
+            self.assertEqual(mapping, {})
+            for layer, expected in (
+                ("ES-圍令背填", "圍令（第一層）"), ("S-BEAM", "忽略"),
+                ("細線", "忽略"), ("ES-LH350x350", "忽略"),
+            ):
+                with self.subTest(filename=filename, layer=layer):
+                    self.assertEqual(DXFImportDialog._initial_layer_use(layer, {}, mapping), expected)
+
+    def test_case_layer_keys_preserve_exact_identity_without_literal_inference(self):
+        mapping = {"ES-圍令背填": "輔助線"}
+        self.assertEqual(DXFImportDialog._initial_layer_use("ES-圍令背填", {}, mapping), "輔助線")
+        for layer in (" ES-圍令背填", "ES-圍令背填 ", "es-圍令背填", "ＥＳ-圍令背填"):
+            with self.subTest(layer=layer):
+                self.assertEqual(DXFImportDialog._initial_layer_use(layer, {}, mapping), "忽略")
+        # Canonically equivalent Unicode keys remain distinct as before.
+        self.assertEqual(
+            DXFImportDialog._initial_layer_use("e\u0301圍令", {}, {"é圍令": "輔助線"}),
+            "忽略",
+        )
 
 
 class DXFInputRecognitionTests(unittest.TestCase):
@@ -560,13 +658,13 @@ class DXFInputRecognitionTests(unittest.TestCase):
 
     @staticmethod
     def add_horizontal_walers(model):
-        model.add_line((0, 0), (1000, 0), dxfattribs={"layer": "WALER"})
-        model.add_line((0, 1000), (1000, 1000), dxfattribs={"layer": "WALER"})
+        add_waler_face(model, (0, 0), (1000, 0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (0, 1000), (1000, 1000), offset=(0, 350), dxfattribs={'layer': 'WALER'})
 
     @staticmethod
     def add_vertical_walers(model):
-        model.add_line((0, -200), (0, 1200), dxfattribs={"layer": "WALER"})
-        model.add_line((1000, -200), (1000, 1200), dxfattribs={"layer": "WALER"})
+        add_waler_face(model, (0, -200), (0, 1200), offset=(-350, 0), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (1000, -200), (1000, 1200), offset=(350, 0), dxfattribs={'layer': 'WALER'})
 
     @staticmethod
     def add_default_strut_and_brace(model):
@@ -830,6 +928,55 @@ class DXFInputRecognitionTests(unittest.TestCase):
         self.assertNotIn("source_texts", result.to_project_rows())
         self.assertNotIn("source_texts", result.to_debug_dict())
 
+    def test_y05_third_floor_layer_defaults_match_reference_without_changing_first_floor(self):
+        expected_uses = {
+            "0": "忽略",
+            "S-COLS": "中間柱",
+            "S-BEAM": "角撐",
+            "I-WALL": "忽略",
+            "G-ANNO-SYMB": "忽略",
+            "S-GRID": "輔助線",
+            "S-GRID-IDEN": "輔助線",
+            "A-ANNO-DIMS": "忽略",
+            "A-ANNO-DIMS-200": "忽略",
+            "Defpoints": "忽略",
+            "S-BEAM-IDEN": "忽略",
+            "A-ANNO-SYMB": "忽略",
+            "G-ANNO-TEXT": "忽略",
+            "G-ANNO-NPLT": "忽略",
+            "G-ANNO-TTLB": "忽略",
+            "G-ANNO-TTLB-MEDM": "忽略",
+            "G-ANNO-SCHD": "忽略",
+            "_細線_": "忽略",
+            "支撐": "支撐",
+            "圍令": "圍令（第一層）",
+            "角撐": "角撐",
+            "托梁": "托梁",
+        }
+        mapping = default_layer_mapping_for_file(Y05_THIRD_FLOOR_DXF_PATH)
+        self.assertEqual(
+            {
+                layer: DXFImportDialog._initial_layer_use(layer, {}, mapping)
+                for layer in read_dxf_layers(Y05_THIRD_FLOOR_DXF_PATH)
+            },
+            expected_uses,
+        )
+        self.assertEqual(
+            default_layer_mapping_for_file("C:/drawings/y05第三層支撐平面圖.DXF"),
+            mapping,
+        )
+        for source in (Y05_DXF_PATH, "C:/drawings/施工圖-Y05-rev2.dxf"):
+            with self.subTest(source=source):
+                first_floor = default_layer_mapping_for_file(source)
+                self.assertEqual(first_floor, Y05_LAYER_MAPPING)
+                self.assertEqual(first_floor["0"], "連續壁")
+                self.assertEqual(first_floor["I-WALL"], "連續壁")
+                self.assertEqual(first_floor["S-BEAM"], "角撐")
+        self.assertEqual(
+            DXFImportDialog._initial_layer_use("I-WALL", {"I-WALL": "continuous_wall"}, mapping),
+            "連續壁",
+        )
+
     def test_rectangle_waler_and_four_line_waler_each_make_one_model(self):
         doc = self.new_doc()
         model = doc.modelspace()
@@ -838,7 +985,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
             close=True,
             dxfattribs={"layer": "WALER"},
         )
-        upper = [(0, 980), (1000, 980), (1000, 1020), (0, 1020)]
+        upper = [(0, 980), (1000, 980), (1000, 1330), (0, 1330)]
         for start, end in zip(upper, upper[1:] + upper[:1]):
             model.add_line(start, end, dxfattribs={"layer": "WALER"})
         self.add_default_strut_and_brace(model)
@@ -848,7 +995,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
         self.assertTrue(all(member.engineering_line_kind == "inner_line" for member in result.walers))
         self.assertEqual(
             {member.recognition_method for member in result.walers},
-            {"closed_outline_axis", "parallel_edges_midline"},
+            {"closed_outline_axis", "loose_line_widest"},
         )
         self.assertEqual(sorted(member.start[1] for member in result.walers), [20.0, 980.0])
         self.assertEqual(sorted(member.end[1] for member in result.walers), [20.0, 980.0])
@@ -860,15 +1007,17 @@ class DXFInputRecognitionTests(unittest.TestCase):
         )
         self.assertTrue(result.can_import)
 
-    def test_existing_centerline_waler_is_preserved(self):
+    def test_existing_centerline_waler_is_rejected_as_source_error(self):
         doc = self.new_doc()
         model = doc.modelspace()
-        self.add_horizontal_walers(model)
+        first = model.add_line((0, 0), (1000, 0), dxfattribs={"layer": "WALER"})
+        second = model.add_line((0, 1000), (1000, 1000), dxfattribs={"layer": "WALER"})
         self.add_default_strut_and_brace(model)
         result, _path = self.convert(doc)
-        self.assertEqual(len(result.walers), 2)
-        self.assertTrue(all(member.recognition_method == "existing_centerline" for member in result.walers))
-        self.assertTrue(all(not member.centerline_computed for member in result.walers))
+        self.assertEqual(result.walers, ())
+        self.assertFalse(result.can_import)
+        self.assertEqual({handle for message in result.messages if message.code == "WALER_LOOSE_UNPAIRED_SOURCE"
+                          for handle in message.source_handles}, {first.dxf.handle, second.dxf.handle})
 
     def test_manual_waler_candidate_replaces_result_and_solver_row(self):
         doc = self.new_doc()
@@ -1223,8 +1372,8 @@ class DXFInputRecognitionTests(unittest.TestCase):
         ):
             doc.layers.add(layer)
         model = doc.modelspace()
-        model.add_line((0, 0), (1000, 0), dxfattribs={"layer": "FRAME_A"})
-        model.add_line((0, 1000), (1000, 1000), dxfattribs={"layer": "FRAME_B"})
+        add_waler_face(model, (0, 0), (1000, 0), offset=(0, -350), dxfattribs={'layer': 'FRAME_A'})
+        add_waler_face(model, (0, 1000), (1000, 1000), offset=(0, 350), dxfattribs={'layer': 'FRAME_B'})
         model.add_line(
             (250, 0),
             (250, 1000),
@@ -1331,8 +1480,8 @@ class DXFInputRecognitionTests(unittest.TestCase):
         for layer in ("COLUMN", "BEAM"):
             doc.layers.add(layer)
         model = doc.modelspace()
-        model.add_line((0, 0), (1000, 0), dxfattribs={"layer": "WALER"})
-        model.add_line((0, 1000), (1000, 1000), dxfattribs={"layer": "WALER"})
+        add_waler_face(model, (0, 0), (1000, 0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (0, 1000), (1000, 1000), offset=(0, 350), dxfattribs={'layer': 'WALER'})
         model.add_line((200, 0), (200, 1000), dxfattribs={"layer": "STRUT"})
         model.add_line((800, 0), (800, 1000), dxfattribs={"layer": "STRUT"})
         model.add_line((100, 0), (900, 1000), dxfattribs={"layer": "BRACE"})
@@ -1406,8 +1555,8 @@ class DXFInputRecognitionTests(unittest.TestCase):
         doc = self.new_doc()
         doc.layers.add("BEAM")
         model = doc.modelspace()
-        model.add_line((0, 0), (1000, 0), dxfattribs={"layer": "WALER"})
-        model.add_line((0, 1000), (1000, 1000), dxfattribs={"layer": "WALER"})
+        add_waler_face(model, (0, 0), (1000, 0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (0, 1000), (1000, 1000), offset=(0, 350), dxfattribs={'layer': 'WALER'})
         model.add_line((250, 0), (250, 1000), dxfattribs={"layer": "STRUT"})
         model.add_line((750, 0), (750, 1000), dxfattribs={"layer": "STRUT"})
         model.add_line((100, 0), (900, 1000), dxfattribs={"layer": "BRACE"})
@@ -1461,8 +1610,8 @@ class DXFInputRecognitionTests(unittest.TestCase):
         doc = self.new_doc()
         doc.layers.add("BEAM")
         model = doc.modelspace()
-        model.add_line((0, 0), (1000, 0), dxfattribs={"layer": "WALER"})
-        model.add_line((0, 1000), (1000, 1000), dxfattribs={"layer": "WALER"})
+        add_waler_face(model, (0, 0), (1000, 0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (0, 1000), (1000, 1000), offset=(0, 350), dxfattribs={'layer': 'WALER'})
         model.add_line((250, 0), (250, 1000), dxfattribs={"layer": "STRUT"})
         model.add_line((750, 0), (750, 1000), dxfattribs={"layer": "STRUT"})
         model.add_line((100, 0), (900, 1000), dxfattribs={"layer": "BRACE"})
@@ -1502,8 +1651,8 @@ class DXFInputRecognitionTests(unittest.TestCase):
         doc = self.new_doc()
         doc.layers.add("CORNER")
         model = doc.modelspace()
-        model.add_line((0, 0), (2000, 0), dxfattribs={"layer": "WALER"})
-        model.add_line((0, 2000), (2000, 2000), dxfattribs={"layer": "WALER"})
+        add_waler_face(model, (0, 0), (2000, 0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (0, 2000), (2000, 2000), offset=(0, 350), dxfattribs={'layer': 'WALER'})
         model.add_line((1000, 0), (1000, 2000), dxfattribs={"layer": "STRUT"})
         block = doc.blocks.new("CORNER_PAIR")
 
@@ -1575,8 +1724,8 @@ class DXFInputRecognitionTests(unittest.TestCase):
         doc = self.new_doc()
         doc.layers.add("CORNER")
         model = doc.modelspace()
-        model.add_line((0, 0), (2000, 0), dxfattribs={"layer": "WALER"})
-        model.add_line((0, 2000), (2000, 2000), dxfattribs={"layer": "WALER"})
+        add_waler_face(model, (0, 0), (2000, 0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (0, 2000), (2000, 2000), offset=(0, 350), dxfattribs={'layer': 'WALER'})
         model.add_line((1000, 0), (1000, 2000), dxfattribs={"layer": "STRUT"})
         block = doc.blocks.new("PARALLEL_CORNER")
         first_start = (80.0, 190.0)
@@ -1863,8 +2012,8 @@ class DXFInputRecognitionTests(unittest.TestCase):
         doc = self.new_doc()
         doc.layers.add("COLUMN")
         model = doc.modelspace()
-        model.add_line((0, 0), (1000, 0), dxfattribs={"layer": "WALER"})
-        model.add_line((0, 1000), (1000, 1000), dxfattribs={"layer": "WALER"})
+        add_waler_face(model, (0, 0), (1000, 0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (0, 1000), (1000, 1000), offset=(0, 350), dxfattribs={'layer': 'WALER'})
         model.add_line((200, 0), (200, 1000), dxfattribs={"layer": "STRUT"})
         model.add_line((800, 0), (800, 1000), dxfattribs={"layer": "STRUT"})
         model.add_line((100, 0), (900, 1000), dxfattribs={"layer": "BRACE"})
@@ -1921,8 +2070,8 @@ class DXFInputRecognitionTests(unittest.TestCase):
         doc = self.new_doc()
         doc.layers.add("COLUMN")
         model = doc.modelspace()
-        model.add_line((0, 0), (1000, 0), dxfattribs={"layer": "WALER"})
-        model.add_line((0, 1000), (1000, 1000), dxfattribs={"layer": "WALER"})
+        add_waler_face(model, (0, 0), (1000, 0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (0, 1000), (1000, 1000), offset=(0, 350), dxfattribs={'layer': 'WALER'})
         model.add_line((500, 0), (500, 1000), dxfattribs={"layer": "STRUT"})
         model.add_line((100, 0), (900, 1000), dxfattribs={"layer": "BRACE"})
         model.add_line((440, 1300), (560, 1300), dxfattribs={"layer": "COLUMN"})
@@ -2131,9 +2280,9 @@ class DXFInputRecognitionTests(unittest.TestCase):
     def test_numerically_equal_waler_relations_block_connection(self):
         doc = self.new_doc()
         model = doc.modelspace()
-        model.add_line((-500, 0), (1000, 0), dxfattribs={"layer": "WALER"})
-        model.add_line((0, -500), (0, 500), dxfattribs={"layer": "WALER"})
-        model.add_line((-500, 1000), (1000, 1000), dxfattribs={"layer": "WALER"})
+        add_waler_face(model, (-500, 0), (1000, 0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (0, -500), (0, 500), offset=(-350, 0), dxfattribs={'layer': 'WALER'})
+        add_waler_face(model, (-500, 1000), (1000, 1000), offset=(0, 350), dxfattribs={'layer': 'WALER'})
         model.add_line((5, 5), (500, 1000), dxfattribs={"layer": "STRUT"})
         model.add_line((100, 0), (900, 1000), dxfattribs={"layer": "BRACE"})
         result, _path = self.convert(doc)

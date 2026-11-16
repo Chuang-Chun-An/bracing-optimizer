@@ -1,0 +1,11 @@
+{
+  "issues": [],
+  "implementation_tasks_total": 20,
+  "implementation_tasks_completed": 0,
+  "requirements": 7,
+  "scenarios": 18,
+  "y1a_original_source_unchanged": true,
+  "low_interference_samples": 16,
+  "diagnostic_samples": 16,
+  "planning_review": "PASS"
+}

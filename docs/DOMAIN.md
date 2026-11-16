@@ -55,11 +55,11 @@ Project 以 Waler、Strut 與 Brace 表達正式工程幾何；材料與庫存�
 
 中心高程是相對專案共同工程基準的絕對數值，以 m 輸入與顯示、解析度 0.001 m，保存為整數 mm；正值、零及負值皆合法。「未設定」與 0.000 m 不同，不從 DXF Z、材料、XY 原點或圖層組別推定。適用 Waler、Strut、Brace、CornerBrace、Beam；Column 不設定。
 
-Review 的「第一層圍令／支撐／角撐」、「第二層圍令」、「斜撐」、「托梁」是四個明確批次操作範圍。第一組可一次同設，但個別例外仍合法，不要求永久相等，也不限制第二層一定較高或較低。
+舊模式保存的「第一層圍令／支撐／角撐」、「第二層圍令」、「斜撐」、「托梁」是既有四組操作歷史，個別例外仍可讀，不要求永久相等，也不限制第二層一定較高或較低。設定 v2 的一般構件改由唯一歸屬分區取得共同高程，托梁獨立設定；不從四組歷史繼承。
 
 同高程是連接／關聯的必要 Engineering Hard Constraint：兩個有效的整數 mm 必須完全相等，之後仍須符合原幾何規則。不使用平面距離容差，不增加 RC／鋼材或構件種類配對限制。Column 不設高程，維持原有關聯與競爭規則；跨高程角撐模板及遮蔽證據也不等於准許實際連接。不同高程的平面重疊構件分別保留，不互相合併、連接或產生跨平面 duplicate／competition blocker。同高程後重複者保留原 ID 與資料，由驗證阻擋計算。
 
-Main／CAD 新建及全新 DXF 首次形成的合格構件預設 0 mm；舊檔載入、續作缺值或來源失配不補零。正式 Waler／Strut／Brace 任一缺值、指定關係不同高程或同高程重複時，全案資料驗證與所有計算入口均阻擋；開啟、保存、檢視及匯出舊成果仍可使用。高程不參與 Solver 評分或搜尋參數。
+legacy／設定 v1 的 Main／CAD 新建及全新 DXF 合格構件保留原 0 mm 初始化；設定 v2 的 Main／CAD 新建及已有未分區構件保持未設定；全新 v2 DXF 的確定新來源在私有辨識交易內初始化為 0 mm，第二層圍令為 100 mm（0.100 m），成功後只由正常分區／托梁設定解析。舊檔載入、續作缺值或來源失配均不補零。正式 Waler／Strut／Brace 任一缺值、指定關係不同高程或同高程重複時，全案資料驗證與所有計算入口均阻擋；開啟、保存、檢視及匯出舊成果仍可使用。高程不參與 Solver 評分或搜尋參數。
 
 Main 的托梁 station／四個角撐長度是輔助條件：舊 scalar 未附來源時保留原值，照既有數值與範圍規則計算，不要求來源或輔助高程。新 DXF 匯入記錄可追溯來源；只有這些自動 contribution 依目前宿主幾何、高程及固定圍令引用重建。人工修改該欄位會取代其自動條件，相同數值提交維持 no-op。
 
@@ -89,13 +89,15 @@ provisional、交點無效、兩端同一 Waler 或結果長度不合法時，�
 不得保留單端正式 connection、forbidden point、Project row 或 Solver-facing 資料。
 
 端點 relation 與 member verdict 是單向依賴。每個合法 terminal-to-Waler 候選都保留同一份
-canonical relation，並標示為 `unique` 或 `competing`：只有 `unique` relation 能建立正式
+canonical relation，並標示為 `unique` 或 `competing`：只有正式同高程的 `unique` relation 能建立正式
 Brace endpoint、`FromWaler`／`ToWaler` 與 forbidden point；`competing` relation 不具連接權限，
 但可提供 Waler 判斷接觸側所需的方向證據。Waler 若有任何可靠 `unique` 方向證據，只採用
 `unique` evidence；方向相反的 `competing` evidence 僅產生可追溯 warning，不得推翻正式
 接觸面或使其 ambiguous。只有在沒有可靠 `unique` evidence 時，才以 `competing` evidence
 判側；同側可完成正式接觸面，兩側衝突則維持 contact-face ambiguous。member verdict 只決定
 Brace 能否成為正式構件，不反向撤銷 Waler 已消費的側向 evidence。
+
+Waler 平面判側可使用其他高程的有限 member body evidence，沿用原 unique-first、direct／extension 與衝突規則；它只選目標 envelope 的實體外面。正式 terminal topology 仍只使用同高程事實；跨高程 side-only 不授權端點調整、From／To、forbidden points、association 或初始支撐分區的拓樸。
 
 Waler 背填或寬度調整使接觸線平移時，正式 Brace 採 Engineering Hard Constraint：
 兩端必須使用同一個 WCS 平移向量，並分別落在兩端最終 Waler 的有限線段上，因此
@@ -199,7 +201,7 @@ Shim 的配置依 Strut 兩端接觸的 Waler 類型決定：
 
 ### 4.7 SharedLayoutGroup
 
-`SharedLayoutGroup` 的工程意義是雙路支撐。同一群組：
+Strut 的 `SharedLayoutGroup` 表示雙路支撐；Waler 同名欄位使用獨立角色命名空間，見 §5.5。支撐同一群組：
 
 - 固定代表兩支並列 Strut。
 - 兩支在 canonical direction 下的同端必須連接相同的精確 Waler ID；僅位於同一 Waler chain 或具有相同 Waler 類型並不足夠。
@@ -244,7 +246,7 @@ SharedLayoutGroup 兩 lane 保留各自三槽／側別。通過既有正式 geom
 
 上述 tolerance 是 Solver 前置驗證，不限制 Main 編輯或保存。使用者可保留 invalid Zoning；求解時系統回報錯誤、不自動拆組、改名或覆寫 Zoning，且不進入 Phase 2。
 
-DXF 匯入的新 Strut 的 Zoning 留白，使用者依設計圖、材料與斷面設計指定群組。Append 不重新分組或覆寫既有 Project rows；未指定分組時 Main 提示先設定。
+legacy／v1 DXF 匯入的新 Strut 的 Zoning 留白。v2 新來源提供可編輯的初始支撐分區：可靠正式同高程 Waler subjects pair 優先；不同 subjects 不猜 chain 等價。拓樸不足時只在完整集合全 physical-pair 無向角差 <=5°、unit 橫向排序唯一且無競爭歸屬時合併，否則各自成區；<=1 mm 是排序歧義，0°／4°／8° 不可傳遞合併。不以長度、縱向重疊或絕對距離拆群，也沒有最大間距。正式 accepted shared lanes 為不可拆 unit，代表位置是 lane 中點平均，不提升 pending pair 的工程資格。這只是初始化建議；求解仍驗證原規則，使用者修改後不重套。Append 不重分或覆寫既有 Project rows。
 
 ### 4.9 CornerBrace 本體 rail 寬度
 
@@ -337,6 +339,33 @@ Main 的指定端點平面檢查沿用距 Waler **有限線段 `<= 50 mm`** 的�
 在驗證與圍令輸入使用同一有限投影；station 限制在圍令兩端內，再依既有規則取整數 mm。
 此投影不改寫 Project XY，也不放寬 DXF 辨識、正式連接或高程資格。
 
+#### DXF Review 圍令切割
+
+正式圍令可在其目前起點起算的有限距離切成兩個獨立工程構件；兩段共用同一切點並保持原方向。
+距離可含小數 mm，兩段均須符合 `GeometryTolerances.minimum_component_length_mm`（預設 100 mm）。
+這是構件幾何的最短長度，與材料的 1000 mm 下限、500 mm 料長級距分開。
+
+切割前須已有唯一正式線、來源／用途與有效實際高程，以及完整的必要有限連接與禁止點證據。
+切點到有效 Strut、正式 Brace、CornerBrace 衍生禁止點亦須至少 300 mm；沿用有限投影的既有 station 取整，
+保留偏移後小數與線段外有效衍生點，不另加容差。任何切割若使既有有效自動／人工雙路支撐失效、
+兩路改指不同子段或遺失既有有效限制，均拒絕。第一、第二層各自操作；切割不改支撐分區、型式或原始 DXF。
+
+#### DXF 頂層圍令散線政策
+
+DXF 頂層圍令散線的來源政策：同 layer／usage 且通過既有來源與高程整合資格，
+兩側原始主要線長度至少 100 mm、有正長共同區間、兩端縱向投影差各 `<=5 mm`、
+共同全長的間距變化 `<=1 mm` 且不交叉，正交實測寬度固定為 `[250,467] mm`。
+寬度區間不隨材料清單變動；材料唯一匹配仍獨立使用既有 ±1 mm 規則。
+
+可靠對稱優先：全長鏡射誤差 `<=1 mm`，distinct 長線建立最大基數一對一匹配，
+支持數為兩倍配對數加真正軸上線數。所有最大匹配的支持線、外緣、主要／細部歸屬、
+剩餘線與競爭結果須等價；最高支持數多軸或非等價 pairing 均阻擋。完全無可靠對稱
+才選唯一最寬；所有候選競爭先解析，再以來源直接連通證據歸屬細部。
+
+單線／無第二側的共線鏈只建立來源錯誤，不自動成為圍令。這些是 DXF recognition
+policy，與共用 GeometryTolerances、Solver hard rules 分開；INSERT／HATCH／MLINE／
+獨立 POLYLINE 維持原規則。有效既有人工正式化仍按 exact identity 重播。
+
 ### 5.2 Forbidden point 與 Waler joint
 
 Waler joint 是兩段 Waler 材料的接合位置。每一 joint 與任一 forbidden point 的最小避讓距離為 `300 mm`：
@@ -367,6 +396,18 @@ tail adjustment ∈ {0, 100, 150, 200, 300} mm
 非零調整塊固定在全部 Steel segments 之後、Gap 之前，不得放在 Steel 中間，不形成 Waler joint，也不參與 purchasable-length validation、Steel inventory allocation、Short／Mid／Long／Out 分類、ratio 或 scoring。結果 payload 為相容既有 consumer，仍以 `tail_adjustment` 及尾端 `("shim", length)` 表示；它不是 Support Shim placement。
 
 ---
+
+### 5.5 雙圍令共同配置
+
+每支 Waler 保留自己的正式有向起終點、幾何、材料及實體數量；字串 `SharedLayoutGroup` 是正式分組的唯一可變資料，空白表示獨立。同號 Strut 不與 Waler 合併。逐筆修改組號或規格可以暫時不一致，不同步改伙伴；主畫面驗證與計算入口才檢查全組。
+
+有效組恰有兩支、可靠且平行的正式軸、相同有效中心高程、相同最終有效規格，以及原始幾何長差 `<=5 mm`（不先取整）。兩支同為空白規格仍沿用原料長備援，RC 沿原排除政策。兩支方向必須相同：各自 Start 是 local station 0，各自 End 是尾側；起點世界位置可錯開，不要求世界接頭切面重合。Main 改反一支時保留輸入、歷史及選用並標待驗證，拒絕共同計算／新候選採用；兩支一起反向可通過方向項，不靜默鏡射舊結果。
+
+真實關係包含有效 Strut／Brace 端點引用及可追溯 CornerBrace contribution，已知失配關係標 pending，不以空 forbidden points 當作無連接。允許（有，無）、（無，有）、（無，無）；兩支都有關係時保留全部資料並禁止共同求解。每支仍依自身 geometry 投影、使用自己的 forbidden points，不跨支聯集或反寫。
+
+共同排列共享 ordered Steel、local joints 及 canonical 尾端調整，各支使用自己的原 evaluator、required length 與 Gap。兩支 resolver 選到不同尾塊時不能形成合法共同候選，不強塞另一支的尾塊；每支 Gap 仍須在 `0～150 mm`。共同求解與歷史選用／Editor 以完整兩支為單位，材料按兩個實體計數；不引入 Waler 的 Zoning、共享柱位、Jack 或額外 station frame。
+
+DXF 只在原來源組寬度 `>=700 mm` 時嘗試雙支對稱分解；間隙 `<=50 mm`，每支來源寬度 `250～467 mm`，原來源分組及可靠單支 authority 不變。兩個來源子構件共用真實 parent handles、各有 subject。單側有真實接觸時，伙伴以 `paired_face` 選自己的同側外緣，不產生假連接；兩側均無有效或待解關係時，`paired_axis`／`not_applicable` 只授權自己的來源中軸排料，不是正式接觸面。解除配對撤銷借用權限並重驗，保留兩支實體及個別材料。
 
 ## 6. Material Domain
 
@@ -459,7 +500,7 @@ Solver input 會再把 Project 資訊整理成特定求解問題，例如 Strut 
 | Column station | 中間柱樁號 | Column 與 Strut 交會的軸向位置 | Project/Application Model |
 | Beam station | 托梁樁號 | Beam 與 Strut 交會的軸向位置 | Project/Application Model |
 | Zoning | 支撐計算／設計分區 | v1 由設計清冊指定；legacy 沿原自由分組。與 TargetJackRegions 無關 | Project/Application Model |
-| SharedLayoutGroup | 雙路支撐群組 | 兩支並列且共用材料排列的 Strut | Project/Application Model |
+| SharedLayoutGroup | 共用配置群組 | Strut 雙路支撐或 Waler 雙圍令，各有獨立角色命名空間 | Project/Application Model |
 | CornerBrace rail separation | 角撐本體寬度 | selected body rail supporting lines 的正交間距，正式值須嚴格大於 `250.0 mm` | Engineering Policy / DXF Recognition |
 | Brace body width | 斜撐本體寬度 | body-derived Brace 兩側 outer supporting sides 的正交間距，正式值須嚴格大於 `250.0 mm`；centerline-only 為 unknown | Engineering Policy / DXF Recognition |
 | JackCount | 千斤頂數量 | 1 或 2，每支 600 mm | Engineering Hard Constraint |
@@ -554,7 +595,21 @@ SharedLayoutGroup 目標包含完整兩支，鄰支則僅以已勾實體 lanes �
 
 局部通過與完整分區工程判定各有範圍。完整容器中未勾布局仍參與完整工程檢核，故局部候選可通過而完整結果仍不合法；部分成果不重接成完整鄰接。單支重算不構成整組最佳化完成。
 
+## 設計分區、型式與高程（v2）
+
+每個 Waler、Strut、Brace、CornerBrace 最多歸屬一個分區；分區有一個可未設定的共同中心高程，以及四類各至多一個相符型式引用。型式只有種類與材料、識別碼在全清冊唯一，可供多區共用，不收納構件。同一型式不使不同區共用高程。一般構件的有效材料／高程只從歸屬解析，未分區不 fallback 個別值；單一構件也可建立專用分區。
+
+Beam 有唯一設定身分，獨立選型式及高程，不歸屬服務區。其實際接觸／限制可服務多個同高程區，不複製 Beam 或保存可編輯的服務區清單。來源可靠的 Beam／CornerBrace 即使目前沒有有效 contribution 仍保留；無來源的舊 scalar 不猜建新構件。
+
+設定歸屬與工程連接分開：共用 Waler 由唯一 owner 區決定材料／高程，其他區可在同有效高程且原幾何條件成立時連接。SharedLayoutGroup 的兩支 Strut 必須同一個有效非空分區；同高程不同區仍不具雙路計算資格。只搬一支可以保存，保留 group、partner、pair origin 及成果歷史，修正同區後按目前資料恢復資格，不自動搬 partner 或恢復歷史通過判定。
+
+型式材料用途為支撐、圍令、斜撐、角撐、托梁；庫存／採購及 Solver 用途仍只有支撐、圍令。未選型式與已選空材料不同：前者依操作範圍尚未準備完成，後者沿原材料備援，不新增其他構件 Solver。支撐寬差提醒維持既有 >1 mm 規則。
+
+v2 DXF 初始型式材料留空，來源的材料判讀、實測寬度及 provenance 在 Review 工程資訊保留為唯讀資訊；不吸附圖面寬度或自動決定設計材料。只有圍令的 100 mm 分區合法。已有缺值、刻意清空、requires_review、未映射恢復資料均不套新來源初值；Column 無高程。
+
 ## 設計分區與支撐型式（v1）
+
+以下描述既有 v1 的相容資料語意；新專案採上節 v2，舊資料僅在明確整理確認後轉換。
 
 分區身分在專案內穩定，名稱去頭尾空白後依 casefold 唯一；每區最多指定一個型式，不同區可共用型式。型式識別碼可自行設定及修改，去頭尾空白後非空、在該清冊依區分大小寫的精確字串唯一；改號一次同步全部分區引用，畫面不再要求或顯示另一個型式名稱。設定 v1 的舊 name 只保留相容資料，不作引用或合併依據。型式只集中指定支撐材料，不共用長度、柱位、Jack 或其他逐支工程設定；不同識別碼可共用同一材料。正式歸屬仍只在 Strut 的 Zoning，材料欄位是分區→型式的投影，不另存一份成員清單。
 

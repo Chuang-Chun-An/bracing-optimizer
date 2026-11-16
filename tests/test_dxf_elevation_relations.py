@@ -155,7 +155,7 @@ class ElevationRelationTests(unittest.TestCase):
 
     def test_explicit_pair_loses_shared_effects_and_never_selects_a_third_partner(self):
         from tests.test_dxf_member_elevations import result, workflow
-        from dxf_import.support_pairing import set_double_support_candidate_accepted
+        from dxf_import.models import ManualDoubleSupportPair
         supports = (strut(), strut('S2', 1000.), strut('S3', -1000.))
         walers = (auxiliary(Waler, 'W1', (0., -2000.), (0., 2000.)),
                   auxiliary(Waler, 'W2', (5000., -2000.), (5000., 2000.)))
@@ -167,21 +167,22 @@ class ElevationRelationTests(unittest.TestCase):
         session = workflow(current)
         candidate = next(candidate for candidate in current.double_support_candidates
                          if {candidate.first_strut_id, candidate.second_strut_id} == {'S1', 'S2'})
-        session.commit_double_support_candidates(set_double_support_candidate_accepted(
-            current.double_support_candidates, candidate.id, True))
+        definition = ManualDoubleSupportPair(supports[0].source_handles, supports[1].source_handles)
+        draft = session.add_double_support_to_draft(session.double_support_settings_draft(), definition)
+        session.commit_double_support_settings(draft)
         self.assertEqual(sum('C1' in member.associated_columns for member in session.world_result.struts), 2)
-        decision = dict(session.double_support_decisions)
+        decision = session.manual_double_support_data
         session.set_member_elevation('strut', 'S2', '.001')
-        self.assertEqual(session.double_support_decisions, decision)
+        self.assertEqual(session.manual_double_support_data, decision)
         self.assertFalse(any(candidate.is_formally_accepted for candidate in session.world_result.double_support_candidates))
         self.assertEqual(sum('C1' in member.associated_columns for member in session.world_result.struts), 1)
-        self.assertTrue(any(message.code == 'ELEVATION_RELATION_REQUIRES_REVIEW' for message in session.world_result.messages))
-        pending = next(candidate for candidate in session.world_result.double_support_candidates
-                       if {candidate.first_strut_id, candidate.second_strut_id} == {'S1', 'S2'})
+        self.assertTrue(any(message.code == 'MANUAL_DOUBLE_SUPPORT_INVALID' for message in session.world_result.messages))
+        self.assertFalse(session.world_result.double_support_settings[0].valid)
         revision = session.revision
-        session.commit_double_support_candidates((), cancel_decisions=(pending.id,), expected_revision=revision)
+        draft = session.remove_double_support_from_draft(session.double_support_settings_draft(), definition, origin='manual')
+        session.commit_double_support_settings(draft)
         self.assertTrue(all(value is False for value in session.double_support_decisions.values()))
-        self.assertFalse(any(message.code == 'ELEVATION_RELATION_REQUIRES_REVIEW' for message in session.world_result.messages))
+        self.assertFalse(any(message.code == 'MANUAL_DOUBLE_SUPPORT_INVALID' for message in session.world_result.messages))
 
     def test_corner_attachment_requires_the_corner_host_and_waler_to_share_a_plane(self):
         support = strut()

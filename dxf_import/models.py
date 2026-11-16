@@ -8,6 +8,9 @@ import math
 from typing import Any, Mapping, Sequence
 
 from .geometry import Point, _midpoint
+from .waler_identity import WalerSubjectKey
+from .double_waler_models import DoubleWalerMember, DoubleWalerState
+from .waler_split_state import WalerSplitState
 from bracing_optimizer.domain.auxiliary_constraints import AuxiliaryGeometryPolicy, DEFAULT_AUXILIARY_GEOMETRY_POLICY
 from bracing_optimizer.domain.member_duplicates import DEFAULT_MEMBER_DUPLICATE_POLICY
 
@@ -209,6 +212,7 @@ class CornerBraceBodyRelationshipAssessment:
     classification: str
     hard_valid: bool
     rejection_reasons: tuple[str, ...] = ()
+    waler_subject: WalerSubjectKey | None = None
 
 
 @dataclass(frozen=True)
@@ -323,18 +327,20 @@ class Waler:
     contact_face_state: str = "formal"
     engineering_line_authority: str = "automatic"
     source_width_state: str = ""
+    split_subject: WalerSubjectKey | None = None
+    double_waler: DoubleWalerMember | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "world_start", self.start if self.world_start is None else self.world_start)
         object.__setattr__(self, "world_end", self.end if self.world_end is None else self.world_end)
         object.__setattr__(self, "local_start", self.start if self.local_start is None else self.local_start)
         object.__setattr__(self, "local_end", self.end if self.local_end is None else self.local_end)
-        if self.contact_face_state not in {"formal", "provisional"}:
+        if self.contact_face_state not in {"formal", "provisional", "not_applicable"}:
             raise ValueError(
                 "Unsupported Waler contact-face state: "
                 f"{self.contact_face_state}"
             )
-        if self.engineering_line_authority not in {"automatic", "manual_repair"}:
+        if self.engineering_line_authority not in {"automatic", "manual_repair", "paired_face", "paired_axis"}:
             raise ValueError(
                 "Unsupported Waler engineering-line authority: "
                 f"{self.engineering_line_authority}"
@@ -347,6 +353,20 @@ class Waler:
         if width_state not in {"unique", "unknown", "ambiguous"}:
             raise ValueError(f"Unsupported Waler source-width state: {width_state}")
         object.__setattr__(self, "source_width_state", width_state)
+        if self.split_subject is not None:
+            from .waler_identity import waler_subject_identity
+
+            waler_subject_identity(self)
+        if self.double_waler is not None:
+            if (self.double_waler.subject != self.split_subject
+                    or self.double_waler.parent_handles != tuple(sorted(self.source_handles))):
+                raise ValueError("Double-Waler source membership does not match its engineering subject")
+        if self.engineering_line_authority in {"paired_face", "paired_axis"} and self.double_waler is None:
+            raise ValueError("Paired engineering-line authority requires proven source components")
+        if self.contact_face_state == "not_applicable" and self.engineering_line_authority != "paired_axis":
+            raise ValueError("Only a paired layout axis may have no applicable contact face")
+        if self.engineering_line_authority == "paired_axis" and self.contact_face_state != "not_applicable":
+            raise ValueError("A paired layout axis is not a formal contact face")
 
     @property
     def source_type(self) -> str:
@@ -356,10 +376,17 @@ class Waler:
     def has_formal_contact_face(self) -> bool:
         return self.contact_face_state == "formal"
 
+    @property
+    def has_available_layout_line(self) -> bool:
+        return self.has_formal_contact_face or (
+            self.engineering_line_authority == "paired_axis" and self.contact_face_state == "not_applicable"
+            and self.double_waler is not None)
+
     def to_project_row(self) -> dict[str, Any]:
         recognition = f"DXF {self.recognition_method} ({self.confidence:.0%})"
         return {
             "WalerID": self.id,
+            "SharedLayoutGroup": "",
             "StartX": self.start[0],
             "StartY": self.start[1],
             "EndX": self.end[0],
@@ -378,6 +405,12 @@ class StrutTerminalTopology:
     reason_code: str = ""
     competing_waler_source_handles: tuple[tuple[str, ...], ...] = ()
     message: str = ""
+    waler_subject: WalerSubjectKey | None = None
+
+    def __post_init__(self) -> None:
+        if self.waler_subject is not None:
+            from .waler_identity import waler_reference_identity
+            waler_reference_identity(self.waler_source_handles, self.waler_subject)
 
 
 @dataclass(frozen=True)
@@ -870,6 +903,7 @@ class SourceManualOverride:
     original_waler_width_mm: float | None = None
     adopted_waler_width_mm: float | None = None
     corner_brace_repair: CornerBraceRepairProvenance | None = None
+    waler_subject: WalerSubjectKey | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "role", str(self.role).strip().lower())
@@ -878,6 +912,18 @@ class SourceManualOverride:
             "source_handles",
             _normalized_source_handles(self.source_handles),
         )
+        if self.waler_subject is not None:
+            from .waler_identity import waler_reference_identity
+            if self.role != "waler":
+                raise ValueError("Only a Waler override may own a Waler child subject")
+            waler_reference_identity(self.source_handles, self.waler_subject)
+
+    @property
+    def subject_identity(self) -> str:
+        from .waler_identity import waler_reference_identity
+        from .source_exclusion import canonical_source_identity
+        return (waler_reference_identity(self.source_handles, self.waler_subject)
+                if self.role == "waler" else canonical_source_identity(self.role, self.source_handles))
 
 
 @dataclass(frozen=True)
@@ -992,6 +1038,8 @@ class ReviewItem:
     highest_severity: str
     exclusion_reason: str = ""
     display_id_before_exclusion: str = ""
+    split_subject: WalerSubjectKey | None = None
+    corner_confirmation_subject: str = ""
 
     @property
     def problem_count(self) -> int:
@@ -1055,6 +1103,7 @@ class DoubleSupportCandidate:
     warnings: tuple[str, ...] = ()
     qualification_status: str = "eligible"
     issues: tuple[DoubleSupportQualificationIssue, ...] = ()
+    origin: str = "auto"
 
     def __post_init__(self) -> None:
         if self.qualification_status not in {
@@ -1073,7 +1122,86 @@ class DoubleSupportCandidate:
     def is_formally_accepted(self) -> bool:
         """Return whether this pair may produce formal engineering effects."""
 
-        return self.qualification_status == "eligible" and self.accepted
+        return (
+            self.qualification_status == "eligible"
+            and self.accepted
+            and (self.origin == "manual" or not self.ambiguous)
+        )
+
+
+DoubleSupportPairIdentity = tuple[tuple[str, ...], tuple[str, ...]]
+
+
+@dataclass(frozen=True, order=True)
+class ManualDoubleSupportPair:
+    """A configured physical pair; existence, rather than a flag, is intent."""
+
+    first_source_handles: tuple[str, ...]
+    second_source_handles: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        identities = []
+        for handles in (self.first_source_handles, self.second_source_handles):
+            if not isinstance(handles, (tuple, list)) or not handles or any(
+                not isinstance(handle, str) or not handle.strip() for handle in handles
+            ):
+                raise ValueError("雙路設定必須有完整的兩支支撐來源。")
+            identities.append(tuple(sorted({handle.strip().upper() for handle in handles})))
+        first, second = sorted(identities)
+        if first == second:
+            raise ValueError("雙路設定必須選擇兩支不同支撐。")
+        object.__setattr__(self, "first_source_handles", first)
+        object.__setattr__(self, "second_source_handles", second)
+
+    @property
+    def identity(self) -> DoubleSupportPairIdentity:
+        return self.first_source_handles, self.second_source_handles
+
+
+@dataclass(frozen=True)
+class DoubleSupportAssessment:
+    definition: ManualDoubleSupportPair
+    first_strut_id: str = ""
+    second_strut_id: str = ""
+    reasons: tuple[str, ...] = ()
+    reminders: tuple[str, ...] = ()
+    measurement: DoubleSupportCandidate | None = None
+
+    @property
+    def valid(self) -> bool:
+        return not self.reasons
+
+
+@dataclass(frozen=True)
+class DoubleSupportSetting:
+    """Read-only configured relation, including retained invalid manual data."""
+
+    definition: ManualDoubleSupportPair
+    first_strut_id: str
+    second_strut_id: str
+    origin: str
+    valid: bool
+    reasons: tuple[str, ...] = ()
+    reminders: tuple[str, ...] = ()
+    measurement: DoubleSupportCandidate | None = None
+
+    @property
+    def identity(self) -> DoubleSupportPairIdentity:
+        return self.definition.identity
+
+    @property
+    def status(self) -> str:
+        return "有效" if self.valid else "失效：" + "；".join(self.reasons)
+
+
+@dataclass(frozen=True)
+class DoubleSupportSettingsDraft:
+    revision: int
+    manual_pairs: tuple[ManualDoubleSupportPair, ...] = ()
+    excluded_auto_pairs: tuple[DoubleSupportPairIdentity, ...] = ()
+    source_fingerprint: str = ""
+    unpair_double_walers: tuple[str, ...] = ()
+    double_waler_baseline: DoubleWalerState = field(default_factory=DoubleWalerState)
 
 
 @dataclass(frozen=True)
@@ -1142,6 +1270,17 @@ class CornerBraceConnection:
     baseline_waler_station_mm: float
 
 
+def _current_double_waler_geometry_policy() -> tuple:
+    # Resolve lazily: the pure recognizer itself uses GeometryTolerances above.
+    from .double_waler_recognition import double_waler_policy_signature
+    return double_waler_policy_signature()
+
+
+def _current_waler_contact_geometry_policy() -> tuple:
+    from .waler_contact_face import WALER_CONTACT_GEOMETRY_POLICY
+    return WALER_CONTACT_GEOMETRY_POLICY
+
+
 @dataclass(frozen=True)
 class DXFImportResult:
     """Serializable result of recognition, validation and connection analysis."""
@@ -1166,6 +1305,12 @@ class DXFImportResult:
     component_associations: tuple[ComponentAssociation, ...] = ()
     beam_crossings: tuple[BeamCrossing, ...] = ()
     double_support_candidates: tuple[DoubleSupportCandidate, ...] = ()
+    # Immutable input context and derived projections; Workflow owns definitions.
+    manual_double_support_pairs: tuple[ManualDoubleSupportPair, ...] = ()
+    double_support_auto_decisions: tuple[tuple[DoubleSupportPairIdentity, bool], ...] = ()
+    double_support_candidate_graph: tuple[DoubleSupportCandidate, ...] = ()
+    double_support_settings: tuple[DoubleSupportSetting, ...] = ()
+    manual_double_support_errors: tuple[str, ...] = ()
     waler_contact_reviews: tuple[WalerContactReviewState, ...] = ()
     brace_adjustment_baselines: tuple[BraceAdjustmentBaseline, ...] = ()
     corner_brace_connections: tuple[CornerBraceConnection, ...] = ()
@@ -1182,6 +1327,19 @@ class DXFImportResult:
     pending_manual_overrides: tuple[SourceManualOverride, ...] = ()
     auxiliary_geometry_policy: AuxiliaryGeometryPolicy = DEFAULT_AUXILIARY_GEOMETRY_POLICY
     elevation_context: Any = field(default=None, repr=False, compare=False)
+    waler_contact_geometry_policy: tuple = field(default_factory=_current_waler_contact_geometry_policy, repr=False, compare=False)
+    initial_design_geometry_policy: tuple = field(default=(), repr=False, compare=False)
+    source_material_facts: tuple[tuple[str, str, str, float | None], ...] = field(default=(), repr=False, compare=False)
+    # Runtime recognition cache metadata; deliberately absent from Project /
+    # Review serialization and independent of material catalogues.
+    waler_loose_geometry_policy: tuple[Any, ...] = field(default=(), repr=False, compare=False)
+    waler_loose_source_context: Any = field(default=None, repr=False, compare=False)
+    waler_loose_geometry_tolerances: GeometryTolerances | None = field(default=None, repr=False, compare=False)
+    waler_splits: WalerSplitState = field(default_factory=WalerSplitState)
+    double_waler_state: DoubleWalerState = field(default_factory=DoubleWalerState)
+    double_waler_geometry_policy: tuple = field(default_factory=_current_double_waler_geometry_policy)
+    double_waler_geometry_tolerances: GeometryTolerances | None = field(default_factory=GeometryTolerances)
+    waler_split_tolerances: GeometryTolerances | None = field(default=None, repr=False, compare=False)
 
     @property
     def can_import(self) -> bool:
@@ -1304,6 +1462,8 @@ class DXFImportResult:
         if not self.can_import:
             codes = sorted({item.code for item in self.messages if item.severity in ERROR_SEVERITIES})
             raise DXFImportError(f"DXF 轉換含阻擋錯誤，無法匯入：{', '.join(codes)}")
+        from .waler_split_validation import validate_normalized_waler_cuts
+        validate_normalized_waler_cuts(self)
         existing_rows = existing_rows or {}
         used = {
             "walers": {str(row.get("WalerID", "")) for row in existing_rows.get("walers", ())},
@@ -1380,9 +1540,26 @@ class DXFImportResult:
             shared_group_by_strut_id[candidate.second_strut_id] = group_id
         canonical_connections_by_group: dict[str, tuple[str, str]] = {}
         walers = []
+        used_waler_groups = {str(row.get("SharedLayoutGroup", "") or "").strip()
+                             for row in existing_rows.get("walers", ())}
+        double_members: dict[str, list[Waler]] = {}
+        for member in self.walers:
+            if member.double_waler is not None:
+                double_members.setdefault(member.double_waler.assembly_key, []).append(member)
+        shared_group_by_waler_id = {}
+        for assembly, members in sorted(double_members.items()):
+            if assembly in self.double_waler_state.suppressed_assemblies or len(members) != 2:
+                continue
+            number = 1
+            while f"G{number}" in used_waler_groups:
+                number += 1
+            group = f"G{number}"
+            used_waler_groups.add(group)
+            shared_group_by_waler_id.update((member.id, group) for member in members)
         for member, identifier in zip(self.walers, waler_ids):
             row = normalize_row_coordinates(member.to_project_row())
             row["WalerID"] = identifier
+            row["SharedLayoutGroup"] = shared_group_by_waler_id.get(member.id, "")
             walers.append(row)
         struts = []
         for member, identifier in zip(self.struts, strut_ids):
@@ -1485,6 +1662,11 @@ class DXFImportResult:
             values[entry.member_id] = zone_id
         return state.settings, values
 
+    def project_member_design_values(self, review_state: Mapping[str, Any]):
+        """Expose validated full source subjects with this conversion's display IDs."""
+        from .member_design_port import project_member_design_values
+        return project_member_design_values(self, review_state)
+
     def project_import_warnings(self) -> tuple[str, ...]:
         """Describe omissions in the existing completion confirmation."""
         from .constraint_sources import project_import_omissions
@@ -1512,9 +1694,10 @@ class DXFImportResult:
     def project_constraint_sources(
         self, review_state: Mapping[str, Any], id_mapping: Mapping[str, Mapping[str, str]],
         imported_rows: Mapping[str, list[dict[str, Any]]],
+        *, auxiliary_ids: Mapping[str, str] | None = None,
     ) -> dict[str, Any]:
         from .constraint_sources import project_constraint_sources
-        return project_constraint_sources(self, review_state, id_mapping, imported_rows)
+        return project_constraint_sources(self, review_state, id_mapping, imported_rows, auxiliary_ids=auxiliary_ids)
 
     def to_debug_dict(self) -> dict[str, Any]:
         return {
@@ -1522,6 +1705,8 @@ class DXFImportResult:
             "coordinate_system": asdict(self.coordinate_system),
             "source_path": self.source_path,
             "source_fingerprint": self.source_fingerprint,
+            "double_waler_geometry_policy": list(self.double_waler_geometry_policy),
+            "double_waler_geometry_tolerances": asdict(self.double_waler_geometry_tolerances) if self.double_waler_geometry_tolerances is not None else None,
             "layer_names": list(self.layer_names),
             "selected_layers": dict(self.selected_layers),
             "layer_classification": dict(self.layer_classification),
@@ -1565,6 +1750,8 @@ class DXFImportResult:
             "entities": [asdict(item) for item in self.entity_debug],
             "source_geometry": [asdict(item) for item in self.source_geometry],
             "excluded_sources": [asdict(item) for item in self.excluded_sources],
+            **({"waler_splits": self.waler_splits.to_dict()} if self.waler_splits.operations else {}),
+            **({"double_waler_state": self.double_waler_state.to_dict()} if self.double_waler_state.members else {}),
         }
 
 

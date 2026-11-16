@@ -1,0 +1,339 @@
+{
+  "rounds": [
+    {
+      "case": "baseline",
+      "round": 1,
+      "samples_ms": [
+        784.7516000038013,
+        595.5144000472501,
+        544.6330999257043,
+        871.3623000076041,
+        765.6960999593139,
+        626.8201000057161,
+        754.1952000465244,
+        450.621800031513
+      ],
+      "median_ms": 690.5076500261202,
+      "prepared_items": 1449,
+      "release_redraw_ms": null,
+      "output_and_hits_equal": true
+    },
+    {
+      "case": "bulk_visibility",
+      "round": 1,
+      "samples_ms": [
+        510.1336999796331,
+        408.4333999780938,
+        391.28860004711896,
+        404.75789993070066,
+        389.14220000151545,
+        394.47169995401055,
+        359.9016999360174,
+        319.4231999805197
+      ],
+      "median_ms": 392.88015000056475,
+      "prepared_items": 1449,
+      "release_redraw_ms": null,
+      "output_and_hits_equal": true
+    },
+    {
+      "case": "cached_projection",
+      "round": 1,
+      "samples_ms": [
+        495.822099968791,
+        534.285300062038,
+        537.4834999674931,
+        570.3090999741107,
+        514.869499951601,
+        685.2332000853494,
+        609.6564000472426,
+        634.9749999353662
+      ],
+      "median_ms": 553.8962999708019,
+      "prepared_items": 1449,
+      "release_redraw_ms": null,
+      "output_and_hits_equal": true
+    },
+    {
+      "case": "both",
+      "round": 1,
+      "samples_ms": [
+        670.0795000651851,
+        379.09589998889714,
+        478.21319999638945,
+        435.66060008015484,
+        358.1984000047669,
+        336.3637999864295,
+        332.8355000121519,
+        342.44589996524155
+      ],
+      "median_ms": 368.647149996832,
+      "prepared_items": 1449,
+      "release_redraw_ms": null,
+      "output_and_hits_equal": true
+    },
+    {
+      "case": "retained_pan_prototype",
+      "round": 1,
+      "samples_ms": [
+        121.01990007795393,
+        3.9165999041870236,
+        4.922499996609986,
+        3.3895999658852816,
+        2.9500999953597784,
+        4.937399993650615,
+        4.694800009019673,
+        4.307299968786538
+      ],
+      "median_ms": 4.501049988903105,
+      "prepared_items": 1449,
+      "release_redraw_ms": 431.0924999881536,
+      "output_and_hits_equal": true
+    },
+    {
+      "case": "retained_pan_prototype",
+      "round": 2,
+      "samples_ms": [
+        128.92010004725307,
+        4.5764000387862325,
+        7.189300027675927,
+        4.4664000160992146,
+        5.116799962706864,
+        4.759600036777556,
+        5.379199981689453,
+        5.376799963414669
+      ],
+      "median_ms": 5.2467999630607665,
+      "prepared_items": 1449,
+      "release_redraw_ms": 525.996399926953,
+      "output_and_hits_equal": true
+    },
+    {
+      "case": "both",
+      "round": 2,
+      "samples_ms": [
+        509.1778999194503,
+        427.4620999349281,
+        524.3547999998555,
+        788.6971000116318,
+        567.6897000521421,
+        584.9038000451401,
+        665.4470999492332,
+        582.0745000382885
+      ],
+      "median_ms": 574.8821000452153,
+      "prepared_items": 1449,
+      "release_redraw_ms": null,
+      "output_and_hits_equal": true
+    },
+    {
+      "case": "cached_projection",
+      "round": 2,
+      "samples_ms": [
+        751.3702999567613,
+        450.2903000684455,
+        432.26719996891916,
+        533.7541000917554,
+        536.3057000795379,
+        486.8812001077458,
+        582.2122999234125,
+        475.2919999882579
+      ],
+      "median_ms": 510.3176500997506,
+      "prepared_items": 1449,
+      "release_redraw_ms": null,
+      "output_and_hits_equal": true
+    },
+    {
+      "case": "bulk_visibility",
+      "round": 2,
+      "samples_ms": [
+        1066.1414000205696,
+        469.1922999918461,
+        483.5004999767989,
+        445.0355999870226,
+        434.96039998717606,
+        523.8231999101117,
+        565.7522999681532,
+        556.6223999485373
+      ],
+      "median_ms": 503.6618499434553,
+      "prepared_items": 1449,
+      "release_redraw_ms": null,
+      "output_and_hits_equal": true
+    },
+    {
+      "case": "baseline",
+      "round": 2,
+      "samples_ms": [
+        868.4369999682531,
+        563.1176999304444,
+        574.4169000536203,
+        541.1215999629349,
+        499.2719000438228,
+        564.5128999603912,
+        689.9223999353126,
+        609.0367999859154
+      ],
+      "median_ms": 569.4649000070058,
+      "prepared_items": 1449,
+      "release_redraw_ms": null,
+      "output_and_hits_equal": true
+    },
+    {
+      "case": "baseline",
+      "round": 3,
+      "samples_ms": [
+        762.987400055863,
+        917.6442000316456,
+        1286.868599941954,
+        1534.206400043331,
+        883.5634000133723,
+        675.6678000092506,
+        883.0314000369981,
+        1149.7463999548927
+      ],
+      "median_ms": 900.603800022509,
+      "prepared_items": 1449,
+      "release_redraw_ms": null,
+      "output_and_hits_equal": true
+    },
+    {
+      "case": "bulk_visibility",
+      "round": 3,
+      "samples_ms": [
+        1770.9479000186548,
+        1326.9760999828577,
+        851.4336000662297,
+        984.1452001128346,
+        1512.5605999492109,
+        1461.153700016439,
+        1335.907599888742,
+        1172.2050999524072
+      ],
+      "median_ms": 1331.4418499357998,
+      "prepared_items": 1449,
+      "release_redraw_ms": null,
+      "output_and_hits_equal": true
+    },
+    {
+      "case": "cached_projection",
+      "round": 3,
+      "samples_ms": [
+        2023.5250999685377,
+        1682.8234000131488,
+        1287.998600048013,
+        945.1212000567466,
+        1109.251500107348,
+        1263.2061999756843,
+        1410.2326000574976,
+        1496.9310000305995
+      ],
+      "median_ms": 1349.1156000527553,
+      "prepared_items": 1449,
+      "release_redraw_ms": null,
+      "output_and_hits_equal": true
+    },
+    {
+      "case": "both",
+      "round": 3,
+      "samples_ms": [
+        1454.9627000233158,
+        796.6612000018358,
+        614.0685999998823,
+        709.1148999752477,
+        957.5041000498459,
+        958.8495000498369,
+        985.9270000597462,
+        1050.6986000109464
+      ],
+      "median_ms": 958.1768000498414,
+      "prepared_items": 1449,
+      "release_redraw_ms": null,
+      "output_and_hits_equal": true
+    },
+    {
+      "case": "retained_pan_prototype",
+      "round": 3,
+      "samples_ms": [
+        422.3389000399038,
+        9.999100002460182,
+        22.492800024338067,
+        12.783100013621151,
+        9.34269989375025,
+        11.317900032736361,
+        10.909699951298535,
+        14.629799989052117
+      ],
+      "median_ms": 12.050500023178756,
+      "prepared_items": 1449,
+      "release_redraw_ms": 1289.0790000092238,
+      "output_and_hits_equal": true
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "median_ms": 722.0587999909185,
+      "mean_ms": 766.5478083314762,
+      "samples": 24
+    },
+    "bulk_visibility": {
+      "median_ms": 516.9784499448724,
+      "mean_ms": 755.7462624827167,
+      "samples": 24
+    },
+    "cached_projection": {
+      "median_ms": 595.9343499853276,
+      "mean_ms": 835.4207000181001,
+      "samples": 24
+    },
+    "both": {
+      "median_ms": 583.4891500417143,
+      "mean_ms": 646.270266675856,
+      "samples": 24
+    },
+    "retained_pan_prototype": {
+      "median_ms": 5.377999972552061,
+      "mean_ms": 34.57236666387568,
+      "samples": 24
+    }
+  },
+  "visibility_checks": [
+    {
+      "show": true,
+      "strut_visible": true,
+      "focus": false,
+      "elevation": "all",
+      "equal": true
+    },
+    {
+      "show": false,
+      "strut_visible": true,
+      "focus": false,
+      "elevation": "all",
+      "equal": true
+    },
+    {
+      "show": true,
+      "strut_visible": false,
+      "focus": false,
+      "elevation": "all",
+      "equal": true
+    },
+    {
+      "show": false,
+      "strut_visible": false,
+      "focus": true,
+      "elevation": "all",
+      "equal": true
+    },
+    {
+      "show": true,
+      "strut_visible": true,
+      "focus": false,
+      "elevation": "exact",
+      "equal": true
+    }
+  ],
+  "formal_state_equal": true
+}

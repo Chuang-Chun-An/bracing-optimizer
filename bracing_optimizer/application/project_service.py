@@ -38,7 +38,7 @@ from bracing_optimizer.infrastructure.project_persistence import (
 
 
 PROJECT_DXF_BINDING_FIELDS = {
-    "walers": frozenset(("WalerID", "StartX", "StartY", "EndX", "EndY")),
+    "walers": frozenset(("WalerID", "SharedLayoutGroup", "StartX", "StartY", "EndX", "EndY")),
     "struts": frozenset((
         "StrutID",
         "FromWaler",
@@ -320,6 +320,13 @@ class ProjectService:
             imported, id_mapping = review_result.to_project_rows(existing_rows), {}
         imported = copy.deepcopy(imported)
 
+        from bracing_optimizer.domain.member_design import MemberDesignSettings
+        if isinstance(current.support_design_settings, MemberDesignSettings):
+            return self._stage_member_design_review(request, review_result, imported, id_mapping, import_mode)
+        review_design = (request.review_state or {}).get("support_design_settings")
+        if isinstance(review_design, Mapping) and type(review_design.get("format_version")) is int and review_design["format_version"] == 2:
+            raise ValueError("Project 與 Review 的設計設定模式不一致，請先完成明確整理。")
+
         adopted_design = None
         if current.support_design_settings is not None:
             from .support_design_settings import SupportDesignSettings
@@ -385,12 +392,14 @@ class ProjectService:
                      'ToBraceToWalerStartLen', 'ToBraceToWalerEndLen')) for row in imported['struts']):
             raise ValueError('新 DXF 衍生條件缺少可追溯來源介面，不能從 scalar 或 Associated IDs 猜配。')
         staged_dxf_state = copy.deepcopy(request.review_state)
-        if adopted_design is not None and isinstance(staged_dxf_state, dict):
+        if isinstance(staged_dxf_state, dict):
             converted = staged_dxf_state.get("converted", {})
             if isinstance(converted, dict):
-                for record in converted.get("struts", ()):
-                    if isinstance(record, dict) and record.get("id") in id_mapping.get("strut", {}):
-                        record["project_id"] = id_mapping["strut"][record["id"]]
+                for role, collection in (("waler", "walers"), ("strut", "struts"), ("brace", "braces"),
+                                         ("column", "columns"), ("beam", "beams"), ("corner_brace", "corner_braces")):
+                    for record in converted.get(collection, ()):
+                        if isinstance(record, dict) and record.get("id") in id_mapping.get(role, {}):
+                            record["project_id"] = id_mapping[role][record["id"]]
         return ApplyDxfReviewResult(
             project_data=staged_project_data,
             project_results=ProjectResultModel(),
@@ -401,6 +410,48 @@ class ProjectService:
             dirty_reason="輸入資料已變更",
             dxf_import_state=staged_dxf_state,
         )
+
+    def _stage_member_design_review(self, request, review_result, imported, id_mapping, import_mode) -> ApplyDxfReviewResult:
+        from .support_design_import import stage_member_design_import
+        from .member_design_projection import apply_design_projection
+        from .engineering_constraints import validate_constraint_sources, merge_constraint_sources
+        current = request.current_project_data
+        port = getattr(type(review_result), "project_member_design_values", None)
+        if port is None:
+            raise ValueError("新版設計設定缺少五類構件的正式來源 mapping 介面。")
+        incoming, sources = review_result.project_member_design_values(request.review_state or {})
+        settings, auxiliaries, auxiliary_ids, mapping = stage_member_design_import(
+            current.support_design_settings, incoming, sources, id_mapping, current.auxiliary_design_members,
+            append=import_mode == "append")
+        rows = {table: (copy.deepcopy(current.rows(table)) if import_mode == "append" else []) + imported[table]
+                for table in ("walers", "struts", "braces")}
+        staged = ProjectDataModel(**rows, inventory=current.inventory, material_specs=current.material_specs)
+        if getattr(type(review_result), "project_constraint_sources", None) is None:
+            raise ValueError("新版設計設定缺少輔助來源交接介面。")
+        imported_sources = validate_constraint_sources(review_result.project_constraint_sources(
+            request.review_state or {}, mapping, imported, auxiliary_ids=auxiliary_ids), staged.geometry_rows())
+        staged.engineering_constraint_sources = merge_constraint_sources(
+            current.engineering_constraint_sources if import_mode == "append" else None,
+            imported_sources, staged.geometry_rows())
+        staged.auxiliary_design_members = auxiliaries
+        apply_design_projection(staged, settings)
+        staged.validate_support_design_settings()
+        staged.validate_engineering_constraint_sources()
+        state = copy.deepcopy(request.review_state)
+        if isinstance(state, dict) and isinstance(state.get("converted"), dict):
+            for role, collection in (("waler", "walers"), ("strut", "struts"), ("brace", "braces"),
+                                     ("beam", "beams"), ("corner_brace", "corner_braces")):
+                for record in state["converted"].get(collection, ()):
+                    if isinstance(record, dict) and record.get("id") in mapping.get(role, {}):
+                        record["project_id"] = mapping[role][record["id"]]
+        imported_ids = {table: {row[{"walers": "WalerID", "struts": "StrutID", "braces": "BraceID"}[table]]
+                                for row in imported[table]} for table in rows}
+        adopted_rows = {table: [copy.deepcopy(row) for row in staged.rows(table)
+                               if row[{"walers": "WalerID", "struts": "StrutID", "braces": "BraceID"}[table]] in imported_ids[table]]
+                        for table in rows}
+        return ApplyDxfReviewResult(project_data=staged, project_results=ProjectResultModel(), imported_rows=adopted_rows,
+            workflow_status=DxfWorkflowStatus.COMPLETED, clear_solver_memory=True, clear_support_candidate_cache=True,
+            dirty_reason="輸入資料已變更", dxf_import_state=state)
 
     def hydrate_project(
         self,
@@ -424,6 +475,7 @@ class ProjectService:
             engineering_constraint_sources=payload.get('engineering_constraint_sources'),
             support_design_settings=(settings_from_data(payload["support_design_settings"])
                 if "support_design_settings" in payload else None),
+            auxiliary_design_members=payload.get("auxiliary_design_members"),
         )
         if "member_elevations" in payload:
             from .member_elevations import validate_member_elevations
@@ -501,6 +553,9 @@ class ProjectService:
             payload['engineering_constraint_sources'] = request.project_data.engineering_constraint_sources.to_data()
         if request.project_data.support_design_settings is not None:
             payload["support_design_settings"] = request.project_data.support_design_settings.to_data()
+        from bracing_optimizer.domain.member_design import MemberDesignSettings
+        if isinstance(request.project_data.support_design_settings, MemberDesignSettings):
+            payload["auxiliary_design_members"] = request.project_data.auxiliary_design_members.to_data()
         return payload
 
     @staticmethod

@@ -1899,7 +1899,7 @@ class CADBuilderIntegrationTests(unittest.TestCase):
         output_path = app.save_project_case("cad-e2e")
 
         payload = json.loads(output_path.read_text(encoding="utf-8"))
-        self.assertEqual(payload["schema_version"], 5)
+        self.assertEqual(payload["schema_version"], 6)
         self.assertEqual(
             set(payload["input_data"]),
             {

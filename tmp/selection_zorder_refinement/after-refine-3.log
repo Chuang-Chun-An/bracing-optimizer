@@ -1,0 +1,23 @@
+after refine 3 reading DXF
+after refine 3 creating Dialog
+after refine 3 ready
+after refine 3 warm candidate_canvas
+after refine 3 warm candidate_tree
+after refine 3 warm swap
+after refine 3 warm restore
+after refine 3 warm cancel
+after refine 3 candidate_canvas none 5 72.9
+after refine 3 candidate_canvas none 10 69.4
+after refine 3 candidate_canvas 10
+after refine 3 candidate_tree none 5 78.8
+after refine 3 candidate_tree none 10 78.5
+after refine 3 candidate_tree 20
+after refine 3 swap none 5 68.1
+after refine 3 swap none 10 65.1
+after refine 3 swap 30
+after refine 3 restore none 5 63.8
+after refine 3 restore none 10 80.9
+after refine 3 restore 40
+after refine 3 cancel none 5 52.6
+after refine 3 cancel none 10 51.3
+after refine 3 cancel 50

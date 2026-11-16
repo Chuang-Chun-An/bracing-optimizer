@@ -1,0 +1,12 @@
+{
+  "arguments": [
+    "-B",
+    "-m",
+    "unittest",
+    "test_dxf_preview_visibility_refresh",
+    "test_dxf_preview_pan_prepared",
+    "test_dxf_preview_local_refresh",
+    "test_dxf_preview_interaction_refresh"
+  ],
+  "returncode": 1
+}

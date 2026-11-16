@@ -1,0 +1,2780 @@
+{
+  "module_root": "C:\\Users\\ChunAn\\support_distribution_uv",
+  "source": "C:\\Users\\ChunAn\\support_distribution_uv\\assets\\sample_dxf\\Y1A擋土支撐簡化版.dxf",
+  "source_sha256": "c3352e9e830d49c699ad17c8faaca7b8b3f95e098b2850f8e2804e458e35e315",
+  "python": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "groups": [],
+  "source_hashes": {
+    "dxf_import/dialog.py": "fa898adfa91ef785acfc6a7f94340eb11c74b37605566bcbe04a91a938dcacd2",
+    "dxf_import/preview.py": "a5d1cb77d0aa24049e1e917792771af4c767aa4c74df571fbc8e1931c2024d54",
+    "C:\\Users\\ChunAn\\support_distribution_uv\\dxf_import\\preview_pan.py": "3a16d70d2ca40de8d768b37a9908fb991e3ff2cbe456d0737efe45d7696dfeea",
+    "C:\\Users\\ChunAn\\support_distribution_uv\\bracing_optimizer\\presentation\\cad_view_interaction.py": "22b24973531e22af090e5067f4fecf0bf7a701d206bf777109f97884701c4885"
+  },
+  "tool_hashes": {
+    "benchmark_dxf_preview_pan.py": "0e7615fbf448ab2fc65271abfa42f69ac46842989e478261c8d6dcb8634069dc",
+    "dxf_preview_pan_measurements.py": "9095565179fa671bda20a68abbece3404e7d3e6a7585696d03a50caaf983f4be"
+  },
+  "occlusion": "not measured; Tk mapped/viewable flags recorded separately",
+  "setup": {
+    "read_and_recognize_ms": 6809.306799899787,
+    "cached_dialog_to_ready_ms": 7107.268600026146
+  },
+  "tk": "8.6.13",
+  "scaling": 1.334646962233169,
+  "canvas": [
+    1000,
+    600
+  ],
+  "ready_memory": {
+    "working_set": 217165824,
+    "peak_working_set": 217165824
+  },
+  "bounds": [
+    311265.31840565265,
+    454552.80769001367,
+    -750259.3858663574,
+    -670373.4405131295
+  ],
+  "display_state": {
+    "roles": {
+      "waler": true,
+      "waler_secondary": true,
+      "strut": true,
+      "brace": true,
+      "column": true,
+      "beam": true,
+      "corner_brace": true,
+      "continuous_wall": true,
+      "auxiliary": true
+    },
+    "source": true,
+    "elevation": "ElevationFilter(mode='all', value_mm=None)",
+    "selected_component": "",
+    "mode": "idle",
+    "source_geometry": 982,
+    "source_texts": 68
+  },
+  "native_display_probe": [
+    {
+      "method": "same_scene",
+      "round": 1,
+      "samples": [
+        {
+          "configure": {
+            "wall_ms": 0.06880005821585655,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 56.08719994779676,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.33279997296631336,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06350001785904169,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 50.89080007746816,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.04780001472681761,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05359994247555733,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 54.41920005250722,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.0439999857917428,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07029995322227478,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 54.43399993237108,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.23610005155205727,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.09870005305856466,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 48.152599949389696,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.5617000861093402,
+            "cpu_ms": 15.625
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06029999349266291,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 49.514399957843125,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.05170004442334175,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.09009998757392168,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 51.77909997291863,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.21299999207258224,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.09320001117885113,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 48.142699990421534,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.053600058890879154,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.0798999099060893,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 47.38569993060082,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.22529996931552887,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.0879999715834856,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 50.32150004990399,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.21780002862215042,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05700008478015661,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 51.07730010058731,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.05709996912628412,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05709996912628412,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 50.502600031904876,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.23879995569586754,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.21319999359548092,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 49.576499965041876,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 1.1576000833883882,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08519995026290417,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 53.498500026762486,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.1772999530658126,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.062000006437301636,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 50.293899956159294,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.18999993335455656,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05450006574392319,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 52.78680007904768,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.08479994721710682,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.057399971410632133,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 54.0219999384135,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.3483000909909606,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.049699912779033184,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 54.84580004122108,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.219399924390018,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06670004222542048,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 52.913199993781745,
+            "cpu_ms": 31.25
+          },
+          "rest": {
+            "wall_ms": 0.1889999257400632,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05610007792711258,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 49.070000066421926,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.1569000305607915,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05639996379613876,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 50.45290000271052,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.31569995917379856,
+            "cpu_ms": 15.625
+          }
+        }
+      ],
+      "items": 1437,
+      "unchanged_native_scene": true
+    },
+    {
+      "method": "empty_control",
+      "round": 1,
+      "samples": [
+        {
+          "configure": {
+            "wall_ms": 0.055299955420196056,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.9771999903023243,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.3665999975055456,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05989999044686556,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.004599966108799,
+            "cpu_ms": 15.625
+          },
+          "rest": {
+            "wall_ms": 0.2148000057786703,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07730000652372837,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.1201000306755304,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.0654000323265791,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06830005440860987,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.7197000561282039,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.2701999619603157,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08700008038431406,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.2951999669894576,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.24319998919963837,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07870001718401909,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 2.1385999862104654,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.18829992040991783,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.0868999632075429,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.6892999410629272,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.3255000337958336,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07939990609884262,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.3204000424593687,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.07509998977184296,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07700000423938036,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.303000026382506,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.07579999510198832,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08839997462928295,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.3160000089555979,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.07790001109242439,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07919990457594395,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.9876000005751848,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.30149996746331453,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.09590003173798323,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.9117000047117472,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.5138000706210732,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.1343999756500125,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.9208999583497643,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.09190000128000975,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08460006210952997,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.7609000205993652,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.089599983766675,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07199996616691351,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.2108000228181481,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.32650004141032696,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08070003241300583,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.3558999635279179,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.09169999975711107,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08849997539073229,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.5505000483244658,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.4401999758556485,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.10879989713430405,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 2.673099981620908,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.39299996569752693,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.10199996177107096,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.8961000023409724,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.21520000882446766,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.12740003876388073,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 2.536799991503358,
+            "cpu_ms": 15.625
+          },
+          "rest": {
+            "wall_ms": 1.4529000036418438,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.15079998411238194,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 2.670600078999996,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.5307999672368169,
+            "cpu_ms": 0.0
+          }
+        }
+      ],
+      "items": 0,
+      "unchanged_native_scene": true
+    },
+    {
+      "method": "frame_cursor",
+      "round": 1,
+      "samples": [
+        {
+          "configure": {
+            "wall_ms": 0.06750004831701517,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.11280004400759935,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 10.699399979785085,
+            "cpu_ms": 15.625
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06419990677386522,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.1799999736249447,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.2788000274449587,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06009999196976423,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.10579999070614576,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.05909998435527086,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08449994493275881,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.4517000634223223,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.5201000021770597,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08819997310638428,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.1572000328451395,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.09190000128000975,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.12879993300884962,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.2723999787122011,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.3127999370917678,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07690000347793102,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.14240003656595945,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.12679991777986288,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.13459997717291117,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.23199990391731262,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.19950000569224358,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.09890005458146334,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.18229999113827944,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.24229998234659433,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.1273000380024314,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.24880003184080124,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.48729998525232077,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.09119999594986439,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.15510001685470343,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.08919998072087765,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.089599983766675,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.15769992023706436,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.09159999899566174,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.11000002268701792,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.20140002015978098,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.11829996947199106,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08200004231184721,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.14669995289295912,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.476099899969995,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08539995178580284,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.1476999605074525,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.5258999299257994,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.10259996633976698,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.17680006567388773,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.14670006930828094,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.1012999564409256,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.17740007024258375,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.12350000906735659,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.12530002277344465,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.22609997540712357,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.7377000292763114,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.11660007294267416,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.21009996999055147,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.12610002886503935,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.09059999138116837,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.15519990120083094,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.12670003343373537,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.10609999299049377,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.19079993944615126,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.11459994129836559,
+            "cpu_ms": 0.0
+          }
+        }
+      ],
+      "items": 1437,
+      "unchanged_native_scene": true
+    },
+    {
+      "method": "frame_cursor",
+      "round": 2,
+      "samples": [
+        {
+          "configure": {
+            "wall_ms": 0.06160000339150429,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.1050999853760004,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 1.0722000151872635,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06590003613382578,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.1316999550908804,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.08739996701478958,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.0977999297901988,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.1852000132203102,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.7951000006869435,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.09210000280290842,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.1647999742999673,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.4190000472590327,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08470006287097931,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.1550000160932541,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.09390001650899649,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.14699995517730713,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.22609997540712357,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.5943001015111804,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08759996853768826,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.23480004165321589,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.5014999769628048,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.0790000194683671,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.14650006778538227,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.2592999953776598,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06970006506890059,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.1167000737041235,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.22829999215900898,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07309997454285622,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.1330999657511711,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.22709998302161694,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08779997006058693,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.15269999857991934,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.5384000251069665,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08650007657706738,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.15700003132224083,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.5608000792562962,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08390005677938461,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.17100002150982618,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.09139999747276306,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.0654000323265791,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.1401000190526247,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.06970006506890059,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06849993951618671,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.12409989722073078,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.07090007420629263,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06310001481324434,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.11550006456673145,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.4957999335601926,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.062000006437301636,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.11339993216097355,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.24019996635615826,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05879998207092285,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.11789996642619371,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.23339991457760334,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.0665000407025218,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.11870008893311024,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.112100038677454,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08370005525648594,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.13449997641146183,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.5760999629274011,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06319989915937185,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.1132000470533967,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.24279998615384102,
+            "cpu_ms": 0.0
+          }
+        }
+      ],
+      "items": 1437,
+      "unchanged_native_scene": true
+    },
+    {
+      "method": "empty_control",
+      "round": 2,
+      "samples": [
+        {
+          "configure": {
+            "wall_ms": 0.04830001853406429,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.672199996188283,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.1911999424919486,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08369993884116411,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.7118999492377043,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.13649999164044857,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08169992361217737,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.1736999731510878,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.2893999917432666,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07049995474517345,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.1786000104621053,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.07039995398372412,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.0754999928176403,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.3240999542176723,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.35830005072057247,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07039995398372412,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.0614999337121844,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 1.0176999494433403,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08629995863884687,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.543200109153986,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.4225000739097595,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06470002699643373,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.4478000812232494,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.4222000716254115,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.060900114476680756,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 2.142000012099743,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.22010004613548517,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.0619000056758523,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.8678000885993242,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.3239000216126442,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.056699966080486774,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.808600103482604,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.0545999500900507,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05859998054802418,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.8067999733611941,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.30479999259114265,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.059999991208314896,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.8681999752297997,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.0681000528857112,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08759996853768826,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.1899999808520079,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.12360000982880592,
+            "cpu_ms": 15.625
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07159996312111616,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.56739994417876,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.17799995839595795,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.09339989628642797,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.4453999465331435,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.5527000175788999,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.103199970908463,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.2522999895736575,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.20899996161460876,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06160000339150429,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.8706999942660332,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.21440000273287296,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07419998291879892,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.2632999569177628,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.07390009704977274,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.0914999982342124,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.6048999968916178,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.8469000458717346,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.10559998918324709,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.9101999932900071,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.3731000469997525,
+            "cpu_ms": 0.0
+          }
+        }
+      ],
+      "items": 0,
+      "unchanged_native_scene": true
+    },
+    {
+      "method": "same_scene",
+      "round": 2,
+      "samples": [
+        {
+          "configure": {
+            "wall_ms": 0.05719996988773346,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 52.78090003412217,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.4224999574944377,
+            "cpu_ms": 15.625
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.15089998487383127,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 72.2781999502331,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.34639996010810137,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.04640000406652689,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 49.39249996095896,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.18919992726296186,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.057299970649182796,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 54.527999949641526,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.04539999645203352,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05200004670768976,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 53.87840000912547,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.5461000837385654,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07259997073560953,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 55.98509998526424,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.49290002789348364,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06839993875473738,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 51.94149992894381,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.061400001868605614,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05779997445642948,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 53.10489994008094,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.36259996704757214,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.060999998822808266,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 52.40549996960908,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.05570007488131523,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05639996379613876,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 58.72899992391467,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.40660006925463676,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05789997521787882,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 63.67219996172935,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.11369993444532156,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07690000347793102,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 61.88659998588264,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.3496999852359295,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07860001642256975,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 60.233899974264205,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.28110004495829344,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05310005508363247,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 60.83149998448789,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.14919997192919254,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06520003080368042,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 63.08930006343871,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.3926999634131789,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05240004975348711,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 59.05539996456355,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.22950000129640102,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07569999434053898,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 65.4223000165075,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.2389000728726387,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07670000195503235,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 59.885800001211464,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.4368000663816929,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05580007564276457,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 53.83220000658184,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.18430000636726618,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.0567000824958086,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 48.99510007817298,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.20839995704591274,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05440006498247385,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 51.84669990558177,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.25230005849152803,
+            "cpu_ms": 0.0
+          }
+        }
+      ],
+      "items": 1437,
+      "unchanged_native_scene": true
+    },
+    {
+      "method": "same_scene",
+      "round": 3,
+      "samples": [
+        {
+          "configure": {
+            "wall_ms": 0.05610007792711258,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 53.480700007639825,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 2.1997999865561724,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.09539991151541471,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 53.45000000670552,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.0708999577909708,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05579995922744274,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 48.90429996885359,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.08319993503391743,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.054200063459575176,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 50.54719990584999,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.36559998989105225,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.055699958465993404,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 51.13269994035363,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.1194999786093831,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.04730001091957092,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 49.14809996262193,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.04730001091957092,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05849997978657484,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 50.60840002261102,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.04819990135729313,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05580007564276457,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 51.44599999766797,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.19029993563890457,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.053999945521354675,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 56.70800001826137,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.13200007379055023,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.0513000413775444,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 54.01289998553693,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.1700000138953328,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06740004755556583,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 49.085000064224005,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.3394000232219696,
+            "cpu_ms": 15.625
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05270005203783512,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 52.20309994183481,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.04640000406652689,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.053600058890879154,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 49.95989997405559,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.4645999288186431,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05080003757029772,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 53.82699996698648,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.2234000712633133,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.17990008927881718,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 68.04409995675087,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.3234000178053975,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.23410003632307053,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 69.44680004380643,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.1821999903768301,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06869994103908539,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 49.08170003909618,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.11779996566474438,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.054900068789720535,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 49.803500063717365,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.1805999781936407,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05619996227324009,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 51.1257000034675,
+            "cpu_ms": 46.875
+          },
+          "rest": {
+            "wall_ms": 0.201700022444129,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05949998740106821,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 49.47699990589172,
+            "cpu_ms": 31.25
+          },
+          "rest": {
+            "wall_ms": 0.2595999976620078,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05680008325725794,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 52.944499999284744,
+            "cpu_ms": 62.5
+          },
+          "rest": {
+            "wall_ms": 0.49540004692971706,
+            "cpu_ms": 0.0
+          }
+        }
+      ],
+      "items": 1437,
+      "unchanged_native_scene": true
+    },
+    {
+      "method": "empty_control",
+      "round": 3,
+      "samples": [
+        {
+          "configure": {
+            "wall_ms": 0.05639996379613876,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.0216999799013138,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.1821999903768301,
+            "cpu_ms": 15.625
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.059699988923966885,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.443800050765276,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.19859999883919954,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.052699935622513294,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.7570999441668391,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.14439993537962437,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06479991134256124,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.173499971628189,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.39030006155371666,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07229996845126152,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.5941000310704112,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.21109997760504484,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.10820000898092985,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 2.3400000063702464,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.24149997625499964,
+            "cpu_ms": 15.625
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07449998520314693,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.1070000473409891,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.3955999854952097,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07700000423938036,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.1240000603720546,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.2590999938547611,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06440002471208572,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.3004000065848231,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.1042000949382782,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06900005973875523,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.1295999865978956,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.7522000232711434,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07149996235966682,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 1.5204999363049865,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.3063000040128827,
+            "cpu_ms": 15.625
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08569995407015085,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 2.620000042952597,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.3896999405696988,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.10419997852295637,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.90230000205338,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.22950000129640102,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06939994636923075,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.993099994957447,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.09730004239827394,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06430002395063639,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.6054999539628625,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.1783999614417553,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05410006269812584,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.7422000635415316,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.21089997608214617,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.054999953135848045,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.7417999440804124,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.04989991430193186,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.13800000306218863,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 3.5415999591350555,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 1.8404999282211065,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.16529997810721397,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 3.5587999736890197,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.1674999948590994,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.14650006778538227,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 2.824599971063435,
+            "cpu_ms": 15.625
+          },
+          "rest": {
+            "wall_ms": 0.6452000234276056,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.18510001245886087,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 2.8310000197961926,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.7165999850258231,
+            "cpu_ms": 0.0
+          }
+        }
+      ],
+      "items": 0,
+      "unchanged_native_scene": true
+    },
+    {
+      "method": "frame_cursor",
+      "round": 3,
+      "samples": [
+        {
+          "configure": {
+            "wall_ms": 0.05340005736798048,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.08979998528957367,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.2957000397145748,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06130000110715628,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.09580003097653389,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.28419995214790106,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.049400026910007,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.08719996549189091,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.04770001396536827,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.061400001868605614,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.10059995111078024,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.06049999501556158,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08769996929913759,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.1284999307245016,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.07740000728517771,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08040003012865782,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.14000001829117537,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.42970001231878996,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06949994713068008,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.12059998698532581,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.07179996464401484,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08969998452812433,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.16339996363967657,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.825700000859797,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.08040003012865782,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.13830000534653664,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.34529995173215866,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.060699996538460255,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.11620006989687681,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.37890009116381407,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06750004831701517,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.11799996718764305,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.33219996839761734,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.07700000423938036,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.10639999527484179,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.21199998445808887,
+            "cpu_ms": 15.625
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.050600036047399044,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.08460006210952997,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.20379992201924324,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.05909998435527086,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.1058999914675951,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.09010010398924351,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.060999998822808266,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.08300004992634058,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.17829996068030596,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.06630003917962313,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.11970009654760361,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.5902000702917576,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.1354999840259552,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.24820002727210522,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.7674000225961208,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.13810000382363796,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.2536999527364969,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.14610006473958492,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.1305999467149377,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.25320006534457207,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.7227000314742327,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.13649999164044857,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.2522000577300787,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 0.5239000311121345,
+            "cpu_ms": 0.0
+          }
+        },
+        {
+          "configure": {
+            "wall_ms": 0.1810999820008874,
+            "cpu_ms": 0.0
+          },
+          "idle": {
+            "wall_ms": 0.5139000713825226,
+            "cpu_ms": 0.0
+          },
+          "rest": {
+            "wall_ms": 1.2300999369472265,
+            "cpu_ms": 0.0
+          }
+        }
+      ],
+      "items": 1437,
+      "unchanged_native_scene": true
+    }
+  ],
+  "formal_state_equal": true,
+  "callback_errors": []
+}

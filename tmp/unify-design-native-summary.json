@@ -1,0 +1,13 @@
+{
+  "tests": 159,
+  "failures": [
+    "test_guard_keyboard_enter_applies_and_escape_stays (tests.test_engineering_member_draft_gui.EngineeringMemberDraftGuiTests.test_guard_keyboard_enter_applies_and_escape_stays)"
+  ],
+  "errors": [
+    "test_actual_dxf_zone_and_beam_values_refresh_preview_and_resume (tests.test_member_design_preview_gui.MemberDesignPreviewTests.test_actual_dxf_zone_and_beam_values_refresh_preview_and_resume)",
+    "test_y1a_real_source_outlines_labels_hits_and_unset_values (tests.test_member_design_preview_gui.MemberDesignPreviewTests.test_y1a_real_source_outlines_labels_hits_and_unset_values)"
+  ],
+  "skipped": [],
+  "seconds": 463.453,
+  "successful": false
+}

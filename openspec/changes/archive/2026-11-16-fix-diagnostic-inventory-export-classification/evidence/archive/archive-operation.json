@@ -1,0 +1,12 @@
+﻿{
+  "archive": {
+    "change": "fix-diagnostic-inventory-export-classification",
+    "archivedAs": "2026-11-16-fix-diagnostic-inventory-export-classification",
+    "path": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-11-16-fix-diagnostic-inventory-export-classification",
+    "specsUpdated": false
+  },
+  "root": {
+    "path": "C:\\Users\\ChunAn\\support_distribution_uv",
+    "source": "nearest"
+  }
+}

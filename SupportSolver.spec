@@ -79,6 +79,7 @@ sample_dxf_sources = (
     / "assets"
     / "sample_dxf"
     / "670-CO-Y05-FW-圖紙 - 005 - Y05站 安全支撐系統 第一層支撐平面圖.dxf",
+    Path(SPECPATH) / "assets" / "sample_dxf" / "Y05第三層支撐平面圖.dxf",
 )
 for source_path in sample_dxf_sources:
     shutil.copy2(source_path, sample_dxf_output_dir / source_path.name)

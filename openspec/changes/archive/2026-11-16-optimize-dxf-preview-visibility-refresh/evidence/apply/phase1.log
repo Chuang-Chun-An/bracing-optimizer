@@ -1,0 +1,13 @@
+...F......................................................
+======================================================================
+FAIL: test_waler_display_groups_and_source_text_remain_independent (test_dxf_preview_visibility_refresh.VisibilityRefreshTests.test_waler_display_groups_and_source_text_remain_independent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_preview_visibility_refresh.py", line 102, in test_waler_display_groups_and_source_text_remain_independent
+    self.assertTrue(any(d.canvas.itemcget(i, 'state') != 'hidden'
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 58 tests in 1.368s
+
+FAILED (failures=1)

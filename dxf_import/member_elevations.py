@@ -65,6 +65,10 @@ def elevation_identity(role: str, member: Any) -> str | None:
         return json.dumps([role, asdict(provenance.subject_key)], sort_keys=True, separators=(",", ":"))
     if not normalize_source_handles(member.source_handles):
         return None
+    if role == "waler":
+        from .waler_identity import waler_subject_identity
+
+        return waler_subject_identity(member)
     identity = canonical_source_identity(role, member.source_handles)
     # Manual inputs must follow exactly the key used by their existing replay.
     manual = getattr(member, "selection_source", "auto") in {"cad_manual", "manual_candidate_points", "waler_contact_adjustment"}
@@ -100,6 +104,8 @@ def elevation_subjects(result: DXFImportResult) -> tuple[ElevationSubject, ...]:
     active_identities = {subject.identity for subject in subjects if subject.identity}
     for role, member in result.source_member_catalogue:
         identity = elevation_identity(role, member)
+        if role == "waler" and identity in result.waler_splits.hidden_subjects:
+            continue
         if identity in active_identities:
             continue
         try:
@@ -231,7 +237,8 @@ class MemberElevations:
         for identity, record in tuple(self.records.items()):
             subject = live.get(identity)
             if subject is None:
-                dormant = record.source_identity in excluded
+                hidden_parent = identity in result.waler_splits.hidden_subjects
+                dormant = record.source_identity in excluded or hidden_parent
                 # Exclusion must not launder an unresolved decision into an
                 # active value when the source is later restored.
                 if dormant and record.status in {"requires_review", "disabled"}:
@@ -239,7 +246,8 @@ class MemberElevations:
                         reason=record.reason or "此來源須明確重設高程。")
                 else:
                     self.records[identity] = replace(record, status="dormant" if dormant else "disabled",
-                                                    reason="來源已排除" if dormant else "來源已不存在／無目前構件可對應")
+                                                    reason=("切割期間保留父段高程" if hidden_parent else "來源已排除")
+                                                    if dormant else "來源已不存在／無目前構件可對應")
             elif (subject.error or subject.group != record.group
                     or subject.role != record.role or subject.source_identity != record.source_identity):
                 self.records[identity] = replace(record, status="requires_review", reason=subject.error or "構件已移組，請重設高程。")
@@ -270,11 +278,14 @@ class MemberElevations:
         active = record.status == "active" and record.group == subject.group
         return MemberElevation(record.value_mm if active else None, not active, record.reason)
 
-    def prepare_source_restoration(self, excluded_sources: Sequence[ExcludedSource]) -> None:
+    def prepare_source_restoration(self, excluded_sources: Sequence[ExcludedSource], *,
+                                   hidden_subjects: frozenset[str] = frozenset()) -> None:
         """Project explicit restoration before recognition consumes elevations."""
         from dataclasses import replace
         excluded = {source.identity for source in excluded_sources}
         for identity, record in tuple(self.records.items()):
+            if identity in hidden_subjects:
+                continue
             if record.status != "dormant" or record.source_identity in excluded:
                 continue
             latest = self.group_values_mm[record.group]

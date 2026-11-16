@@ -1,0 +1,9 @@
+{
+  "arguments": [
+    "-B",
+    "-m",
+    "unittest",
+    "test_dxf_preview_visibility_refresh"
+  ],
+  "returncode": 0
+}

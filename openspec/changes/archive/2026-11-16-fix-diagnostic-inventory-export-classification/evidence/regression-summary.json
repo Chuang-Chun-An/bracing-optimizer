@@ -1,0 +1,43 @@
+{
+  "groups": [
+    {
+      "group": "review-regression",
+      "tests_run": 60,
+      "passed": 60,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "waler-regression",
+      "tests_run": 108,
+      "passed": 108,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "recognition-regression",
+      "tests_run": 64,
+      "passed": 64,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "boundary-regression",
+      "tests_run": 27,
+      "passed": 27,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "total_tests_run": 259,
+  "passed": 259,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "scope": "the previous bounded 249-case adjacent regression plus 10 new scanner/catalogue tests; not whole-repository tests",
+  "focused_runs_counted_again": false
+}

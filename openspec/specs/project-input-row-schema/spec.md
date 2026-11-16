@@ -3,7 +3,7 @@
 ## 閱讀導航
 
 - **P0 現在必讀（2 項）**：「Project input 必須符合現行 table contract」及「schema 3 輸入須按明定舊語意轉換」，確認現行契約與版本專用例外。
-- **P1 實作前閱讀**：修改載入讀「結構驗證必須先於 hydration」、「已載入資料不得再做 legacy migration」；修改保存讀「正式儲存輸出必須可原樣重新驗證」；修改 Jack 設定讀「Canonical targets 必須保留區域重複個數且不暗示永久身份」。
+- **P1 實作前閱讀**：修改載入讀「結構驗證必須先於 hydration」、「已載入資料不得再做 legacy migration」；修改保存讀「正式儲存輸出必須可原樣重新驗證」；修改 Jack 設定讀「Canonical targets 必須保留區域重複個數且不暗示永久身份」。 雙圍令分支另讀[雙圍令主規格](../double-waler-shared-layout/spec.md)。
 - **P2 需要時再讀**：「Row schema mismatch 必須提供通用復原指引」；版本標籤讀 `../project-schema-compatibility/spec.md`，完整成果讀 `../support-jack-configuration/spec.md`。Solver／DXF recognition 可先跳過。
 - **規則分類**：row shape、canonical multiset 與 atomic rejection 是資料契約／Implementation Detail；目標區域是自動配置 Preference，不是人工工程限制。
 
@@ -17,7 +17,9 @@
 
 ### Requirement: Project input 必須符合現行 table contract
 
-Project `input_data` SHALL 以系統目前正式的 table contract 驗證。既有必要 tables MUST 存在且為陣列；允許但非必要的現行 tables MAY 缺少；`input_data` MUST NOT 包含 contract 未定義的 table。每個已提供 row SHALL 完整包含該 table 正式欄位，且 MUST NOT 含未定義欄位；SHALL 使用同一正式 table／column contract，MUST NOT 為未知 legacy field 建立接受／轉換例外。唯一新增例外為明確 schema 3，在 Application model 建立前依「schema 3 輸入須按明定舊語意轉換」驗證原版結構並轉換；輸出仍須完整通過現行 canonical contract。schema 4／5 不得使用例外。下列缺欄、舊單值及補槽拒絕情境適用現行格式及未通過明定 schema 3 入口的資料，不禁止已明定版本轉換。
+現行 Project SHALL 為 schema 6，每筆 Waler row SHALL 完整包含字串 SharedLayoutGroup，新 row 預設空字串。明確 schema 3／4／5 原本可讀 payload 在隔離適配時只為舊 Waler 補缺少的新分組空字串；schema 3 先執行原轉換。此例外不修其他缺欄／未知欄／型別；schema 6 缺欄或非字串分組 MUST 拒絕。以下舊 4／5 禁補條款 SHALL 排除本次限定空分組，禁止 hydration 後猜補。
+
+Project `input_data` SHALL 以系統目前正式的 table contract 驗證。既有必要 tables MUST 存在且為陣列；允許但非必要的現行 tables MAY 缺少；`input_data` MUST NOT 包含 contract 未定義的 table。每個已提供 row SHALL 完整包含該 table 正式欄位，且 MUST NOT 含未定義欄位；SHALL 使用同一正式 table／column contract，MUST NOT 為未知 legacy field 建立接受／轉換例外。已明定例外包含本次 schema 3／4／5 Waler 空分組適配，以及明確 schema 3 在 Application model 建立前依「schema 3 輸入須按明定舊語意轉換」驗證原版結構並轉換；輸出仍須完整通過現行 canonical contract。schema 4／5 只能使用本次限定 Waler 空分組例外，不得使用 schema 3 舊語意轉換。下列缺欄、舊單值及補槽拒絕情境適用現行格式及未通過明定 schema 3 入口的資料，不禁止已明定版本轉換。
 
 schema 4 Strut SHALL 以必要 `JackCount`／`TargetJackRegions` 取代 `TargetJackRegion`。Count MUST 是排除 bool 的整數 1／2；regions MUST 是相同個數、非遞減排序、保留重複個數的正整數 JSON 陣列，不具永久 Jack identity。重複區域合法，shared targets 仍依 canonical multiset 完全相等；UI 槽位不代表永久身份。型別／個數／次序錯誤 SHALL 拒絕 payload，不補值、不截斷、不排序修復。新 rows 才使用 count 1／targets `[2]`，沿用前置 contract。
 
@@ -108,6 +110,10 @@ L SHALL 明確是既有 Solver 整數 L_nom，MUST NOT 與 raw 幾何 L_geom 混
 
 - **WHEN** row仍只有舊提案RequiredJointPositions或自由整數清單，缺新RequiredJoints三槽
 - **THEN** SHALL 依generic missing／unsupported／型別契約拒絕，不做本change草案格式migration
+
+#### Scenario: 雙圍令限定行為
+- **WHEN** schema 6 缺 SharedLayoutGroup 或其值為 null／bool／number
+- **THEN** 載入 SHALL 拒絕；原本合法 schema 3／4／5 只少此新欄時才可補空字串，成果來源不變
 
 ### Requirement: Row schema mismatch 必須提供通用復原指引
 

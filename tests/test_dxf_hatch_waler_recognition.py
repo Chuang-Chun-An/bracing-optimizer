@@ -778,8 +778,10 @@ class HatchWalerBoundaryEvidenceTests(unittest.TestCase):
         }
         self.assertIn(lower_hatch.dxf.handle, member_handles)
         self.assertIn(upper_hatch.dxf.handle, member_handles)
-        self.assertIn(partial.dxf.handle, member_handles)
-        self.assertIn(unrelated.dxf.handle, member_handles)
+        self.assertNotIn(partial.dxf.handle, member_handles)
+        self.assertNotIn(unrelated.dxf.handle, member_handles)
+        self.assertEqual({handle for message in result.messages if message.code == "WALER_LOOSE_UNPAIRED_SOURCE"
+                          for handle in message.source_handles}, {partial.dxf.handle, unrelated.dxf.handle})
         claimed_handles = {
             *(entity.dxf.handle for entity in outline_lines),
             outline_polyline.dxf.handle,
@@ -941,11 +943,11 @@ class HatchWalerBoundaryEvidenceTests(unittest.TestCase):
             {waler.source_handles for waler in hatch_members},
             {(horizontal.dxf.handle,), (vertical.dxf.handle,)},
         )
-        self.assertTrue(
-            any(ordinary.dxf.handle in waler.source_handles for waler in result.walers)
-        )
+        self.assertFalse(any(ordinary.dxf.handle in waler.source_handles for waler in result.walers))
+        self.assertTrue(any(message.code == "WALER_LOOSE_UNPAIRED_SOURCE"
+                            and message.source_handles == (ordinary.dxf.handle,) for message in result.messages))
 
-    def test_line_polyline_and_mline_walers_without_hatch_keep_general_route(self):
+    def test_only_top_level_single_line_changes_policy_without_hatch(self):
         document, modelspace = self._base_document()
         line = modelspace.add_line(
             (0.0, 0.0),
@@ -968,7 +970,9 @@ class HatchWalerBoundaryEvidenceTests(unittest.TestCase):
             waler.source_entity_types: waler.source_handles
             for waler in result.walers
         }
-        self.assertEqual(handles_by_type[("LINE",)], (line.dxf.handle,))
+        self.assertNotIn(("LINE",), handles_by_type)
+        self.assertTrue(any(message.code == "WALER_LOOSE_UNPAIRED_SOURCE"
+                            and message.source_handles == (line.dxf.handle,) for message in result.messages))
         self.assertEqual(handles_by_type[("LWPOLYLINE",)], (polyline.dxf.handle,))
         self.assertEqual(handles_by_type[("MLINE",)], (mline.dxf.handle,))
 

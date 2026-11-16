@@ -1,0 +1,41 @@
+{
+  "scope": "diagnostic known-frame oracle; not generic product qualification",
+  "cases": [
+    {
+      "case": "correct",
+      "marker_pass": true,
+      "full_known_oracle_pass": true,
+      "two_repeated_reads_equal": true
+    },
+    {
+      "case": "partial",
+      "marker_pass": true,
+      "full_known_oracle_pass": false,
+      "two_repeated_reads_equal": true
+    },
+    {
+      "case": "stale",
+      "marker_pass": true,
+      "full_known_oracle_pass": false,
+      "two_repeated_reads_equal": true
+    },
+    {
+      "case": "black_instead_of_expected",
+      "marker_pass": false,
+      "full_known_oracle_pass": false,
+      "two_repeated_reads_equal": true
+    },
+    {
+      "case": "wrong_size",
+      "marker_pass": false,
+      "full_known_oracle_pass": false,
+      "two_repeated_reads_equal": true
+    }
+  ],
+  "script_sha256": "7a0014c78899a726e4bac956098e73accfd8eba895230fef1eeba892d235b0cc",
+  "legitimate_uniform_synthetic_frames": {
+    "white_expected_valid": true,
+    "black_expected_valid": true
+  },
+  "conclusion": "marker/uniform-color/stable-repeat heuristics cannot certify arbitrary complete current content"
+}

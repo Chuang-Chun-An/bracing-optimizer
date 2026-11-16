@@ -9,6 +9,7 @@ from bracing_optimizer.algorithms.support import get_jack_region_count
 from bracing_optimizer.application.optimize_waler import is_rc_waler_material
 from bracing_optimizer.application.project_data import ProjectDataModel
 from bracing_optimizer.application.project_validation import ValidationIssue
+from bracing_optimizer.domain.member_design import MemberDesignSettings, resolve_member_design
 from .input_issue_locations import InputIssueLocation
 from bracing_optimizer.application.solver_input_builder import (
     InventoryLookup,
@@ -21,11 +22,13 @@ from bracing_optimizer.application.solver_input_builder import (
 class CalculationOperation(str, Enum):
     SINGLE_WALER = "single_waler"
     GLOBAL_WALER = "global_waler"
+    WALER_ZONE = "waler_zone"
     SINGLE_SUPPORT = "single_support"
     SUPPORT_ZONE = "support_zone"
 
 
-WALER_OPERATIONS = (CalculationOperation.SINGLE_WALER, CalculationOperation.GLOBAL_WALER)
+WALER_OPERATIONS = (CalculationOperation.SINGLE_WALER, CalculationOperation.GLOBAL_WALER,
+                    CalculationOperation.WALER_ZONE)
 SUPPORT_OPERATIONS = (CalculationOperation.SINGLE_SUPPORT, CalculationOperation.SUPPORT_ZONE)
 
 
@@ -76,6 +79,12 @@ class ProjectSolverReadiness:
             for row_index, row in enumerate(rows, start=1):
                 member_id = str(row.get(id_field, "") or "").strip()
                 spec = str(row.get("material_spec", "") or "").strip()
+                if isinstance(project_data.support_design_settings, MemberDesignSettings) and table == "walers" and member_id:
+                    reason = resolve_member_design(project_data.support_design_settings, "waler", member_id).readiness_reason
+                    if reason:
+                        issues.append(ScopedReadinessIssue(ValidationIssue(
+                            "readiness", table, row_index, f"圍令 {member_id}：{reason}；請回設計分區與型式設定。",
+                            "material_spec"), WALER_OPERATIONS, (member_id,)))
                 if spec and not (table == "walers" and is_rc_waler_material(spec)):
                     if not lookup.purchasable_lengths(spec, usage):
                         issues.append(ScopedReadinessIssue(ValidationIssue(
@@ -94,6 +103,18 @@ class ProjectSolverReadiness:
                         ), SUPPORT_OPERATIONS, (member_id,)))
                     else:
                         zone_rows.setdefault(zoning, []).append((row_index, member_id))
+
+        if isinstance(project_data.support_design_settings, MemberDesignSettings):
+            from .waler_group_contract import build_waler_group_contract
+            for group in build_waler_group_contract(project_data).groups:
+                zones = tuple(resolve_member_design(project_data.support_design_settings, "waler", identifier).zone_id
+                              for identifier in group.member_ids)
+                if zones[0] is None or zones[0] != zones[1]:
+                    issues.append(ScopedReadinessIssue(ValidationIssue(
+                        "readiness", "walers", 0,
+                        f"雙圍令群組 {group.group_id}（{'、'.join(group.member_ids)}）跨區，"
+                        "不能拆開進行分區圍令配置；請先修正分區。", "SharedLayoutGroup"),
+                        (CalculationOperation.WALER_ZONE,), group.member_ids))
 
         builder = SupportInputBuilder()
         for zoning, members in sorted(zone_rows.items()):

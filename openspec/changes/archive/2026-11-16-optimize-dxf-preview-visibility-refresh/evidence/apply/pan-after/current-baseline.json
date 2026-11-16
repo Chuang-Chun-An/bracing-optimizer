@@ -1,0 +1,242 @@
+{
+  "samples": [],
+  "errors": [],
+  "scope": "current product, observational only",
+  "environment": {
+    "python": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+    "tk": "8.6.13",
+    "scaling": 1.334646962233169,
+    "canvas": [
+      1000,
+      600
+    ],
+    "bounds": [
+      311265.31840565265,
+      454552.80769001367,
+      -750259.3858663574,
+      -670373.4405131295
+    ],
+    "source_sha256": "c3352e9e830d49c699ad17c8faaca7b8b3f95e098b2850f8e2804e458e35e315",
+    "seed_sha256": "d86800a117fb621eeb164cd34db0fae676ca044e7108e34e55a066435cac5fbe",
+    "elevations_mm": [
+      0
+    ],
+    "elevation_test_choice": {
+      "mode": "exact",
+      "value_mm": 0
+    },
+    "selected_strut": "S1",
+    "unresolved_key": null,
+    "unresolved_handles": [],
+    "source_geometry": 982,
+    "source_texts": 68,
+    "product_hashes": {
+      "dxf_import/dialog.py": "b6fcb26f5e5db3bedb0e703db21dfde6500f2b67547f848132bcf3f5452e5365",
+      "dxf_import/preview.py": "c637295873c707a37b2a9f4320d979b5febf25e86ed98e650bfd5479e5608491",
+      "dxf_import/preview_pan.py": "b4d010c2875861f3ed09bf4484c3e02344992a8e6473aaa8129a9595161ca44b",
+      "dxf_import/preview_visibility.py": "5cdc3310b41601e97f86f539b059ba4db49681ab448debfed4e86ea5879497f9"
+    }
+  },
+  "pan_samples": [
+    {
+      "context": "no_focus",
+      "kind": "role",
+      "stages": [
+        {
+          "name": "filter_intent",
+          "handler_ms": 0.44949998846277595,
+          "tk_drain_ms": 0.000300002284348011,
+          "total_ms": 0.44979999074712396,
+          "full": 0
+        },
+        {
+          "name": "press_adopts_filter_full",
+          "handler_ms": 89.66830000281334,
+          "tk_drain_ms": 49.54020003788173,
+          "total_ms": 139.20850004069507,
+          "full": 1
+        },
+        {
+          "name": "first_pan",
+          "handler_ms": 0.10110001312568784,
+          "tk_drain_ms": 70.73509995825589,
+          "total_ms": 70.83619997138157,
+          "full": 0
+        },
+        {
+          "name": "sustained",
+          "handler_ms": 0.11800002539530396,
+          "tk_drain_ms": 89.50349997030571,
+          "total_ms": 89.62149999570101,
+          "full": 0
+        },
+        {
+          "name": "release",
+          "handler_ms": 0.1881999778561294,
+          "tk_drain_ms": 143.55360000627115,
+          "total_ms": 143.74179998412728,
+          "full": 1
+        },
+        {
+          "name": "duplicate_release",
+          "handler_ms": 0.0377000542357564,
+          "tk_drain_ms": 0.11729996185749769,
+          "total_ms": 0.1550000160932541,
+          "full": 0
+        }
+      ],
+      "normal_reference_equal": true,
+      "selection_and_formal_equal": true
+    },
+    {
+      "context": "no_focus",
+      "kind": "elevation",
+      "stages": [
+        {
+          "name": "filter_intent",
+          "handler_ms": 0.7319999858736992,
+          "tk_drain_ms": 0.000600004568696022,
+          "total_ms": 0.7325999904423952,
+          "full": 0
+        },
+        {
+          "name": "press_adopts_filter_full",
+          "handler_ms": 140.83219994790852,
+          "tk_drain_ms": 71.64270000066608,
+          "total_ms": 212.4748999485746,
+          "full": 1
+        },
+        {
+          "name": "first_pan",
+          "handler_ms": 0.08600001456215978,
+          "tk_drain_ms": 80.49729996128008,
+          "total_ms": 80.58329997584224,
+          "full": 0
+        },
+        {
+          "name": "sustained",
+          "handler_ms": 0.08630001684650779,
+          "tk_drain_ms": 79.41019994905218,
+          "total_ms": 79.49649996589869,
+          "full": 0
+        },
+        {
+          "name": "release",
+          "handler_ms": 0.20020001102238894,
+          "tk_drain_ms": 195.48689998919144,
+          "total_ms": 195.68710000021383,
+          "full": 1
+        },
+        {
+          "name": "duplicate_release",
+          "handler_ms": 0.050200033001601696,
+          "tk_drain_ms": 0.16759999562054873,
+          "total_ms": 0.21780002862215042,
+          "full": 0
+        }
+      ],
+      "normal_reference_equal": true,
+      "selection_and_formal_equal": true
+    },
+    {
+      "context": "pending_tool",
+      "kind": "role",
+      "stages": [
+        {
+          "name": "filter_intent",
+          "handler_ms": 0.5391999729909003,
+          "tk_drain_ms": 0.000300002284348011,
+          "total_ms": 0.5394999752752483,
+          "full": 0
+        },
+        {
+          "name": "press_adopts_filter_full",
+          "handler_ms": 127.42690002778545,
+          "tk_drain_ms": 66.24040001770481,
+          "total_ms": 193.66730004549026,
+          "full": 1
+        },
+        {
+          "name": "first_pan",
+          "handler_ms": 0.08259998867288232,
+          "tk_drain_ms": 78.1571000115946,
+          "total_ms": 78.23970000026748,
+          "full": 0
+        },
+        {
+          "name": "sustained",
+          "handler_ms": 0.08219998562708497,
+          "tk_drain_ms": 84.6284999861382,
+          "total_ms": 84.71069997176528,
+          "full": 0
+        },
+        {
+          "name": "release",
+          "handler_ms": 0.1799999736249447,
+          "tk_drain_ms": 175.94110005302355,
+          "total_ms": 176.1211000266485,
+          "full": 1
+        },
+        {
+          "name": "duplicate_release",
+          "handler_ms": 0.04329998046159744,
+          "tk_drain_ms": 0.14319998444989324,
+          "total_ms": 0.18649996491149068,
+          "full": 0
+        }
+      ],
+      "normal_reference_equal": true,
+      "selection_and_formal_equal": true
+    },
+    {
+      "context": "pending_tool",
+      "kind": "elevation",
+      "stages": [
+        {
+          "name": "filter_intent",
+          "handler_ms": 0.49919995944947004,
+          "tk_drain_ms": 0.000300002284348011,
+          "total_ms": 0.49949996173381805,
+          "full": 0
+        },
+        {
+          "name": "press_adopts_filter_full",
+          "handler_ms": 129.41930000670254,
+          "tk_drain_ms": 78.63469998119399,
+          "total_ms": 208.05399998789653,
+          "full": 1
+        },
+        {
+          "name": "first_pan",
+          "handler_ms": 0.10760000441223383,
+          "tk_drain_ms": 89.46149999974295,
+          "total_ms": 89.56910000415519,
+          "full": 0
+        },
+        {
+          "name": "sustained",
+          "handler_ms": 0.08249998791143298,
+          "tk_drain_ms": 73.79160000709817,
+          "total_ms": 73.8740999950096,
+          "full": 0
+        },
+        {
+          "name": "release",
+          "handler_ms": 0.1449999981559813,
+          "tk_drain_ms": 180.43969996506348,
+          "total_ms": 180.58469996321946,
+          "full": 1
+        },
+        {
+          "name": "duplicate_release",
+          "handler_ms": 0.03539997851476073,
+          "tk_drain_ms": 0.12060004519298673,
+          "total_ms": 0.15600002370774746,
+          "full": 0
+        }
+      ],
+      "normal_reference_equal": true,
+      "selection_and_formal_equal": true
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+test_characterization_is_deterministic_and_uses_exact_root_handles (tests.test_dxf_bim_block_recognition.Y05BraceSourceCharacterizationTests.test_characterization_is_deterministic_and_uses_exact_root_handles) ... ok
+test_characterization_separates_general_pure_and_connection_outcomes (tests.test_dxf_bim_block_recognition.Y05BraceSourceCharacterizationTests.test_characterization_separates_general_pure_and_connection_outcomes) ... FAIL
+test_selected_y05_root_fixtures_have_distinct_expected_outcomes (tests.test_dxf_bim_block_recognition.Y05BraceSourceCharacterizationTests.test_selected_y05_root_fixtures_have_distinct_expected_outcomes) ... ok
+test_y05_9e9_extends_both_source_supported_endpoints_to_w1_and_w2 (tests.test_dxf_bim_block_recognition.Y05BraceSourceCharacterizationTests.test_y05_9e9_extends_both_source_supported_endpoints_to_w1_and_w2) ... ok
+test_y05_b9c_keeps_w4_direct_end_and_extends_other_end_to_w5 (tests.test_dxf_bim_block_recognition.Y05BraceSourceCharacterizationTests.test_y05_b9c_keeps_w4_direct_end_and_extends_other_end_to_w5) ... ok
+test_b8_rejects_local_160_width_and_uses_300_outer_envelope (tests.test_dxf_bim_block_recognition.Y05BraceCenterAuthorityRegressionTests.test_b8_rejects_local_160_width_and_uses_300_outer_envelope) ... FAIL
+
+======================================================================
+FAIL: test_characterization_separates_general_pure_and_connection_outcomes (tests.test_dxf_bim_block_recognition.Y05BraceSourceCharacterizationTests.test_characterization_separates_general_pure_and_connection_outcomes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_bim_block_recognition.py", line 842, in test_characterization_separates_general_pure_and_connection_outcomes
+    self.assertEqual(de9["formal"][0][2:4], ("W14", "W13"))
+AssertionError: Tuples differ: ('W13', 'W12') != ('W14', 'W13')
+
+First differing element 0:
+'W13'
+'W14'
+
+- ('W13', 'W12')
++ ('W14', 'W13')
+
+======================================================================
+FAIL: test_b8_rejects_local_160_width_and_uses_300_outer_envelope (tests.test_dxf_bim_block_recognition.Y05BraceCenterAuthorityRegressionTests.test_b8_rejects_local_160_width_and_uses_300_outer_envelope)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_bim_block_recognition.py", line 973, in test_b8_rejects_local_160_width_and_uses_300_outer_envelope
+    self.assertEqual(member[2:4], ("W14", "W13"))
+AssertionError: Tuples differ: ('W13', 'W12') != ('W14', 'W13')
+
+First differing element 0:
+'W13'
+'W14'
+
+- ('W13', 'W12')
++ ('W14', 'W13')
+
+----------------------------------------------------------------------
+Ran 6 tests in 73.024s
+
+FAILED (failures=2)

@@ -14,7 +14,7 @@ from bracing_optimizer.algorithms import support
 from .result_history import ResultHistory
 
 
-_LAYOUT_FIELDS = {"pieces", "segments", "assignments", "tail_adjustment", "joints", "jack_placements", "gap", "steel_length"}
+_LAYOUT_FIELDS = {"pieces", "segments", "assignments", "tail_adjustment", "joints", "jack_placements", "gap", "steel_length", "shared_layout_plans"}
 _VERDICT_FIELDS = {"valid", "reason", "legality", "validation_issues", "not_evaluable_checks", "details", "errors", "warnings", "manual_modified"}
 
 
@@ -39,6 +39,11 @@ def waler_layout(identifier: str, result: Mapping, *, origin: str = "automatic")
         raise ValueError(f"圍令 {identifier} 缺完整材料方案。")
     metadata = calculation_data(result)
     metadata["waler_plan"] = calculation_data(plan)
+    link = result.get("shared_layout_candidate", plan.get("shared_layout_candidate"))
+    if link is not None:
+        from .waler_shared_link import validate_waler_shared_link
+        metadata["shared_layout_candidate"] = validate_waler_shared_link(link, member_id=identifier)
+        metadata["waler_plan"].pop("shared_layout_candidate", None)
     return {"member_kind": "waler", "member_id": identifier,
             "pieces": [(str(kind).strip().lower(), length) for kind, length in ProjectResultModel._waler_material_pieces(plan)], "origin": origin,
             "calculation": metadata}

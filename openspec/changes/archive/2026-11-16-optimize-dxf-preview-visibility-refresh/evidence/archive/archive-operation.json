@@ -1,0 +1,12 @@
+{
+  "command": "openspec archive optimize-dxf-preview-visibility-refresh --skip-specs --yes --json",
+  "exit_code": 0,
+  "change": "optimize-dxf-preview-visibility-refresh",
+  "archived_as": "2026-11-16-optimize-dxf-preview-visibility-refresh",
+  "archive_path": "openspec/changes/archive/2026-11-16-optimize-dxf-preview-visibility-refresh",
+  "specs_merged_before_cli": true,
+  "spec_sync_exact_requirements": 7,
+  "spec_sync_exact_scenarios": 18,
+  "cli_specsUpdated": false,
+  "reason": "main specs already merged and validated before archive; no second delta application"
+}

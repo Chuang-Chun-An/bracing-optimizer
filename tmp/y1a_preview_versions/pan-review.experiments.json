@@ -1,0 +1,321 @@
+{
+  "counts": {
+    "source_geometry_total": 982,
+    "source_geometry_preview_roles": 982,
+    "source_text_total": 68,
+    "source_text_preview_roles": 68,
+    "engineering_members": {
+      "walers": 4,
+      "struts": 15,
+      "braces": 16,
+      "beams": 20,
+      "columns": 30,
+      "corner_braces": 52
+    }
+  },
+  "linear_scan": {
+    "facts": 1050,
+    "selected": 1050,
+    "prepare_world_bounds_ms": 3.011499997228384,
+    "median_query_ms": 0.17079700017347932,
+    "max_query_ms": 0.21229200065135956,
+    "note": "Geometry/text bbox candidate query only; no eligibility/native drawing; no spatial index"
+  },
+  "rows": [
+    {
+      "case": "existing_scene",
+      "repeat": 1,
+      "preparation_and_drain_ms": 143.39540002401918,
+      "native_items": 1449,
+      "hits": {
+        "member": 169,
+        "candidate": 0,
+        "error_source": 0
+      },
+      "samples": [
+        {
+          "step": 1,
+          "handler_ms": 1.8875999376177788,
+          "drain_ms": 62.07490002270788,
+          "canvas_move_ms": 0.23180001880973577,
+          "stamp_ms": 0.619300059042871,
+          "axis_delete_ms": 0.18799991812556982,
+          "axis_draw_ms": 0.5542000290006399
+        },
+        {
+          "step": 2,
+          "handler_ms": 1.2962999753654003,
+          "drain_ms": 0.6465999176725745,
+          "canvas_move_ms": 0.13880000915378332,
+          "stamp_ms": 0.45819999650120735,
+          "axis_delete_ms": 0.18430000636726618,
+          "axis_draw_ms": 0.28499995823949575
+        },
+        {
+          "step": 3,
+          "handler_ms": 1.2744999257847667,
+          "drain_ms": 0.5951999919489026,
+          "canvas_move_ms": 0.13940001372247934,
+          "stamp_ms": 0.4333000397309661,
+          "axis_delete_ms": 0.15049998182803392,
+          "axis_draw_ms": 0.3082000184804201
+        },
+        {
+          "step": 4,
+          "handler_ms": 1.7676999559625983,
+          "drain_ms": 1.3096000766381621,
+          "canvas_move_ms": 0.1382000045850873,
+          "stamp_ms": 0.4605000140145421,
+          "axis_delete_ms": 0.24550000671297312,
+          "axis_draw_ms": 0.7043000077828765
+        }
+      ]
+    },
+    {
+      "case": "existing_scene",
+      "repeat": 2,
+      "preparation_and_drain_ms": 191.15059997420758,
+      "native_items": 1449,
+      "hits": {
+        "member": 169,
+        "candidate": 0,
+        "error_source": 0
+      },
+      "samples": [
+        {
+          "step": 1,
+          "handler_ms": 1.4088000170886517,
+          "drain_ms": 51.09339999035001,
+          "canvas_move_ms": 0.1441999338567257,
+          "stamp_ms": 0.5086999153718352,
+          "axis_delete_ms": 0.18630002159625292,
+          "axis_draw_ms": 0.33139996230602264
+        },
+        {
+          "step": 2,
+          "handler_ms": 1.5201999340206385,
+          "drain_ms": 0.7854000432416797,
+          "canvas_move_ms": 0.14749995898455381,
+          "stamp_ms": 0.5805001128464937,
+          "axis_delete_ms": 0.1938000787049532,
+          "axis_draw_ms": 0.3507999936118722
+        },
+        {
+          "step": 3,
+          "handler_ms": 3.1438999576494098,
+          "drain_ms": 1.2492999667301774,
+          "canvas_move_ms": 0.2642000326886773,
+          "stamp_ms": 1.2395000085234642,
+          "axis_delete_ms": 0.42860000394284725,
+          "axis_draw_ms": 0.5500999977812171
+        },
+        {
+          "step": 4,
+          "handler_ms": 2.266200026497245,
+          "drain_ms": 1.1361000360921025,
+          "canvas_move_ms": 0.1962999813258648,
+          "stamp_ms": 0.8807999547570944,
+          "axis_delete_ms": 0.2981999423354864,
+          "axis_draw_ms": 0.5432999460026622
+        }
+      ]
+    },
+    {
+      "case": "existing_scene",
+      "repeat": 3,
+      "preparation_and_drain_ms": 193.19620006717741,
+      "native_items": 1449,
+      "hits": {
+        "member": 169,
+        "candidate": 0,
+        "error_source": 0
+      },
+      "samples": [
+        {
+          "step": 1,
+          "handler_ms": 1.3934000162407756,
+          "drain_ms": 50.6392999086529,
+          "canvas_move_ms": 0.1305999467149377,
+          "stamp_ms": 0.505700008943677,
+          "axis_delete_ms": 0.1585999270901084,
+          "axis_draw_ms": 0.3432000521570444
+        },
+        {
+          "step": 2,
+          "handler_ms": 1.3677000533789396,
+          "drain_ms": 0.6184999365359545,
+          "canvas_move_ms": 0.14129991177469492,
+          "stamp_ms": 0.4931000294163823,
+          "axis_delete_ms": 0.19749999046325684,
+          "axis_draw_ms": 0.3053999971598387
+        },
+        {
+          "step": 3,
+          "handler_ms": 1.7006000271067023,
+          "drain_ms": 0.8163999300450087,
+          "canvas_move_ms": 0.1786000793799758,
+          "stamp_ms": 0.6299000233411789,
+          "axis_delete_ms": 0.21020008716732264,
+          "axis_draw_ms": 0.4192000487819314
+        },
+        {
+          "step": 4,
+          "handler_ms": 1.8084000330418348,
+          "drain_ms": 0.9448999771848321,
+          "canvas_move_ms": 0.16460008919239044,
+          "stamp_ms": 0.7044000085443258,
+          "axis_delete_ms": 0.2269999822601676,
+          "axis_draw_ms": 0.4278999986127019
+        }
+      ]
+    },
+    {
+      "case": "draw_all_experiment",
+      "repeat": 1,
+      "preparation_and_drain_ms": 208.92820006702095,
+      "native_items": 1449,
+      "hits": {
+        "member": 169,
+        "candidate": 0,
+        "error_source": 0
+      },
+      "samples": [
+        {
+          "step": 1,
+          "handler_ms": 1.8355000065639615,
+          "drain_ms": 55.12449995148927,
+          "canvas_move_ms": 0.16489997506141663,
+          "stamp_ms": 0.6697999779134989,
+          "axis_delete_ms": 0.22829999215900898,
+          "axis_draw_ms": 0.4697999684140086
+        },
+        {
+          "step": 2,
+          "handler_ms": 2.1421000128611922,
+          "drain_ms": 1.0306999320164323,
+          "canvas_move_ms": 0.15480001457035542,
+          "stamp_ms": 0.6544999778270721,
+          "axis_delete_ms": 0.5179999861866236,
+          "axis_draw_ms": 0.5315999733284116
+        },
+        {
+          "step": 3,
+          "handler_ms": 2.339900005608797,
+          "drain_ms": 1.1594999814406037,
+          "canvas_move_ms": 0.17389992717653513,
+          "stamp_ms": 0.9062999160960317,
+          "axis_delete_ms": 0.2959000412374735,
+          "axis_draw_ms": 0.5655999993905425
+        },
+        {
+          "step": 4,
+          "handler_ms": 2.2329000057652593,
+          "drain_ms": 1.1443999828770757,
+          "canvas_move_ms": 0.2079999540001154,
+          "stamp_ms": 0.8205999620258808,
+          "axis_delete_ms": 0.28520007617771626,
+          "axis_draw_ms": 0.5480999825522304
+        }
+      ]
+    },
+    {
+      "case": "draw_all_experiment",
+      "repeat": 2,
+      "preparation_and_drain_ms": 213.18540000356734,
+      "native_items": 1449,
+      "hits": {
+        "member": 169,
+        "candidate": 0,
+        "error_source": 0
+      },
+      "samples": [
+        {
+          "step": 1,
+          "handler_ms": 1.5702999662607908,
+          "drain_ms": 61.626399983651936,
+          "canvas_move_ms": 0.15890004578977823,
+          "stamp_ms": 0.5505000008270144,
+          "axis_delete_ms": 0.1724000321701169,
+          "axis_draw_ms": 0.40030002128332853
+        },
+        {
+          "step": 2,
+          "handler_ms": 2.0966000156477094,
+          "drain_ms": 0.9601999772712588,
+          "canvas_move_ms": 0.1086000120267272,
+          "stamp_ms": 1.0535999899730086,
+          "axis_delete_ms": 0.23699994198977947,
+          "axis_draw_ms": 0.43620006181299686
+        },
+        {
+          "step": 3,
+          "handler_ms": 1.3691000640392303,
+          "drain_ms": 0.6658999482169747,
+          "canvas_move_ms": 0.14130002819001675,
+          "stamp_ms": 0.4798000445589423,
+          "axis_delete_ms": 0.20210002548992634,
+          "axis_draw_ms": 0.31729997135698795
+        },
+        {
+          "step": 4,
+          "handler_ms": 1.4882999239489436,
+          "drain_ms": 0.757100060582161,
+          "canvas_move_ms": 0.12079998850822449,
+          "stamp_ms": 0.5632000975310802,
+          "axis_delete_ms": 0.21210010163486004,
+          "axis_draw_ms": 0.3477000864222646
+        }
+      ]
+    },
+    {
+      "case": "draw_all_experiment",
+      "repeat": 3,
+      "preparation_and_drain_ms": 214.02089996263385,
+      "native_items": 1449,
+      "hits": {
+        "member": 169,
+        "candidate": 0,
+        "error_source": 0
+      },
+      "samples": [
+        {
+          "step": 1,
+          "handler_ms": 1.3165000127628446,
+          "drain_ms": 50.32429995480925,
+          "canvas_move_ms": 0.18149998504668474,
+          "stamp_ms": 0.4626000300049782,
+          "axis_delete_ms": 0.1479999627918005,
+          "axis_draw_ms": 0.3021999727934599
+        },
+        {
+          "step": 2,
+          "handler_ms": 1.7145000165328383,
+          "drain_ms": 1.0924000525847077,
+          "canvas_move_ms": 0.17770007252693176,
+          "stamp_ms": 0.610999995842576,
+          "axis_delete_ms": 0.23600005079060793,
+          "axis_draw_ms": 0.4029999254271388
+        },
+        {
+          "step": 3,
+          "handler_ms": 3.1010000966489315,
+          "drain_ms": 1.2663999805226922,
+          "canvas_move_ms": 0.30610000248998404,
+          "stamp_ms": 0.8770999265834689,
+          "axis_delete_ms": 0.37699996028095484,
+          "axis_draw_ms": 0.9839000413194299
+        },
+        {
+          "step": 4,
+          "handler_ms": 1.411300036124885,
+          "drain_ms": 0.6668999558314681,
+          "canvas_move_ms": 0.14319992624223232,
+          "stamp_ms": 0.5155999679118395,
+          "axis_delete_ms": 0.19249995239078999,
+          "axis_draw_ms": 0.3234000178053975
+        }
+      ]
+    }
+  ],
+  "formal_state_equal": true
+}

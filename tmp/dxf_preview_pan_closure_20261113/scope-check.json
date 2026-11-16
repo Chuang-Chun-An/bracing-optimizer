@@ -1,0 +1,19 @@
+{
+  "changed_original_files": [
+    "openspec\\changes\\optimize-dxf-preview-pan\\design.md",
+    "openspec\\changes\\optimize-dxf-preview-pan\\performance-report.md",
+    "openspec\\changes\\optimize-dxf-preview-pan\\proposal.md",
+    "openspec\\changes\\optimize-dxf-preview-pan\\tasks.md",
+    "openspec\\changes\\optimize-dxf-preview-pan\\verification-report.md",
+    "openspec\\changes\\optimize-dxf-preview-pan\\specs\\dxf-review-preview-pan\\spec.md",
+    "docs\\ARCHITECTURE.md",
+    "docs\\WORKFLOW.md"
+  ],
+  "production_and_tests_unchanged": true,
+  "foreground_related_ast_equality": {
+    "_draw_preview": true,
+    "_on_member_selected": true,
+    "_request_preview_render": true,
+    "_before_preview_render_request": false
+  }
+}

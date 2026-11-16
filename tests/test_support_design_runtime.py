@@ -36,12 +36,12 @@ class SupportDesignRuntimeTests(unittest.TestCase):
     def test_unused_catalog_change_without_results_preserves_cache(self):
         from bracing_optimizer.application.project_data import ProjectDataModel
         from bracing_optimizer.application.project_results import ProjectResultModel
-        from bracing_optimizer.domain.support_design import SupportDesignSettings, SupportForm
+        from bracing_optimizer.domain.member_design import MemberDesignSettings, MemberForm
         app = transaction_fixtures.ProjectStateTransactionFixture().build_app()
         app.project_data = ProjectDataModel.new_project()
         app._project_results = ProjectResultModel()
         before = copy.deepcopy((app.solver_memory, app.support_candidate_cache))
-        settings = SupportDesignSettings((SupportForm("T01", "尚未使用"),))
+        settings = MemberDesignSettings((MemberForm("T01", "strut"),))
         request = SupportDesignEditRequest(support_design_baseline(app.project_data, app._project_results), settings, {})
         self.assertTrue(app._commit_support_design_edit(request))
         self.assertEqual((app.solver_memory, app.support_candidate_cache), before)

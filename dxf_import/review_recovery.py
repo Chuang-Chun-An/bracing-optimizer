@@ -16,6 +16,8 @@ from types import MappingProxyType
 from typing import Any, Mapping, Sequence
 
 from .models import SourceManualOverride
+from .double_waler_models import DoubleWalerMember, DoubleWalerState
+from .waler_identity import WalerSubjectKey
 from .recovery_source_geometry import source_geometry_error_mm
 from .source_exclusion import (
     canonical_source_identity,
@@ -99,6 +101,8 @@ class CriticalMemberMatch:
     geometry_error_mm: float
     saved_handles: tuple[str, ...]
     candidate_handles: tuple[str, ...]
+    saved_waler_subject: WalerSubjectKey | None = None
+    candidate_waler_subject: WalerSubjectKey | None = None
 
 
 @dataclass(frozen=True)
@@ -165,6 +169,12 @@ def rebind_manual_overrides(
             override.source_handles,
         )
         candidate_handles = identity_map.get(identity)
+        candidate_subject = None
+        if override.waler_subject is not None:
+            exact = tuple(match for match in matches if match.role == "waler"
+                          and match.saved_waler_subject == override.waler_subject)
+            candidate_handles = exact[0].candidate_handles if len(exact) == 1 else None
+            candidate_subject = exact[0].candidate_waler_subject if len(exact) == 1 else None
         if override.waler_engineering_line_formalized:
             labels = manual_override_labels(override)
             if (
@@ -184,6 +194,7 @@ def rebind_manual_overrides(
             replace(
                 override,
                 source_handles=candidate_handles,
+                waler_subject=candidate_subject,
             )
         )
     return ManualOverrideRebindResult(
@@ -201,6 +212,7 @@ class _MemberView:
     source_layer: str
     source_handles: tuple[str, ...]
     line: tuple[tuple[float, float], tuple[float, float]] | None
+    double_waler: DoubleWalerMember | None = None
 
 
 def _member_value(member: Any, name: str, default: Any = None) -> Any:
@@ -256,6 +268,9 @@ def _member_view(role: str, index: int, member: Any) -> _MemberView:
         _member_value(member, "id", f"{role}:{index + 1}")
         or f"{role}:{index + 1}"
     )
+    metadata = _member_value(member, "double_waler") if role == "waler" else None
+    if isinstance(metadata, Mapping):
+        metadata = DoubleWalerMember.from_dict(metadata)
     return _MemberView(
         role=role,
         index=index,
@@ -264,7 +279,8 @@ def _member_view(role: str, index: int, member: Any) -> _MemberView:
         source_handles=normalize_source_handles(
             _member_value(member, "source_handles", ())
         ),
-        line=_member_line(member),
+        line=metadata.source_axis if metadata is not None else _member_line(member),
+        double_waler=metadata,
     )
 
 
@@ -274,7 +290,7 @@ def _saved_members_by_role(
     converted = saved_state.get("converted") or {}
     if not isinstance(converted, Mapping):
         converted = {}
-    return {
+    members = {
         role: tuple(
             item
             for item in converted.get(collection_name, ()) or ()
@@ -282,6 +298,48 @@ def _saved_members_by_role(
         )
         for role, collection_name in _ROLE_COLLECTIONS.items()
     }
+    if "waler_splits" in saved_state:
+        from .waler_split_state import WalerSplitState
+        from .waler_identity import WalerSubjectKey
+        splits = WalerSplitState.from_dict(saved_state["waler_splits"])
+        roots = {root.root_source_key: root for root in splits.roots}
+        projected = []
+        seen = set()
+        for member in members["waler"]:
+            raw_subject = member.get("split_subject")
+            if member.get("double_waler") is not None:
+                projected.append(member)
+                continue
+            if raw_subject is None:
+                projected.append(member)
+                continue
+            if not isinstance(raw_subject, Mapping):
+                raise ValueError("保存的 Waler 子段身分格式錯誤。")
+            subject = WalerSubjectKey(**raw_subject)
+            if subject.identity not in splits.active_subjects or subject.root_source_key not in roots:
+                raise ValueError("保存的 Waler 子段缺少合法切割血緣。")
+            root = roots[subject.root_source_key]
+            if canonical_source_identity("waler", member.get("source_handles", ())) != root.root_source_key:
+                raise ValueError("保存子段的 DXF 來源與血緣不一致。")
+            if root.root_source_key in seen:
+                continue
+            seen.add(root.root_source_key)
+            projected.append({**member, "id": root.root_source_key, "split_subject": None,
+                "source_handles": tuple(root.root_source_key[6:].split("|")),
+                "start": root.source_start, "end": root.source_end,
+                "world_start": root.source_start, "world_end": root.source_end,
+                "source_layer": root.source_layer})
+        excluded = {canonical_source_identity(item.get("role"), item.get("source_handles", ()))
+                    for item in saved_state.get("excluded_sources", ()) if isinstance(item, Mapping)}
+        for root in splits.roots:
+            if (root.root_source_key not in seen and root.root_source_key not in excluded
+                    and root.source_fingerprint == saved_state.get("source_fingerprint")
+                    and not any(canonical_source_identity("waler", member.get("source_handles", ())) == root.root_source_key
+                                for member in projected)):
+                projected.append({"id": root.root_source_key, "source_handles": tuple(root.root_source_key[6:].split("|")),
+                    "world_start": root.source_start, "world_end": root.source_end, "source_layer": root.source_layer})
+        members["waler"] = tuple(projected)
+    return members
 
 
 def _candidate_members_by_role(candidate_result: Any) -> dict[str, tuple[Any, ...]]:
@@ -313,6 +371,12 @@ def match_critical_members(
 
     saved_by_role = _saved_members_by_role(saved_state)
     candidate_by_role = _candidate_members_by_role(candidate_result)
+    from .double_waler_recovery import match_double_waler_sources
+    double_matching = match_double_waler_sources(
+        DoubleWalerState.from_dict(saved_state.get("double_waler_state")),
+        _member_value(candidate_result, "double_waler_state", DoubleWalerState()),
+        geometry_tolerance_mm=geometry_tolerance, ambiguity_tolerance_mm=ambiguity_tolerance)
+    double_subjects = {old.subject: new.subject for old, new in double_matching.members}
     matches: list[CriticalMemberMatch] = []
     missing: list[str] = []
     ambiguous: list[str] = []
@@ -335,11 +399,16 @@ def match_critical_members(
             if saved.line is not None:
                 for candidate_index in unused:
                     candidate = candidate_views[candidate_index]
+                    if role == "waler":
+                        if (saved.double_waler is None) != (candidate.double_waler is None):
+                            continue
+                        if saved.double_waler is not None and double_subjects.get(saved.double_waler.subject) != candidate.double_waler.subject:
+                            continue
                     if candidate.line is None:
                         continue
                     error = _line_error_mm(saved.line, candidate.line)
                     source_proof = False
-                    if (error > geometry_tolerance and saved.source_handles == candidate.source_handles
+                    if (saved.double_waler is None and error > geometry_tolerance and saved.source_handles == candidate.source_handles
                             and saved.source_layer == candidate.source_layer):
                         source_error = source_geometry_error_mm(role, saved.source_handles, saved.source_layer,
                             saved_state, candidate_result, geometry_tolerance)
@@ -406,6 +475,8 @@ def match_critical_members(
                     ),
                     saved_handles=saved.source_handles,
                     candidate_handles=candidate.source_handles,
+                    saved_waler_subject=saved.double_waler.subject if saved.double_waler else None,
+                    candidate_waler_subject=candidate.double_waler.subject if candidate.double_waler else None,
                 )
             )
 

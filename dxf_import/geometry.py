@@ -36,6 +36,13 @@ def _dot(a: Point, b: Point) -> float:
     return a[0] * b[0] + a[1] * b[1]
 
 
+def _align_line_direction(
+    line: tuple[Point, Point], reference: tuple[Point, Point],
+) -> tuple[Point, Point]:
+    """Keep physical endpoints and orient them along an established direction."""
+    return (line[1], line[0]) if _dot(_vector(*line), _vector(*reference)) < 0 else line
+
+
 def _cross(a: Point, b: Point) -> float:
     return a[0] * b[1] - a[1] * b[0]
 

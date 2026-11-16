@@ -355,7 +355,7 @@ Stable subject evidence中的`base_geometry_key` MUST 保留既有語意：recog
 
 保存的target Waler／Strut MUST 以canonical source identity重新定位目前構件，顯示W／S編號只可作當次result存取、呈現或診斷。Canonical identity零筆、多筆或current relationship改變時 MUST安全拒絕；系統 MUST NOT 因另一支構件取得舊顯示編號而接受該構件。
 
-CornerBrace review confirmation的persisted key MUST維持由role與normalized source handles形成的stable identity。其signature MUST保留使用者確認時的source、geometry、repair evidence、relationship與review problems，但 MUST NOT因同一工程subject的CornerBrace ID、nested repair reference member ID、preferred display ID或其他純display metadata重編而失效。此規則只適用CornerBrace confirmation；其他role的confirmation contract不因本change改變。
+CornerBrace review confirmation 的 persisted key SHALL 以 role、normalized source handles 與既有可靠 body geometry／repair subject 區別同根來源的正式角撐；一般僅有根身分且恰一個構件時沿原 root 語意。確認仍逐構件，MUST NOT 以顯示 ID、列舉順序或任選 tie-break 區別，亦不得由一支確認擴散到 siblings。真正精確 subject 碰撞或 ReviewItem subject 與來源不一致時 MUST NOT 任選確認。舊 root 確認只有目前恰一個相符角撐且原簽章完全匹配時可安全續用；多個 siblings 需要分別確認。Review／Project 的確認 map 欄位格式與版本維持不變。其signature MUST保留使用者確認時的source、geometry、repair evidence、relationship與review problems，但 MUST NOT因同一工程subject的CornerBrace ID、nested repair reference member ID、preferred display ID或其他純display metadata重編而失效。此規則只適用CornerBrace confirmation；其他role的confirmation contract不因本change改變。
 
 保存的preferred repaired CornerBrace ID MUST繼續作replay結果與命名衝突的安全guard，而非source identity或reference fallback。該ID已由不同source subject占用，或staged replay無法產生相同preferred ID時，系統 MUST NOT commit部分replay、轉移repair或靜默接受新ID，並 SHALL依既有語意標示`needs_review`。
 
@@ -457,6 +457,21 @@ CornerBrace review confirmation的persisted key MUST維持由role與normalized s
 - **WHEN** compatible recovery 的候選 DXF fingerprint 與保存值不同，即使舊修補使用的 reference 可由 stable subject identity 唯一對齊
 - **THEN** 系統 MUST NOT 因該 match 套用舊修補效果或恢復舊 reference eligibility
 - **AND** SHALL 維持 changed-content recovery 的 `requires_review`／`disabled` 與重新確認語意
+
+
+#### Scenario: 同一來源多個正式角撐各自確認
+- **GIVEN** 同一 DXF 根來源產生兩個可靠且不同的 body／repair subjects
+- **WHEN** 使用者先後確認兩支
+- **THEN** 兩支各有有效的獨立確認，不互相覆寫，也不自動確認另一支
+
+#### Scenario: 舊 root 確認不得擴散
+- **WHEN** 舊 root 確認對應目前多個正式角撐 subjects
+- **THEN** 系統 MUST NOT 把它轉為任何子構件確認，必須各自確認
+- **AND** 目前恰一支且原簽章完全匹配時 SHALL 可續用並正規化為精確 key
+
+#### Scenario: 精確確認碰撞與來源失配
+- **WHEN** 同一精確 subject 對應多支構件，或 ReviewItem 的來源 handles 與投影 subject 不一致
+- **THEN** 系統 MUST NOT 依 ID 或第一筆任選確認，亦不得復活其他來源的舊確認
 
 ### Requirement: 自動辨識與非目標系統維持既有行為
 

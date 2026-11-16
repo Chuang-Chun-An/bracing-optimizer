@@ -7,6 +7,7 @@ from enum import Enum, IntEnum
 import math
 from statistics import median
 from typing import Sequence
+from .waler_identity import WalerSubjectKey, waler_reference_identity
 
 from .geometry import (
     Point,
@@ -130,6 +131,7 @@ class WalerSpanReference:
     source_handles: tuple[str, ...]
     reference_segment: tuple[Point, Point]
     boundary_segments: tuple[tuple[Point, Point], ...] = ()
+    waler_subject: WalerSubjectKey | None = None
 
     def __post_init__(self) -> None:
         handles = tuple(
@@ -143,6 +145,8 @@ class WalerSpanReference:
         )
         if not handles:
             raise ValueError("Formal Waler context requires source identity")
+        if self.waler_subject is not None:
+            waler_reference_identity(handles, self.waler_subject)
         reference = _ordered_line(*self.reference_segment)
         if not all(
             math.isfinite(float(coordinate))

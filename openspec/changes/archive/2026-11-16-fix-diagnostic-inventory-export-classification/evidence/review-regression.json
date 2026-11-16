@@ -1,0 +1,18 @@
+{
+  "command": [
+    "C:\\Users\\ChunAn\\support_distribution_uv\\.venv\\Scripts\\python.exe",
+    "-B",
+    "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\fix-diagnostic-inventory-export-classification\\evidence\\run_tests.py",
+    "review-regression",
+    "test_dxf_review_items"
+  ],
+  "test_names": [
+    "test_dxf_review_items"
+  ],
+  "tests_run": 60,
+  "passed": 60,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "returncode": 0
+}

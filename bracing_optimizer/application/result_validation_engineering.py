@@ -81,6 +81,21 @@ def validate_combination(data, history, plan_verdicts) -> dict:
     records, selected = history.plan_records, history.selected_plan_ids
     context = CurrentResultContext(data)
     missing, violations, unavailable, scopes = [], [], [], []
+    from .waler_group_contract import build_waler_group_contract
+    waler_groups = build_waler_group_contract(data)
+    violations.extend(_issue("waler_shared_qualification", issue.message,
+                             group_id=issue.group_id, member_ids=list(issue.member_ids)) for issue in waler_groups.issues)
+    for group in waler_groups.groups:
+        keys = tuple(selected.get(("waler", identifier)) for identifier in group.member_ids)
+        if not all(keys):
+            continue
+        pair = tuple(records[key] for key in keys)
+        links = tuple(record.calculation.get("shared_layout_candidate") for record in pair)
+        if pair[0].pieces != pair[1].pieces or (any(links) and (
+                links[0] != links[1] or set(links[0]["member_ids"]) != set(group.member_ids))):
+            violations.append(_issue("waler_shared_layout_mismatch",
+                f"雙圍令 {group.group_id} 的選用成果排列或共同候選對應不一致；保留原成果待修正。",
+                group_id=group.group_id, member_ids=list(group.member_ids)))
     for table, field, kind in ((data.walers, "WalerID", "waler"), (data.struts, "StrutID", "support")):
         for row in table:
             identifier = str(row.get(field, "") or "").strip()

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from .waler_identity import WalerSubjectKey
+
 from collections import Counter, defaultdict
 from dataclasses import dataclass, replace
 import hashlib
@@ -276,6 +278,14 @@ def manual_override_from_mapping(
     handles = normalize_source_handles(value.get("source_handles", ()))
     if not role or not handles:
         return None
+    subject = value.get("waler_subject")
+    if subject is not None:
+        if not isinstance(subject, Mapping):
+            raise ValueError("Invalid Waler manual-input subject")
+        try:
+            subject = WalerSubjectKey(**subject)
+        except TypeError as exc:
+            raise ValueError("Invalid Waler manual-input subject") from exc
     selection_source = str(
         value.get("geometry_selection_source", "") or ""
     ).strip()
@@ -307,6 +317,7 @@ def manual_override_from_mapping(
         display_id=str(value.get("display_id", "") or "").strip(),
         has_material_spec=bool(value.get("has_material_spec", False)),
         material_spec=str(value.get("material_spec", "") or "").strip(),
+        waler_subject=subject,
         geometry_selection_source=selection_source,
         geometry_coordinate_space=coordinate_space,
         world_start=world_start,
@@ -445,6 +456,26 @@ def shared_handle_conflicts(
     }
 
     def paired_siblings(first: ReviewItem, second: ReviewItem) -> bool:
+        if first.role == second.role == "waler" and result is not None:
+            from .waler_identity import waler_subject_identity
+            members = {member.id: member for member in result.walers}
+            first_member, second_member = members.get(first.member_id), members.get(second.member_id)
+            if (first_member is not None and second_member is not None
+                    and first_member.double_waler is not None and second_member.double_waler is not None
+                    and first_member.double_waler.assembly_key == second_member.double_waler.assembly_key
+                    and {first_member.double_waler.slot, second_member.double_waler.slot} == {0, 1}
+                    and first.split_subject == first_member.split_subject
+                    and second.split_subject == second_member.split_subject):
+                return True
+            return bool(first.split_subject is not None and second.split_subject is not None
+                and first_member is not None and second_member is not None
+                and first_member.split_subject == first.split_subject and second_member.split_subject == second.split_subject
+                and first.split_subject.root_source_key == second.split_subject.root_source_key
+                and all(operation.status == "active" and operation.source_fingerprint == result.source_fingerprint
+                        for operation in result.waler_splits.operations
+                        if operation.root_source_key == first.split_subject.root_source_key)
+                and waler_subject_identity(first) in result.waler_splits.active_subjects
+                and waler_subject_identity(second) in result.waler_splits.active_subjects)
         if (
             first.status != "recognized"
             or second.status != "recognized"
@@ -633,6 +664,7 @@ def capture_member_manual_override(
         role=role,
         source_handles=handles,
         display_id=member.id,
+        waler_subject=(member.split_subject if isinstance(member, Waler) and member.double_waler is not None else None),
         has_material_spec=has_material,
         material_spec=(member.material_spec if has_material else ""),
         geometry_selection_source=geometry_source,
@@ -659,12 +691,13 @@ def capture_manual_overrides(
     active = tuple(
         override
         for member in _all_members(result)
+        if not isinstance(member, Waler) or member.split_subject is None or member.double_waler is not None
         if (override := capture_member_manual_override(result, member)) is not None
     )
     merged = {}
     def key(override):
         repair = override.corner_brace_repair
-        return (override.role, override.source_handles, repair.subject_key if repair else None)
+        return (override.role, override.source_handles, repair.subject_key if repair else override.waler_subject)
     active_counts = Counter(key(override) for override in active)
     pending_counts = Counter(key(override) for override in result.pending_manual_overrides)
     ambiguous = {identity for identity, count in active_counts.items() if count > 1} | {
@@ -698,12 +731,14 @@ def resolve_pending_manual_input(
     result: DXFImportResult, role: str, handles: Sequence[str], *,
     geometry: bool = False, contact: bool = False,
     corner_subject: CornerBraceRepairSubjectKey | None = None,
+    waler_subject: WalerSubjectKey | None = None,
 ) -> DXFImportResult:
     """Replace only the explicit input the user has successfully re-specified."""
     identity = canonical_source_identity(role, handles)
     pending = []
     for override in result.pending_manual_overrides:
-        if canonical_source_identity(override.role, override.source_handles) == identity:
+        if (canonical_source_identity(override.role, override.source_handles) == identity
+                and (role != "waler" or override.waler_subject == waler_subject)):
             changes = {}
             if geometry:
                 changes.update(geometry_selection_source="", geometry_coordinate_space="",
@@ -739,11 +774,12 @@ def excluded_source_from_review_item(
         source_handles=handles,
         source_layers=item.source_layers,
         source_entity_types=item.source_entity_types,
-        display_id_when_excluded=item.display_id,
+        display_id_when_excluded=("原來源 " + "／".join(handles) + "（全部切割段）"
+                                 if item.split_subject is not None else item.display_id),
         reason="user_excluded",
         manual_override=(
             capture_member_manual_override(result, member)
-            if member is not None
+            if member is not None and not (isinstance(member, Waler) and member.split_subject is not None)
             else None
         ),
     )
@@ -806,6 +842,9 @@ def _manual_override_from_saved_member(
         role=role,
         source_handles=handles,
         display_id=str(raw.get("id", "") or ""),
+        waler_subject=(WalerSubjectKey(**raw["split_subject"])
+                       if role == "waler" and raw.get("double_waler") is not None
+                       and isinstance(raw.get("split_subject"), Mapping) else None),
         has_material_spec=has_material,
         material_spec=str(raw.get("material_spec", "") or "").strip(),
         geometry_selection_source=geometry_source,
@@ -905,6 +944,7 @@ def _unique_member_for_override(
         for member in _all_members(result)
         if _member_role(member) == override.role
         and normalize_source_handles(member.source_handles) == override.source_handles
+        and (override.waler_subject is None or getattr(member, "split_subject", None) == override.waler_subject)
     ]
     return matches[0] if len(matches) == 1 else None
 
@@ -944,16 +984,14 @@ def replay_manual_overrides(
     for override in overrides:
         if override.corner_brace_repair is not None:
             continue
-        grouped[
-            canonical_source_identity(override.role, override.source_handles)
-        ].append(override)
+        grouped[override.subject_identity].append(override)
     usable = []
     preserved: list[str] = []
     needs_review: list[str] = []
     disabled: list[str] = []
     for identity, candidates in grouped.items():
         labels = tuple(label for item in candidates for label in _override_labels(item))
-        if identity in excluded_identities:
+        if canonical_source_identity(candidates[0].role, candidates[0].source_handles) in excluded_identities:
             disabled.extend(labels)
         elif len(candidates) != 1:
             needs_review.extend(labels)
@@ -961,6 +999,45 @@ def replay_manual_overrides(
             usable.append(candidates[0])
 
     current = result
+
+    def restore_saved_loose_waler(override: SourceManualOverride) -> DXFImportResult | None:
+        """Restore explicit saved authority, never an automatic/UI placeholder.
+
+        This narrow migration handles sources removed by the new LINE policy.
+        Any split/overlapping recognized subject or changed source set stays pending.
+        """
+        if (override.role != "waler" or not override.waler_engineering_line_formalized
+                or override.geometry_selection_source not in _MANUAL_GEOMETRY_SOURCES
+                or override.world_start is None or override.world_end is None):
+            return None
+        handles = set(override.source_handles)
+        if not handles or any(handles & set(member.source_handles) for member in current.walers):
+            return None
+        if any(other is not override and handles & set(other.source_handles)
+               for other in usable if other.role == "waler"):
+            return None
+        geometry = tuple(item for item in current.source_geometry if item.source_handle in handles)
+        if ({item.source_handle for item in geometry} != handles
+                or any(item.role != "waler" or item.source_entity_type != "LINE" for item in geometry)
+                or len({item.source_layer for item in geometry}) != 1):
+            return None
+        exact_error = any(set(message.source_handles) == handles and message.code.startswith("WALER_LOOSE_")
+                          for message in current.messages)
+        if not exact_error:
+            return None
+        if (not all(math.isfinite(value) for point in (override.world_start, override.world_end) for value in point)
+                or _distance(override.world_start, override.world_end) < tolerances.minimum_component_length_mm):
+            return None
+        used_ids = {member.id for member in _all_members(current)}
+        number = 1
+        while f"W{number}" in used_ids:
+            number += 1
+        restored = Waler(
+            f"W{number}", override.world_start, override.world_end, geometry[0].source_layer,
+            override.source_handles, ("LINE",), "saved_manual_engineering_line", False, 0.0, 1.0,
+            contact_face_state="formal", engineering_line_authority="manual_repair",
+        )
+        return replace(current, walers=(*current.walers, restored))
 
     nonzero_adjusted_waler_ids: set[str] = set()
     for candidate in usable:
@@ -998,6 +1075,10 @@ def replay_manual_overrides(
         label = _override_labels(override)[
             1 if override.has_material_spec else 0
         ]
+        restored_input = restore_saved_loose_waler(override) if member is None else None
+        geometry_input = restored_input or current
+        if restored_input is not None:
+            member = _unique_member_for_override(restored_input, override)
         if member is None or override.world_start is None or override.world_end is None:
             needs_review.append(label)
             return
@@ -1021,7 +1102,7 @@ def replay_manual_overrides(
         try:
             if override.waler_engineering_line_formalized:
                 staged = formalize_waler_engineering_line(
-                    current,
+                    geometry_input,
                     override.source_handles,
                     override.world_start,
                     override.world_end,
@@ -1056,6 +1137,13 @@ def replay_manual_overrides(
         except (DXFImportError, ValueError):
             needs_review.append(label)
             return
+        if restored_input is not None:
+            # Dispose only the replaced loose-source automatic failure. Other
+            # source/relationship errors retain the existing replay disposition.
+            staged = replace(staged, messages=tuple(message for message in staged.messages if not (
+                set(message.source_handles) and set(message.source_handles) <= set(override.source_handles)
+                and (message.code.startswith("WALER_LOOSE_") or message.code == "WALER_RECOGNITION_FAILED")
+            )))
         if fresh_topology_recovery:
             hint_code = "WALER_MANUAL_REPAIR_PRESERVED_AUTO_RECOGNIZABLE"
             hint = ValidationMessage(

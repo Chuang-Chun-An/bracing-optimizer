@@ -1,0 +1,55 @@
+{
+  "adjacent_groups": [
+    {
+      "group": "review-projection",
+      "tests_run": 50,
+      "passed": 49,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "waler-contact",
+      "tests_run": 108,
+      "passed": 108,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "recognition-diagnostics",
+      "tests_run": 64,
+      "passed": 64,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "boundaries",
+      "tests_run": 27,
+      "passed": 27,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "totals_including_inventory_once": {
+    "tests_run": 249,
+    "passed": 248,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "single_baseline_reproduction_is_additional_execution_of_the_same_inventory_case": true,
+  "inventory_tokens": 107,
+  "catalogue_codes": 106,
+  "extra": [
+    "WALER_CONTACT_GEOMETRY_POLICY"
+  ],
+  "missing": [],
+  "duplicate_description_classes": [],
+  "classification": "B: non-diagnostic policy constant; runtime recognition-cache compatibility marker",
+  "recommendation": "D: distinguish __all__ export-name AST context without token/suffix ignores; retain other existing census and strict inventory equality",
+  "implementation_performed": false,
+  "change_created": false
+}

@@ -3,7 +3,7 @@
 ## 閱讀導航
 
 - **P0 現在必讀**：本檔 Purpose 與 「候選視窗沿用單支支撐的操作」、「只有明確套用才新增一個正式方案」，確認此功能的主要行為。
-- **P1 實作前閱讀**：修改狀態或紀錄時讀「計算狀態與重要問題須直接可見」「執行紀錄須按需開啟且保留同輪內容」；修改明細時讀「選中方案須先呈現工程摘要再展開評分拆解」。成果保存與驗證另見 [成果格式](../project-schema-compatibility/spec.md) 與 [結果驗證](../result-validation/spec.md)。
+- **P1 實作前閱讀**：修改狀態或紀錄時讀「計算狀態與重要問題須直接可見」「執行紀錄須按需開啟且保留同輪內容」；修改明細時讀「選中方案須先呈現工程摘要再展開評分拆解」。成果保存與驗證另見 [成果格式](../project-schema-compatibility/spec.md) 與 [結果驗證](../result-validation/spec.md)。 雙圍令分支另讀[雙圍令主規格](../double-waler-shared-layout/spec.md)。
 - **P2 需要時再讀**：[封存設計](../../changes/archive/2026-10-24-unify-result-history-and-validation/design.md) 與 [驗證紀錄](../../changes/archive/2026-10-24-unify-result-history-and-validation/verification.md)；可先跳過與本次修改無關的情境。
 
 ## Purpose
@@ -36,11 +36,17 @@
 
 ### Requirement: 只有明確套用才新增一個正式方案
 
+有效雙圍令一案 SHALL 為兩支共同候選，任一入口顯示兩支；一次採用事件／批次原子新增並選用兩份實體結果。共同 ordered layout SHALL 從各支目前正式對應起端累加，以各支 own forbidden points／length 評估，tail 在對應尾側、Gap 可不同。Main 正式方向或對應端改變 SHALL 使舊候選 stale，混向依組合 gate 提示修正，不鏡射舊候選或正式 row。未分組者仍依以下單支語意；任何伙伴 stale／staging 失敗不得提交半組，其餘候選仍只在 session。
+
 使用者按「套用選中方案」且通過採用守衛後，系統 SHALL 只保存所選一案，新增一次計算批次並直接勾選，保留同構件舊案，接著啟動統一結果驗證。其餘候選只存在 session。成功套用後 SHALL 關閉視窗，不重複提交同一採用事件。
 
 #### Scenario: 五案選一
 - **WHEN** 使用者套用候選 3
 - **THEN** 該圍令 SHALL 只新增一個保存方案，來源可辨識候選 3，原方案保留且取消勾選
+
+#### Scenario: 雙圍令限定行為
+- **WHEN** 使用者由任一組員套用共同候選 3
+- **THEN** 系統 SHALL 同次新增並選用兩份結果，批次只增一次，舊案保留
 
 ### Requirement: 預覽與未採用操作不得改正式成果
 

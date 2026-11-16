@@ -13,6 +13,7 @@ from tkinter import messagebox, scrolledtext, ttk
 from bracing_optimizer.algorithms import solver_search, wales
 from bracing_optimizer.algorithms.cancellation import SolverCancelled
 from bracing_optimizer.application.optimize_waler import OptimizeWalerRequest
+from bracing_optimizer.application.optimize_waler_pair import WalerPairInput
 from bracing_optimizer.application.solver_input_builder import WalerProblemInput
 from bracing_optimizer.application.waler_solver_guard import WalerSolverBusyGuard
 from bracing_optimizer.application.solver_operation_registry import (
@@ -138,7 +139,12 @@ class WalerSolverDialog(SolverDialogThreadBridge):
         header_frame = ttk.Frame(frame)
         header_frame.grid(row=0, column=0, sticky="ew", pady=(0, 8))
         header_frame.columnconfigure(0, weight=1)
-        ttk.Label(header_frame, text=f"圍令 {waler_id}　長度 {rounded_length:,} mm　材料 {waler_input.material_spec}").grid(
+        pair_input = getattr(self.optimize_waler, "pair_input", None)
+        if not isinstance(pair_input, WalerPairInput):
+            pair_input = None
+        heading = (f"雙圍令 {'／'.join(pair_input.member_ids)}　共同配置" if pair_input is not None
+                   else f"圍令 {waler_id}　長度 {rounded_length:,} mm　材料 {waler_input.material_spec}")
+        ttk.Label(header_frame, text=heading).grid(
             row=0, column=0, sticky="w")
         info_container = ttk.Frame(header_frame)
         info_container.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(6, 0))
@@ -200,6 +206,13 @@ class WalerSolverDialog(SolverDialogThreadBridge):
             ("接頭安全距離", f"{format_number(self.joint_clearance)} mm", "最小段長", f"{format_number(self.min_piece_length)} mm"),
             ("最大段長", f"{format_number(self.max_piece_length)} mm", "", ""),
         ]
+        if pair_input is not None:
+            for item in pair_input.inputs:
+                info_items.extend([
+                    (f"{item.waler_id} 長度", f"{format_number(item.total_length)} mm", "材料", item.material_spec or "預設料長"),
+                    (f"{item.waler_id} 起點", format_point(item.start_point), "終點", format_point(item.end_point)),
+                    (f"{item.waler_id} 禁止點", ", ".join(format_number(point) for point in item.forbidden_points) or "無", "", ""),
+                ])
         for row_index, (left_label, left_value, right_label, right_value) in enumerate(info_items):
             ttk.Label(info_frame, text=f"{left_label}：").grid(row=row_index, column=0, sticky="ne", padx=(8, 4), pady=2)
             ttk.Label(info_frame, text=left_value).grid(row=row_index, column=1, sticky="nw", padx=(0, 12), pady=2)
@@ -957,8 +970,13 @@ class WalerSolverDialog(SolverDialogThreadBridge):
         self._on_close()
 
     def _format_plan_summary(self, index: int, item: dict, *, include_breakdown: bool = True) -> str:
+        link = item.get("shared_layout_candidate")
+        plans = item.get("shared_layout_plans")
+        pair_text = ("共同配置：" + "／".join(link["member_ids"]) + "\n" + "；".join(
+            f"{identifier} Gap {plan['gap']} mm" for identifier, plan in zip(link["member_ids"], plans))
+            + "\n" if link and plans else "")
         return (
-            format_waler_score_breakdown(
+            pair_text + format_waler_score_breakdown(
                 item,
                 option_index=index,
                 ratio_targets=item.get("ratio_targets"),

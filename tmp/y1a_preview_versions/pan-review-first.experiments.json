@@ -1,0 +1,477 @@
+{
+  "counts": {
+    "source_geometry_total": 982,
+    "source_geometry_preview_roles": 982,
+    "source_text_total": 68,
+    "source_text_preview_roles": 68,
+    "engineering_members": {
+      "walers": 4,
+      "struts": 15,
+      "braces": 16,
+      "beams": 20,
+      "columns": 30,
+      "corner_braces": 52
+    }
+  },
+  "linear_scan": {
+    "facts": 1050,
+    "selected": 1050,
+    "prepare_world_bounds_ms": 3.594100009649992,
+    "median_query_ms": 0.18238899996504188,
+    "max_query_ms": 0.21362300030887127,
+    "note": "Geometry/text bbox candidate query only; no eligibility/native drawing; no spatial index"
+  },
+  "rows": [
+    {
+      "case": "existing_scene",
+      "repeat": 1,
+      "preparation_and_drain_ms": 143.14709999598563,
+      "press_ms": 0.10030006524175406,
+      "native_items": 1449,
+      "hits": {
+        "member": 169,
+        "candidate": 0,
+        "error_source": 0
+      },
+      "samples": [
+        {
+          "step": 1,
+          "handler_ms": 1.6073000151664019,
+          "drain_ms": 58.69179998990148,
+          "canvas_move_ms": 0.13830000534653664,
+          "stamp_ms": 0.6121000042185187,
+          "axis_delete_ms": 0.20140002015978098,
+          "axis_draw_ms": 0.3974999999627471
+        },
+        {
+          "step": 2,
+          "handler_ms": 2.22979998216033,
+          "drain_ms": 2.3241000017151237,
+          "canvas_move_ms": 0.15979993622750044,
+          "stamp_ms": 0.7244000444188714,
+          "axis_delete_ms": 0.2272999845445156,
+          "axis_draw_ms": 0.784600037150085
+        },
+        {
+          "step": 3,
+          "handler_ms": 1.765300054103136,
+          "drain_ms": 0.8638999424874783,
+          "canvas_move_ms": 0.11689995881170034,
+          "stamp_ms": 0.686699990183115,
+          "axis_delete_ms": 0.21030008792877197,
+          "axis_draw_ms": 0.47809991519898176
+        },
+        {
+          "step": 4,
+          "handler_ms": 2.137599978595972,
+          "drain_ms": 1.0306999320164323,
+          "canvas_move_ms": 0.18960004672408104,
+          "stamp_ms": 0.8227000944316387,
+          "axis_delete_ms": 0.29090000316500664,
+          "axis_draw_ms": 0.49240002408623695
+        }
+      ]
+    },
+    {
+      "case": "existing_scene",
+      "repeat": 2,
+      "preparation_and_drain_ms": 190.4015000909567,
+      "press_ms": 0.17110002227127552,
+      "native_items": 1449,
+      "hits": {
+        "member": 169,
+        "candidate": 0,
+        "error_source": 0
+      },
+      "samples": [
+        {
+          "step": 1,
+          "handler_ms": 1.8703999230638146,
+          "drain_ms": 52.822700003162026,
+          "canvas_move_ms": 0.17039990052580833,
+          "stamp_ms": 0.7195000071078539,
+          "axis_delete_ms": 0.2041999250650406,
+          "axis_draw_ms": 0.36150007508695126
+        },
+        {
+          "step": 2,
+          "handler_ms": 1.9766000332310796,
+          "drain_ms": 1.0650999611243606,
+          "canvas_move_ms": 0.14300004113465548,
+          "stamp_ms": 0.737000023946166,
+          "axis_delete_ms": 0.27269998099654913,
+          "axis_draw_ms": 0.5314999725669622
+        },
+        {
+          "step": 3,
+          "handler_ms": 2.229599980637431,
+          "drain_ms": 1.1131999781355262,
+          "canvas_move_ms": 0.20290003158152103,
+          "stamp_ms": 0.8122998988255858,
+          "axis_delete_ms": 0.3225000109523535,
+          "axis_draw_ms": 0.5414999322965741
+        },
+        {
+          "step": 4,
+          "handler_ms": 2.252300037071109,
+          "drain_ms": 1.8854000372812152,
+          "canvas_move_ms": 0.1957000931724906,
+          "stamp_ms": 0.8451000321656466,
+          "axis_delete_ms": 0.32240001019090414,
+          "axis_draw_ms": 0.5408999277278781
+        }
+      ]
+    },
+    {
+      "case": "existing_scene",
+      "repeat": 3,
+      "preparation_and_drain_ms": 212.87569997366518,
+      "press_ms": 0.08939998224377632,
+      "native_items": 1449,
+      "hits": {
+        "member": 169,
+        "candidate": 0,
+        "error_source": 0
+      },
+      "samples": [
+        {
+          "step": 1,
+          "handler_ms": 1.984099973924458,
+          "drain_ms": 61.35289999656379,
+          "canvas_move_ms": 0.12770004104822874,
+          "stamp_ms": 0.685499981045723,
+          "axis_delete_ms": 0.24640001356601715,
+          "axis_draw_ms": 0.6306999130174518
+        },
+        {
+          "step": 2,
+          "handler_ms": 1.6310999635607004,
+          "drain_ms": 0.658300006762147,
+          "canvas_move_ms": 0.1476999605074525,
+          "stamp_ms": 0.5723999347537756,
+          "axis_delete_ms": 0.28849998489022255,
+          "axis_draw_ms": 0.3372000064700842
+        },
+        {
+          "step": 3,
+          "handler_ms": 1.8583000637590885,
+          "drain_ms": 1.2493999674916267,
+          "canvas_move_ms": 0.125400023534894,
+          "stamp_ms": 0.6232999730855227,
+          "axis_delete_ms": 0.28609996661543846,
+          "axis_draw_ms": 0.5639999872073531
+        },
+        {
+          "step": 4,
+          "handler_ms": 1.6293999506160617,
+          "drain_ms": 0.8061999687924981,
+          "canvas_move_ms": 0.14649995137006044,
+          "stamp_ms": 0.6136000156402588,
+          "axis_delete_ms": 0.22479996550828218,
+          "axis_draw_ms": 0.380899989977479
+        }
+      ]
+    },
+    {
+      "case": "press_drain",
+      "repeat": 1,
+      "preparation_and_drain_ms": 217.4224000191316,
+      "press_ms": 51.99979990720749,
+      "native_items": 1449,
+      "hits": {
+        "member": 169,
+        "candidate": 0,
+        "error_source": 0
+      },
+      "samples": [
+        {
+          "step": 1,
+          "handler_ms": 1.7929000314325094,
+          "drain_ms": 0.8988999761641026,
+          "canvas_move_ms": 0.16220007091760635,
+          "stamp_ms": 0.6497000576928258,
+          "axis_delete_ms": 0.26839994825422764,
+          "axis_draw_ms": 0.42179995216429234
+        },
+        {
+          "step": 2,
+          "handler_ms": 2.2218000376597047,
+          "drain_ms": 1.7362000653520226,
+          "canvas_move_ms": 0.19020005129277706,
+          "stamp_ms": 0.8474000496789813,
+          "axis_delete_ms": 0.2921000123023987,
+          "axis_draw_ms": 0.5099000409245491
+        },
+        {
+          "step": 3,
+          "handler_ms": 3.6696000024676323,
+          "drain_ms": 0.9515000274404883,
+          "canvas_move_ms": 0.16320007853209972,
+          "stamp_ms": 1.2333999620750546,
+          "axis_delete_ms": 0.4784000338986516,
+          "axis_draw_ms": 1.3262999709695578
+        },
+        {
+          "step": 4,
+          "handler_ms": 1.4430000446736813,
+          "drain_ms": 0.8342999499291182,
+          "canvas_move_ms": 0.20249991212040186,
+          "stamp_ms": 0.4621000261977315,
+          "axis_delete_ms": 0.18099998123943806,
+          "axis_draw_ms": 0.3501999890431762
+        }
+      ]
+    },
+    {
+      "case": "press_drain",
+      "repeat": 2,
+      "preparation_and_drain_ms": 192.40979989990592,
+      "press_ms": 52.13289998937398,
+      "native_items": 1449,
+      "hits": {
+        "member": 169,
+        "candidate": 0,
+        "error_source": 0
+      },
+      "samples": [
+        {
+          "step": 1,
+          "handler_ms": 1.9135000184178352,
+          "drain_ms": 0.674300012178719,
+          "canvas_move_ms": 0.15679991338402033,
+          "stamp_ms": 0.7309999782592058,
+          "axis_delete_ms": 0.20180002320557833,
+          "axis_draw_ms": 0.3277999348938465
+        },
+        {
+          "step": 2,
+          "handler_ms": 1.3856000732630491,
+          "drain_ms": 0.6515999557450414,
+          "canvas_move_ms": 0.13910001143813133,
+          "stamp_ms": 0.5109000485390425,
+          "axis_delete_ms": 0.1914000604301691,
+          "axis_draw_ms": 0.3182999789714813
+        },
+        {
+          "step": 3,
+          "handler_ms": 1.7362000653520226,
+          "drain_ms": 0.8779000490903854,
+          "canvas_move_ms": 0.152900000102818,
+          "stamp_ms": 0.6701999809592962,
+          "axis_delete_ms": 0.21279999054968357,
+          "axis_draw_ms": 0.42070006020367146
+        },
+        {
+          "step": 4,
+          "handler_ms": 2.2794000105932355,
+          "drain_ms": 1.2199999764561653,
+          "canvas_move_ms": 0.13639999087899923,
+          "stamp_ms": 0.7839999161660671,
+          "axis_delete_ms": 0.3056999994441867,
+          "axis_draw_ms": 0.7248999318107963
+        }
+      ]
+    },
+    {
+      "case": "press_drain",
+      "repeat": 3,
+      "preparation_and_drain_ms": 200.33720007631928,
+      "press_ms": 51.44860001746565,
+      "native_items": 1449,
+      "hits": {
+        "member": 169,
+        "candidate": 0,
+        "error_source": 0
+      },
+      "samples": [
+        {
+          "step": 1,
+          "handler_ms": 1.6641999827697873,
+          "drain_ms": 0.775399967096746,
+          "canvas_move_ms": 0.16639998648315668,
+          "stamp_ms": 0.5756000755354762,
+          "axis_delete_ms": 0.19699998665601015,
+          "axis_draw_ms": 0.3429000498726964
+        },
+        {
+          "step": 2,
+          "handler_ms": 1.62540003657341,
+          "drain_ms": 0.8062999695539474,
+          "canvas_move_ms": 0.12280000373721123,
+          "stamp_ms": 0.6050000665709376,
+          "axis_delete_ms": 0.22579997312277555,
+          "axis_draw_ms": 0.37889997474849224
+        },
+        {
+          "step": 3,
+          "handler_ms": 1.7134000081568956,
+          "drain_ms": 0.8457000367343426,
+          "canvas_move_ms": 0.15139998868107796,
+          "stamp_ms": 0.6323999259620905,
+          "axis_delete_ms": 0.23230002261698246,
+          "axis_draw_ms": 0.40659995283931494
+        },
+        {
+          "step": 4,
+          "handler_ms": 1.9135000184178352,
+          "drain_ms": 0.9272999595850706,
+          "canvas_move_ms": 0.17969997134059668,
+          "stamp_ms": 0.6934000412002206,
+          "axis_delete_ms": 0.23300002794712782,
+          "axis_draw_ms": 0.4743000026792288
+        }
+      ]
+    },
+    {
+      "case": "no_cursor_press",
+      "repeat": 1,
+      "preparation_and_drain_ms": 193.8808000413701,
+      "press_ms": 0.046900007873773575,
+      "native_items": 1449,
+      "hits": {
+        "member": 169,
+        "candidate": 0,
+        "error_source": 0
+      },
+      "samples": [
+        {
+          "step": 1,
+          "handler_ms": 1.669999910518527,
+          "drain_ms": 1.0176000650972128,
+          "canvas_move_ms": 0.2546999603509903,
+          "stamp_ms": 0.6224000826478004,
+          "axis_delete_ms": 0.1542998943477869,
+          "axis_draw_ms": 0.37890009116381407
+        },
+        {
+          "step": 2,
+          "handler_ms": 1.8096000421792269,
+          "drain_ms": 0.8402999956160784,
+          "canvas_move_ms": 0.15989993698894978,
+          "stamp_ms": 0.6762000266462564,
+          "axis_delete_ms": 0.24979992303997278,
+          "axis_draw_ms": 0.4016000311821699
+        },
+        {
+          "step": 3,
+          "handler_ms": 2.092299982905388,
+          "drain_ms": 1.4284000499173999,
+          "canvas_move_ms": 0.251100049354136,
+          "stamp_ms": 0.7631999906152487,
+          "axis_delete_ms": 0.2512000501155853,
+          "axis_draw_ms": 0.4846000811085105
+        },
+        {
+          "step": 4,
+          "handler_ms": 2.2727999603375793,
+          "drain_ms": 1.6971000004559755,
+          "canvas_move_ms": 0.19479996990412474,
+          "stamp_ms": 0.8382999803870916,
+          "axis_delete_ms": 0.3579000476747751,
+          "axis_draw_ms": 0.5296000745147467
+        }
+      ]
+    },
+    {
+      "case": "no_cursor_press",
+      "repeat": 2,
+      "preparation_and_drain_ms": 195.20529999863356,
+      "press_ms": 0.055699958465993404,
+      "native_items": 1449,
+      "hits": {
+        "member": 169,
+        "candidate": 0,
+        "error_source": 0
+      },
+      "samples": [
+        {
+          "step": 1,
+          "handler_ms": 1.577800023369491,
+          "drain_ms": 0.7511000148952007,
+          "canvas_move_ms": 0.2218999434262514,
+          "stamp_ms": 0.5462999688461423,
+          "axis_delete_ms": 0.1832999987527728,
+          "axis_draw_ms": 0.34689996391534805
+        },
+        {
+          "step": 2,
+          "handler_ms": 2.427399973385036,
+          "drain_ms": 1.1270999675616622,
+          "canvas_move_ms": 0.1669999910518527,
+          "stamp_ms": 1.0373999830335379,
+          "axis_delete_ms": 0.28449995443224907,
+          "axis_draw_ms": 0.5451999604701996
+        },
+        {
+          "step": 3,
+          "handler_ms": 1.6897000605240464,
+          "drain_ms": 1.2082000030204654,
+          "canvas_move_ms": 0.16179995145648718,
+          "stamp_ms": 0.597400008700788,
+          "axis_delete_ms": 0.2468000166118145,
+          "axis_draw_ms": 0.40120002813637257
+        },
+        {
+          "step": 4,
+          "handler_ms": 1.5847999602556229,
+          "drain_ms": 0.7398000452667475,
+          "canvas_move_ms": 0.16579998191446066,
+          "stamp_ms": 0.5638999864459038,
+          "axis_delete_ms": 0.215300009585917,
+          "axis_draw_ms": 0.3736999351531267
+        }
+      ]
+    },
+    {
+      "case": "no_cursor_press",
+      "repeat": 3,
+      "preparation_and_drain_ms": 186.01860001217574,
+      "press_ms": 0.07529999129474163,
+      "native_items": 1449,
+      "hits": {
+        "member": 169,
+        "candidate": 0,
+        "error_source": 0
+      },
+      "samples": [
+        {
+          "step": 1,
+          "handler_ms": 2.0590999629348516,
+          "drain_ms": 0.7042000070214272,
+          "canvas_move_ms": 0.20760006736963987,
+          "stamp_ms": 0.9512000251561403,
+          "axis_delete_ms": 0.16599998343735933,
+          "axis_draw_ms": 0.3719000378623605
+        },
+        {
+          "step": 2,
+          "handler_ms": 1.3655999209731817,
+          "drain_ms": 0.6918000290170312,
+          "canvas_move_ms": 0.10320008732378483,
+          "stamp_ms": 0.5229999078437686,
+          "axis_delete_ms": 0.18430000636726618,
+          "axis_draw_ms": 0.3288000589236617
+        },
+        {
+          "step": 3,
+          "handler_ms": 1.9526999676600099,
+          "drain_ms": 1.0331999510526657,
+          "canvas_move_ms": 0.16679998952895403,
+          "stamp_ms": 0.7386000361293554,
+          "axis_delete_ms": 0.24970003869384527,
+          "axis_draw_ms": 0.484699965454638
+        },
+        {
+          "step": 4,
+          "handler_ms": 2.6190000353381038,
+          "drain_ms": 5.190199939534068,
+          "canvas_move_ms": 0.21929992362856865,
+          "stamp_ms": 1.05640001129359,
+          "axis_delete_ms": 0.3551999107003212,
+          "axis_draw_ms": 0.5802999949082732
+        }
+      ]
+    }
+  ],
+  "formal_state_equal": true
+}

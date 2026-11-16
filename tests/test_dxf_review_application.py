@@ -15,6 +15,7 @@ from dxf_import.models import (
     Waler,
 )
 from dxf_import.review_workflow import DXFReviewWorkflow
+from dxf_import.waler_loose_line_recognition import waler_loose_policy_signature
 
 
 def _member_values(identifier: str, handle: str) -> dict:
@@ -52,6 +53,8 @@ def _result(path: Path, fingerprint: str = "ABC") -> DXFImportResult:
         messages=(),
         source_entity_counts={},
         layer_classification={"MEMBER": "waler"},
+        waler_loose_geometry_policy=waler_loose_policy_signature(),
+        waler_loose_geometry_tolerances=GeometryTolerances(),
     )
 
 

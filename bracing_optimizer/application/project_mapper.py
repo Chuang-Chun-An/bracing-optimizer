@@ -88,6 +88,7 @@ class ProjectRowMapper:
             axis=_axis(row),
             material_spec=_text(row.get("material_spec")),
             remark=_text(row.get("Remark")),
+            shared_layout_group=_text(row.get("SharedLayoutGroup")),
         )
 
     @staticmethod

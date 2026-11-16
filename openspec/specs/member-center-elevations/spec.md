@@ -1,11 +1,12 @@
-# 構件中心高程操作規格
+# 分區與托梁中心高程操作
 
 ## 閱讀導航
 
-- **P0 現在必讀（3 項）**：「中心高程數值必須有明確單位與未設定語意」、「四組高程視窗每次都由使用者自行勾選」、「勾選套用必須完整覆蓋目標組別」。
-- **P1 實作前閱讀**：「個別修改」、「完成匯入」、「無變更與失敗」、「高程工程用途須重驗關係與相關成果」；保存讀 `../member-elevation-persistence/spec.md`。
-- **P2 需要時再讀**：`../paused-dxf-review-source-relink/spec.md`／`../project-schema-compatibility/spec.md`；Solver／匯出規格可先跳過。
-- **分類**：中心高程為工程資料語意；四組及欄位為 Product contract；小數精度、交易與 no-op 為資料／操作契約，同高程必要條件為 Engineering Hard Constraint，詳見 `../member-elevation-connections/spec.md`；不新增 Solver Preference。
+- **P0 現在必讀（3 項）**：「中心高程數值必須有明確單位與未設定語意」「個別修改只影響選定構件且入口符合階段」「完成匯入須填妥高程但暫停保存不受阻擋」。
+- **P1 實作前閱讀**：完整交易／關係重驗；來源唯一性讀 [保存](../member-elevation-persistence/spec.md)。
+- **P2 需要時再讀**：[格式相容](../project-schema-compatibility/spec.md) 舊模式；可先跳過 Solver 演算法及結果輸出細節。
+- **分類**：分區繼承及入口為 Product contract；數值與原子性為資料契約；同高程連接維持原 Engineering Hard Constraint。
+- **歷史說明**：Purpose 的四組及個別例外描述保留歷史背景；現行入口與編輯權限以本檔各模式條款為準。
 
 ## Purpose
 
@@ -15,197 +16,152 @@
 
 ### Requirement: 中心高程數值必須有明確單位與未設定語意
 
-系統 SHALL 將高程定義為構件中心高程，以 m 輸入並固定顯示三位小數，解析度 SHALL 為 0.001 m。正值、0 及負值 SHALL 皆可設定；未設定 MUST 與真實 0.000 m 區分，顯示「未設定」且初始編輯值留白。系統 MUST NOT 從 DXF Z、材料、平面原點、構件名稱或另一組推定高程。中間柱 MUST NOT 有高程設定。
+高程 SHALL 是相對共同基準的構件中心高程，m 輸入、三位小數顯示、0.001 m 解析度，保存整數 mm。正值、零、負值皆合法；未設定 MUST 與真實 0.000 m 區分。超出精度的非零尾數、非有限值、布林及非數字 SHALL 拒絕，不靜默取整；-3.5000 與 -3.500 等價。Column 不設定高程；不得從 DXF Z、材料、XY、檔名或鄰區猜測真實高程；全新 v2 DXF 來源只按本 change 明定的使用者用途分類初始化 0／100 mm，這不是樓層推測。XY 投影不改高程。
 
-所有入口 SHALL 使用相同精度規則：可精確表示為 0.001 m 倍數的十進位值合法，超出精度的非零尾數、非有限值、布林值及非數字 MUST 被拒絕，不得靜默取整。Review／Main 個別欄位空白提交 SHALL 為 no-op，保留原值（包括未設定）及原 dirty／確認／results，不新增 dirty，MUST NOT 清除已設值。此規則不適用於已勾選批次列，該列空白仍 SHALL 拒絕整批。
+v2 一般構件 SHALL 從唯一分區取得高程，托梁從獨立設定取得；全新 v2 DXF 來源 SHALL 依初始設定規格，在辨識前取得第二層圍令 100 mm、其餘適用來源 0 mm，並於發布時建立正常分區／托梁設定。保留有效初始值 SHALL 視為已設定高程，不須另行確認。非本次 DXF 初始化的 Main／CAD 新建未分區者及已有缺值 SHALL 維持未設定，不以通用 reading fallback 補零。分區／托梁高程欄留白 SHALL 明確表示未設定，確定後解除其有效高程並標待設定，可隨不完整草稿保存；不是舊個別欄位空白 no-op。所有 v2 來源必須顯示以便辨識。舊模式尚未轉換的既有個別欄位空白 SHALL 保持原 no-op、不清舊值及 dirty，不拿來覆寫 v2。
+
+#### Scenario: 正負零與精度
+- **WHEN** 分區分別輸入 3.5、0、-3.5、-3.5001 或 -3.5000
+- **THEN** SHALL 正確接受前三者及最後者、拒絕超精度者；未設定不顯示零，失敗不改正式狀態
+
+#### Scenario: 清空分區高程與新建
+- **WHEN** 在草稿清空 A 區高程後確定，或透過非 DXF 初始化入口新增未分區 S1
+- **THEN** A 區成員及 S1 SHALL 高程待設定，不從舊個別值／預設零補回；計算依 gate 停止
 
 #### Scenario: 個別欄位空白提交不變更
-
-- **WHEN** 使用者在 Review 或 Main 個別高程欄位留白後提交，原值可為已設定或未設定
-- **THEN** 系統 SHALL 保留原值、dirty、確認與 results，回報無變更，不因空白而清除或建立高程
+- **WHEN** 尚未轉換的舊模式使用者在 Review 或 Main 個別高程欄留白後提交
+- **THEN** SHALL 保留原值、dirty、確認與 results，回報無變更；v2 分區／托梁欄留白依新未設定語意，不套個別空白 no-op
 
 #### Scenario: 正負與零都可設定
-
 - **WHEN** 使用者分別輸入 `3.5`、`0`、`-3.5`
 - **THEN** 系統 SHALL 分別保存並顯示 `3.500`、`0.000`、`-3.500 m`，零不得顯示為未設定
 
 #### Scenario: 精度不可被靜默捨入
-
 - **WHEN** 使用者輸入 `-3.5001`、NaN、Infinity 或非法字串
 - **THEN** 系統 SHALL 拒絕輸入並保留原值
 - **AND** `-3.5000` SHALL 可作為與 `-3.500` 等價的精確值接受
 
 #### Scenario: 局部座標與中間柱
-
 - **WHEN** 使用者切換 XY 座標系或選取中間柱
 - **THEN** 既有中心高程 SHALL 不因 XY 轉換改變，中間柱 SHALL 不顯示可編輯高程
 
-### Requirement: 四組高程視窗每次都由使用者自行勾選
+#### Scenario: 初次 0 與第二層 100 是有效資料
+- **WHEN** 全新 v2 DXF Review 依使用者用途分類辨識第一層與第二層圍令及支撐
+- **THEN** SHALL 建立正常設定，第一層／支撐為 0.000 m、第二層為 0.100 m，保留預設不產生高程缺值或預設值提醒
 
-DXF Review SHALL 在圖層、座標、雙路支撐同一設定區提供「高程」按鈕。視窗 SHALL 恰有「第一層圍令／支撐／角撐」、「第二層圍令」、「斜撐」、「托梁」四列，各有選取框及中心高程輸入。系統 MUST NOT 提供全案共用欄位或在圖層設定中另設高程。
-
-每次開啟四列 SHALL 一律未勾選，MUST NOT 依首次／再次、未設定或既有例外自動勾選。已成功套用的組值 SHALL 可顯示於輸入欄位，從未套用者留白。沒有目前可設定構件的組 SHALL 停用且不要求輸入；不是以是否顯示在 Preview 決定可用性。未形成工程構件的來源 MUST NOT 為高程輸入而被造假成構件。
-
-視窗 MUST NOT 提供「整合前來源的個別高程」區塊、來源選取清單、來源高程輸入或「套用此來源」操作，亦 MUST NOT 以停用控制項或空白占位保留該區塊。四組批次操作與套用／取消 SHALL 維持原有行為，不因存在來源清冊而增加可編輯對象。
-
-#### Scenario: 初次與再次開啟相同
-
-- **WHEN** 使用者首次開啟、關閉後重開或從磁碟續作再開高程視窗
-- **THEN** 四列 SHALL 都不勾選，且不因首次／再次、未設定或既有例外自動勾選
-
-#### Scenario: 只使用一組圍令
-
-- **WHEN** 沒有第二層圍令構件
-- **THEN** 第二層列 SHALL 停用，其他適用組可由使用者自行選取
-
-#### Scenario: 有整合來源仍只提供四組批次設定
-
-- **WHEN** Review 含已整合的外框／中心線來源，使用者開啟高程視窗
-- **THEN** 視窗 SHALL 只提供四組批次高程及原套用／取消操作，不顯示來源區塊、來源操作或其占位
-- **AND** 開啟／取消視窗 SHALL 保留構件數、來源綁定、實際高程、確認與 dirty state
-
-### Requirement: 勾選套用必須完整覆蓋目標組別
-
-按「套用」時，系統 SHALL 只使用已勾選列的輸入值，將每個選中組內目前未排除的全部構件設為該值，包含先前個別修改的例外。第一層圍令／支撐／角撐 SHALL 同時使用同一列數值；此為批次操作範圍，MUST NOT 成為三類永遠同高程的工程限制。
-
-圍令套用組別 SHALL 依該構件自身來源的正式分類判定，MUST NOT 依跨組問題所引用的來源集合、清單 filter 或 Preview 可見性擴大。跨組診斷可在兩組顯示，但單一圍令 MUST NOT 因此同時被兩個組值覆蓋。目前未排除 Waler 無法唯一歸組時，非空批次命令 SHALL 拒絕整批並指出問題構件及需修正的分類，MUST NOT 略過該構件、任選第一層或以套用順序決定最後值。該 Waler 的個別高程設定亦 SHALL 先修正分類才可提交，不得以個別欄位繞過。
-
-未勾選組的歷史組值與實際構件值 MUST 保持不變，其未提交輸入草稿 MUST NOT 生效。系統 MUST 先驗證所有已勾選列，再以單一提交採用；任一無效、空白或 stale subject／revision MUST 拒絕整批。沒有勾選 SHALL 是無變更操作。高程查詢 SHALL 以構件實際值為準，不得以歷史組值覆蓋個別結果。
-
-#### Scenario: 只刷新斜撐
-
-- **WHEN** 使用者只勾選斜撐並輸入 `-3.600`，其他三列也有草稿
-- **THEN** 全部目前斜撐 SHALL 變為 `-3.600 m`，其他三組與其個別例外 SHALL 完全不變
-
-#### Scenario: 相同組值仍須覆蓋個別例外
-
-- **WHEN** 組上次套用 `-3.500`、其中一支已個別改為 `-3.700`，使用者勾選該組再套用 `-3.500`
-- **THEN** 該例外 SHALL 被刷新為 `-3.500 m`，不得因組輸入值未變而略過
-
-#### Scenario: 多組中一組無效
-
-- **WHEN** 使用者勾選兩組，其中一列留白或格式錯誤
-- **THEN** 系統 SHALL 顯示該列錯誤，兩組實際值、歷史組值、確認與 dirty state SHALL 都不變
-
-#### Scenario: 取消與未勾選草稿
-
-- **WHEN** 使用者取消，或只改未勾選列後按套用
-- **THEN** 草稿 MUST NOT 改變任何正式高程或 dirty state
-
-#### Scenario: 跨組問題不擴大批次對象
-
-- **WHEN** 第一層圍令與第二層圍令發生同一筆競爭問題，該問題在兩組檢視均可找到，使用者只勾選第二層套用高程
-- **THEN** 只有第二層圍令 SHALL 更新，第一層構件及該筆 canonical diagnostic SHALL 維持原狀
-
-#### Scenario: 圍令歸組歧義使整批拒絕
-
-- **WHEN** 目前有未排除 Waler 的來源分類無組或多組，使用者勾選一列或多列套用，其中其他列輸入有效
-- **THEN** 系統 SHALL 指出該 Waler 及分類問題，全部勾選列的實際值、歷史組值、確認與 dirty SHALL 不變
-- **AND** MUST NOT 靜默略過問題 Waler 或只提交其他組
-
-#### Scenario: 個別圍令欄位不能繞過分類問題
-
-- **WHEN** 使用者嘗試對無法唯一歸組的 Waler 個別輸入有效高程
-- **THEN** 系統 SHALL 拒絕該設定並要求先修正分類，保留原資料；分類有效後才可設定
+#### Scenario: 已有缺值不初始化
+- **WHEN** 既有 Project／paused Review 缺值、來源 requires_review，或使用者明確清空後重辨識
+- **THEN** SHALL 保留原狀，不以全新 DXF 的初始政策補零或補 100
 
 ### Requirement: 個別修改只影響選定構件且入口符合階段
 
-Review 的構件工程資料 SHALL 對 Waler（含兩組）、Strut、Brace、CornerBrace、Beam 提供「中心高程（m）」個別欄位。個別成功修改 SHALL 只更新當前唯一選定構件，不回寫歷史組值或同組其他構件；之後明確批次覆蓋仍 SHALL 蓋掉該例外。
+v2 的 Waler／Strut／Brace／CornerBrace 高程 SHALL 在 Review／Main 顯示為唯讀分區投影，提示來源分區，不接受個別高程命令或來源候選切換；需要不同高程時由使用者建立／改派分區。既有 Main 一般構件詳情不再個別套高程。托梁 SHALL 在共用視窗「托梁」頁按唯一選定身分獨立編輯型式及高程，只改該托梁，不改相關分區或其他托梁。Main SHALL 可維護已保存輔助身分設定，但不新增托梁／角撐幾何建模頁或回開 completed Review。
 
-Review 個別欄位 SHALL 固定對應目前清單中唯一選定的適用構件，MUST NOT 提供切換至整合前來源或其他來源候選的操作。使用者個別高程命令 MUST NOT 接受僅存在於來源清冊、而非目前構件的目標；收到這類目標 SHALL 拒絕並提示重新選取目前構件，在解析空白或同值為 no-op 前先確認目標資格。拒絕 SHALL 保留高程、構件及來源綁定、revision、dirty、確認與結果，不得分離或重建來源。正式構件的來源綁定 SHALL 仍指向同一筆實際高程，不得因 UI 移除而產生獨立來源值。
+沒有可持久身分的 Review 輔助構件 SHALL 明示 session 限制；目前適用的無 replay key 高程僅當次有效及碰撞拒絕保護維持，不能用分區消除來源歧義。v2 一般構件無法安全綁定分區來源時須先修正，不用暫時顯示碼建立永久歸屬。舊模式保留原 Review 五類／Main 三類個別入口及空白 no-op，直到明確轉換；獨立四組按鈕不恢復。
 
-缺少可用 replay key 的 Review member SHALL 允許當次 session 設定，UI SHALL 明示「此構件沒有可重建的來源身分，高程僅本次有效；續作後須重新設定」。暫停續作或重新辨識重建後 SHALL 顯示未設定／requires_review 並提示重設，不能從清單 key、顯示 ID 或組歷史帶回。已有 key 但發生 identity 碰撞者 MUST NOT 以此 session 例外繞過；SHALL 先修正來源，相關高程不採用、不保存。
+#### Scenario: 一般構件拒絕個別覆寫
+- **WHEN** A 區 S1 的唯讀高程為 -3.500，旁路提交 S1=-3.700
+- **THEN** SHALL 拒絕，提示修改分區或改派，不寫第二份高程或改其他構件
 
-完成匯入後，Main SHALL 僅在既有圍令、支撐、斜撐工程資訊提供同名個別欄位，MUST NOT 新增批次高程入口、托梁／角撐工程編輯畫面。手動／CAD Project 同樣 SHALL 可在這三類欄位輸入高程，不要求 DXF state 存在。畫面顯示及選取 MUST NOT 自行修改資料。
+#### Scenario: 托梁跨區只改自身
+- **WHEN** Beam1 關聯 A／B 區支撐，使用者把 Beam1 改為 -3.700
+- **THEN** SHALL 只改 Beam1，A／B 高程不動，保留並定位不同高程的既有關聯問題
 
 #### Scenario: Review 個別角撐與托梁
-
-- **WHEN** 使用者在 Review 個別修改一支角撐或一個 Beam
-- **THEN** 只有該實體構件 SHALL 取得新高程，支撐、第一層圍令及同 root 的其他 Beam SHALL 保持原值
+- **WHEN** v2 Review 修改一支托梁的獨立設定，或嘗試個別改角撐高程
+- **THEN** 托梁 SHALL 只改自身，角撐個別覆寫拒絕並提示修改來源分區；舊模式尚未轉換的原個別操作仍只改選定構件
 
 #### Scenario: 完成後只編輯正式三類
-
-- **WHEN** 使用者完成匯入或開啟既有 Project
-- **THEN** 圍令、支撐、斜撐工程資訊 SHALL 可個別編輯高程，托梁／角撐不新增完成後修改入口
+- **WHEN** v2 Project 完成匯入或開啟
+- **THEN** 三類正式 row 高程 SHALL 唯讀並顯示分區來源，已保存角撐／托梁可在共用設定維護；不新增輔助幾何編輯頁。舊模式的三類個別入口保留至明確轉換
 
 #### Scenario: 無 replay key 構件顯示當次有效限制
-
-- **WHEN** Review 清單存在無可用來源 replay key 的適用 member，使用者批次或個別設定高程
-- **THEN** UI SHALL 明示只在當次 session 有效及續作需重設；續作後 SHALL 顯示未設定／requires_review
-- **AND** 當次明確設定可滿足該構件高程 gate，但 MUST NOT 豁免其他完成條件或身分碰撞
+- **WHEN** 舊模式適用的無 replay key 個別值，或 v2 托梁的 session 設定缺持久來源
+- **THEN** SHALL 明示只限當次 session、續作未設定／requires_review；不得豁免來源碰撞及其他完成條件。v2 一般構件的永久分區指派仍須安全來源，不能依顯示碼建立
 
 #### Scenario: 個別欄位固定修改整合後構件
-
-- **WHEN** 使用者選取由外框及中心線整合的 B5，於工程資料將中心高程設為 `-3.500 m`
-- **THEN** 工程資料 SHALL 不提供來源切換；B5 及其已綁定來源 SHALL 共用新高程，其他構件及歷史組值保持不變
-- **AND** 系統 SHALL 沿原高程修改契約重驗關係與確認，不新增外框或中心線構件
+- **WHEN** 使用者選取外框／中心線已整合的 B5，在 v2 嘗試個別高程或在舊模式使用原個別入口
+- **THEN** v2 SHALL 拒絕覆寫並指向 B5 來源分區；舊模式只更新整合後 B5 及已綁定來源並重驗，不提供來源切換、不新增外框／中心線構件
 
 #### Scenario: 來源識別碼不能繞過構件編輯邊界
-
 - **WHEN** 個別高程命令收到僅存在來源清冊的來源目標，輸入可能為新值、原值或空白
 - **THEN** 系統 SHALL 拒絕並提示重新選取目前構件，保留正式狀態，不執行來源分離或辨識重建
 
 #### Scenario: 重新選取與無效草稿不串改目標
-
-- **WHEN** 使用者編輯構件後，目標已因重新辨識或選取而失效，再提交舊草稿
-- **THEN** 系統 SHALL 依既有目標／revision 檢查拒絕，不改寫另一構件或同位置來源；有效目前構件的空白及同值提交 SHALL 繼續遵守既有 no-op 契約
+- **WHEN** 分區／托梁或相容個別編輯草稿目標因重辨識、選取或 revision 失效後提交
+- **THEN** SHALL 拒絕且不串改另一構件／同位置來源；舊模式個別空白及同值維持 no-op，v2 依整窗最終差異判斷
 
 ### Requirement: 完成匯入須填妥高程但暫停保存不受阻擋
 
-高程入口 SHALL 納入 Review 初期的設定流程，不新增首次專用向導、首次自動選取或辨識前的額外阻擋。完成 DXF 匯入的高程 gate SHALL 只檢查目前全部未排除適用構件有有效實際高程，MUST NOT 要求組套用歷史存在、曾執行批次或個別值與組歷史相等。目前構件缺值或仍為 requires_review 的歷史值 SHALL 阻止完成並定位需設定的構件。完全沒有目前構件可對應的舊記錄 SHALL 停用並保留原因，MUST NOT 單獨阻止完成；有替代或新構件時，其高程仍 SHALL 明確設定。
+Pause／Save／Open SHALL 接受結構正確但設定未完成的 Project／Review，不新增首次向導或辨識前阻擋。v2 Review 完成匯入 SHALL 檢查目前未排除四類一般構件有唯一分區及有效分區高程，托梁有有效獨立高程；目前缺值／requires_review／待處理指派 SHALL 阻止完成並定位，不能補零或讀歷史組值。沒有目前構件的停用歷史不單獨阻擋完成。型式槽未選 SHALL 可交接並提示待設定，不因此豁免計算準備條件；不存在的種類不要求型式。既有幾何 blocking／人工確認／座標 gate 維持，高程齊全不保證合法。
 
-缺值 MUST NOT 阻止暫停或隨 Project 保存，無 key 與碰撞值的保存限制依 persistence spec。既有 blocking diagnostics、確認、座標等完成 gate SHALL 仍生效；高程完整不能取代它們。高程有效值及相關工程關係變更 SHALL 依高程工程簽章重驗確認；組歷史及草稿不屬確認事實。無 key 構件當次明確設定後可通過高程 gate；identity 碰撞須先修正來源，不能只重填數值。舊 completed 或手動 Project 的未設定值 MUST NOT 單獨阻止 Open／Save，但 SHALL 阻止全案驗證、所有 Solver 及人工結果重算；新建適用構件預設零，不將舊缺值補零。
+舊 completed Project 與舊模式缺值 SHALL 不阻止開啟、保存或檢視／匯出可解析舊成果；新搜尋／人工重算／候選採用依原全案工程 gate 及新模式設定準備條件。舊模式的完成高程規則維持，不藉舊檔載入成功取得新計算資格。
+
+#### Scenario: 有高程但未選型式可以匯入
+- **WHEN** v2 全部適用構件有可靠有效高程且其他完成 gate 通過，S1 所屬區尚未選支撐型式
+- **THEN** SHALL 可完成並交接待設定提示；相關支撐計算前須選型式，不要求先算出成果才能匯入
+
+#### Scenario: 未分區或托梁缺值
+- **WHEN** S1 未分區或 Beam1 高程未設定而嘗試完成
+- **THEN** SHALL 留在 Review 並定位，不部分交接；Pause／Save 仍可用
 
 #### Scenario: 高程未填齊先暫停
-
 - **WHEN** Review 仍有構件未設定高程，使用者暫停並保存
 - **THEN** 系統 SHALL 保留缺值並允許保存，續作後仍能定位缺值
 
 #### Scenario: 完成前缺值檢查
-
 - **WHEN** 使用者嘗試完成匯入，而仍有未排除適用構件缺值，或還原構件的 dormant 值仍須 review
 - **THEN** 系統 SHALL 留在 Review，保留已設值及 Project，並提示缺值位置
 
 #### Scenario: 全部個別設定從未批次仍可完成
-
-- **WHEN** 使用者從未執行任何批次套用，但已個別設定所有未排除適用構件，且其他既有完成 gate 均通過
-- **THEN** 系統 SHALL 允許完成匯入，四組歷史值皆未設定 MUST NOT 成為阻擋理由
+- **WHEN** v2 一般構件已取得有效分區高程、托梁已獨立設定且其他完成 gate 通過，沒有任何批次歷史
+- **THEN** SHALL 允許完成，不要求已移除的四組命令；舊模式原已全部個別填妥者仍按原資格完成
 
 #### Scenario: 消失構件的停用歷史不阻擋完成
-
 - **WHEN** 目前所有未排除適用構件已有有效實際高程，其他完成 gate 均通過，但仍保留完全無目前構件可對應的 disabled 舊記錄
 - **THEN** 系統 SHALL 允許完成並保留舊記錄及停用原因，不要求使用者設定不存在的構件或另行確認／清除
 
 #### Scenario: 高程齊全仍有幾何阻擋
-
 - **WHEN** 全部高程已設定但仍有同高程下仍成立的 overlap 或 connection blocker
 - **THEN** 系統 SHALL 繼續阻止完成，仍適用的 diagnostics 不得被消除；僅由不同高程造成的問題 SHALL 依目前高程重建
 
 ### Requirement: 無變更與失敗不得破壞目前正式狀態
 
-所有高程修改 SHALL 採驗證／stage／commit／projection。實際值、歷史組值及 review 狀態皆無變更時 SHALL 保持 dirty、確認及 results；任一正式狀態變更 SHALL 標記需保存，並對實際受影響構件提供 changed-subject 資訊。明確有效設定可解除 requires_review，即使重新指定原數值；空白個別提交 SHALL 仍為 no-op，不解除 review。取消、無效或 stale request MUST 保留原資料。已 commit 後 projection 失敗 SHALL 沿既有 projection-stale 恢復契約，不回復已提交的部分值。
+分區及托梁修改 SHALL 採完整驗證／stage／commit／projection；所有頁、設定、有效投影、來源關係及 Review 確認同次提交。取消、格式非法、來源／baseline 過期 SHALL 保留原 state。最終草稿、有效值及 review 狀態完全等價 SHALL no-op，不改 dirty、時間、成果或 cache；有效明確設定可解除相同值的 requires_review，不把它當純 no-op。成功變更 SHALL 提供實際 changed subjects 並標 dirty；已提交後 projection 失敗維持新 state 及既有 stale guard，不回滾部分頁。未提交文字及已淘汰批次歷史不單獨觸發工程 effects。
+
+#### Scenario: 多區中一個非法輸入
+- **WHEN** 同次改 A／B 區高程及 Beam1，B 區輸入非法
+- **THEN** SHALL 保留全部正式值與成果，留下可修正草稿，不先提交 A 或 Beam1
+
+#### Scenario: 相同數值仍需確認
+- **WHEN** 來源 requires_review，使用者在有效目標明確設定同數值
+- **THEN** SHALL 重驗身分並可解除 review；單純開窗／顯示不得解除
 
 #### Scenario: 真正無變更的批次套用
-
-- **WHEN** 勾選組的每個實際值及歷史組值都已等於指定值，且沒有需要解除的 requires_review 狀態
-- **THEN** 系統 SHALL 回報無變更，不新增 dirty 或使確認失效
+- **WHEN** 新設定視窗同次套用多區／托梁，全部最終設定／有效值等價且沒有需解除的 requires_review
+- **THEN** SHALL 回報無變更，不新增 dirty 或使確認失效，不要求已移除四組勾選
 
 #### Scenario: 舊選取已失效
-
 - **WHEN** 個別編輯草稿建立後，subject／revision 已改變
 - **THEN** 系統 SHALL 拒絕提交，不將草稿套用至同位置或同顯示代號的新構件
 
 ### Requirement: 高程工程用途須重驗關係與相關成果
 
-系統 SHALL 將有效整數 mm 高程納入工程必要條件、候選、關聯、重複／重疊與工程確認簽章；同高程不保證可連接，不新增材料／組別配對限制或三維軸線。批次與個別修改 SHALL 重驗實際受影響關係、限制與確認，paired Beam assembly 亦同。組歷史、勾選與未提交草稿 MUST NOT 單獨使確認失效。
+有效整數 mm SHALL 繼續參與工程關聯、候選、重複／重疊及確認簽章；同高程仍只是必要條件。v2 分區變更 SHALL 在同一草稿更新全部本區成員與必要衍生限制，托梁變更只更新自身；跨區關係須重驗但不連動改其他區或改指定對象。Review 自動關係可沿原規則重配，人工決策失效保留並待確認；Main 指定 IDs 保留、失配定位。
 
-Main 高程 edit SHALL 接入有效相依分析及修改前成果 effects 確認，不一律保留結果或清全案。取消／無效／stale／no-op SHALL 保留全部正式狀態。純高程修改 SHALL 保留 DXF source 與 XY binding；cache／Solver effects SHALL 只在接受且有 committed 成果 effects 時沿前置政策發生。輸出 SHALL 使用共同結果狀態投影呈現歷史高程未驗證狀態，不改材料或搜尋政策。
+Main 實質修改 SHALL 保留全部成果與選用、標 pending，沿既有 worker barrier／兩類 cache／projection guard，不清布局或立即重驗排列。純高程不使 XY／DXF binding stale。不同高程造成的舊 duplicate／competition SHALL 按現在事實重建，不用 UI 隱藏；同高程仍適用的問題保留 severity／identity。輸出使用共同結果狀態，不冒充新驗證。
 
-跨組說明 SHALL 反映已提供高程必要條件；不同高程不再彼此造成工程 duplicate／overlap／competition，相同高程仍依原規則檢查。MUST NOT 繼續宣稱未提供高程隔離，或宣稱填高程必然合法。仍適用問題的 identity／severity／blocking SHALL 維持，過時問題 SHALL 依當前事實重建，不以 UI 隱藏取代重驗。
+#### Scenario: 改一區造成共用圍令或托梁失配
+- **WHEN** A 改高程，原與 B 區構件／獨立托梁存在工程關聯
+- **THEN** SHALL 只更新 A 的成員，重驗並定位失配，B 及托梁原值不動，歷史保留＋pending
+
+#### Scenario: 平面重疊不等於合併
+- **WHEN** 兩區高程不同且 Waler XY 重合，或改成同高程後重複
+- **THEN** 前者 SHALL 保留各自來源並取消僅跨高程造成的競爭；後者保留 IDs 並報 duplicate，不自動合併
 
 #### Scenario: 修改高程重驗關係
-- **WHEN** 批次或個別高程修改使既有工程關係失效
-- **THEN** SHALL 重驗確認、撤銷失效效果；Main 保留指定 IDs，成果 effects 在採用前依實際範圍確認
+- **WHEN** 分區／托梁高程變更，或舊模式原個別修改使工程關係失效
+- **THEN** SHALL 重驗確認、撤銷失效效果，Main 保留指定 IDs／全部成果與選用並 pending；不再增加成果清除確認或立即排列驗證
 
 #### Scenario: 跨組說明跟隨當前事實
 - **WHEN** 兩組圍令已設定不同高程但平面重疊

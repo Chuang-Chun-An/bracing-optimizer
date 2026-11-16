@@ -1,0 +1,15 @@
+{
+  "arguments": [
+    "-B",
+    "-m",
+    "unittest",
+    "test_dxf_preview_visibility_refresh",
+    "test_dxf_preview_visibility",
+    "test_dxf_preview_elevation_filter",
+    "test_dxf_source_exclusion.SourceExclusionTests.test_excluded_source_is_muted_drawable_and_focusable_when_source_hidden",
+    "test_dxf_source_exclusion.SourceExclusionTests.test_pending_source_uses_distinct_overlay_without_changing_result",
+    "test_dxf_source_exclusion.SourceExclusionTests.test_source_style_patch_matches_full_draw_without_rebuilding_other_source",
+    "test_dxf_source_exclusion.SourceExclusionTests.test_excluded_unresolved_source_is_removed_from_click_hit_index"
+  ],
+  "returncode": 0
+}

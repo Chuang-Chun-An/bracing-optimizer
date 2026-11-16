@@ -16,7 +16,7 @@ from dxf_import.dialog import DXFImportDialog
 from dxf_import.importer import DXFImporter
 from dxf_import.layer_roles import display_key, engineering_role, waler_groups
 from dxf_import.material_recognition import set_member_material_spec
-from dxf_import.models import DXFImportError, ExcludedSource, SourceText
+from dxf_import.models import DXFImportError, ExcludedSource, ManualDoubleSupportPair, SourceText
 from dxf_import.review_confirmation import review_confirmation_signature
 from dxf_import.review_recovery_planner import ReviewRecoveryPlanner
 from dxf_import.review_workflow import DXFReviewWorkflow
@@ -221,6 +221,45 @@ class WalerLevelGroupTests(unittest.TestCase):
         loaded.recognize(loaded.layer_roles)
         self.assertEqual(loaded.serialize_review_state()["layer_classification"]["B"], "waler")
 
+    def test_cached_metadata_replaces_only_changed_double_support_fields(self):
+        self.convert()
+        workflow = self.workflow()
+        workflow.recognize(self.roles)
+        pair = ManualDoubleSupportPair(("FA",), ("FB",))
+        cases = (
+            ("manual_double_support_pairs", (pair,), workflow.manual_double_support_data.definitions),
+            ("manual_double_support_errors", ("stale metadata",), workflow.manual_double_support_data.errors),
+            ("double_support_auto_decisions", ((pair.identity, False),), tuple(sorted(workflow.double_support_decisions.items()))),
+        )
+        for field, stale_value, expected in cases:
+            with self.subTest(field=field):
+                stale = replace(workflow.world_result, **{field: stale_value})
+                workflow.world_result = stale
+                workflow._rebuild_derived_state(rebuild_associations=False)
+                updated = workflow.world_result
+                self.assertIsNot(updated, stale)
+                self.assertEqual(getattr(updated, field), expected)
+                workflow._rebuild_derived_state(rebuild_associations=False)
+                self.assertIs(workflow.world_result, updated)
+                workflow._rebuild_derived_state()
+                self.assertIs(workflow.world_result, updated)
+
+    def test_association_refresh_preserves_noncomparing_cache_metadata(self):
+        self.convert()
+        workflow = self.workflow()
+        workflow.recognize(self.roles)
+        previous = workflow.world_result
+        tolerances = replace(
+            workflow.importer.tolerances,
+            endpoint_tolerance_mm=workflow.importer.tolerances.endpoint_tolerance_mm + 1.0,
+        )
+        associated = replace(previous, waler_loose_geometry_tolerances=tolerances)
+        self.assertEqual(associated, previous)  # This field has compare=False.
+        with patch("dxf_import.review_workflow.rebuild_component_associations", return_value=associated):
+            workflow._rebuild_derived_state()
+        self.assertIs(workflow.world_result, associated)
+        self.assertIs(workflow.world_result.waler_loose_geometry_tolerances, tolerances)
+
     def test_unknown_token_cannot_mutate_committed_workflow(self):
         self.convert()
         workflow = self.workflow()
@@ -330,7 +369,11 @@ class WalerLevelGroupTests(unittest.TestCase):
         self.assertEqual(workflow.layer_roles, self.roles)
 
         recovered = result.plan.stage.copy_recovered_state()
-        self.assertTrue(any(match.match_kind == 'source_geometry' for match in result.plan.member_matches))
+        # Planar side evidence retains the same faces even while heights need
+        # review, so unchanged geometry qualifies through the normal matcher.
+        self.assertTrue(result.plan.member_matches)
+        self.assertEqual({match.match_kind for match in result.plan.member_matches}, {'shared_handle'})
+        self.assertTrue(all(match.geometry_error_mm <= 1 for match in result.plan.member_matches))
         self.assertTrue(recovered['center_elevations']['assignments'])
         self.assertTrue(all(record['status'] in {'requires_review','disabled'}
                             for record in recovered['center_elevations']['assignments']))
@@ -366,7 +409,7 @@ class WalerLevelGroupTests(unittest.TestCase):
             active_source=manager.verified_source(self.path, DxfStatus.RUNTIME_READY), existing_asset=None)
         saved = json.loads(target.read_text(encoding="utf8"))
         ProjectSerializer.validate_for_load(saved)
-        self.assertEqual(saved["schema_version"], 5)
+        self.assertEqual(saved["schema_version"], 6)
         self.assertEqual(saved["dxf_import_state"]["review_state_version"], 2)
         self.assertEqual([row["WalerID"] for row in saved["input_data"]["walers"]], ["W1", "W2"])
         self.assertEqual(saved["input_data"]["struts"][0]["ToWaler"], "W2")

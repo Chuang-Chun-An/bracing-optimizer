@@ -1,0 +1,21 @@
+{
+  "capability": "design-zone-preview-annotations",
+  "added": [
+    "S1 所有預覽與圖片暫停分區標註",
+    "S2 視野不為分區標註額外留白",
+    "S3 刷新與生命週期不得恢復標註",
+    "S4 停用顯示保留正式資料與既有操作"
+  ],
+  "removed": [
+    "R1 兩入口從自己的正式分區顯示名稱",
+    "R2 分散區塊分別標註",
+    "R3 範圍線與名稱自動安排在外側",
+    "R4 標註遵守基礎可見性而不擴張聚焦",
+    "R5 正式資料更新後移除舊標註",
+    "R6 標註不新增命中或正式狀態",
+    "R7 獨立視窗與既有圖片使用相同標註語意"
+  ],
+  "scenarios": 12,
+  "all_operations_match": true,
+  "purpose_and_navigation": "Updated to current suspension behavior"
+}

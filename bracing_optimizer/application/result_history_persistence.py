@@ -14,7 +14,8 @@ def migrate_result_payload(payload):
         result["input_data"], member_elevations=result.get("member_elevations"),
         engineering_constraint_sources=result.get("engineering_constraint_sources"),
         support_design_settings=settings_from_data(result["support_design_settings"])
-            if "support_design_settings" in result else None)
+            if "support_design_settings" in result else None,
+        auxiliary_design_members=result.get("auxiliary_design_members"))
     model = ProjectResultModel.from_payload(result.get("result"))
     model.enable_history()
     ResultHistory.from_data(model._history.to_data(), owners=owners(data))

@@ -10,9 +10,7 @@ from .candidate_points import (associate_components_to_struts, attach_corner_bra
 from .models import (ColumnAssociationDecision, DXFImportResult, GeometryTolerances,
                      COMPONENT_ASSOCIATION_CODES, CONNECTION_VALIDATION_CODES, ValidationMessage)
 from .source_exclusion import canonical_source_identity
-from .support_pairing import (DoubleSupportSourceIdentity, apply_double_support_decisions,
-                              detect_double_support_candidates, preserve_double_support_decisions,
-                              revalidate_explicit_double_support_targets)
+from .support_pairing import DoubleSupportSourceIdentity, rebuild_double_support_projection
 from .validation import validate_duplicate_engineering_members
 from .waler_contact_adjustment import build_corner_brace_connections
 
@@ -23,6 +21,10 @@ def revalidate_elevation_relations(
     double_support_decisions: Mapping[DoubleSupportSourceIdentity, bool] | None = None,
 ) -> DXFImportResult:
     """Stage relation effects; manual targets remain exact source decisions."""
+    if double_support_decisions is not None:
+        result = replace(result, double_support_auto_decisions=tuple(sorted(double_support_decisions.items())))
+    from .double_waler_contact_refresh import refresh_double_waler_contacts
+    result = refresh_double_waler_contacts(result, tolerances, reconnect=reconnect)
     if result.elevation_context is None:
         from .candidate_points import rebuild_component_associations
         return rebuild_component_associations(result, tolerances, column_decisions=column_decisions)
@@ -52,12 +54,8 @@ def revalidate_elevation_relations(
         return replace(member, **changes)
     struts = tuple(withdraw("strut", member) for member in struts)
     braces = tuple(withdraw("brace", member) for member in braces)
-    pairs = preserve_double_support_decisions(result.double_support_candidates,
-        detect_double_support_candidates(struts, tolerances, elevation_context=result.elevation_context))
-    stage = replace(result, struts=struts, braces=braces, double_support_candidates=pairs)
-    pairs, pair_messages = revalidate_explicit_double_support_targets(stage, double_support_decisions or {})
-    stage = replace(stage, double_support_candidates=pairs)
-    pairs = apply_double_support_decisions(stage, double_support_decisions or {})
+    stage = rebuild_double_support_projection(replace(result, struts=struts, braces=braces), tolerances)
+    pairs = stage.double_support_candidates
     struts, columns, beams, associations, association_messages = associate_components_to_struts(
         struts, stage.columns, stage.beams, tolerances, braces=braces,
         double_support_candidates=pairs, column_decisions=column_decisions,
@@ -109,7 +107,7 @@ def revalidate_elevation_relations(
     ) for override in stage.pending_manual_overrides)
     stage = replace(stage, corner_brace_connections=connections,
         messages=(*retained, *connection_messages, *association_messages, *corner_messages,
-                  *duplicate_messages, *pair_messages, *pending_messages, *manual_corner_messages))
+                  *duplicate_messages, *pending_messages, *manual_corner_messages))
     return rebuild_candidate_points_for_components(stage,
         tuple(member.id for member in (*stage.walers, *stage.struts, *stage.braces,
                                         *stage.columns, *stage.beams, *stage.corner_braces)),

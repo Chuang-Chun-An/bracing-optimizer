@@ -617,7 +617,7 @@ class DoubleSupportDXFTests(unittest.TestCase):
 
         opposite = dxf_strut("S5", (0, -1000), (10000, -1000))
         conflicting = tuple(
-            replace(candidate, accepted=True)
+            replace(candidate, accepted=True, origin="manual")
             for candidate in detect_double_support_candidates((first, second, opposite))
         )
         self.assertEqual(
@@ -1078,7 +1078,7 @@ class DoubleSupportDXFTests(unittest.TestCase):
         column = dxf_column("C1", (3000, 498.5))
         detected = detect_double_support_candidates(struts)
         conflicting = tuple(
-            replace(candidate, accepted=True) for candidate in detected
+            replace(candidate, accepted=True, origin="manual") for candidate in detected
         )
 
         associated, _columns, _beams, records, messages = (
@@ -1125,7 +1125,8 @@ class DoubleSupportDXFTests(unittest.TestCase):
             True,
         )
         result = rebuild_component_associations(
-            replace(result, double_support_candidates=accepted)
+            replace(result, double_support_candidates=accepted,
+                    double_support_auto_decisions=tuple((key, True) for key, _ in result.double_support_auto_decisions))
         )
         result = rebuild_component_associations(result)
         self.assertEqual(
@@ -1149,7 +1150,8 @@ class DoubleSupportDXFTests(unittest.TestCase):
             False,
         )
         result = rebuild_component_associations(
-            replace(result, double_support_candidates=rejected_again)
+            replace(result, double_support_candidates=rejected_again,
+                    double_support_auto_decisions=tuple((key, False) for key, _ in result.double_support_auto_decisions))
         )
         self.assertEqual(
             [strut.associated_columns for strut in result.struts],
@@ -1523,6 +1525,9 @@ class DoubleSupportDXFTests(unittest.TestCase):
             detect_double_support_candidates(struts)[0],
             qualification_status="pending_waler", accepted=False,
         )
+        struts = (replace(struts[0], terminal_topology_authoritative=True,
+                          terminal_topology=()), struts[1])
+        pending = detect_double_support_candidates(struts)[0]
         original = dxf_result(struts, (column,), (pending,))
         decision = ColumnAssociationDecision(
             column.source_handles,

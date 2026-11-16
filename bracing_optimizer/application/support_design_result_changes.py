@@ -7,6 +7,7 @@ from .history_input_changes import stage_history_input_change
 from .project_data import ProjectDataModel
 from .project_results import ProjectResultModel
 from .result_validation import semantic_input, validation_proof
+from bracing_optimizer.domain.member_design import MemberDesignSettings, ZoneForms
 
 
 def _form_rename_comparison(before: ProjectDataModel, after: ProjectDataModel) -> ProjectDataModel | None:
@@ -19,10 +20,20 @@ def _form_rename_comparison(before: ProjectDataModel, after: ProjectDataModel) -
         return None
     # Ordering is only a candidate bijection. Require the entire catalog and
     # engineering input to agree after that substitution, not just material names.
-    renamed = replace(previous,
-        forms=tuple(replace(form, id=mapping[form.id]) for form in previous.forms),
-        zones=tuple(replace(zone, form_id=mapping[zone.form_id]) if zone.form_id is not None else zone
-                    for zone in previous.zones))
+    if isinstance(previous, MemberDesignSettings) and isinstance(current, MemberDesignSettings):
+        renamed = replace(previous,
+            forms=tuple(replace(form, id=mapping[form.id]) for form in previous.forms),
+            zones=tuple(replace(zone, form_ids=ZoneForms(**{role: mapping[form_id] if form_id is not None else None
+                                                          for role, form_id in zone.form_ids.items()})) for zone in previous.zones),
+            beam_settings=tuple(replace(beam, form_id=mapping[beam.form_id]) if beam.form_id is not None else beam
+                                for beam in previous.beam_settings))
+    elif type(previous) is type(current):
+        renamed = replace(previous,
+            forms=tuple(replace(form, id=mapping[form.id]) for form in previous.forms),
+            zones=tuple(replace(zone, form_id=mapping[zone.form_id]) if zone.form_id is not None else zone
+                        for zone in previous.zones))
+    else:
+        return None
     if renamed != current:
         return None
     aligned = copy.deepcopy(before)

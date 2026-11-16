@@ -7,6 +7,7 @@ from collections import Counter
 from typing import Any, Mapping
 
 from bracing_optimizer.domain.member_elevation import MemberElevation, parse_elevation_m, validate_elevation_mm
+from bracing_optimizer.domain.member_design import MemberDesignSettings, resolve_member_design
 
 
 ID_FIELDS = {"walers": "WalerID", "struts": "StrutID", "braces": "BraceID"}
@@ -39,6 +40,8 @@ def stage_member_elevation_edit(project: Any, table: str, identifier: str, text:
     """Return a complete staged aggregate, preserving runtime-only data/results."""
     if table not in ID_FIELDS:
         raise ValueError("此構件不提供正式高程欄位。")
+    if isinstance(project.support_design_settings, MemberDesignSettings):
+        raise ValueError("此構件的中心高程由設計分區統一設定。")
     value = parse_elevation_m(text)
     if value is None:
         return project, False
@@ -58,6 +61,11 @@ def stage_member_elevation_edit(project: Any, table: str, identifier: str, text:
 def project_member_elevation(project: Any, table: str, identifier: str) -> MemberElevation:
     if table not in ID_FIELDS:
         raise ValueError("此構件不提供正式高程欄位。")
+    if isinstance(project.support_design_settings, MemberDesignSettings):
+        role = {"walers": "waler", "struts": "strut", "braces": "brace"}[table]
+        if not identifier:
+            return MemberElevation(None)
+        return MemberElevation(resolve_member_design(project.support_design_settings, role, identifier).elevation_mm)
     return MemberElevation(project.member_elevations[table].get(identifier))
 
 

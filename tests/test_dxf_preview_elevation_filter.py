@@ -310,7 +310,10 @@ class ElevationPreviewTests(unittest.TestCase):
         self.assertNotIn("associated::Beam::B", scene.selection_items)
 
     def test_error_source_hits_follow_elevation_focus_and_same_result_new_snapshot(self):
-        dialog, _, _ = self.make_dialog()
+        # A lazy hit query now adopts pending visibility through the real
+        # scheduler, rather than certifying a Mock's never-rendered scene.
+        from test_dxf_preview_pan import make_dialog
+        dialog, _, _ = make_dialog()
         dialog.review_items = tuple(SimpleNamespace(key=member.id, status="unresolved",
             highest_severity="error", source_handles=member.source_handles) for member in dialog.result.walers)
         point = dialog._project_preview_point((5., 4.))

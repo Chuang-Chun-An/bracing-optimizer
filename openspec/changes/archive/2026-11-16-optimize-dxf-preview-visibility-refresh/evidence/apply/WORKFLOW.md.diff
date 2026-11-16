@@ -1,0 +1,18 @@
+--- before/docs/WORKFLOW.md
++++ after/docs/WORKFLOW.md
+@@ -474,9 +474,15 @@
+ 
+ 同一 session 隱藏再開 Preview 保留選值；Pause 後不論 memory 或 disk Resume 都建立新 Dialog、預設全部。高程顯示選值不保存至偏好、paused Review 或 Project，原角色／外框偏好保存照舊。顯示篩選不改正式高程、問題 severity／blocking、完成資格或 dirty，也不影響主畫面預覽。
+ 
++角色／高程切換先更新既有顯示選值與摘要，再以原 dirty 向 scheduler 排程，依正規化後的實際 pending dirty 決定刷新範圍。已含 FULL_SCENE 時，不先對即將取代的舊來源圖元整批更新 visibility；正常 FULL 的最終來源顯示、構件／命中、focus／selection／工具及 prepared coverage 仍完整建立。一般非 prepared 場景未需 FULL 時，保留既有來源直接投影及工程層更新；原始外框入口不套用這項延後政策。Role／Elevation 不新增 visibility local 路徑。
++
++最新顯示尚未被畫面採用時，集中式 Presentation gate 使舊互動 evidence 不可使用，清除必要的 stale hover 圖形但保留 selection、清單 hover、候選與工具草稿。圖面點擊／hover、pending endpoint、錯誤來源 lazy query 及 Pan press 先經同一 gate；可安全更新時以既有 scheduler flush 最新必要畫面，再按原優先序命中。不可顯示、正在繪製、已關閉或更新失敗時，當次命中不執行，不使用舊畫面改選或修改草稿。只有相同 Canvas 與最新 request generation 成功完成必要圖層／命中／工具更新後才解除 pending；hidden／replacement 後沿原顯示流程恢復，不自行開窗或重試失敗更新。
++
+ #### DXF Preview 中鍵拖曳
+ 
+ 正常 full renderer 完成後建立目前 scene 的 coverage。按下中鍵先以既有 scheduler 排空待處理 UI 更新，再記錄手勢起點與版本；成功的局部 selection 不新增準備 FULL／命中索引重建。移動由單一 scheduler 合併至最新位置。guard、scale 與 coverage 有效時，搬動世界圖元並在同一更新同步 viewport、顯示資格及 member／candidate／error-source hits，固定座標資訊獨立更新。coverage 不足或未知時，先在最新目標完成 guarded full，不能先顯示缺圖或等 release 補回。
++
++角色／高程更新尚待完成時的中鍵按下，先經上述 visibility gate 完成最新必要場景，再以同次 press 開始手勢；該 filter FULL 已建立有效 coverage 時，不另加一次準備 FULL。active／final Pan 的 filter 變更仍沿原中斷、latest target 與 timer 失效規則，不能採用舊 filter guard 冒充新 coverage。
+ 
+ 目前採 M2 每側 10% 有限 prepared margin 及 8 ms PAN timer。prepared 圖元在實際視野外維持 hidden 且不可命中；準備超過 5000 native items、四倍 adoption guard 或 mapping 無法證明時，同 callback 清除 partial scene 並回正常 renderer，這些上限不限制正常可見 DXF 內容。拖動不無條件 full，也不沿走過區域累積 scenes。
+ 

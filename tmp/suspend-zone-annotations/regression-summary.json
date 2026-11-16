@@ -1,0 +1,22 @@
+{
+  "modules": [
+    "tests.test_design_zone_annotations",
+    "tests.test_main_design_zone_annotations",
+    "tests.test_dxf_design_zone_annotations",
+    "tests.test_main_preview_popout",
+    "tests.test_dxf_preview_visibility",
+    "tests.test_dxf_preview_elevation_filter",
+    "tests.test_member_design_preview_gui",
+    "tests.test_support_design_roundtrip",
+    "tests.test_dxf_review_design_zones",
+    "tests.test_application_domain_boundaries",
+    "tests.test_dxf_module_boundaries",
+    "tests.test_presentation_module_boundaries"
+  ],
+  "tests": 176,
+  "failures": 0,
+  "errors": 1,
+  "skipped": [],
+  "seconds": 478.7,
+  "passed": false
+}

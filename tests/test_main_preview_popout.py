@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import tempfile
 import unittest
 from contextlib import ExitStack
@@ -8,12 +9,15 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.figure import Figure
+from PIL import Image
 
 from bracing_optimizer.application.project_data import ProjectDataModel
 from bracing_optimizer.application.project_results import ProjectResultModel
 from bracing_optimizer.presentation import MainPreviewSurface, PreviewTargetKey
 from bracing_optimizer.presentation.widgets.preview_toolbar import PreviewNavigationToolbar
 from main import SupportInputApp
+from tests.elevation_fixtures import same_plane_project
 
 
 class _Toolbar:
@@ -189,6 +193,32 @@ def _patched_ui(windows=None):
     return stack
 
 
+def _layout_app(state="pending"):
+    app, surface = _app()
+    app.project_data = same_plane_project(
+        walers=[dict(WalerID="W1", StartX=0, StartY=0, EndX=12000, EndY=0,
+                     material_spec="H350")],
+        struts=[dict(StrutID="S1", StartX=0, StartY=3000, EndX=11900, EndY=3000,
+                     Zoning="A", material_spec="H350")],
+        braces=[dict(BraceID="B1", StartX=0, StartY=0, EndX=1000, EndY=3000)],
+    )
+    results = app._project_results
+    results.adopt_batch([
+        dict(member_kind="waler", member_id="W1", pieces=[("steel", 6000), ("steel", 6000)],
+             calculation={"waler_plan": {"valid": True}}),
+        dict(member_kind="support", member_id="S1",
+             pieces=[("steel", 4000), ("jack", 600), ("shim", 300), ("steel", 7000)]),
+    ], source="zone-support", event_id="preview")
+    verdict = dict(state=state, reason="測試原因不應出現在工程圖內", issues=[])
+    single = {**verdict, "state": "passed" if state == "incomplete" else state}
+    history = results.enable_history()
+    history.replace_validation(dict(plans={key: copy.deepcopy(single) for key in results.plan_records},
+                                    combination=verdict))
+    results.refresh_history_projection(app.project_data)
+    app.project_dirty = False
+    return app, surface
+
+
 class MainPreviewSurfaceTests(unittest.TestCase):
     def test_toolbar_adds_open_button_only_when_callback_is_supplied(self):
         callback = Mock()
@@ -235,6 +265,66 @@ class MainPreviewSurfaceTests(unittest.TestCase):
 
 
 class MainPreviewRenderingTests(unittest.TestCase):
+    def assert_engineering_content_without_validation(self, surface):
+        texts = [text.get_text() for text in surface.ax.texts]
+        self.assertTrue({"W1", "S1", "B1", "6000", "4000", "600", "300", "7000"} <= set(texts), texts)
+        self.assertTrue(any(text.startswith("★") for text in texts), texts)
+        self.assertIn("圍令：1\n支撐：1\n斜撐：1", texts)
+        self.assertFalse(any("驗證" in text or "測試原因" in text or "目前組合" in text for text in texts))
+        self.assertTrue(any(line.get_linewidth() == 6 for line in surface.ax.lines))
+        self.assertTrue(any(line.get_color() == "#d62728" for line in surface.ax.lines))
+        self.assertTrue(any(target["kind"] == "jack" for target in surface.selection_targets))
+        self.assertEqual(len(surface.selection_overlay), 1)
+        self.assertFalse(surface.figure.texts)
+
+    def test_interactive_previews_preserve_engineering_content_in_every_validation_state(self):
+        for state in ("pending", "passed", "failed", "incomplete", "not_evaluable"):
+            with self.subTest(state=state):
+                app, embedded = _layout_app(state)
+                self.addCleanup(embedded.dispose)
+                before = copy.deepcopy(app._project_results.to_payload([]))
+                with patch("bracing_optimizer.application.result_validation.ValidateProjectResults.evaluate",
+                           side_effect=AssertionError("preview evaluated")):
+                    app.update_preview(preserve_view=False)
+                    app._select_preview_target(embedded.selection_targets[0], embedded)
+                    self.assert_engineering_content_without_validation(embedded)
+                    with _patched_ui([_Window()]):
+                        app._open_preview_popout()
+                    popout = app._preview_popout_surface
+                    self.addCleanup(popout.dispose)
+                    self.assert_engineering_content_without_validation(popout)
+                self.assertEqual(app._project_results.to_payload([]), before)
+                self.assertFalse(app.project_dirty)
+
+    def test_empty_geometry_only_and_unselected_previews_have_no_validation_text(self):
+        for mode in ("empty", "geometry-only", "unselected"):
+            with self.subTest(mode=mode):
+                app, embedded = _layout_app()
+                self.addCleanup(embedded.dispose)
+                if mode == "empty":
+                    app.project_data = ProjectDataModel()
+                if mode != "unselected":
+                    app._project_results = ProjectResultModel()
+                    app._project_results.enable_history()
+                else:
+                    for (kind, member), _key in app._project_results.selected_plan_ids.items():
+                        app._project_results.select_plan(kind, member, None)
+                app.update_preview(preserve_view=False)
+                texts = [text.get_text() for text in embedded.ax.texts]
+                self.assertFalse(any("驗證" in text or "目前組合" in text for text in texts))
+                self.assertIsNotNone(embedded.counts_text)
+                with _patched_ui([_Window()]):
+                    app._open_preview_popout()
+                popout = app._preview_popout_surface
+                self.addCleanup(popout.dispose)
+                for surface in (embedded, popout):
+                    if surface.disposed:
+                        continue
+                    texts = [text.get_text() for text in surface.ax.texts]
+                    self.assertFalse(any("驗證" in text or "目前組合" in text for text in texts))
+                    self.assertIsNotNone(surface.counts_text)
+                    self.assertFalse(surface.figure.texts)
+
     def test_update_renders_only_committed_active_surface(self):
         app, embedded = _app()
         app.update_preview(preserve_view=False)
@@ -316,12 +406,15 @@ class MainPreviewRenderingTests(unittest.TestCase):
         render.assert_not_called()
 
     def test_export_is_disposable_and_side_effect_free(self):
-        app, surface = _app()
+        app, surface = _layout_app()
         app.update_preview(preserve_view=False)
+        app._select_preview_target(surface.selection_targets[0], surface)
         surface.set_viewport(((100, 400), (-100, 100)))
         before = (surface.current_viewport(), surface.home_viewport,
                   tuple(surface.selection_targets), surface.toolbar.push_count,
-                  app._preview_last_committed_snapshot)
+                  app._preview_last_committed_snapshot,
+                  copy.deepcopy(app._project_results.to_payload([])), app.project_dirty,
+                  app._preview_selected_key, tuple(surface.selection_overlay), surface.toolbar.zoom)
         with tempfile.TemporaryDirectory() as temp_dir:
             destination = Path(temp_dir) / "preview.png"
             app._ask_export_scale = Mock(return_value=100)
@@ -333,7 +426,9 @@ class MainPreviewRenderingTests(unittest.TestCase):
             showerror.assert_not_called()
         after = (surface.current_viewport(), surface.home_viewport,
                  tuple(surface.selection_targets), surface.toolbar.push_count,
-                 app._preview_last_committed_snapshot)
+                 app._preview_last_committed_snapshot,
+                 app._project_results.to_payload([]), app.project_dirty,
+                 app._preview_selected_key, tuple(surface.selection_overlay), surface.toolbar.zoom)
         self.assertEqual(before, after)
 
     def test_recovery_export_uses_root_without_committing_surface(self):
@@ -349,9 +444,10 @@ class MainPreviewRenderingTests(unittest.TestCase):
         self.assertIsNone(app._resolve_preview_surface())
 
     def test_recovery_export_success_keeps_recovery_and_formal_state(self):
-        app, embedded = _app()
+        app, embedded = _layout_app()
         project_data = app.project_data
         project_results = app._project_results
+        payload = copy.deepcopy(project_results.to_payload([]))
         embedded.dispose()
         app._active_preview_surface = None
         app._embedded_preview_surface = None
@@ -370,10 +466,14 @@ class MainPreviewRenderingTests(unittest.TestCase):
         self.assertIsNone(app._resolve_preview_surface())
         self.assertIs(app.project_data, project_data)
         self.assertIs(app._project_results, project_results)
+        self.assertEqual(project_results.to_payload([]), payload)
+        self.assertFalse(app.project_dirty)
 
     def test_export_failure_disposes_export_only_surface(self):
-        app, surface = _app()
+        app, surface = _layout_app()
         app.update_preview(False)
+        before = (copy.deepcopy(app._project_results.to_payload([])), surface.current_viewport(),
+                  surface.home_viewport, app._preview_last_committed_snapshot, app.project_dirty)
         created = []
         original = MainPreviewSurface.create_export
 
@@ -394,6 +494,139 @@ class MainPreviewRenderingTests(unittest.TestCase):
         self.assertEqual(len(created), 1)
         self.assertTrue(created[0].disposed)
         self.assertIs(app._resolve_preview_surface(), surface)
+        self.assertEqual(before, (app._project_results.to_payload([]), surface.current_viewport(),
+                                 surface.home_viewport, app._preview_last_committed_snapshot, app.project_dirty))
+
+
+class MainPreviewExportStatusTests(unittest.TestCase):
+    def assert_export_layout(self, app, figure, expected, scale):
+        self.assertEqual([text.get_text() for text in figure.texts], [expected])
+        self.assertNotIn("\n", expected)
+        renderer = figure.canvas.get_renderer()
+        caption = figure.texts[0].get_window_extent(renderer)
+        self.assertTrue(figure.bbox.contains(caption.x0, caption.y0))
+        self.assertTrue(figure.bbox.contains(caption.x1, caption.y1))
+        ax = figure.axes[0]
+        self.assertFalse(caption.overlaps(ax.get_tightbbox(renderer)))
+        self.assertFalse(any("驗證" in text.get_text() or "測試原因" in text.get_text()
+                             for text in ax.texts))
+        self.assertEqual(figure.canvas.get_width_height(), (1600 * scale, 1000 * scale))
+        xlim, ylim = ax.get_xlim(), ax.get_ylim()
+        self.assertLessEqual(xlim[0], 0)
+        self.assertGreaterEqual(xlim[1], 12000)
+        self.assertLessEqual(ylim[0], 0)
+        self.assertGreaterEqual(ylim[1], 3000)
+        self.assertFalse(app.project_dirty)
+
+    def test_png_and_jpeg_use_current_state_only_and_preserve_formal_results(self):
+        labels = {"pending": "待驗證", "passed": "通過", "failed": "不合法",
+                  "incomplete": "未完成", "not_evaluable": "無法完成驗證"}
+        savefig = Figure.savefig
+        for state, label in labels.items():
+            for suffix, image_format in (("png", "PNG"), ("jpg", "JPEG")):
+                with self.subTest(state=state, format=suffix):
+                    app, embedded = _layout_app(state)
+                    self.addCleanup(embedded.dispose)
+                    app.result_validation_var = SimpleNamespace(get=lambda: "目前組合：通過")
+                    history = app._project_results.enable_history()
+                    validation = history.current_validation
+                    validation["combination"]["reason"] = "非常長的原因不應加入圖片" * 200
+                    validation["combination"]["issues"] = [
+                        {"code": "test", "message": f"問題{index}", "facts": {}} for index in range(20)]
+                    history.replace_validation(validation)
+                    before = copy.deepcopy(app._project_results.to_payload([]))
+                    app._ask_export_scale = Mock(return_value=100)
+                    calls = []
+
+                    def checked_save(figure, path, **kwargs):
+                        self.assert_export_layout(app, figure, f"組合驗證狀態：{label}", 1)
+                        calls.append(figure)
+                        savefig(figure, path, **kwargs)
+
+                    with tempfile.TemporaryDirectory() as directory:
+                        path = Path(directory) / f"preview.{suffix}"
+                        with (patch("main.filedialog.asksaveasfilename", return_value=str(path)),
+                              patch("main.messagebox.showinfo"),
+                              patch("main.messagebox.showerror") as showerror,
+                              patch.object(Figure, "savefig", autospec=True, side_effect=checked_save),
+                              patch("bracing_optimizer.application.result_validation.ValidateProjectResults.evaluate",
+                                    side_effect=AssertionError("export evaluated"))):
+                            app._export_preview_image(embedded)
+                        showerror.assert_not_called()
+                        self.assertEqual(len(calls), 1)
+                        with Image.open(path) as image:
+                            self.assertEqual(image.format, image_format)
+                            self.assertEqual(image.size, (1600, 1000))
+                    self.assertEqual(app._project_results.to_payload([]), before)
+                    self.assertFalse(embedded.figure.texts)
+
+    def test_all_supported_scales_keep_single_status_outside_the_complete_drawing(self):
+        for scale in SupportInputApp.EXPORT_SCALE_OPTIONS:
+            with self.subTest(scale=scale):
+                app, embedded = _layout_app("not_evaluable")
+                self.addCleanup(embedded.dispose)
+                app._ask_export_scale = Mock(return_value=scale)
+                calls = []
+
+                def checked_save(figure, *_args, **_kwargs):
+                    self.assert_export_layout(app, figure, "組合驗證狀態：無法完成驗證", scale // 100)
+                    calls.append(True)
+
+                with (patch("main.filedialog.asksaveasfilename", return_value="preview.png"),
+                      patch("main.messagebox.showinfo"),
+                      patch("main.messagebox.showerror") as showerror,
+                      patch.object(Figure, "savefig", autospec=True, side_effect=checked_save)):
+                    app._export_preview_image(embedded)
+                showerror.assert_not_called()
+                self.assertEqual(calls, [True])
+
+    def test_no_selection_uses_one_line_without_creating_or_validating_results(self):
+        for mode in ("empty", "geometry-only", "unselected"):
+            with self.subTest(mode=mode):
+                app, embedded = _layout_app("passed")
+                self.addCleanup(embedded.dispose)
+                if mode == "empty":
+                    app.project_data = ProjectDataModel()
+                if mode != "unselected":
+                    app._project_results = ProjectResultModel()
+                else:
+                    for kind, member in app._project_results.selected_plan_ids:
+                        app._project_results.select_plan(kind, member, None)
+                before = copy.deepcopy(app._project_results.to_payload([]))
+                app._ask_export_scale = Mock(return_value=100)
+                captions = []
+
+                def capture(figure, *_args, **_kwargs):
+                    captions.extend(text.get_text() for text in figure.texts)
+
+                with (patch("main.filedialog.asksaveasfilename", return_value="preview.png"),
+                      patch("main.messagebox.showinfo"),
+                      patch("main.messagebox.showerror") as showerror,
+                      patch.object(Figure, "savefig", autospec=True, side_effect=capture),
+                      patch("bracing_optimizer.application.result_validation.ValidateProjectResults.evaluate",
+                            side_effect=AssertionError("empty export evaluated"))):
+                    app._export_preview_image(embedded)
+                showerror.assert_not_called()
+                self.assertEqual(captions, ["無勾選配置成果"])
+                self.assertEqual(app._project_results.to_payload([]), before)
+                self.assertFalse(app.project_dirty)
+
+    def test_cancelled_export_creates_no_surface_and_keeps_the_current_view(self):
+        for stage in ("scale", "path"):
+            with self.subTest(stage=stage):
+                app, embedded = _layout_app()
+                self.addCleanup(embedded.dispose)
+                app.update_preview(False)
+                embedded.set_viewport(((100, 400), (-100, 100)))
+                before = (embedded.current_viewport(), embedded.home_viewport,
+                          copy.deepcopy(app._project_results.to_payload([])), app.project_dirty)
+                app._ask_export_scale = Mock(return_value=None if stage == "scale" else 100)
+                with (patch("main.filedialog.asksaveasfilename", return_value=""),
+                      patch.object(MainPreviewSurface, "create_export") as create):
+                    app._export_preview_image(embedded)
+                create.assert_not_called()
+                self.assertEqual(before, (embedded.current_viewport(), embedded.home_viewport,
+                                         app._project_results.to_payload([]), app.project_dirty))
 
 
 class MainPreviewLifecycleTests(unittest.TestCase):

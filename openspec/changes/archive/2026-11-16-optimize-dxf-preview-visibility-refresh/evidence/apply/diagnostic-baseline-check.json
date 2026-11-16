@@ -1,0 +1,24 @@
+{
+  "producer_only": [
+    "WALER_CONTACT_GEOMETRY_POLICY"
+  ],
+  "catalogue_only": [],
+  "producers_and_catalogue_unchanged": {
+    "bracing_optimizer/domain/auxiliary_constraints.py": true,
+    "dxf_import/candidate_points.py": true,
+    "dxf_import/importer.py": true,
+    "dxf_import/hatch_waler_recognition.py": true,
+    "dxf_import/block_member_recognition.py": true,
+    "dxf_import/joist_recognition.py": true,
+    "dxf_import/recognition.py": true,
+    "dxf_import/waler_loose_line_recognition.py": true,
+    "dxf_import/waler_loose_line_adapter.py": true,
+    "dxf_import/source_exclusion.py": true,
+    "dxf_import/support_pairing.py": true,
+    "dxf_import/elevation_relations.py": true,
+    "dxf_import/waler_contact_face.py": true,
+    "dxf_import/validation.py": true,
+    "dxf_import/waler_contact_adjustment.py": true,
+    "tests/test_dxf_review_items.py": true
+  }
+}

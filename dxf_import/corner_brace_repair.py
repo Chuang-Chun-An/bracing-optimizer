@@ -51,6 +51,7 @@ from .models import (
 from .review_confirmation import review_item_is_confirmed
 from .recognition import _lines_duplicate
 from .source_exclusion import canonical_source_identity, normalize_source_handles
+from .waler_identity import waler_subject_identity
 from .validation import validate_duplicate_engineering_members
 from .waler_contact_adjustment import build_corner_brace_connections
 
@@ -1535,7 +1536,7 @@ def reconstruct_saved_template_candidate(
     target_walers = tuple(
         value
         for value in result.walers
-        if canonical_source_identity("waler", value.source_handles)
+        if waler_subject_identity(value)
         == provenance.target_waler_identity
     )
     target_struts = tuple(
@@ -1680,7 +1681,7 @@ def reconstruct_legacy_adopted_candidate(
     walers = tuple(
         value
         for value in result.walers
-        if canonical_source_identity("waler", value.source_handles)
+        if waler_subject_identity(value)
         == provenance.target_waler_identity
     )
     struts = tuple(
@@ -1781,6 +1782,8 @@ def _next_corner_brace_id(result: DXFImportResult, preferred: str = "") -> str:
 
 
 def _identity_for_member(role: str, member: Any) -> str:
+    if role == "waler":
+        return waler_subject_identity(member)
     return canonical_source_identity(role, member.source_handles)
 
 

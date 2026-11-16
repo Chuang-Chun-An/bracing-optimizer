@@ -101,28 +101,36 @@ def support_search_facts(data: ProjectDataModel, identifier: str):
 
 def waler_layout_facts(data: ProjectDataModel, identifier: str):
     try:
-        # Waler projection never consumes group contracts, Support orientation,
-        # stations or other Walers' geometry. Keep only its actual consumers.
+        from .waler_group_contract import require_waler_group_contract
+        group = require_waler_group_contract(data, target_ids=frozenset({identifier})).group_for(identifier)
+        identifiers = set(group.member_ids) if group else {identifier}
+        # Include both physical lanes and their actual dependencies. Support
+        # grouping, orientation and Column station union remain unrelated.
         scoped = ProjectDataModel(
             walers=[copy.deepcopy(row) for row in data.walers if member_id(row, "walers") in
-                    ({identifier} | set().union(*(connected_walers(item) for item in data.struts + data.braces
-                                                     if identifier in connected_walers(item))))],
+                    (identifiers | set().union(*(connected_walers(item) for item in data.struts + data.braces
+                                                     if identifiers.intersection(connected_walers(item)))))],
             struts=[{key: copy.deepcopy(value) for key, value in row.items()
                      if key in {"StrutID", "StartX", "StartY", "EndX", "EndY", "FromWaler", "ToWaler",
                                 "FromBraceToWalerStartLen", "FromBraceToWalerEndLen",
                                 "ToBraceToWalerStartLen", "ToBraceToWalerEndLen"}}
-                    for row in data.struts if identifier in connected_walers(row)],
-            braces=[copy.deepcopy(row) for row in data.braces if identifier in connected_walers(row)],
+                    for row in data.struts if identifiers.intersection(connected_walers(row))],
+            braces=[copy.deepcopy(row) for row in data.braces if identifiers.intersection(connected_walers(row))],
             inventory=copy.deepcopy(data.inventory), material_specs=copy.deepcopy(data.material_specs),
         )
         _copy_elevation_metadata(data, scoped)
-        item = WalerInputBuilder._build_prepared(scoped).get(identifier)
+        inputs = WalerInputBuilder._build_prepared(scoped, target_ids=frozenset(identifiers))
+        item = inputs.get(identifier)
         if item is None:
             return UnknownFacts("找不到圍令工程輸入")
         from .elevation_validation import member_eligibility_facts
-        return (member_eligibility_facts(data, 'walers', identifier), item.total_length, item.forbidden_points, item.material_spec,
+        own = (member_eligibility_facts(data, 'walers', identifier), item.total_length, item.forbidden_points, item.material_spec,
                 tuple(item.purchasable_lengths),
                 tuple(tuple(sorted(stock.items())) for stock in item.stock_items))
+        if group is None:
+            return own
+        return (*own, group.signature, tuple((key, inputs[key].total_length, inputs[key].forbidden_points,
+                   inputs[key].material_spec, inputs[key].purchasable_lengths) for key in sorted(identifiers)))
     except (ValueError, TypeError, KeyError) as exc:
         return UnknownFacts(str(exc))
 

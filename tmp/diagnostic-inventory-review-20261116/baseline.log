@@ -1,0 +1,14 @@
+test_diagnostic_code_inventory_has_one_explicit_description_source (test_dxf_review_items.ReviewProjectionTests.test_diagnostic_code_inventory_has_one_explicit_description_source) ... FAIL
+
+======================================================================
+FAIL: test_diagnostic_code_inventory_has_one_explicit_description_source (test_dxf_review_items.ReviewProjectionTests.test_diagnostic_code_inventory_has_one_explicit_description_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_review_items.py", line 353, in test_diagnostic_code_inventory_has_one_explicit_description_source
+    self.assertEqual(producer_codes, DXF_REVIEW_DIAGNOSTIC_CODES)
+AssertionError: {'BRACE_TERMINAL_VERDICT_MISSING', 'CANDI[3417 chars]LED'} != frozenset({'BRACE_TERMINAL_VERDICT_MISSIN[3395 chars]ED'})
+
+----------------------------------------------------------------------
+Ran 1 test in 0.535s
+
+FAILED (failures=1)

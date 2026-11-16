@@ -1,0 +1,23 @@
+{
+  "fixture": "existing make_dialog fake Canvas, one synthetic column/plan; not real-source timing",
+  "before_full": {
+    "drawn_ids": [
+      31
+    ],
+    "present": [
+      true
+    ],
+    "deleted_ids_still_indexed": [
+      30
+    ]
+  },
+  "after_full": {
+    "tool_plan_still_active": true,
+    "saved_ids": [
+      31
+    ],
+    "saved_ids_present": [
+      false
+    ]
+  }
+}

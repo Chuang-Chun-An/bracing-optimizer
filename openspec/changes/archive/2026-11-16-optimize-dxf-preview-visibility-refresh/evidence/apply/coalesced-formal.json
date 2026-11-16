@@ -1,0 +1,10 @@
+{
+  "arguments": [
+    "-B",
+    "-m",
+    "unittest",
+    "test_dxf_preview_interaction_refresh.MemberDetailRefreshTests.test_pending_filter_and_real_mutation_adopt_latest_snapshot_together",
+    "test_dxf_preview_local_refresh.LocalWorkflowTests.test_pending_filter_and_real_mutation_adopt_latest_snapshot_together"
+  ],
+  "returncode": 0
+}

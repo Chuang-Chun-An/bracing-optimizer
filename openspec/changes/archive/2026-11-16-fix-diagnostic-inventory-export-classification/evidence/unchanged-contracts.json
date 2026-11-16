@@ -1,0 +1,7 @@
+{
+  "_DIAGNOSTIC_PRODUCER_PATHS": true,
+  "_NON_MESSAGE_UPPERCASE_LITERALS": true,
+  "_literal_validation_message_codes": true,
+  "_importer_engineering_roles": true,
+  "test_diagnostic_code_inventory_has_one_explicit_description_source": true
+}

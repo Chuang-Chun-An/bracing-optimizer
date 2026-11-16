@@ -1,5 +1,5 @@
 import copy
-from bracing_optimizer.application.plan_editing import SupportPlanEditing, WalerPlanEditing
+from bracing_optimizer.application.plan_editing import SupportPlanEditing, WalerPlanEditing, WalerPlanEditResult
 from bracing_optimizer.application.solver_input_builder import SupportInputBuilder
 from tests.elevation_fixtures import same_plane_project
 import inspect
@@ -79,7 +79,9 @@ class InterfacePresentationTests(unittest.TestCase):
     def make_global_waler_preflight_app(*, manually_modified):
         app = SupportInputApp.__new__(SupportInputApp)
         app.root = object()
-        app.project_data = object()
+        # These checks exercise legacy full-project preflight. Supply the
+        # actual legacy settings contract now that the entry dispatches modes.
+        app.project_data = same_plane_project()
         app._check_calculation_basics = Mock(return_value=True)
         app.show_result = Mock()
         app._check_calculation_preparation = Mock(return_value=True)
@@ -93,6 +95,7 @@ class InterfacePresentationTests(unittest.TestCase):
         builder.build_all.return_value = {
             "W1": SimpleNamespace(
                 waler_id="W1",
+                shared_layout_group="",
                 material_spec="",
                 purchasable_lengths=(),
             )
@@ -109,6 +112,9 @@ class InterfacePresentationTests(unittest.TestCase):
 
     @staticmethod
     def make_single_waler_preflight_app(waler_inputs):
+        for item in waler_inputs.values():
+            if isinstance(item, SimpleNamespace):
+                item.shared_layout_group = ""
         app = SupportInputApp.__new__(SupportInputApp)
         app.root = object()
         app.project_data = object()
@@ -466,11 +472,13 @@ class InterfacePresentationTests(unittest.TestCase):
         builder.build_all.return_value = {
             "W-RC": SimpleNamespace(
                 waler_id="W-RC",
+                shared_layout_group="",
                 material_spec="RC",
                 purchasable_lengths=(),
             ),
             "W1": SimpleNamespace(
                 waler_id="W1",
+                shared_layout_group="",
                 material_spec="H400x400",
                 purchasable_lengths=(5_000,),
             ),
@@ -600,7 +608,7 @@ class InterfacePresentationTests(unittest.TestCase):
 
         adopted = app._adopt_waler_plan_edit(
             item,
-            SimpleNamespace(changed=False, result=changed),
+            WalerPlanEditResult(False, changed, changed["selected_plan"]),
             key,
         )
 
@@ -611,7 +619,7 @@ class InterfacePresentationTests(unittest.TestCase):
 
         adopted = app._adopt_waler_plan_edit(
             item,
-            SimpleNamespace(changed=True, result=changed),
+            WalerPlanEditResult(True, changed, changed["selected_plan"]),
             key,
         )
 
@@ -844,7 +852,7 @@ class InterfacePresentationTests(unittest.TestCase):
         staged = SimpleNamespace(changed=True)
         calls = []
         editing = Mock()
-        editing.stage_edit.side_effect = lambda *args: (
+        editing.stage_edit.side_effect = lambda *args, **kwargs: (
             calls.append("stage") or staged
         )
         editing.semantic_baseline_matches.side_effect = lambda *args: (
@@ -862,7 +870,7 @@ class InterfacePresentationTests(unittest.TestCase):
         self.assertIs(current_item, item)
         self.assertIs(outcome, staged)
         self.assertEqual(calls, ["stage", "stale"])
-        editing.stage_edit.assert_called_once_with(current_result, [6000])
+        editing.stage_edit.assert_called_once_with(current_result, [6000], result_id="W1-方案1")
 
     def test_confirmation_stage_failure_never_checks_or_adopts_older_draft(self):
         cases = (

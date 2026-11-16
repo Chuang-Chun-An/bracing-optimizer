@@ -55,6 +55,7 @@ class MainPreviewSurface:
     connection_ids: list[int] = field(default_factory=list)
     tk_bindings: list[tuple[Any, str, str]] = field(default_factory=list)
     counts_text: Any | None = None
+    zone_annotation_artist: Any | None = None
     active: bool = True
     staged: bool = False
     disposed: bool = False
@@ -193,6 +194,9 @@ class MainPreviewSurface:
         self.active = False
         self.staged = False
         self.generation += 1
+        if self.zone_annotation_artist is not None:
+            self.zone_annotation_artist.dispose()
+            self.zone_annotation_artist = None
         for name in tuple(self.after_ids):
             self.cancel_after(name)
         interaction = self.interaction

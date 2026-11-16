@@ -237,6 +237,27 @@ class ProjectPersistenceTests(unittest.TestCase):
             existing_asset=existing_asset,
         )
 
+    def test_manual_pair_definitions_roundtrip_completed_and_paused_without_recomputing_rows(self):
+        for status in ("COMPLETED", "REVIEW"):
+            for block in ({"format_version": 1, "pairs": [{
+                "first_source_handles": ["S-A", "S-B"], "second_source_handles": ["S-C"]}]},
+                {"format_version": 99, "pairs": [{"unrecognized": "retain exactly"}]}):
+                with self.subTest(status=status, block=block):
+                    state = import_state(self.external)
+                    state["review_state_version"] = 2
+                    state["manual_double_support_pairs"] = copy.deepcopy(block)
+                    project = payload(state)
+                    project["dxf_workflow_status"] = status
+                    rows = copy.deepcopy(project["input_data"])
+                    with patch("dxf_import.support_pairing.rebuild_double_support_projection", side_effect=AssertionError("Open/Save must not recognize")):
+                        self.manager.save_project(self.project_path, project, active_source=self.source, existing_asset=None)
+                        saved = json.loads(self.project_path.read_text(encoding="utf-8"))
+                        restored = ProjectSerializer.prepare_for_load(saved)
+                    self.assertEqual(restored["dxf_import_state"]["manual_double_support_pairs"], block)
+                    self.assertEqual(restored["dxf_import_state"]["review_state_version"], 2)
+                    self.assertEqual(restored["dxf_workflow_status"], status)
+                    self.assertEqual(restored["input_data"], rows)
+
     def test_runtime_import_does_not_create_a_permanent_managed_copy(self):
         report = self.manager.runtime_report(self.external)
 
@@ -338,7 +359,7 @@ class ProjectPersistenceTests(unittest.TestCase):
         self.assertTrue(managed.is_file())
         self.assertTrue(result.copied_dxf)
         saved = json.loads(self.project_path.read_text(encoding="utf-8"))
-        self.assertEqual(saved["schema_version"], 5)
+        self.assertEqual(saved["schema_version"], PROJECT_SCHEMA_VERSION)
         self.assertEqual(
             saved["dxf_asset"]["relative_path"],
             MANAGED_DXF_RELATIVE_PATH,
@@ -366,7 +387,7 @@ class ProjectPersistenceTests(unittest.TestCase):
         self.save(state=state)
         saved = json.loads(self.project_path.read_text(encoding="utf-8"))
 
-        self.assertEqual(saved["schema_version"], 5)
+        self.assertEqual(saved["schema_version"], PROJECT_SCHEMA_VERSION)
         self.assertEqual(saved["dxf_import_state"]["source_fingerprint"], self.source.sha256.upper())
         self.assertEqual(
             saved["dxf_import_state"]["excluded_sources"][0]["source_handles"],

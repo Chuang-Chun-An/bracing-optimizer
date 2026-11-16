@@ -5,11 +5,15 @@ from __future__ import annotations
 import copy
 from collections.abc import Mapping
 from dataclasses import dataclass, fields, is_dataclass
-from typing import Any
+from typing import Any, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .design_conversion import LegacyDesignConversion, ConversionDifference
 
 from .project_data import ProjectDataModel
 from .project_results import ProjectResultModel
 from .support_design_settings import SupportDesignSettings, resolve_design
+from bracing_optimizer.domain.member_design import MemberDesignSettings
 
 
 class StaleSupportDesignEdit(ValueError):
@@ -38,8 +42,13 @@ def support_design_baseline(data: ProjectDataModel, results: ProjectResultModel)
 @dataclass(frozen=True)
 class SupportDesignEditRequest:
     baseline: tuple
-    settings: SupportDesignSettings
-    assignments: Mapping[str, str | None]
+    settings: SupportDesignSettings | MemberDesignSettings
+    assignments: Mapping[str, str | None] | None = None
+    conversion: LegacyDesignConversion | None = None
+    acknowledged_differences: tuple[ConversionDifference, ...] = ()
+    current_review_state: Mapping[str, Any] | None = None
+    paused_review_settings: MemberDesignSettings | None = None
+    paused_review_acknowledged: tuple[ConversionDifference, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -49,6 +58,8 @@ class PreparedSupportDesignEdit:
     project_results: ProjectResultModel
     changed: bool
     status_changes: tuple[str, ...] = ()
+    dxf_import_state: dict | None = None
+    update_dxf_state: bool = False
 
     @property
     def has_result_effects(self) -> bool:
@@ -82,8 +93,31 @@ class SupportDesignEditing:
     ) -> PreparedSupportDesignEdit:
         if support_design_baseline(data, results) != request.baseline:
             raise StaleSupportDesignEdit("專案或成果已變更，請重新開啟設計分區與型式。")
+        if request.conversion is not None and not data.uses_member_design and isinstance(request.settings, MemberDesignSettings):
+            from .design_conversion import prepare_project_conversion
+            return prepare_project_conversion(data, results, request)
         if data.support_design_settings is None:
             raise ValueError("此專案使用舊版設定模式；請建立新專案使用設計分區與型式。")
+        if isinstance(request.settings, MemberDesignSettings):
+            if not isinstance(data.support_design_settings, MemberDesignSettings):
+                raise ValueError("舊版設定須經明確的整理草稿轉換，不能直接切換模式。")
+            if request.assignments:
+                raise ValueError("新版歸屬必須使用設定內的帶種類構件引用。")
+            data.validate_support_design_settings()
+            if request.settings == data.support_design_settings:
+                return PreparedSupportDesignEdit(request.baseline, copy.deepcopy(data), copy.deepcopy(results), False)
+            previous_roles = {form.id: form.role for form in data.support_design_settings.forms}
+            if any(form.id in previous_roles and previous_roles[form.id] != form.role for form in request.settings.forms):
+                raise ValueError("型式種類固定，請另建不同種類的型式。")
+            from .member_design_projection import apply_design_projection
+            staged = copy.deepcopy(data)
+            apply_design_projection(staged, request.settings)
+            staged.validate_support_design_settings()
+            changed = _freeze(data.__dict__) != _freeze(staged.__dict__)
+            staged_results, statuses = self._prepare_results(data, staged, results) if changed else (copy.deepcopy(results), ())
+            return PreparedSupportDesignEdit(request.baseline, staged, staged_results, changed, statuses)
+        if isinstance(data.support_design_settings, MemberDesignSettings):
+            raise ValueError("新版設定不能降回舊版設定。")
         if not isinstance(request.settings, SupportDesignSettings):
             raise ValueError("設計分區設定必須先通過純驗證。")
         data.validate_support_design_settings()
@@ -91,14 +125,15 @@ class SupportDesignEditing:
         formal = [identifier for identifier in identifiers if identifier]
         if len(set(formal)) != len(formal):
             raise ValueError("正式支撐 ID 重複，無法安全指派設計分區。")
-        if set(request.assignments) - set(formal):
+        assignments = request.assignments or {}
+        if set(assignments) - set(formal):
             raise ValueError("設計分區指派包含不存在的正式支撐。")
         zones = {zone.id: zone for zone in request.settings.zones}
         staged = copy.deepcopy(data)
         staged.support_design_settings = request.settings
         for row, identifier in zip(staged.struts, identifiers):
             old_zone_id = resolve_design(data.support_design_settings, str(row.get("Zoning", "") or "")).zone_id
-            zone_id = request.assignments.get(identifier, old_zone_id)
+            zone_id = assignments.get(identifier, old_zone_id)
             if zone_id is not None and zone_id not in zones:
                 raise ValueError(f"分區仍被支撐 {identifier} 引用，請先改派或移出。")
             row["Zoning"] = zones[zone_id].name if zone_id is not None else ""

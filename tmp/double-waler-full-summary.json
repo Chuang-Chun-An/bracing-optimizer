@@ -1,0 +1,74 @@
+{
+  "full_run": {
+    "tests": 3279,
+    "failures": 5,
+    "errors": 8,
+    "skipped": 1,
+    "raw_failures": [
+      {
+        "test": "test_dxf_bim_block_recognition.Y05BraceCenterAuthorityRegressionTests.test_b8_rejects_local_160_width_and_uses_300_outer_envelope",
+        "status": "FAIL"
+      },
+      {
+        "test": "test_dxf_bim_block_recognition.Y05BraceSourceCharacterizationTests.test_characterization_separates_general_pure_and_connection_outcomes",
+        "status": "FAIL"
+      },
+      {
+        "test": "test_dxf_bim_block_recognition.Y05S19WalerConstrainedRegressionTests.test_actual_d4b_characterizes_local_pair_then_imports_whole_section",
+        "status": "FAIL"
+      },
+      {
+        "test": "test_dxf_waler_contact_face_recognition.Y29WalerOverlapRegressionTests.test_contact_face_state_is_review_only_and_project_row_is_unchanged",
+        "status": "FAIL"
+      },
+      {
+        "test": "test_interface_presentation.InterfacePresentationTests.test_global_waler_accepted_overwrite_opens_solver_dialog",
+        "status": "ERROR"
+      },
+      {
+        "test": "test_interface_presentation.InterfacePresentationTests.test_global_waler_declined_overwrite_stops_before_dialog_and_solver",
+        "status": "ERROR"
+      },
+      {
+        "test": "test_interface_presentation.InterfacePresentationTests.test_global_waler_filters_rc_before_inventory_and_overwrite_checks",
+        "status": "ERROR"
+      },
+      {
+        "test": "test_interface_presentation.InterfacePresentationTests.test_global_waler_passes_one_registered_snapshot_to_dialog",
+        "status": "ERROR"
+      },
+      {
+        "test": "test_interface_presentation.InterfacePresentationTests.test_global_waler_without_manual_edits_skips_overwrite_prompt",
+        "status": "ERROR"
+      },
+      {
+        "test": "test_interface_presentation.InterfacePresentationTests.test_single_waler_snapshot_is_registered_during_selection_and_reused",
+        "status": "ERROR"
+      },
+      {
+        "test": "test_interface_presentation.InterfacePresentationTests.test_waler_adoption_is_no_op_or_one_formal_mutation",
+        "status": "ERROR"
+      },
+      {
+        "test": "test_interface_presentation.InterfacePresentationTests.test_waler_confirmation_restages_before_stale_check",
+        "status": "ERROR"
+      },
+      {
+        "test": "test_support_jack_settings_gui.SupportJackSettingsGuiTests.test_keyboard_can_choose_quantity_and_tab_only_visits_visible_controls",
+        "status": "FAIL"
+      }
+    ]
+  },
+  "current_contract_reruns": {
+    "contact_module": 83,
+    "main_and_neighbor_pair_suites": 66
+  },
+  "unchanged_jack_ui_rerun": {
+    "tests": 20,
+    "passed": true
+  },
+  "unresolved_failures": 3,
+  "unresolved_failures_independent_disabled_double_baseline": true,
+  "new_unresolved_failures": 0,
+  "skipped_missing_fixture": 1
+}

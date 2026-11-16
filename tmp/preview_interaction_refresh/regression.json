@@ -1,0 +1,179 @@
+{
+  "modules": [
+    {
+      "module": "test_dxf_preview_interaction_refresh",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_dxf_preview_pan",
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_dxf_preview_pan_gui",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_dxf_preview_pan_prepared",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_dxf_preview_pan_invariants",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_dxf_preview_visibility",
+      "tests": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_dxf_preview_elevation_filter",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_dxf_preview_elevation_gui",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_dxf_review_layout",
+      "tests": 79,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_dxf_review_items",
+      "tests": 50,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_dxf_review_application",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_dxf_review_workflow",
+      "tests": 53,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_dxf_elevation_review_refresh",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_dxf_source_exclusion",
+      "tests": 81,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_double_support",
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_dxf_waler_split_gui",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_design_conversion_gui",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_member_design_settings_gui",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_support_design_entry_gui",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_support_design_settings_gui",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_dxf_module_boundaries",
+      "tests": 13,
+      "failures": 0,
+      "errors": 1,
+      "skipped": 0
+    },
+    {
+      "module": "test_application_domain_boundaries",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "test_presentation_module_boundaries",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "tests": 532,
+  "failures": 1,
+  "errors": 1,
+  "skipped": 0,
+  "issues": [
+    {
+      "test": "test_diagnostic_code_inventory_has_one_explicit_description_source (test_dxf_review_items.ReviewProjectionTests.test_diagnostic_code_inventory_has_one_explicit_description_source)",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_dxf_review_items.py\", line 353, in test_diagnostic_code_inventory_has_one_explicit_description_source\n    self.assertEqual(producer_codes, DXF_REVIEW_DIAGNOSTIC_CODES)\nAssertionError: {'WALER_LOOSE_SOURCE_AUTHORITY_UNRESOLVED[3417 chars]VED'} != frozenset({'CORNER_BRACE_INTERSECTION_FAI[3395 chars]ED'})\n"
+    },
+    {
+      "test": "test_repository_uses_owner_modules_instead_of_package_root (test_dxf_module_boundaries.DXFModuleBoundaryTests.test_repository_uses_owner_modules_instead_of_package_root)",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_dxf_module_boundaries.py\", line 134, in test_repository_uses_owner_modules_instead_of_package_root\n    tree = ast.parse(path.read_text(encoding=\"utf-8\"))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\ast.py\", line 52, in parse\n    return compile(source, filename, mode, flags,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<unknown>\", line 1\n    ﻿import logging,json\n    ^\nSyntaxError: invalid non-printable character U+FEFF\n"
+    }
+  ]
+}

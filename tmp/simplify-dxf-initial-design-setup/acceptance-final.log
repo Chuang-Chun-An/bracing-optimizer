@@ -1,0 +1,54 @@
+test_general_350_width_is_source_information_without_material_selection (tests.test_dxf_initial_design_gui.InitialDesignPresentationTests.test_general_350_width_is_source_information_without_material_selection) ... FAIL
+test_hatch_rc_is_source_information_while_design_material_stays_blank (tests.test_dxf_initial_design_gui.InitialDesignPresentationTests.test_hatch_rc_is_source_information_while_design_material_stays_blank) ... FAIL
+test_group_edit_refreshes_waler_brace_and_global_issues_and_clears_them (tests.test_dxf_elevation_review_refresh.ElevationReviewRefreshGuiTests.test_group_edit_refreshes_waler_brace_and_global_issues_and_clears_them) ... ok
+test_individual_edit_refreshes_selected_detail_and_global_issues (tests.test_dxf_elevation_review_refresh.ElevationReviewRefreshGuiTests.test_individual_edit_refreshes_selected_detail_and_global_issues) ... ok
+test_legacy_split_member_edit_refreshes_members_and_their_issue_tables (tests.test_dxf_elevation_review_refresh.ElevationSourceReviewRefreshGuiTests.test_legacy_split_member_edit_refreshes_members_and_their_issue_tables) ... ok
+test_bootstrap_is_gone_and_retry_never_adds_forms_or_zones (tests.test_dxf_initial_design_settings.InitialDesignLifecycleTests.test_bootstrap_is_gone_and_retry_never_adds_forms_or_zones) ... ok
+test_changed_source_state_requires_recovery_and_never_bootstraps (tests.test_dxf_initial_design_settings.InitialDesignLifecycleTests.test_changed_source_state_requires_recovery_and_never_bootstraps) ... ok
+test_exclusion_restore_and_protected_records_do_not_reinitialize (tests.test_dxf_initial_design_settings.InitialDesignLifecycleTests.test_exclusion_restore_and_protected_records_do_not_reinitialize) ... ok
+test_failure_at_each_private_stage_keeps_all_live_truth (tests.test_dxf_initial_design_settings.InitialDesignLifecycleTests.test_failure_at_each_private_stage_keeps_all_live_truth) ... ok
+test_old_paused_missing_values_are_not_new_sources (tests.test_dxf_initial_design_settings.InitialDesignLifecycleTests.test_old_paused_missing_values_are_not_new_sources) ... ok
+test_only_formal_topology_enters_pair_port (tests.test_dxf_initial_design_settings.InitialDesignLifecycleTests.test_only_formal_topology_enters_pair_port) ... ok
+test_policy_cache_miss_and_equivalent_new_cache_hit (tests.test_dxf_initial_design_settings.InitialDesignLifecycleTests.test_policy_cache_miss_and_equivalent_new_cache_hit) ... ok
+test_project_reserved_names_append_and_replace_keep_review_truth (tests.test_dxf_initial_design_settings.InitialDesignLifecycleTests.test_project_reserved_names_append_and_replace_keep_review_truth) ... ok
+test_stale_private_initialization_does_not_publish (tests.test_dxf_initial_design_settings.InitialDesignLifecycleTests.test_stale_private_initialization_does_not_publish) ... ok
+test_user_edit_and_clear_survive_live_recognition_and_disk_resume (tests.test_dxf_initial_design_settings.InitialDesignLifecycleTests.test_user_edit_and_clear_survive_live_recognition_and_disk_resume) ... ok
+test_secondary_uses_planar_side_but_has_no_cross_level_connection (tests.test_dxf_initial_design_settings.InitialDesignWorkflowTests.test_secondary_uses_planar_side_but_has_no_cross_level_connection) ... ok
+test_y1a_has_four_walers_fifteen_struts_and_one_normal_support_zone (tests.test_dxf_initial_design_settings.InitialDesignWorkflowTests.test_y1a_has_four_walers_fifteen_struts_and_one_normal_support_zone) ... ok
+test_all_role_settings_and_waler_only_zone_use_normal_contracts (tests.test_dxf_initial_design_settings.InitialSourcePolicyTests.test_all_role_settings_and_waler_only_zone_use_normal_contracts) ... ok
+test_normal_settings_have_empty_material_and_retain_existing_records (tests.test_dxf_initial_design_settings.InitialSourcePolicyTests.test_normal_settings_have_empty_material_and_retain_existing_records) ... ok
+test_only_exact_new_roots_have_values_and_known_handles_are_not_reused (tests.test_dxf_initial_design_settings.InitialSourcePolicyTests.test_only_exact_new_roots_have_values_and_known_handles_are_not_reused) ... ok
+test_protected_record_and_unavailable_subject_precede_bootstrap (tests.test_dxf_initial_design_settings.InitialSourcePolicyTests.test_protected_record_and_unavailable_subject_precede_bootstrap) ... ok
+test_source_material_width_and_provenance_survive_design_projection (tests.test_dxf_initial_design_settings.InitialSourcePolicyTests.test_source_material_width_and_provenance_survive_design_projection) ... ok
+test_cross_plane_conflict_and_absent_evidence_still_fail (tests.test_dxf_initial_design_settings.PlanarSideAuthorityTests.test_cross_plane_conflict_and_absent_evidence_still_fail) ... ok
+test_cross_plane_directions_do_not_change_formal_selected_topology (tests.test_dxf_initial_design_settings.PlanarSideAuthorityTests.test_cross_plane_directions_do_not_change_formal_selected_topology) ... ok
+test_cross_plane_query_keeps_original_finite_geometry_and_reversal_rules (tests.test_dxf_initial_design_settings.PlanarSideAuthorityTests.test_cross_plane_query_keeps_original_finite_geometry_and_reversal_rules) ... ok
+
+======================================================================
+FAIL: test_general_350_width_is_source_information_without_material_selection (tests.test_dxf_initial_design_gui.InitialDesignPresentationTests.test_general_350_width_is_source_information_without_material_selection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_initial_design_gui.py", line 69, in test_general_350_width_is_source_information_without_material_selection
+    self.inspect(two_level_source(self.path), '—', 350.)
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_initial_design_gui.py", line 47, in inspect
+    self.assertEqual(rows['材料規格'], '')
+AssertionError: '—' != ''
+- —
+
+
+======================================================================
+FAIL: test_hatch_rc_is_source_information_while_design_material_stays_blank (tests.test_dxf_initial_design_gui.InitialDesignPresentationTests.test_hatch_rc_is_source_information_while_design_material_stays_blank)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_initial_design_gui.py", line 66, in test_hatch_rc_is_source_information_while_design_material_stays_blank
+    self.inspect({'WALER':'waler', 'STRUT':'strut'}, 'RC', 800.)
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_initial_design_gui.py", line 47, in inspect
+    self.assertEqual(rows['材料規格'], '')
+AssertionError: '—' != ''
+- —
+
+
+----------------------------------------------------------------------
+Ran 25 tests in 178.221s
+
+FAILED (failures=2)

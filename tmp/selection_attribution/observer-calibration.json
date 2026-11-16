@@ -1,0 +1,36 @@
+{
+  "samples": [
+    {
+      "n": 5000,
+      "bare_ns": 621700,
+      "wrapped_ns": 24016600,
+      "extra_ns_per_call": 4678.98
+    },
+    {
+      "n": 5000,
+      "bare_ns": 989900,
+      "wrapped_ns": 24725400,
+      "extra_ns_per_call": 4747.1
+    },
+    {
+      "n": 5000,
+      "bare_ns": 740700,
+      "wrapped_ns": 32397600,
+      "extra_ns_per_call": 6331.38
+    },
+    {
+      "n": 5000,
+      "bare_ns": 718300,
+      "wrapped_ns": 25374100,
+      "extra_ns_per_call": 4931.16
+    },
+    {
+      "n": 5000,
+      "bare_ns": 682100,
+      "wrapped_ns": 25677000,
+      "extra_ns_per_call": 4998.98
+    }
+  ],
+  "median_extra_ns_per_call": 4931.16,
+  "note": "Pure Python empty function; bounds observer cost, not a correction factor for Tcl/Tk stages."
+}

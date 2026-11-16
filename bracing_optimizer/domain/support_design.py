@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
-from typing import Any
+from typing import Any, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .member_design import MemberDesignSettings
 
 
 def _text(value: Any, field: str, *, allow_empty: bool = False) -> str:
@@ -72,9 +75,12 @@ class SupportDesignSettings:
 
 
 def rename_support_form(
-    settings: SupportDesignSettings, old_id: str, new_id: str,
-) -> SupportDesignSettings:
+    settings: SupportDesignSettings | MemberDesignSettings, old_id: str, new_id: str,
+) -> SupportDesignSettings | MemberDesignSettings:
     """Rename one explicit form and all its references as one immutable value."""
+    from .member_design import MemberDesignSettings, rename_member_form
+    if isinstance(settings, MemberDesignSettings):
+        return rename_member_form(settings, old_id, new_id)
     old_id = _text(old_id, "原型式識別碼")
     new_id = _text(new_id, "型式識別碼")
     if not any(form.id == old_id for form in settings.forms):
@@ -88,8 +94,11 @@ def rename_support_form(
         zones=tuple(replace(zone, form_id=new_id) if zone.form_id == old_id else zone for zone in settings.zones))
 
 
-def settings_from_data(value: Any) -> SupportDesignSettings:
-    """Validate a present v1 block; only callers decide whether a block is absent."""
+def settings_from_data(value: Any) -> SupportDesignSettings | MemberDesignSettings:
+    """Validate a present block; only callers decide whether a block is absent."""
+    if isinstance(value, Mapping) and type(value.get("format_version")) is int and value["format_version"] == 2:
+        from .member_design import member_settings_from_data
+        return member_settings_from_data(value)
     data = _fields(value, {"format_version", "forms", "zones"}, "support_design_settings")
     if type(data["format_version"]) is not int or data["format_version"] != 1:
         raise ValueError("不支援的 support_design_settings format_version。")

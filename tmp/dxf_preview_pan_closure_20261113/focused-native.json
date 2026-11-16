@@ -1,0 +1,13 @@
+{
+  "modules": [
+    "test_dxf_preview_pan",
+    "test_dxf_preview_pan_gui",
+    "test_dxf_preview_pan_prepared",
+    "test_dxf_preview_pan_invariants"
+  ],
+  "run": 58,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "seconds": 15.40004969999427
+}

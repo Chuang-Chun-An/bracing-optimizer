@@ -1,3 +1,4 @@
+from tests.dxf_waler_fixtures import add_waler_face
 import copy
 import tempfile
 import unittest
@@ -777,6 +778,22 @@ class ReviewRecoveryPlannerTests(unittest.TestCase):
         self.assertIn("CANDIDATE_LAYER_UNSEEN", reasons)
         self.assertIn("SAVED_LAYER_MISSING", reasons)
 
+    def test_changed_content_manual_pair_is_inspection_only_even_same_handles(self):
+        state, candidate = self.compatible_fixture()
+        block = {"format_version": 1, "pairs": [{
+            "first_source_handles": ["OLD-S"], "second_source_handles": ["OTHER-S"]}]}
+        state["manual_double_support_pairs"] = block
+        captured = {}
+        result = self.planner(candidate, captured).plan("candidate.dxf", "NEW", state, "BASE")
+        self.assertEqual(result.status, ReviewRecoveryStatus.COMPATIBLE_RECOVERY_AVAILABLE, result)
+        self.assertNotIn("manual_double_support_pairs", captured["initial_state"])
+        recovered = result.plan.stage.copy_recovered_state()
+        self.assertNotIn("manual_double_support_pairs", recovered)
+        self.assertEqual(recovered["manual_double_support_pairs_requires_review"], block)
+        entries = [item for item in result.summary.entries if item.subject_kind == "manual_double_support_pair"]
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0].category, RecoveryCategory.REQUIRES_REVIEW)
+
     def test_invalid_coordinate_and_import_mode_use_safe_fallbacks(self):
         state, candidate = self.compatible_fixture()
         state["coordinate_system"] = {
@@ -1150,11 +1167,7 @@ class ReviewRecoveryIntegrationTests(unittest.TestCase):
         document.layers.add("WALER")
         document.layers.add("STRUT")
         model = document.modelspace()
-        model.add_line(
-            (0.0, 0.0),
-            (1000.0, 0.0),
-            dxfattribs={"layer": "WALER"},
-        )
+        add_waler_face(model, (0.0, 0.0), (1000.0, 0.0), offset=(0, -350), dxfattribs={'layer': 'WALER'})
         model.add_line(
             (500.0, 0.0),
             (500.0, 1000.0),

@@ -1,0 +1,77 @@
+{
+  "pairs": [
+    {
+      "before": {
+        "first_ms": 164.3522,
+        "press_drain_ms": 62.6601999392733,
+        "median_ms": 83.00919999999999,
+        "p95_ms": 90.89,
+        "max_ms": 92.587,
+        "release_ms": 164.6399999735877,
+        "ready_ms": 11884.473699959926,
+        "full": 0,
+        "release_full": 1
+      },
+      "after": {
+        "first_ms": 90.5008,
+        "press_drain_ms": 0.38730003871023655,
+        "median_ms": 75.7154,
+        "p95_ms": 82.0851,
+        "max_ms": 82.5481,
+        "release_ms": 126.4481000835076,
+        "ready_ms": 8009.728300035931,
+        "full": 0,
+        "release_full": 1
+      }
+    },
+    {
+      "before": {
+        "first_ms": 138.6298,
+        "press_drain_ms": 47.50649991910905,
+        "median_ms": 75.38655,
+        "p95_ms": 91.8185,
+        "max_ms": 121.7236,
+        "release_ms": 133.66120005957782,
+        "ready_ms": 8249.329499900341,
+        "full": 0,
+        "release_full": 1
+      },
+      "after": {
+        "first_ms": 93.5712,
+        "press_drain_ms": 0.3883000463247299,
+        "median_ms": 74.58255,
+        "p95_ms": 78.6261,
+        "max_ms": 84.0367,
+        "release_ms": 140.47919993754476,
+        "ready_ms": 7667.1113999327645,
+        "full": 0,
+        "release_full": 1
+      }
+    },
+    {
+      "before": {
+        "first_ms": 147.3644,
+        "press_drain_ms": 51.8694999627769,
+        "median_ms": 74.8814,
+        "p95_ms": 77.9962,
+        "max_ms": 84.9151,
+        "release_ms": 136.6879999404773,
+        "ready_ms": 8012.296200031415,
+        "full": 0,
+        "release_full": 1
+      },
+      "after": {
+        "first_ms": 95.6942,
+        "press_drain_ms": 0.7574999472126365,
+        "median_ms": 93.38624999999999,
+        "p95_ms": 126.8835,
+        "max_ms": 131.1883,
+        "release_ms": 158.95279997494072,
+        "ready_ms": 7630.977499997243,
+        "full": 0,
+        "release_full": 1
+      }
+    }
+  ],
+  "hashes_equal": true
+}

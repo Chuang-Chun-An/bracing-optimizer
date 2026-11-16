@@ -1,0 +1,9 @@
+test_elevation_facts_and_unavailable_sources_do_not_use_geometry_fallback (tests.test_dxf_unassigned_source_deduplication.UnassignedSourceDeduplicationTests.test_elevation_facts_and_unavailable_sources_do_not_use_geometry_fallback) ... ok
+test_exact_unassigned_formal_owner_can_reassemble_but_independent_sources_cannot (tests.test_dxf_unassigned_source_deduplication.UnassignedSourceDeduplicationTests.test_exact_unassigned_formal_owner_can_reassemble_but_independent_sources_cannot) ... ok
+test_source_preparation_does_not_supply_an_elevation_or_engineering_connection (tests.test_dxf_unassigned_source_deduplication.UnassignedSourceDeduplicationTests.test_source_preparation_does_not_supply_an_elevation_or_engineering_connection) ... ok
+test_legacy_source_pairs_survive_unset_pause_assignment_clear_and_resume (tests.test_dxf_unassigned_source_deduplication.Y1AUnassignedSourceTests.test_legacy_source_pairs_survive_unset_pause_assignment_clear_and_resume) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 85.173s
+
+OK

@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from dataclasses import replace
+from dataclasses import dataclass, replace
 import copy
+import json
 import math
 from pathlib import Path
 import re
@@ -43,6 +44,7 @@ from .geometry import (
 )
 from .layer_roles import WALER_USAGES, engineering_role
 from .elevation_context import ElevationContext
+from .corner_brace_end_plate_ownership import ownership_debug_summary
 from .models import (
     AuxiliaryComponent,
     Beam,
@@ -102,6 +104,34 @@ from .support_pairing import detect_double_support_candidates
 from .waler_contact_adjustment import initialize_waler_contact_review
 from .material_recognition import recognize_result_material_specs
 from .waler_contact_face import extract_waler_envelope_facts
+from .waler_loose_line_adapter import is_top_level_waler_line, route_loose_waler_lines
+from .waler_loose_line_recognition import waler_loose_policy_signature
+from .double_waler_adapter import has_reliable_single_authority, prepare_double_waler_group
+from .double_waler_models import DoubleWalerState
+from .double_waler_recognition import double_waler_policy_signature
+from .source_protection import SourceProtection, project_source_protection
+from .waler_block_line_suppression import (
+    AUTO_SUPPRESSED_BY_WALER_BLOCK_GEOMETRY,
+    WalerBlockRegion,
+    build_waler_block_region,
+)
+
+
+@dataclass(frozen=True)
+class _PreparedWalerBlock:
+    raw_candidate: _Candidate | None
+    candidate: _Candidate | None
+    candidate_messages: tuple[ValidationMessage, ...]
+    envelope_messages: tuple[ValidationMessage, ...]
+    double_candidates: tuple[_Candidate, ...] = ()
+    double_messages: tuple[ValidationMessage, ...] = ()
+
+
+@dataclass(frozen=True)
+class _PreparedWalerLayer:
+    groups: tuple[_GeometryGroup, ...]
+    debug: tuple[EntityDebugInfo, ...]
+    geometry: tuple[SourceGeometry, ...]
 
 
 def _lwpolyline_world_vertices(entity: Any) -> list[Point]:
@@ -306,8 +336,11 @@ class DXFImporter:
         material_specs: Sequence[Mapping[str, Any]] = (),
         excluded_sources: Sequence[ExcludedSource | Mapping[str, Any]] = (),
         elevation_context: ElevationContext | None = None,
+        source_protection: SourceProtection | None = None,
+        double_waler_state: DoubleWalerState | None = None,
     ) -> DXFImportResult:
         elevation_context = elevation_context or ElevationContext(fresh=True)
+        double_waler_state = double_waler_state or DoubleWalerState()
         tolerances = self.tolerances
         if endpoint_tolerance is not None:
             tolerances = replace(
@@ -398,6 +431,7 @@ class DXFImporter:
             for entity in self.entities_on_layer(layer):
                 waler_source_groups[str(entity.dxf.handle).strip().upper()] = group
         elevation_context = elevation_context.validate_source_groups(waler_source_groups)
+        loose_source_context = elevation_context
         waler_context = ()
         joist_context = JoistContextSnapshot()
         contextual_geometry_finalized = False
@@ -407,6 +441,19 @@ class DXFImporter:
         for excluded in normalized_exclusions:
             excluded_handles_by_role[excluded.role].update(excluded.source_handles)
 
+        # Only source references/presence are projected here, never elevations.
+        protection = (source_protection or SourceProtection()).union(project_source_protection(
+            identities=(*elevation_context.preserved_subjects,
+                        *(record.source_identity for record in elevation_context.records),
+                        *(identity for binding in elevation_context.source_bindings for identity in binding)),
+            handle_sets=tuple(source.source_handles for source in normalized_exclusions),
+        ))
+        prepared_layers, prepared_blocks, block_regions = self._prepare_waler_block_sources(
+            selected["waler"], layer_classification, tolerances,
+            protection=protection,
+            double_waler_state=double_waler_state,
+        )
+
         for role in engineering_roles:
             if role == "beam":
                 messages.extend(
@@ -414,6 +461,7 @@ class DXFImporter:
                         candidates_by_role,
                         tolerances,
                         elevation_context=elevation_context,
+                        double_waler_state=double_waler_state,
                     )
                 )
                 joist_context = self._build_joist_context(
@@ -453,13 +501,15 @@ class DXFImporter:
                     tuple[tuple[Point, Point], ...]
                 ] = []
                 hatch_boundary_subjects = []
-                groups = self._geometry_groups(
-                    role,
-                    layer,
-                    general_entities,
-                    debug,
-                    source_geometry,
-                )
+                if role == "waler":
+                    prepared = prepared_layers[layer]
+                    groups = list(prepared.groups)
+                    debug.extend(prepared.debug)
+                    source_geometry.extend(prepared.geometry)
+                else:
+                    groups = self._geometry_groups(
+                        role, layer, general_entities, debug, source_geometry,
+                    )
                 bound_evidence = tuple(group for group in groups
                     if elevation_context.bound_owner_is_excluded(role, group, excluded_identities))
                 if bound_evidence:
@@ -548,7 +598,10 @@ class DXFImporter:
                                 owners[0].elevation_sources += (key,) if key else ()
                         if group.root_entity_type == "LINE":
                             continue
-                        candidate, _ = _candidate_from_group(group, role, tolerances)
+                        if group.key in prepared_blocks:
+                            candidate = copy.deepcopy(prepared_blocks[group.key].raw_candidate)
+                        else:
+                            candidate, _ = _candidate_from_group(group, role, tolerances)
                         if candidate is not None and _length(candidate.start, candidate.end) >= tolerances.minimum_component_length_mm:
                             source_catalogue_candidates.setdefault(role, []).append(copy.deepcopy(candidate))
                     claimed_handles = {
@@ -568,6 +621,12 @@ class DXFImporter:
                                     "不再進入一般構件辨識。"
                                 ),
                             )
+
+                if role == "waler":
+                    groups = self._suppress_duplicate_block_lines(
+                        groups, layer_classification[layer], block_regions, protection,
+                        excluded_handles, debug, debug_start,
+                    )
 
                 beam_bim_scope = False
                 if role == "beam":
@@ -662,11 +721,79 @@ class DXFImporter:
                     if block_route.candidate is not None:
                         role_candidates.append(block_route.candidate)
 
+                loose_candidates: dict[str, _Candidate] = {}
+                resolved_loose_groups: list[_GeometryGroup] = []
+                if role == "waler":
+                    line_groups = [group for group in general_groups if is_top_level_waler_line(group)]
+                    # Complete contours retain their existing source authority;
+                    # the new rail gate still applies inside each proven scope.
+                    scopes: dict[str, str] = {}
+                    blocked: set[str] = set()
+                    double_loose_candidates: list[tuple[_GeometryGroup, _Candidate]] = []
+                    double_loose_messages: list[ValidationMessage] = []
+                    consumed_double_keys: set[str] = set()
+                    source_assemblies = self._merge_related_line_groups(
+                        line_groups, tolerances, elevation_context=elevation_context,
+                    )
+                    for assembled in source_assemblies:
+                        if not assembled.constituent_groups:
+                            continue
+                        facts = extract_waler_envelope_facts(
+                            tuple(segment for primitive in assembled.primitives for segment in primitive.segments()),
+                            tolerances, source_handles=tuple(sorted(assembled.handles)), component_key=assembled.key,
+                        )
+                        keys = {member.key for member in assembled.constituent_groups}
+                        single, _single_messages = _candidate_from_group(assembled, "waler", tolerances)
+                        if single is not None:
+                            _characterize_waler_candidate_envelope(single, assembled, tolerances)
+                        double = prepare_double_waler_group(
+                            assembled, tolerances, layer_classification[layer],
+                            protected=protection.protects(assembled.handles) or assembled.elevation_assembly_unresolved,
+                            reliable_single=has_reliable_single_authority(single),
+                            known_members=(() if protection.unresolved else double_waler_state.members),
+                        )
+                        if double.candidates:
+                            consumed_double_keys.update(keys)
+                            double_loose_messages.extend(double.messages)
+                            for child in double.candidates:
+                                double_loose_candidates.append((
+                                    replace(assembled, key=child.split_subject.identity), child,
+                                ))
+                            continue
+                        if assembled.elevation_assembly_unresolved or facts.status.value == "ambiguous":
+                            blocked.update(keys)
+                        elif any(fact.has_physical_envelope for fact in facts.facts):
+                            scopes.update((key, assembled.key) for key in keys)
+                    route = route_loose_waler_lines(
+                        [group for group in line_groups if group.key not in consumed_double_keys],
+                        tolerances, elevation_context, layer_classification[layer],
+                        intrinsic_scopes=scopes, blocked_keys=frozenset(blocked),
+                    )
+                    route = replace(route, candidates=(*double_loose_candidates, *route.candidates),
+                                    messages=(*double_loose_messages, *route.messages))
+                    messages.extend(route.messages)
+                    assigned_handles = {handle for _group, candidate in route.candidates for handle in candidate.handles}
+                    for assembled in source_assemblies:
+                        if assembled.constituent_groups and not assigned_handles.intersection(assembled.handles):
+                            for code in ("WALER_LOOSE_TOPOLOGY_GATE_FAILED", "WALER_RECOGNITION_FAILED",
+                                         "WALER_ENGINEERING_LINE_FAILED"):
+                                messages.append(ValidationMessage(
+                                    "error", code, "此完整 LINE 來源未通過散線外緣資格，不能沿用舊中心線 fallback。",
+                                    "waler", tuple(sorted(assembled.handles)),
+                                ))
+                    for index in range(debug_start, len(debug)):
+                        item = debug[index]
+                        if item.handle in route.debug_details:
+                            debug[index] = replace(item, detail=route.debug_details[item.handle])
+                    general_groups = [group for group in general_groups if not is_top_level_waler_line(group)]
+                    resolved_loose_groups = [group for group, _candidate in route.candidates]
+                    loose_candidates = {group.key: candidate for group, candidate in route.candidates}
                 groups = self._merge_related_line_groups(
                     general_groups,
                     tolerances,
                     elevation_context=elevation_context if role != "column" else None,
                 )
+                groups.extend(resolved_loose_groups)
                 for group in groups:
                     if role == "corner_brace":
                         brace_occluding_lines = tuple(
@@ -688,17 +815,34 @@ class DXFImporter:
                             )
                         )
                         messages.extend(corner_messages)
+                        if corner_candidates:
+                            ownership = corner_candidates[0].corner_brace_end_plate_ownership
+                            if ownership is not None:
+                                debug.append(EntityDebugInfo(
+                                    role, group.layer, group.root_entity_type,
+                                    group.root_handle or "|".join(sorted(group.handles)),
+                                    "end_plate_ownership", "info",
+                                    detail=ownership_debug_summary(ownership),
+                                ))
                         role_candidates.extend(corner_candidates)
                         # CornerBrace has a dedicated material/topology path.
                         # A rejected exact source must remain unresolved; the
                         # generic member recognizer would otherwise create a
                         # guessed formal CornerBrace from the same geometry.
                         continue
-                    candidate, candidate_messages = _candidate_from_group(
-                        group,
-                        role,
-                        tolerances,
-                    )
+                    prepared_block = prepared_blocks.get(group.key) if role == "waler" else None
+                    if (prepared_block is not None and prepared_block.double_candidates
+                            and not group.elevation_assembly_unresolved):
+                        role_candidates.extend(copy.deepcopy(prepared_block.double_candidates))
+                        messages.extend(prepared_block.double_messages)
+                        continue
+                    if group.key in loose_candidates:
+                        candidate, candidate_messages = loose_candidates[group.key], ()
+                    elif prepared_block is not None:
+                        candidate = prepared_block.candidate
+                        candidate_messages = prepared_block.candidate_messages
+                    else:
+                        candidate, candidate_messages = _candidate_from_group(group, role, tolerances)
                     if group.elevation_assembly_unresolved:
                         candidate = None
                     source_candidates = []
@@ -775,11 +919,8 @@ class DXFImporter:
                         continue
                     if role == "waler":
                         messages.extend(
-                            _characterize_waler_candidate_envelope(
-                                candidate,
-                                group,
-                                tolerances,
-                            )
+                            prepared_block.envelope_messages if prepared_block is not None else
+                            _characterize_waler_candidate_envelope(candidate, group, tolerances)
                         )
                     component_length = (
                         sum(
@@ -815,10 +956,11 @@ class DXFImporter:
                         )
                         continue
                     role_candidates.append(candidate)
-            # All earlier source consolidation is layer/root-local: HATCH
+            # Other source consolidation remains layer/root-local: HATCH
             # evidence suppression, connected LINE merge, outline/rail selection
             # and envelope recovery therefore cannot cross a usage group.
-            # The role-wide dedup is the only cross-layer destructive step.
+            # Only raw duplicate block LINE suppression above has a narrow
+            # same-usage cross-layer exception; independent sources are protected.
             deduplicated = []
             source_catalogue_candidates.setdefault(role, []).extend(copy.deepcopy(role_candidates))
             scopes = (
@@ -887,6 +1029,7 @@ class DXFImporter:
                     candidates_by_role,
                     tolerances,
                     elevation_context=elevation_context,
+                    double_waler_state=double_waler_state,
                 )
             )
         # Keep the existing materialization lifecycle and each group's order.
@@ -959,7 +1102,10 @@ class DXFImporter:
         waler_id_by_source = {
             tuple(sorted(waler.source_handles)): waler.id
             for waler in walers
+            if sum(member.source_handles == waler.source_handles for member in walers) == 1
         }
+        from .waler_identity import waler_subject_identity
+        waler_id_by_subject = {waler_subject_identity(waler): waler.id for waler in walers}
         committed_connections: dict[str, tuple[str, str]] = {}
         blocked_connection_members: set[str] = set()
         for role, members in (("strut", struts), ("brace", braces)):
@@ -969,9 +1115,14 @@ class DXFImporter:
                     for terminal_name, identity, _relation_kind
                     in candidate.waler_terminal_source_handles
                 }
+                terminal_subjects = dict(candidate.waler_terminal_subjects)
                 connection = (
-                    waler_id_by_source.get(terminal_identities.get("start", ()), ""),
-                    waler_id_by_source.get(terminal_identities.get("end", ()), ""),
+                    (waler_id_by_subject.get(terminal_subjects["start"].identity, "")
+                     if terminal_subjects.get("start") is not None else
+                     waler_id_by_source.get(terminal_identities.get("start", ()), "")),
+                    (waler_id_by_subject.get(terminal_subjects["end"].identity, "")
+                     if terminal_subjects.get("end") is not None else
+                     waler_id_by_source.get(terminal_identities.get("end", ()), "")),
                 )
                 committed_connections[member.id] = connection
                 if candidate.waler_terminal_blocked:
@@ -1022,6 +1173,7 @@ class DXFImporter:
             debug,
             (*walers, *struts, *braces, *columns, *beams, *corner_braces),
         )
+        from .waler_contact_face import WALER_CONTACT_GEOMETRY_POLICY
         world_result = DXFImportResult(
             str(self.file_path.resolve()),
             self.layer_names,
@@ -1053,7 +1205,15 @@ class DXFImporter:
             source_member_catalogue=self._make_source_catalogue(source_catalogue_candidates),
             source_elevation_bindings=tuple(sorted(source_elevation_bindings.items())),
             elevation_context=elevation_context,
+            waler_contact_geometry_policy=WALER_CONTACT_GEOMETRY_POLICY,
             auxiliary_geometry_policy=auxiliary_geometry_policy(tolerances),
+            waler_loose_geometry_policy=waler_loose_policy_signature(),
+            waler_loose_source_context=loose_source_context,
+            waler_loose_geometry_tolerances=tolerances,
+            double_waler_state=double_waler_state.with_members(tuple(
+                member.double_waler for member in walers if member.double_waler is not None)),
+            double_waler_geometry_policy=double_waler_policy_signature(),
+            double_waler_geometry_tolerances=self.tolerances,
         )
         world_result = recognize_result_material_specs(
             world_result,
@@ -1062,6 +1222,8 @@ class DXFImporter:
         )
         world_result = build_candidate_points(world_result, tolerances)
         world_result = initialize_waler_contact_review(world_result, tolerances)
+        from .candidate_points import rebuild_component_associations
+        world_result = rebuild_component_associations(world_result, tolerances)
         return apply_coordinate_system(
             world_result,
             coordinate_system or CoordinateSystem(),
@@ -1310,6 +1472,95 @@ class DXFImporter:
                 "unique" if outcome.source_width > 0.0 else "unknown"
             ),
         )
+
+    def _prepare_waler_block_sources(
+        self, layers: Sequence[str], classification: Mapping[str, str],
+        tolerances: GeometryTolerances,
+        *, protection: SourceProtection = SourceProtection(),
+        double_waler_state: DoubleWalerState = DoubleWalerState(),
+    ) -> tuple[dict[str, _PreparedWalerLayer], dict[str, _PreparedWalerBlock],
+               tuple[tuple[str, WalerBlockRegion], ...]]:
+        """Prepare each root once, before loose LINE grouping or exclusion.
+
+        A raw candidate copy preserves the existing HATCH source-catalogue path;
+        formal candidates consume the characterized copy.  Neither regions nor
+        geometry preparation depend on member/elevation/material decisions.
+        """
+        prepared_layers = {}
+        blocks = {}
+        regions = []
+        for layer in layers:
+            debug: list[EntityDebugInfo] = []
+            geometry: list[SourceGeometry] = []
+            groups = self._geometry_groups(
+                "waler", layer, tuple(entity for entity in self.entities_on_layer(layer)
+                                      if entity.dxftype() != "HATCH"), debug, geometry,
+            )
+            prepared_layers[layer] = _PreparedWalerLayer(tuple(groups), tuple(debug), tuple(geometry))
+            for group in groups:
+                if group.root_entity_type != "INSERT":
+                    continue
+                raw, candidate_messages = _candidate_from_group(group, "waler", tolerances)
+                candidate = copy.deepcopy(raw)
+                envelope_messages = (_characterize_waler_candidate_envelope(candidate, group, tolerances)
+                                     if candidate is not None else ())
+                double = prepare_double_waler_group(
+                    group, tolerances, classification[layer],
+                    protected=protection.protects(group.handles),
+                    reliable_single=has_reliable_single_authority(candidate),
+                    known_members=(() if protection.unresolved else double_waler_state.members),
+                )
+                blocks[group.key] = _PreparedWalerBlock(
+                    raw, candidate, tuple(candidate_messages), tuple(envelope_messages),
+                    double.candidates, double.messages,
+                )
+                if candidate is not None:
+                    region = build_waler_block_region(candidate.waler_envelope_facts, tuple(
+                        segment for primitive in group.primitives for segment in primitive.segments()))
+                    if region is not None:
+                        regions.append((classification[layer], region))
+        return prepared_layers, blocks, tuple(sorted(regions, key=lambda item: (item[0], item[1].component_key)))
+
+    @staticmethod
+    def _suppress_duplicate_block_lines(
+        groups: Sequence[_GeometryGroup], usage: str,
+        regions: Sequence[tuple[str, WalerBlockRegion]], protection: SourceProtection,
+        excluded_handles: set[str], debug: list[EntityDebugInfo], debug_start: int,
+    ) -> list[_GeometryGroup]:
+        retained = []
+        suppressed = {}
+        for group in groups:
+            if (group.root_entity_type != "LINE" or protection.protects(group.handles)
+                    or len(group.primitives) != 1):
+                retained.append(group)
+                continue
+            segments = group.primitives[0].segments()
+            matches = []
+            if len(segments) == 1:
+                for source_usage, region in regions:
+                    if source_usage != usage:
+                        continue
+                    for boundary in region.matching_boundaries(segments[0]):
+                        matches.append({
+                            "matched_root": list(region.source_handles),
+                            "matched_boundary": region.boundary_identity(boundary),
+                            "root_excluded": bool(set(region.source_handles) & excluded_handles),
+                            "containment": True, "geometry_equivalence": True,
+                        })
+            if not matches:
+                retained.append(group)
+                continue
+            for handle in group.handles:
+                suppressed[handle] = matches
+        for index in range(debug_start, len(debug)):
+            item = debug[index]
+            if item.handle in suppressed and item.status == "read":
+                debug[index] = replace(item, status="boundary_evidence", severity="info", detail=(
+                    f"{AUTO_SUPPRESSED_BY_WALER_BLOCK_GEOMETRY}; source_usage={usage}; "
+                    "reason=geometry-equivalent duplicate of block source geometry; "
+                    + json.dumps(suppressed[item.handle], ensure_ascii=False, sort_keys=True)
+                ))
+        return retained
 
     def _geometry_groups(
         self,
@@ -1668,6 +1919,11 @@ class DXFImporter:
                 count = len(source_candidates)
                 if count <= 1:
                     continue
+                if (role == "waler" and count == 2
+                        and all(candidate.double_waler is not None for candidate in source_candidates)
+                        and len({candidate.double_waler.assembly_key for candidate in source_candidates}) == 1
+                        and {candidate.double_waler.slot for candidate in source_candidates} == {0, 1}):
+                    continue
                 if role == "corner_brace" and all(
                     candidate.recognition_method
                     in {
@@ -1799,7 +2055,10 @@ class DXFImporter:
             material_spec=candidate.material_spec,
             material_spec_source=candidate.material_spec_source,
             contact_face_state=candidate.waler_contact_face_state,
+            engineering_line_authority=candidate.waler_engineering_line_authority,
             source_width_state=candidate.waler_source_width_state,
+            split_subject=candidate.split_subject,
+            double_waler=candidate.double_waler,
         )
 
     @staticmethod
@@ -2039,6 +2298,17 @@ Y05_LAYER_MAPPING = {
     "S-COLS": "中間柱",
 }
 
+Y05_THIRD_FLOOR_LAYER_MAPPING = {
+    "S-COLS": "中間柱",
+    "S-BEAM": "角撐",
+    "S-GRID": "輔助線",
+    "S-GRID-IDEN": "輔助線",
+    "支撐": "支撐",
+    "圍令": "圍令（第一層）",
+    "角撐": "角撐",
+    "托梁": "托梁",
+}
+
 # Backwards-compatible name for the original Y1A defaults.  The import dialog
 # uses default_layer_mapping_for_file() so these defaults never leak to an
 # unrelated DXF merely because it contains the same layer name.
@@ -2049,6 +2319,7 @@ LAYER_MAPPING_BY_FILENAME = {
     "y29_test.dxf": Y29_LAYER_MAPPING,
     "y29第一層.dxf": Y29_FIRST_FLOOR_LAYER_MAPPING,
     "670-co-y05-fw-圖紙 - 005 - y05站 安全支撐系統 第一層支撐平面圖.dxf": Y05_LAYER_MAPPING,
+    "y05第三層支撐平面圖.dxf": Y05_THIRD_FLOOR_LAYER_MAPPING,
 }
 
 LAYER_MAPPING_BY_PROJECT_CODE = {

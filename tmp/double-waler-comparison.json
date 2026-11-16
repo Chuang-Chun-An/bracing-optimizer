@@ -1,0 +1,313 @@
+{
+  "Y29_test.dxf": {
+    "fingerprint_unchanged": true,
+    "engineering_records_unchanged": true
+  },
+  "y29第一層.dxf": {
+    "fingerprint_unchanged": true,
+    "engineering_records_unchanged": true
+  },
+  "Y1A擋土支撐簡化版.dxf": {
+    "fingerprint_unchanged": true,
+    "engineering_records_unchanged": true
+  },
+  "670-CO-Y05-FW-圖紙 - 005 - Y05站 安全支撐系統 第一層支撐平面圖.dxf": {
+    "fingerprint_unchanged": true,
+    "engineering_records_unchanged": true
+  },
+  "Y05第三層支撐平面圖.dxf": {
+    "fingerprint_unchanged": true,
+    "decomposed_roots": [
+      "1272",
+      "12E6"
+    ],
+    "waler_count": [
+      8,
+      10
+    ],
+    "unchanged_other_walers": 6,
+    "unchanged_other_struts": 6,
+    "affected_strut_sources": {
+      "1507": [
+        "beam_positions",
+        "column_positions",
+        "end",
+        "from_brace_to_waler_end_len",
+        "from_brace_to_waler_start_len",
+        "from_waler",
+        "local_end",
+        "local_start",
+        "start",
+        "terminal_topology",
+        "to_brace_to_waler_end_len",
+        "to_brace_to_waler_start_len",
+        "to_waler",
+        "world_end",
+        "world_start"
+      ],
+      "1508": [
+        "beam_positions",
+        "column_positions",
+        "end",
+        "from_brace_to_waler_end_len",
+        "from_brace_to_waler_start_len",
+        "from_waler",
+        "local_end",
+        "local_start",
+        "start",
+        "terminal_topology",
+        "to_brace_to_waler_end_len",
+        "to_brace_to_waler_start_len",
+        "to_waler",
+        "world_end",
+        "world_start"
+      ],
+      "1509": [
+        "beam_positions",
+        "column_positions",
+        "end",
+        "from_brace_to_waler_end_len",
+        "from_brace_to_waler_start_len",
+        "from_waler",
+        "local_end",
+        "local_start",
+        "start",
+        "terminal_topology",
+        "to_brace_to_waler_end_len",
+        "to_brace_to_waler_start_len",
+        "to_waler",
+        "world_end",
+        "world_start"
+      ],
+      "150A": [
+        "beam_positions",
+        "column_positions",
+        "end",
+        "from_brace_to_waler_end_len",
+        "from_brace_to_waler_start_len",
+        "from_waler",
+        "local_end",
+        "local_start",
+        "start",
+        "terminal_topology",
+        "to_brace_to_waler_end_len",
+        "to_brace_to_waler_start_len",
+        "to_waler",
+        "world_end",
+        "world_start"
+      ],
+      "150B": [
+        "beam_positions",
+        "column_positions",
+        "end",
+        "from_brace_to_waler_end_len",
+        "from_brace_to_waler_start_len",
+        "from_waler",
+        "local_end",
+        "local_start",
+        "start",
+        "terminal_topology",
+        "to_brace_to_waler_end_len",
+        "to_brace_to_waler_start_len",
+        "to_waler",
+        "world_end",
+        "world_start"
+      ],
+      "150C": [
+        "beam_positions",
+        "column_positions",
+        "end",
+        "from_brace_to_waler_end_len",
+        "from_brace_to_waler_start_len",
+        "from_waler",
+        "local_end",
+        "local_start",
+        "start",
+        "terminal_topology",
+        "to_brace_to_waler_end_len",
+        "to_brace_to_waler_start_len",
+        "to_waler",
+        "world_end",
+        "world_start"
+      ],
+      "150D": [
+        "beam_positions",
+        "column_positions",
+        "end",
+        "from_brace_to_waler_end_len",
+        "from_brace_to_waler_start_len",
+        "from_waler",
+        "local_end",
+        "local_start",
+        "start",
+        "terminal_topology",
+        "to_brace_to_waler_end_len",
+        "to_brace_to_waler_start_len",
+        "to_waler",
+        "world_end",
+        "world_start"
+      ],
+      "150E": [
+        "beam_positions",
+        "column_positions",
+        "end",
+        "from_brace_to_waler_end_len",
+        "from_brace_to_waler_start_len",
+        "from_waler",
+        "local_end",
+        "local_start",
+        "start",
+        "terminal_topology",
+        "to_brace_to_waler_end_len",
+        "to_brace_to_waler_start_len",
+        "to_waler",
+        "world_end",
+        "world_start"
+      ],
+      "150F": [
+        "beam_positions",
+        "column_positions",
+        "end",
+        "from_brace_to_waler_end_len",
+        "from_brace_to_waler_start_len",
+        "from_waler",
+        "local_end",
+        "local_start",
+        "start",
+        "terminal_topology",
+        "to_brace_to_waler_end_len",
+        "to_brace_to_waler_start_len",
+        "to_waler",
+        "world_end",
+        "world_start"
+      ],
+      "1510": [
+        "beam_positions",
+        "column_positions",
+        "end",
+        "from_brace_to_waler_end_len",
+        "from_brace_to_waler_start_len",
+        "from_waler",
+        "local_end",
+        "local_start",
+        "start",
+        "terminal_topology",
+        "to_brace_to_waler_end_len",
+        "to_brace_to_waler_start_len",
+        "to_waler",
+        "world_end",
+        "world_start"
+      ],
+      "1511": [
+        "beam_positions",
+        "column_positions",
+        "end",
+        "from_brace_to_waler_end_len",
+        "from_brace_to_waler_start_len",
+        "from_waler",
+        "local_end",
+        "local_start",
+        "start",
+        "terminal_topology",
+        "to_brace_to_waler_end_len",
+        "to_brace_to_waler_start_len",
+        "to_waler",
+        "world_end",
+        "world_start"
+      ],
+      "1512": [
+        "beam_positions",
+        "column_positions",
+        "end",
+        "from_brace_to_waler_end_len",
+        "from_brace_to_waler_start_len",
+        "from_waler",
+        "local_end",
+        "local_start",
+        "start",
+        "terminal_topology",
+        "to_brace_to_waler_end_len",
+        "to_brace_to_waler_start_len",
+        "to_waler",
+        "world_end",
+        "world_start"
+      ],
+      "1513": [
+        "beam_positions",
+        "column_positions",
+        "end",
+        "from_brace_to_waler_end_len",
+        "from_brace_to_waler_start_len",
+        "from_waler",
+        "local_end",
+        "local_start",
+        "start",
+        "terminal_topology",
+        "to_brace_to_waler_end_len",
+        "to_brace_to_waler_start_len",
+        "to_waler",
+        "world_end",
+        "world_start"
+      ],
+      "1514": [
+        "beam_positions",
+        "column_positions",
+        "end",
+        "from_brace_to_waler_end_len",
+        "from_brace_to_waler_start_len",
+        "from_waler",
+        "local_end",
+        "local_start",
+        "start",
+        "terminal_topology",
+        "to_brace_to_waler_end_len",
+        "to_brace_to_waler_start_len",
+        "to_waler",
+        "world_end",
+        "world_start"
+      ],
+      "1515": [
+        "beam_positions",
+        "column_positions",
+        "end",
+        "from_brace_to_waler_end_len",
+        "from_brace_to_waler_start_len",
+        "from_waler",
+        "local_end",
+        "local_start",
+        "start",
+        "terminal_topology",
+        "to_brace_to_waler_end_len",
+        "to_brace_to_waler_start_len",
+        "to_waler",
+        "world_end",
+        "world_start"
+      ]
+    },
+    "unrelated_source_facts_unchanged": true,
+    "other_diagnostics_unchanged_after_display_id_normalization": true,
+    "diagnostic_count_changes": {
+      "DOUBLE_WALER_RECOGNIZED": [
+        0,
+        2
+      ],
+      "WALER_ENVELOPE_AMBIGUOUS": [
+        2,
+        0
+      ],
+      "CORNER_BRACE_RELATIONSHIP_UNRESOLVED": [
+        182,
+        122
+      ],
+      "WALER_CONTACT_FACE_UNRESOLVED": [
+        32,
+        2
+      ],
+      "AMBIGUOUS_INNER_LINE": [
+        2,
+        0
+      ]
+    },
+    "remaining_unresolved_corner_relationships": 122
+  }
+}

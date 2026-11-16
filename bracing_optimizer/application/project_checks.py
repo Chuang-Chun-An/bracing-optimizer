@@ -14,6 +14,7 @@ class ProjectCheckReport:
     preparation: tuple[ScopedReadinessIssue, ...]
     waler_ids: tuple[str, ...]
     supports: tuple[tuple[str, str, str], ...]
+    waler_zones: tuple[tuple[str, tuple[str, ...]], ...] = ()
 
     @property
     def basic_valid(self) -> bool:
@@ -27,6 +28,8 @@ class ProjectCheckReport:
         members: tuple[str, ...] = ()
         if operation == CalculationOperation.GLOBAL_WALER:
             members = self.waler_ids
+        elif operation == CalculationOperation.WALER_ZONE:
+            members = next((ids for zone_id, ids in self.waler_zones if zone_id == target), ())
         elif operation == CalculationOperation.SINGLE_WALER:
             members = (target,) if target in self.waler_ids else ()
         elif operation == CalculationOperation.SUPPORT_ZONE:
@@ -51,10 +54,14 @@ def check_project(data: ProjectDataModel, *,
                   readiness: ProjectSolverReadiness | None = None) -> ProjectCheckReport:
     basic = (validator or ProjectDataValidator()).validate(data)
     preparation = (readiness or ProjectSolverReadiness()).scoped_check(data, basic_checked=True) if basic.valid else ()
+    from .waler_solve_scope import waler_scope_choices
+    scopes = waler_scope_choices(data) if basic.valid else ()
     return ProjectCheckReport(
         basic, preparation,
         tuple(str(row.get("WalerID", "")).strip() for row in data.walers
               if not is_rc_waler_material(row.get("material_spec", ""))),
         tuple((str(row.get("StrutID", "")).strip(), str(row.get("Zoning", "") or "").strip(),
                str(row.get("SharedLayoutGroup", "") or "").strip()) for row in data.struts),
+        tuple((scope.zone_id, scope.eligible_ids + tuple(identifier for identifier, _ in scope.issues))
+              for scope in scopes),
     )

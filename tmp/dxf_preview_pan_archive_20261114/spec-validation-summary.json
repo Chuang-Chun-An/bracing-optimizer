@@ -1,0 +1,11 @@
+{
+  "command": "openspec validate --specs --strict --no-interactive --json",
+  "exit_code": 0,
+  "items": 72,
+  "passed": 72,
+  "failed": 0,
+  "delta_main_purpose_equal": true,
+  "delta_main_requirements_equal": true,
+  "requirements": 6,
+  "scenarios": 21
+}

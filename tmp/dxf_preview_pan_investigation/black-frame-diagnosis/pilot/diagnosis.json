@@ -1,0 +1,4402 @@
+{
+  "pid": 15384,
+  "python": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+  "tk": "8.6.13",
+  "scaling": 1.334646962233169,
+  "rows": [
+    {
+      "scenario": "fresh_covered",
+      "barrier": "none",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 19073420,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748741669423100,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748741670654700,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748741679125200,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748741752757200,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 25.15,
+      "flush_and_second_read_ms": 0.5125,
+      "same_raw_bytes": true,
+      "expected_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "after_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          0,
+          231
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          231
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "fresh_covered",
+      "barrier": "none",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 19138956,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748741777183000,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748741781409500,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748741788652400,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748741878386400,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 37.7083,
+      "flush_and_second_read_ms": 1.3265,
+      "same_raw_bytes": true,
+      "expected_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "after_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "fresh_covered",
+      "barrier": "none",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 19204492,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748741889546500,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748741890456700,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748741892187000,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748742005202800,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 37.0686,
+      "flush_and_second_read_ms": 1.584,
+      "same_raw_bytes": true,
+      "expected_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "after_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          0,
+          233
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          233
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "fresh_covered",
+      "barrier": "source_gdi",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 19270028,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748742022437600,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748742023561300,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748742024781300,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748742105966800,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 8.327,
+      "flush_and_second_read_ms": 0.3645,
+      "same_raw_bytes": true,
+      "expected_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "fresh_covered",
+      "barrier": "source_gdi",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 19335564,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748742128682700,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748742130380300,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748742131737100,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748742185744600,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 18.2296,
+      "flush_and_second_read_ms": 0.4056,
+      "same_raw_bytes": true,
+      "expected_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "after_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "fresh_covered",
+      "barrier": "source_gdi",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 19401100,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748742204991400,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748742205758700,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748742207349300,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748742252100400,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 10.6487,
+      "flush_and_second_read_ms": 0.3884,
+      "same_raw_bytes": true,
+      "expected_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "fresh_covered",
+      "barrier": "source_gdi_dwm",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 19466636,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748742269618900,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748742270924900,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748742272167000,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748742334600800,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 21.0927,
+      "flush_and_second_read_ms": 0.3936,
+      "same_raw_bytes": true,
+      "expected_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "after_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          0,
+          231
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          231
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "fresh_covered",
+      "barrier": "source_gdi_dwm",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 19532172,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748742352505400,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748742353524200,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748742354826500,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748742417991400,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 21.9851,
+      "flush_and_second_read_ms": 0.4605,
+      "same_raw_bytes": true,
+      "expected_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "after_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "fresh_covered",
+      "barrier": "source_gdi_dwm",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 19597708,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748742435859400,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748742436963800,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748742438716800,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748742499724500,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 21.5937,
+      "flush_and_second_read_ms": 0.3824,
+      "same_raw_bytes": true,
+      "expected_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "after_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          0,
+          233
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          233
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "warm_move_offscreen",
+      "barrier": "none",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 19663244,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748742521196900,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748742522022700,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748742523094600,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748742585995100,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 8.9206,
+      "flush_and_second_read_ms": 0.4799,
+      "same_raw_bytes": true,
+      "expected_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "warm_move_offscreen",
+      "barrier": "none",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 19728780,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748742606909700,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748742607992400,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748742609868600,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748742671390400,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 13.3563,
+      "flush_and_second_read_ms": 0.5088,
+      "same_raw_bytes": true,
+      "expected_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "after_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "warm_move_offscreen",
+      "barrier": "none",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 19794316,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748742692773100,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748742693874900,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748742697368400,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748742767556800,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 25.7431,
+      "flush_and_second_read_ms": 1.1553,
+      "same_raw_bytes": true,
+      "expected_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "after_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          0,
+          233
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          233
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "warm_move_offscreen",
+      "barrier": "source_gdi",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 19859852,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748742786481300,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748742787436600,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748742788777200,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748742847509000,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 8.4043,
+      "flush_and_second_read_ms": 0.3958,
+      "same_raw_bytes": true,
+      "expected_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "warm_move_offscreen",
+      "barrier": "source_gdi",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 19925388,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748742866413900,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748742867533900,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748742869100100,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748742932700400,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 20.3702,
+      "flush_and_second_read_ms": 1.0005,
+      "same_raw_bytes": true,
+      "expected_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "after_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "warm_move_offscreen",
+      "barrier": "source_gdi",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 19990924,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748742951701000,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748742952692400,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748742954004200,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748743000381500,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 10.695,
+      "flush_and_second_read_ms": 0.4066,
+      "same_raw_bytes": true,
+      "expected_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "after_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          0,
+          233
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          233
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "warm_move_offscreen",
+      "barrier": "source_gdi_dwm",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 20056460,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748743019191200,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748743020482100,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748743021702200,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748743088313700,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 23.6874,
+      "flush_and_second_read_ms": 0.5324,
+      "same_raw_bytes": true,
+      "expected_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "after_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          0,
+          231
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          231
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "warm_move_offscreen",
+      "barrier": "source_gdi_dwm",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 20121996,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748743106977100,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748743108120400,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748743110507600,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748743193857000,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 24.1064,
+      "flush_and_second_read_ms": 0.72,
+      "same_raw_bytes": true,
+      "expected_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "after_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "warm_move_offscreen",
+      "barrier": "source_gdi_dwm",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 20187532,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748743209542600,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748743211943000,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748743215117400,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748743285263300,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 21.7429,
+      "flush_and_second_read_ms": 0.4104,
+      "same_raw_bytes": true,
+      "expected_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "after_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          0,
+          233
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          233
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "rebuild_offscreen",
+      "barrier": "none",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 20253068,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748743302357400,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748743303605200,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748743304780500,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748743387085400,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 24.011,
+      "flush_and_second_read_ms": 0.5609,
+      "same_raw_bytes": true,
+      "expected_sha256": "186bffaf4feb609fab814c94c0c08aa6970b1d5828c48b5c4e69278f63da0dfc",
+      "before_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "after_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          231
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          231
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "rebuild_offscreen",
+      "barrier": "none",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 20318604,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748743402488300,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748743404722400,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748743407600900,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748743469858700,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 18.4685,
+      "flush_and_second_read_ms": 0.3867,
+      "same_raw_bytes": true,
+      "expected_sha256": "3ac009a2199cf3206e75e48058339aaabf25e89dff8f17c6f6ddfa2ad0069516",
+      "before_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "after_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "rebuild_offscreen",
+      "barrier": "none",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 20384140,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748743496929100,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748743497905500,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748743499435300,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748743554351700,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 12.2103,
+      "flush_and_second_read_ms": 0.4432,
+      "same_raw_bytes": true,
+      "expected_sha256": "c0eeeb931f7319970bd558d61760f1de1687a8b1c967ff163c7a6c35fb2e3b52",
+      "before_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "after_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          233
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          233
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "rebuild_offscreen",
+      "barrier": "source_gdi",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 20449676,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748743579195700,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748743581776700,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748743585194100,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748743665326600,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 10.1727,
+      "flush_and_second_read_ms": 0.4124,
+      "same_raw_bytes": true,
+      "expected_sha256": "186bffaf4feb609fab814c94c0c08aa6970b1d5828c48b5c4e69278f63da0dfc",
+      "before_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "after_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          231
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          231
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "rebuild_offscreen",
+      "barrier": "source_gdi",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 20515212,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748743690180100,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748743691500400,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748743694845200,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748743756366500,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 17.3648,
+      "flush_and_second_read_ms": 0.4838,
+      "same_raw_bytes": true,
+      "expected_sha256": "3ac009a2199cf3206e75e48058339aaabf25e89dff8f17c6f6ddfa2ad0069516",
+      "before_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "after_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "rebuild_offscreen",
+      "barrier": "source_gdi",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 20580748,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748743787209800,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748743789742100,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748743792272900,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748743856754600,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 16.7918,
+      "flush_and_second_read_ms": 0.494,
+      "same_raw_bytes": true,
+      "expected_sha256": "c0eeeb931f7319970bd558d61760f1de1687a8b1c967ff163c7a6c35fb2e3b52",
+      "before_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "after_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          233
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          233
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "rebuild_offscreen",
+      "barrier": "source_gdi_dwm",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 20646284,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748743876543000,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748743878068500,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748743880765400,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748743973901800,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 22.2776,
+      "flush_and_second_read_ms": 0.4401,
+      "same_raw_bytes": true,
+      "expected_sha256": "186bffaf4feb609fab814c94c0c08aa6970b1d5828c48b5c4e69278f63da0dfc",
+      "before_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "after_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          231
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          231
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "rebuild_offscreen",
+      "barrier": "source_gdi_dwm",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 20711820,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748743990905400,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748743991677500,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748743994017300,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748744071519700,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 23.4262,
+      "flush_and_second_read_ms": 0.4088,
+      "same_raw_bytes": true,
+      "expected_sha256": "3ac009a2199cf3206e75e48058339aaabf25e89dff8f17c6f6ddfa2ad0069516",
+      "before_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "after_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          232
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "rebuild_offscreen",
+      "barrier": "source_gdi_dwm",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 20777356,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748744092623600,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748744094925300,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748744098093700,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748744166661700,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 20.765,
+      "flush_and_second_read_ms": 0.4349,
+      "same_raw_bytes": true,
+      "expected_sha256": "c0eeeb931f7319970bd558d61760f1de1687a8b1c967ff163c7a6c35fb2e3b52",
+      "before_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "after_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          233
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          233
+        ],
+        [
+          40,
+          210
+        ],
+        [
+          64,
+          180
+        ]
+      ]
+    },
+    {
+      "scenario": "fresh_offscreen",
+      "barrier": "none",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 20842892,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748744191535400,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748744192144800,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748744275077200,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 21.4872,
+      "flush_and_second_read_ms": 0.4879,
+      "same_raw_bytes": true,
+      "expected_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "fresh_offscreen",
+      "barrier": "none",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 20908428,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748744305460800,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748744305998400,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748744353012900,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 8.7585,
+      "flush_and_second_read_ms": 0.4159,
+      "same_raw_bytes": true,
+      "expected_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "fresh_offscreen",
+      "barrier": "none",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 20973964,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748744371339200,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748744371742800,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748744417297300,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 10.3968,
+      "flush_and_second_read_ms": 0.3928,
+      "same_raw_bytes": true,
+      "expected_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "fresh_offscreen",
+      "barrier": "source_gdi",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 21039500,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748744436572200,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748744437059600,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748744508974500,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 11.5986,
+      "flush_and_second_read_ms": 0.4145,
+      "same_raw_bytes": true,
+      "expected_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "fresh_offscreen",
+      "barrier": "source_gdi",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 21105036,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748744537281200,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748744537932700,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748744586072000,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 10.2022,
+      "flush_and_second_read_ms": 0.4026,
+      "same_raw_bytes": true,
+      "expected_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "fresh_offscreen",
+      "barrier": "source_gdi",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 21170572,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748744606117100,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748744606861600,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748744680645800,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 25.7617,
+      "flush_and_second_read_ms": 0.508,
+      "same_raw_bytes": true,
+      "expected_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "fresh_offscreen",
+      "barrier": "source_gdi_dwm",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 21236108,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748744704164100,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748744704769500,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748744786737700,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 21.6875,
+      "flush_and_second_read_ms": 0.4742,
+      "same_raw_bytes": true,
+      "expected_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "fresh_offscreen",
+      "barrier": "source_gdi_dwm",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 21301644,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748744816037800,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748744816991900,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748744885300200,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 22.6614,
+      "flush_and_second_read_ms": 0.3806,
+      "same_raw_bytes": true,
+      "expected_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "fresh_offscreen",
+      "barrier": "source_gdi_dwm",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 21367180,
+      "viewable": true,
+      "rect": [
+        20000,
+        20000,
+        20840,
+        20600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748744909606000,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748744910980400,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748744989481600,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 22.362,
+      "flush_and_second_read_ms": 0.4849,
+      "same_raw_bytes": true,
+      "expected_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "hidden",
+      "barrier": "none",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 21432716,
+      "viewable": false,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748745016428200,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748745018154500,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748745020665100,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Unmap>",
+          "ns": 748745024417500,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748745082451100,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 3.4413,
+      "flush_and_second_read_ms": 0.5738,
+      "same_raw_bytes": true,
+      "expected_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "hidden",
+      "barrier": "none",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 21498252,
+      "viewable": false,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748745097255200,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748745098084300,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748745099492100,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Unmap>",
+          "ns": 748745104019300,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748745143252700,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 2.6564,
+      "flush_and_second_read_ms": 0.5083,
+      "same_raw_bytes": true,
+      "expected_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "hidden",
+      "barrier": "none",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 21563788,
+      "viewable": false,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748745158290700,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748745159967300,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748745162153000,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Unmap>",
+          "ns": 748745165136400,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748745205027100,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 2.0116,
+      "flush_and_second_read_ms": 0.4336,
+      "same_raw_bytes": true,
+      "expected_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "hidden",
+      "barrier": "source_gdi",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 21629324,
+      "viewable": false,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748745221103300,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748745222173100,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748745224159200,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Unmap>",
+          "ns": 748745228470600,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748745281593700,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 1.8615,
+      "flush_and_second_read_ms": 0.4165,
+      "same_raw_bytes": true,
+      "expected_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "hidden",
+      "barrier": "source_gdi",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 21694860,
+      "viewable": false,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748745297102700,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748745299034600,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748745301671600,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Unmap>",
+          "ns": 748745305872800,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748745344065900,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 2.2049,
+      "flush_and_second_read_ms": 0.8769,
+      "same_raw_bytes": true,
+      "expected_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "hidden",
+      "barrier": "source_gdi",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 21760396,
+      "viewable": false,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748745357806900,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748745358742500,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748745361424300,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Unmap>",
+          "ns": 748745364362500,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748745398993000,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 1.5333,
+      "flush_and_second_read_ms": 0.3435,
+      "same_raw_bytes": true,
+      "expected_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "hidden",
+      "barrier": "source_gdi_dwm",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 21825932,
+      "viewable": false,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748745418128900,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748745419267000,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748745420449400,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Unmap>",
+          "ns": 748745423394900,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748745474131100,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 1.5706,
+      "flush_and_second_read_ms": 0.3345,
+      "same_raw_bytes": true,
+      "expected_sha256": "a5d2a65cf24af8b252772ae9cba19c0e9a9d5076ffcf2cafcb4bd4e7a7067d11",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "hidden",
+      "barrier": "source_gdi_dwm",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 21891468,
+      "viewable": false,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748745496787600,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748745499339300,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748745501287200,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Unmap>",
+          "ns": 748745504341400,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748745553062500,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 2.0936,
+      "flush_and_second_read_ms": 0.4002,
+      "same_raw_bytes": true,
+      "expected_sha256": "6d7c0d1028bac0570e32e01e3c7ed74676f793e6c5f046d98f78d04c9dbef620",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "hidden",
+      "barrier": "source_gdi_dwm",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 21957004,
+      "viewable": false,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 2,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748745568067800,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748745569773500,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748745572318400,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Unmap>",
+          "ns": 748745578308000,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748745631873800,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 2.0854,
+      "flush_and_second_read_ms": 0.4274,
+      "same_raw_bytes": true,
+      "expected_sha256": "5b27674aa80688e4c1a8a8146b2e7d3da88913643233ceedfbae532f3e64bcd9",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "empty",
+      "barrier": "none",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 22022540,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 0,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748745651465200,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748745652790300,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748745654546700,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748745722429000,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 11.505,
+      "flush_and_second_read_ms": 0.4272,
+      "same_raw_bytes": true,
+      "expected_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "before_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "after_sha256": "1a69160adcc422d848e3ed3240f6c28f5ecff3f6c89266b22efd1f209c4fcf21",
+      "before_equal": false,
+      "after_equal": false,
+      "before_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "after_extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "scenario": "empty",
+      "barrier": "none",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 22088076,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 0,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748745749913600,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748745752379600,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748745754995300,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748745804681700,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 11.4173,
+      "flush_and_second_read_ms": 0.4273,
+      "same_raw_bytes": true,
+      "expected_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "before_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "after_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "after_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ]
+    },
+    {
+      "scenario": "empty",
+      "barrier": "none",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 22153612,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 0,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748745833972000,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748745835241700,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748745836652400,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748745886261600,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 11.712,
+      "flush_and_second_read_ms": 0.4754,
+      "same_raw_bytes": true,
+      "expected_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "before_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "after_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "after_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ]
+    },
+    {
+      "scenario": "empty",
+      "barrier": "source_gdi",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 22219148,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 0,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748745914166200,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748745915672700,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748745917669800,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748745971477300,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 13.8716,
+      "flush_and_second_read_ms": 0.4692,
+      "same_raw_bytes": true,
+      "expected_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "before_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "after_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "after_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ]
+    },
+    {
+      "scenario": "empty",
+      "barrier": "source_gdi",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 22284684,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 0,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748745999038500,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748746000827100,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748746002535700,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748746051845200,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 13.1869,
+      "flush_and_second_read_ms": 0.42,
+      "same_raw_bytes": true,
+      "expected_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "before_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "after_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "after_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ]
+    },
+    {
+      "scenario": "empty",
+      "barrier": "source_gdi",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 22350220,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 0,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748746074056200,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748746075496300,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748746078747700,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748746137885000,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 17.0737,
+      "flush_and_second_read_ms": 0.5114,
+      "same_raw_bytes": true,
+      "expected_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "before_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "after_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "after_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ]
+    },
+    {
+      "scenario": "empty",
+      "barrier": "source_gdi_dwm",
+      "iteration": 0,
+      "frame": 1,
+      "hwnd": 22415756,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 0,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748746165380000,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748746167700400,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748746169852600,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748746238902000,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 21.1916,
+      "flush_and_second_read_ms": 0.5414,
+      "same_raw_bytes": true,
+      "expected_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "before_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "after_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "after_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ]
+    },
+    {
+      "scenario": "empty",
+      "barrier": "source_gdi_dwm",
+      "iteration": 1,
+      "frame": 2,
+      "hwnd": 22481292,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 0,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748746267275300,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748746268722800,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748746271264800,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748746346946600,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 22.2678,
+      "flush_and_second_read_ms": 0.5886,
+      "same_raw_bytes": true,
+      "expected_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "before_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "after_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "after_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ]
+    },
+    {
+      "scenario": "empty",
+      "barrier": "source_gdi_dwm",
+      "iteration": 2,
+      "frame": 3,
+      "hwnd": 22546828,
+      "viewable": true,
+      "rect": [
+        0,
+        0,
+        840,
+        600
+      ],
+      "items": 0,
+      "events": [
+        {
+          "name": "<Configure>",
+          "ns": 748746367109900,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Map>",
+          "ns": 748746368604500,
+          "width": "??",
+          "height": "??"
+        },
+        {
+          "name": "<Expose>",
+          "ns": 748746370017400,
+          "width": 840,
+          "height": 600
+        },
+        {
+          "name": "<Destroy>",
+          "ns": 748746480243900,
+          "width": "??",
+          "height": "??"
+        }
+      ],
+      "hwnd_reused": false,
+      "source_gdi_flush_success": true,
+      "dwm_flush_hresult": 0,
+      "api_success": true,
+      "gdi_flush_success": true,
+      "print_and_first_read_ms": 35.5114,
+      "flush_and_second_read_ms": 2.0724,
+      "same_raw_bytes": true,
+      "expected_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "before_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "after_sha256": "5a2357082101c452a4c3914ebda610d904e6f46aa56338452867248cd91308eb",
+      "before_equal": true,
+      "after_equal": true,
+      "before_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "after_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ]
+    }
+  ],
+  "callback_errors": [],
+  "script_sha256": "6cad478341410e376d215eb0f5929b15f1e9d8f26162622d75976996a5c1cb77",
+  "capture_base_sha256": "0ede502113657954f0c52505b6200e3740e72446df0920ce3ae6463018fe078a",
+  "product_hashes": {
+    "dxf_import/dialog.py": "37e4c996fa53d71396dedf56e0ac0456f9198f4245f155e7fcc22d6efa01e61e",
+    "dxf_import/preview.py": "c27dccd261224189be6a340f060e72f4d534f6e8040056ddca31107711e4c6b1",
+    "dxf_import/preview_pan.py": "b4d010c2875861f3ed09bf4484c3e02344992a8e6473aaa8129a9595161ca44b"
+  },
+  "reverse": false,
+  "repetitions": 3,
+  "scope": "own synthetic HWNDs only; no product installation",
+  "resources_before": {
+    "gdi": 25,
+    "user": 22
+  },
+  "resources_after": {
+    "gdi": 25,
+    "user": 38
+  },
+  "disposition": "diagnosis_complete_not_product_qualification"
+}

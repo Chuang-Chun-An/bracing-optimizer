@@ -1,0 +1,1072 @@
+{
+  "module_root": "C:\\Users\\ChunAn\\support_distribution_uv",
+  "source": "C:\\Users\\ChunAn\\support_distribution_uv\\assets\\sample_dxf\\Y1A擋土支撐簡化版.dxf",
+  "source_sha256": "c3352e9e830d49c699ad17c8faaca7b8b3f95e098b2850f8e2804e458e35e315",
+  "python": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "groups": [],
+  "source_hashes": {
+    "dxf_import/dialog.py": "37e4c996fa53d71396dedf56e0ac0456f9198f4245f155e7fcc22d6efa01e61e",
+    "dxf_import/preview.py": "c27dccd261224189be6a340f060e72f4d534f6e8040056ddca31107711e4c6b1",
+    "C:\\Users\\ChunAn\\support_distribution_uv\\dxf_import\\preview_pan.py": "b4d010c2875861f3ed09bf4484c3e02344992a8e6473aaa8129a9595161ca44b",
+    "C:\\Users\\ChunAn\\support_distribution_uv\\bracing_optimizer\\presentation\\cad_view_interaction.py": "22b24973531e22af090e5067f4fecf0bf7a701d206bf777109f97884701c4885"
+  },
+  "tool_hashes": {
+    "benchmark_dxf_preview_pan.py": "ea2dd69a9b17f8a27fddc915d9f4110ac9684a828f2bc441ae25212608a01b28",
+    "dxf_preview_pan_measurements.py": "c8742b302592952fa2c09bf7346ca2ac0f542c843eb1adf1b3c026afa829f1c6",
+    "dxf_preview_pan_prepared_probe.py": "d9eb6114a65d06681e7e29633536122a33fbda2a9f30d31d517b5e4e645d0adb",
+    "dxf_preview_pan_native_content.py": "26b17c5ead41a1f4f39d9a8e9dc706b62d245decc5851e772b545fcb2a402aa1",
+    "dxf_preview_pan_scheduler_probe.py": "8956bcda8395fa0723c58ad87b082a1136f42b31a5a101376db1090faa07288e"
+  },
+  "occlusion": "not measured; Tk mapped/viewable flags recorded separately",
+  "setup": {
+    "read_and_recognize_ms": 25328.993400093168,
+    "cached_dialog_to_ready_ms": 25687.93590005953
+  },
+  "tk": "8.6.13",
+  "scaling": 1.334646962233169,
+  "canvas": [
+    1000,
+    600
+  ],
+  "ready_memory": {
+    "working_set": 214183936,
+    "peak_working_set": 214183936
+  },
+  "bounds": [
+    311265.31840565265,
+    454552.80769001367,
+    -750259.3858663574,
+    -670373.4405131295
+  ],
+  "display_state": {
+    "roles": {
+      "waler": true,
+      "waler_secondary": true,
+      "strut": true,
+      "brace": true,
+      "column": true,
+      "beam": true,
+      "corner_brace": true,
+      "continuous_wall": true,
+      "auxiliary": true
+    },
+    "source": true,
+    "elevation": "ElevationFilter(mode='all', value_mm=None)",
+    "selected_component": "",
+    "mode": "idle",
+    "source_geometry": 982,
+    "source_texts": 68
+  },
+  "prepared_probe": {
+    "disposition": "diagnostic_only",
+    "rows": [
+      {
+        "name": "zoom-1",
+        "canvas": [
+          1000,
+          600
+        ],
+        "border_inset": 1,
+        "fixed_items": 2,
+        "world_items": 1435,
+        "clipped_count": 0,
+        "clipped": [],
+        "native_restore": true,
+        "hits_restore": true,
+        "exception_restore": true,
+        "hit_counts": [
+          169,
+          0,
+          0
+        ],
+        "composite_restored_equal": true,
+        "world_sha256": "e02fefec967a4fb08bbabb1a8b221f44caec09b80683f7ff9513227653c20aff",
+        "world_only_extra_paint": true,
+        "targets": [
+          {
+            "delta": [
+              0,
+              0
+            ],
+            "structural_rejections": [],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          },
+          {
+            "delta": [
+              0.5,
+              0.5
+            ],
+            "structural_rejections": [
+              "fractional_pixel"
+            ],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          },
+          {
+            "delta": [
+              2,
+              1
+            ],
+            "structural_rejections": [],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          },
+          {
+            "delta": [
+              -2,
+              -1
+            ],
+            "structural_rejections": [],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          },
+          {
+            "delta": [
+              24,
+              8
+            ],
+            "structural_rejections": [],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          },
+          {
+            "delta": [
+              1200,
+              300
+            ],
+            "structural_rejections": [
+              "normal_culling_changed"
+            ],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          }
+        ],
+        "qualification": "structural diagnostic only; no image installed",
+        "formal_unchanged": true
+      },
+      {
+        "name": "zoom-4",
+        "canvas": [
+          1000,
+          600
+        ],
+        "border_inset": 1,
+        "fixed_items": 2,
+        "world_items": 351,
+        "clipped_count": 53,
+        "clipped": [
+          [
+            4348,
+            [
+              -629,
+              118,
+              1787,
+              131
+            ]
+          ],
+          [
+            4349,
+            [
+              -628,
+              118,
+              -345,
+              122
+            ]
+          ],
+          [
+            4353,
+            [
+              149,
+              127,
+              163,
+              669
+            ]
+          ],
+          [
+            4354,
+            [
+              150,
+              664,
+              162,
+              669
+            ]
+          ],
+          [
+            4355,
+            [
+              154,
+              127,
+              158,
+              668
+            ]
+          ],
+          [
+            4356,
+            [
+              276,
+              127,
+              289,
+              669
+            ]
+          ],
+          [
+            4357,
+            [
+              276,
+              664,
+              288,
+              669
+            ]
+          ],
+          [
+            4358,
+            [
+              280,
+              127,
+              284,
+              668
+            ]
+          ],
+          [
+            4359,
+            [
+              427,
+              127,
+              440,
+              669
+            ]
+          ],
+          [
+            4360,
+            [
+              427,
+              664,
+              440,
+              669
+            ]
+          ],
+          [
+            4361,
+            [
+              431,
+              127,
+              436,
+              668
+            ]
+          ],
+          [
+            4362,
+            [
+              578,
+              127,
+              592,
+              669
+            ]
+          ],
+          [
+            4363,
+            [
+              579,
+              664,
+              591,
+              669
+            ]
+          ],
+          [
+            4364,
+            [
+              583,
+              127,
+              587,
+              668
+            ]
+          ],
+          [
+            4365,
+            [
+              717,
+              127,
+              730,
+              669
+            ]
+          ],
+          [
+            4366,
+            [
+              718,
+              664,
+              730,
+              669
+            ]
+          ],
+          [
+            4367,
+            [
+              722,
+              127,
+              726,
+              668
+            ]
+          ],
+          [
+            4368,
+            [
+              869,
+              127,
+              882,
+              669
+            ]
+          ],
+          [
+            4369,
+            [
+              869,
+              664,
+              881,
+              669
+            ]
+          ],
+          [
+            4370,
+            [
+              873,
+              127,
+              877,
+              668
+            ]
+          ],
+          [
+            4608,
+            [
+              -4,
+              314,
+              141,
+              321
+            ]
+          ],
+          [
+            4609,
+            [
+              -4,
+              316,
+              141,
+              324
+            ]
+          ],
+          [
+            4616,
+            [
+              -4,
+              327,
+              141,
+              334
+            ]
+          ],
+          [
+            4617,
+            [
+              -4,
+              329,
+              141,
+              336
+            ]
+          ],
+          [
+            4648,
+            [
+              -4,
+              474,
+              141,
+              482
+            ]
+          ],
+          [
+            4649,
+            [
+              -4,
+              471,
+              141,
+              480
+            ]
+          ],
+          [
+            4656,
+            [
+              -4,
+              461,
+              141,
+              469
+            ]
+          ],
+          [
+            4657,
+            [
+              -4,
+              459,
+              141,
+              467
+            ]
+          ],
+          [
+            4686,
+            [
+              -640,
+              115,
+              1799,
+              120
+            ]
+          ],
+          [
+            4687,
+            [
+              -660,
+              95,
+              1818,
+              100
+            ]
+          ],
+          [
+            4688,
+            [
+              767,
+              -251,
+              772,
+              751
+            ]
+          ],
+          [
+            4690,
+            [
+              343,
+              -251,
+              348,
+              751
+            ]
+          ],
+          [
+            4691,
+            [
+              131,
+              -251,
+              136,
+              751
+            ]
+          ],
+          [
+            4692,
+            [
+              555,
+              -251,
+              560,
+              751
+            ]
+          ],
+          [
+            4693,
+            [
+              -818,
+              539,
+              1831,
+              544
+            ]
+          ],
+          [
+            4694,
+            [
+              -818,
+              252,
+              1831,
+              256
+            ]
+          ],
+          [
+            4695,
+            [
+              -818,
+              395,
+              1831,
+              400
+            ]
+          ],
+          [
+            4696,
+            [
+              -754,
+              128,
+              1831,
+              132
+            ]
+          ],
+          [
+            4697,
+            [
+              -632,
+              124,
+              1790,
+              134
+            ]
+          ],
+          [
+            4701,
+            [
+              152,
+              125,
+              160,
+              670
+            ]
+          ],
+          [
+            4703,
+            [
+              278,
+              125,
+              286,
+              670
+            ]
+          ],
+          [
+            4705,
+            [
+              429,
+              125,
+              438,
+              670
+            ]
+          ],
+          [
+            4707,
+            [
+              581,
+              125,
+              589,
+              670
+            ]
+          ],
+          [
+            4709,
+            [
+              720,
+              125,
+              728,
+              670
+            ]
+          ],
+          [
+            4711,
+            [
+              871,
+              125,
+              879,
+              670
+            ]
+          ],
+          [
+            4715,
+            [
+              -339,
+              313,
+              173,
+              343
+            ]
+          ],
+          [
+            4716,
+            [
+              -97,
+              305,
+              -70,
+              320
+            ]
+          ],
+          [
+            4717,
+            [
+              -339,
+              326,
+              173,
+              355
+            ]
+          ],
+          [
+            4718,
+            [
+              -97,
+              318,
+              -70,
+              333
+            ]
+          ],
+          [
+            4727,
+            [
+              -339,
+              453,
+              173,
+              483
+            ]
+          ],
+          [
+            4728,
+            [
+              -101,
+              459,
+              -67,
+              474
+            ]
+          ],
+          [
+            4729,
+            [
+              -339,
+              440,
+              173,
+              470
+            ]
+          ],
+          [
+            4730,
+            [
+              -101,
+              446,
+              -67,
+              461
+            ]
+          ]
+        ],
+        "native_restore": true,
+        "hits_restore": true,
+        "exception_restore": true,
+        "hit_counts": [
+          55,
+          0,
+          0
+        ],
+        "composite_restored_equal": true,
+        "world_sha256": "6cb2f3ee72d96620de3fceca060d60a977c87ef9be7bf5aeff6c0be94b18d961",
+        "world_only_extra_paint": true,
+        "targets": [
+          {
+            "delta": [
+              0,
+              0
+            ],
+            "structural_rejections": [
+              "world_pixels_clipped_at_capture"
+            ],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          },
+          {
+            "delta": [
+              0.5,
+              0.5
+            ],
+            "structural_rejections": [
+              "fractional_pixel",
+              "world_pixels_clipped_at_capture"
+            ],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          },
+          {
+            "delta": [
+              2,
+              1
+            ],
+            "structural_rejections": [
+              "world_pixels_clipped_at_capture"
+            ],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          },
+          {
+            "delta": [
+              -2,
+              -1
+            ],
+            "structural_rejections": [
+              "world_pixels_clipped_at_capture",
+              "normal_culling_changed"
+            ],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          },
+          {
+            "delta": [
+              24,
+              8
+            ],
+            "structural_rejections": [
+              "world_pixels_clipped_at_capture",
+              "normal_culling_changed"
+            ],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          },
+          {
+            "delta": [
+              1200,
+              300
+            ],
+            "structural_rejections": [
+              "world_pixels_clipped_at_capture",
+              "normal_coverage_insufficient",
+              "normal_culling_changed"
+            ],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          }
+        ],
+        "qualification": "structural diagnostic only; no image installed",
+        "formal_unchanged": true
+      },
+      {
+        "name": "zoom-8",
+        "canvas": [
+          1000,
+          600
+        ],
+        "border_inset": 1,
+        "fixed_items": 2,
+        "world_items": 49,
+        "clipped_count": 26,
+        "clipped": [
+          [
+            4833,
+            [
+              54,
+              -43,
+              76,
+              1035
+            ]
+          ],
+          [
+            4834,
+            [
+              54,
+              1031,
+              75,
+              1035
+            ]
+          ],
+          [
+            4835,
+            [
+              62,
+              -43,
+              67,
+              1035
+            ]
+          ],
+          [
+            4836,
+            [
+              356,
+              -43,
+              379,
+              1035
+            ]
+          ],
+          [
+            4837,
+            [
+              357,
+              1031,
+              378,
+              1035
+            ]
+          ],
+          [
+            4838,
+            [
+              365,
+              -43,
+              370,
+              1035
+            ]
+          ],
+          [
+            4839,
+            [
+              659,
+              -43,
+              681,
+              1035
+            ]
+          ],
+          [
+            4840,
+            [
+              660,
+              1031,
+              681,
+              1035
+            ]
+          ],
+          [
+            4841,
+            [
+              668,
+              -43,
+              673,
+              1035
+            ]
+          ],
+          [
+            4842,
+            [
+              937,
+              -43,
+              959,
+              1035
+            ]
+          ],
+          [
+            4843,
+            [
+              937,
+              1031,
+              958,
+              1035
+            ]
+          ],
+          [
+            4844,
+            [
+              946,
+              -43,
+              950,
+              1035
+            ]
+          ],
+          [
+            4895,
+            [
+              -12,
+              329,
+              1278,
+              334
+            ]
+          ],
+          [
+            4896,
+            [
+              -12,
+              334,
+              1278,
+              338
+            ]
+          ],
+          [
+            4899,
+            [
+              -12,
+              355,
+              1278,
+              359
+            ]
+          ],
+          [
+            4900,
+            [
+              -12,
+              359,
+              1278,
+              364
+            ]
+          ],
+          [
+            4902,
+            [
+              189,
+              -801,
+              193,
+              1199
+            ]
+          ],
+          [
+            4903,
+            [
+              613,
+              -801,
+              617,
+              1199
+            ]
+          ],
+          [
+            4904,
+            [
+              -2134,
+              206,
+              3161,
+              210
+            ]
+          ],
+          [
+            4905,
+            [
+              -2134,
+              493,
+              3161,
+              498
+            ]
+          ],
+          [
+            4906,
+            [
+              60,
+              -45,
+              69,
+              1037
+            ]
+          ],
+          [
+            4908,
+            [
+              363,
+              -45,
+              372,
+              1037
+            ]
+          ],
+          [
+            4910,
+            [
+              666,
+              -45,
+              675,
+              1037
+            ]
+          ],
+          [
+            4912,
+            [
+              944,
+              -45,
+              952,
+              1037
+            ]
+          ],
+          [
+            4914,
+            [
+              -14,
+              330,
+              1280,
+              338
+            ]
+          ],
+          [
+            4916,
+            [
+              -14,
+              355,
+              1280,
+              364
+            ]
+          ]
+        ],
+        "native_restore": true,
+        "hits_restore": true,
+        "exception_restore": true,
+        "hit_counts": [
+          9,
+          0,
+          0
+        ],
+        "composite_restored_equal": true,
+        "world_sha256": "5355db05f173385c0a4c0a32c0e68e11236dd347361ff454fe5b4858ca9b7b27",
+        "world_only_extra_paint": true,
+        "targets": [
+          {
+            "delta": [
+              0,
+              0
+            ],
+            "structural_rejections": [
+              "world_pixels_clipped_at_capture"
+            ],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          },
+          {
+            "delta": [
+              0.5,
+              0.5
+            ],
+            "structural_rejections": [
+              "fractional_pixel",
+              "world_pixels_clipped_at_capture"
+            ],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          },
+          {
+            "delta": [
+              2,
+              1
+            ],
+            "structural_rejections": [
+              "world_pixels_clipped_at_capture"
+            ],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          },
+          {
+            "delta": [
+              -2,
+              -1
+            ],
+            "structural_rejections": [
+              "world_pixels_clipped_at_capture",
+              "normal_culling_changed"
+            ],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          },
+          {
+            "delta": [
+              24,
+              8
+            ],
+            "structural_rejections": [
+              "world_pixels_clipped_at_capture",
+              "normal_culling_changed"
+            ],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          },
+          {
+            "delta": [
+              1200,
+              300
+            ],
+            "structural_rejections": [
+              "world_pixels_clipped_at_capture",
+              "normal_coverage_insufficient",
+              "normal_culling_changed"
+            ],
+            "capture_integrity_proven": false,
+            "installation_allowed": false
+          }
+        ],
+        "qualification": "structural diagnostic only; no image installed",
+        "formal_unchanged": true
+      }
+    ]
+  },
+  "formal_state_equal": true,
+  "callback_errors": [],
+  "prepared_limits": {
+    "margins": [
+      0.0,
+      0.1,
+      0.25
+    ],
+    "items": 5000,
+    "normal_item_factor": 4,
+    "extra_working_set_mib": 32
+  }
+}

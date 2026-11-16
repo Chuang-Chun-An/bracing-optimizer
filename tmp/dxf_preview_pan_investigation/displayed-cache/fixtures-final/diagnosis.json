@@ -1,0 +1,1120 @@
+{
+  "pid": 19060,
+  "disposition": "diagnostic_only",
+  "hashes": {
+    "dxf_import/dialog.py": "37e4c996fa53d71396dedf56e0ac0456f9198f4245f155e7fcc22d6efa01e61e",
+    "dxf_import/preview.py": "c27dccd261224189be6a340f060e72f4d534f6e8040056ddca31107711e4c6b1",
+    "dxf_import/preview_pan.py": "b4d010c2875861f3ed09bf4484c3e02344992a8e6473aaa8129a9595161ca44b",
+    "tools/dxf_preview_image_cache_experiment.py": "cc9ff22ef1482b05e2c1ad1e88351113a4f58d2f5a4f341c41782afdffe79444",
+    "tools/investigate_dxf_displayed_cache.py": "f54d9778e299513d00e6087b4830aa855f4e1480d37ff8216a734d30a2769807",
+    "tools/investigate_dxf_preview_capture.py": "9b3f9d169a4f07f181dcc2ac6ad75bd50d23d4e1e8e54e08b9af83883ff23aa2",
+    "tools/probe_dxf_preview_image_cache.py": "0ede502113657954f0c52505b6200e3740e72446df0920ce3ae6463018fe078a"
+  },
+  "rows": [
+    {
+      "name": "idle-all",
+      "canvas": [
+        700,
+        500
+      ],
+      "border_inset": 1,
+      "fixed_items": 6,
+      "world_items": 15,
+      "clipped_count": 0,
+      "clipped": [],
+      "native_restore": true,
+      "hits_restore": true,
+      "exception_restore": true,
+      "hit_counts": [
+        2,
+        2,
+        1
+      ],
+      "composite_restored_equal": true,
+      "world_sha256": "a55e9699802dbe42ea6d8f1b07bc69beafbdd2933cb441bf022190aabafd7a1b",
+      "world_only_extra_paint": true,
+      "targets": [
+        {
+          "delta": [
+            0,
+            0
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            0.5,
+            0.5
+          ],
+          "structural_rejections": [
+            "fractional_pixel"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            2,
+            1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            -2,
+            -1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            24,
+            8
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            1200,
+            300
+          ],
+          "structural_rejections": [
+            "normal_culling_changed"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        }
+      ],
+      "qualification": "structural diagnostic only; no image installed",
+      "model_selection_unchanged": true
+    },
+    {
+      "name": "idle-exact",
+      "canvas": [
+        700,
+        500
+      ],
+      "border_inset": 1,
+      "fixed_items": 6,
+      "world_items": 9,
+      "clipped_count": 0,
+      "clipped": [],
+      "native_restore": true,
+      "hits_restore": true,
+      "exception_restore": true,
+      "hit_counts": [
+        1,
+        2,
+        0
+      ],
+      "composite_restored_equal": false,
+      "world_sha256": "2af6fd9db934d54fb6694752fa130cca914b18d455ee29e8d070c24669981ea6",
+      "world_only_extra_paint": true,
+      "targets": [
+        {
+          "delta": [
+            0,
+            0
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            0.5,
+            0.5
+          ],
+          "structural_rejections": [
+            "fractional_pixel"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            2,
+            1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            -2,
+            -1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            24,
+            8
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            1200,
+            300
+          ],
+          "structural_rejections": [
+            "normal_culling_changed"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        }
+      ],
+      "qualification": "structural diagnostic only; no image installed",
+      "model_selection_unchanged": true
+    },
+    {
+      "name": "idle-unset",
+      "canvas": [
+        700,
+        500
+      ],
+      "border_inset": 1,
+      "fixed_items": 6,
+      "world_items": 8,
+      "clipped_count": 0,
+      "clipped": [],
+      "native_restore": true,
+      "hits_restore": true,
+      "exception_restore": true,
+      "hit_counts": [
+        0,
+        2,
+        1
+      ],
+      "composite_restored_equal": false,
+      "world_sha256": "cd9fc8337d2534fabbf9b1165a0a1cb77e005b3d84e5825b7a702731f0a0906a",
+      "world_only_extra_paint": true,
+      "targets": [
+        {
+          "delta": [
+            0,
+            0
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            0.5,
+            0.5
+          ],
+          "structural_rejections": [
+            "fractional_pixel"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            2,
+            1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            -2,
+            -1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            24,
+            8
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            1200,
+            300
+          ],
+          "structural_rejections": [
+            "normal_culling_changed"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        }
+      ],
+      "qualification": "structural diagnostic only; no image installed",
+      "model_selection_unchanged": true
+    },
+    {
+      "name": "pick_start-all",
+      "canvas": [
+        700,
+        500
+      ],
+      "border_inset": 1,
+      "fixed_items": 6,
+      "world_items": 15,
+      "clipped_count": 0,
+      "clipped": [],
+      "native_restore": true,
+      "hits_restore": true,
+      "exception_restore": true,
+      "hit_counts": [
+        2,
+        2,
+        1
+      ],
+      "composite_restored_equal": false,
+      "world_sha256": "a55e9699802dbe42ea6d8f1b07bc69beafbdd2933cb441bf022190aabafd7a1b",
+      "world_only_extra_paint": true,
+      "targets": [
+        {
+          "delta": [
+            0,
+            0
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            0.5,
+            0.5
+          ],
+          "structural_rejections": [
+            "fractional_pixel"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            2,
+            1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            -2,
+            -1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            24,
+            8
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            1200,
+            300
+          ],
+          "structural_rejections": [
+            "normal_culling_changed"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        }
+      ],
+      "qualification": "structural diagnostic only; no image installed",
+      "model_selection_unchanged": true
+    },
+    {
+      "name": "pick_start-exact",
+      "canvas": [
+        700,
+        500
+      ],
+      "border_inset": 1,
+      "fixed_items": 6,
+      "world_items": 9,
+      "clipped_count": 0,
+      "clipped": [],
+      "native_restore": true,
+      "hits_restore": true,
+      "exception_restore": true,
+      "hit_counts": [
+        1,
+        2,
+        0
+      ],
+      "composite_restored_equal": false,
+      "world_sha256": "2af6fd9db934d54fb6694752fa130cca914b18d455ee29e8d070c24669981ea6",
+      "world_only_extra_paint": true,
+      "targets": [
+        {
+          "delta": [
+            0,
+            0
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            0.5,
+            0.5
+          ],
+          "structural_rejections": [
+            "fractional_pixel"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            2,
+            1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            -2,
+            -1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            24,
+            8
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            1200,
+            300
+          ],
+          "structural_rejections": [
+            "normal_culling_changed"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        }
+      ],
+      "qualification": "structural diagnostic only; no image installed",
+      "model_selection_unchanged": true
+    },
+    {
+      "name": "pick_start-unset",
+      "canvas": [
+        700,
+        500
+      ],
+      "border_inset": 1,
+      "fixed_items": 6,
+      "world_items": 8,
+      "clipped_count": 0,
+      "clipped": [],
+      "native_restore": true,
+      "hits_restore": true,
+      "exception_restore": true,
+      "hit_counts": [
+        0,
+        2,
+        1
+      ],
+      "composite_restored_equal": false,
+      "world_sha256": "cd9fc8337d2534fabbf9b1165a0a1cb77e005b3d84e5825b7a702731f0a0906a",
+      "world_only_extra_paint": true,
+      "targets": [
+        {
+          "delta": [
+            0,
+            0
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            0.5,
+            0.5
+          ],
+          "structural_rejections": [
+            "fractional_pixel"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            2,
+            1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            -2,
+            -1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            24,
+            8
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            1200,
+            300
+          ],
+          "structural_rejections": [
+            "normal_culling_changed"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        }
+      ],
+      "qualification": "structural diagnostic only; no image installed",
+      "model_selection_unchanged": true
+    },
+    {
+      "name": "pick_end-all",
+      "canvas": [
+        700,
+        500
+      ],
+      "border_inset": 1,
+      "fixed_items": 6,
+      "world_items": 15,
+      "clipped_count": 0,
+      "clipped": [],
+      "native_restore": true,
+      "hits_restore": true,
+      "exception_restore": true,
+      "hit_counts": [
+        2,
+        2,
+        1
+      ],
+      "composite_restored_equal": false,
+      "world_sha256": "a55e9699802dbe42ea6d8f1b07bc69beafbdd2933cb441bf022190aabafd7a1b",
+      "world_only_extra_paint": true,
+      "targets": [
+        {
+          "delta": [
+            0,
+            0
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            0.5,
+            0.5
+          ],
+          "structural_rejections": [
+            "fractional_pixel"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            2,
+            1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            -2,
+            -1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            24,
+            8
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            1200,
+            300
+          ],
+          "structural_rejections": [
+            "normal_culling_changed"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        }
+      ],
+      "qualification": "structural diagnostic only; no image installed",
+      "model_selection_unchanged": true
+    },
+    {
+      "name": "pick_end-exact",
+      "canvas": [
+        700,
+        500
+      ],
+      "border_inset": 1,
+      "fixed_items": 6,
+      "world_items": 9,
+      "clipped_count": 0,
+      "clipped": [],
+      "native_restore": true,
+      "hits_restore": true,
+      "exception_restore": true,
+      "hit_counts": [
+        1,
+        2,
+        0
+      ],
+      "composite_restored_equal": false,
+      "world_sha256": "2af6fd9db934d54fb6694752fa130cca914b18d455ee29e8d070c24669981ea6",
+      "world_only_extra_paint": true,
+      "targets": [
+        {
+          "delta": [
+            0,
+            0
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            0.5,
+            0.5
+          ],
+          "structural_rejections": [
+            "fractional_pixel"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            2,
+            1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            -2,
+            -1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            24,
+            8
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            1200,
+            300
+          ],
+          "structural_rejections": [
+            "normal_culling_changed"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        }
+      ],
+      "qualification": "structural diagnostic only; no image installed",
+      "model_selection_unchanged": true
+    },
+    {
+      "name": "pick_end-unset",
+      "canvas": [
+        700,
+        500
+      ],
+      "border_inset": 1,
+      "fixed_items": 6,
+      "world_items": 8,
+      "clipped_count": 0,
+      "clipped": [],
+      "native_restore": true,
+      "hits_restore": true,
+      "exception_restore": true,
+      "hit_counts": [
+        0,
+        2,
+        1
+      ],
+      "composite_restored_equal": false,
+      "world_sha256": "cd9fc8337d2534fabbf9b1165a0a1cb77e005b3d84e5825b7a702731f0a0906a",
+      "world_only_extra_paint": true,
+      "targets": [
+        {
+          "delta": [
+            0,
+            0
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            0.5,
+            0.5
+          ],
+          "structural_rejections": [
+            "fractional_pixel"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            2,
+            1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            -2,
+            -1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            24,
+            8
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            1200,
+            300
+          ],
+          "structural_rejections": [
+            "normal_culling_changed"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        }
+      ],
+      "qualification": "structural diagnostic only; no image installed",
+      "model_selection_unchanged": true
+    },
+    {
+      "name": "source-hidden-focused",
+      "canvas": [
+        700,
+        500
+      ],
+      "border_inset": 1,
+      "fixed_items": 6,
+      "world_items": 12,
+      "clipped_count": 0,
+      "clipped": [],
+      "native_restore": true,
+      "hits_restore": true,
+      "exception_restore": true,
+      "hit_counts": [
+        2,
+        2,
+        1
+      ],
+      "composite_restored_equal": true,
+      "world_sha256": "e407c0ef18b8a496b8d589485fecabb85bafbcb6412081d4b92bd21ae98d3b5f",
+      "world_only_extra_paint": true,
+      "targets": [
+        {
+          "delta": [
+            0,
+            0
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            0.5,
+            0.5
+          ],
+          "structural_rejections": [
+            "fractional_pixel"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            2,
+            1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            -2,
+            -1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            24,
+            8
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            1200,
+            300
+          ],
+          "structural_rejections": [
+            "normal_culling_changed"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        }
+      ],
+      "qualification": "structural diagnostic only; no image installed",
+      "model_selection_unchanged": true
+    },
+    {
+      "name": "role-hidden",
+      "canvas": [
+        700,
+        500
+      ],
+      "border_inset": 1,
+      "fixed_items": 6,
+      "world_items": 6,
+      "clipped_count": 0,
+      "clipped": [],
+      "native_restore": true,
+      "hits_restore": true,
+      "exception_restore": true,
+      "hit_counts": [
+        0,
+        2,
+        0
+      ],
+      "composite_restored_equal": true,
+      "world_sha256": "cdd1769899014465033e890bea41ff7ee216eccce50dd7a65604d35dc14be7d8",
+      "world_only_extra_paint": true,
+      "targets": [
+        {
+          "delta": [
+            0,
+            0
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            0.5,
+            0.5
+          ],
+          "structural_rejections": [
+            "fractional_pixel"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            2,
+            1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            -2,
+            -1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            24,
+            8
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            1200,
+            300
+          ],
+          "structural_rejections": [
+            "normal_culling_changed"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        }
+      ],
+      "qualification": "structural diagnostic only; no image installed",
+      "model_selection_unchanged": true
+    },
+    {
+      "name": "waler",
+      "canvas": [
+        700,
+        500
+      ],
+      "border_inset": 1,
+      "fixed_items": 6,
+      "world_items": 16,
+      "clipped_count": 0,
+      "clipped": [],
+      "native_restore": true,
+      "hits_restore": true,
+      "exception_restore": true,
+      "hit_counts": [
+        2,
+        2,
+        1
+      ],
+      "composite_restored_equal": true,
+      "world_sha256": "9eb3083daa8bde6aa282aa6621171a068246148d115b039362393410125023f1",
+      "world_only_extra_paint": true,
+      "targets": [
+        {
+          "delta": [
+            0,
+            0
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            0.5,
+            0.5
+          ],
+          "structural_rejections": [
+            "fractional_pixel"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            2,
+            1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            -2,
+            -1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            24,
+            8
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            1200,
+            300
+          ],
+          "structural_rejections": [
+            "normal_culling_changed"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        }
+      ],
+      "qualification": "structural diagnostic only; no image installed",
+      "model_selection_unchanged": true
+    },
+    {
+      "name": "corner",
+      "canvas": [
+        700,
+        500
+      ],
+      "border_inset": 1,
+      "fixed_items": 6,
+      "world_items": 18,
+      "clipped_count": 0,
+      "clipped": [],
+      "native_restore": true,
+      "hits_restore": true,
+      "exception_restore": true,
+      "hit_counts": [
+        2,
+        2,
+        1
+      ],
+      "composite_restored_equal": true,
+      "world_sha256": "7511ab0841cbd1badc838345abc288478da4c270f707c4d52e3db6c67a0509d6",
+      "world_only_extra_paint": true,
+      "targets": [
+        {
+          "delta": [
+            0,
+            0
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            0.5,
+            0.5
+          ],
+          "structural_rejections": [
+            "fractional_pixel"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            2,
+            1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            -2,
+            -1
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            24,
+            8
+          ],
+          "structural_rejections": [],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        },
+        {
+          "delta": [
+            1200,
+            300
+          ],
+          "structural_rejections": [
+            "normal_culling_changed"
+          ],
+          "capture_integrity_proven": false,
+          "installation_allowed": false
+        }
+      ],
+      "qualification": "structural diagnostic only; no image installed",
+      "model_selection_unchanged": true
+    }
+  ]
+}

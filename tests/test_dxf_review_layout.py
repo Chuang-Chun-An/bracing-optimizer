@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import inspect
 import unittest
+from contextlib import contextmanager
 from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -2566,6 +2567,408 @@ class DxfReviewMemberListLayoutGuiTests(unittest.TestCase):
                 self.assertTrue(dialog.preview_elevation_control.winfo_ismapped())
                 self.assertFalse(callback_errors)
                 dialog.window.destroy()
+
+
+class DxfMemberSelectionFocusGuiTests(unittest.TestCase):
+    """Exercise native Tk selection and its deferred render on Windows."""
+
+    def setUp(self):
+        import tempfile
+        import tkinter as tk
+        from pathlib import Path
+
+        from dxf_import.importer import DXFImporter
+        from dxf_import.review_workflow import DXFReviewWorkflow
+        from tests.test_dxf_waler_level_groups import SPECS, write_fixture
+
+        try:
+            self.root = tk.Tk()
+        except tk.TclError as exc:
+            self.skipTest(f"Tk display unavailable: {exc}")
+        self.addCleanup(self.root.destroy)
+        self.root.withdraw()
+        self.errors = []
+        self.root.report_callback_exception = lambda *error: self.errors.append(error)
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = Path(folder.name) / "groups.dxf"
+        write_fixture(path, failed=True)
+        workflow = DXFReviewWorkflow(DXFImporter(path), file_path=path, material_specs=SPECS)
+        workflow.recognize({"A": "waler", "B": "waler_secondary", "F": "waler", "S": "strut"})
+        item = next(item for item in workflow.review_items if item.member_id == "S1")
+        plan, _, _ = workflow.plan_source_exclusion_for_item(item)
+        workflow.commit_source_exclusion_plan(plan)
+        self.enterContext(patch.object(DXFImportDialog, "_ui_state_path",
+                                      return_value=Path(folder.name) / "ui.json"))
+        # Isolate startup's independent auto-open, without changing production startup.
+        with patch.object(DXFImportDialog, "_open_preview_window"):
+            self.dialog = DXFImportDialog(
+                self.root, path, initial_state=workflow.serialize_review_state(),
+                initial_world_result=workflow.world_result, material_specs=SPECS, resume_review=True,
+            )
+            self.root.update()
+        self.dialog._open_preview_window()
+        self.root.update()
+        self.tree = self.dialog.member_tree
+        for iid in self.tree.get_children():
+            self.tree.item(iid, open=True)
+        self.rows = {
+            "first": self.dialog.member_tree_iid_by_member_id["W1"],
+            "second": self.dialog.member_tree_iid_by_member_id["W2"],
+        }
+        for status in ("unresolved", "excluded"):
+            item = next(item for item in self.dialog.review_items if item.status == status)
+            self.rows[status] = self.dialog._tree_iid_for_review_item_key(item.key)
+        self.focus_list()
+        self.addCleanup(self.cancel_callbacks)
+
+    def cancel_callbacks(self):
+        for identifier in self.root.tk.call("after", "info"):
+            self.root.after_cancel(identifier)
+
+    def drain(self):
+        self.root.update()
+        self.assertFalse(self.errors)
+        self.assertFalse(self.dialog.render_scheduler.pending)
+
+    def focus_list(self):
+        # Initial test precondition only; never used as a selection workaround.
+        self.dialog.window.lift()
+        self.dialog.window.focus_force()
+        self.tree.focus_set()
+        self.root.update()
+        self.assertIs(self.root.focus_get(), self.tree)
+
+    def mouse_select(self, iid):
+        self.tree.see(iid)
+        self.root.update_idletasks()
+        x, y, width, height = self.tree.bbox(iid)
+        self.tree.event_generate("<ButtonPress-1>", x=x + width // 2, y=y + height // 2)
+        self.tree.event_generate("<ButtonRelease-1>", x=x + width // 2, y=y + height // 2)
+
+    @contextmanager
+    def guard_background_calls(self):
+        from contextlib import ExitStack
+
+        with ExitStack() as stack:
+            spies = []
+            for widget, names in (
+                (self.dialog, ("_open_preview_window",)),
+                (self.dialog.preview_window, ("deiconify", "lift", "focus_set", "focus_force")),
+                (self.dialog.window, ("lift", "focus_force")),
+                (self.tree, ("focus_force", "focus_set")),
+            ):
+                if widget is not None:
+                    for name in names:
+                        spies.append(stack.enter_context(patch.object(widget, name, wraps=getattr(widget, name))))
+            yield spies
+            for spy in spies:
+                spy.assert_not_called()
+
+    def assert_row(self, iid):
+        self.assertEqual(self.tree.selection(), (iid,))
+        self.assertEqual(self.dialog.selected_review_item_key,
+                         self.dialog.review_item_by_tree_iid[iid])
+
+    def test_formal_mouse_selection_and_idle_preserve_original_keyboard_focus(self):
+        with self.guard_background_calls():
+            for iid in (self.rows["second"], self.rows["first"]):
+                self.mouse_select(iid)
+                self.drain()
+                self.assert_row(iid)
+                self.assertIs(self.root.focus_get(), self.tree)
+
+    def test_formal_direction_key_and_idle_preserve_original_keyboard_focus(self):
+        self.tree.selection_set(self.rows["first"])
+        self.tree.focus(self.rows["first"])
+        self.drain()
+        with self.guard_background_calls():
+            self.tree.event_generate("<KeyPress-Down>")
+            self.drain()
+            self.assert_row(self.rows["second"])
+            self.assertIs(self.root.focus_get(), self.tree)
+
+    def assert_position(self, iid):
+        dialog = self.dialog
+        item = dialog.review_item_by_key[dialog.review_item_by_tree_iid[iid]]
+        if item.member_id:
+            member = dialog._member_by_id(item.member_id)
+            points = (member.start, member.end)
+        else:
+            points = tuple(dialog.result.coordinate_system.transform(point)
+                           for geometry in dialog._preview_source_geometry(dialog.result)
+                           if geometry.source_handle in item.source_handles
+                           for point in geometry.points)
+        self.assertTrue(points)
+        bounds = dialog.preview_view_bounds
+        self.assertIsNotNone(bounds)
+        self.assertAlmostEqual((bounds[0] + bounds[1]) / 2,
+                               (min(p[0] for p in points) + max(p[0] for p in points)) / 2)
+        self.assertAlmostEqual((bounds[2] + bounds[3]) / 2,
+                               (min(p[1] for p in points) + max(p[1] for p in points)) / 2)
+        self.assertEqual(dialog.preview_viewport.canvas_width, dialog.canvas.winfo_width())
+        self.assertEqual(dialog.preview_viewport.canvas_height, dialog.canvas.winfo_height())
+
+    @staticmethod
+    def foreground_window():
+        import sys
+
+        if sys.platform == "win32":
+            import ctypes
+            from ctypes import wintypes
+
+            get_foreground = ctypes.windll.user32.GetForegroundWindow
+            get_foreground.restype = wintypes.HWND
+            return get_foreground()
+        return None
+
+    def exercise_display_matrix(self, state):
+        dialog = self.dialog
+        workflow = dialog.review_workflow
+        payload = copy.deepcopy(workflow.serialize_review_state())
+        snapshot = workflow.snapshot
+        for action in ("mouse", "keyboard", "unresolved", "excluded"):
+            with self.subTest(state=state, action=action):
+                dialog._open_preview_window()
+                self.drain()
+                if state == "not-created":
+                    from tests.test_dxf_waler_level_groups import SPECS
+
+                    path, world_result = dialog.file_path, workflow.world_result
+                    self.cancel_callbacks()
+                    dialog.window.destroy()
+                    with patch.object(DXFImportDialog, "_open_preview_window"):
+                        self.dialog = dialog = DXFImportDialog(
+                            self.root, path, initial_state=payload,
+                            initial_world_result=world_result, material_specs=SPECS, resume_review=True,
+                        )
+                        self.root.update()
+                    workflow = dialog.review_workflow
+                    self.tree = dialog.member_tree
+                    for iid in self.tree.get_children():
+                        self.tree.item(iid, open=True)
+                    # Review item identities are stable across this unchanged session input.
+                    self.assertEqual(set(dialog.review_item_by_tree_iid),
+                                     set(self.tree_iids()))
+                self.tree.selection_set(self.rows["first"])
+                self.tree.focus(self.rows["first"])
+                self.drain()
+                if state == "not-created":
+                    self.assertIsNone(dialog.preview_window)
+                elif state == "iconic":
+                    dialog._hide_preview_window()
+                elif state == "withdrawn":
+                    dialog.preview_window.withdraw()
+                self.root.update()
+                self.focus_list()
+                foreground = self.foreground_window()
+                iid = self.rows["second" if action in {"mouse", "keyboard"} else action]
+                with self.guard_background_calls():
+                    if action == "keyboard":
+                        self.tree.event_generate("<KeyPress-Down>")
+                    else:
+                        self.mouse_select(iid)
+                    self.drain()
+                    self.assert_row(iid)
+                    self.assertIs(self.root.focus_get(), self.tree)
+                    self.assertEqual(self.foreground_window(), foreground)
+                    self.assertIn(dialog.review_item_by_key[dialog.selected_review_item_key].display_id,
+                                  dialog.preview_selected_member_var.get())
+                    if state == "visible":
+                        self.assert_position(iid)
+                    else:
+                        self.assertIsNone(dialog.preview_view_bounds)
+                        if state == "not-created":
+                            self.assertIsNone(dialog.preview_window)
+                            self.assertFalse(hasattr(dialog, "canvas"))
+                        else:
+                            self.assertEqual(dialog.preview_window.state(), state)
+                dialog._open_preview_window()
+                self.drain()
+                self.assert_position(iid)
+                self.assertEqual(workflow.serialize_review_state(), payload)
+                self.assertEqual(workflow.snapshot, snapshot)
+
+    def tree_iids(self):
+        return tuple(self.rows.values())
+
+    def test_displayable_preview_matrix(self):
+        self.exercise_display_matrix("visible")
+
+    def test_iconified_preview_matrix(self):
+        self.exercise_display_matrix("iconic")
+
+    def test_withdrawn_preview_matrix(self):
+        self.exercise_display_matrix("withdrawn")
+
+    def test_unusable_dimensions_do_not_consume_latest_positioning_intent(self):
+        dialog = self.dialog
+        for dimension in ("winfo_width", "winfo_height"):
+            for action in ("mouse", "keyboard", "unresolved", "excluded"):
+                with self.subTest(dimension=dimension, action=action):
+                    self.tree.selection_set(self.rows["first"])
+                    self.tree.focus(self.rows["first"])
+                    self.drain()
+                    self.focus_list()
+                    iid = self.rows["second" if action in {"mouse", "keyboard"} else action]
+                    with patch.object(dialog.canvas, dimension,
+                                      return_value=2 * dialog.PREVIEW_CANVAS_MARGIN):
+                        with patch.object(dialog.preview_viewport, "fit",
+                                          wraps=dialog.preview_viewport.fit) as fit:
+                            with self.guard_background_calls():
+                                if action == "keyboard":
+                                    self.tree.event_generate("<KeyPress-Down>")
+                                else:
+                                    self.mouse_select(iid)
+                                self.drain()
+                                self.assert_row(iid)
+                                self.assertIsNone(dialog.preview_view_bounds)
+                                fit.assert_not_called()
+                    dialog._open_preview_window()
+                    self.drain()
+                    self.assert_position(iid)
+
+    def test_not_created_preview_matrix(self):
+        self.exercise_display_matrix("not-created")
+
+    def test_late_renders_consume_latest_formal_and_source_selection(self):
+        dialog = self.dialog
+        for state in ("visible", "iconic", "withdrawn"):
+            with self.subTest(state=state):
+                dialog._open_preview_window()
+                self.drain()
+                if state == "iconic":
+                    dialog._hide_preview_window()
+                elif state == "withdrawn":
+                    dialog.preview_window.withdraw()
+                self.root.update()
+                self.focus_list()
+                with self.guard_background_calls():
+                    for name in ("first", "unresolved", "excluded"):
+                        self.tree.selection_set(self.rows[name])
+                        dialog._on_member_selected()
+                        # Delayed work created for earlier selections must read current state.
+                        self.root.after_idle(dialog._draw_preview)
+                    self.drain()
+                    self.assert_row(self.rows["excluded"])
+                    item = dialog.review_item_by_key[dialog.selected_review_item_key]
+                    self.assertEqual(dialog.focus_handles, set(item.source_handles))
+                    self.assertIs(self.root.focus_get(), self.tree)
+                    if state == "visible":
+                        self.assert_position(self.rows["excluded"])
+                    else:
+                        self.assertEqual(dialog.preview_window.state(), state)
+                        self.assertIsNone(dialog.preview_view_bounds)
+                dialog._open_preview_window()
+                self.drain()
+                self.assert_position(self.rows["excluded"])
+
+    def test_background_callbacks_respect_other_and_subsequently_changed_focus(self):
+        other = self.dialog.ttk.Entry(self.dialog.window)
+        other.place(x=4, y=4, width=80)
+        self.addCleanup(other.destroy)
+        for change_after_selection in (False, True):
+            with self.subTest(change_after_selection=change_after_selection):
+                self.focus_list()
+                if not change_after_selection:
+                    other.focus_set()
+                with self.guard_background_calls():
+                    self.tree.selection_set(self.rows["second" if change_after_selection else "first"])
+                    self.dialog._on_member_selected()
+                    if change_after_selection:
+                        other.focus_set()
+                    self.drain()
+                    self.assertIs(self.root.focus_get(), other)
+
+    def test_active_locate_problem_and_candidate_edit_keep_preview_display_behavior(self):
+        dialog = self.dialog
+        self.mouse_select(self.rows["first"])
+        self.drain()
+        problem_iid = dialog.detail_problem_tree.get_children()[0]
+        dialog.detail_problem_tree.selection_set(problem_iid)
+        self.drain()
+        for action in (dialog._open_preview_window, dialog._locate_selected_member,
+                       dialog._on_detail_problem_activated,
+                       lambda: dialog._focus_problem_record(dialog.problem_records[0]),
+                       lambda: dialog._begin_candidate_pick("pick_start")):
+            with self.subTest(action=action):
+                dialog._hide_preview_window()
+                self.drain()
+                self.assertEqual(dialog.preview_window.state(), "iconic")
+                with patch.object(dialog.preview_window, "deiconify",
+                                  wraps=dialog.preview_window.deiconify) as restore:
+                    with patch.object(dialog.preview_window, "lift",
+                                      wraps=dialog.preview_window.lift) as lift:
+                        action()
+                        self.drain()
+                        restore.assert_called()
+                        lift.assert_called()
+                self.assertEqual(dialog.preview_window.state(), "normal")
+                dialog._cancel_active_pick()
+                self.drain()
+
+    def test_preview_click_sync_keeps_canvas_focus_and_does_not_loop(self):
+        dialog = self.dialog
+        for source in ("formal", "unresolved"):
+            with self.subTest(source=source):
+                dialog._zoom_extents()
+                self.drain()
+                if source == "formal":
+                    target, start, end = next(line for line in dialog.canvas_member_hit_lines
+                                              if line[0] == "W2")
+                    command = "_select_member"
+                else:
+                    target, start, end = dialog.canvas_error_source_hit_lines[0]
+                    command = "_select_unresolved_review_item"
+                dialog.canvas.focus_set()
+                self.root.update()
+                with patch.object(dialog, command, wraps=getattr(dialog, command)) as select:
+                    with patch.object(dialog.window, "lift") as lift_review:
+                        with patch.object(self.tree, "focus_set") as focus_list:
+                            dialog.canvas.event_generate("<Button-1>",
+                                x=int((start[0] + end[0]) / 2), y=int((start[1] + end[1]) / 2))
+                            self.drain()
+                            select.assert_called_once()
+                            self.assertEqual(select.call_args.kwargs["source"], "canvas")
+                            lift_review.assert_not_called()
+                            focus_list.assert_not_called()
+                # Existing source-click activation may focus the Preview Toplevel;
+                # the opposite-direction contract forbids pulling it into Review.
+                self.assertIs(self.root.focus_get().winfo_toplevel(), dialog.preview_window)
+                if source == "formal":
+                    self.assertEqual(dialog.selected_member_id, target)
+                else:
+                    self.assertEqual(dialog.selected_review_item_key, target)
+
+    def test_background_location_keeps_role_elevation_and_formal_data_unchanged(self):
+        from dxf_import.preview_visibility import ElevationFilter
+
+        dialog = self.dialog
+        workflow = dialog.review_workflow
+        workflow.set_member_elevation("waler", "W2", "-1")
+        dialog._sync_review_workflow_state()
+        self.drain()
+        choice = ElevationFilter("exact", 0)
+        dialog.preview_elevation_control.current(dialog._preview_elevation_options.index(choice))
+        dialog.preview_elevation_control.event_generate("<<ComboboxSelected>>")
+        dialog.role_visibility_vars["waler_secondary"].set(False)
+        dialog.show_source_var.set(False)
+        dialog._on_preview_visibility_changed()
+        self.drain()
+        before = copy.deepcopy(workflow.serialize_review_state())
+        snapshot = workflow.snapshot
+        self.focus_list()
+        with self.guard_background_calls():
+            self.mouse_select(self.rows["second"])
+            self.drain()
+            overlay = dialog.preview_scene.selection_items["selected_component"]
+            self.assertEqual(dialog.canvas.itemcget(overlay, "state"), "normal")
+            self.assertFalse(dialog.role_visibility_vars["waler_secondary"].get())
+            self.assertFalse(dialog.show_source_var.get())
+            self.assertEqual(dialog.preview_elevation_filter, choice)
+            self.assertEqual(workflow.serialize_review_state(), before)
+            self.assertEqual(workflow.snapshot, snapshot)
+            self.assertIs(self.root.focus_get(), self.tree)
 
 
 if __name__ == "__main__":

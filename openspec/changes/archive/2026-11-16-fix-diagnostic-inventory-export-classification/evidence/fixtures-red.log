@@ -1,0 +1,31 @@
+test_export_only_policy_list_is_not_a_diagnostic (test_dxf_review_items.DiagnosticInventoryScannerTests.test_export_only_policy_list_is_not_a_diagnostic) ... FAIL
+test_export_only_symbol_names_in_tuple_are_not_diagnostics (test_dxf_review_items.DiagnosticInventoryScannerTests.test_export_only_symbol_names_in_tuple_are_not_diagnostics) ... FAIL
+test_same_export_and_diagnostic_text_keeps_the_diagnostic_occurrence (test_dxf_review_items.DiagnosticInventoryScannerTests.test_same_export_and_diagnostic_text_keeps_the_diagnostic_occurrence) ... ok
+test_true_diagnostic_policy_suffix_is_collected (test_dxf_review_items.DiagnosticInventoryScannerTests.test_true_diagnostic_policy_suffix_is_collected) ... ok
+test_unproven_export_contexts_keep_their_literals (test_dxf_review_items.DiagnosticInventoryScannerTests.test_unproven_export_contexts_keep_their_literals) ... ok
+
+======================================================================
+FAIL: test_export_only_policy_list_is_not_a_diagnostic (test_dxf_review_items.DiagnosticInventoryScannerTests.test_export_only_policy_list_is_not_a_diagnostic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_review_items.py", line 177, in test_export_only_policy_list_is_not_a_diagnostic
+    self.assertEqual(_lexical_diagnostic_codes(tree), set())
+AssertionError: Items in the first set but not the second:
+'WALER_CONTACT_GEOMETRY_POLICY'
+
+======================================================================
+FAIL: test_export_only_symbol_names_in_tuple_are_not_diagnostics (test_dxf_review_items.DiagnosticInventoryScannerTests.test_export_only_symbol_names_in_tuple_are_not_diagnostics)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_review_items.py", line 184, in test_export_only_symbol_names_in_tuple_are_not_diagnostics
+    self.assertEqual(_lexical_diagnostic_codes(tree), set())
+AssertionError: Items in the first set but not the second:
+'OPERATION_TELEMETRY'
+'DISPLAY_FEATURE'
+'ENGINEERING_RULE'
+'EXAMPLE_POLICY'
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.003s
+
+FAILED (failures=2)
