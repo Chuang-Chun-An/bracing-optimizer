@@ -52,6 +52,51 @@ class WalerSplitGuiTests(unittest.TestCase):
             yield child
             yield from self.widgets(child)
 
+    def test_split_buttons_are_uncovered_and_clickable_with_cad_status(self):
+        dialog = self.open_dialog()
+        dialog._select_member("W1", refit=False, clear_problem=True)
+        dialog.cad_temp_status_var.set("請先選取構件，再由 CAD 指定工程線。")
+        baseline = dialog.review_workflow.snapshot
+        for geometry in ("1024x768+0+0", "1280x720+0+0"):
+            with self.subTest(geometry=geometry):
+                dialog.window.state("normal")
+                dialog.window.geometry(geometry)
+                dialog.window.lift()
+                dialog.waler_split_reason_var.set("相關支撐連接尚未完成；" * 6)
+                self.root.update()
+                status = dialog.cad_temp_status_label
+                tools = dialog.waler_split_tools
+                self.assertGreaterEqual(
+                    tools.winfo_rooty(), status.winfo_rooty() + status.winfo_height()
+                )
+                canvas = dialog.review_detail_canvas
+                content = dialog.review_detail_content
+                button = dialog.waler_split_button
+                target_y = button.winfo_rooty() - content.winfo_rooty()
+                canvas.yview_moveto(max(0, target_y - 30) / content.winfo_height())
+                self.root.update()
+                for action in (button, dialog.waler_split_cancel_button):
+                    self.assertTrue(action.winfo_ismapped())
+                    self.assertGreaterEqual(action.winfo_rootx(), canvas.winfo_rootx())
+                    self.assertGreaterEqual(action.winfo_rooty(), canvas.winfo_rooty())
+                    self.assertLessEqual(
+                        action.winfo_rootx() + action.winfo_width(),
+                        canvas.winfo_rootx() + canvas.winfo_width(),
+                    )
+                    self.assertLessEqual(
+                        action.winfo_rooty() + action.winfo_height(),
+                        canvas.winfo_rooty() + canvas.winfo_height(),
+                    )
+                x, y = button.winfo_width() // 2, button.winfo_height() // 2
+                button.event_generate("<Enter>")
+                button.event_generate("<ButtonPress-1>", x=x, y=y)
+                button.event_generate("<ButtonRelease-1>", x=x, y=y)
+                self.root.update()
+                self.assertIsNotNone(dialog.waler_split_editor)
+                dialog.waler_split_editor.close()
+                self.assertEqual(dialog.review_workflow.snapshot, baseline)
+        self.assertFalse(self.errors)
+
     def test_one_field_errors_split_selection_preview_undo_and_native_cancel(self):
         raw = self.path.read_bytes()
         dialog = self.open_dialog()

@@ -1617,16 +1617,18 @@ class DXFImportDialog:
         self.waler_formalization_button.pack(side="left", padx=(10, 0))
 
         self.waler_split_tools = self.ttk.Frame(self.modification_tools_frame)
-        self.waler_split_tools.grid(row=4, column=0, sticky="ew", padx=7, pady=4)
+        self.waler_split_tools.grid(row=5, column=0, sticky="ew", padx=7, pady=4)
+        self.waler_split_tools.columnconfigure(1, weight=1)
         self.waler_split_button = self.ttk.Button(self.waler_split_tools, text="切割圍令",
             command=self._open_waler_split, state="disabled")
-        self.waler_split_button.pack(side="left")
+        self.waler_split_button.grid(row=0, column=0, sticky="w")
         self.waler_split_cancel_button = self.ttk.Button(self.waler_split_tools, text="取消切割（最後一次）",
             command=self._cancel_last_waler_split, state="disabled")
-        self.waler_split_cancel_button.pack(side="left", padx=8)
+        self.waler_split_cancel_button.grid(row=0, column=1, sticky="w", padx=8)
         self.waler_split_reason_var = self.tk.StringVar()
         self.ttk.Label(self.waler_split_tools, textvariable=self.waler_split_reason_var,
-                       wraplength=440, justify="left").pack(side="left", fill="x", expand=True)
+                       wraplength=440, justify="left").grid(
+                           row=1, column=0, columnspan=2, sticky="ew", pady=(3, 0))
 
         self.source_tools_frame = self.ttk.Frame(self.modification_tools_frame)
         self.source_tools_frame.grid(
