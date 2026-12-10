@@ -4,8 +4,9 @@ Real Y1A through the private staged entry with every old recognizer forbidden.
 Run A is fresh (auto-only); run B adds a confirmation-only record to every
 CornerBrace root, which makes each root `protected` without changing any
 source geometry. Body, finite Terminal cuts, Ownership, admission, unit
-dispositions, members and connections must be identical; only authority-bearing
-identities (task 4.1) may differ, so signatures are projected out.
+dispositions, members and connections must be identical. Signatures are
+projected out of those comparisons and asserted separately (task 4.1): the
+saved label must not change any Body/admission/formal identity.
 """
 from __future__ import annotations
 
@@ -96,6 +97,21 @@ class StagedProtectedParityTests(unittest.TestCase):
         for key in fresh:
             with self.subTest(part=key):
                 self.assertEqual(fresh[key], protected[key])
+
+    def test_saved_labels_do_not_change_physical_identity_and_identities_stay_unique(self):
+        # Task 4.1: a confirmation-only (protected) label is bookkeeping, not
+        # source geometry, so every Body/admission/formal key is unchanged.
+        def keys(result):
+            return dict(
+                bodies=[b.signature for b in result.corner_brace_body_evidence],
+                admissions=[a.body_signature for a in result._corner_brace_admission_evidence],
+                formals=[c.body_geometry_evidence.signature for c in result.corner_braces])
+        fresh, protected = keys(self.fresh), keys(self.protected)
+        for part in fresh:
+            with self.subTest(part=part):
+                self.assertTrue(fresh[part])
+                self.assertEqual(sorted(fresh[part]), sorted(protected[part]))
+                self.assertEqual(len(fresh[part]), len(set(fresh[part])))
 
     def test_cd52c_finite_terminal_cuts_do_not_change_when_protected(self):
         def cuts(result):

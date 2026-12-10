@@ -74,3 +74,7 @@ A／B／C 16 項已勾選；3.5 故障注入顯示四份素材 staged 路徑不�
 - Y29 第一層 `16A289…`：遷移前 `CORNER_BRACE_RELATIONSHIP_UNRESOLVED` error；新有限關係唯一判定（W7＋S4），成為正式角撐，但位於開挖轉角、連接 builder 無法唯一確認接點，只發 `CORNER_BRACE_CONNECTION_INVALID` warning，與遷移前已接受的 `16A28F…` 同型。**使用者 2026-12-10 接受**；轉角連接無效是否擋完成，於 E 對兩支一併決定。
 
 審查紀錄：`tmp/unify_corner_brace_review_lifecycle_20261210/gate-a-review.md`、`gate-a-y05_1-unresolved.json`。
+
+## 2026-12-10 4.1 完成（17/30）
+
+WIP 內已實作 `_physical_source_scope_identity`：scope 段只含實際來源（root／handles／owner／leaf 的圖層、用途、角色、可見、z）與外來人工目標，bookkeeping 類保護紀錄（elevation_record、confirmation、saved_reference 等）與自身 manual／excluded 意圖不進 key；adoption 與 manual／elevation mapping 仍由當次 authority 查核，非以新 hash 授權。既有 focused 測試涵蓋標籤不變、外來 owner／人工目標區分、unknown authority 不能映射、兩個合法單位互斥、偽造 Body 拒絕，均在 713 回歸中通過。本輪補實際資料證據：Y1A fresh 與全部確認後 protected 的 Body／admission／formal signature 完全相同且唯一（parity 測試新增第 5 項，5/5 通過）；Y05_3 完整路徑 602 Body／admission、76 formal signature 全唯一。D7 的 9 個身分碰撞已於前次 checkpoint 歸零；第三層恢復的 W8／W9、Beam 等差異屬 5.5。

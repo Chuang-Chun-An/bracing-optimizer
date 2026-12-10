@@ -19,8 +19,8 @@ B–E 各組修改時同步遷移與本案新行為衝突的內部 route asserti
 
 歷次 Apply checkpoint 原文已移至 [apply-log.md](apply-log.md)；本節只記目前狀態，每次 checkpoint 更新本節並在 apply-log 追加簡短紀錄。
 
-- **進度**：16/30。Stop Gate A 已通過（2026-12-10，見 apply-log）；Gate B／C 未通過；正式 dispatch 未切換，舊入口未退役。
-- **下一項**：D 4.1（physical target／scope identity 穩定幾何身分）。
+- **進度**：17/30。Stop Gate A 已通過（2026-12-10，見 apply-log）；Gate B／C 未通過；正式 dispatch 未切換，舊入口未退役。
+- **下一項**：D 4.2（replay trace／elevation binding／design key／resolver 接通與提交後一致性）。
 - **待 E 決定（Y29 第一層）**：兩組 5 線 composite 角撐（`16A289…`、`16A28F…`）位於開挖轉角，admission 關係 hard-valid，但共用連接 builder 無法唯一確認接點（`CORNER_BRACE_CONNECTION_INVALID` warning）。`16A28F` 遷移前即如此；`16A289` 遷移前為 `CORNER_BRACE_RELATIONSHIP_UNRESOLVED` error，現為正式角撐＋warning，使用者 2026-12-10 接受。轉角連接無效是否應擋完成，於 E 對兩支一併決定。
 - **已知未過測試（歸 6.1）**：`test_corner_brace_ownership_comparison.test_raw_and_piece_namespaces_compare_full_same_physical_proof`：產品 dispatch 下 Resume 的 protected root 走舊算法，多出重疊 fragment 與被拒 Body 的端板證據；同檔 staged 版通過。正式 dispatch 切換後須通過，不得放寬。
 - **待 D／E 檢視**：`_corner_brace_scope_context` 中任一無法解析的確認／引用會把全域 `unknown` 設為 True，使整份 Review 的角撐 authority 不完整（Y1A 52 支→0 正式）。依 design 屬保守行為，但影響面大，需在 D／E 確認是否應限縮到單一 root。
@@ -62,7 +62,7 @@ A／B／C 的逐來源 evidence 及 focused tests 必須證明全部既有合法
 
 ## 4. D：穩定工程身分、人工／設定與確認
 
-- [ ] 4.1 調整 physical target／scope identity 的最小內容投影，分開易變保存標籤與真實 source-owner／manual target boundary；驗證既有 body／unit／候選唯一對應。同步測保存標籤不改 key、真不同 root／來源／權限對象必不同、同 handle 兩個合法單位及偽造 Body。驗收：不只是刪 authority 欄位或以新 hash 自動授權。（D4；visible R6、G1／G5、core R10）
+- [x] 4.1 調整 physical target／scope identity 的最小內容投影，分開易變保存標籤與真實 source-owner／manual target boundary；驗證既有 body／unit／候選唯一對應。同步測保存標籤不改 key、真不同 root／來源／權限對象必不同、同 handle 兩個合法單位及偽造 Body。驗收：不只是刪 authority 欄位或以新 hash 自動授權。（D4；visible R6、G1／G5、core R10；證據：`corner_brace_scope._physical_source_scope_identity` 以 `corner-brace-source-v1`（實際 root／handles／owner／leaf）與 `corner-brace-target-boundaries-v1`（外來人工目標）組成 scope 段，排除高程紀錄／確認／saved reference 等 bookkeeping；adoption 仍由 `_scope_mapping_authority_known` 等當次查核。focused：`test_corner_brace_stable_source_identity` 4 項（標籤不改 key、外來 owner／人工目標仍區分、unknown 不能借 key 映射、舊 proof 不重用）、`test_corner_brace_body_group_selection` 兩個合法單位來源／signature 互斥、`test_corner_brace_source_models` 等偽造 Body 拒絕。實際資料：Y1A fresh 與全部確認後 protected 的 156 Body／admission／52 formal signature 完全相同且唯一（`test_corner_brace_staged_protected_parity` 新增）；Y05_3 完整路徑 602 Body／602 admission／76 formal signature 全唯一；D7 的 9 個碰撞已於先前 checkpoint 歸零）
 - [ ] 4.2 接通當次 replay trace／elevation binding producer、`review_design_key`、原分區／型式／高程 resolver；舊 inspectable payload 僅由 reader 做完整唯一對應。同步測舊 namespace、缺 saved/current trace、多對一／一對多、clear／requires_review、cross-role 及序列化／交接；補本案受影響入口提交後，以同一 resolver 核對 member elevations／bindings／World context 的有效值及安全狀態與最終關係／Review 一致，不要求 dormant／runtime records 字面相等。先定位差異再局部收斂，不預定新增共同 finalizer。驗收：原 assignments／值／status 保留，不新增 schema／persistent alias／自動重分區，沿用 A0b 不重做。（D4／D6.1；visible R6／R9、core R10）
 - [ ] 4.3 將 manual body-selection／reference-template、原 adopted line／targets／offset／station 接同一當次來源及工程關係查核；保留 template 專屬不要求 saved Body 的契約。驗收：兩類正例及缺項／unmapped／同 label 不同 subject／pending+excluded／restore 均有 focused tests；成功不污染失敗，無唯一則保留原資料，不改選 automatic、不回舊算法。（D4；visible R6）
 
