@@ -173,7 +173,12 @@ class CanonicalFiniteBodyAdapterTests(unittest.TestCase):
             (replace(geometry, root_key='corner_brace:FOREIGN'), bundle.supports, bundle),
             (replace(geometry, source_handles=('FOREIGN',)), bundle.supports, bundle),
             (geometry, bundle.supports[::-1], bundle),
-            (geometry, bundle.supports, replace(bundle, proof=replace(bundle.proof, proved=False))),
+            # The finite adapter grants no authority and gates on geometry
+            # scope only (`geometry_proved`); the combined `proved` flag also
+            # covers adoption/elevation and is enforced by later gates. An
+            # unproved geometry scope is therefore the bundle that must reject.
+            (geometry, bundle.supports, replace(bundle, proof=replace(
+                bundle.proof, proved=False, geometry_reasons=('geometry_scope_unproved',)))),
         )
         for changed, supports, source in bad_inputs:
             with self.subTest(changed=changed.root_key, handles=changed.source_handles), \

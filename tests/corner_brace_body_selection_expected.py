@@ -2,9 +2,14 @@
 
 The 16 engineering rows were frozen from the pre-implementation Stage A
 prospective proof. The B1 digests preserve all 602 original Body and admission
-facts; the historical 509-row fixture remains unchanged. Display ordering is
-explicit so adding 16 formals does not hide unrelated ID or geometry changes.
-No product code imports this test-only ledger.
+facts; the historical 509-row fixture keeps its engineering rows. Display
+ordering is explicit so adding 16 formals does not hide unrelated ID or
+geometry changes. No product code imports this test-only ledger.
+
+2026-12-10 refresh: Body signatures moved to the per-root target-boundary scope
+format, and 35 split-boundary junction candidate points became valid for both
+ends. A reverse-hash proof showed no other change (see the corner brace
+lifecycle change's apply-log).
 """
 import hashlib
 import json
@@ -94,21 +99,19 @@ EXPECTED_FORMAL_ROOT_ORDER = ('corner_brace:15A5',
  'corner_brace:1F4A',
  'corner_brace:1F4B')
 
-EXPECTED_B1_BODY_TUPLE_SHA256 = '3b7ae56e916b4d6a4ed8057cc52c859d86f692d27985cf97c8eebb09c8ac1a0b'
+EXPECTED_B1_BODY_TUPLE_SHA256 = '06b224adfd822a8bfef05bea4dfd84370ac384d2a726e9b05201dc7c9ba5ed08'
 
-EXPECTED_B1_ADMISSION_FACTS_SHA256 = '1553312cfcf5bd771cd8fe77ab3d137bd6720f63e6fd6a5ee4d0bd4003a3de9f'
+EXPECTED_B1_ADMISSION_FACTS_SHA256 = 'cb428720822bfa62b65e7949fade5f754cb32c78fbdd5cd7f74839eaec27938b'
 
-EXPECTED_ADMISSION_ORDER_SHA256 = 'f2ce1679889f4c13e65cf6479afc5db9e83cc2c433aeef2fe94220e9073ff41b'
+EXPECTED_ADMISSION_ORDER_SHA256 = '9d2018984c85f1a1b0e4f522e834c9556e7d4de1ba0e344ec46e28c3ed898578'
 
-EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:15A5",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'direct-finite-support-v1\', '
-                                             "'corner_brace:15A5', '\\u89d2\\u6490', 'corner_brace', "
-                                             "'corner_brace', ((('color', '#ff0000'), ('linetype', "
-                                             "'CONTINUOUS'), ('linetype_scale', 1.0), ('lineweight', 0.25), "
-                                             "('pattern', '()')),), True, 0.0, 'corner_brace:15A5', "
-                                             "'active', 'corner_brace:15A5', 'active', 'auto-only', "
-                                             '())","Workflow complete '
-                                             'manual/pending/excluded/saved/elevation/confirmation '
-                                             'snapshot"],"corner_brace_body",[[[[641129733750727729217536,641129733750865168171008,23418967191290256077899671637],[-6280902375155711,137438953472],[-784967020870465,17179869184]],[[34380581972383272695496704,34380581972385540438228992,1257057652765695165484525544653],[-1570541441840925,34359738368],[-3078544969386341,68719476736]]],[[[137522327889532953343033344,137522327889542161752915968,5096300690493451179956574147751],[-6316180172963431,137438953472],[-6191104344372413,137438953472]]]]]',
+EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:15A5",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'corner-brace-source-v1\', '
+                                             "(('corner_brace:15A5', ('15A5',), ('corner_brace:15A5',)),), "
+                                             "(('corner_brace:15A5', '\\u89d2\\u6490', 'corner_brace', "
+                                             "'corner_brace', True, (0.0, "
+                                             '0.0)),))","(\'corner-brace-target-boundaries-v1\', '
+                                             "(('corner_brace:15A5', (), "
+                                             '()),))"],"corner_brace_body",[[[[641129733750727729217536,641129733750865168171008,23418967191290256077899671637],[-6280902375155711,137438953472],[-784967020870465,17179869184]],[[34380581972383272695496704,34380581972385540438228992,1257057652765695165484525544653],[-1570541441840925,34359738368],[-3078544969386341,68719476736]]],[[[137522327889532953343033344,137522327889542161752915968,5096300690493451179956574147751],[-6316180172963431,137438953472],[-6191104344372413,137438953472]]]]]',
                        'core_signature': 'CORE-BODY:F68A20AD009ABA703309E1EFBB7E64212FF3F87011D68F0F605E71DF11745117',
                        'formal_id': 'CB1',
                        'source_handles': ['15A5'],
@@ -144,7 +147,7 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                                             'waler',
                                                                             'automatic',
                                                                             ['waler:DD3']]}]},
-                       'complete_formal_sha256': 'eaaca275a560184b4b0fe10a06648c21773f5eb885e799944fea21a0b1291e7f',
+                       'complete_formal_sha256': '8a32aa3cd8aa33601bfa65da09b60537770797fa0dad5874a29dc9b6208a5c8f',
                        'contour_count': 376,
                        'anchored_outline_count': 18,
                        'ownership_components': [{'body_signatures': ['CORE-BODY:F68A20AD009ABA703309E1EFBB7E64212FF3F87011D68F0F605E71DF11745117'],
@@ -169,15 +172,13 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                  'status': 'unproved',
                                                  'reasons': ['ambiguous_terminal_contours'],
                                                  'decomposition': []}]},
- 'corner_brace:178D': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:178D",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'direct-finite-support-v1\', '
-                                             "'corner_brace:178D', '\\u89d2\\u6490', 'corner_brace', "
-                                             "'corner_brace', ((('color', '#ff0000'), ('linetype', "
-                                             "'CONTINUOUS'), ('linetype_scale', 1.0), ('lineweight', 0.25), "
-                                             "('pattern', '()')),), True, 0.0, 'corner_brace:178D', "
-                                             "'active', 'corner_brace:178D', 'active', 'auto-only', "
-                                             '())","Workflow complete '
-                                             'manual/pending/excluded/saved/elevation/confirmation '
-                                             'snapshot"],"corner_brace_body",[[[[137438953472,-137438953472,7175915536635701],[-2977687983226791,68719476736],[-5954209758261591,137438953472]],[[68761163944766476671516672,-68761163944771080876457984,3592565400840660869029226150319],[-1520720348861145,34359738368],[-2978902783426781,68719476736]]],[[[80141216718840966152192,-80141216718858146021376,4229640460164829423367167455],[-5994249572853273,137438953472],[-2996541682330641,68719476736]],[[641129733750727729217536,-641129733750865168171008,33814456322200866360469066189],[-1498246545161321,34359738368],[-5991819972453293,137438953472]],[[34380581972383272695496704,-34380581972385265560322048,1813300220277998618548513658027],[-3058447900522155,68719476736],[-5991819972453293,137438953472]]]]]',
+ 'corner_brace:178D': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:178D",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'corner-brace-source-v1\', '
+                                             "(('corner_brace:178D', ('178D',), ('corner_brace:178D',)),), "
+                                             "(('corner_brace:178D', '\\u89d2\\u6490', 'corner_brace', "
+                                             "'corner_brace', True, (0.0, "
+                                             '0.0)),))","(\'corner-brace-target-boundaries-v1\', '
+                                             "(('corner_brace:178D', (), "
+                                             '()),))"],"corner_brace_body",[[[[137438953472,-137438953472,7175915536635701],[-2977687983226791,68719476736],[-5954209758261591,137438953472]],[[68761163944766476671516672,-68761163944771080876457984,3592565400840660869029226150319],[-1520720348861145,34359738368],[-2978902783426781,68719476736]]],[[[80141216718840966152192,-80141216718858146021376,4229640460164829423367167455],[-5994249572853273,137438953472],[-2996541682330641,68719476736]],[[641129733750727729217536,-641129733750865168171008,33814456322200866360469066189],[-1498246545161321,34359738368],[-5991819972453293,137438953472]],[[34380581972383272695496704,-34380581972385265560322048,1813300220277998618548513658027],[-3058447900522155,68719476736],[-5991819972453293,137438953472]]]]]',
                        'core_signature': 'CORE-BODY:D9B7B476C422D980A23907811256CB378EE9E7B308F06132C85BCDC4C668F71E',
                        'formal_id': 'CB60',
                        'source_handles': ['178D'],
@@ -213,7 +214,7 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                                             'waler',
                                                                             'automatic',
                                                                             ['waler:DD3']]}]},
-                       'complete_formal_sha256': '38423225e375bdaedd151e143df1ac0652a7da8fa2acd08c8eb7b0835e9fa54f',
+                       'complete_formal_sha256': '938b31971c4ad0e69596064c264a999283028ac2a552409b1c4df84e0771199d',
                        'contour_count': 376,
                        'anchored_outline_count': 26,
                        'ownership_components': [{'body_signatures': ['CORE-BODY:D9B7B476C422D980A23907811256CB378EE9E7B308F06132C85BCDC4C668F71E'],
@@ -246,15 +247,13 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                  'status': 'unproved',
                                                  'reasons': ['ambiguous_terminal_contours'],
                                                  'decomposition': []}]},
- 'corner_brace:181D': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:181D",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'direct-finite-support-v1\', '
-                                             "'corner_brace:181D', '\\u89d2\\u6490', 'corner_brace', "
-                                             "'corner_brace', ((('color', '#ff0000'), ('linetype', "
-                                             "'CONTINUOUS'), ('linetype_scale', 1.0), ('lineweight', 0.25), "
-                                             "('pattern', '()')),), True, 0.0, 'corner_brace:181D', "
-                                             "'active', 'corner_brace:181D', 'active', 'auto-only', "
-                                             '())","Workflow complete '
-                                             'manual/pending/excluded/saved/elevation/confirmation '
-                                             'snapshot"],"corner_brace_body",[[[[641129733750727729217536,641129733750315412357120,29094475412893151056377313675],[-7485169249638985,137438953472],[-7484003041446995,137438953472]],[[641129733750727729217536,641129733750865168171008,29071808053770390444894454203],[-1870976464357749,34359738368],[-7482739649239005,137438953472]],[[63925977202729663934234624,63925977202733374785978368,2900961652626852925924620353213],[-7485169249638985,137438953472],[-7368888574495899,137438953472]]],[[[63925977202729663934234624,63925977202733924541792256,2932603397008667850711339661925],[-1879795913809679,34359738368],[-7402902980095629,137438953472]]]]]',
+ 'corner_brace:181D': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:181D",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'corner-brace-source-v1\', '
+                                             "(('corner_brace:181D', ('181D',), ('corner_brace:181D',)),), "
+                                             "(('corner_brace:181D', '\\u89d2\\u6490', 'corner_brace', "
+                                             "'corner_brace', True, (0.0, "
+                                             '0.0)),))","(\'corner-brace-target-boundaries-v1\', '
+                                             "(('corner_brace:181D', (), "
+                                             '()),))"],"corner_brace_body",[[[[641129733750727729217536,641129733750315412357120,29094475412893151056377313675],[-7485169249638985,137438953472],[-7484003041446995,137438953472]],[[641129733750727729217536,641129733750865168171008,29071808053770390444894454203],[-1870976464357749,34359738368],[-7482739649239005,137438953472]],[[63925977202729663934234624,63925977202733374785978368,2900961652626852925924620353213],[-7485169249638985,137438953472],[-7368888574495899,137438953472]]],[[[63925977202729663934234624,63925977202733924541792256,2932603397008667850711339661925],[-1879795913809679,34359738368],[-7402902980095629,137438953472]]]]]',
                        'core_signature': 'CORE-BODY:3A016450A09BBA773E16E308ADFE11E92664D5B6C9D76C7486E8C8BDDB5FC78C',
                        'formal_id': 'CB61',
                        'source_handles': ['181D'],
@@ -290,7 +289,7 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                                             'waler',
                                                                             'automatic',
                                                                             ['waler:DD3']]}]},
-                       'complete_formal_sha256': '1763a5e87cab36eed87ead41eccf13c400f1a1bd9ca826e2ac81126abb252a09',
+                       'complete_formal_sha256': 'c45633d2164f4e0abca3caaa629f6f2e1c78e0efa39db90371dd5c13a7c8fbca',
                        'contour_count': 376,
                        'anchored_outline_count': 18,
                        'ownership_components': [{'body_signatures': ['CORE-BODY:3A016450A09BBA773E16E308ADFE11E92664D5B6C9D76C7486E8C8BDDB5FC78C'],
@@ -315,15 +314,13 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                  'status': 'unproved',
                                                  'reasons': ['ambiguous_terminal_contours'],
                                                  'decomposition': []}]},
- 'corner_brace:18AD': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:18AD",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'direct-finite-support-v1\', '
-                                             "'corner_brace:18AD', '\\u89d2\\u6490', 'corner_brace', "
-                                             "'corner_brace', ((('color', '#ff0000'), ('linetype', "
-                                             "'CONTINUOUS'), ('linetype_scale', 1.0), ('lineweight', 0.25), "
-                                             "('pattern', '()')),), True, 0.0, 'corner_brace:18AD', "
-                                             "'active', 'corner_brace:18AD', 'active', 'auto-only', "
-                                             '())","Workflow complete '
-                                             'manual/pending/excluded/saved/elevation/confirmation '
-                                             'snapshot"],"corner_brace_body",[[[[320564866875363864608768,-320564866875432584085504,19563643398957206376326506299],[-1793992747425885,34359738368],[-7174804781511549,137438953472]],[[63925977202729732653711360,-63925977202733924541792256,3903576679074056293387687870647],[-7294681265246607,137438953472],[-224325018440735,4294967296]]],[[[641129733750727729217536,-641129733750865168171008,39489964543798812805217131065],[-7214844596103231,137438953472],[-901709798488905,17179869184]],[[641129733750727729217536,-641129733750315412357120,39467297184676052193734271593],[-7213581203895241,137438953472],[-7212414995703251,137438953472]],[[63925977202729663934234624,-63925977202733374785978368,3935218423455867628974112127599],[-7328695670846337,137438953472],[-7212414995703251,137438953472]]]]]',
+ 'corner_brace:18AD': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:18AD",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'corner-brace-source-v1\', '
+                                             "(('corner_brace:18AD', ('18AD',), ('corner_brace:18AD',)),), "
+                                             "(('corner_brace:18AD', '\\u89d2\\u6490', 'corner_brace', "
+                                             "'corner_brace', True, (0.0, "
+                                             '0.0)),))","(\'corner-brace-target-boundaries-v1\', '
+                                             "(('corner_brace:18AD', (), "
+                                             '()),))"],"corner_brace_body",[[[[320564866875363864608768,-320564866875432584085504,19563643398957206376326506299],[-1793992747425885,34359738368],[-7174804781511549,137438953472]],[[63925977202729732653711360,-63925977202733924541792256,3903576679074056293387687870647],[-7294681265246607,137438953472],[-224325018440735,4294967296]]],[[[641129733750727729217536,-641129733750865168171008,39489964543798812805217131065],[-7214844596103231,137438953472],[-901709798488905,17179869184]],[[641129733750727729217536,-641129733750315412357120,39467297184676052193734271593],[-7213581203895241,137438953472],[-7212414995703251,137438953472]],[[63925977202729663934234624,-63925977202733374785978368,3935218423455867628974112127599],[-7328695670846337,137438953472],[-7212414995703251,137438953472]]]]]',
                        'core_signature': 'CORE-BODY:738B21714A80230519A847B839DE8F5A8D697F7FD8E1BF5E539D404267477E42',
                        'formal_id': 'CB62',
                        'source_handles': ['18AD'],
@@ -359,7 +356,7 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                                             'waler',
                                                                             'automatic',
                                                                             ['waler:DD3']]}]},
-                       'complete_formal_sha256': '753a06dd8bbd091b9bd5a966b34b5893b7747641e5107f8dc7d129e0447337df',
+                       'complete_formal_sha256': 'fddc8ea303c003023e86b9563abef9093fcfed4a99d6f49654da52d2cc21e00d',
                        'contour_count': 376,
                        'anchored_outline_count': 26,
                        'ownership_components': [{'body_signatures': ['CORE-BODY:738B21714A80230519A847B839DE8F5A8D697F7FD8E1BF5E539D404267477E42'],
@@ -392,15 +389,13 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                  'status': 'unproved',
                                                  'reasons': ['ambiguous_terminal_contours'],
                                                  'decomposition': []}]},
- 'corner_brace:18AE': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:18AE",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'direct-finite-support-v1\', '
-                                             "'corner_brace:18AE', '\\u89d2\\u6490', 'corner_brace', "
-                                             "'corner_brace', ((('color', '#ff0000'), ('linetype', "
-                                             "'CONTINUOUS'), ('linetype_scale', 1.0), ('lineweight', 0.25), "
-                                             "('pattern', '()')),), True, 0.0, 'corner_brace:18AE', "
-                                             "'active', 'corner_brace:18AE', 'active', 'auto-only', "
-                                             '())","Workflow complete '
-                                             'manual/pending/excluded/saved/elevation/confirmation '
-                                             'snapshot"],"corner_brace_body",[[[[137438953472,-137438953472,5088351801581135],[-6188674743972213,137438953472],[-3093754267890111,68719476736]],[[160282433437716292042752,-160282433437578853089280,5939744394516707747792672589],[-6316180172963189,137438953472],[-6315013964771199,137438953472]],[[34380581972389457448402944,-34380581972379218246369280,1274075172623637067624720571483],[-6316180172963189,137438953472],[-3095552172186097,68719476736]]],[[[549755813888,-549755813888,20100728764726389],[-6282165767363453,137438953472],[-3140499779585731,68719476736]],[[160282433437716292042752,-160282433437578853089280,5854741797825078198929355107],[-3140451187577731,68719476736],[-392483510435217,8589934592]],[[17190290986194694364463104,-17190290986189746562138112,628528826382981306633457332669],[-6282165767363453,137438953472],[-6157089938772457,137438953472]]]]]',
+ 'corner_brace:18AE': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:18AE",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'corner-brace-source-v1\', '
+                                             "(('corner_brace:18AE', ('18AE',), ('corner_brace:18AE',)),), "
+                                             "(('corner_brace:18AE', '\\u89d2\\u6490', 'corner_brace', "
+                                             "'corner_brace', True, (0.0, "
+                                             '0.0)),))","(\'corner-brace-target-boundaries-v1\', '
+                                             "(('corner_brace:18AE', (), "
+                                             '()),))"],"corner_brace_body",[[[[137438953472,-137438953472,5088351801581135],[-6188674743972213,137438953472],[-3093754267890111,68719476736]],[[160282433437716292042752,-160282433437578853089280,5939744394516707747792672589],[-6316180172963189,137438953472],[-6315013964771199,137438953472]],[[34380581972389457448402944,-34380581972379218246369280,1274075172623637067624720571483],[-6316180172963189,137438953472],[-3095552172186097,68719476736]]],[[[549755813888,-549755813888,20100728764726389],[-6282165767363453,137438953472],[-3140499779585731,68719476736]],[[160282433437716292042752,-160282433437578853089280,5854741797825078198929355107],[-3140451187577731,68719476736],[-392483510435217,8589934592]],[[17190290986194694364463104,-17190290986189746562138112,628528826382981306633457332669],[-6282165767363453,137438953472],[-6157089938772457,137438953472]]]]]',
                        'core_signature': 'CORE-BODY:B29106EA66806E5A907F2FEC1A793E45A667AC9677B21E51C23843A019342F19',
                        'formal_id': 'CB63',
                        'source_handles': ['18AE'],
@@ -437,7 +432,7 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                                             'waler',
                                                                             'automatic',
                                                                             ['waler:DF7']]}]},
-                       'complete_formal_sha256': '958b61b270b10361076a84461b134c4e1a380be82f671b6c9633f30559c3a4f5',
+                       'complete_formal_sha256': '6d8ac1f81c0bbe161c42daaa32f8062f2d93bda683308446f8257d1c92e8e9a0',
                        'contour_count': 376,
                        'anchored_outline_count': 30,
                        'ownership_components': [{'body_signatures': ['CORE-BODY:B29106EA66806E5A907F2FEC1A793E45A667AC9677B21E51C23843A019342F19'],
@@ -474,15 +469,13 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                  'status': 'unproved',
                                                  'reasons': ['ambiguous_terminal_contours'],
                                                  'decomposition': []}]},
- 'corner_brace:18AF': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:18AF",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'direct-finite-support-v1\', '
-                                             "'corner_brace:18AF', '\\u89d2\\u6490', 'corner_brace', "
-                                             "'corner_brace', ((('color', '#ff0000'), ('linetype', "
-                                             "'CONTINUOUS'), ('linetype_scale', 1.0), ('lineweight', 0.25), "
-                                             "('pattern', '()')),), True, 0.0, 'corner_brace:18AF', "
-                                             "'active', 'corner_brace:18AF', 'active', 'auto-only', "
-                                             '())","Workflow complete '
-                                             'manual/pending/excluded/saved/elevation/confirmation '
-                                             'snapshot"],"corner_brace_body",[[[[80141216718823786283008,80141216718858146021376,4229640460163944716244265903],[-5994249572853025,137438953472],[-2996541682330517,68719476736]],[[2292038798158477110804480,2292038798159439183478784,120886681351848772067068983181],[-6116895801044085,137438953472],[-5991819972453045,137438953472]]],[[[320564866875295145132032,320564866875432584085504,16737222967713598275498204217],[-5955375966453341,137438953472],[-2977104879130675,68719476736]],[[137522327889508764087222272,137522327889566351008727040,7185130801680256766418158018181],[-6082881395444361,137438953472],[-5957805566853321,137438953472]]]]]',
+ 'corner_brace:18AF': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:18AF",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'corner-brace-source-v1\', '
+                                             "(('corner_brace:18AF', ('18AF',), ('corner_brace:18AF',)),), "
+                                             "(('corner_brace:18AF', '\\u89d2\\u6490', 'corner_brace', "
+                                             "'corner_brace', True, (0.0, "
+                                             '0.0)),))","(\'corner-brace-target-boundaries-v1\', '
+                                             "(('corner_brace:18AF', (), "
+                                             '()),))"],"corner_brace_body",[[[[80141216718823786283008,80141216718858146021376,4229640460163944716244265903],[-5994249572853025,137438953472],[-2996541682330517,68719476736]],[[2292038798158477110804480,2292038798159439183478784,120886681351848772067068983181],[-6116895801044085,137438953472],[-5991819972453045,137438953472]]],[[[320564866875295145132032,320564866875432584085504,16737222967713598275498204217],[-5955375966453341,137438953472],[-2977104879130675,68719476736]],[[137522327889508764087222272,137522327889566351008727040,7185130801680256766418158018181],[-6082881395444361,137438953472],[-5957805566853321,137438953472]]]]]',
                        'core_signature': 'CORE-BODY:28DC88EBC450A668D46FD87B4CED6C971886F1D7A135D00D2BFA2B8532F4B35C',
                        'formal_id': 'CB64',
                        'source_handles': ['18AF'],
@@ -519,7 +512,7 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                                             'waler',
                                                                             'automatic',
                                                                             ['waler:DF7']]}]},
-                       'complete_formal_sha256': '7e81fdb8d3e2b938b95f6f6b8cb6e66da3cb468d2604b0a3f6e7d3db145c8e13',
+                       'complete_formal_sha256': 'a81d01478c9659bf00923595ab9f4f18ff8703fcb0211c81af5b61ee2802383d',
                        'contour_count': 376,
                        'anchored_outline_count': 26,
                        'ownership_components': [{'body_signatures': ['CORE-BODY:28DC88EBC450A668D46FD87B4CED6C971886F1D7A135D00D2BFA2B8532F4B35C'],
@@ -552,15 +545,13 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                  'status': 'unproved',
                                                  'reasons': ['ambiguous_terminal_contours'],
                                                  'decomposition': []}]},
- 'corner_brace:18B0': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:18B0",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'direct-finite-support-v1\', '
-                                             "'corner_brace:18B0', '\\u89d2\\u6490', 'corner_brace', "
-                                             "'corner_brace', ((('color', '#ff0000'), ('linetype', "
-                                             "'CONTINUOUS'), ('linetype_scale', 1.0), ('lineweight', 0.25), "
-                                             "('pattern', '()')),), True, 0.0, 'corner_brace:18B0', "
-                                             "'active', 'corner_brace:18B0', 'active', 'auto-only', "
-                                             '())","Workflow complete '
-                                             'manual/pending/excluded/saved/elevation/confirmation '
-                                             'snapshot"],"corner_brace_body",[[[[274877906944,-274877906944,12473962887888001],[-3742584624819381,68719476736],[-7484003041446771,137438953472]],[[549755813888,-549755813888,24928488972576159],[-1870976464357693,34359738368],[-7482739649238781,137438953472]],[[15981494300685302201581568,-15981494300680594917425152,725240413156839365576261217365],[-3742584624819381,68719476736],[-460555535905981,8589934592]]],[[[549755813888,-549755813888,25239477823773697],[-3761389731915235,68719476736],[-7521613255638479,137438953472]],[[160282433437681932304384,-160282433437716292042752,7352954610133693255399035197],[-7519183655238499,137438953472],[-1879504361761627,34359738368]],[[63925977202741208806326272,-63925977202722379669700608,2932603397009177379842986956859],[-7519183655238499,137438953472],[-7402902980095433,137438953472]]]]]',
+ 'corner_brace:18B0': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:18B0",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'corner-brace-source-v1\', '
+                                             "(('corner_brace:18B0', ('18B0',), ('corner_brace:18B0',)),), "
+                                             "(('corner_brace:18B0', '\\u89d2\\u6490', 'corner_brace', "
+                                             "'corner_brace', True, (0.0, "
+                                             '0.0)),))","(\'corner-brace-target-boundaries-v1\', '
+                                             "(('corner_brace:18B0', (), "
+                                             '()),))"],"corner_brace_body",[[[[274877906944,-274877906944,12473962887888001],[-3742584624819381,68719476736],[-7484003041446771,137438953472]],[[549755813888,-549755813888,24928488972576159],[-1870976464357693,34359738368],[-7482739649238781,137438953472]],[[15981494300685302201581568,-15981494300680594917425152,725240413156839365576261217365],[-3742584624819381,68719476736],[-460555535905981,8589934592]]],[[[549755813888,-549755813888,25239477823773697],[-3761389731915235,68719476736],[-7521613255638479,137438953472]],[[160282433437681932304384,-160282433437716292042752,7352954610133693255399035197],[-7519183655238499,137438953472],[-1879504361761627,34359738368]],[[63925977202741208806326272,-63925977202722379669700608,2932603397009177379842986956859],[-7519183655238499,137438953472],[-7402902980095433,137438953472]]]]]',
                        'core_signature': 'CORE-BODY:2300EC42D63DE0A6B453648E039FFE405D2300233A7494C722E4A987F8F8FEF5',
                        'formal_id': 'CB65',
                        'source_handles': ['18B0'],
@@ -597,7 +588,7 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                                             'waler',
                                                                             'automatic',
                                                                             ['waler:DF7']]}]},
-                       'complete_formal_sha256': 'df95729ee85a39c0936b1c85cb9fb10ab5c0074769d3a8ed70134d5eb2762b4e',
+                       'complete_formal_sha256': '69163ef3e4aeaa722b266a3b8f9c4ff505edce9c8e7a643f085bb2d9b123745b',
                        'contour_count': 376,
                        'anchored_outline_count': 26,
                        'ownership_components': [{'body_signatures': ['CORE-BODY:2300EC42D63DE0A6B453648E039FFE405D2300233A7494C722E4A987F8F8FEF5'],
@@ -630,15 +621,13 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                  'status': 'unproved',
                                                  'reasons': ['ambiguous_terminal_contours'],
                                                  'decomposition': []}]},
- 'corner_brace:18B1': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:18B1",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'direct-finite-support-v1\', '
-                                             "'corner_brace:18B1', '\\u89d2\\u6490', 'corner_brace', "
-                                             "'corner_brace', ((('color', '#ff0000'), ('linetype', "
-                                             "'CONTINUOUS'), ('linetype_scale', 1.0), ('lineweight', 0.25), "
-                                             "('pattern', '()')),), True, 0.0, 'corner_brace:18B1', "
-                                             "'active', 'corner_brace:18B1', 'active', 'auto-only', "
-                                             '())","Workflow complete '
-                                             'manual/pending/excluded/saved/elevation/confirmation '
-                                             'snapshot"],"corner_brace_body",[[[[20035304179705946570752,20035304179714536505344,1234061391993485468293083149],[-7214844596103007,137438953472],[-901709798488877,17179869184]],[[7990747150339799242506240,7990747150343114957258752,491902302931921876515629425093],[-7328695670846135,137438953472],[-1803103748925757,34359738368]]],[[[320564866875295145132032,320564866875432584085504,19563643398953586903210470989],[-7175970989703323,137438953472],[-1793701195377833,34359738368]],[[127851954405436650441146368,127851954405489839316140032,7807153358147102914269868634851],[-3647340632623205,68719476736],[-7178400590103303,137438953472]]]]]',
+ 'corner_brace:18B1': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:18B1",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'corner-brace-source-v1\', '
+                                             "(('corner_brace:18B1', ('18B1',), ('corner_brace:18B1',)),), "
+                                             "(('corner_brace:18B1', '\\u89d2\\u6490', 'corner_brace', "
+                                             "'corner_brace', True, (0.0, "
+                                             '0.0)),))","(\'corner-brace-target-boundaries-v1\', '
+                                             "(('corner_brace:18B1', (), "
+                                             '()),))"],"corner_brace_body",[[[[20035304179705946570752,20035304179714536505344,1234061391993485468293083149],[-7214844596103007,137438953472],[-901709798488877,17179869184]],[[7990747150339799242506240,7990747150343114957258752,491902302931921876515629425093],[-7328695670846135,137438953472],[-1803103748925757,34359738368]]],[[[320564866875295145132032,320564866875432584085504,19563643398953586903210470989],[-7175970989703323,137438953472],[-1793701195377833,34359738368]],[[127851954405436650441146368,127851954405489839316140032,7807153358147102914269868634851],[-3647340632623205,68719476736],[-7178400590103303,137438953472]]]]]',
                        'core_signature': 'CORE-BODY:C6CE984233A993784159F836411A9FBB379B30DFA4AED22BC95E94AB3F2EF26A',
                        'formal_id': 'CB66',
                        'source_handles': ['18B1'],
@@ -675,7 +664,7 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                                             'waler',
                                                                             'automatic',
                                                                             ['waler:DF7']]}]},
-                       'complete_formal_sha256': 'b29ff6ad407cfe66d0c7caa2337fa1cd329a64c058ac594b659379acc2eddefb',
+                       'complete_formal_sha256': 'b273109a478afcdd92a9641307fc85928dd9978dca353b2b704e6591aed7cabb',
                        'contour_count': 376,
                        'anchored_outline_count': 26,
                        'ownership_components': [{'body_signatures': ['CORE-BODY:C6CE984233A993784159F836411A9FBB379B30DFA4AED22BC95E94AB3F2EF26A'],
@@ -708,15 +697,13 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                  'status': 'unproved',
                                                  'reasons': ['ambiguous_terminal_contours'],
                                                  'decomposition': []}]},
- 'corner_brace:1941': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:1941",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'direct-finite-support-v1\', '
-                                             "'corner_brace:1941', '\\u89d2\\u6490', 'corner_brace', "
-                                             "'corner_brace', ((('color', '#ff0000'), ('linetype', "
-                                             "'CONTINUOUS'), ('linetype_scale', 1.0), ('lineweight', 0.25), "
-                                             "('pattern', '()')),), True, 0.0, 'corner_brace:1941', "
-                                             "'active', 'corner_brace:1941', 'active', 'auto-only', "
-                                             '())","Workflow complete '
-                                             'manual/pending/excluded/saved/elevation/confirmation '
-                                             'snapshot"],"corner_brace_body",[[[[160282433437681932304384,160282433437578853089280,-8374278323636686879826370695],[745068269513085,17179869184],[2980856182148335,68719476736]],[[641129733750727729217536,641129733750315412357120,-33474445935428982380197849297],[5956950347512709,137438953472],[5958116555704699,137438953472]],[[67254509070452273379803136,67254509070456465267884032,-3513847184598423989284874472613],[745068269513085,17179869184],[6082881395444519,137438953472]]],[[[641129733750727729217536,641129733750865168171008,-33837123681318258293518459411],[374738997119525,8589934592],[5996990162104391,137438953472]],[[6725450907045220466032640,6725450907045701502369792,-354713646819878895298541643717],[2997280280852205,68719476736],[3058447900522125,68719476736]]]]]',
+ 'corner_brace:1941': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:1941",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'corner-brace-source-v1\', '
+                                             "(('corner_brace:1941', ('1941',), ('corner_brace:1941',)),), "
+                                             "(('corner_brace:1941', '\\u89d2\\u6490', 'corner_brace', "
+                                             "'corner_brace', True, (0.0, "
+                                             '0.0)),))","(\'corner-brace-target-boundaries-v1\', '
+                                             "(('corner_brace:1941', (), "
+                                             '()),))"],"corner_brace_body",[[[[160282433437681932304384,160282433437578853089280,-8374278323636686879826370695],[745068269513085,17179869184],[2980856182148335,68719476736]],[[641129733750727729217536,641129733750315412357120,-33474445935428982380197849297],[5956950347512709,137438953472],[5958116555704699,137438953472]],[[67254509070452273379803136,67254509070456465267884032,-3513847184598423989284874472613],[745068269513085,17179869184],[6082881395444519,137438953472]]],[[[641129733750727729217536,641129733750865168171008,-33837123681318258293518459411],[374738997119525,8589934592],[5996990162104391,137438953472]],[[6725450907045220466032640,6725450907045701502369792,-354713646819878895298541643717],[2997280280852205,68719476736],[3058447900522125,68719476736]]]]]',
                        'core_signature': 'CORE-BODY:8665AA33ADD4C7D14D82684E4D51630270247283AFF66EB913C5781E8B23B34B',
                        'formal_id': 'CB67',
                        'source_handles': ['1941'],
@@ -752,7 +739,7 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                                             'waler',
                                                                             'automatic',
                                                                             ['waler:10AF']]}]},
-                       'complete_formal_sha256': 'fa8e474949e3033e11dd2ba223ff5876cfc4812c90c844f578438ad95ee1b729',
+                       'complete_formal_sha256': 'ed35e190eff39d94a25e5659d7f900e91622f32d0809f212e26a0bf6933b283e',
                        'contour_count': 376,
                        'anchored_outline_count': 26,
                        'ownership_components': [{'body_signatures': ['CORE-BODY:8665AA33ADD4C7D14D82684E4D51630270247283AFF66EB913C5781E8B23B34B'],
@@ -785,15 +772,13 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                  'status': 'unproved',
                                                  'reasons': ['ambiguous_terminal_contours'],
                                                  'decomposition': []}]},
- 'corner_brace:19D1': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:19D1",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'direct-finite-support-v1\', '
-                                             "'corner_brace:19D1', '\\u89d2\\u6490', 'corner_brace', "
-                                             "'corner_brace', ((('color', '#ff0000'), ('linetype', "
-                                             "'CONTINUOUS'), ('linetype_scale', 1.0), ('lineweight', 0.25), "
-                                             "('pattern', '()')),), True, 0.0, 'corner_brace:19D1', "
-                                             "'active', 'corner_brace:19D1', 'active', 'auto-only', "
-                                             '())","Workflow complete '
-                                             'manual/pending/excluded/saved/elevation/confirmation '
-                                             'snapshot"],"corner_brace_body",[[[[320564866875363864608768,-320564866875157706178560,-11890822468589753371406462587],[394741824007013,8589934592],[3158517696152099,68719476736]],[[641129733750727729217536,-641129733750315412357120,-23758977578061740437497099701],[6312273375520237,137438953472],[6313439583712227,137438953472]],[[134509018140904546759606272,-134509018140912930535768064,-4984633495876579965643973048197],[1547776086093097,34359738368],[6313439583712227,137438953472]]],[[[641129733750727729217536,-641129733750865168171008,-23418967191290230829492315057],[1569248894428129,34359738368],[6278161785904507,137438953472]],[[33627254535226102330163200,-33627254535228232633942016,-1229513732168961949550261186813],[3078544969386329,68719476736],[6279425178112497,137438953472]]]]]',
+ 'corner_brace:19D1': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:19D1",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'corner-brace-source-v1\', '
+                                             "(('corner_brace:19D1', ('19D1',), ('corner_brace:19D1',)),), "
+                                             "(('corner_brace:19D1', '\\u89d2\\u6490', 'corner_brace', "
+                                             "'corner_brace', True, (0.0, "
+                                             '0.0)),))","(\'corner-brace-target-boundaries-v1\', '
+                                             "(('corner_brace:19D1', (), "
+                                             '()),))"],"corner_brace_body",[[[[320564866875363864608768,-320564866875157706178560,-11890822468589753371406462587],[394741824007013,8589934592],[3158517696152099,68719476736]],[[641129733750727729217536,-641129733750315412357120,-23758977578061740437497099701],[6312273375520237,137438953472],[6313439583712227,137438953472]],[[134509018140904546759606272,-134509018140912930535768064,-4984633495876579965643973048197],[1547776086093097,34359738368],[6313439583712227,137438953472]]],[[[641129733750727729217536,-641129733750865168171008,-23418967191290230829492315057],[1569248894428129,34359738368],[6278161785904507,137438953472]],[[33627254535226102330163200,-33627254535228232633942016,-1229513732168961949550261186813],[3078544969386329,68719476736],[6279425178112497,137438953472]]]]]',
                        'core_signature': 'CORE-BODY:3D2941E1384A365B1EC5C55CE3EAEE1B8F7CC5C722BC434BEC7431D6A51546F3',
                        'formal_id': 'CB68',
                        'source_handles': ['19D1'],
@@ -829,7 +814,7 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                                             'waler',
                                                                             'automatic',
                                                                             ['waler:10AF']]}]},
-                       'complete_formal_sha256': '0cf8118a4ebb4fdaed568602cef18ab833d6bd225a91005a42a3ef153393325d',
+                       'complete_formal_sha256': '03a48d2dc253cfce7ff0776fc4f46d5b1c719377f6283308284f6ec642f80e2f',
                        'contour_count': 376,
                        'anchored_outline_count': 26,
                        'ownership_components': [{'body_signatures': ['CORE-BODY:3D2941E1384A365B1EC5C55CE3EAEE1B8F7CC5C722BC434BEC7431D6A51546F3'],
@@ -862,15 +847,13 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                  'status': 'unproved',
                                                  'reasons': ['ambiguous_terminal_contours'],
                                                  'decomposition': []}]},
- 'corner_brace:19D2': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:19D2",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'direct-finite-support-v1\', '
-                                             "'corner_brace:19D2', '\\u89d2\\u6490', 'corner_brace', "
-                                             "'corner_brace', ((('color', '#ff0000'), ('linetype', "
-                                             "'CONTINUOUS'), ('linetype_scale', 1.0), ('lineweight', 0.25), "
-                                             "('pattern', '()')),), True, 0.0, 'corner_brace:19D2', "
-                                             "'active', 'corner_brace:19D2', 'active', 'auto-only', "
-                                             '())","Workflow complete '
-                                             'manual/pending/excluded/saved/elevation/confirmation '
-                                             'snapshot"],"corner_brace_body",[[[[160282433437681932304384,160282433437578853089280,-9866824296168905465727856787],[3606207497851603,68719476736],[1803395300973799,34359738368]],[[641129733750727729217536,641129733750865168171008,-39489964543798382474394286431],[7213678387911195,137438953472],[3607422298051593,68719476736]],[[1997686787585301997944832,1997686787585417962061824,-122975575732994522543905760315],[3606207497851603,68719476736],[1832173917711573,34359738368]]],[[[160282433437681932304384,160282433437716292042752,-9781821699478495605457541991],[448425298844469,8589934592],[7175970989703495,137438953472]],[[63925977202729663934234624,63925977202733924541792256,-3903576679074009796618265021179],[7178400590103475,137438953472],[3647340632623281,68719476736]]]]]',
+ 'corner_brace:19D2': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:19D2",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'corner-brace-source-v1\', '
+                                             "(('corner_brace:19D2', ('19D2',), ('corner_brace:19D2',)),), "
+                                             "(('corner_brace:19D2', '\\u89d2\\u6490', 'corner_brace', "
+                                             "'corner_brace', True, (0.0, "
+                                             '0.0)),))","(\'corner-brace-target-boundaries-v1\', '
+                                             "(('corner_brace:19D2', (), "
+                                             '()),))"],"corner_brace_body",[[[[160282433437681932304384,160282433437578853089280,-9866824296168905465727856787],[3606207497851603,68719476736],[1803395300973799,34359738368]],[[641129733750727729217536,641129733750865168171008,-39489964543798382474394286431],[7213678387911195,137438953472],[3607422298051593,68719476736]],[[1997686787585301997944832,1997686787585417962061824,-122975575732994522543905760315],[3606207497851603,68719476736],[1832173917711573,34359738368]]],[[[160282433437681932304384,160282433437716292042752,-9781821699478495605457541991],[448425298844469,8589934592],[7175970989703495,137438953472]],[[63925977202729663934234624,63925977202733924541792256,-3903576679074009796618265021179],[7178400590103475,137438953472],[3647340632623281,68719476736]]]]]',
                        'core_signature': 'CORE-BODY:C4D9980643EB8E8172E12419007F095A27899BBA9E19055C6924AE5B884D5059',
                        'formal_id': 'CB69',
                        'source_handles': ['19D2'],
@@ -906,7 +889,7 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                                             'waler',
                                                                             'automatic',
                                                                             ['waler:10AF']]}]},
-                       'complete_formal_sha256': 'd4542a4ea1f4b0b508ef533c70baac99dd3fc6bc7f4d777f19d86bd38d01dcdb',
+                       'complete_formal_sha256': '6dd6e6ce6e63ed24c78cbb60df8fed6a2f169ea6e6c18b6eabe129e45711d08d',
                        'contour_count': 376,
                        'anchored_outline_count': 26,
                        'ownership_components': [{'body_signatures': ['CORE-BODY:C4D9980643EB8E8172E12419007F095A27899BBA9E19055C6924AE5B884D5059'],
@@ -939,15 +922,13 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                  'status': 'unproved',
                                                  'reasons': ['ambiguous_terminal_contours'],
                                                  'decomposition': []}]},
- 'corner_brace:19D3': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:19D3",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'direct-finite-support-v1\', '
-                                             "'corner_brace:19D3', '\\u89d2\\u6490', 'corner_brace', "
-                                             "'corner_brace', ((('color', '#ff0000'), ('linetype', "
-                                             "'CONTINUOUS'), ('linetype_scale', 1.0), ('lineweight', 0.25), "
-                                             "('pattern', '()')),), True, 0.0, 'corner_brace:19D3', "
-                                             "'active', 'corner_brace:19D3', 'active', 'auto-only', "
-                                             '())","Workflow complete '
-                                             'manual/pending/excluded/saved/elevation/confirmation '
-                                             'snapshot"],"corner_brace_body",[[[[320564866875363864608768,-320564866875432584085504,-14535904026885202802800475065],[7482739649238961,137438953472],[935488232178869,17179869184]],[[641129733750727729217536,-641129733750315412357120,-29094475412893166217083809413],[7484003041446951,137438953472],[7485169249638941,137438953472]],[[63925977202729663934234624,-63925977202733374785978368,-2900961652626854437573397214519],[7368888574495855,137438953472],[7485169249638941,137438953472]]],[[[641129733750727729217536,-641129733750865168171008,-29434485799654805658165068597],[1880403313909663,34359738368],[7522779463830643,137438953472]],[[15981494300682433163427840,-15981494300683481135448064,-733150849252168280487986035689],[7402902980095585,137438953472],[469948978452417,8589934592]]]]]',
+ 'corner_brace:19D3': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:19D3",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'corner-brace-source-v1\', '
+                                             "(('corner_brace:19D3', ('19D3',), ('corner_brace:19D3',)),), "
+                                             "(('corner_brace:19D3', '\\u89d2\\u6490', 'corner_brace', "
+                                             "'corner_brace', True, (0.0, "
+                                             '0.0)),))","(\'corner-brace-target-boundaries-v1\', '
+                                             "(('corner_brace:19D3', (), "
+                                             '()),))"],"corner_brace_body",[[[[320564866875363864608768,-320564866875432584085504,-14535904026885202802800475065],[7482739649238961,137438953472],[935488232178869,17179869184]],[[641129733750727729217536,-641129733750315412357120,-29094475412893166217083809413],[7484003041446951,137438953472],[7485169249638941,137438953472]],[[63925977202729663934234624,-63925977202733374785978368,-2900961652626854437573397214519],[7368888574495855,137438953472],[7485169249638941,137438953472]]],[[[641129733750727729217536,-641129733750865168171008,-29434485799654805658165068597],[1880403313909663,34359738368],[7522779463830643,137438953472]],[[15981494300682433163427840,-15981494300683481135448064,-733150849252168280487986035689],[7402902980095585,137438953472],[469948978452417,8589934592]]]]]',
                        'core_signature': 'CORE-BODY:989BED31641AE9D4A0B9CB3306F32071A9A6CC52686258304ADECEF86EE35892',
                        'formal_id': 'CB70',
                        'source_handles': ['19D3'],
@@ -983,7 +964,7 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                                             'waler',
                                                                             'automatic',
                                                                             ['waler:10AF']]}]},
-                       'complete_formal_sha256': '14ca97b0a596f38ab71493f50352c0cce9c6c53aac3336194dcbbbb1c3a353b2',
+                       'complete_formal_sha256': '4d2dd0d075298e7b099b7f6a3fdfc28e9077dad34f8963362339b0d5881d21ab',
                        'contour_count': 376,
                        'anchored_outline_count': 26,
                        'ownership_components': [{'body_signatures': ['CORE-BODY:989BED31641AE9D4A0B9CB3306F32071A9A6CC52686258304ADECEF86EE35892'],
@@ -1016,15 +997,13 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                  'status': 'unproved',
                                                  'reasons': ['ambiguous_terminal_contours'],
                                                  'decomposition': []}]},
- 'corner_brace:19D4': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:19D4",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'direct-finite-support-v1\', '
-                                             "'corner_brace:19D4', '\\u89d2\\u6490', 'corner_brace', "
-                                             "'corner_brace', ((('color', '#ff0000'), ('linetype', "
-                                             "'CONTINUOUS'), ('linetype_scale', 1.0), ('lineweight', 0.25), "
-                                             "('pattern', '()')),), True, 0.0, 'corner_brace:19D4', "
-                                             "'active', 'corner_brace:19D4', 'active', 'auto-only', "
-                                             '())","Workflow complete '
-                                             'manual/pending/excluded/saved/elevation/confirmation '
-                                             'snapshot"],"corner_brace_body",[[[[320564866875570023038976,-320564866875157706178560,-16918561840667829997912988759],[1498955988478327,34359738368],[2998495081052649,68719476736]],[[22418169690165395041812480,-22418169690137494934257664,-1182378822733588855964521112353],[1498640140426329,34359738368],[6116895801045075,137438953472]]],[[[320564866875570023038976,-320564866875157706178560,-16737222967725647659121841313],[5956950347513591,137438953472],[5958116555705581,137438953472]],[[134509018140992507689828352,-134509018140824969605545984,-7027694369200812508318502126155],[5960546156105563,137438953472],[3041440697722661,68719476736]]]]]',
+ 'corner_brace:19D4': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:19D4",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'corner-brace-source-v1\', '
+                                             "(('corner_brace:19D4', ('19D4',), ('corner_brace:19D4',)),), "
+                                             "(('corner_brace:19D4', '\\u89d2\\u6490', 'corner_brace', "
+                                             "'corner_brace', True, (0.0, "
+                                             '0.0)),))","(\'corner-brace-target-boundaries-v1\', '
+                                             "(('corner_brace:19D4', (), "
+                                             '()),))"],"corner_brace_body",[[[[320564866875570023038976,-320564866875157706178560,-16918561840667829997912988759],[1498955988478327,34359738368],[2998495081052649,68719476736]],[[22418169690165395041812480,-22418169690137494934257664,-1182378822733588855964521112353],[1498640140426329,34359738368],[6116895801045075,137438953472]]],[[[320564866875570023038976,-320564866875157706178560,-16737222967725647659121841313],[5956950347513591,137438953472],[5958116555705581,137438953472]],[[134509018140992507689828352,-134509018140824969605545984,-7027694369200812508318502126155],[5960546156105563,137438953472],[3041440697722661,68719476736]]]]]',
                        'core_signature': 'CORE-BODY:0FE8CDF872C7507BCCEDFB69338A6C2F5986AFBDB89247D72537F0765A1ECA0C',
                        'formal_id': 'CB71',
                        'source_handles': ['19D4'],
@@ -1060,7 +1039,7 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                                             'waler',
                                                                             'automatic',
                                                                             ['waler:10D3']]}]},
-                       'complete_formal_sha256': '3e458d128c6b0bb282e6379a9a4b78458434775ef0abf5e391dc214e1504051d',
+                       'complete_formal_sha256': '1d15216d6ee33a4da344aab7c833a92d4ca3b42dfad77adf15d00d1a34a4e7af',
                        'contour_count': 376,
                        'anchored_outline_count': 26,
                        'ownership_components': [{'body_signatures': ['CORE-BODY:0FE8CDF872C7507BCCEDFB69338A6C2F5986AFBDB89247D72537F0765A1ECA0C'],
@@ -1093,15 +1072,13 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                  'status': 'unproved',
                                                  'reasons': ['ambiguous_terminal_contours'],
                                                  'decomposition': []}]},
- 'corner_brace:19D5': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:19D5",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'direct-finite-support-v1\', '
-                                             "'corner_brace:19D5', '\\u89d2\\u6490', 'corner_brace', "
-                                             "'corner_brace', ((('color', '#ff0000'), ('linetype', "
-                                             "'CONTINUOUS'), ('linetype_scale', 1.0), ('lineweight', 0.25), "
-                                             "('pattern', '()')),), True, 0.0, 'corner_brace:19D5', "
-                                             "'active', 'corner_brace:19D5', 'active', 'auto-only', "
-                                             '())","Workflow complete '
-                                             'manual/pending/excluded/saved/elevation/confirmation '
-                                             'snapshot"],"corner_brace_body",[[[[20035304179697356636160,20035304179731716374528,-743176404286089775484527577],[6315869184113069,137438953472],[6317035392305061,137438953472]],[[80141216718789426544640,80141216718926865498112,-2969872197254637669929526127],[6312273375521099,137438953472],[6313439583713091,137438953472]],[[16813627267602124768280576,16813627267625111433248768,-623079186984078693201792162715],[1547776086093293,34359738368],[6313439583713091,137438953472]]],[[[320564866875157706178560,320564866875432584085504,-11720817275196611158675380069],[6278258969921391,137438953472],[3139712589056691,68719476736]],[[641129733750315412357120,641129733750865168171008,-23418967191275462912100070601],[1569248894428351,34359738368],[6278161785905395,137438953472]],[[67254509070408499073122304,67254509070500445732995072,-2459027464335951166100488442517],[6157089938773463,137438953472],[3139712589056691,68719476736]]]]]',
+ 'corner_brace:19D5': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:19D5",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'corner-brace-source-v1\', '
+                                             "(('corner_brace:19D5', ('19D5',), ('corner_brace:19D5',)),), "
+                                             "(('corner_brace:19D5', '\\u89d2\\u6490', 'corner_brace', "
+                                             "'corner_brace', True, (0.0, "
+                                             '0.0)),))","(\'corner-brace-target-boundaries-v1\', '
+                                             "(('corner_brace:19D5', (), "
+                                             '()),))"],"corner_brace_body",[[[[20035304179697356636160,20035304179731716374528,-743176404286089775484527577],[6315869184113069,137438953472],[6317035392305061,137438953472]],[[80141216718789426544640,80141216718926865498112,-2969872197254637669929526127],[6312273375521099,137438953472],[6313439583713091,137438953472]],[[16813627267602124768280576,16813627267625111433248768,-623079186984078693201792162715],[1547776086093293,34359738368],[6313439583713091,137438953472]]],[[[320564866875157706178560,320564866875432584085504,-11720817275196611158675380069],[6278258969921391,137438953472],[3139712589056691,68719476736]],[[641129733750315412357120,641129733750865168171008,-23418967191275462912100070601],[1569248894428351,34359738368],[6278161785905395,137438953472]],[[67254509070408499073122304,67254509070500445732995072,-2459027464335951166100488442517],[6157089938773463,137438953472],[3139712589056691,68719476736]]]]]',
                        'core_signature': 'CORE-BODY:AF0A7C37123C9BD5774E3D97E73236D0E70D4EDCF7149B3B693DC8667C74AC37',
                        'formal_id': 'CB72',
                        'source_handles': ['19D5'],
@@ -1137,7 +1114,7 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                                             'waler',
                                                                             'automatic',
                                                                             ['waler:10D3']]}]},
-                       'complete_formal_sha256': '8ad95f1ffd272f18e0b869f76cfab488f410468eb02a6d07bc240063edaf816b',
+                       'complete_formal_sha256': 'f0b1ff5015586bdc088b88f6d53defe257a72713f904f479cecd6c5a48118241',
                        'contour_count': 376,
                        'anchored_outline_count': 26,
                        'ownership_components': [{'body_signatures': ['CORE-BODY:AF0A7C37123C9BD5774E3D97E73236D0E70D4EDCF7149B3B693DC8667C74AC37'],
@@ -1170,15 +1147,13 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                  'status': 'unproved',
                                                  'reasons': ['ambiguous_terminal_contours'],
                                                  'decomposition': []}]},
- 'corner_brace:19D6': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:19D6",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'direct-finite-support-v1\', '
-                                             "'corner_brace:19D6', '\\u89d2\\u6490', 'corner_brace', "
-                                             "'corner_brace', ((('color', '#ff0000'), ('linetype', "
-                                             "'CONTINUOUS'), ('linetype_scale', 1.0), ('lineweight', 0.25), "
-                                             "('pattern', '()')),), True, 0.0, 'corner_brace:19D6', "
-                                             "'active', 'corner_brace:19D6', 'active', 'auto-only', "
-                                             '())","Workflow complete '
-                                             'manual/pending/excluded/saved/elevation/confirmation '
-                                             'snapshot"],"corner_brace_body",[[[[160282433437785011519488,-160282433437578853089280,-9781821699482844269753500525],[7174804781512295,137438953472],[7175970989704285,137438953472]],[[63925977202771514095566848,-63925977202692143099936768,-3903576679075897442096160427037],[3589200295052133,68719476736],[7294681265247277,137438953472]]],[[[320564866875570023038976,-320564866875157706178560,-19744982271907868545881764513],[7213678387912011,137438953472],[7214844596104001,137438953472]],[[641129733751277485031424,-641129733750315412357120,-39467297184705181743683167573],[7212414995704019,137438953472],[7213581203896009,137438953472]],[[63925977202771445376090112,-63925977202692143099936768,-3935218423457713654153132330779],[7212414995704019,137438953472],[3664347835423515,68719476736]]]]]',
+ 'corner_brace:19D6': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:19D6",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'corner-brace-source-v1\', '
+                                             "(('corner_brace:19D6', ('19D6',), ('corner_brace:19D6',)),), "
+                                             "(('corner_brace:19D6', '\\u89d2\\u6490', 'corner_brace', "
+                                             "'corner_brace', True, (0.0, "
+                                             '0.0)),))","(\'corner-brace-target-boundaries-v1\', '
+                                             "(('corner_brace:19D6', (), "
+                                             '()),))"],"corner_brace_body",[[[[160282433437785011519488,-160282433437578853089280,-9781821699482844269753500525],[7174804781512295,137438953472],[7175970989704285,137438953472]],[[63925977202771514095566848,-63925977202692143099936768,-3903576679075897442096160427037],[3589200295052133,68719476736],[7294681265247277,137438953472]]],[[[320564866875570023038976,-320564866875157706178560,-19744982271907868545881764513],[7213678387912011,137438953472],[7214844596104001,137438953472]],[[641129733751277485031424,-641129733750315412357120,-39467297184705181743683167573],[7212414995704019,137438953472],[7213581203896009,137438953472]],[[63925977202771445376090112,-63925977202692143099936768,-3935218423457713654153132330779],[7212414995704019,137438953472],[3664347835423515,68719476736]]]]]',
                        'core_signature': 'CORE-BODY:84936686E37511172F7DAFB5AA5895CE59949A63C36A89CC55721406E3A2F706',
                        'formal_id': 'CB73',
                        'source_handles': ['19D6'],
@@ -1214,7 +1189,7 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                                             'waler',
                                                                             'automatic',
                                                                             ['waler:10D3']]}]},
-                       'complete_formal_sha256': '2aee4a0e5c59a185cb1b10f994f95afc4552f73122be3a27b698aad10244d4b6',
+                       'complete_formal_sha256': '6354514b96aa249c20facdcb6c36b1354ee33b712de6890eb6e7f2501bcb7845',
                        'contour_count': 376,
                        'anchored_outline_count': 26,
                        'ownership_components': [{'body_signatures': ['CORE-BODY:84936686E37511172F7DAFB5AA5895CE59949A63C36A89CC55721406E3A2F706'],
@@ -1247,15 +1222,13 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                  'status': 'unproved',
                                                  'reasons': ['ambiguous_terminal_contours'],
                                                  'decomposition': []}]},
- 'corner_brace:19D7': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:19D7",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'direct-finite-support-v1\', '
-                                             "'corner_brace:19D7', '\\u89d2\\u6490', 'corner_brace', "
-                                             "'corner_brace', ((('color', '#ff0000'), ('linetype', "
-                                             "'CONTINUOUS'), ('linetype_scale', 1.0), ('lineweight', 0.25), "
-                                             "('pattern', '()')),), True, 0.0, 'corner_brace:19D7', "
-                                             "'active', 'corner_brace:19D7', 'active', 'auto-only', "
-                                             '())","Workflow complete '
-                                             'manual/pending/excluded/saved/elevation/confirmation '
-                                             'snapshot"],"corner_brace_body",[[[[20035304179697356636160,20035304179731716374528,-908494001679708126704791879],[233835614038743,4294967296],[935488232178971,17179869184]],[[40070608359394713272320,40070608359463432749056,-1818404713304277115189899847],[7484003041447763,137438953472],[7485169249639755,137438953472]],[[7990747150336002491416576,7990747150346963247955968,-362620206578121311053577920995],[460555535906037,8589934592],[7485169249639755,137438953472]]],[[[80141216718789426544640,80141216718926865498112,-3676477305064666232133946129],[469876090440467,8589934592],[939897956904933,17179869184]],[[127851954405375902423711744,127851954405550312455667712,-5865206794013582609042787078025],[7402902980096301,137438953472],[7519183655239463,137438953472]]]]]',
+ 'corner_brace:19D7': {'physical_signature': 'BODY-PHYSICAL-V1:[1,"corner_brace:19D7",["92DDF8AB5BC1E800EDFBB8B34BB00C8E9ACF511375BB7ED7EF0917237FF76AEC","(\'corner-brace-source-v1\', '
+                                             "(('corner_brace:19D7', ('19D7',), ('corner_brace:19D7',)),), "
+                                             "(('corner_brace:19D7', '\\u89d2\\u6490', 'corner_brace', "
+                                             "'corner_brace', True, (0.0, "
+                                             '0.0)),))","(\'corner-brace-target-boundaries-v1\', '
+                                             "(('corner_brace:19D7', (), "
+                                             '()),))"],"corner_brace_body",[[[[20035304179697356636160,20035304179731716374528,-908494001679708126704791879],[233835614038743,4294967296],[935488232178971,17179869184]],[[40070608359394713272320,40070608359463432749056,-1818404713304277115189899847],[7484003041447763,137438953472],[7485169249639755,137438953472]],[[7990747150336002491416576,7990747150346963247955968,-362620206578121311053577920995],[460555535906037,8589934592],[7485169249639755,137438953472]]],[[[80141216718789426544640,80141216718926865498112,-3676477305064666232133946129],[469876090440467,8589934592],[939897956904933,17179869184]],[[127851954405375902423711744,127851954405550312455667712,-5865206794013582609042787078025],[7402902980096301,137438953472],[7519183655239463,137438953472]]]]]',
                        'core_signature': 'CORE-BODY:72CD0E33B852706A385CC8CBC8172FA200098C20DC12919C1F2488015238FAEB',
                        'formal_id': 'CB74',
                        'source_handles': ['19D7'],
@@ -1291,7 +1264,7 @@ EXPECTED_NEW_FORMALS = {'corner_brace:15A5': {'physical_signature': 'BODY-PHYSIC
                                                                             'waler',
                                                                             'automatic',
                                                                             ['waler:10D3']]}]},
-                       'complete_formal_sha256': '3ab3cfff441ed0ccc14bb497d07ed914ec8ad6ac6f5757079098d48664528a7b',
+                       'complete_formal_sha256': '71aec161d809fa3fff20e878461da3a0c077eda9d488d9319d8321fec1a988da',
                        'contour_count': 376,
                        'anchored_outline_count': 18,
                        'ownership_components': [{'body_signatures': ['CORE-BODY:72CD0E33B852706A385CC8CBC8172FA200098C20DC12919C1F2488015238FAEB'],

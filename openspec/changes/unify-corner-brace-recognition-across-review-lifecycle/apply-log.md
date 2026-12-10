@@ -40,3 +40,17 @@
 ## 2026-12-10 3.3 完成（14/30）
 
 接手前一輪中斷的 3.3。私有 `DXFImporter._convert_with_standalone_operation` 以 Importer 自有 operation 包住 `convert()`，在同一 operation 內交給既有 `finalize_result_body_dispositions`；公開 dispatch 未切換。實際 Y1A 與 Workflow staged 只差 Workflow 專屬 review guard，52 角撐／52 連接及全部處置 exact（`tmp/unify_corner_brace_review_lifecycle_20261210/stage-c17-standalone-handoff-parity/`）。中斷時的 CLI 錯誤經原 convert 路徑對照確認為既存行為：量測 CLI 不填中心高程而被高程 gate 拒絕；測試改為如實驗證該拒絕，不補 0。相關 89 tests pass／0 skips。
+
+## 2026-12-10 3.4 完成（15/30）
+
+**收斂證據。** staged 路徑結構上已只走統一核心；`_activate_deferred_root` 的 legacy 分支只剩產品 `candidates` route 可達，依 D6.1 於 6.1 切換後刪除。新增 `tests/test_corner_brace_staged_protected_parity.py`：實際 Y1A 跑兩次 staged，一次 fresh、一次以全部 root 的確認紀錄造成 confirmation-only protected；去除 signature 後 Body、成員、連接、處置（status／blocking）、角撐訊息逐筆相同（52／52），CD52C `terminal_plate_evidence` 相同，finalizer 每次 operation 只呼叫 1 次且兩次停止處置計數相同。4／4 通過。
+
+**回歸。** 全部 59 個 `tests/test_corner_brace_*.py` 加 `tests.test_application_domain_boundaries`：713 個，4 failures、2 errors、5 skips。六項都在 WIP 快照（d460ce3）就已存在（其後無產品程式改動，三個模組也是 WIP 內新增，無更早基線）。分類與處置（使用者 2026-12-10 決定）：
+
+- **Y05 第三層凍結基線（4 項，已修）。** 差異只有兩類：(1) `BODY-PHYSICAL-V1` signature 的 scope 段由 `"Workflow complete …snapshot"` 改為逐 root 的 `corner-brace-target-boundaries-v1` 結構；(2) 35 個候選點（舊 60 支中 28 點、新 16 支中 7 點）`valid_for` 由單端變雙端，來自同日核准的候選點用途修正。證明：關閉新規則後，509 bodies／admissions、60 formal、relationship、contact 除 scope 段外逐欄等於基線；將 scope 段換回舊格式後三個 B1 digest 與 16 支 `complete_formal_sha256` 全部重現凍結值，故無其他差異。35 點逐一依規則定義核對：均為 62 mm 已辨識邊界線（端板厚度邊）被原圖切成 50＋12 mm 兩段的接點。以機械腳本只改這兩類值更新 `tests/fixtures/corner_brace_current_y05/third-floor-baseline.json.gz` 與 `tests/corner_brace_body_selection_expected.py`（原 pprint 格式 round-trip 驗證後重生），`test_corner_brace_canonical_diagnostics` 18 個通過（5 skips）。
+- **finite adapter 拒絕測試（1 項，已修）。** `_canonical_finite_bodies` 刻意只檢查 `geometry_proved`（只算幾何、不授權）；原測試只把綜合 `proved` 設 False、幾何仍為已證明，故不會拒絕。改為同時設 `geometry_reasons` 非空，保留「未證明就拒絕」原意且條件更嚴；11 個通過。
+- **ownership_comparison（1 項，歸 6.1）。** 產品 dispatch 下 Resume 的 protected root 走舊算法，多出重疊 fragment（(0,0)-(0,300) 在 (0,-50)-(0,350) 內）及兩個被拒 Body 的端板證據；同檔 staged 版（強制新流程）fresh／Resume 相同且通過。正式 dispatch 切換後須通過，不得放寬。
+
+**觀察（待 D／E）。** `_corner_brace_scope_context` 任一無法解析的確認／引用會把全域 `unknown` 設為 True，整份 Review 的角撐 authority 不完整（Y1A 52 支→0 正式）。依 design 屬保守，但影響面大，未在 3.4 修改。
+
+**附記。** 證明過程中，另一個清理 tmp 的 session 透過 `tmp/block_body_templates/controls/*/` 內指向 repo 的 junction 誤刪 `assets/`、`picture/`；已由 git 與 `C:\archive\support_tmp_20261210.zip` 逐位元組還原（Y05 第三層 SHA-256 `92ddf8ab…` 相符）。證據：`tmp/unify_corner_brace_review_lifecycle_20261210/y05-third-floor-endpoint-uses/`（`summary.json`、`reverse_hash_check.json`、`trigger_groups.json`、更新腳本）。
