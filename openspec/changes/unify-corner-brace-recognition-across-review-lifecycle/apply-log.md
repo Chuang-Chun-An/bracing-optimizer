@@ -54,3 +54,13 @@
 **觀察（待 D／E）。** `_corner_brace_scope_context` 任一無法解析的確認／引用會把全域 `unknown` 設為 True，整份 Review 的角撐 authority 不完整（Y1A 52 支→0 正式）。依 design 屬保守，但影響面大，未在 3.4 修改。
 
 **附記。** 證明過程中，另一個清理 tmp 的 session 透過 `tmp/block_body_templates/controls/*/` 內指向 repo 的 junction 誤刪 `assets/`、`picture/`；已由 git 與 `C:\archive\support_tmp_20261210.zip` 逐位元組還原（Y05 第三層 SHA-256 `92ddf8ab…` 相符）。證據：`tmp/unify_corner_brace_review_lifecycle_20261210/y05-third-floor-endpoint-uses/`（`summary.json`、`reverse_hash_check.json`、`trigger_groups.json`、更新腳本）。
+
+## 2026-12-10 3.5 完成（16/30）
+
+**分析。** 四類旁路在 staged 路徑皆不可達，無需改產品程式：(1) `_refine_corner_brace_axis_intersections` 只把無 Body evidence 的候選交給 `_legacy`；(2) `_CornerBraceRecognitionOperation.deduplicate` 對 canonical root 走 `_isolate_canonical_corner_candidates`，generic `_deduplicate_candidates` 只收非 canonical root；(3) Importer source catalogue 對 canonical root 改用最終 canonical 候選；而 `_stage_source_candidates` 只產生 canonical deferred 或具名 `CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED`（無候選）。(4) repair 的 `residual_axis_hypotheses` 是人工修復的方向假設，正式關係以與 Importer／高程重驗共用的 `build_corner_brace_connections` 驗證。剩餘可達處只在產品 `candidates` 的兩個 legacy 分支與無 routes 的直接 convert，依 D6.1 於 6.1 刪除。`classify_corner_brace_end_plates` 由 canonical Ownership 共用，屬保留的 pure helper。
+
+**實測。** `probe_bypass_retirement.py`（`stage-c18-bypass-retirement/`）在 Y1A／Y05_1／Y29_1／Y05_3 以 staged 入口執行，舊 Body／50 mm `_terminal_plates`／legacy refinement／legacy Ownership 參照全部故障注入：舊算法 0 次呼叫；dedup 未收到非 canonical 角撐；catalogue 角撐全為 canonical 且帶 Body；每支正式角撐的 Body 均 admitted、關係 hard-valid，連接只指向正式角撐。數量 Y1A 52/52、Y05_1 74/74（含已核准新增 9 支）、Y05_3 76/76、Y29_1 75/73，與既有 checkpoint 一致。manifest 唯一變動為執行中新增的測試檔。
+
+**測試。** 新增 `tests/test_corner_brace_bypass_retirement.py`（Y1A，4 個，約 18 秒）。反向控制：改用產品 dispatch 並使兩個 root 受保護時，fault injection 立即攔下 legacy；關閉該注入後，root／dedup／catalogue 三個斷言正確失敗。
+
+**待追蹤。** Y29 第一層兩組 5 線 composite（CB1、CB2）admission 關係 hard-valid，但共用連接 builder 無法唯一確認接點而發 `CORNER_BRACE_CONNECTION_INVALID` warning；before 已有一支同現象（74／73），新增一支沿同現象。屬 admission 與連接 builder 判定不一致，留待 E 檢視。
