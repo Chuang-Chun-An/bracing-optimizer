@@ -78,3 +78,13 @@ A／B／C 16 項已勾選；3.5 故障注入顯示四份素材 staged 路徑不�
 ## 2026-12-10 4.1 完成（17/30）
 
 WIP 內已實作 `_physical_source_scope_identity`：scope 段只含實際來源（root／handles／owner／leaf 的圖層、用途、角色、可見、z）與外來人工目標，bookkeeping 類保護紀錄（elevation_record、confirmation、saved_reference 等）與自身 manual／excluded 意圖不進 key；adoption 與 manual／elevation mapping 仍由當次 authority 查核，非以新 hash 授權。既有 focused 測試涵蓋標籤不變、外來 owner／人工目標區分、unknown authority 不能映射、兩個合法單位互斥、偽造 Body 拒絕，均在 713 回歸中通過。本輪補實際資料證據：Y1A fresh 與全部確認後 protected 的 Body／admission／formal signature 完全相同且唯一（parity 測試新增第 5 項，5/5 通過）；Y05_3 完整路徑 602 Body／admission、76 formal signature 全唯一。D7 的 9 個身分碰撞已於前次 checkpoint 歸零；第三層恢復的 W8／W9、Beam 等差異屬 5.5。
+
+## 2026-12-10 4.2 完成（18/30）
+
+**分析。** replay trace／elevation binding producer、`review_design_key`、`review_design_elevations` 與原分區／型式／高程 resolver 已在 WIP 接通，相關 focused 測試（design owner、elevation restore／transition、replay trace、template elevation lifecycle，共 81 項）全數通過。缺的是「入口提交後」的一致性證據。
+
+**實測。** `tmp/unify_corner_brace_review_lifecycle_20261210/probe_elevation_consistency.py`（`stage-d42-elevation-consistency-effective/`）以 staged 入口（舊 recognizer 故障注入）在 Y1A／Y05_1／Y29_1／Y05_3 跑 fresh→cached→disk。每階段對全部角撐／圍令／支撐比對 Workflow 的 `_elevation_state()`（reconcile＋設計分區投影）與 World `elevation_context.reading` 的有效值及 requires_review：0 差異、0 缺值；每條正式角撐連接的三構件 `same_member_elevation` 成立；以 Body signature 對應的角撐 Resume 後有效值不變。數量 Y1A 52/52、Y05_1 74/74、Y29_1 75/73、Y05_3 76/76。無差異，未改產品程式、未加 finalizer／schema。
+
+fresh 確認時無法確認的項目（Y05_1 22、Y29_1 36、Y05_3 26）為 Waler／Beam／Brace 既存問題，以及 Y29 的 CB13／CB56／CB73（對應已延到 E 的轉角連接判定），與高程無關。manifest 唯一變動為執行中修改的測試檔。
+
+**測試。** `test_corner_brace_design_owner.Y1ADesignOwnerResumeTests` 對 fresh 與 disk Resume 加入同一核對（resolver 對 World context、連接三構件同高程、同設計 key 的有效值不變）。反向控制：World 角撐讀值偏移 1 mm 時該測試失敗。另觀察到產品 dispatch 下 Resume 的 protected root 仍走舊分支，Body signature 為舊雜湊格式（與 ownership_comparison 同因，歸 6.1），因此該測試以設計 key 而非 signature 對應。

@@ -5,6 +5,7 @@ import json
 import logging
 import unittest
 
+from bracing_optimizer.domain.member_elevation import same_member_elevation
 from bracing_optimizer.domain.member_design import (
     MemberAssignment, MemberDesignSettings, MemberDesignZone, MemberForm, ZoneForms,
 )
@@ -142,6 +143,36 @@ class Y1ADesignOwnerResumeTests(unittest.TestCase):
         handed, values = project_member_design_values(resumed.result, saved)
         self.assertEqual(settings, handed)
         self.assertEqual({e.key: e.member_id for e in entries}, values['corner_brace'])
+        self.assert_post_commit_elevations_agree(session)
+        self.assert_post_commit_elevations_agree(resumed)
+        # Same original design key -> same effective value before and after the disk Resume.
+        def by_key(workflow):
+            return {e.key: (workflow.elevation('corner_brace', e.member_id).value_mm,
+                            workflow.elevation('corner_brace', e.member_id).requires_review)
+                    for e in workflow.support_design_entries() if e.role == 'corner_brace'}
+        self.assertEqual(52, len(by_key(session)))
+        self.assertEqual(by_key(session), by_key(resumed))
+
+    def assert_post_commit_elevations_agree(self, workflow):
+        """Task 4.2: the Workflow resolver and the World context give one effective state.
+
+        Records are not compared literally; only effective value / review status and the
+        final CornerBrace relationships that consume them.
+        """
+        world = workflow.world_result
+        effective = workflow._elevation_state()
+        readings = {}
+        for role, members in (('corner_brace', world.corner_braces), ('waler', world.walers),
+                              ('strut', world.struts)):
+            for member in members:
+                own, context = effective.reading(role, member.id), world.elevation_context.reading(role, member)
+                self.assertEqual((own.value_mm, own.requires_review), (context.value_mm, context.requires_review),
+                                 (role, member.id))
+                readings[role, member.id] = own
+        for connection in world.corner_brace_connections:
+            corner = readings['corner_brace', connection.corner_brace_id]
+            self.assertTrue(same_member_elevation(corner, readings['waler', connection.waler_id]), connection)
+            self.assertTrue(same_member_elevation(corner, readings['strut', connection.strut_id]), connection)
 
 
 if __name__ == '__main__':
