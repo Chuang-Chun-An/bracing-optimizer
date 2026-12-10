@@ -36,3 +36,7 @@
 **後續定位歷史：** 圍令最小案例確認 saved state 沒有未採用散線候選的高程／分區，不是單一 owner 欄位漏傳可解；當時先回使用者確認，未猜補零。第三層另釘出 `WalerSpanReference.waler_subject` 未供高程契約 `split_subject` 讀取，已補唯讀轉接；新增與原高程／boundary 50 tests 通過，但 `stage-d5-y05-third-span-matrix/` 重跑仍在 prepared collision gate 失敗，不能稱完整修復。`stage-d5-span-consumer/` 30 tests 中 29 pass，人工單來源圍令重播仍失敗；停用新增轉接的控制亦同，保留失敗，不降低 assertion。
 
 **最新 checkpoint：Gate B 仍未通過。** 使用者確認候選初次分區後，4.4 已實作並通過上述新版本第一層完整matrix；原Y1A完整保存恢復／確認／Project serializer test亦於 `stage-d6-y1a-original-resume/` 重跑通過。第三層 `stage-d6-y05-third-collision/` 恢復76角撐／21支撐，但Body264→486，9個碰撞標記集中在18AF／18B1／19D2的saved／formal／catalogue身分，prepared gate仍拒絕發布。模板／工程身分續接及原人工圍令重播失敗仍須處理，E／F不預勾；不擴Waler GUI採用／編輯資格，不把source catalogue保存當正式採用。
+
+## 2026-12-10 3.3 完成（14/30）
+
+接手前一輪中斷的 3.3。私有 `DXFImporter._convert_with_standalone_operation` 以 Importer 自有 operation 包住 `convert()`，在同一 operation 內交給既有 `finalize_result_body_dispositions`；公開 dispatch 未切換。實際 Y1A 與 Workflow staged 只差 Workflow 專屬 review guard，52 角撐／52 連接及全部處置 exact（`tmp/unify_corner_brace_review_lifecycle_20261210/stage-c17-standalone-handoff-parity/`）。中斷時的 CLI 錯誤經原 convert 路徑對照確認為既存行為：量測 CLI 不填中心高程而被高程 gate 拒絕；測試改為如實驗證該拒絕，不補 0。相關 89 tests pass／0 skips。

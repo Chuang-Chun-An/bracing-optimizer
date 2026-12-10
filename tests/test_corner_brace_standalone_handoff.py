@@ -9,6 +9,7 @@ from dataclasses import asdict, fields, replace
 import unittest
 from unittest.mock import patch
 
+from bracing_optimizer.application.solver_input_builder import SolverInputBuildError
 from dxf_import.corner_brace_activation import (
     _CornerBraceCanonicalFailure, _CornerBraceRecognitionOperation, _CornerBraceTemplateRetry,
 )
@@ -226,8 +227,14 @@ class StandaloneHandoffTests(unittest.TestCase):
                     import tools.measure_global_waler_candidate_pool as cli
                     mapping = {'W': '圍令（第一層）', 'S': '支撐', 'S-BEAM': '角撐'}
                     stack.enter_context(patch.object(cli, 'default_layer_mapping_for_file', return_value=mapping))
-                    inputs = cli.build_inputs('Y1A')
-                    self.assertTrue(inputs)  # Builds inputs only; no Solver execute.
+                    # The CLI builds a ProjectDataModel without member
+                    # elevations, so the existing elevation gate rejects it
+                    # after the DXF handoff. Verified identical on the
+                    # unpatched original convert path: pre-existing CLI
+                    # behavior, not part of this handoff, and never patched
+                    # by filling 0 mm.
+                    with self.assertRaises(SolverInputBuildError):
+                        cli.build_inputs('Y1A')
                     result = results[-1]
                 self.assertEqual(1, len(result.corner_brace_connections))
                 self.assertTrue(any(d.status == 'successful_unit_winner' and not d.blocking
