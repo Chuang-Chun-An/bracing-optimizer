@@ -35,7 +35,7 @@
 
 2026-12-08 A0b 驗證後：新增單一 `review_design_key` 查詢，沿用當次已證明的 bindings；原分區／型式／assignment 不改，Y1A 52 支角撐的高程、待選及交接恢復。85 focused、14 GUI、44 確認／Stage E tests 通過；另一次恢復／activation／confirmation 組合 76 tests 通過。原 Y1A 完整測試仍在 line 97 確認斷言失敗：已核對的代表案例，首次 canonical 端板有限支持只有一端，protected legacy 有兩端，不能視為純識別碼／排序差異。A0b 完成、A0 未完成，總進度 2／21；依 Apply 規則停於 A，B–E 未開始。下一步需先釐清端板工程投影差異，不直接複製舊確認、改 protected authority、刪端板簽章欄位或降低原測試斷言。完整證據見 [本次紀錄 A0b](../../../tmp/y05_init_apply_20261208/report.md)。
 
-- [ ] 2.1 B1 修改 `initial_design_settings.py` 新來源規劃：一般四類共用 0 mm 區、第二層 Waler 為 100 mm 區、Beam 獨立；不以 `initial_support_zoning` 分群。同步測四類混合、0°／4°／8°、ordering tie、不同端點、未連接但可靠來源、單組／Beam-only，以及來源碰撞／不可靠本體、空材料及命名。驗收：兩份初始區 delta 通過，Solver 規則未改。（D1）
+- [ ] 2.1 B1 修改 `initial_design_settings.py` 新來源規劃：一般四類共用 0 mm 區、第二層 Waler 為 100 mm 區、Beam 獨立；不以 `initial_support_zoning` 分群。同步測四類混合、0°／4°／8°、ordering tie、不同端點、未連接但可靠來源、單組／Beam-only，以及來源碰撞／不可靠本體、空材料及命名。驗收：兩份初始區 delta 通過，Solver 規則未改；角撐案已實作的「可靠未採用 Waler catalogue 候選取得初次設定」（該案 `specs/dxf-review-initial-design-settings` ADDED Requirement、`tests/test_waler_candidate_initial_design.py`）必須保留，改寫規劃邏輯時不得移除候選來源。（D1）
 - [ ] 2.2 B2 在 `review_workflow.py` prepared 新來源路徑，於第一次設定相依 pair projection 前建立普通設定；核對 `waler_pair_engineering.py` 清除暫時值時已有同值普通設定。同步測入口高程、發布後無 bootstrap，以及其他 staged／exclusion caller 不改 live。驗收：不再整批失去 169 筆高程，不以缺值 fallback 0。（D2）
 - [ ] 2.3 B3 同次確定新增 subject 的有界補齊，重用本次配置區／型式 IDs，不保存對應。同步測晚揭露可靠 CornerBrace／Beam、新增集合及之後獨立新增來源。驗收：不重複建區／型式，不按同名或同高程合併既有人工區。（D1／D2）
 - [ ] 2.4 B4 調整 `_recognize_current` 舊初始化重複步驟，保留真實新增／工程變動時的 rebuild；更新執行期 `INITIAL_DESIGN_POLICY` 與 cache tests，移動舊 failure injection 至真實交接點。驗收：rollback 斷言保留、仍有 consumer 的 helper 保留，不因補回同批設定觸發額外 prepare，不以固定入口次數取代安全性。（D2）
