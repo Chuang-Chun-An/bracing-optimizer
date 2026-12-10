@@ -195,6 +195,8 @@ def resolve_brace_waler_connection(
     brace: Brace,
     walers: Sequence[Waler],
     tolerances: GeometryTolerances | None = None,
+    *,
+    allow_reliable_recognition_axis: bool = False,
 ) -> BraceConnectionResolution:
     """Resolve direct and outward-axis connections without mutating models."""
 
@@ -202,7 +204,11 @@ def resolve_brace_waler_connection(
     start = brace.world_start or brace.start
     end = brace.world_end or brace.end
     start_to_end = _unit(start, end)
-    allow_extension = brace.selection_source == "auto"
+    allow_extension = (
+        brace.selection_source == "auto"
+        or brace.recognition_method == "manual_source_engineering_line"
+        or allow_reliable_recognition_axis
+    )
     start_resolution = _resolve_endpoint(
         "start",
         start,

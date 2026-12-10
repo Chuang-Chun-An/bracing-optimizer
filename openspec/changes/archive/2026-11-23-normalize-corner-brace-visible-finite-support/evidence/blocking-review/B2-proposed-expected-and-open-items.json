@@ -1,0 +1,161 @@
+{
+  "focus": [
+    {
+      "handle": "178D",
+      "before_raw_retained_candidates": 31,
+      "canonical_raw_retained_candidates": 31,
+      "before_duplicate_warnings": 21,
+      "canonical_duplicate_warnings": 22,
+      "proposed_expected_duplicate_warnings": 0,
+      "proposed_expected_body_status": "unresolved; retain competing physical supports; do not reassign warning to another root",
+      "relationships": "No formal CornerBrace connection; do not manufacture a relationship from competing bodies",
+      "formal_body_evidence_count": "not fixed: generic axis dedup is not physical equivalence; approved arc-length weighting not yet evaluated",
+      "ownership_before": {
+        "components": [
+          {
+            "status": "unproved",
+            "reasons": [
+              "ambiguous_terminal_contours",
+              "same_plate_multiple_hosts",
+              "independent_body_counter_evidence"
+            ],
+            "body_count": 31,
+            "outline_count": 416
+          }
+        ],
+        "suppressed": 0,
+        "retained": 31,
+        "contours": 376,
+        "outlines": 416,
+        "coordinate_ambiguity": false
+      },
+      "ownership_canonical": {
+        "components": [
+          {
+            "status": "unproved",
+            "reasons": [
+              "ambiguous_terminal_contours",
+              "same_plate_multiple_hosts",
+              "independent_body_counter_evidence"
+            ],
+            "body_count": 31,
+            "outline_count": 419
+          }
+        ],
+        "suppressed": 0,
+        "retained": 31,
+        "contours": 376,
+        "outlines": 419,
+        "coordinate_ambiguity": false
+      }
+    },
+    {
+      "handle": "18AF",
+      "before_raw_retained_candidates": 15,
+      "canonical_raw_retained_candidates": 15,
+      "before_duplicate_warnings": 7,
+      "canonical_duplicate_warnings": 8,
+      "proposed_expected_duplicate_warnings": 0,
+      "proposed_expected_body_status": "unresolved; retain competing physical supports; do not reassign warning to another root",
+      "relationships": "No formal CornerBrace connection; do not manufacture a relationship from competing bodies",
+      "formal_body_evidence_count": "not fixed: generic axis dedup is not physical equivalence; approved arc-length weighting not yet evaluated",
+      "ownership_before": {
+        "components": [
+          {
+            "status": "unproved",
+            "reasons": [
+              "ambiguous_terminal_contours",
+              "same_plate_multiple_hosts",
+              "independent_body_counter_evidence"
+            ],
+            "body_count": 15,
+            "outline_count": 91
+          }
+        ],
+        "suppressed": 0,
+        "retained": 15,
+        "contours": 376,
+        "outlines": 91,
+        "coordinate_ambiguity": false
+      },
+      "ownership_canonical": {
+        "components": [
+          {
+            "status": "unproved",
+            "reasons": [
+              "ambiguous_terminal_contours",
+              "same_plate_multiple_hosts",
+              "independent_body_counter_evidence"
+            ],
+            "body_count": 15,
+            "outline_count": 91
+          }
+        ],
+        "suppressed": 0,
+        "retained": 15,
+        "contours": 376,
+        "outlines": 91,
+        "coordinate_ambiguity": false
+      }
+    },
+    {
+      "handle": "19D4",
+      "before_raw_retained_candidates": 25,
+      "canonical_raw_retained_candidates": 25,
+      "before_duplicate_warnings": 16,
+      "canonical_duplicate_warnings": 15,
+      "proposed_expected_duplicate_warnings": 0,
+      "proposed_expected_body_status": "unresolved; retain competing physical supports; do not reassign warning to another root",
+      "relationships": "No formal CornerBrace connection; do not manufacture a relationship from competing bodies",
+      "formal_body_evidence_count": "not fixed: generic axis dedup is not physical equivalence; approved arc-length weighting not yet evaluated",
+      "ownership_before": {
+        "components": [
+          {
+            "status": "unproved",
+            "reasons": [
+              "ambiguous_terminal_contours",
+              "same_plate_multiple_hosts",
+              "independent_body_counter_evidence"
+            ],
+            "body_count": 25,
+            "outline_count": 224
+          }
+        ],
+        "suppressed": 0,
+        "retained": 25,
+        "contours": 376,
+        "outlines": 224,
+        "coordinate_ambiguity": false
+      },
+      "ownership_canonical": {
+        "components": [
+          {
+            "status": "unproved",
+            "reasons": [
+              "ambiguous_terminal_contours",
+              "same_plate_multiple_hosts",
+              "independent_body_counter_evidence"
+            ],
+            "body_count": 25,
+            "outline_count": 224
+          }
+        ],
+        "suppressed": 0,
+        "retained": 25,
+        "contours": 376,
+        "outlines": 224,
+        "coordinate_ambiguity": false
+      }
+    }
+  ],
+  "before_corner_alternative_warnings_to_remove": 164,
+  "canonical_corner_alternative_warnings_to_remove": 165,
+  "same_290_remaining_engineering_diagnostic_order": true,
+  "same_290_remaining_full_messages_exact": false,
+  "remaining_candidate_diagnostic_count": 290,
+  "proposed_warning_relocations": [],
+  "formal_total_body_evidence_expected": null,
+  "formal_total_diagnostic_expected": null,
+  "B2_closed": false,
+  "why": "Arc-length weighting and canonical physical-body consolidation have not been proven; legacy generic near-axis dedup selects different non-equivalent finite supports. 290 is only conditional after removing false merge warnings, not an approved final golden."
+}

@@ -1,0 +1,39 @@
+{
+  "all_roots": {
+    "contours.returned": 28576,
+    "core.returned_bodies": 602,
+    "core.returned_pairs": 10118,
+    "core.returned_tracks": 1257,
+    "finite_junction.memo_entry_additions": 230344,
+    "finite_junction.memo_requests": 2752941,
+    "grouping.finite_contact_comparisons": 272160,
+    "outlines.body_terminal_contour_loop_bound": 57152,
+    "outlines.returned": 3876,
+    "provenance.geometry_source_index_rows": 2281,
+    "provenance.raw_source_reference_rows": 10640,
+    "provenance.source_audits": 76,
+    "provenance.unit_summary_rows": 76,
+    "terminal_cuts.returned": 1782
+  },
+  "single_unit_multi_admitted": {
+    "contours.returned": 6016,
+    "core.returned_bodies": 422,
+    "core.returned_pairs": 3818,
+    "core.returned_tracks": 357,
+    "finite_junction.memo_entry_additions": 49173,
+    "finite_junction.memo_requests": 770543,
+    "grouping.finite_contact_comparisons": 82320,
+    "outlines.body_terminal_contour_loop_bound": 12032,
+    "outlines.returned": 396,
+    "provenance.geometry_source_index_rows": 477,
+    "provenance.raw_source_reference_rows": 2240,
+    "provenance.source_audits": 16,
+    "provenance.unit_summary_rows": 16,
+    "terminal_cuts.returned": 516
+  },
+  "drawing_only": {},
+  "memo_disabled_or_invalid_requests": 0,
+  "memo_disabled_inside_query": 0,
+  "invalid_counter_entries": [],
+  "outline_loop_bound_is_an_opportunity_bound_not_predicate_executions": true
+}

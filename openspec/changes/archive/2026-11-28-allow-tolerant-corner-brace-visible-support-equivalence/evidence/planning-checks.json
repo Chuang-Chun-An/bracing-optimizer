@@ -1,0 +1,47 @@
+{
+  "planning_only": true,
+  "production_tests_main_specs_archives_data_unchanged": true,
+  "protected_files": 1672,
+  "protected_drift": [],
+  "protected_manifest_sha256": "ce61d5658f27d993391f5bf0d5e7422216ed69450c16d11117aa05318f140674",
+  "research_sources_verified": 36,
+  "markdown_files": 9,
+  "missing_file_links": [],
+  "implementation_tasks": 31,
+  "checked_tasks": 0,
+  "specs": [
+    {
+      "capability": "dxf-corner-brace-canonical-finite-support-core",
+      "modified_requirements": 5,
+      "renames": 1,
+      "scenarios": 20
+    },
+    {
+      "capability": "dxf-corner-brace-normalization-scope-proof",
+      "modified_requirements": 3,
+      "renames": 0,
+      "scenarios": 20
+    },
+    {
+      "capability": "dxf-corner-brace-occluded-rail-recognition",
+      "modified_requirements": 1,
+      "renames": 0,
+      "scenarios": 18
+    },
+    {
+      "capability": "dxf-corner-brace-visible-finite-support",
+      "modified_requirements": 5,
+      "renames": 1,
+      "scenarios": 30
+    }
+  ],
+  "original_scenario_titles_preserved": 61,
+  "total_delta_scenarios": 88,
+  "existing_fourteen_details": 14,
+  "unchanged_subjects_without_selected_alias": 7,
+  "strict_validation_exit_code": 0,
+  "outside_change_git_status_unchanged": true,
+  "applied": false,
+  "archived": false,
+  "limitations": "Planning structure and scope checks only; no production tests, new counterfactual or performance runs executed."
+}

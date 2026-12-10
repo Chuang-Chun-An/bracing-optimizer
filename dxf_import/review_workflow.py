@@ -15,6 +15,8 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Mapping, Sequence
 
+from .recognition_progress import ProgressCallback, ProgressReporter
+
 from bracing_optimizer.domain.member_elevation import MemberElevation
 from .member_elevations import ElevationChange, MemberElevations, validate_independent_subjects
 from .waler_split import ParentEligibilityAssessment, PreSplitProtectionFacts
@@ -38,6 +40,7 @@ from .corner_brace_repair import (
     repair_subject_signature,
 )
 from .geometry import Point
+from .corner_brace_scope import _CornerBraceOperationScope
 from .material_recognition import set_member_material_spec
 from .models import (
     AuxiliaryComponent,
@@ -72,8 +75,10 @@ from .source_exclusion import (
     canonical_source_identity,
     capture_manual_overrides,
     excluded_source_from_review_item,
+    excluded_source_to_mapping,
     exclusions_from_review_state,
     manual_overrides_from_review_state,
+    manual_override_to_mapping,
     normalize_excluded_sources,
     normalize_source_handles,
     replay_manual_overrides,
@@ -108,10 +113,25 @@ from .waler_contact_adjustment import (
 )
 from .waler_engineering_line_repair import (
     formalize_waler_engineering_line,
+    formalize_waler_source_engineering_line,
     is_waler_engineering_line_repair_eligible,
+)
+from .waler_source_repair import (
+    WalerSourceBaseline,
+    WalerSourceTarget,
+    resolve_waler_source_baseline,
+    resolve_waler_source_occupancy,
+)
+from .source_engineering_line_repair import (
+    SourceEngineeringLineRepairTarget,
+    rebuild_source_engineering_line_member,
 )
 from .source_protection import SourceProtection, project_source_protection
 from .waler_block_line_suppression import AUTO_SUPPRESSED_BY_WALER_BLOCK_GEOMETRY
+from .waler_pair_models import (
+    WalerPairSettings, WalerPairDefinition, WalerPairProjection, WalerPairResolution,
+)
+from .waler_pair_projection import WalerPairPreparation
 
 
 @dataclass(frozen=True)
@@ -243,6 +263,45 @@ class WalerEngineeringLineRepairPlan:
     review_items: tuple[ReviewItem, ...]
     review_confirmations: Mapping[str, str]
     invalidated_confirmations: tuple[str, ...]
+    request_adoption_id: str = ""
+
+
+@dataclass(frozen=True)
+class WalerSourceEngineeringLineRepairPlan:
+    """Source-bound staged creation of one manual formal root Waler."""
+
+    target: WalerSourceTarget
+    request_adoption_id: str
+    world_start: Point
+    world_end: Point
+    baseline: WalerSourceBaseline
+    member_id: str
+    world_result: DXFImportResult
+    result: DXFImportResult
+    problem_records: tuple[ProblemRecord, ...]
+    review_items: tuple[ReviewItem, ...]
+    review_confirmations: Mapping[str, str]
+    invalidated_confirmations: tuple[str, ...]
+    candidate_point_store: CandidatePointStore
+
+
+@dataclass(frozen=True)
+class SourceEngineeringLineRepairPlan:
+    """One role-neutral, guarded staged source engineering-line adoption."""
+
+    target: SourceEngineeringLineRepairTarget
+    request_adoption_id: str
+    world_start: Point
+    world_end: Point
+    member_id: str
+    world_result: DXFImportResult
+    result: DXFImportResult
+    problem_records: tuple[ProblemRecord, ...]
+    review_items: tuple[ReviewItem, ...]
+    review_confirmations: Mapping[str, str]
+    invalidated_confirmations: tuple[str, ...]
+    candidate_point_store: CandidatePointStore
+    projection_signature: str
 
 
 @dataclass(frozen=True)
@@ -347,6 +406,18 @@ class DXFReviewWorkflow:
         self.manual_double_support_requires_review = copy.deepcopy(
             self.initial_state.get("manual_double_support_pairs_requires_review")
         )
+        from .waler_pair_models import parse_waler_pair_settings
+        from .double_waler_persistence import pending_waler_settings
+        self.waler_pair_settings = parse_waler_pair_settings(self.initial_state)
+        self.waler_pending_settings = pending_waler_settings(self.initial_state)
+        if ('double_waler_settings' not in self.initial_state and self.waler_pending_settings.manual_pairs
+                and not self.waler_pending_settings.quarantine.locked):
+            self.waler_pair_settings = self.waler_pending_settings
+        if not self.initial_state and initial_world_result is not None:
+            self.waler_pair_settings = initial_world_result.waler_pair_settings
+            self.waler_pending_settings = WalerPairSettings(manual_pairs=initial_world_result.waler_pairs_requires_review)
+        if self.initial_state and not self.initial_state_matches_source and self.waler_pair_settings.manual_pairs:
+            self.waler_pending_settings = self.waler_pair_settings
         self.column_association_decisions: dict[
             tuple[str, ...], ColumnAssociationDecision
         ] = {}
@@ -538,6 +609,10 @@ class DXFReviewWorkflow:
     ) -> DXFImportResult | None:
         if result is None:
             return None
+        if (result.corner_brace_body_evidence or any(m.body_geometry_evidence is not None for m in result.corner_braces)):
+            if (not result._corner_brace_review_guard
+                    or result._corner_brace_review_guard != self._corner_brace_cache_guard(result)):
+                return None
         from .waler_contact_face import WALER_CONTACT_GEOMETRY_POLICY
         from .initial_design_settings import INITIAL_DESIGN_POLICY
         if getattr(result, 'waler_contact_geometry_policy', ()) != WALER_CONTACT_GEOMETRY_POLICY:
@@ -597,6 +672,39 @@ class DXFReviewWorkflow:
             if result.waler_split_tolerances != self.importer.tolerances:
                 return None
         return result
+
+    def _corner_brace_cache_guard(self, result: DXFImportResult, *, _state=None) -> tuple:
+        """Small immutable context digest, never a physical identity or proof.
+
+        A matching token only permits reuse after the existing fingerprint,
+        usages, exclusions and engineering-policy checks have also passed.
+        It contains neither raw evidence nor a reusable owner mapping.
+        """
+        import hashlib
+        import json
+        from .corner_brace_diagnostics import _CORNER_BRACE_DIAGNOSTIC_POLICY
+        from .corner_brace_activation import _CORNER_BRACE_RECOGNITION_POLICY
+        state = (_state if _state is not None else getattr(self, 'member_elevations', None))
+        elevations = (state.to_data() if state is not None
+                      else MemberElevations(self.initial_state.get('center_elevations'),
+                          source_matches=self.initial_state_matches_source).to_data())
+        pending = tuple(result.pending_manual_overrides)
+        manual = capture_manual_overrides(result)
+        design = self.support_design_state
+        payload = (_CORNER_BRACE_RECOGNITION_POLICY, _CORNER_BRACE_DIAGNOSTIC_POLICY, str(self.importer.source_fingerprint).strip().upper(),
+            asdict(self.importer.tolerances), tuple(sorted(result.layer_classification.items())),
+            tuple(asdict(s) for s in result.excluded_sources), elevations,
+            tuple(asdict(o) for o in manual), tuple(asdict(o) for o in pending),
+            tuple(sorted(self.review_confirmations.items())),
+            asdict(design.settings) if design is not None else None,
+            tuple(sorted(getattr(self, '_pending_source_exclusion_draft', PendingSourceExclusionDraft(0, '', 0)).identities)),
+            tuple(sorted(self._saved_elevation_independent_subjects)),
+            tuple(self.initial_state.get('manual_overrides', ())),
+            tuple(self.initial_state.get('excluded_sources', ())),
+            result.source_elevation_bindings)
+        digest = hashlib.sha256(json.dumps(payload, ensure_ascii=True, sort_keys=True,
+            separators=(',', ':'), allow_nan=False).encode('utf8')).hexdigest()
+        return ('corner-brace-review-v1', digest)
 
     @property
     def snapshot(self) -> DXFReviewSnapshot:
@@ -663,7 +771,7 @@ class DXFReviewWorkflow:
         if self.world_result is None:
             raise DXFImportError("請先完成 DXF 辨識。")
         from bracing_optimizer.application.support_design_settings import validate_form_materials
-        from .member_design_projection import review_design_elevations
+        from .member_design_projection import review_design_elevations, review_design_key
         validate_form_materials(settings, self.material_specs)
         entries = self.support_design_entries()
         state = stage_review_design(self.support_design_state, settings, {}, entries)
@@ -672,11 +780,14 @@ class DXFReviewWorkflow:
         # Passive projections retain requires_review even at the same value.
         eligible = {(entry.role, entry.key) for entry in entries if entry.eligible}
         reconfirm = frozenset(subject.identity for subject in before_elevations.subjects
-            if not subject.catalogue_only and (subject.role, subject.identity) in eligible
+            if not subject.catalogue_only
+            and (key := review_design_key(settings, subject.role, subject.identity,
+                                         self.world_result.source_elevation_bindings)) is not None
+            and (subject.role, key) in eligible
             and (record := before_elevations.records.get(
                 before_elevations.source_bindings.get(subject.identity, subject.identity))) is not None
             and record.status == "requires_review"
-            and resolve_member_design(settings, subject.role, subject.identity).elevation_mm is not None)
+            and resolve_member_design(settings, subject.role, key).elevation_mm is not None)
         if state == self.support_design_state and not reconfirm:
             return ReviewMutation(False)
         before_confirmed = self._confirmed_snapshot()
@@ -721,12 +832,18 @@ class DXFReviewWorkflow:
         missing = state.missing()
         if not self._uses_member_design():
             return missing
+        from .member_design_projection import review_design_key
         output = []
         for role, identifier, reason in missing:
             subject = next(s for s in state.subjects if (s.role, s.member_id) == (role, identifier))
             record = state.records.get(state.source_bindings.get(subject.identity, subject.identity))
             if subject.identity and not subject.error and subject.identity not in state.collisions and record is None:
-                design = resolve_member_design(self.support_design_state.settings, role, subject.identity)
+                key = review_design_key(self.support_design_state.settings, role, subject.identity,
+                                        self.world_result.source_elevation_bindings)
+                design = resolve_member_design(self.support_design_state.settings, role, key) if key else None
+                if design is None:
+                    output.append((role, identifier, "設計分區來源無法唯一對應，請先處理來源問題。"))
+                    continue
                 reason = ("托梁尚未獨立設定中心高程" if role == "beam" else
                           "尚未指定設計分區" if design.zone_id is None else f"分區 {design.zone_name} 尚未設定中心高程")
                 reason += "；請至設計分區與型式設定。"
@@ -898,15 +1015,22 @@ class DXFReviewWorkflow:
             self.world_result.manual_double_support_pairs != self.manual_double_support_data.definitions
             or self.world_result.manual_double_support_errors != self.manual_double_support_data.errors
             or self.world_result.double_support_auto_decisions != auto_decisions
+            or self.world_result.waler_pair_settings != self.waler_pair_settings
         ):
             self.world_result = replace(
                 self.world_result,
                 manual_double_support_pairs=self.manual_double_support_data.definitions,
                 manual_double_support_errors=self.manual_double_support_data.errors,
                 double_support_auto_decisions=auto_decisions,
+                waler_pair_settings=self.waler_pair_settings,
             )
+        from .waler_pair_lifecycle import has_waler_settings, project_waler_lifecycle, needs_waler_relationship_projection
+        managed = has_waler_settings(self) or needs_waler_relationship_projection(self.world_result)
+        self.world_result = project_waler_lifecycle(self, self.world_result)
         if rebuild_associations:
-            associated_result = rebuild_component_associations(
+            from .candidate_points import rebuild_component_associations_from_contacts
+            associate = rebuild_component_associations_from_contacts if managed else rebuild_component_associations
+            associated_result = associate(
                 self.world_result,
                 self.importer.tolerances,
                 column_decisions=tuple(
@@ -921,6 +1045,8 @@ class DXFReviewWorkflow:
                 for item in fields(self.world_result)
             ):
                 self.world_result = associated_result
+        from .waler_pair_lifecycle import waler_settings_diagnostics
+        self.world_result = waler_settings_diagnostics(self, self.world_result)
         from .waler_split_validation import ACTIVE_CUT_INVALID, revalidate_active_cuts
         if self.waler_splits.operations or any(message.code == ACTIVE_CUT_INVALID for message in self.world_result.messages):
             self.world_result = revalidate_active_cuts(self.world_result, self.importer.tolerances)
@@ -1040,6 +1166,180 @@ class DXFReviewWorkflow:
             saved_state=self.initial_state if self.initial_state_matches_source else None,
         )
 
+    def _corner_brace_scope_context(
+        self, layer_roles, context, excluded_sources, manual_overrides,
+    ) -> tuple[_CornerBraceOperationScope, ...]:
+        """Freeze existing facts only; this neither grants authority nor changes state."""
+        document = self.importer.document
+        roots = tuple(sorted({str(entity.dxf.handle).strip().upper()
+            for entity in document.modelspace()
+            if layer_roles.get(str(entity.dxf.layer)) == "corner_brace"}))
+        references: dict[str, set[tuple[str, str]]] = {handle: set() for handle in roots}
+        unknown = False
+        partition_nonunique: set[str] = set()
+
+        def protect_identity(kind: str, identity: str) -> None:
+            nonlocal unknown
+            # Reuse the existing source-reference decoder, not its Waler eligibility policy.
+            decoded = project_source_protection(identities=(identity,))
+            unknown |= decoded.unresolved
+            for source in decoded.source_identities:
+                if not source.startswith("corner_brace:"):
+                    continue
+                handles = source.partition(":")[2].split("|")
+                reached = set(handles).intersection(roots)
+                if len(reached) != len(handles):
+                    unknown = True
+                if len(reached) > 1:
+                    partition_nonunique.update(reached)
+                for handle in reached:
+                    references[handle].add((kind, identity))
+
+        world = self.world_result
+        overrides = (*manual_overrides,
+                     *(world.pending_manual_overrides if world is not None else ()),
+                     *getattr(self, "_cached_manual_overrides", ()),
+                     *(source.manual_override for source in excluded_sources if source.manual_override is not None))
+        for override in overrides:
+            if override.role == "corner_brace":
+                protect_identity("manual_or_pending", override.subject_identity)
+            repair = override.corner_brace_repair
+            if repair is not None:
+                for reference in (*repair.automatic_primary_references, *repair.manual_secondary_references,
+                                  *((repair.selected_template_reference,) if repair.selected_template_reference is not None else ())):
+                    protect_identity("repair_reference", canonical_source_identity("corner_brace", reference.subject_key.source_handles))
+        for source in excluded_sources:
+            if source.role == "corner_brace":
+                protect_identity("excluded", source.identity)
+        for identity in self.review_confirmations:
+            protect_identity("confirmation", identity)
+        # Read the backing draft: its public property refreshes/mutates stale state.
+        draft = getattr(self, "_pending_source_exclusion_draft", None)
+        for identity in getattr(draft, "identities", ()):
+            protect_identity("pending_exclusion", identity)
+        for record in context.records:
+            if record.role == "corner_brace":
+                protect_identity("elevation_record", record.source_identity)
+        for identity in context.preserved_subjects:
+            protect_identity("preserved_subject", identity)
+        for identity, owner in context.source_bindings:
+            protect_identity("elevation_binding", identity)
+            protect_identity("elevation_owner", owner)
+        if self.initial_state_matches_source:
+            decoded = project_source_protection(saved_state=self.initial_state)
+            unknown |= decoded.unresolved
+            for identity in decoded.source_identities:
+                protect_identity("saved_reference", identity)
+            # The source decoder deliberately does not inspect nested repair references.
+            # Read only these existing payload fields; invalid partial records stay unknown.
+            def protect_saved_repair(payload: Any) -> None:
+                nonlocal unknown
+                if payload is None:
+                    return
+                if not isinstance(payload, Mapping):
+                    unknown = True
+                    return
+                subjects = [payload.get("subject_key")]
+                for field_name in ("automatic_primary_references", "manual_secondary_references"):
+                    rows = payload.get(field_name, ())
+                    if not isinstance(rows, (list, tuple)):
+                        unknown = True
+                        continue
+                    for row in rows:
+                        subjects.append(row.get("subject_key") if isinstance(row, Mapping) else None)
+                selected = payload.get("selected_template_reference")
+                if selected is not None:
+                    subjects.append(selected.get("subject_key") if isinstance(selected, Mapping) else None)
+                for subject in subjects:
+                    handles = subject.get("source_handles") if isinstance(subject, Mapping) else None
+                    if (not isinstance(handles, (list, tuple)) or not handles
+                            or any(not isinstance(h, str) or not h.strip() for h in handles)):
+                        unknown = True
+                        continue
+                    protect_identity("saved_repair_reference", canonical_source_identity("corner_brace", handles))
+
+            for row in self.initial_state.get("manual_overrides", ()):
+                if isinstance(row, Mapping):
+                    protect_saved_repair(row.get("corner_brace_repair"))
+            for row in self.initial_state.get("excluded_sources", ()):
+                if isinstance(row, Mapping) and isinstance(row.get("manual_override"), Mapping):
+                    protect_saved_repair(row["manual_override"].get("corner_brace_repair"))
+            converted = self.initial_state.get("converted", {})
+            if isinstance(converted, Mapping):
+                for row in converted.get("corner_braces", ()):
+                    if isinstance(row, Mapping):
+                        protect_saved_repair(row.get("repair_provenance"))
+        elif self.initial_state:
+            unknown = True
+
+        output = []
+        excluded = {source.identity for source in excluded_sources}
+        for handle in roots:
+            identity = canonical_source_identity("corner_brace", (handle,))
+            bindings = {owner for source, owner in context.source_bindings if source == identity}
+            owner = next(iter(bindings)) if len(bindings) == 1 else identity
+            records = tuple(record for record in context.records if record.identity == owner)
+            assembly_record = None
+            if not records and not bindings:
+                assembly = context.assembly_owner('corner_brace', (handle,))
+                assembled_records = tuple(record for record in context.records
+                    if record.role == 'corner_brace' and record.source_identity == assembly)
+                if len(assembled_records) == 1:
+                    # A real saved full-source record owns this constituent.
+                    # Multiple Body records are not one owner; never pick one.
+                    assembly_record = assembled_records[0]
+                    records = (assembly_record,)
+            if len(records) == 1 and '|' in records[0].source_identity:
+                # Existing explicit bindings can name the very same real
+                # full-source owner; do not replace them with a joined key.
+                if handle in records[0].source_identity.partition(':')[2].split('|'):
+                    assembly_record = records[0]
+            issues = set()
+            elevation_owner = None
+            status = "unknown"
+            elevation_proof = ""
+            initial_values = {value for source, value in context.initial_source_values if source == identity}
+            if (len(bindings) > 1 or len(records) > 1 or len(initial_values) > 1
+                    or any(type(value) is not int for value in initial_values)):
+                issues.add("metadata_conflict")
+            elif records:
+                record = records[0]
+                elevation_owner, status = record.identity, record.status
+                elevation_proof = f"Workflow ElevationContext.record:{record.identity}:{record.status}"
+            elif initial_values:
+                value = next(iter(initial_values))  # Exactly one existing value, never first-match.
+                elevation_owner, status = identity, "active"
+                elevation_proof = f"Workflow initial_source_values:{identity}={value}"
+            elif context.fresh:
+                elevation_owner, status = identity, "active"
+                elevation_proof = f"Workflow explicit ElevationContext.fresh default:{identity}"
+            if identity in context.unavailable_subjects:
+                status = "unknown"
+            activity_owner = records[0].source_identity if len(records) == 1 else identity
+            authority = "protected" if references[handle] else ("unknown" if unknown else "auto-only")
+            if handle in partition_nonunique:
+                issues.add("partition_nonunique")
+            proofs = (
+                ("context", f"Workflow._recognize_staged:{self.importer.source_fingerprint}"),
+                ("elevation", elevation_proof),
+                ("activity", f"Workflow normalized excluded_sources/bound owner:{activity_owner}"),
+                ("authority", "Workflow complete manual/pending/excluded/saved/elevation/confirmation snapshot" if not unknown else ""),
+                ("target", "Workflow existing target references/explicit absence" if not unknown else ""),
+            ) + ((('assembly', f'Workflow ElevationContext.record full source:{assembly_record.identity}'),)
+                 if assembly_record is not None else ())
+            output.append(_CornerBraceOperationScope(
+                root_key=identity, source_handles=(handle,), elevation_owner=elevation_owner,
+                elevation_status=status, activity_owner=activity_owner,
+                activity="excluded" if activity_owner in excluded else "active", authority=authority,
+                target_owners=tuple(sorted({ref for _, ref in references[handle]})),
+                proofs=proofs, protected_references=tuple(sorted(references[handle])),
+                complete=not unknown, issues=tuple(sorted(issues)),
+                assembly_basis=(('preserved_owner', assembly_record.identity),
+                                ('source_boundary', assembly_record.source_identity))
+                               if assembly_record is not None else (),
+            ))
+        return tuple(output)
+
     def _recognize_staged(
         self,
         excluded_sources: Sequence[ExcludedSource],
@@ -1047,6 +1347,35 @@ class DXFReviewWorkflow:
         *,
         layer_roles: Mapping[str, str],
         elevation_state: MemberElevations | None = None,
+        progress: ProgressReporter | None = None,
+    ) -> tuple[DXFImportResult, ManualReplayReport]:
+        from .corner_brace_replay_trace import _CornerBraceReplayOperation
+        from .corner_brace_activation import _CornerBraceRecognitionOperation, _CornerBraceTemplateRetry
+        with _CornerBraceReplayOperation(source_fingerprint=self.importer.source_fingerprint) as operation:
+            with _CornerBraceRecognitionOperation(operation, None) as routes:
+                while True:
+                    try:
+                        return self._recognize_staged_with_trace(
+                            excluded_sources, manual_overrides, layer_roles=layer_roles,
+                            elevation_state=elevation_state, _corner_brace_trace_operation=operation,
+                            _corner_brace_routes=routes,
+                            **({"progress": progress} if progress is not None else {}),
+                        )
+                    except _CornerBraceTemplateRetry as failure:
+                        routes.restart_after_template_failure(failure)
+                        if progress is not None:
+                            progress.retry()
+
+    def _recognize_staged_with_trace(
+        self,
+        excluded_sources: Sequence[ExcludedSource],
+        manual_overrides: Sequence[Any] = (),
+        *,
+        layer_roles: Mapping[str, str],
+        elevation_state: MemberElevations | None = None,
+        _corner_brace_trace_operation,
+        _corner_brace_routes,
+        progress: ProgressReporter | None = None,
     ) -> tuple[DXFImportResult, ManualReplayReport]:
         from .elevation_context import ElevationContext
         from .member_elevations import ROLE_COLLECTIONS
@@ -1079,6 +1408,15 @@ class DXFReviewWorkflow:
                                    source_bindings=tuple(state.source_bindings.items()),
                                    prepare_unassigned_sources=self._uses_member_design(),
                                    initial_source_values=getattr(self, '_initial_design_values', ()))
+        try:
+            corner_scope_context = self._corner_brace_scope_context(
+                layer_roles, context, excluded_sources, manual_overrides,
+            )
+        except Exception:
+            # Optional proof collection cannot change the existing recognition verdict.
+            corner_scope_context = None
+        routes = _corner_brace_routes
+        corner_scope_context = routes.bind_context(corner_scope_context)
         staged = self.importer.convert(
             layer_roles=layer_roles,
             coordinate_system=CoordinateSystem(),
@@ -1088,7 +1426,14 @@ class DXFReviewWorkflow:
             source_protection=self._block_line_source_protection(state, excluded_sources, manual_overrides),
             double_waler_state=(self.world_result.double_waler_state if self.world_result is not None
                                 else self._saved_double_waler_state),
+            _corner_brace_scope_context=corner_scope_context,
+            _corner_brace_trace_sink=_corner_brace_trace_operation,
+            _corner_brace_routes=routes,
+            **({"progress": progress} if progress is not None else {}),
         )
+        # Available only in this staged call. Handoff gate precedes replay
+        # integration; never attach views or the owner to result/Workflow state.
+        current_corner_traces = _corner_brace_trace_operation.snapshot()
         staged = replace(staged,
             manual_double_support_pairs=self.manual_double_support_data.definitions,
             manual_double_support_errors=self.manual_double_support_data.errors,
@@ -1098,6 +1443,10 @@ class DXFReviewWorkflow:
             if override.corner_brace_repair is not None
             and override.corner_brace_repair.target_waler_identity.startswith("["))
         root_overrides = tuple(override for override in manual_overrides if override not in deferred_overrides)
+        corner_replay_inputs = (dict(
+            _saved_result=self.world_result, _saved_views=current_corner_traces,
+            _current_views=current_corner_traces, _operation=_corner_brace_trace_operation,
+        ) if any(override.corner_brace_repair is not None for override in manual_overrides) else {})
         staged, replay_report = replay_manual_overrides(
             staged,
             root_overrides,
@@ -1105,6 +1454,7 @@ class DXFReviewWorkflow:
             tolerances=self.importer.tolerances,
             review_confirmations=self.review_confirmations,
             confirmation_coordinate_system=self._current_coordinate_system(),
+            **corner_replay_inputs,
         )
         if self.waler_splits.operations:
             from .waler_split_operations import update_leaf_inputs
@@ -1120,7 +1470,7 @@ class DXFReviewWorkflow:
                     return current
                 rebuilt, _ = replay_manual_overrides(current, ready, material_specs=self.material_specs,
                     tolerances=self.importer.tolerances, review_confirmations={},
-                    confirmation_coordinate_system=self._current_coordinate_system())
+                    confirmation_coordinate_system=self._current_coordinate_system(), **corner_replay_inputs)
                 for override in ready:
                     remaining.remove(override)
                 return rebuilt
@@ -1129,7 +1479,7 @@ class DXFReviewWorkflow:
             if remaining:
                 staged, _ = replay_manual_overrides(staged, tuple(remaining), material_specs=self.material_specs,
                     tolerances=self.importer.tolerances, review_confirmations={},
-                    confirmation_coordinate_system=self._current_coordinate_system())
+                    confirmation_coordinate_system=self._current_coordinate_system(), **corner_replay_inputs)
         candidates = staged.double_support_candidates
         if self.world_result is not None:
             candidates = preserve_double_support_result_decisions(
@@ -1141,6 +1491,13 @@ class DXFReviewWorkflow:
                 replace(staged, double_support_candidates=candidates),
                 self.double_support_decisions,
             )
+        from .corner_brace_elevation import _produce_corner_brace_elevation_bindings
+        staged = _produce_corner_brace_elevation_bindings(
+            staged, tuple(state.records.values()), _saved_result=self.world_result,
+            _saved_state=self.initial_state if self.initial_state_matches_source else None,
+            _saved_views=current_corner_traces, _current_views=current_corner_traces,
+            _operation=_corner_brace_trace_operation,
+        )
         from .elevation_relations import revalidate_elevation_relations
         staged = revalidate_elevation_relations(
             replace(staged, double_support_candidates=candidates),
@@ -1148,6 +1505,10 @@ class DXFReviewWorkflow:
             column_decisions=tuple(self.column_association_decisions.values()),
             double_support_decisions=self.double_support_decisions,
         )
+        from .waler_pair_lifecycle import project_waler_lifecycle
+        staged = project_waler_lifecycle(self, staged, elevations=state)
+        staged = routes.finalize_result_body_dispositions(staged)
+        staged = replace(staged, _corner_brace_review_guard=self._corner_brace_cache_guard(staged, _state=state))
         return staged, replay_report
 
     def recognize_staged(
@@ -1226,9 +1587,14 @@ class DXFReviewWorkflow:
                                for role, m in self.world_result.source_member_catalogue)
         return initial_source_values(sources, layer_roles, known)
 
-    def recognize(self, layer_roles: Mapping[str, str]) -> ReviewMutation:
+    def recognize(self, layer_roles: Mapping[str, str], *,
+                  progress_callback: ProgressCallback | None = None) -> ReviewMutation:
+        progress = ProgressReporter(progress_callback) if progress_callback is not None else None
+        progress_options = {"progress": progress} if progress is not None else {}
+        if progress is not None:
+            progress("prepare")
         if not self._uses_member_design():
-            return self._recognize_current(layer_roles)
+            return self._recognize_current(layer_roles, **progress_options)
         self.require_no_pending_source_exclusions()
         revision = self.revision
         fingerprint = self.importer.source_fingerprint
@@ -1237,7 +1603,7 @@ class DXFReviewWorkflow:
         prepared.review_confirmations = dict(self.review_confirmations)
         prepared.candidate_point_store = copy.deepcopy(self.candidate_point_store)
         prepared._initial_design_values = self._new_source_values(layer_roles)
-        mutation = prepared._recognize_current(layer_roles)
+        mutation = prepared._recognize_current(layer_roles, **progress_options)
         if prepared.member_elevations.collisions:
             raise DXFImportError('DXF 來源身分碰撞，辨識與初始設定未提交。')
         prepared._initial_design_seen_sources |= frozenset(key for key, _ in prepared._initial_design_values)
@@ -1247,7 +1613,8 @@ class DXFReviewWorkflow:
         self.__dict__.update(prepared.__dict__)
         return mutation
 
-    def _recognize_current(self, layer_roles: Mapping[str, str]) -> ReviewMutation:
+    def _recognize_current(self, layer_roles: Mapping[str, str], *,
+                           progress: ProgressReporter | None = None) -> ReviewMutation:
         self.require_no_pending_source_exclusions()
         before_confirmed = self._confirmed_snapshot()
         if self.world_result is not None:
@@ -1261,11 +1628,15 @@ class DXFReviewWorkflow:
                 self.excluded_sources,
                 overrides,
                 layer_roles=layer_roles,
+                **({"progress": progress} if progress is not None else {}),
             )
-        except Exception:
+        except Exception as exc:
             # Preserve the current observable dialog contract for a failed
             # normal recognition pass.  Exclusion staging uses a separate path
             # and never clears the active result.
+            from .corner_brace_activation import _CornerBraceCanonicalFailure
+            if isinstance(exc, _CornerBraceCanonicalFailure):
+                raise
             if dict(layer_roles) == self.layer_roles:
                 self.world_result = None
                 self._rebuild_derived_state()
@@ -1349,10 +1720,14 @@ class DXFReviewWorkflow:
 
     def double_support_settings_draft(self) -> DoubleSupportSettingsDraft:
         self.require_no_pending_source_exclusions()
+        from uuid import uuid4
+        from .pair_settings_transaction import settings_baseline
         return DoubleSupportSettingsDraft(self.revision, self.manual_double_support_data.definitions,
             source_fingerprint=str(self.importer.source_fingerprint).strip().upper(),
             double_waler_baseline=(self.world_result.double_waler_state if self.world_result is not None
-                                   else self._saved_double_waler_state))
+                                   else self._saved_double_waler_state),
+            settings_baseline=settings_baseline(self), waler_settings_baseline=self.waler_pair_settings,
+            operation_token=str(uuid4()))
 
     def _double_support_draft_world(self, draft: DoubleSupportSettingsDraft) -> DXFImportResult:
         self.require_no_pending_source_exclusions()
@@ -1360,6 +1735,8 @@ class DXFReviewWorkflow:
             raise DXFImportError("雙路支撐草稿已失效，請關閉並重新開啟設定。")
         if self.world_result is None:
             raise DXFImportError("請先辨識 DXF 構件。")
+        from .pair_settings_transaction import require_settings_baseline
+        require_settings_baseline(self, draft)
         if self.world_result.double_waler_state != draft.double_waler_baseline:
             raise DXFImportError("雙圍令來源或解除狀態已變更，請重新開啟設定。")
         assemblies = {member.double_waler.assembly_key for member in self.world_result.walers
@@ -1377,20 +1754,57 @@ class DXFReviewWorkflow:
         for identity in draft.excluded_auto_pairs:
             decisions[identity] = False
         world = replace(
-            self.world_result, manual_double_support_pairs=draft.manual_pairs,
+            copy.deepcopy(self.world_result), manual_double_support_pairs=draft.manual_pairs,
             double_support_auto_decisions=tuple(sorted(decisions.items())),
             double_waler_state=replace(self.world_result.double_waler_state, suppressed_assemblies=tuple(sorted(
                 set(self.world_result.double_waler_state.suppressed_assemblies) | set(draft.unpair_double_walers)))),
         )
-        from .double_waler_contact_refresh import refresh_double_waler_contacts
-        world = refresh_double_waler_contacts(world, self.importer.tolerances)
+        from .pair_settings_transaction import has_waler_intentions, prepare_draft_walers
+        if has_waler_intentions(self, draft):
+            world = prepare_draft_walers(self, draft, world).result
+        else:
+            from .double_waler_contact_refresh import refresh_double_waler_contacts
+            world = refresh_double_waler_contacts(world, self.importer.tolerances)
         return rebuild_double_support_projection(world, self.importer.tolerances)
+
+    def waler_pair_draft_projection(self, draft: DoubleSupportSettingsDraft) -> WalerPairProjection:
+        return self.waler_pair_draft_preparation(draft).projection
+
+    def waler_pair_draft_preparation(self, draft: DoubleSupportSettingsDraft) -> WalerPairPreparation:
+        """Expose one disposable assessment and its exact staged engineering facts."""
+        from .pair_settings_transaction import prepare_draft_walers
+        return prepare_draft_walers(self, draft, self._double_support_draft_world(draft))
+
+    def assess_double_waler_addition(self, draft: DoubleSupportSettingsDraft,
+                                     definition: WalerPairDefinition) -> WalerPairResolution:
+        from .pair_settings_transaction import assess_draft_waler_addition
+        return assess_draft_waler_addition(self, draft, definition)
+
+    def add_double_waler_to_draft(self, draft: DoubleSupportSettingsDraft,
+                                 definition: WalerPairDefinition) -> DoubleSupportSettingsDraft:
+        from .pair_settings_transaction import add_waler_to_draft
+        return add_waler_to_draft(self, draft, definition)
+
+    def remove_double_waler_from_draft(self, draft: DoubleSupportSettingsDraft,
+                                      definition: WalerPairDefinition, *, origin: str) -> DoubleSupportSettingsDraft:
+        from .pair_settings_transaction import remove_waler_from_draft
+        return remove_waler_from_draft(self, draft, definition, origin=origin)
+
+    def rebuild_double_waler_in_draft(self, draft: DoubleSupportSettingsDraft,
+                                      previous: WalerPairDefinition,
+                                      current: WalerPairDefinition) -> DoubleSupportSettingsDraft:
+        """Explicitly resolve one changed-content record and assess current sources."""
+        from .pair_settings_transaction import rebuild_waler_in_draft
+        return rebuild_waler_in_draft(self, draft, previous, current)
 
     def double_waler_draft_settings(self, draft: DoubleSupportSettingsDraft):
         from .double_waler_settings import double_waler_settings
         return double_waler_settings(self._double_support_draft_world(draft))
 
-    def unpair_double_waler_in_draft(self, draft: DoubleSupportSettingsDraft, assembly_key: str):
+    def unpair_double_waler_in_draft(self, draft: DoubleSupportSettingsDraft, assembly_key: str) -> DoubleSupportSettingsDraft:
+        from .waler_pair_lifecycle import has_waler_settings
+        if has_waler_settings(self) and self.waler_pair_draft_projection(draft).quarantine.locked:
+            raise DXFImportError("圍令設定資料已鎖定，不能部分修改。")
         settings = self.double_waler_draft_settings(draft)
         if not any(setting.assembly_key == assembly_key and not setting.suppressed for setting in settings):
             raise DXFImportError("此雙圍令來源已失效或已解除。")
@@ -1476,24 +1890,10 @@ class DXFReviewWorkflow:
                 if not outcome.valid:
                     raise DXFImportError("；".join(outcome.reasons))
                 occupied.update(double_support_occupation((outcome,)))
-        if (tuple(sorted(draft.manual_pairs)) == tuple(sorted(self.manual_double_support_data.definitions))
-                and not draft.excluded_auto_pairs and not draft.unpair_double_walers):
-            return ReviewMutation(changed=False)
         if self.manual_double_support_data.unknown_block is not None and draft.manual_pairs != self.manual_double_support_data.definitions:
             raise DXFImportError("人工配對保存格式未知，原資料已保留，不能覆寫。")
-        before_confirmed = self._confirmed_snapshot()
-        prepared = copy.copy(self)
-        prepared.manual_double_support_data = replace(self.manual_double_support_data, definitions=tuple(sorted(draft.manual_pairs)))
-        prepared.double_support_decisions = dict(world.double_support_auto_decisions)
-        prepared.world_result = world
-        prepared._saved_double_waler_state = world.double_waler_state
-        prepared.review_confirmations = dict(self.review_confirmations)
-        prepared.candidate_point_store = copy.deepcopy(self.candidate_point_store)
-        prepared._rebuild_derived_state()
-        prepared.revision += 1
-        mutation = prepared._mutation_result(before_confirmed)
-        self.__dict__.update(prepared.__dict__)
-        return mutation
+        from .pair_settings_transaction import commit_settings_world
+        return commit_settings_world(self, draft, world)
 
     def cancel_legacy_double_support_decision(self, identity: DoubleSupportSourceIdentity,
                                             *, expected_revision: int) -> ReviewMutation:
@@ -1797,6 +2197,317 @@ class DXFReviewWorkflow:
                      "support_design_state"):
             setattr(self, name, getattr(plan.prepared, name))
 
+    @staticmethod
+    def _source_engineering_line_projection_signature(
+        target: SourceEngineeringLineRepairTarget,
+        world_start: Point,
+        world_end: Point,
+        world_result: DXFImportResult,
+        result: DXFImportResult,
+        records: Sequence[ProblemRecord],
+        items: Sequence[ReviewItem],
+        confirmations: Mapping[str, str],
+        store: CandidatePointStore,
+    ) -> str:
+        from .waler_split import evidence_signature
+
+        return evidence_signature({
+            "target": asdict(target),
+            "line": (world_start, world_end),
+            "world_result": asdict(world_result),
+            "result": asdict(result),
+            "problem_records": [asdict(item) for item in records],
+            "review_items": [asdict(item) for item in items],
+            "confirmations": dict(confirmations),
+            "candidate_points": [asdict(item) for item in store.points()],
+            "candidate_components": store.component_ids(),
+        })
+
+    def plan_source_engineering_line_repair(
+        self,
+        target: SourceEngineeringLineRepairTarget,
+        world_start: Point,
+        world_end: Point,
+        *,
+        request_adoption_id: str,
+    ) -> SourceEngineeringLineRepairPlan:
+        """Prepare one create/update repair without mutating live workflow state."""
+
+        self.require_no_pending_source_exclusions()
+        if self.world_result is None or self.result is None:
+            raise DXFImportError("請先完成 DXF 辨識。")
+        if target.base_revision != self.revision:
+            raise DXFImportError("DXF Review 已變更，請重新指定 CAD 工程線。")
+        fingerprint = str(self.world_result.source_fingerprint).strip().upper()
+        if fingerprint != target.source_fingerprint:
+            raise DXFImportError("DXF 來源已變更，請重新指定 CAD 工程線。")
+        adoption = str(request_adoption_id).strip()
+        if not adoption:
+            raise DXFImportError("缺少 CAD repair request adoption identity。")
+
+        normalized_start = float(world_start[0]), float(world_start[1])
+        normalized_end = float(world_end[0]), float(world_end[1])
+        staged_world, member = rebuild_source_engineering_line_member(
+            self.world_result,
+            target,
+            normalized_start,
+            normalized_end,
+            self.importer.tolerances,
+        )
+        staged_result = apply_coordinate_system(
+            staged_world, self._current_coordinate_system(),
+        )
+        records = build_problem_records(staged_result, self.importer.tolerances)
+        items = build_review_items(staged_result, records)
+        confirmations = valid_review_confirmations(
+            staged_result, items, self.review_confirmations,
+        )
+        before_confirmed = self._confirmed_snapshot()
+        after_confirmed = {
+            identity: item.display_id
+            for item in items
+            if (identity := review_confirmation_identity(item)) is not None
+            and review_item_is_confirmed(staged_result, item, confirmations)
+        }
+        invalidated = tuple(
+            display_id
+            for identity, display_id in before_confirmed.items()
+            if identity not in after_confirmed and display_id != member.id
+        )
+        store = CandidatePointStore(self.candidate_point_store.tolerance)
+        store.rebuild((
+            *staged_result.walers,
+            *staged_result.struts,
+            *staged_result.braces,
+            *staged_result.columns,
+            *staged_result.beams,
+            *staged_result.corner_braces,
+        ))
+        signature = self._source_engineering_line_projection_signature(
+            target,
+            normalized_start,
+            normalized_end,
+            staged_world,
+            staged_result,
+            records,
+            items,
+            confirmations,
+            store,
+        )
+        return SourceEngineeringLineRepairPlan(
+            target=target,
+            request_adoption_id=adoption,
+            world_start=normalized_start,
+            world_end=normalized_end,
+            member_id=member.id,
+            world_result=staged_world,
+            result=staged_result,
+            problem_records=records,
+            review_items=items,
+            review_confirmations=confirmations,
+            invalidated_confirmations=tuple(dict.fromkeys(invalidated)),
+            candidate_point_store=store,
+            projection_signature=signature,
+        )
+
+    def commit_source_engineering_line_repair(
+        self,
+        plan: SourceEngineeringLineRepairPlan,
+        *,
+        request_adoption_id: str,
+    ) -> ReviewMutation:
+        """Rebuild guards, compare the prepared projection, then adopt atomically."""
+
+        if str(request_adoption_id).strip() != plan.request_adoption_id:
+            raise DXFImportError("CAD repair request 已失效，請重新指定。")
+        if self.world_result is None or self.result is None:
+            raise DXFImportError("請先完成 DXF 辨識。")
+        if str(self.importer.source_fingerprint).strip().upper() != plan.target.source_fingerprint:
+            raise DXFImportError("DXF 來源已變更，請重新指定 CAD 工程線。")
+        prepared_signature = self._source_engineering_line_projection_signature(
+            plan.target,
+            plan.world_start,
+            plan.world_end,
+            plan.world_result,
+            plan.result,
+            plan.problem_records,
+            plan.review_items,
+            plan.review_confirmations,
+            plan.candidate_point_store,
+        )
+        if prepared_signature != plan.projection_signature:
+            raise DXFImportError("Source repair prepared state 已被修改，請重新預覽。")
+        current = self.plan_source_engineering_line_repair(
+            plan.target,
+            plan.world_start,
+            plan.world_end,
+            request_adoption_id=plan.request_adoption_id,
+        )
+        if current.projection_signature != plan.projection_signature:
+            raise DXFImportError("Source repair staged projection 已變更，請重新預覽。")
+
+        before_confirmed = self._confirmed_snapshot()
+        snapshot = self.__dict__.copy()
+        try:
+            self.world_result = plan.world_result
+            self.result = plan.result
+            self.problem_records = plan.problem_records
+            self.review_items = plan.review_items
+            self.review_confirmations = dict(plan.review_confirmations)
+            self.candidate_point_store = plan.candidate_point_store
+            self.coordinate_valid = True
+            self.revision = snapshot["revision"] + 1
+            return self._mutation_result(
+                before_confirmed,
+                initiating_member_ids=(plan.member_id,),
+            )
+        except Exception:
+            self.__dict__.clear()
+            self.__dict__.update(snapshot)
+            raise
+
+    def plan_waler_source_engineering_line_repair(
+        self,
+        target: WalerSourceTarget,
+        world_start: Point,
+        world_end: Point,
+        *,
+        request_adoption_id: str,
+    ) -> WalerSourceEngineeringLineRepairPlan:
+        """Stage a pristine unresolved-root repair without mutating live state."""
+
+        self.require_no_pending_source_exclusions()
+        if self.world_result is None or self.result is None:
+            raise DXFImportError("請先完成 DXF 辨識。")
+        if not target.is_source_create or target.split_subject is not None:
+            raise DXFImportError("此交易只接受 pristine root source target。")
+        if target.base_revision != self.revision:
+            raise DXFImportError("DXF Review 已變更，請重新指定 CAD 工程線。")
+        fingerprint = str(self.world_result.source_fingerprint).strip().upper()
+        if fingerprint != target.source_fingerprint:
+            raise DXFImportError("DXF 來源已變更，請重新指定 CAD 工程線。")
+        adoption = str(request_adoption_id).strip()
+        if not adoption:
+            raise DXFImportError("缺少 CAD repair request adoption identity。")
+
+        occupancy = resolve_waler_source_occupancy(
+            self.world_result, target.source_handles,
+        )
+        if occupancy.signature != target.occupancy_signature:
+            raise DXFImportError("Waler source subject occupancy 已變更，請重新指定。")
+        if not occupancy.eligible_for_source_create:
+            raise DXFImportError(occupancy.reason or "Waler source 已被工程 subject 佔用。")
+        baseline = resolve_waler_source_baseline(
+            self.world_result, target.source_handles,
+        ).require()
+        staged_world = formalize_waler_source_engineering_line(
+            self.world_result,
+            baseline,
+            world_start,
+            world_end,
+            input_kind="cad_manual",
+            tolerances=self.importer.tolerances,
+        )
+        matches = tuple(
+            member for member in staged_world.walers
+            if normalize_source_handles(member.source_handles) == target.source_handles
+            and member.split_subject is None
+        )
+        if len(matches) != 1 or matches[0].engineering_line_authority != "manual_repair":
+            raise DXFImportError("Source-create 未產生唯一的人工正式圍令。")
+        member_id = matches[0].id
+        staged_result = apply_coordinate_system(staged_world, self._current_coordinate_system())
+        records = build_problem_records(staged_result, self.importer.tolerances)
+        items = build_review_items(staged_result, records)
+        confirmations = valid_review_confirmations(
+            staged_result, items, self.review_confirmations,
+        )
+        before_confirmed = self._confirmed_snapshot()
+        after_confirmed = {
+            identity: item.display_id
+            for item in items
+            if (identity := review_confirmation_identity(item)) is not None
+            and review_item_is_confirmed(staged_result, item, confirmations)
+        }
+        invalidated = tuple(
+            display_id for identity, display_id in before_confirmed.items()
+            if identity not in after_confirmed and display_id != member_id
+        )
+        store = CandidatePointStore(self.candidate_point_store.tolerance)
+        store.rebuild((
+            *staged_result.walers, *staged_result.struts, *staged_result.braces,
+            *staged_result.columns, *staged_result.beams, *staged_result.corner_braces,
+        ))
+        return WalerSourceEngineeringLineRepairPlan(
+            target=target,
+            request_adoption_id=adoption,
+            world_start=(float(world_start[0]), float(world_start[1])),
+            world_end=(float(world_end[0]), float(world_end[1])),
+            baseline=baseline,
+            member_id=member_id,
+            world_result=staged_world,
+            result=staged_result,
+            problem_records=records,
+            review_items=items,
+            review_confirmations=confirmations,
+            invalidated_confirmations=tuple(dict.fromkeys(invalidated)),
+            candidate_point_store=store,
+        )
+
+    def commit_waler_source_engineering_line_repair(
+        self,
+        plan: WalerSourceEngineeringLineRepairPlan,
+        *,
+        request_adoption_id: str,
+    ) -> ReviewMutation:
+        """Revalidate and atomically adopt a staged source-created Waler."""
+
+        if str(request_adoption_id).strip() != plan.request_adoption_id:
+            raise DXFImportError("CAD repair request 已失效，請重新指定。")
+        if self.world_result is None or self.result is None:
+            raise DXFImportError("請先完成 DXF 辨識。")
+        importer_fingerprint = str(self.importer.source_fingerprint).strip().upper()
+        if importer_fingerprint != plan.target.source_fingerprint:
+            raise DXFImportError("DXF 來源已變更，請重新指定 CAD 工程線。")
+        current = self.plan_waler_source_engineering_line_repair(
+            plan.target,
+            plan.world_start,
+            plan.world_end,
+            request_adoption_id=plan.request_adoption_id,
+        )
+        if (
+            current.baseline != plan.baseline
+            or current.member_id != plan.member_id
+            or current.world_result != plan.world_result
+            or current.result != plan.result
+            or current.problem_records != plan.problem_records
+            or current.review_items != plan.review_items
+            or dict(current.review_confirmations) != dict(plan.review_confirmations)
+        ):
+            raise DXFImportError("Waler source repair staged result 已變更，請重新預覽。")
+
+        before_confirmed = self._confirmed_snapshot()
+        snapshot = self.__dict__.copy()
+        try:
+            # Every fallible projection was built and compared above.  The
+            # ready candidate store is adopted with the remaining Review state.
+            self.world_result = plan.world_result
+            self.result = plan.result
+            self.problem_records = plan.problem_records
+            self.review_items = plan.review_items
+            self.review_confirmations = dict(plan.review_confirmations)
+            self.candidate_point_store = plan.candidate_point_store
+            self.coordinate_valid = True
+            self.revision = snapshot["revision"] + 1
+            return self._mutation_result(
+                before_confirmed,
+                initiating_member_ids=(plan.member_id,),
+            )
+        except Exception:
+            self.__dict__.clear()
+            self.__dict__.update(snapshot)
+            raise
+
     def plan_waler_engineering_line_repair(
         self,
         member_id: str,
@@ -1805,6 +2516,7 @@ class DXFReviewWorkflow:
         input_kind: str,
         *,
         selected_candidate_id: str = "",
+        request_adoption_id: str = "",
     ) -> WalerEngineeringLineRepairPlan:
         """Stage an explicit Waler formalization without mutating live state."""
 
@@ -1880,15 +2592,20 @@ class DXFReviewWorkflow:
             review_items=items,
             review_confirmations=confirmations,
             invalidated_confirmations=tuple(dict.fromkeys(invalidated)),
+            request_adoption_id=str(request_adoption_id).strip(),
         )
 
     def commit_waler_engineering_line_repair(
         self,
         plan: WalerEngineeringLineRepairPlan,
+        *,
+        request_adoption_id: str = "",
     ) -> ReviewMutation:
         """Commit a still-current staged Waler decision atomically."""
 
         self.require_no_pending_source_exclusions()
+        if plan.request_adoption_id and str(request_adoption_id).strip() != plan.request_adoption_id:
+            raise DXFImportError("CAD repair request 已失效，請重新指定。")
         if self.world_result is None or self.result is None:
             raise DXFImportError("請先完成 DXF 辨識。")
         if plan.base_revision != self.revision:
@@ -1908,6 +2625,7 @@ class DXFReviewWorkflow:
             plan.end_point_id,
             plan.input_kind,
             selected_candidate_id=plan.selected_candidate_id,
+            request_adoption_id=plan.request_adoption_id,
         )
         if (
             current.source_handles != plan.source_handles
@@ -2049,8 +2767,11 @@ class DXFReviewWorkflow:
         decisions: Mapping[tuple[str, ...], ColumnAssociationDecision],
     ) -> tuple[DXFImportResult, DXFImportResult, tuple[ProblemRecord, ...], tuple[ReviewItem, ...], dict[str, str], CandidatePointStore]:
         assert self.world_result is not None and self.result is not None
-        staged_world = rebuild_component_associations(
-            self.world_result, self.importer.tolerances,
+        from .waler_pair_lifecycle import has_waler_settings, project_waler_lifecycle
+        from .candidate_points import rebuild_component_associations_from_contacts
+        associate = rebuild_component_associations_from_contacts if has_waler_settings(self) else rebuild_component_associations
+        staged_world = associate(
+            project_waler_lifecycle(self, self.world_result), self.importer.tolerances,
             column_decisions=tuple(decisions.values()),
         )
         staged_result = apply_coordinate_system(staged_world, self.result.coordinate_system)
@@ -2964,10 +3685,10 @@ class DXFReviewWorkflow:
                 "coordinate_system": asdict(self._current_coordinate_system()),
                 "import_mode": self.import_mode,
                 "excluded_sources": [
-                    asdict(source) for source in self.excluded_sources
+                    excluded_source_to_mapping(source) for source in self.excluded_sources
                 ],
                 "manual_overrides": [
-                    asdict(override) for override in manual_overrides
+                    manual_override_to_mapping(override) for override in manual_overrides
                 ],
                 "double_support_decisions": serialize_double_support_decisions(
                     self.double_support_decisions
@@ -2982,6 +3703,8 @@ class DXFReviewWorkflow:
             }
         )
         data = self.manual_double_support_data
+        from .double_waler_persistence import write_waler_settings
+        write_waler_settings(state, self.waler_pair_settings, self.waler_pending_settings)
         if self.manual_double_support_requires_review is not None:
             state["manual_double_support_pairs_requires_review"] = copy.deepcopy(self.manual_double_support_requires_review)
         if data.definitions or data.rejected_entries or data.unknown_block is not None:

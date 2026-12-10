@@ -117,7 +117,7 @@ class MemberDesignSettingsDialog(SupportDesignSettingsDialog):
         lists.columnconfigure(0, weight=1, uniform='lists')
         lists.columnconfigure(2, weight=1, uniform='lists')
         lists.rowconfigure(1, weight=1)
-        ttk.Label(lists, text='未加入本區').grid(row=0, column=0, sticky='w')
+        ttk.Label(lists, text='未分區').grid(row=0, column=0, sticky='w')
         ttk.Label(lists, text='已加入本區').grid(row=0, column=2, sticky='w')
         self.left_list, self.right_list = self._member_list(lists, 0), self._member_list(lists, 2)
         for tree in (self.left_list, self.right_list):
@@ -321,7 +321,7 @@ class MemberDesignSettingsDialog(SupportDesignSettingsDialog):
                 zone = self.assignments.get(key)
                 name = self.zones.get(zone, {}).get('name', '')
                 inside = self.current_zone is not None and zone == self.current_zone
-                if tree is self.right_list and not inside or tree is self.left_list and (inside or not member.eligible):
+                if tree is self.right_list and not inside or tree is self.left_list and (zone is not None or not member.eligible):
                     continue
                 if self.search_var.get().casefold() not in f'{member.label} {key} {name} {member.shared_group}'.casefold():
                     continue

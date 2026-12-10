@@ -1,0 +1,1132 @@
+{
+  "blocks": [
+    {
+      "exception": "ValueError: too many values to unpack (expected 1)",
+      "kind": "ERROR",
+      "test": "test_changed_measurement_is_not_a_namespace_equivalence (test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_changed_measurement_is_not_a_namespace_equivalence)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_ownership_comparison.py\", line 47, in test_chan",
+        "ged_measurement_is_not_a_namespace_equivalence",
+        "    body, = other.world_result.corner_brace_body_evidence",
+        "    ^^^^^",
+        "ValueError: too many values to unpack (expected 1)"
+      ]
+    },
+    {
+      "exception": "ValueError: too many values to unpack (expected 1)",
+      "kind": "ERROR",
+      "test": "test_covered_terminal_subset_without_both_rail_contacts_is_rejected (test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_covered_terminal_subset_without_both_rail_contacts_is_rejected)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_ownership_comparison.py\", line 72, in test_cove",
+        "red_terminal_subset_without_both_rail_contacts_is_rejected",
+        "    other = copy.copy(self.workflow); body, = other.world_result.corner_brace_body_evidence",
+        "                                      ^^^^^",
+        "ValueError: too many values to unpack (expected 1)"
+      ]
+    },
+    {
+      "exception": "ValueError: too many values to unpack (expected 1)",
+      "kind": "ERROR",
+      "test": "test_terminal_outside_real_coverage_is_rejected (test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_terminal_outside_real_coverage_is_rejected)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_ownership_comparison.py\", line 65, in test_term",
+        "inal_outside_real_coverage_is_rejected",
+        "    other = copy.copy(self.workflow); body, = other.world_result.corner_brace_body_evidence",
+        "                                      ^^^^^",
+        "ValueError: too many values to unpack (expected 1)"
+      ]
+    },
+    {
+      "exception": "dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: not enough values to unpack (expected 1, got 0)",
+      "kind": "ERROR",
+      "test": "test_existing_long_carrier_does_not_authorize_short_sources_across_their_gap (test_corner_brace_tolerant_activation.TolerantActivationTests.test_existing_long_carrier_does_not_authorize_short_sources_across_their_gap)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_tolerant_activation.py\", line 119, in test_exis",
+        "ting_long_carrier_does_not_authorize_short_sources_across_their_gap",
+        "    _CornerBraceRecognitionOperation(owner, contexts) as operation:",
+        "    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\dxf_import\\corner_brace_activation.py\", line 81, in __exit__",
+        "    raise _CornerBraceCanonicalFailure(str(exc)) from exc",
+        "dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: not enough values to unpack (expected 1, got 0)"
+      ]
+    },
+    {
+      "exception": "dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: not enough values to unpack (expected 1, got 0)",
+      "kind": "ERROR",
+      "test": "test_registered_terminal_cut_trace_does_not_search_for_a_near_carrier (test_corner_brace_tolerant_activation.TolerantActivationTests.test_registered_terminal_cut_trace_does_not_search_for_a_near_carrier)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_tolerant_activation.py\", line 178, in test_regi",
+        "stered_terminal_cut_trace_does_not_search_for_a_near_carrier",
+        "    _CornerBraceRecognitionOperation(owner, contexts) as operation:",
+        "    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\dxf_import\\corner_brace_activation.py\", line 81, in __exit__",
+        "    raise _CornerBraceCanonicalFailure(str(exc)) from exc",
+        "dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: not enough values to unpack (expected 1, got 0)"
+      ]
+    },
+    {
+      "exception": "dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: 1 != 0",
+      "kind": "ERROR",
+      "test": "test_resolved_styles_activate_once_with_original_decision_and_all_raw_witnesses (test_corner_brace_tolerant_activation.TolerantActivationTests.test_resolved_styles_activate_once_with_original_decision_and_all_raw_witnesses)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_tolerant_activation.py\", line 37, in test_resol",
+        "ved_styles_activate_once_with_original_decision_and_all_raw_witnesses",
+        "    with _CornerBraceRecognitionOperation(owner, contexts) as operation, \\",
+        "         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\dxf_import\\corner_brace_activation.py\", line 81, in __exit__",
+        "    raise _CornerBraceCanonicalFailure(str(exc)) from exc",
+        "dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: 1 != 0"
+      ]
+    },
+    {
+      "exception": "dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: not enough values to unpack (expected 1, got 0)",
+      "kind": "ERROR",
+      "test": "test_tampered_projection_context_token_or_fingerprint_cannot_supply_provenance (test_corner_brace_tolerant_activation.TolerantActivationTests.test_tampered_projection_context_token_or_fingerprint_cannot_supply_provenance)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_tolerant_activation.py\", line 102, in test_tamp",
+        "ered_projection_context_token_or_fingerprint_cannot_supply_provenance",
+        "    _CornerBraceRecognitionOperation(owner, contexts) as operation:",
+        "    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\dxf_import\\corner_brace_activation.py\", line 81, in __exit__",
+        "    raise _CornerBraceCanonicalFailure(str(exc)) from exc",
+        "dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: not enough values to unpack (expected 1, got 0)"
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_apply_commits_both_pages_once_and_closes_window (test_double_waler_settings_ui.DoubleWalerSettingsUITests.test_apply_commits_both_pages_once_and_closes_window)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_stale_apply_keeps_both_live_pages_unchanged_and_displays_error (test_double_waler_settings_ui.DoubleWalerSettingsUITests.test_stale_apply_keeps_both_live_pages_unchanged_and_displays_error)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_switch_pages_keeps_draft_and_cancel_discards_both (test_double_waler_settings_ui.DoubleWalerSettingsUITests.test_switch_pages_keeps_draft_and_cancel_discards_both)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_waler_page_has_four_columns_management_tools_and_reachable_actions_at_dpi_scales (test_double_waler_settings_ui.DoubleWalerSettingsUITests.test_waler_page_has_four_columns_management_tools_and_reachable_actions_at_dpi_scales)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_common_candidate_summary_shows_both_own_gaps (test_double_waler_single_ui.DoubleWalerSingleUITests.test_common_candidate_summary_shows_both_own_gaps)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_single_view_names_both_members_and_applies_complete_two_plan_transport (test_double_waler_single_ui.DoubleWalerSingleUITests.test_single_view_names_both_members_and_applies_complete_two_plan_transport)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_four_columns_search_and_nested_cancel_are_draft_only (test_dxf_manual_double_support_ui.ManualPairEditorTests.test_four_columns_search_and_nested_cancel_are_draft_only)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_occupied_search_shows_partner_and_blockers_disable_add (test_dxf_manual_double_support_ui.ManualPairEditorTests.test_occupied_search_shows_partner_and_blockers_disable_add)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_success_applies_once_and_failure_or_stale_preserves_editor (test_dxf_manual_double_support_ui.ManualPairEditorTests.test_success_applies_once_and_failure_or_stale_preserves_editor)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_windows_font_scaling_100_125_150_has_visible_rows_and_actions (test_dxf_manual_double_support_ui.ManualPairEditorTests.test_windows_font_scaling_100_125_150_has_visible_rows_and_actions)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_canvas_click_and_list_event_keep_once_only_detail (test_dxf_preview_interaction_refresh.MemberDetailRefreshTests.test_canvas_click_and_list_event_keep_once_only_detail)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_coalesced_candidate_tool_and_hover_keep_candidate_rows_current (test_dxf_preview_interaction_refresh.MemberDetailRefreshTests.test_coalesced_candidate_tool_and_hover_keep_candidate_rows_current)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_mouse_list_programmatic_selection_once_with_final_content (test_dxf_preview_interaction_refresh.MemberDetailRefreshTests.test_mouse_list_programmatic_selection_once_with_final_content)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_not_created_and_hidden_selection_stays_synchronous (test_dxf_preview_interaction_refresh.MemberDetailRefreshTests.test_not_created_and_hidden_selection_stays_synchronous)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_pending_filter_and_real_mutation_adopt_latest_snapshot_together (test_dxf_preview_interaction_refresh.MemberDetailRefreshTests.test_pending_filter_and_real_mutation_adopt_latest_snapshot_together)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_real_member_mutation_invalidates_selection_suppression (test_dxf_preview_interaction_refresh.MemberDetailRefreshTests.test_real_member_mutation_invalidates_selection_suppression)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_revision_change_before_flush_keeps_full_detail_refresh (test_dxf_preview_interaction_refresh.MemberDetailRefreshTests.test_revision_change_before_flush_keeps_full_detail_refresh)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_same_member_noop_and_rapid_changes_keep_latest_detail (test_dxf_preview_interaction_refresh.MemberDetailRefreshTests.test_same_member_noop_and_rapid_changes_keep_latest_detail)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_unsynchronized_component_dirty_retains_flush_refresh (test_dxf_preview_interaction_refresh.MemberDetailRefreshTests.test_unsynchronized_component_dirty_retains_flush_refresh)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_visibility_intent_before_canvas_creation_is_adopted_when_opened (test_dxf_preview_interaction_refresh.MemberDetailRefreshTests.test_visibility_intent_before_canvas_creation_is_adopted_when_opened)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_canvas_click_and_list_event_keep_once_only_detail (test_dxf_preview_local_refresh.LocalWorkflowTests.test_canvas_click_and_list_event_keep_once_only_detail)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_coalesced_candidate_tool_and_hover_keep_candidate_rows_current (test_dxf_preview_local_refresh.LocalWorkflowTests.test_coalesced_candidate_tool_and_hover_keep_candidate_rows_current)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_focus_clearing_refit_and_hidden_member_controls (test_dxf_preview_local_refresh.LocalWorkflowTests.test_focus_clearing_refit_and_hidden_member_controls)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_mouse_list_programmatic_selection_once_with_final_content (test_dxf_preview_local_refresh.LocalWorkflowTests.test_mouse_list_programmatic_selection_once_with_final_content)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_not_created_and_hidden_selection_stays_synchronous (test_dxf_preview_local_refresh.LocalWorkflowTests.test_not_created_and_hidden_selection_stays_synchronous)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_pending_filter_and_real_mutation_adopt_latest_snapshot_together (test_dxf_preview_local_refresh.LocalWorkflowTests.test_pending_filter_and_real_mutation_adopt_latest_snapshot_together)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_real_candidate_and_pending_local_keep_serialization_detail_and_zoom (test_dxf_preview_local_refresh.LocalWorkflowTests.test_real_candidate_and_pending_local_keep_serialization_detail_and_zoom)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_real_member_mutation_invalidates_selection_suppression (test_dxf_preview_local_refresh.LocalWorkflowTests.test_real_member_mutation_invalidates_selection_suppression)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_real_workflow_local_member_detail_pan_zoom_and_formal_refresh (test_dxf_preview_local_refresh.LocalWorkflowTests.test_real_workflow_local_member_detail_pan_zoom_and_formal_refresh)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_revision_change_before_flush_keeps_full_detail_refresh (test_dxf_preview_local_refresh.LocalWorkflowTests.test_revision_change_before_flush_keeps_full_detail_refresh)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_same_member_noop_and_rapid_changes_keep_latest_detail (test_dxf_preview_local_refresh.LocalWorkflowTests.test_same_member_noop_and_rapid_changes_keep_latest_detail)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_unsynchronized_component_dirty_retains_flush_refresh (test_dxf_preview_local_refresh.LocalWorkflowTests.test_unsynchronized_component_dirty_retains_flush_refresh)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_visibility_intent_before_canvas_creation_is_adopted_when_opened (test_dxf_preview_local_refresh.LocalWorkflowTests.test_visibility_intent_before_canvas_creation_is_adopted_when_opened)",
+      "trace_tail": [
+        "    self.root = tk.Tk()",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "dxf_import.models.DXFImportError: DXF ���S���ϼh�GES-DW",
+      "kind": "ERROR",
+      "test": "test_fourth_asset_without_waler_inserts_keeps_all_existing_results (test_dxf_waler_block_line_suppression.ExistingFirstFloorSourceRegressionTests.test_fourth_asset_without_waler_inserts_keeps_all_existing_results)",
+      "trace_tail": [
+        "    ordinary = importer.convert(layer_roles=roles)",
+        "               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\dxf_import\\importer.py\", line 395, in convert",
+        "    return self._convert_with_replay_trace(",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\dxf_import\\importer.py\", line 461, in _convert_with_replay_trace",
+        "    raise DXFImportError(",
+        "dxf_import.models.DXFImportError: DXF ���S���ϼh�GES-DW"
+      ]
+    },
+    {
+      "exception": "dxf_import.models.DXFImportError: DXF �ഫ�t���׿��~�A�L�k�פJ�GMULTIPLE_MODELS_FROM_ONE_SOURCE",
+      "kind": "ERROR",
+      "test": "test_reviewed_y1a_display_order_is_left_to_right_but_solver_order_is_preserved (test_initial_single_support_y1a.InitialSingleSupportY1ATests.test_reviewed_y1a_display_order_is_left_to_right_but_solver_order_is_preserved)",
+      "trace_tail": [
+        "                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\dxf_import\\models.py\", line 1686, in to_project_rows_with_mapping",
+        "    self, existing_rows: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\dxf_import\\models.py\", line 1537, in to_project_rows",
+        "    \"\"\"Return 1 mm-normalized Solver rows; keep the DXF model full precision.\"\"\"",
+        "        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "dxf_import.models.DXFImportError: DXF �ഫ�t���׿��~�A�L�k�פJ�GMULTIPLE_MODELS_FROM_ONE_SOURCE"
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_add_search_arbitrary_text_same_member_and_cancel_are_draft_only (test_manual_double_waler_ui.ManualDoubleWalerUITests.test_add_search_arbitrary_text_same_member_and_cancel_are_draft_only)",
+      "trace_tail": [
+        "    self.root = tk.Tk();self.addCleanup(self.root.destroy)",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_c_only_can_join_and_apply_both_pages_once_with_panel_refresh (test_manual_double_waler_ui.ManualDoubleWalerUITests.test_c_only_can_join_and_apply_both_pages_once_with_panel_refresh)",
+      "trace_tail": [
+        "    self.root = tk.Tk();self.addCleanup(self.root.destroy)",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_minimum_windows_and_scrollbars_keep_actions_reachable_at_all_scales (test_manual_double_waler_ui.ManualDoubleWalerUITests.test_minimum_windows_and_scrollbars_keep_actions_reachable_at_all_scales)",
+      "trace_tail": [
+        "    self.root = tk.Tk();self.addCleanup(self.root.destroy)",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_occupied_hint_and_stale_add_keep_editor_and_live_unchanged (test_manual_double_waler_ui.ManualDoubleWalerUITests.test_occupied_hint_and_stale_add_keep_editor_and_live_unchanged)",
+      "trace_tail": [
+        "    self.root = tk.Tk();self.addCleanup(self.root.destroy)",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_pending_selected_row_uses_explicit_rebuild_and_quarantine_disables_waler_edit (test_manual_double_waler_ui.ManualDoubleWalerUITests.test_pending_selected_row_uses_explicit_rebuild_and_quarantine_disables_waler_edit)",
+      "trace_tail": [
+        "    self.root = tk.Tk();self.addCleanup(self.root.destroy)",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_remove_auto_then_add_same_children_is_manual_and_keeps_exclusion (test_manual_double_waler_ui.ManualDoubleWalerUITests.test_remove_auto_then_add_same_children_is_manual_and_keeps_exclusion)",
+      "trace_tail": [
+        "    self.root = tk.Tk();self.addCleanup(self.root.destroy)",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_select_and_details_are_read_only_and_cached_but_apply_rechecks (test_manual_double_waler_ui.ManualDoubleWalerUITests.test_select_and_details_are_read_only_and_cached_but_apply_rechecks)",
+      "trace_tail": [
+        "    self.root = tk.Tk();self.addCleanup(self.root.destroy)",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+      "kind": "ERROR",
+      "test": "test_window_close_protocol_discards_child_then_outer_drafts (test_manual_double_waler_ui.ManualDoubleWalerUITests.test_window_close_protocol_discards_child_then_outer_drafts)",
+      "trace_tail": [
+        "    self.root = tk.Tk();self.addCleanup(self.root.destroy)",
+        "                ^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 2346, in __init__",
+        "    self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "_tkinter.TclError: Can't find a usable init.tcl in the following directories: ",
+        "    {C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tcl8.6}",
+        "This probably means that Tcl wasn't installed properly."
+      ]
+    },
+    {
+      "exception": "AssertionError: {'roo[37415 chars]': '06805bc092e71081427b94f120703d4408c2b09336[9185389 chars]]]}}} != {'roo[37415 cha",
+      "kind": "FAIL",
+      "test": "test_all_149_complete_physical_ownership_proofs_and_special_roots (test_corner_brace_canonical_terminal.PortableOwnershipOracleTests.test_all_149_complete_physical_ownership_proofs_and_special_roots)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_canonical_terminal.py\", line 192, in test_all_1",
+        "49_complete_physical_ownership_proofs_and_special_roots",
+        "    self.assertEqual(ownership_expected_projection(expected[r['root']],provenance[r['root']]),",
+        "AssertionError: {'roo[37415 chars]': '06805bc092e71081427b94f120703d4408c2b09336[9185389 chars]]]}}} != {'roo[37415 cha",
+        "rs]': '001b114b626c44040a3053b7e77cc55db08ac5af5a[53890492 chars]]]}}}",
+        "Diff is 258929211 characters long. Set self.maxDiff to None to see it. : corner_brace:15A5"
+      ]
+    },
+    {
+      "exception": "AssertionError: False is not true",
+      "kind": "FAIL",
+      "test": "test_restoration_uses_new_tokens_and_remains_protected_with_zero_core_calls (test_corner_brace_elevation_restore.CornerBraceElevationRestoreTests.test_restoration_uses_new_tokens_and_remains_protected_with_zero_core_calls)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_elevation_restore.py\", line 104, in test_restor",
+        "ation_uses_new_tokens_and_remains_protected_with_zero_core_calls",
+        "    self.assertTrue(any(",
+        "AssertionError: False is not true"
+      ]
+    },
+    {
+      "exception": "AssertionError: {'sum[822 chars]al': 1}, 'can_import': False, 'double_support_[8699 chars]E']}} != {'sum[822 chars]al':",
+      "kind": "FAIL",
+      "test": "test_staged_convert_forwards_context_and_helper_failure_preserves_payload (test_corner_brace_normalization_scope.WorkflowScopeTests.test_staged_convert_forwards_context_and_helper_failure_preserves_payload)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_normalization_scope.py\", line 342, in test_stag",
+        "ed_convert_forwards_context_and_helper_failure_preserves_payload",
+        "    self.assertEqual(original_payload,other.serialize_review_state())",
+        "AssertionError: {'sum[822 chars]al': 1}, 'can_import': False, 'double_support_[8699 chars]E']}} != {'sum[822 chars]al':",
+        " 2}, 'can_import': False, 'double_support_[8409 chars]E']}}",
+        "Diff is 18965 characters long. Set self.maxDiff to None to see it."
+      ]
+    },
+    {
+      "exception": "AssertionError",
+      "kind": "FAIL",
+      "test": "test_raw_and_piece_namespaces_compare_full_same_physical_proof (test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_raw_and_piece_namespaces_compare_full_same_physical_proof)",
+      "trace_tail": [
+        "cal_bodies",
+        "    return self.comparison.bodies(workflow, record)",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\corner_brace_workflow_ownership_comparison.py\", line 240, in bodi",
+        "es",
+        "    assert len(matches) == 1",
+        "           ^^^^^^^^^^^^^^^^^",
+        "AssertionError"
+      ]
+    },
+    {
+      "exception": "AssertionError: _CornerBraceCanonicalFailure not raised",
+      "kind": "FAIL",
+      "test": "test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner (test_corner_brace_tolerant_activation.TolerantActivationTests.test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner) (stage='dxf_import.corner_brace_recognition._canonical_terminal_cuts')",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_tolerant_activation.py\", line 166, in test_actu",
+        "al_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner",
+        "    with self.assertRaisesRegex(_CornerBraceCanonicalFailure, 'tolerant staged failure'):",
+        "         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "AssertionError: _CornerBraceCanonicalFailure not raised"
+      ]
+    },
+    {
+      "exception": "AssertionError: {'review_state_version': 2, 'source_path': [711 chars]: {}} != {'summary': {'selected_layers': {'waler'",
+      "kind": "FAIL",
+      "test": "test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner (test_corner_brace_tolerant_activation.TolerantActivationTests.test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_tolerant_activation.py\", line 170, in test_actu",
+        "al_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner",
+        "    self.assertEqual(before, session.serialize_review_state())",
+        "AssertionError: {'review_state_version': 2, 'source_path': [711 chars]: {}} != {'summary': {'selected_layers': {'waler'",
+        ": ([8709 chars] []}}",
+        "Diff is 18204 characters long. Set self.maxDiff to None to see it."
+      ]
+    },
+    {
+      "exception": "AssertionError: _CornerBraceCanonicalFailure not raised",
+      "kind": "FAIL",
+      "test": "test_zero_body_still_requires_complete_original_source_provenance (test_corner_brace_tolerant_activation.TolerantActivationTests.test_zero_body_still_requires_complete_original_source_provenance)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_tolerant_activation.py\", line 198, in test_zero",
+        "_body_still_requires_complete_original_source_provenance",
+        "    with self.assertRaisesRegex(_CornerBraceCanonicalFailure, 'Zero-body'), \\",
+        "         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "AssertionError: _CornerBraceCanonicalFailure not raised"
+      ]
+    },
+    {
+      "exception": "AssertionError: Tuples differ: (None, None) != (SourceManualOverride(role='waler', source[1091 chars]1')))",
+      "kind": "FAIL",
+      "test": "test_both_child_manual_inputs_capture_and_replay_without_root_collision (test_double_waler_sources.DoubleWalerSourceTests.test_both_child_manual_inputs_capture_and_replay_without_root_collision)",
+      "trace_tail": [
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_double_waler_sources.py\", line 122, in test_both_child_manua",
+        "l_inputs_capture_and_replay_without_root_collision",
+        "    self.assertEqual(tuple(manual_override_from_mapping(asdict(override)) for override in overrides), overrides)",
+        "AssertionError: Tuples differ: (None, None) != (SourceManualOverride(role='waler', source[1091 chars]1')))",
+        "First differing element 0:",
+        "None",
+        "SourceManualOverride(role='waler', source[521 chars]06'))",
+        "Diff is 2083 characters long. Set self.maxDiff to None to see it."
+      ]
+    },
+    {
+      "exception": "AssertionError: frozenset({'y29�Ĥ@�h.dxf', 'Y1A�פg�伵²�ƪ�.dxf'[85 chars]xf'}) != {'y29�Ĥ@�h.dxf', 'Y1A�פg�伵²�ƪ�.dxf', '6",
+      "kind": "FAIL",
+      "test": "test_sample_dxf_sources_are_an_exact_readable_allowlist (test_dxf_assets.DXFAssetTests.test_sample_dxf_sources_are_an_exact_readable_allowlist)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_dxf_assets.py\", line 57, in test_sample_dxf_sources_are_an_e",
+        "xact_readable_allowlist",
+        "    self.assertEqual(SAMPLE_DXF_FILENAMES, actual_names)",
+        "AssertionError: frozenset({'y29�Ĥ@�h.dxf', 'Y1A�פg�伵²�ƪ�.dxf'[85 chars]xf'}) != {'y29�Ĥ@�h.dxf', 'Y1A�פg�伵²�ƪ�.dxf', '6",
+        "70-CO-[115 chars]bak'}"
+      ]
+    },
+    {
+      "exception": "AssertionError: Tuples differ: ('W12', 'W11') != ('W14', 'W13')",
+      "kind": "FAIL",
+      "test": "test_b8_rejects_local_160_width_and_uses_300_outer_envelope (test_dxf_bim_block_recognition.Y05BraceCenterAuthorityRegressionTests.test_b8_rejects_local_160_width_and_uses_300_outer_envelope)",
+      "trace_tail": [
+        "AssertionError: Tuples differ: ('W12', 'W11') != ('W14', 'W13')",
+        "First differing element 0:",
+        "'W12'",
+        "'W14'",
+        "- ('W12', 'W11')",
+        "?     ^      ^",
+        "+ ('W14', 'W13')",
+        "?     ^      ^"
+      ]
+    },
+    {
+      "exception": "AssertionError: Tuples differ: ('W12', 'W11') != ('W14', 'W13')",
+      "kind": "FAIL",
+      "test": "test_characterization_separates_general_pure_and_connection_outcomes (test_dxf_bim_block_recognition.Y05BraceSourceCharacterizationTests.test_characterization_separates_general_pure_and_connection_outcomes)",
+      "trace_tail": [
+        "AssertionError: Tuples differ: ('W12', 'W11') != ('W14', 'W13')",
+        "First differing element 0:",
+        "'W12'",
+        "'W14'",
+        "- ('W12', 'W11')",
+        "?     ^      ^",
+        "+ ('W14', 'W13')",
+        "?     ^      ^"
+      ]
+    },
+    {
+      "exception": "AssertionError: Items in the first set but not the second:",
+      "kind": "FAIL",
+      "test": "test_actual_d4b_characterizes_local_pair_then_imports_whole_section (test_dxf_bim_block_recognition.Y05S19WalerConstrainedRegressionTests.test_actual_d4b_characterizes_local_pair_then_imports_whole_section)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_dxf_bim_block_recognition.py\", line 5810, in test_actual_d4b",
+        "_characterizes_local_pair_then_imports_whole_section",
+        "    self.assertEqual({member.from_waler, member.to_waler}, {\"W7\", \"W15\"})",
+        "AssertionError: Items in the first set but not the second:",
+        "'W13'",
+        "Items in the second set but not the first:",
+        "'W15'"
+      ]
+    },
+    {
+      "exception": "AssertionError: False is not true",
+      "kind": "FAIL",
+      "test": "test_y1a_has_four_walers_fifteen_struts_and_one_normal_support_zone (test_dxf_initial_design_settings.InitialDesignWorkflowTests.test_y1a_has_four_walers_fifteen_struts_and_one_normal_support_zone)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_dxf_initial_design_settings.py\", line 87, in test_y1a_has_fo",
+        "ur_walers_fifteen_struts_and_one_normal_support_zone",
+        "    self.assertTrue(session.completion_status().can_import)",
+        "AssertionError: False is not true"
+      ]
+    },
+    {
+      "exception": "AssertionError: {'ES-LH350x350': '�伵', 'ES-C300x90': '����', 'ES[134 chars]���U�u'} != {'ES-����': '����', 'ES-LH350x35",
+      "kind": "FAIL",
+      "test": "test_layer_defaults_are_scoped_by_project_code_and_saved_selection_wins (test_dxf_input.DXFInputRecognitionTests.test_layer_defaults_are_scoped_by_project_code_and_saved_selection_wins)",
+      "trace_tail": [
+        "   'ES-����': '����',",
+        "   'ES_����': '����',",
+        "-  'ES_����400': '����',",
+        "?                  ^",
+        "+  'ES_����400': '����'}",
+        "?                  ^",
+        "-  '�Ĥ@�h��O': '��O�]�Ĥ@�h�^',",
+        "-  '�ĤG�h��O': '��O�]�ĤG�h�^'}"
+      ]
+    },
+    {
+      "exception": "AssertionError: '�s���' != '���U�u'",
+      "kind": "FAIL",
+      "test": "test_explicit_saved_and_case_settings_stop_before_inference (test_dxf_input.DXFLayerPreselectionTests.test_explicit_saved_and_case_settings_stop_before_inference) (saved={}, mapping={'ES-LH350x350': '�伵', 'ES-C300x90': '����', 'ES-(�j�׼�)_�伵': '�׼�', '�Ĥ@�h��O': '��O�]�Ĥ@�h�^', 'ES_����': '����', 'ES_����400': '����', '�ĤG�h��O': '��O�]�ĤG�h�^', 'ES-����': '����', 'ES-��O�I��': '�s���', 'ES-DW': '���U�u'})",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_dxf_input.py\", line 103, in test_explicit_saved_and_case_set",
+        "tings_stop_before_inference",
+        "    self.assertEqual(",
+        "AssertionError: '�s���' != '���U�u'",
+        "- �s���",
+        "+ ���U�u"
+      ]
+    },
+    {
+      "exception": "AssertionError: Items in the first set but not the second:",
+      "kind": "FAIL",
+      "test": "test_error_column_uses_red_cross_and_label_without_status_ring (test_dxf_input.DXFSelectionArchitectureTests.test_error_column_uses_red_cross_and_label_without_status_ring)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_dxf_input.py\", line 2651, in test_error_column_uses_red_cros",
+        "s_and_label_without_status_ring",
+        "    self.assertEqual(",
+        "AssertionError: Items in the first set but not the second:",
+        "'#2e7d32'",
+        "Items in the second set but not the first:",
+        "'#d32f2f'"
+      ]
+    },
+    {
+      "exception": "AssertionError: Diagnostic lacks an observed structured producer subject",
+      "kind": "FAIL",
+      "test": "test_w3_exclusion_and_restore_recompute_recovery_from_active_source (test_dxf_source_exclusion.Y29FirstFloorRecoveredSourceLifecycleTests.test_w3_exclusion_and_restore_recompute_recovery_from_active_source)",
+      "trace_tail": [
+        "d_restore_recompute_recovery_from_active_source",
+        "    self._verify_w3_lifecycle(diagnostics)",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_dxf_source_exclusion.py\", line 2475, in _verify_w3_lifecycle",
+        "    initial_facts = diagnostics.capture(workflow.world_result)",
+        "                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\corner_brace_diagnostic_comparison.py\", line 151, in capture",
+        "    raise AssertionError(\"Diagnostic lacks an observed structured producer subject\")",
+        "AssertionError: Diagnostic lacks an observed structured producer subject"
+      ]
+    },
+    {
+      "exception": "AssertionError: Tuples differ: (0.0, 350.0) != (1000.0, 200.0)",
+      "kind": "FAIL",
+      "test": "test_manual_engineering_line_does_not_move_the_original_boundary (test_dxf_waler_block_line_suppression.BlockLineWorkflowTests.test_manual_engineering_line_does_not_move_the_original_boundary)",
+      "trace_tail": [
+        "al_engineering_line_does_not_move_the_original_boundary",
+        "    self.assertEqual(edited.world_start, (1000., 200.))",
+        "AssertionError: Tuples differ: (0.0, 350.0) != (1000.0, 200.0)",
+        "First differing element 0:",
+        "0.0",
+        "1000.0",
+        "- (0.0, 350.0)",
+        "+ (1000.0, 200.0)"
+      ]
+    },
+    {
+      "exception": "AssertionError: 0 != 1",
+      "kind": "FAIL",
+      "test": "test_saved_manual_authority_replays_exact_single_source_only (test_dxf_waler_loose_line_integration.LooseLineImporterTests.test_saved_manual_authority_replays_exact_single_source_only)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_dxf_waler_loose_line_integration.py\", line 170, in test_save",
+        "d_manual_authority_replays_exact_single_source_only",
+        "    self.assertEqual(len(restored.walers), 1)",
+        "AssertionError: 0 != 1"
+      ]
+    },
+    {
+      "exception": "AssertionError: 'active' != 'requires_review'",
+      "kind": "FAIL",
+      "test": "test_failed_replay_retains_intent_and_hides_failed_parent_until_safe_cancel (test_dxf_waler_split_lifecycle.WalerSplitLifecycleTests.test_failed_replay_retains_intent_and_hides_failed_parent_until_safe_cancel)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_dxf_waler_split_lifecycle.py\", line 271, in test_failed_repl",
+        "ay_retains_intent_and_hides_failed_parent_until_safe_cancel",
+        "    self.assertEqual(resumed.waler_splits.operations[-1].status, \"requires_review\")",
+        "AssertionError: 'active' != 'requires_review'",
+        "- active",
+        "+ requires_review"
+      ]
+    },
+    {
+      "exception": "AssertionError: False is not true",
+      "kind": "FAIL",
+      "test": "test_y1a_first_s1_and_reopened_s2_never_call_zone_solver_or_modify_source (test_initial_single_support_y1a.InitialSingleSupportY1ATests.test_y1a_first_s1_and_reopened_s2_never_call_zone_solver_or_modify_source)",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_initial_single_support_y1a.py\", line 77, in test_y1a_first_s",
+        "1_and_reopened_s2_never_call_zone_solver_or_modify_source",
+        "    self.assertTrue(completion.can_import)",
+        "AssertionError: False is not true"
+      ]
+    },
+    {
+      "exception": "AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC'",
+      "kind": "FAIL",
+      "test": "test_invalid_producer_adoption_preserves_all_committed_state (test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='True')",
+      "trace_tail": [
+        "�̲פ�׺K�n�G��׼�=2�A�̨Τ���=1100000.00�A�̨Τ�צ���=�_",
+        "�̲פ�׺K�n�G��׼�=5�A�̨Τ���=273000.00�A�̨Τ�צ���=�O",
+        "�̲פ�׺K�n�G��׼�=7�A�̨Τ���=273000.00�A�̨Τ�צ���=�O",
+        "�̲פ�׺K�n�G��׼�=1�A�̨Τ���=106000.00�A�̨Τ�צ���=�O",
+        "�̲פ�׺K�n�G��׼�=1�A�̨Τ���=106000.00�A�̨Τ�צ���=�O",
+        "�̲פ�׺K�n�G��׼�=5�A�̨Τ���=0.00�A�̨Τ�צ���=�O",
+        "�̲פ�׺K�n�G��׼�=8�A�̨Τ���=0.00�A�̨Τ�צ���=�O",
+        "AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC'"
+      ]
+    },
+    {
+      "exception": "AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC'",
+      "kind": "FAIL",
+      "test": "test_invalid_producer_adoption_preserves_all_committed_state (test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='False')",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_waler_forbidden_points.py\", line 264, in test_invalid_produc",
+        "er_adoption_preserves_all_committed_state",
+        "    self.assertIn(\"W1 forbidden_points[0]\", outcome.error)",
+        "AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC'"
+      ]
+    },
+    {
+      "exception": "AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC'",
+      "kind": "FAIL",
+      "test": "test_invalid_producer_adoption_preserves_all_committed_state (test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid=\"'5700.4'\")",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_waler_forbidden_points.py\", line 264, in test_invalid_produc",
+        "er_adoption_preserves_all_committed_state",
+        "    self.assertIn(\"W1 forbidden_points[0]\", outcome.error)",
+        "AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC'"
+      ]
+    },
+    {
+      "exception": "AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC'",
+      "kind": "FAIL",
+      "test": "test_invalid_producer_adoption_preserves_all_committed_state (test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='None')",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_waler_forbidden_points.py\", line 264, in test_invalid_produc",
+        "er_adoption_preserves_all_committed_state",
+        "    self.assertIn(\"W1 forbidden_points[0]\", outcome.error)",
+        "AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC'"
+      ]
+    },
+    {
+      "exception": "AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC'",
+      "kind": "FAIL",
+      "test": "test_invalid_producer_adoption_preserves_all_committed_state (test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='nan')",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_waler_forbidden_points.py\", line 264, in test_invalid_produc",
+        "er_adoption_preserves_all_committed_state",
+        "    self.assertIn(\"W1 forbidden_points[0]\", outcome.error)",
+        "AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC'"
+      ]
+    },
+    {
+      "exception": "AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC'",
+      "kind": "FAIL",
+      "test": "test_invalid_producer_adoption_preserves_all_committed_state (test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='inf')",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_waler_forbidden_points.py\", line 264, in test_invalid_produc",
+        "er_adoption_preserves_all_committed_state",
+        "    self.assertIn(\"W1 forbidden_points[0]\", outcome.error)",
+        "AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC'"
+      ]
+    },
+    {
+      "exception": "AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC'",
+      "kind": "FAIL",
+      "test": "test_invalid_producer_adoption_preserves_all_committed_state (test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='-inf')",
+      "trace_tail": [
+        "Traceback (most recent call last):",
+        "  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_waler_forbidden_points.py\", line 264, in test_invalid_produc",
+        "er_adoption_preserves_all_committed_state",
+        "    self.assertIn(\"W1 forbidden_points[0]\", outcome.error)",
+        "AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC'",
+        "----------------------------------------------------------------------",
+        "Ran 4134 tests in 2153.262s",
+        "FAILED (failures=28, errors=50, skipped=252)"
+      ]
+    }
+  ],
+  "total_blocks": 78,
+  "unique_blocks": 78
+}

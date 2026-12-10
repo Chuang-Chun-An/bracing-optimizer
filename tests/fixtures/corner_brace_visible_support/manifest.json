@@ -1,0 +1,14 @@
+{
+  "description": "Accepted historical geometry contract, never live scope authority; immutable input copied before new core tests.",
+  "scope_proved": 67,
+  "scope_fallback": 82,
+  "raw_retained": 442,
+  "raw_new": 72,
+  "pairs": 10071,
+  "source_sha256": {
+    "Y05_3.D3.provenance.json.gz": "e74b49e052f5af3c462787889ffd27e8d25efffb20fc582cf61e3b61dac4e799",
+    "Y05_3.D3.all-track-pair-ledger.json.gz": "62390558fe0708be99182d40166b4a804af52ee265ada719e5998c1e446bca1d",
+    "B2-all-raw-body-delta.json.gz": "83b2fbcf5160ce778283876bd27c859002faa106fa012c87175f101dab9b92be",
+    "B2-all-149-root-expected.json.gz": "d1cce84795e16586186aa195417916ff5377d657a7f8a444d3f156c56462f3ba"
+  }
+}

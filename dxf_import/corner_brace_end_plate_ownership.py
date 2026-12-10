@@ -17,6 +17,7 @@ from .models import CornerBraceBodyGeometryEvidence, CornerBraceRailTrackEvidenc
 from .corner_brace_recognition import CornerBraceSourceSegment
 from .corner_brace_end_plate_geometry import (
     SOURCE_PRECISION_MM,
+    _RootJunctionMemo,
     FiniteSourceGraph,
     Line,
     SourceContour,
@@ -73,7 +74,10 @@ def _rail_terminal_evidence(
     contour: SourceContour,
     direction: Point,
     terminal: int,
+    *,
+    junction_query: _RootJunctionMemo | None = None,
 ) -> RailTerminalEvidence | None:
+    query = finite_junctions if junction_query is None else junction_query.ownership
     if not track.fragments or any(f.id not in sources for f in track.fragments):
         return None
     original = tuple(sources[f.id] for f in track.fragments)
@@ -91,11 +95,11 @@ def _rail_terminal_evidence(
     for source in original:
         line_key = tuple(sorted(source.line))
         if line_key not in parts_cache:
-            parts_cache[line_key] = polygon_line_parts(source.line, polygon)
+            parts_cache[line_key] = polygon_line_parts(source.line, polygon, junction_query=junction_query)
             junction_cache[line_key] = tuple(
                 (point, edge.segment_ids)
                 for edge in contour.edge_support
-                for point in finite_junctions(source.line, edge.line)
+                for point in query(source.line, edge.line)
             )
         for part, inside in parts_cache[line_key]:
             if inside:
@@ -127,6 +131,8 @@ def anchor_end_plate_outlines(
     sources: Sequence[CornerBraceSourceSegment],
     bodies: Sequence[CornerBraceBodyGeometryEvidence],
     graph: FiniteSourceGraph,
+    *,
+    junction_query: _RootJunctionMemo | None = None,
 ) -> tuple[EndPlateOutlineEvidence, ...]:
     """Evaluate every A/terminal/P equally; no preselected host or relation."""
 
@@ -151,7 +157,7 @@ def anchor_end_plate_outlines(
                 for track in body.rail_tracks:
                     key = track.id, body.canonical_direction, terminal, contour.polygon
                     if key not in rail_cache:
-                        rail_cache[key] = _rail_terminal_evidence(track, original, contour, body.canonical_direction, terminal)
+                        rail_cache[key] = _rail_terminal_evidence(track, original, contour, body.canonical_direction, terminal, junction_query=junction_query)
                     rails.append(rail_cache[key])
                 first, second = rails
                 if first is not None and second is not None:
@@ -331,13 +337,15 @@ def _subsidiary_relations(
     outlines: tuple[EndPlateOutlineEvidence, ...],
     representatives: dict[str, CornerBraceBodyGeometryEvidence],
     support: dict[str, BodySupportingEvidence],
+    *,
+    junction_query: _RootJunctionMemo | None = None,
 ) -> tuple[SubsidiaryAssessment, ...]:
     relations = []
     containment_cache: dict[tuple[tuple[Point, ...], Line], bool] = {}
     def contains(polygon: tuple[Point, ...], line: Line) -> bool:
         key = polygon, tuple(sorted(line))
         if key not in containment_cache:
-            containment_cache[key] = polygon_contains_line(polygon, line)
+            containment_cache[key] = polygon_contains_line(polygon, line, junction_query=junction_query)
         return containment_cache[key]
     for index, outline in enumerate(outlines):
         polygon = outline.contour.polygon
@@ -509,25 +517,26 @@ def _classify_cached(
     sources: tuple[CornerBraceSourceSegment, ...],
     bodies: tuple[CornerBraceBodyGeometryEvidence, ...],
 ) -> EndPlateOwnershipAssessment:
-    exact = tuple(b for b in bodies if b.group_key == group_key and b.source_handles == handles)
-    identities, representatives = _equivalent_body_classes(exact)
-    original = {s.id: s for s in sources if s.source_handle in handles}
-    graph = build_finite_source_graph(tuple(original.values())) if exact else FiniteSourceGraph((), (), ())
-    # Equivalent body representations have the same finite coverage, role and
-    # support; their original signatures remain unchanged in retained_bodies.
-    outlines = anchor_end_plate_outlines(group_key, handles, tuple(original.values()), tuple(representatives.values()), graph)
-    support = {signature: _body_support(body, original, representatives) for signature, body in representatives.items()}
-    relations = _subsidiary_relations(outlines, representatives, support)
-    components = tuple(
-        _resolve_component(component, outlines, relations, support)
-        for component in _interaction_components(representatives, outlines, relations, support)
-    )
-    suppressed_representatives = {signature for component in components if component.status == "proved" for signature, _index in component.decomposition}
-    suppressed = tuple(sorted(signature for signature, rep in identities.items() if rep in suppressed_representatives))
-    return EndPlateOwnershipAssessment(
-        group_key, handles, sources, outlines, tuple(support.values()), tuple(sorted(identities.items())), relations, components, suppressed,
-        tuple(body for body in bodies if body.signature not in suppressed), len(graph.contours), bool(graph.ambiguous_coordinates),
-    )
+    with _RootJunctionMemo(lambda: finite_junctions) as junction_query:
+        exact = tuple(b for b in bodies if b.group_key == group_key and b.source_handles == handles)
+        identities, representatives = _equivalent_body_classes(exact)
+        original = {s.id: s for s in sources if s.source_handle in handles}
+        graph = build_finite_source_graph(tuple(original.values()), junction_query=junction_query) if exact else FiniteSourceGraph((), (), ())
+        # Equivalent body representations have the same finite coverage, role and
+        # support; their original signatures remain unchanged in retained_bodies.
+        outlines = anchor_end_plate_outlines(group_key, handles, tuple(original.values()), tuple(representatives.values()), graph, junction_query=junction_query)
+        support = {signature: _body_support(body, original, representatives) for signature, body in representatives.items()}
+        relations = _subsidiary_relations(outlines, representatives, support, junction_query=junction_query)
+        components = tuple(
+            _resolve_component(component, outlines, relations, support)
+            for component in _interaction_components(representatives, outlines, relations, support)
+        )
+        suppressed_representatives = {signature for component in components if component.status == "proved" for signature, _index in component.decomposition}
+        suppressed = tuple(sorted(signature for signature, rep in identities.items() if rep in suppressed_representatives))
+        return EndPlateOwnershipAssessment(
+            group_key, handles, sources, outlines, tuple(support.values()), tuple(sorted(identities.items())), relations, components, suppressed,
+            tuple(body for body in bodies if body.signature not in suppressed), len(graph.contours), bool(graph.ambiguous_coordinates),
+        )
 
 
 def ownership_debug_summary(assessment: EndPlateOwnershipAssessment) -> str:

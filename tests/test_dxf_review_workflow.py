@@ -4,6 +4,7 @@ import json
 import shutil
 import tempfile
 import unittest
+from tests.recognition_gui_helpers import recognize_and_wait
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -42,7 +43,7 @@ from dxf_import.review_workflow import DXFReviewWorkflow
 from dxf_import.source_exclusion import source_file_fingerprint
 from dxf_import.validation import build_problem_records
 from main import SupportInputApp
-from tests.sample_dxf_assets import Y29_DXF_PATH
+from tests.sample_dxf_assets import Y05_DXF_PATH, Y29_DXF_PATH
 
 
 def create_dxf(path: Path, *, offset: float = 0.0) -> Path:
@@ -203,24 +204,24 @@ class DxfLayerPreselectionWorkflowTests(unittest.TestCase):
             for label, usage in (("輔助線", "auxiliary"), ("忽略", "ignore"), ("圍令（第二層）", "waler_secondary")):
                 with self.subTest(usage=usage):
                     dialog.layer_use_vars["圍令背填"].set(label)
-                    dialog._perform_conversion()
+                    recognize_and_wait(dialog)
                     dialog._refresh_result_views()
-                    dialog._perform_conversion()
+                    recognize_and_wait(dialog)
                     self.assertEqual(dialog.layer_use_vars["圍令背填"].get(), label)
                     self.assertEqual(dialog.world_result.layer_classification["圍令背填"], usage)
             inference.assert_not_called()
 
     def test_known_template_initialization_and_conversion_ignore_unlisted_layers(self):
-        self.source = self.source.rename(self.source.with_name("Y29_test.dxf"))
+        self.source = self.source.rename(self.source.with_name(Y05_DXF_PATH.name))
         with patch("dxf_import.dialog.infer_layer_usage", side_effect=AssertionError("Template must skip inference")) as inference:
             dialog = self.dialog()
             self.assertEqual(dialog.layer_use_vars["圍令"].get(), "圍令（第一層）")
             self.assertEqual(dialog.layer_use_vars["支撐"].get(), "支撐")
             self.assertEqual(dialog.layer_use_vars["圍令背填"].get(), "忽略")
-            dialog._perform_conversion()
+            recognize_and_wait(dialog)
             self.assertEqual(dialog.world_result.layer_classification["圍令背填"], "ignore")
             dialog.layer_use_vars["圍令背填"].set("輔助線")
-            dialog._perform_conversion()
+            recognize_and_wait(dialog)
             self.assertEqual(dialog.world_result.layer_classification["圍令背填"], "auxiliary")
             inference.assert_not_called()
 
@@ -228,10 +229,10 @@ class DxfLayerPreselectionWorkflowTests(unittest.TestCase):
         for label, usage in (("輔助線", "auxiliary"), ("忽略", "ignore"), ("圍令（第二層）", "waler_secondary")):
             with self.subTest(usage=usage):
                 dialog = self.dialog()
-                dialog._perform_conversion()
+                recognize_and_wait(dialog)
                 baseline_keys = set(dialog._build_review_state())
                 dialog.layer_use_vars["圍令背填"].set(label)
-                dialog._perform_conversion()
+                recognize_and_wait(dialog)
                 cached_world = dialog.world_result
                 expected = dict(dialog._current_layer_roles())
                 dialog._pause()
@@ -256,7 +257,7 @@ class DxfLayerPreselectionWorkflowTests(unittest.TestCase):
                     else:
                         self.assertIsNone(restored.world_result)
                     self.assertEqual(restored.layer_use_vars["圍令背填"].get(), label)
-                    restored._perform_conversion()
+                    recognize_and_wait(restored)
                     self.assertEqual(restored.world_result.layer_classification, expected)
                     self.assertEqual(restored._build_review_state()["layer_classification"]["圍令背填"], usage)
                     restored.window.destroy()

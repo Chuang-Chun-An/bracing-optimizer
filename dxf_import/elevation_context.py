@@ -163,6 +163,52 @@ class ElevationContext:
             return False
         return self.compatible(role, first, role, second)
 
+    def _beam_reassembly_owners(self, members: Iterable[Any]) -> dict[str, str]:
+        """Prove complete saved Beam groups for this dedup pass only.
+
+        Returned owners permit intermediate consolidation evidence, not an
+        elevation assignment to a partial member. Current geometry must still
+        pass the caller's original duplicate predicates at every merge.
+        """
+        if not self.prepare_unassigned_sources:
+            return {}
+        bindings = dict(self.source_bindings)
+        if len(bindings) != len(self.source_bindings):
+            return {}
+        sources = tuple((self.identity('beam', member), _member_handles(member), member)
+                        for member in members)
+        result: dict[str, str] = {}
+        for record in self.records:
+            owner = record.identity
+            if (record.role != 'beam' or record.group != 'beam'
+                    or owner != record.source_identity or not owner.startswith('beam:')
+                    or record.status != 'active' or type(record.value_mm) is not int
+                    or sum(r.identity == owner for r in self.records) != 1):
+                continue
+            handles = set(owner.removeprefix('beam:').split('|'))
+            parts = tuple((key, roots, member) for key, roots, member in sources
+                          if bindings.get(key) == owner)
+            if (len(parts) < 3 or len({key for key, _, _ in parts}) != len(parts)
+                    or set().union(*(set(roots) for _, roots, _ in parts)) != handles
+                    or any(not roots or key != canonical_source_identity('beam', roots)
+                           or getattr(member, 'selection_source', 'auto') != 'auto'
+                           or getattr(member, 'repair_provenance', None) is not None
+                           for key, roots, member in parts)):
+                continue
+            keys = {key for key, _, _ in parts}
+            # An unaccounted candidate, independent record, protected source or
+            # unavailable intermediate cannot borrow this complete owner.
+            if (any(set(roots) & handles and key not in keys for key, roots, _ in sources)
+                    or any(r.role == 'beam' and r.identity != owner and handles.intersection(
+                        r.source_identity.removeprefix('beam:').split('|')) for r in self.records)
+                    or any(key.startswith('beam:') and key != owner and handles.intersection(
+                        key.removeprefix('beam:').split('|')) for key in self.preserved_subjects)
+                    or any(key.startswith('beam:') and handles.intersection(
+                        key.removeprefix('beam:').split('|')) for key in self.unavailable_subjects)):
+                continue
+            result.update((key, owner) for key in keys)
+        return result
+
     def can_deduplicate(self, role: str, first: Any, second: Any) -> bool:
         """Accept proven duplicate geometry without inventing an elevation.
 

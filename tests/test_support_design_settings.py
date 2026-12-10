@@ -8,7 +8,11 @@ from bracing_optimizer.application.support_design_settings import validate_setti
 from bracing_optimizer.domain.support_design import (
     DesignZone, SupportDesignSettings, SupportForm, resolve_design, settings_from_data,
 )
-from bracing_optimizer.domain.section_width import compare_support_width, section_plan_width_mm
+from bracing_optimizer.domain.section_width import (
+    compare_support_width,
+    compare_widths,
+    section_plan_width_mm,
+)
 
 
 class SupportDesignSettingsTests(unittest.TestCase):
@@ -141,6 +145,18 @@ class SupportWidthComparisonTests(unittest.TestCase):
         self.assertAlmostEqual(difference.absolute_difference, 1.1)
         self.assertEqual(compare_support_width(351., "H400x350").status, "match")
         self.assertEqual(compare_support_width(351.0001, "H400x350").status, "mismatch")
+
+    def test_generic_width_comparison_uses_the_same_boundary(self):
+        self.assertEqual(compare_widths(349.0, 350.0).status, "match")
+        comparison = compare_widths(348.9, 350.0)
+        self.assertEqual(comparison.status, "mismatch")
+        self.assertAlmostEqual(comparison.absolute_difference, 1.1)
+
+    def test_generic_width_comparison_rejects_non_positive_or_non_finite_values(self):
+        for value in (None, "", 0, -1, math.nan, math.inf, True):
+            with self.subTest(value=value):
+                self.assertEqual(compare_widths(value, 350.0).status, "not_comparable")
+                self.assertEqual(compare_widths(350.0, value).status, "not_comparable")
 
     def test_missing_or_invalid_width_is_not_comparable(self):
         for value in (None, "", 0, -1, math.nan, math.inf, True):

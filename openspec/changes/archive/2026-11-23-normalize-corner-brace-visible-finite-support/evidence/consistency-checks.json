@@ -1,0 +1,30 @@
+{
+  "requirements": 9,
+  "new_R1_R8": 8,
+  "modified_full_requirement": 1,
+  "scenarios": 43,
+  "unchecked_tasks": 26,
+  "executed_tasks": 0,
+  "planning_artifacts_complete": true,
+  "apply_ready": false,
+  "blocking": [
+    "B1 all-consumer/manual/elevation/Resume compatibility and persistence impact",
+    "B2 full D3 engineering body/diagnostic expected"
+  ],
+  "B3_planning_closed": true,
+  "current_entry_scope": {
+    "safe": 0,
+    "fallback": 149,
+    "producer_metadata_not_implemented": true
+  },
+  "real_manual_target_census": {
+    "proven_1_to_1_subject_and_template_reconstruction": 11,
+    "proven_many_to_1": 0,
+    "proven_1_to_many": 0,
+    "unmapped_or_unproven": 0
+  },
+  "real_corner_elevation_records": 104,
+  "elevation_canonical_transition_proven": false,
+  "pure_saved_template_reconstruction_executed": true,
+  "no_recognize_adopt_commit_benchmark_or_tests_executed": true
+}

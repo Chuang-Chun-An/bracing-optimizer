@@ -961,3 +961,41 @@ def formalize_waler_engineering_line(
         initialized = replace(initialized, waler_contact_reviews=tuple(
             previous.get(review.waler_id, review) for review in initialized.waler_contact_reviews))
     return initialized
+
+
+def formalize_waler_source_engineering_line(
+    result: DXFImportResult,
+    baseline,
+    world_start: tuple[float, float],
+    world_end: tuple[float, float],
+    *,
+    input_kind: str = "cad_manual",
+    tolerances: GeometryTolerances | None = None,
+) -> DXFImportResult:
+    """Create one staged root Waler and run the existing formalization core.
+
+    ``baseline`` must have been produced by the strict source baseline resolver.
+    The provisional insertion and the downstream rebuild both occur on immutable
+    results, so an exception cannot consume a live ID or leave a partial member.
+    """
+
+    from .waler_source_repair import stage_waler_from_baseline
+
+    staged, _member = stage_waler_from_baseline(result, baseline)
+    rebuilt = formalize_waler_engineering_line(
+        staged,
+        baseline.source_handles,
+        world_start,
+        world_end,
+        input_kind=input_kind,
+        tolerances=tolerances,
+    )
+    # The source diagnostic producer is replaced only after the complete
+    # formalization/rebuild returned successfully.  Use the explicit producer
+    # ledger shared by all three roles; code prefixes and message text are not
+    # replacement authority.
+    from .source_repair_diagnostics import replace_source_geometry_diagnostics
+
+    return replace_source_geometry_diagnostics(
+        rebuilt, "waler", baseline.source_handles,
+    )

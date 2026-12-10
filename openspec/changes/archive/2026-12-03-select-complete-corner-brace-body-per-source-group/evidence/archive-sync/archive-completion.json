@@ -1,0 +1,18 @@
+{
+  "archive_path": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-12-03-select-complete-corner-brace-body-per-source-group",
+  "schema": "spec-driven",
+  "archive_complete": true,
+  "active_source_absent": true,
+  "all_pre_move_files_preserved": true,
+  "verified_files": 279,
+  "missing": [],
+  "changed": [],
+  "main_specs_strict": {
+    "passed": 80,
+    "failed": 0
+  },
+  "change_strict_passed": true,
+  "development_history_status": "updated",
+  "warnings_preserved": true,
+  "tests_rerun_this_archive": false
+}

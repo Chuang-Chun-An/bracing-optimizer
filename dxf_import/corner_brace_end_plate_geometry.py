@@ -9,7 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
-from typing import Sequence
+import struct
+from typing import Callable, Sequence
 
 from .geometry import Point
 from .corner_brace_recognition import CornerBraceSourceSegment
@@ -17,6 +18,7 @@ from .corner_brace_recognition import CornerBraceSourceSegment
 
 SOURCE_PRECISION_MM = 1e-6
 Line = tuple[Point, Point]
+JunctionQuery = Callable[[Line, Line], tuple[Point, ...]]
 
 
 def distance(a: Point, b: Point) -> float:
@@ -64,6 +66,72 @@ def finite_junctions(first: Line, second: Line) -> tuple[Point, ...]:
     return tuple(sorted(found))
 
 
+# Immutable code bindings, not computed evidence or a persistent cache.
+_JUNCTION_DEPENDENCIES = (finite_junctions, point_on_segment, distance, station, interpolate, math.hypot)
+
+
+class _RootJunctionMemo:
+    """Private, synchronous evidence owned by one ownership assessment.
+
+    Only built-in finite binary64 tuples enter the table. Caller evidence and
+    provenance never enter it; all other inputs keep the original semantics.
+    """
+
+    def __init__(self, ownership_alias: Callable[[], JunctionQuery]) -> None:
+        self._ownership_alias = ownership_alias
+        self._precision = SOURCE_PRECISION_MM
+        self._entries: dict[bytes, tuple[Point, ...]] = {}
+        self._enabled = type(self._precision) is float and math.isfinite(self._precision)
+        self._enabled = self._enabled and self._context_valid()
+
+    def _context_valid(self) -> bool:
+        return (
+            (finite_junctions, point_on_segment, distance, station, interpolate, math.hypot) == _JUNCTION_DEPENDENCIES
+            and self._ownership_alias() is _JUNCTION_DEPENDENCIES[0]
+            and type(SOURCE_PRECISION_MM) is float
+            and struct.pack('>d', SOURCE_PRECISION_MM) == struct.pack('>d', self._precision)
+        )
+
+    def __enter__(self) -> _RootJunctionMemo:
+        return self
+
+    def __exit__(self, *_exception: object) -> None:
+        self._entries.clear()
+        self._enabled = False
+
+    def __call__(self, first: Line, second: Line) -> tuple[Point, ...]:
+        return self._query(first, second, finite_junctions)
+
+    def ownership(self, first: Line, second: Line) -> tuple[Point, ...]:
+        return self._query(first, second, self._ownership_alias())
+
+    def _query(self, first: Line, second: Line, original: JunctionQuery) -> tuple[Point, ...]:
+        if not self._enabled:
+            return original(first, second)
+        if not self._context_valid():
+            self.__exit__()
+            return original(first, second)
+        for line in (first, second):
+            if type(line) is not tuple or len(line) != 2:
+                self.__exit__()
+                return original(first, second)
+            for point in line:
+                if (type(point) is not tuple or len(point) != 2
+                        or any(type(v) is not float or not math.isfinite(v) for v in point)):
+                    self.__exit__()
+                    return original(first, second)
+        key = struct.pack('>9d', self._precision, *first[0], *first[1], *second[0], *second[1])
+        result = self._entries.get(key)
+        if result is not None:  # Empty tuple is a successful hit, too.
+            return result
+        result = original(first, second)  # Exceptions propagate and never enter the table.
+        if self._context_valid():
+            self._entries[key] = result
+        else:
+            self.__exit__()
+        return result
+
+
 def polygon_edges(polygon: tuple[Point, ...]) -> tuple[Line, ...]:
     return tuple(zip(polygon, (*polygon[1:], polygon[0])))
 
@@ -86,16 +154,19 @@ def _point_in_interior(point: Point, edges: tuple[Line, ...]) -> bool:
     return inside
 
 
-def polygon_line_parts(line: Line, polygon: tuple[Point, ...]) -> tuple[tuple[Line, bool], ...]:
+def polygon_line_parts(
+    line: Line, polygon: tuple[Point, ...], *, junction_query: JunctionQuery | None = None,
+) -> tuple[tuple[Line, bool], ...]:
     """Classify every interval cut by actual finite boundary intersections.
 
     Testing a midpoint is sufficient *within each resulting open interval*;
     neither endpoints-only nor a single midpoint can prove whole containment.
     """
 
+    query = finite_junctions if junction_query is None else junction_query
     values = {0.0, 1.0}
     for edge in polygon_edges(polygon):
-        values.update(min(1.0, max(0.0, station(p, line))) for p in finite_junctions(line, edge))
+        values.update(min(1.0, max(0.0, station(p, line))) for p in query(line, edge))
     ordered = sorted(values)
     return tuple(
         (
@@ -107,10 +178,12 @@ def polygon_line_parts(line: Line, polygon: tuple[Point, ...]) -> tuple[tuple[Li
     )
 
 
-def polygon_contains_line(polygon: tuple[Point, ...], line: Line) -> bool:
+def polygon_contains_line(
+    polygon: tuple[Point, ...], line: Line, *, junction_query: JunctionQuery | None = None,
+) -> bool:
     return (
         all(point_in_polygon(p, polygon) for p in line)
-        and all(inside for _part, inside in polygon_line_parts(line, polygon))
+        and all(inside for _part, inside in polygon_line_parts(line, polygon, junction_query=junction_query))
     )
 
 
@@ -131,13 +204,14 @@ def _canonical_polygon(points: tuple[Point, ...]) -> tuple[Point, ...]:
     return min(variants)
 
 
-def _simple_polygon(polygon: tuple[Point, ...]) -> bool:
+def _simple_polygon(polygon: tuple[Point, ...], *, junction_query: JunctionQuery | None = None) -> bool:
+    query = finite_junctions if junction_query is None else junction_query
     edges = polygon_edges(polygon)
     for i, first in enumerate(edges):
         for j in range(i + 1, len(edges)):
             if j == i + 1 or (i == 0 and j == len(edges) - 1):
                 continue
-            if finite_junctions(first, edges[j]):
+            if query(first, edges[j]):
                 return False
     return True
 
@@ -240,7 +314,9 @@ def _cycle_blocks(adjacency: dict[int, set[int]]) -> tuple[dict[int, set[int]], 
     return tuple(blocks)
 
 
-def build_finite_source_graph(sources: Sequence[CornerBraceSourceSegment]) -> FiniteSourceGraph:
+def build_finite_source_graph(
+    sources: Sequence[CornerBraceSourceSegment], *, junction_query: JunctionQuery | None = None,
+) -> FiniteSourceGraph:
     """Enumerate all simple bounded source cycles, retaining edge coverage.
 
     Duplicates are normalized before intersection work. The undirected 2-core
@@ -248,6 +324,7 @@ def build_finite_source_graph(sources: Sequence[CornerBraceSourceSegment]) -> Fi
     No candidate cap, face-size rule, or shape template is used.
     """
 
+    query = finite_junctions if junction_query is None else junction_query
     grouped: dict[Line, set[str]] = {}
     for source in sources:
         if distance(*source.line) > SOURCE_PRECISION_MM:
@@ -256,7 +333,7 @@ def build_finite_source_graph(sources: Sequence[CornerBraceSourceSegment]) -> Fi
     split_points = [set(line) for line in lines]
     for i, first in enumerate(lines):
         for j in range(i + 1, len(lines)):
-            junctions = finite_junctions(first, lines[j])
+            junctions = query(first, lines[j])
             split_points[i].update(junctions)
             split_points[j].update(junctions)
     all_points = set().union(*split_points) if split_points else set()
@@ -301,7 +378,7 @@ def build_finite_source_graph(sources: Sequence[CornerBraceSourceSegment]) -> Fi
                         if path[1] > path[-1]:
                             continue  # Same unoriented cycle, opposite traversal.
                         polygon = _canonical_polygon(tuple(nodes[i] for i in path))
-                        if not _simple_polygon(polygon):
+                        if not _simple_polygon(polygon, junction_query=junction_query):
                             continue
                         origin = polygon[0]
                         area = abs(sum(

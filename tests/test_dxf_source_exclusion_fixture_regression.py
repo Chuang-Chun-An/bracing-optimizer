@@ -31,6 +31,8 @@ def _workflow(path: Path, project_path: Path) -> DXFReviewWorkflow:
     # before recognition, so missing legacy elevations do not change its IDs.
     planar = DXFReviewWorkflow(importer, path, initial_world_result=importer.convert(
         layer_roles=state["layer_classification"]))
+    if planar.world_result is None:
+        planar.recognize(state["layer_classification"])
     planar_state = planar.serialize_review_state(layer_roles=state["layer_classification"])
     for key in ("center_elevations", "elevation_independent_subjects"):
         state[key] = planar_state[key]

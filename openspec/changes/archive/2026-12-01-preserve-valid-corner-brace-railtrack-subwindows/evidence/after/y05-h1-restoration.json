@@ -1,0 +1,495 @@
+[
+  {
+    "after_missing_source_track_count": 1,
+    "ambiguous": false,
+    "before_missing_source_track_count": 0,
+    "diagnostics": [
+      {
+        "code": "CORNER_BRACE_BODY_UNRESOLVED",
+        "member_ids": [],
+        "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=12; reason=multiple_body_hypotheses.",
+        "role": "corner_brace",
+        "severity": "error",
+        "source_handles": [
+          "15A5"
+        ]
+      }
+    ],
+    "formal_count": 0,
+    "missing_source_id": "GEOMETRY:00000007",
+    "outer_cross_bodies": [
+      {
+        "admitted": true,
+        "midline": [
+          [
+            -45832.51553532003,
+            9022.015535316077
+          ],
+          [
+            -44922.469107932906,
+            8111.969107929017
+          ]
+        ],
+        "rejection_reasons": [],
+        "signature": "CORE-BODY:DA18DB4872B26D8EE05FB1DA0331A1D7412F97D451107C7CD900BA6B234B8C07",
+        "terminal_plate_count": 0,
+        "width_mm": 349.99999999999636
+      },
+      {
+        "admitted": true,
+        "midline": [
+          [
+            -45840.919164641,
+            9030.582468743563
+          ],
+          [
+            -44922.38745587965,
+            8112.05075998227
+          ]
+        ],
+        "rejection_reasons": [],
+        "signature": "CORE-BODY:F68A20AD009ABA703309E1EFBB7E64212FF3F87011D68F0F605E71DF11745117",
+        "terminal_plate_count": 0,
+        "width_mm": 350.23094688220954
+      }
+    ],
+    "outer_side_track_counts": [
+      1,
+      2
+    ],
+    "restored_tracks": [
+      {
+        "endpoint_spread_mm": 1.0913936421275139e-11,
+        "member_ids": [
+          "GEOMETRY:00000007"
+        ],
+        "track_id": "70982184522A3FD81B7253D8DB2A3D9613870B8E42284F8F201FD7F723342878",
+        "within_25_mm": true
+      }
+    ],
+    "root": "corner_brace:15A5",
+    "selected_count": 2
+  },
+  {
+    "after_missing_source_track_count": 1,
+    "ambiguous": false,
+    "before_missing_source_track_count": 0,
+    "diagnostics": [
+      {
+        "code": "CORNER_BRACE_BODY_UNRESOLVED",
+        "member_ids": [],
+        "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=8; reason=multiple_body_hypotheses.",
+        "role": "corner_brace",
+        "severity": "error",
+        "source_handles": [
+          "181D"
+        ]
+      }
+    ],
+    "formal_count": 0,
+    "missing_source_id": "GEOMETRY:00000007",
+    "outer_cross_bodies": [
+      {
+        "admitted": true,
+        "midline": [
+          [
+            -54593.91625970224,
+            8966.59006718246
+          ],
+          [
+            -53739.37771463827,
+            8112.051522118549
+          ]
+        ],
+        "rejection_reasons": [],
+        "signature": "CORE-BODY:3A016450A09BBA773E16E308ADFE11E92664D5B6C9D76C7486E8C8BDDB5FC78C",
+        "terminal_plate_count": 0,
+        "width_mm": 350.24580090126983
+      },
+      {
+        "admitted": false,
+        "midline": [
+          [
+            -54585.51788207006,
+            8958.017882066175
+          ],
+          [
+            -53739.46461838033,
+            8111.964618376496
+          ]
+        ],
+        "rejection_reasons": [
+          "zero_finite_relationships"
+        ],
+        "signature": "CORE-BODY:F6E5FCE26914CECB249B01706B59E01B4AA596F16125D0E84318AAFD1435E0F1",
+        "terminal_plate_count": 0,
+        "width_mm": 350.00000000000364
+      }
+    ],
+    "outer_side_track_counts": [
+      1,
+      2
+    ],
+    "restored_tracks": [
+      {
+        "endpoint_spread_mm": 1.0913936421275139e-11,
+        "member_ids": [
+          "GEOMETRY:00000007"
+        ],
+        "track_id": "70982184522A3FD81B7253D8DB2A3D9613870B8E42284F8F201FD7F723342878",
+        "within_25_mm": true
+      }
+    ],
+    "root": "corner_brace:181D",
+    "selected_count": 2
+  },
+  {
+    "after_missing_source_track_count": 1,
+    "ambiguous": false,
+    "before_missing_source_track_count": 0,
+    "diagnostics": [
+      {
+        "code": "CORNER_BRACE_BODY_UNRESOLVED",
+        "member_ids": [],
+        "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=11; reason=multiple_body_hypotheses.",
+        "role": "corner_brace",
+        "severity": "error",
+        "source_handles": [
+          "18AD"
+        ]
+      }
+    ],
+    "formal_count": 0,
+    "missing_source_id": "GEOMETRY:00000014",
+    "outer_cross_bodies": [
+      {
+        "admitted": true,
+        "midline": [
+          [
+            -53207.845992584975,
+            8103.304666593107
+          ],
+          [
+            -52344.82216614676,
+            8966.328493031262
+          ]
+        ],
+        "rejection_reasons": [],
+        "signature": "CORE-BODY:57F7B6CADF5DF037E67D5A2D45274238D2774FC5A1D8E67AF2377E58931B3C7C",
+        "terminal_plate_count": 0,
+        "width_mm": 350.0024407205783
+      },
+      {
+        "admitted": true,
+        "midline": [
+          [
+            -53199.53451869484,
+            8111.963755451456
+          ],
+          [
+            -52344.995973630874,
+            8966.50230051537
+          ]
+        ],
+        "rejection_reasons": [],
+        "signature": "CORE-BODY:738B21714A80230519A847B839DE8F5A8D697F7FD8E1BF5E539D404267477E42",
+        "terminal_plate_count": 0,
+        "width_mm": 350.49404252311797
+      }
+    ],
+    "outer_side_track_counts": [
+      2,
+      1
+    ],
+    "restored_tracks": [
+      {
+        "endpoint_spread_mm": 25.0,
+        "member_ids": [
+          "GEOMETRY:00000014",
+          "GEOMETRY:00000026"
+        ],
+        "track_id": "61F4B8A97DBD2EA324B33E4576C100AE0FDE95CCDE7A110C201E04F56750D5F6",
+        "within_25_mm": true
+      }
+    ],
+    "root": "corner_brace:18AD",
+    "selected_count": 2
+  },
+  {
+    "after_missing_source_track_count": 1,
+    "ambiguous": false,
+    "before_missing_source_track_count": 0,
+    "diagnostics": [
+      {
+        "code": "CORNER_BRACE_BODY_UNRESOLVED",
+        "member_ids": [],
+        "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=8; reason=multiple_body_hypotheses.",
+        "role": "corner_brace",
+        "severity": "error",
+        "source_handles": [
+          "18AF"
+        ]
+      }
+    ],
+    "formal_count": 0,
+    "missing_source_id": "GEOMETRY:00000014",
+    "outer_cross_bodies": [
+      {
+        "admitted": true,
+        "midline": [
+          [
+            -44382.53089206572,
+            -8111.969107929261
+          ],
+          [
+            -43463.9991833042,
+            -9030.500816690394
+          ]
+        ],
+        "rejection_reasons": [],
+        "signature": "CORE-BODY:28DC88EBC450A668D46FD87B4CED6C971886F1D7A135D00D2BFA2B8532F4B35C",
+        "terminal_plate_count": 0,
+        "width_mm": 350.4618937644336
+      }
+    ],
+    "outer_side_track_counts": [
+      1,
+      1
+    ],
+    "restored_tracks": [
+      {
+        "endpoint_spread_mm": 25.0,
+        "member_ids": [
+          "GEOMETRY:00000014",
+          "GEOMETRY:00000025"
+        ],
+        "track_id": "0E5F11A0B9B76D9C7B2B82F565100D4EC145759C3E6A7143CAE9024BEED341DF",
+        "within_25_mm": true
+      }
+    ],
+    "root": "corner_brace:18AF",
+    "selected_count": 2
+  },
+  {
+    "after_missing_source_track_count": 1,
+    "ambiguous": false,
+    "before_missing_source_track_count": 0,
+    "diagnostics": [
+      {
+        "code": "CORNER_BRACE_BODY_UNRESOLVED",
+        "member_ids": [],
+        "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=5; reason=multiple_body_hypotheses.",
+        "role": "corner_brace",
+        "severity": "error",
+        "source_handles": [
+          "18B1"
+        ]
+      }
+    ],
+    "formal_count": 0,
+    "missing_source_id": "GEOMETRY:00000014",
+    "outer_cross_bodies": [
+      {
+        "admitted": true,
+        "midline": [
+          [
+            -53199.53538161842,
+            -8111.9646183781515
+          ],
+          [
+            -52344.9968365543,
+            -8966.503163441914
+          ]
+        ],
+        "rejection_reasons": [],
+        "signature": "CORE-BODY:C6CE984233A993784159F836411A9FBB379B30DFA4AED22BC95E94AB3F2EF26A",
+        "terminal_plate_count": 0,
+        "width_mm": 350.496483243689
+      }
+    ],
+    "outer_side_track_counts": [
+      1,
+      1
+    ],
+    "restored_tracks": [
+      {
+        "endpoint_spread_mm": 24.999999999992724,
+        "member_ids": [
+          "GEOMETRY:00000014",
+          "GEOMETRY:00000025"
+        ],
+        "track_id": "0E5F11A0B9B76D9C7B2B82F565100D4EC145759C3E6A7143CAE9024BEED341DF",
+        "within_25_mm": true
+      }
+    ],
+    "root": "corner_brace:18B1",
+    "selected_count": 1
+  },
+  {
+    "after_missing_source_track_count": 1,
+    "ambiguous": false,
+    "before_missing_source_track_count": 0,
+    "diagnostics": [
+      {
+        "code": "CORNER_BRACE_BODY_UNRESOLVED",
+        "member_ids": [],
+        "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=8; reason=multiple_body_hypotheses.",
+        "role": "corner_brace",
+        "severity": "error",
+        "source_handles": [
+          "19D1"
+        ]
+      }
+    ],
+    "formal_count": 0,
+    "missing_source_id": "GEOMETRY:00000014",
+    "outer_cross_bodies": [
+      {
+        "admitted": true,
+        "midline": [
+          [
+            44922.4683271659,
+            8111.969888695694
+          ],
+          [
+            45821.05962469779,
+            9010.561186227525
+          ]
+        ],
+        "rejection_reasons": [],
+        "signature": "CORE-BODY:3D2941E1384A365B1EC5C55CE3EAEE1B8F7CC5C722BC434BEC7431D6A51546F3",
+        "terminal_plate_count": 0,
+        "width_mm": 350.4699351895724
+      }
+    ],
+    "outer_side_track_counts": [
+      1,
+      1
+    ],
+    "restored_tracks": [
+      {
+        "endpoint_spread_mm": 25.0,
+        "member_ids": [
+          "GEOMETRY:00000014",
+          "GEOMETRY:00000026",
+          "GEOMETRY:00000027"
+        ],
+        "track_id": "B732D35B8E0E4C56A8A78E1FA6041D23F7EB2FBCCBBB8AEDBAB477E286E5F244",
+        "within_25_mm": true
+      }
+    ],
+    "root": "corner_brace:19D1",
+    "selected_count": 2
+  },
+  {
+    "after_missing_source_track_count": 1,
+    "ambiguous": false,
+    "before_missing_source_track_count": 0,
+    "diagnostics": [
+      {
+        "code": "CORNER_BRACE_BODY_UNRESOLVED",
+        "member_ids": [],
+        "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=9; reason=multiple_body_hypotheses.",
+        "role": "corner_brace",
+        "severity": "error",
+        "source_handles": [
+          "19D5"
+        ]
+      }
+    ],
+    "formal_count": 0,
+    "missing_source_id": "GEOMETRY:00000014",
+    "outer_cross_bodies": [
+      {
+        "admitted": true,
+        "midline": [
+          [
+            44922.46910793851,
+            -8111.969107929483
+          ],
+          [
+            45821.060405470984,
+            -9010.560405460732
+          ]
+        ],
+        "rejection_reasons": [],
+        "signature": "CORE-BODY:AF0A7C37123C9BD5774E3D97E73236D0E70D4EDCF7149B3B693DC8667C74AC37",
+        "terminal_plate_count": 0,
+        "width_mm": 350.4677268475243
+      }
+    ],
+    "outer_side_track_counts": [
+      1,
+      1
+    ],
+    "restored_tracks": [
+      {
+        "endpoint_spread_mm": 24.999999999996362,
+        "member_ids": [
+          "GEOMETRY:00000014",
+          "GEOMETRY:00000027",
+          "GEOMETRY:00000028"
+        ],
+        "track_id": "A80A9AA7B3196C3BECAA9E432995960D34FD135B137662C3C211BDC41115ED8B",
+        "within_25_mm": true
+      }
+    ],
+    "root": "corner_brace:19D5",
+    "selected_count": 2
+  },
+  {
+    "after_missing_source_track_count": 1,
+    "ambiguous": false,
+    "before_missing_source_track_count": 0,
+    "diagnostics": [
+      {
+        "code": "CORNER_BRACE_BODY_UNRESOLVED",
+        "member_ids": [],
+        "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=5; reason=multiple_body_hypotheses.",
+        "role": "corner_brace",
+        "severity": "error",
+        "source_handles": [
+          "19D7"
+        ]
+      }
+    ],
+    "formal_count": 0,
+    "missing_source_id": "GEOMETRY:00000014",
+    "outer_cross_bodies": [
+      {
+        "admitted": true,
+        "midline": [
+          [
+            53739.377714643226,
+            -8112.051522112579
+          ],
+          [
+            54593.91625970775,
+            -8966.590067175937
+          ]
+        ],
+        "rejection_reasons": [],
+        "signature": "CORE-BODY:72CD0E33B852706A385CC8CBC8172FA200098C20DC12919C1F2488015238FAEB",
+        "terminal_plate_count": 0,
+        "width_mm": 350.24580090127347
+      }
+    ],
+    "outer_side_track_counts": [
+      1,
+      1
+    ],
+    "restored_tracks": [
+      {
+        "endpoint_spread_mm": 1.0913936421275139e-11,
+        "member_ids": [
+          "GEOMETRY:00000014",
+          "GEOMETRY:00000027"
+        ],
+        "track_id": "833F28E386E7E1582ED622104B8E0A807D76A78D28CD9177EA7DB627AB2250DE",
+        "within_25_mm": true
+      }
+    ],
+    "root": "corner_brace:19D7",
+    "selected_count": 1
+  }
+]

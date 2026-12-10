@@ -151,7 +151,7 @@ class SupportDesignSettingsDialog:
         lists.columnconfigure(0, weight=1, uniform="lists")
         lists.columnconfigure(2, weight=1, uniform="lists")
         lists.rowconfigure(1, weight=1)
-        ttk.Label(lists, text="未加入本區").grid(row=0, column=0, sticky="w")
+        ttk.Label(lists, text="未分區").grid(row=0, column=0, sticky="w")
         ttk.Label(lists, text="已加入本區").grid(row=0, column=2, sticky="w")
         self.left_list = self._member_list(lists, 0)
         self.right_list = self._member_list(lists, 2)
@@ -359,7 +359,7 @@ class SupportDesignSettingsDialog:
                 zone_id = self.assignments.get(key)
                 name = self.zones.get(zone_id, {}).get("name", "")
                 inside = self.current_zone is not None and zone_id == self.current_zone
-                if tree is self.right_list and not inside or tree is self.left_list and (inside or not member.eligible):
+                if tree is self.right_list and not inside or tree is self.left_list and (zone_id is not None or not member.eligible):
                     continue
                 if self.search_var.get().casefold() not in f"{member.label} {key} {name} {member.shared_group}".casefold():
                     continue
@@ -383,6 +383,10 @@ class SupportDesignSettingsDialog:
             return
         if not self.sync_fields():
             return
+        if zone_id is not None:
+            selected = {key for key in selected if self.assignments.get(key) is None}
+            if not selected:
+                return
         first = next(index for index, key in enumerate(order) if key in selected)
         following = [key for key in order[first + 1:] if key not in selected]
         preceding = [key for key in reversed(order[:first]) if key not in selected]

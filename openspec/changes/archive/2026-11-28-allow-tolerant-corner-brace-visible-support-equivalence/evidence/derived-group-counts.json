@@ -1,0 +1,14 @@
+{
+  "1e-10": {
+    "direct_alias_edges": 3559,
+    "representatives_with_aliases": 1302
+  },
+  "1e-09": {
+    "direct_alias_edges": 3727,
+    "representatives_with_aliases": 1348
+  },
+  "1e-08": {
+    "direct_alias_edges": 3727,
+    "representatives_with_aliases": 1348
+  }
+}

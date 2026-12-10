@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from typing import Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -133,6 +133,7 @@ FORMATTER_DESCRIPTION_CODES = frozenset(
         "BIM_JOIST_DETAIL_IGNORED",
         "BRACE_RIGID_TRANSLATION_UNRESOLVED",
         "CORNER_BRACE_BODY_UNRESOLVED",
+        "CORNER_BRACE_ADMISSION_STOPPED",
         "CORNER_BRACE_CONNECTION_INVALID",
         "CORNER_BRACE_RAIL_CANDIDATE_UNRESOLVED",
         "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
@@ -350,6 +351,7 @@ _PROBLEM_DISPLAY_TYPE_BY_CODE = {
         {
             "BRACE_BODY_WIDTH_TOO_SMALL",
             "CORNER_BRACE_BODY_UNRESOLVED",
+            "CORNER_BRACE_ADMISSION_STOPPED",
             "CORNER_BRACE_RAIL_CANDIDATE_UNRESOLVED",
             "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
             "CORNER_BRACE_CONNECTION_INVALID",
@@ -967,6 +969,7 @@ def _static_formatter(text: str):
 
 
 _PROBLEM_DESCRIPTION_FORMATTERS = {
+    "DOUBLE_WALER_RECOGNIZED": _static_formatter("已辨識為雙圍令，保留兩支獨立構件；共同配置資格仍須依目前工程資料確認。"),
     "AMBIGUOUS_BRACE_AXIS_WALER_CONNECTION": _static_formatter(
         "斜撐端點沿軸線延伸後同時符合多支圍令，無法唯一確認正式連接。"
     ),
@@ -983,6 +986,9 @@ _PROBLEM_DESCRIPTION_FORMATTERS = {
         "斜撐調整後無法確認兩端正式圍令或原始調整基準，未套用新的斜撐位置。"
     ),
     "CORNER_BRACE_BODY_UNRESOLVED": _format_corner_body_unresolved,
+    "CORNER_BRACE_ADMISSION_STOPPED": _static_formatter(
+        "角撐本體未通過前段准入；量測資料不可取得，請重新辨識或檢查來源。"
+    ),
     "CORNER_BRACE_CONNECTION_INVALID": _format_corner_connection_fallback,
     "CORNER_BRACE_RAIL_CANDIDATE_UNRESOLVED": _format_corner_rail_unresolved,
     "CORNER_BRACE_RELATIONSHIP_UNRESOLVED": _format_corner_relationship_unresolved,
@@ -1034,6 +1040,25 @@ def _project_problem_description(
     tolerances: GeometryTolerances | None = None,
 ) -> str:
     code = str(getattr(message, "code", ""))
+    if code == "CORNER_BRACE_ADMISSION_STOPPED" and result is not None:
+        from .corner_brace_admission_projection import (
+            format_corner_brace_admission_evidence,
+        )
+        from .corner_brace_body_disposition import corner_brace_blocking_admissions
+
+        handles = tuple(sorted({str(value) for value in message.source_handles}))
+        evidence = tuple(
+            item
+            for item in corner_brace_blocking_admissions(result)
+            # Handles restrict the existing display scope only. The typed,
+            # full-admission disposition above decides whether a fact blocks.
+            if tuple(sorted(item.source_handles)) == handles
+        )
+        if evidence:
+            return _with_location(
+                format_corner_brace_admission_evidence(evidence),
+                message,
+            )
     if code in PRESERVE_MESSAGE_CODES:
         return str(getattr(message, "message", ""))
     if result is not None and tolerances is not None:
@@ -1192,6 +1217,13 @@ def build_problem_records(
                 _problem_display_type(message),
             )
         )
+    from .waler_pair_projection import current_waler_pair_relationships
+    from .waler_pair_relationships import format_member_impact
+    for assessment in current_waler_pair_relationships(result):
+        for impact in assessment.review_impacts:
+            # Display impacts are not new canonical errors or saved messages.
+            records.append(ProblemRecord(impact.severity, impact.code, impact.affected_member,
+                format_member_impact(impact), 'waler', (), (impact.affected_member,), '圍令'))
     # Python's sort is stable, so messages at the same severity retain the
     # validation pipeline's original order.
     return tuple(
@@ -1273,11 +1305,33 @@ def build_review_items(
                 if member.split_subject is not None and set(record.source_handles).intersection(member.source_handles):
                     problems_by_member[member.id].append(record)
 
+    from .elevation_connection_assessment import assess_elevation_connection
+    from .member_elevations import elevation_identity
+
+    identity_counts = Counter(
+        (role, elevation_identity(role, member))
+        for member in members
+        for role in (_member_model_role(member),)
+        if elevation_identity(role, member) is not None
+    )
+    id_counts = Counter((_member_model_role(member), member.id) for member in members)
     items: list[ReviewItem] = []
     for member in members:
         role = _member_model_role(member)
-        from .member_elevations import elevation_identity
         problems = tuple(problems_by_member.get(member.id, ()))
+        identity = elevation_identity(role, member)
+        assessment = assess_elevation_connection(
+            role,
+            member,
+            result.walers,
+            result.elevation_context,
+            problems,
+            identity_unique=(
+                identity is not None
+                and identity_counts[(role, identity)] == 1
+                and id_counts[(role, member.id)] == 1
+            ),
+        )
         items.append(
             ReviewItem(
                 key=f"member:{role}:{member.id}",
@@ -1293,6 +1347,7 @@ def build_review_items(
                 highest_severity=_highest_problem_severity(problems),
                 split_subject=getattr(member, "split_subject", None),
                 corner_confirmation_subject=(elevation_identity(role, member) or "") if role == "corner_brace" else "",
+                elevation_connection_assessment=assessment,
             )
         )
 

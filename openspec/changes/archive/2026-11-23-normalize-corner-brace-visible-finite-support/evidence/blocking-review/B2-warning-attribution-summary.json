@@ -1,0 +1,27 @@
+{
+  "modes": {
+    "before": {
+      "raw_root_candidate_bodies": 441,
+      "raw_unique_selected_support_classes": 441,
+      "root_resolutions": {
+        "unique": 182,
+        "multiple": 259
+      },
+      "duplicate_corner_warnings": 164,
+      "same_source_unresolved_alternative_warnings": 164,
+      "remaining_diagnostics_if_only_remove_these": 290
+    },
+    "canonical": {
+      "raw_root_candidate_bodies": 441,
+      "raw_unique_selected_support_classes": 441,
+      "root_resolutions": {
+        "unique": 182,
+        "multiple": 259
+      },
+      "duplicate_corner_warnings": 165,
+      "same_source_unresolved_alternative_warnings": 165,
+      "remaining_diagnostics_if_only_remove_these": 290
+    }
+  },
+  "not_final_expected": "Counterfactual still uses old interval-count offset weighting and legacy generic consolidation. Final body count/order requires validated physical body selection under approved D3; no golden updated."
+}

@@ -1,0 +1,199 @@
+﻿{
+  "changeName": "select-complete-corner-brace-body-per-source-group",
+  "changeDir": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\select-complete-corner-brace-body-per-source-group",
+  "schemaName": "spec-driven",
+  "contextFiles": {
+    "proposal": [
+      "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\select-complete-corner-brace-body-per-source-group\\proposal.md"
+    ],
+    "specs": [
+      "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\select-complete-corner-brace-body-per-source-group\\specs\\dxf-corner-brace-body-group-selection\\spec.md",
+      "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\select-complete-corner-brace-body-per-source-group\\specs\\dxf-corner-brace-canonical-finite-support-core\\spec.md",
+      "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\select-complete-corner-brace-body-per-source-group\\specs\\dxf-corner-brace-end-plate-ownership\\spec.md",
+      "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\select-complete-corner-brace-body-per-source-group\\specs\\dxf-corner-brace-occluded-rail-recognition\\spec.md",
+      "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\select-complete-corner-brace-body-per-source-group\\specs\\dxf-corner-brace-visible-finite-support\\spec.md"
+    ],
+    "design": [
+      "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\select-complete-corner-brace-body-per-source-group\\design.md"
+    ],
+    "tasks": [
+      "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\select-complete-corner-brace-body-per-source-group\\tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 30,
+    "complete": 30,
+    "remaining": 0
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "1.1 對應 G5／D5，在 change evidence 保存 git revision、dirty workspace 相關 source／tests／assets／references SHA256、Python／OS／Tk 環境與執行命令；驗證可區分 HEAD 與實際 workspace，且受保護資料未變。",
+      "done": true
+    },
+    {
+      "id": "2",
+      "description": "1.2 對應 G5／Design「驗收基線」，以未接新流程的 current code 保存四份樣本完整 baseline、Y05 602 reference 對照及 18B0 ledger；驗證原 formal 60／74／52／65、Body 602／227／156／74，不使用 509 fixture 覆寫 B1。同 snapshot 隔離 counterfactual 須在 production 接線前保存預期新增 16 支的 Body／physical supports／有限區間／來源／分數／width／midline／finite identities／Ownership 逐筆 mapping、診斷處置與 ordered diff，並保存 602 evidence、原 60 formal、B1 H1 8／8 對照；只跑原 baseline 不算此項完成。",
+      "done": true
+    },
+    {
+      "id": "3",
+      "description": "1.3 對應 G1–G5 與四個 delta capabilities，建立 requirement／scenario → module／focused test／acceptance ledger mapping；明確限定 admission → G2 proposed winner → 全來源 active Ownership → 關係重驗／正式發布、未證明維持原路徑且不新增 blocker，以及歷史 tolerant 核准與本次已核准 B2 政策的適用範圍。production 接線前須完成 1.2 預期 physical mapping／diagnostic ordering 的技術核對，缺證不標完成、不猜配或默改預期；既有政策內核對不另增使用者核准步驟，政策外差異才回報。",
+      "done": true
+    },
+    {
+      "id": "4",
+      "description": "2.1 對應 G1／D1，在 DXF pure helper 建立 operation-local unit／membership／未歸屬來源證據，引用原 root／bundle／Body identity；以單本體、跨 root／role／usage／elevation／authority／activity 測例驗證不跨界、不產生 persistent owner。",
+      "done": true
+    },
+    {
+      "id": "5",
+      "description": "2.2 對應 G1／D1，實作多可分離本體區的保守證明與 whole-root tracks／Bodies 跨區否決；驗證 Y29／Y1A 多本體 INSERT 分組、局部支持映射回原 geometry，以及 16A269 中間四來源仍保留且不被標成端板。",
+      "done": true
+    },
+    {
+      "id": "6",
+      "description": "2.3 對應 G1／D1，實作 principal-support 單主體 witness 與 admitted family 對應；驗證 16 個 Y05 H350 roots 依泛用有限支持事實取得單位、18B0 N05／N15／N20 同屬一主體，不使用 handle／linetype 名單。",
+      "done": true
+    },
+    {
+      "id": "7",
+      "description": "2.4 對應 G1／D1，加入 gap、未歸屬獨立 Body、局部零 Body 但 whole-root 有 Body、一側 visible 合格及未知 scope 對照；驗證 Y05 第一層 14 組、Y29 散線及 400 mm gap 不被錯拆，無證明維持原路徑。",
+      "done": true
+    },
+    {
+      "id": "8",
+      "description": "2.5 對應 G1／G5，在分組 focused tests 覆蓋 entity permutation、反向、nested transform、exact／covered duplicates 與多角度本體；驗證 unit membership 幾何等價、原 supports／tracks／pairs／Bodies 全 ledger 不變後才進 Stage C。",
+      "done": true
+    },
+    {
+      "id": "9",
+      "description": "3.1 對應 G2／D2，在 pure helper 重用唯一 finite relationship span 與 selected physical intervals 計算兩側 union 總長及共同覆蓋；驗證 overlap 只算一次、gap 不計、terminal 照計，Body geometry／admission 不回寫。",
+      "done": true
+    },
+    {
+      "id": "10",
+      "description": "3.2 對應 G2／D2，實作相對全體最大值的兩層 <=1e-6 mm 比較及 unique／tie／no-admitted 處置；以邊界上下值、等號、近似鏈與 candidate permutations 驗證無 ID／順序 tiebreak，無 relationship winner 排名。",
+      "done": true
+    },
+    {
+      "id": "11",
+      "description": "3.3 對應 G2／D2，加入 18B0 與一完整本體對多短組合測例；驗證 N05 分數 2417／1208.5 勝出、width／midline 使用原選定值，不移除 12 mm 支持或改為理想 350 mm。",
+      "done": true
+    },
+    {
+      "id": "12",
+      "description": "3.4 對應 G2／G5，在尚未正式接線前驗證每個已證明單位至多一 winner、不同單位各自可選、無證明／單側未知仍走原路徑；focused tests 須證明 B1 合法 windows／pairs／Body 與 admission ledger 完整。",
+      "done": true
+    },
+    {
+      "id": "13",
+      "description": "4.1 對應 G3／D3、ownership「既有端板與工程資格保持相容」及 core R7，於 canonical activation 接入同 root 全部 active winners 與完整原 bundle supports；驗證 sources／continuations／contours 不截斷、不 production 雙算全落選 Ownership。",
+      "done": true
+    },
+    {
+      "id": "14",
+      "description": "4.2 對應 G3／D3，保留原 geometry／admission 全 ledger 與新處置，分開記錄 active assessment；以 18B0 核對 32 supports、376 contours、N05 19 cuts／26 outlines、原 width／midline 不變，狀態仍 unproved／ambiguous_terminal_contours 而非偽造 proved。",
+      "done": true
+    },
+    {
+      "id": "15",
+      "description": "4.3 對應 G3／D3，以兩斜向本體共用 finite plate／Strut、真共享支持、循環及不完整包含測例驗證原 Ownership blockers；選中 Body 失敗不得改選下一名，未證明 root 不得丟掉未知範圍只發布成功部分。",
+      "done": true
+    },
+    {
+      "id": "16",
+      "description": "4.4 對應 G2／G3 與 occluded「無唯一合法解」，重用選中 Body 同一份 admission 關係重驗並建立 formal；驗證零／多關係、超限 extension、高程／authority 仍擋，既有 end-plate／visible-admission focused tests 與新接線 tests 通過。",
+      "done": true
+    },
+    {
+      "id": "17",
+      "description": "5.1 對應 G4／D4，在 activation 的 stopped evidence／候選 producer 建立 proposed 與 final disposition；驗證只有唯一歸屬且最終成功單位的解釋可為非阻擋，admission false／stop reasons／raw provenance 原值保存。",
+      "done": true
+    },
+    {
+      "id": "18",
+      "description": "5.2 對應 G4／D4、visible R7 與 occluded 阻擋規則，讓 recognition／validation／canonical diagnostics 使用同一處置；測試同代碼的成功落選與真未解並存，驗證不解析文字、不事後 code／root／handle 清單刪訊息。",
+      "done": true
+    },
+    {
+      "id": "19",
+      "description": "5.3 對應 G4／D4，透過既有調查／debug 出口保留原停止事實、owner／handles、原 error payload 與 winner 對應；驗證 387 筆 Y05 停止紀錄可查、76 recognized 與 CornerBrace 正式錯誤 0 的規劃預期，其他角色錯誤與未證明／legacy blockers 保持。",
+      "done": true
+    },
+    {
+      "id": "20",
+      "description": "5.4 對應 G4／G5，驗證零 winner、同分、未歸屬獨立候選、active Ownership／relationship 失敗、人工／高程 blocker 全保留；確認 Preview／Review completion 不另算 winner，diagnostics focused tests 通過。",
+      "done": true
+    },
+    {
+      "id": "21",
+      "description": "6.1 對應 G5／D5，接好 importer 全 Body／admission／正式投影並保存 ordered diff；驗證 602 Body tuple 與全部 admission 事實原值保留，formal-first 收集順序 deterministic，顯示 CB ID／590 positions 的規劃差異逐筆可解釋。",
+      "done": true
+    },
+    {
+      "id": "22",
+      "description": "6.2 對應 G5／D5，驗證原 60 formal 的全部工程欄位、connections、Waler contact positions 不變，將實際新增 16 逐筆映射至支持／width／midline／finite identities，並與 Stage A 已落盤的預期 mapping／ordering 比較；只在 fresh-import 工程比對中分開顯示 ID，不用 ordinal mapping 人工 target，不以本階段事後證據冒充 Stage A 前置核對。",
+      "done": true
+    },
+    {
+      "id": "23",
+      "description": "6.3 對應 G5／D5，補 manual／template／selection／protected／pending／excluded／confirmation／高程與無唯一 target mapping 測例；驗證保存原值／authority、requires-review 阻擋、不降權自動採用。",
+      "done": true
+    },
+    {
+      "id": "24",
+      "description": "6.4 對應 G5／D5，在既有 runtime policy/context guard 與 Resume／Recovery 接點驗證 cached／disk Resume、同 fingerprint stale policy、排除還原及失敗 rollback；確保原交易原子性，無新 schema／persistent unit／alias／跨 operation cache。",
+      "done": true
+    },
+    {
+      "id": "25",
+      "description": "7.1 對應 G1–G5／Design「驗收基線」，對四份 current DXF 保存完整 before／after ledger；驗證 Y05 formal 76 且原 60／H1 8／8 不變、Y29 74、Y1A 52、Y05 第一層 65，Body 602／227／156／74 保留，legacy 未 promotion，所有新增差異具逐筆原因。",
+      "done": true
+    },
+    {
+      "id": "26",
+      "description": "7.2 對應 G2／G3／G5，執行 corner-brace recognition-evidence、canonical-core、visible-support-geometry、visible-body-admission、tolerant-support、review-compatibility、occluded-recognition、end-plate-ownership、canonical-diagnostics、module-boundaries 與本 change focused tests；驗證 finite-window exhaustive oracle、25 mm exact／上下 1 ULP、permutation／nested transform、原 hard gates 全部保持。",
+      "done": true
+    },
+    {
+      "id": "27",
+      "description": "7.3 對應 G5／Design「效能量測」，同環境重跑正常完整 wall time 與另列的階段 instrumentation；交付實際 grouping／score／Terminal／contour／anchoring／Ownership／diagnostics／provenance 成本與執行量，不能把重疊收益相加或外推候選數；證據不足保持 inconclusive，B1 舊限制不改。",
+      "done": true
+    },
+    {
+      "id": "28",
+      "description": "7.4 對應 G5／Design「風險」，先以標準 interpreter 驗證 Tcl/Tk 能建立並銷毀 root，再執行正式完整 repository suite；保存完整 output／總數／passed／failed／errors／skipped／時間與環境，逐失敗用原路徑隔離控制區分新回歸、既存非本 change、環境或核准 delta；不得 skip／mock GUI／降低 assertion 取綠。",
+      "done": true
+    },
+    {
+      "id": "29",
+      "description": "7.5 對應 G1–G5 與 Architecture Alignment，於實作證據成立後更新 DOMAIN／WORKFLOW／ARCHITECTURE 的選擇、active ownership、診斷及 operation owner 說明；驗證沒有改 Solver truth，DXF／golden／saved corpus／核准 reference 與無關檔案 hash 未變。",
+      "done": true
+    },
+    {
+      "id": "30",
+      "description": "7.6 對應全部 delta，完成 OpenSpec implementation verification、requirement／scenario mapping 與 `openspec validate select-complete-corner-brace-body-per-source-group --strict`；核對全部 tasks 與實際 log、未解問題／效能限制一致，交付 Verification Report 後停止，不自動 sync／archive。",
+      "done": true
+    }
+  ],
+  "state": "all_done",
+  "instruction": "All tasks are complete! This change is ready to be archived.\nConsider running tests and reviewing the changes before archiving.",
+  "context": "專案背景：\n這是一個地下開挖支撐與圍令最佳化的 Python 桌面應用程式，\n用於支撐配置、圍令配置、材料配置、DXF 幾何匯入與 Solver 最佳化。\n\n開發方式：\n- 一律遵守專案根目錄的 AGENTS.md。\n- 本專案是既有 brownfield application，不是 greenfield project。\n- 在提出結構性調整前，必須先閱讀相關現有程式碼。\n- 不進行與本次 change 無關的 cleanup、refactoring 或重新命名。\n- 不得因為發現既有 technical debt，就自動把它加入本次 change。\n- 未經使用者明確要求，不執行 Git state-changing operations。\n- 未經明確要求，不修改本次 change scope 之外的文件。\n- 若實作過程發現 Spec、Design 與現有程式存在矛盾，必須停止並回報，\n  不得自行修改需求以配合現有 code。\n\n長期專案文件：\n- docs/ARCHITECTURE.md\n  定義 layer responsibility、dependency direction、state ownership、\n  已接受的 architecture exception 與 technical debt。\n\n- docs/DOMAIN.md\n  定義正式工程概念、Engineering Hard Constraint、Solver Preference、\n  Temporary Solver Heuristic、Implementation Detail 與 known domain gaps。\n\n- docs/SOLVER.md\n  定義目前 Support Solver、Waler Solver、search、scoring、diagnostics、\n  tuning parameter 與已知 Solver limitations。\n\n- docs/WORKFLOW.md\n  定義 runtime state、commit / rollback、result lifecycle、\n  manual editing、dirty state、save/load 與 confirmed product gaps。\n\n長期文件與 OpenSpec 的關係：\n- 長期文件描述目前系統已成立的 long-term truth。\n- OpenSpec change 描述本次預計如何改變既有系統。\n- Change 的 Design 必須符合現有 Architecture，\n  除非該 change 明確提出 architecture change。\n- Change 完成並驗證後，只有當 long-term truth 確實改變時，\n  才更新對應的 ARCHITECTURE.md、DOMAIN.md、SOLVER.md 或 WORKFLOW.md。\n- 不得在 implementation 尚未完成前，就把長期文件寫成「新行為已經成立」。\n\nArchitecture Layers：\n- Presentation：\n  負責 UI、使用者互動與顯示。\n  不應自行推導工程規則或 Solver adjacency。\n\n- Application：\n  負責 use-case orchestration、\n  Project → Solver contract、\n  workflow coordination 與 transaction boundary。\n\n- Domain：\n  負責工程世界本身、正式工程概念與 pure engineering rules。\n  不依賴 GUI、檔案格式或 Solver implementation。\n\n- Algorithms：\n  負責 optimization、search、scoring 與 calculation core。\n  不應自行解讀 Project UI rows、files 或 Presentation state。\n\n- Infrastructure：\n  負責 persistence、DXF、Excel、CAD、filesystem 與 external adapters。\n\n工程規則分類：\n所有 requirement 或 design decision 應盡量區分：\n- Engineering Hard Constraint\n- Solver Preference\n- Temporary Solver Heuristic\n- Implementation Detail\n\n不得在沒有明確需求決策時，\n將 Solver Preference 或 Heuristic 升級成 Engineering Hard Constraint。\n\nSDD 原則：\n- Requirement 說明系統應做什麼。\n- Design 說明在現有 Architecture 中如何實現。\n- Tasks 說明實作順序與驗證方式。\n- Implementation 不得重新定義 Requirement。\n- Test 應驗證正式 Spec 與 Design contract，而不是只驗證目前 code behavior。\n- Accepted technical debt 不是自動待辦清單。\n",
+  "operationGuidance": [
+    "依 tasks.md 的 dependency order 實作。",
+    "每個 structural change 前先重新閱讀相關 current code。",
+    "不要提前實作尚未輪到的 future tasks。",
+    "不要在本 task 中順便處理 unrelated technical debt。",
+    "若 implementation 發現與已核准 Spec 或 Design 衝突，停止並回報。",
+    "不得自行修改 requirement 以配合目前 code。",
+    "優先保持既有 transaction、commit、rollback 與 committed-result semantics， 除非本 change 明確要修改它。",
+    "每完成一個 meaningful task group，先跑 focused tests。",
+    "focused tests 通過後，再進行下一個 task group。",
+    "不因測試失敗而直接大範圍重構；先定位 regression 原因。"
+  ],
+  "root": {
+    "path": "C:\\Users\\ChunAn\\support_distribution_uv",
+    "source": "nearest"
+  }
+}

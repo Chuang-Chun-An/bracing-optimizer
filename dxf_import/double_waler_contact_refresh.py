@@ -1,7 +1,11 @@
 """Rebuild derived double-Waler contact permissions from current Review facts."""
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .waler_pair_permission_context import WalerPairPermissionScope
 
 from .double_waler_contacts import resolve_double_waler_contact_permissions
 from .geometry import _line_segment_intersection_point
@@ -9,6 +13,7 @@ from .models import DXFImportResult, GeometryTolerances, ValidationMessage
 from .waler_contact_face import (
     MemberGeometryFacts, TerminalTopologyIssue, WalerEnvelopeFacts,
     build_member_terminal_evidence, build_planar_side_evidence, resolve_waler_contact_faces,
+    WalerContactOutcome, TerminalTopologyOutcome,
 )
 from .waler_identity import waler_reference_identity, waler_subject_identity
 
@@ -16,6 +21,50 @@ from .waler_identity import waler_reference_identity, waler_subject_identity
 def refresh_double_waler_contacts(
     result: DXFImportResult, tolerances: GeometryTolerances, *, reconnect: bool = False,
 ) -> DXFImportResult:
+    """Existing automatic path; explicit-setting staging uses the scoped port."""
+    return _derive_double_waler_contacts(result, tolerances, reconnect=reconnect).result
+
+
+@dataclass(frozen=True)
+class ConfiguredWalerContacts:
+    result: DXFImportResult
+    contact: WalerContactOutcome | None = None
+    topology: TerminalTopologyOutcome | None = None
+
+
+def _source_member_axis(member):
+    """Use the selected source line before any contact endpoint snapping.
+
+    Explicit manual geometry remains authoritative. A unique saved source
+    candidate is recognition evidence, not a previous paired layout line.
+    """
+    candidates = tuple(candidate for candidate in member.line_candidates
+                       if candidate.id == member.selected_candidate_id)
+    if member.selection_source == 'auto' and len(candidates) == 1:
+        return candidates[0].world_start, candidates[0].world_end
+    return member.world_start, member.world_end
+
+
+def derive_configured_double_waler_contacts(
+    result: DXFImportResult, tolerances: GeometryTolerances, scope: WalerPairPermissionScope,
+) -> ConfiguredWalerContacts:
+    """Private operation-local port; does not change durable auto exclusions."""
+    scope.require_current(result, tolerances)
+    return _derive_double_waler_contacts(result, tolerances, permission_scope=scope)
+
+
+def derive_source_double_waler_contacts(
+    result: DXFImportResult, tolerances: GeometryTolerances,
+) -> ConfiguredWalerContacts:
+    """Read current own-source evidence with all paired grants disabled."""
+    return _derive_double_waler_contacts(result, tolerances, source_only=True)
+
+
+def _derive_double_waler_contacts(
+    result: DXFImportResult, tolerances: GeometryTolerances, *, reconnect: bool = False,
+    permission_scope: WalerPairPermissionScope | None = None,
+    source_only: bool = False,
+) -> ConfiguredWalerContacts:
     """Revoke old paired authority before deriving new own-face permissions.
 
     Only proven source children are changed. Existing manual contact repairs
@@ -24,7 +73,14 @@ def refresh_double_waler_contacts(
     """
     doubles = tuple(waler for waler in result.walers if waler.double_waler is not None)
     if not doubles:
-        return result
+        return ConfiguredWalerContacts(result)
+    scoped_subjects = set()
+    if permission_scope is not None:
+        groups = {}
+        for member in doubles:
+            groups.setdefault(member.double_waler.assembly_key, []).append(member)
+        scoped_subjects = {waler_subject_identity(member) for members in groups.values()
+                           if permission_scope.allows(members) for member in members}
     by_id = {waler.id: waler for waler in result.walers}
     reviews = {review.waler_id: review for review in result.waler_contact_reviews}
     facts = []
@@ -36,7 +92,8 @@ def refresh_double_waler_contacts(
             review.adopted_backfill_mm != review.original_backfill_mm
             or review.adopted_waler_width_mm != review.original_waler_width_mm)
             and (waler.engineering_line_authority != "paired_face"
-                 or metadata.assembly_key not in result.double_waler_state.suppressed_assemblies))
+                 or (not source_only and metadata.assembly_key not in result.double_waler_state.suppressed_assemblies
+                     if permission_scope is None else waler_subject_identity(waler) in scoped_subjects)))
         physical = metadata is not None and waler.engineering_line_authority != "manual_repair" and not adopted
         facts.append(WalerEnvelopeFacts(
             waler_subject_identity(waler), waler.source_handles,
@@ -55,7 +112,7 @@ def refresh_double_waler_contacts(
             targets = tuple(by_id[identifier] for identifier in (member.from_waler, member.to_waler)
                             if identifier in by_id)
             members.append(MemberGeometryFacts(
-                role, member.source_handles, (member.world_start, member.world_end),
+                role, member.source_handles, _source_member_axis(member),
                 selected_waler_source_handles=(() if reconnect else tuple(
                     waler.source_handles for waler in targets if waler.split_subject is None)),
                 selected_waler_subjects=(() if reconnect else tuple(
@@ -103,7 +160,9 @@ def refresh_double_waler_contacts(
         eligible_relation=(None if result.elevation_context is None else lambda member, waler:
                            result.elevation_context.compatible(member.role, member, 'waler', waler)))
     contact = resolve_waler_contact_faces(facts, planar.evidence, tolerances)
-    contact = resolve_double_waler_contact_permissions(facts, topology, contact, result.double_waler_state, tolerances)
+    if not source_only:
+        contact = resolve_double_waler_contact_permissions(facts, topology, contact, result.double_waler_state, tolerances,
+                                                           permission_scope=permission_scope)
     resolved = {waler_reference_identity(item.source_handles, item.waler_subject): item
                 for item in contact.resolutions}
     updated = {}
@@ -152,6 +211,7 @@ def refresh_double_waler_contacts(
                                    baseline_contact_end=updated[review.waler_id].world_end)
                             if review.waler_id in updated and not updated[review.waler_id].has_formal_contact_face
                             else review for review in result.waler_contact_reviews)
-    return replace(result, walers=walers, waler_contact_reviews=contact_reviews,
+    refreshed = replace(result, walers=walers, waler_contact_reviews=contact_reviews,
                    struts=tuple(refresh_member("strut", member) for member in result.struts),
                    braces=tuple(refresh_member("brace", member) for member in result.braces), messages=messages)
+    return ConfiguredWalerContacts(refreshed, contact, topology)

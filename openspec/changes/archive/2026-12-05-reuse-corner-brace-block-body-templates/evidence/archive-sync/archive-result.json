@@ -1,0 +1,16 @@
+{
+  "archive": "openspec/changes/archive/2026-12-05-reuse-corner-brace-block-body-templates",
+  "schema": "spec-driven",
+  "tasks_complete": 29,
+  "artifacts_complete": 4,
+  "all_original_archive_payload_hashes_preserved": true,
+  "preserved_payload_files": 30,
+  "synced_main_hashes_unchanged_after_move": true,
+  "production_tests_assets_unchanged_by_archive": true,
+  "only_non_spec_original_change": "docs/DEVELOPMENT_HISTORY.md",
+  "history_status": "updated",
+  "active_change_absent": true,
+  "metadata_preserved": true,
+  "test_suite_not_rerun_for_document_only_archive": true,
+  "known_failures_and_performance_limitations_retained": true
+}

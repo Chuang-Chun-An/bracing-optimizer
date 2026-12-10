@@ -7,17 +7,18 @@ from __future__ import annotations
 
 from dataclasses import replace
 from collections import Counter
+from math import isfinite
 from typing import Iterable, Mapping
 
 from bracing_optimizer.domain.member_design import (
     BeamDesignSetting, MemberAssignment, MemberDesignSettings, MemberDesignZone,
     MemberForm, ZoneForms,
 )
-from .member_elevations import ROLE_COLLECTIONS, elevation_identity
+from .member_elevations import ROLE_COLLECTIONS, elevation_identity, member_group
 from .source_exclusion import canonical_source_identity
 
 
-INITIAL_DESIGN_POLICY = ('dxf_initial_design', 1, 0, 100)
+INITIAL_DESIGN_POLICY = ('dxf_initial_design', 2, 0, 100)
 SECONDARY_WALER_ELEVATION_MM = 100
 
 
@@ -65,21 +66,40 @@ def initialize_design_settings(
     members = []
     assigned = {(a.role, a.member_id) for a in settings.assignments}
     assigned.update(('beam', b.member_id) for b in settings.beam_settings)
-    identities = Counter((role, elevation_identity(role, member))
-        for role, collection in ROLE_COLLECTIONS.items() for member in getattr(result, collection))
-    for role, collection in ROLE_COLLECTIONS.items():
-        for member in getattr(result, collection):
-            key = elevation_identity(role, member)
-            roots = {canonical_source_identity(role, (handle,)) for handle in member.source_handles}
-            if key is None or not roots or not roots.issubset(eligible_sources) or (role, key) in assigned:
+    formal = tuple((role, member) for role, collection in ROLE_COLLECTIONS.items()
+                   for member in getattr(result, collection))
+    formal_keys = {(role, elevation_identity(role, member)) for role, member in formal}
+    # Catalogue entries are qualified source geometry, not formal adoption.
+    # Do not count the catalogue copy of a formal subject as another member;
+    # competing catalogue-only identities still fail the ordinary count gate.
+    sources = (*formal, *((role, member) for role, member in result.source_member_catalogue
+                         if role == 'waler' and (role, elevation_identity(role, member)) not in formal_keys))
+    identities = Counter((role, elevation_identity(role, member)) for role, member in sources)
+    excluded = frozenset(source.identity for source in result.excluded_sources)
+    for role, member in sources:
+        key = elevation_identity(role, member)
+        roots = {canonical_source_identity(role, (handle,)) for handle in member.source_handles}
+        if key is None or not roots or not roots.issubset(eligible_sources) or (role, key) in assigned:
+            continue
+        if identities[(role, key)] != 1:
+            continue
+        if getattr(member, 'selection_source', 'auto') != 'auto':
+            continue
+        if ((role, key) not in formal_keys
+                and (not member.recognition_method or member.start == member.end
+                     or not all(isfinite(value) for value in (*member.start, *member.end)))):
+            continue
+        if (role, key) not in formal_keys:
+            try:
+                member_group(result, role, member)
+            except ValueError:
                 continue
-            if identities[(role, key)] != 1:
+            if (canonical_source_identity(role, member.source_handles) in excluded
+                    or result.elevation_context.bound_owner_is_excluded(role, member, excluded)):
                 continue
-            if getattr(member, 'selection_source', 'auto') != 'auto':
-                continue
-            if result.elevation_context.reading(role, member).value_mm is None:
-                continue
-            members.append((role, key, member))
+        if result.elevation_context.reading(role, member).value_mm is None:
+            continue
+        members.append((role, key, member))
     if not members:
         return settings
     forms = list(settings.forms)

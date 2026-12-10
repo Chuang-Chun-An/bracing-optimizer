@@ -270,7 +270,7 @@ class DXFPreviewRoleVisibilityTests(unittest.TestCase):
         dialog._save_ui_state = Mock()
         dialog._invalidate_error_source_hit_index = Mock()
         dialog._refresh_pending_source_exclusion_controls = Mock()
-        dialog.review_workflow = SimpleNamespace(snapshot=object())
+        dialog.review_workflow = SimpleNamespace(snapshot=object(), candidate_point_store=CandidatePointStore(.01))
         dialog.selection_state = SelectionState(selected_component_id="W1")
         dialog.member_tree_iid_by_member_id = {"W1": "member:W1"}
         dialog.member_tree_selection = Mock()

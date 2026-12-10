@@ -1,0 +1,3052 @@
+[
+  {
+    "remaining_order_index": 105,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=3E26A6FCF113D5683C0EDC11E0C6BDD1D33C364E54023FF1DC2BCB8962F0AAFB；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "223C",
+        "223D",
+        "223E",
+        "223F",
+        "2240",
+        "2241",
+        "2242",
+        "2243",
+        "CA6",
+        "CA7",
+        "CA8",
+        "CA9",
+        "CAA",
+        "CAB",
+        "CB4",
+        "CB5",
+        "CB6",
+        "CB7",
+        "CB8",
+        "CB9",
+        "D8C",
+        "D8F",
+        "D90",
+        "D91",
+        "D92",
+        "D93",
+        "D94",
+        "D95",
+        "D96",
+        "D97",
+        "D98",
+        "D99",
+        "D9A",
+        "D9B",
+        "D9C",
+        "D9D",
+        "D9E",
+        "D9F",
+        "DA0",
+        "DA1",
+        "DA2",
+        "DA4",
+        "DA5",
+        "DA6",
+        "DA7",
+        "F08",
+        "F09",
+        "F0A",
+        "F0B",
+        "F0C",
+        "F0D",
+        "F0E",
+        "F0F",
+        "F16",
+        "F17",
+        "F18",
+        "F19",
+        "F1A",
+        "F1B",
+        "F22",
+        "F23",
+        "F24",
+        "F25",
+        "F26",
+        "F27"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=02D83F05F50F60D8BC0A78BFDE2546F2B66766EC98A30BCAA232E943F17A7196；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "223C",
+        "223D",
+        "223E",
+        "223F",
+        "2240",
+        "2241",
+        "2242",
+        "2243",
+        "CA6",
+        "CA7",
+        "CA8",
+        "CA9",
+        "CAA",
+        "CAB",
+        "CB4",
+        "CB5",
+        "CB6",
+        "CB7",
+        "CB8",
+        "CB9",
+        "D8C",
+        "D8F",
+        "D90",
+        "D91",
+        "D92",
+        "D93",
+        "D94",
+        "D95",
+        "D96",
+        "D97",
+        "D98",
+        "D99",
+        "D9A",
+        "D9B",
+        "D9C",
+        "D9D",
+        "D9E",
+        "D9F",
+        "DA0",
+        "DA1",
+        "DA2",
+        "DA4",
+        "DA5",
+        "DA6",
+        "DA7",
+        "F08",
+        "F09",
+        "F0A",
+        "F0B",
+        "F0C",
+        "F0D",
+        "F0E",
+        "F0F",
+        "F16",
+        "F17",
+        "F18",
+        "F19",
+        "F1A",
+        "F1B",
+        "F22",
+        "F23",
+        "F24",
+        "F25",
+        "F26",
+        "F27"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 106,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=6F944515D71CEB03C0D544D24025BE554FB6531DB743EF6C8C5351414ACDC60B；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "1068",
+        "106B",
+        "106C",
+        "106D",
+        "106E",
+        "106F",
+        "1070",
+        "1071",
+        "1072",
+        "1073",
+        "1074",
+        "1075",
+        "1076",
+        "1077",
+        "1078",
+        "1079",
+        "107A",
+        "107B",
+        "107C",
+        "107D",
+        "107E",
+        "1080",
+        "1081",
+        "1082",
+        "1083",
+        "120D",
+        "120E",
+        "120F",
+        "1210",
+        "1211",
+        "1212",
+        "1213",
+        "1214",
+        "121A",
+        "121B",
+        "121C",
+        "121D",
+        "121E",
+        "121F",
+        "1225",
+        "1226",
+        "1227",
+        "1228",
+        "1229",
+        "122A",
+        "2249",
+        "224A",
+        "224B",
+        "224C",
+        "224D",
+        "224E",
+        "224F",
+        "2250",
+        "FB2",
+        "FB3",
+        "FB4",
+        "FB5",
+        "FB6",
+        "FB7"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=96B3AFF8797ADFD4C27751B770D2F4AEF3AE55B224A3D42DBB4D330F7B6AC598；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "1068",
+        "106B",
+        "106C",
+        "106D",
+        "106E",
+        "106F",
+        "1070",
+        "1071",
+        "1072",
+        "1073",
+        "1074",
+        "1075",
+        "1076",
+        "1077",
+        "1078",
+        "1079",
+        "107A",
+        "107B",
+        "107C",
+        "107D",
+        "107E",
+        "1080",
+        "1081",
+        "1082",
+        "1083",
+        "120D",
+        "120E",
+        "120F",
+        "1210",
+        "1211",
+        "1212",
+        "1213",
+        "1214",
+        "121A",
+        "121B",
+        "121C",
+        "121D",
+        "121E",
+        "121F",
+        "1225",
+        "1226",
+        "1227",
+        "1228",
+        "1229",
+        "122A",
+        "2249",
+        "224A",
+        "224B",
+        "224C",
+        "224D",
+        "224E",
+        "224F",
+        "2250",
+        "FB2",
+        "FB3",
+        "FB4",
+        "FB5",
+        "FB6",
+        "FB7"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 107,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=B56A3D88BFD67E205B6CE5D86D89FB35813AA66F2C5195D72FBD33A87A505D8E；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "1635"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=ED92B1555AD52476D0F3E6E1B38FB27926A739D5400909E869B87D9662FC5443；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "1635"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 108,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=DFDE935437003BCE9F104268D85D701EA283D7703EB5B0C45DEE84D16EEAAA0A；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "1635"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=F89C2B8724B3DF5450DC5909170E3BD5AF7D5FB334C36CC5747ABC6B4DD57B27；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "1635"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 109,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=9B19345EC2724ED3E748464A37F6D607270D507880D50C967DF7E4B2BF9B0947；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C5"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=1E6FFAA61E94A60CEEDAFD4789F1B9C20F798FADDB8D60822BEB5A39AF7730B8；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C5"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 110,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=E2EA0C42DC2269D1A0F32B712626B0AB632332F8EE64817E89854409F7DC0B82；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C5"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=CE3796324B62D14149FAC7EF8D80492DB6765BA0930557A495CC8A78A9081C8D；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C5"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 111,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=20AF0D8FF944B35C838F7FECD5999C1C3E11F2EDA2BDCFF6079331C97DA464A7；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C6"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=977344989A355DFE74A729664199811774A9929735E999D64BE0F9FBF614F99C；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C6"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 112,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=B916979A9FC7DF8F7BFEE573CD0EDDCA0C9C4E6C1E7353E47DE1CB3602538BF3；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C6"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=B3A323C80B3CC2EC5BBFC68EA444DF183285533EEA68A226DD4F15031E8AF7A7；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C6"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 113,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=0DCE77C1FEF6E842418CB1E0455DA63E3829E0B43701AAC31A91583B1C858384；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C7"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=03A5AC7328D74B9755DA69381DDF7F46D79CC9536EE0866F75929367294874E0；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C7"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 114,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=8338D4AEF0E5F9A85FF857DC3D49369761E034B0F15B767FC993B59C49F43915；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C7"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=E88407B90633D88A0EB5507D1384F029526FC1FE1C489BF7BE4F1C3FCD7BB16D；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C7"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 115,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=224B09D4AA1157809F5035C7BC842F466A075D357E514476D81DC60C4A96C197；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C8"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=0C4C2844FAFB186CDE802B021353E3B4A540FB9A5B408DE49B5645A82EEE929A；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C8"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 116,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=C23FB170806C1F3F21C0A2F943EC9632E2C3DD23BF47615B93AA84F442C96577；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C8"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=18D3F5C2A218E99BFCA058BB07713D67602F97A56EB0BDFDBDCD08C68289E47F；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C8"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 117,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=A2EBE3826535D06FC036CC01DAD400A42870F4A934BC35A6A7C0B2DC852C8793；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C9"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=1D4C1EFEFBF56ABE598E1585ED942A7F262AB5AE9ABEA417AAD2EB6A861F5330；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C9"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 118,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=F7722BE14165DD6A9FE242CEA935EE8F5A82F4CD3C657A3992C178CEDC4001AF；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C9"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=7C2850623514AC8C134AC2141E7DD2ABFA1D5D1C44F60A4F4F79104023C1DDAF；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16C9"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 119,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=B7DD02746D48EFEA0349BA322A23884BCA9B0FDEFA9B1799FDAE4571F8FC0598；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CA"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=7BB63992FADEA911BD207749152F273EE28A45B1DAA475DEB27D89ADFC4AFEED；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CA"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 120,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=E8A53B7F49C16472F80ECFDDDF6571A9D479EF24DD82C3EFB818218281BE19D3；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CA"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=DB53BA15A2B6E15AA6F22BC3977121B54CF4193CAA3054F79375E00BC6897461；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CA"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 121,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=A019BA328620915120467615A577CAA5496E6C3083DED329809CEF98B411AED4；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CB"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=ACE1D313CAB2F8B0308BDD1A35F025A5F5ED0CD757AEFCC9677EFB0577690D87；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CB"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 122,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=C44D04A2CA46E3FEB3F8C994135BFCC707ECDD15E9E389F33DB55F5879B1F3F2；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CB"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=C46280BCF7EC671FB1EE31500FDD005D936605328578EB85B72D68872873E872；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CB"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 123,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=1B5D0777D8141F91CBC220C5969CE4F8A94FE29040F9BE3853A9D2626DA44B15；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CC"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=1AD81450CAF9AADD8344DADBF6218100EA4FBB614693ACF461731461D570AA4F；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CC"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 124,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=920F14FEF2D864DF3B8E1994ECA34C8390F003A3675CFC62E7F435E451E5E6A0；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CC"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=3AE1ADCCCCB2AD9E7802C389978D74E87C086025ACFEB56AAFD7EA16953B2D57；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CC"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 125,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=399C5D14D29FB6A91FC5A9F77593B6DD91C9127E3DC0518093CE3B74E11E3892；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CD"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=1720034D05413AB336355F3F76327AAA227D26E0133A44C9F58EAEB32C2F9166；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CD"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 126,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=DF0E1CB1D283C63974911D58D59B5B195DCBD4A3F7F2CB689D8BED983B912B61；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CD"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=C321098177C82BA7A3172AA48511D1FD674BDD153F25ECCD781A9A1E7551F73C；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CD"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 127,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=26D903424A26304C8EF276B884BB8825C8508FDC1B9104C83BBE8F94FC4EE6E9；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CE"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=3C4C144ABB47CAC0E3DAD4D9A4008873161EC08C02C76BDCD4818A9DEAB40FFF；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CE"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 128,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=B38FD32B208399CB6A6C1B5290493C0D27AC6FD7DD8057B9A8604B52DBF5108B；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CE"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=714B66E0AA45F352520A742B0B0841C4911CC005F4C9E7C0989B8224B671B572；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CE"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 129,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=14E5E80908BBD8E62D4B6003C5B5D955C678E78E875B3AAD2ABBE5586D765B4B；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CF"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=5EED05401673A87CD03AAF7EE713F7B36C3E55F6A55980D9B8B5E6ADE6ACE9BF；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CF"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 130,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=BE96ABEFAE62F1A15BDFA607E04C1F7365FA96ED830063F2EF061D3CBB08920E；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CF"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=F6E34CC11875C62FE58768AD309648BB05D6EFA4814697B98F30F1A6DCBEAE7A；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16CF"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 131,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=1C470E203EFC08A819F4B35363DC2CEDF8421F08753AAFDD8458B16304CB7ADC；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D0"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=9E69E3F09BC0D729117AE2F0367196838BA2EF2E1D83C7F066752D44FCDA590D；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D0"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 132,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=B2BD056A702B19CC288CBCA20DCD1ADA57BCC9BCC0D8F986E451EE705E382A31；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D0"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=C4EE3B59121FE7E0BDF9756292A9773B72B5F4E8F96CAB41F555038F3C1D614B；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D0"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 133,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=020803B3AAA252692FF43639F970E64FD6F880FEAF938B137C36BC3AA7351A6A；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D1"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=5EC1530B1C27404FDA1FB78100E10E7B78B4D487D275924D376C0D24CB32EE43；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D1"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 134,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=19D33213E513205C2FBEC78209B76FEA6C1EE474ACABFF1A53573F61756F2322；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D1"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=F8584502B4D6699789C5C527FA12E7FD6D2F9F383A6F5504F3137425849F4349；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D1"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 135,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=3FE4544338A49A4CC343805B4D5A55E7B5C9A3047361FAC2F086C1F84F652E58；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D2"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=0D1D4AA9003C2185A11AF3E61E0ADC5B138F380BC3373B72D81B8CB4D2D77869；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D2"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 136,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=B5DC99E88E35C56F756CF25FEC2B7080995C20BE06F24C8881387C9B60D60818；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D2"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=A08B241C5CA350E628D46540212CDD27A3D708FB7F323A9545BEA0AEDEF3E3F7；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D2"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 137,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=87F001994598B8CF996FB777CBB101B5F28D33C7A9B23AFF2CADF0C3806FF2A2；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D3"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=1EAB2511C3084FE2ED87B1076FE54E157A14BAA1B50AA1ADA60FD8EC26038BAF；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D3"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 138,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=D4BA763474F3A4A36531BCFB0E2F5162DDE5A1FB5FB8221748C5FFF4E747A0E1；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D3"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=500F3557F92214634ED2876C411A5A9224A90E2D092A6029CEFCB05C2AEB6FD5；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D3"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 139,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=7D66E07056C86C832C0DB929A27F15C3E29D505E400E4B4E8D97036494B45F89；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D4"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=234A4E2A0EA92ED55F2391EB671C85B553966E7AA9F719520D62E38C1DE72B8A；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D4"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 140,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=A9A86AED49AFFAAFEA61F5BA2BC12E7CC95A37DC097EE26B8E3F31E7D200B36D；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D4"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=28D3988267421889A3211405C98FA5DAABE2D34E280080CAFBA776F12B8367E1；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D4"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 141,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=0A9EB690DE78A30B490B2A944C5A3B1C2D232CC45B8BC439055722FCBA5C3D31；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D5"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=C81229611A1F40AF52EFD1E53F172439D3481085EA2B2BAC7624E64080401AC3；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D5"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 142,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=DC355D5CC5FA3CD2C468AFBF890D2DCA3076CB48297C3F13AC9BC56148A98B4E；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D5"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=F3FE418D48CDA85805C34831813060DB4E7A3E297FB6BE5619C4FF587B057459；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D5"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 143,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=B8CA8890A5DDF71F3CAA9D602598D7D363F88A9552F58CDD40006CCBD1DEA550；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D6"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=503850626C1106901A132205145D89637F7E7805BEFFB1BFEDF9A9BFE20C9B16；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D6"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 144,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=F85193CF0C318628E246EF94F4644B6BB72878BB2CBC3FB93356F8B459134D48；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D6"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=5DBADAA6B3C2B8F5F530788701C4C736DC3ECD84CE7AD24E6A273F88B27B92E5；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D6"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 145,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=32469DC052B8839847B67C8BB4DEC773DFC7BFEE9225C4768BF1A8E54EF09E15；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D7"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=7EDAA39BD45962242B371DAC97917D46081EFCF1334FC9BEF40173C4665633A8；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D7"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 146,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=5C3AC52FBA6A62A53FC35B6FE771723D5F6BD89FB2AE03196A43654FFB70DC8B；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D7"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=A4217861D57A2AE82AFB4725BE47783411AD79E6384F648C4C3C3FD7BD2D658F；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D7"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 147,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=4D1500D4BBDB6A77F2D460DB7B358A4408D34243A50E69BF443CE1A8683DB120；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D8"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=7BAA73A68B336B513D89E585752A5ABAC05BEF7DCC15DF384960A818AFC9FF2A；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D8"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 148,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=4F99D0C21F3C4AA475E3349DF62F97FBE4E1212870761531301415CBA9EAC15C；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D8"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=CC9D37436ACFB83FA44BB3BCAB5E0C23ED0C8A2443AC2A28C9D5DFDAA860F1DF；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D8"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 149,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=3D681AADCA8A2AF08C3EEA6E592048651FB053180F5EFBA7B2CCD61331274E15；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D9"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=8C5614BC7DD4B4566C7AF8C19A08C6B53B2562B4404A459A0CBB0F0534997A4A；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D9"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 150,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=A30EC6332EDB765A5FDD8B7BF5A56EE021392FA795D5E69275B125553D5BCFDC；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D9"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=D9D2ADBF3DB5A378F765EF78ACD353EE9D14C009E04CD3412504081C2DDEB299；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16D9"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 151,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=42999BF451DA8124A7E96A52060067AA1CA2862F69ACBBEF02BD214EC13C6AB6；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DA"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=5409835168773B26979AFE706A98878A07FD9C1A3002EE07B569B466115AE722；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DA"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 152,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=D05112B11ED1234FF5F3E3779FDC981507520233767A384FD831CF85C9C4414F；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DA"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=E41D8681F9D9E2B91E7CDDC6B4BEE0CD9E9700EFC836C276CF74CA336583172C；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DA"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 153,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=68F58459A88D699604CE4ADBACA8DA60588F426AD5F2127985A6230C28E711BA；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DB"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=20C80D887BA8BFC2FDE0A45DC39A013E954E4C5E30E629C7BFCE7D97182F35E2；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DB"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 154,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=BBB89B6BCCC3CF668F0592BE253B50BA46CE4854798EF1BE9382A88670B7F657；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DB"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=387B6026FF0E1A1940755FAAE98A8209AB94515B37920DC5C5D9EAD6AC3544D2；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DB"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 155,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=A54B7230278A5DF9736B20CA539EEF3C0D20B2DCE640C43CDAABF40ED4BB5932；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DC"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=D3E70CCE8254FE4EC7E397925E9652436D030AEB27D25210681D5B0903ED70BB；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DC"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 156,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=C24BEE37DF3ED9A254ABEA15B5584208FBE691402E08F19D13B4C4EB809C727D；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DC"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=DC000A7FB2C68EABAD85340734B8C3B63F78CEF78617A8EC85A8BCB4FC798D45；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DC"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 157,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=0CC93EA54761C645FA3ABE1C60870C28085AAF97E72C2FFAABF60DFDBC98579E；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DD"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=F15F7823727180950251F319647515CE614BAC5E22FE90F8F25A51720C83B87B；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DD"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 158,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=3074D748C2A63E582A7BF60F4D2BECB9CAC3DFD86D94061751503EC50D7DBB55；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DD"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=F71517C7E19BADB11EEC6AFCE2D0AEF4A5ACA6B1E018005B9B52A0AD3C1DFFAC；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DD"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 159,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=BC03C350AED66602F85218EDBF7410EF14CCEA72BAB47E0E7B7265D4CECB8547；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DE"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=3E99D8F8E9505AD0F88933875EE12006ED110451B2B1B8BEAD3E8F2698ADC120；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DE"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 160,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=C490FEC3BBF9AFDE77BAFAFA84A3E8C50BD69F9B43405C2A3B15A59E7CDFEB40；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DE"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=923AAADFFCCC72E9D1B1E6AE33AFE9BC78DDC7179FB61FEAE5D9241073C76BD7；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DE"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 161,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=9482823B1DF647C9B91DB6B8B88F1D1F36B97AD9ED09AA203663F8DD9D32DD36；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DF"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=D11E99FD70A84F1E302901B590BEB56809D3E6F5E80170146C5DB8D9C5686A6B；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DF"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 162,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=EDACC5E807A3FF3B19D8CDD2BB6D6C6C754C40BA41A0EC08E34548A7D31227CB；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DF"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=FB4B47DBD515044982E1D057274A3D3D95829B5F11257C0C4D9BAD279407FD05；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16DF"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 163,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=4C55657A0122B74BD2F6896093B67891DD4A8DA9AF1CAAEE587955A152A9D937；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E0"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=189336CF5AF83A79A89518A8313186A6F8685BCF3F776FCC717924C8FA3559CF；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E0"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 164,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=D0E4A827EE325E5815128028C0C9383FC61F7E8EA3C8D676BD76726990A8FC41；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E0"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=8658429E76000178965BDA12FF8E766603DBC3983A800E11C76258A1ED1303C5；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E0"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 165,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=AC9761B7F2E33030939964A39FC85D3398C0108937BE88BA6E86361D6B8F7B80；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E1"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=7A2CAC0AFA64E0CF6B878B134B770CC7A85311B751D07BAAE6A57A6C8B8CD585；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E1"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 166,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=F4A748E50F002256745B894BFB0D49659B446E1862C9338F25E044FB4DE3EE1C；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E1"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=DCFA3F9F83417474E06BFCFD27E35811EA9C130DDEC73B5B7F3427B91E8E5A03；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E1"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 167,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=24F266EF5241D592AF3033106E9CBD4DD5208ECB643E6F9620F7FD0917CE2B65；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E2"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=60848864F7FA0DF8ABE5EACFD92104761900C518694366A1F017ECD72C4D10FC；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E2"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 168,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=3105AC640163DDC2A1813FDEC987CA7E4ACE1A349DCF2AD988D657709233A6CD；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E2"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=A22B45900D931F95542532407DC7870209E08E01B709B12475C44D3CF6681FA0；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E2"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 169,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=55312972849EB19F6D2B1E4D17464A56274F753404A8B7E0579199CB7931768A；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E3"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=909BFB689887798AE56ACAD459DE219729B717B0B5D7A39B777A5D9B99A11FEF；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E3"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 170,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=9572E318479578B73035883B737DF9AEFB5648B05E3F3B12DB2C7E910260EF35；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E3"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=A351C018A643C116C2D80A481BFFD875BC776C69894D22B6098A142D854256A5；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E3"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 171,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=0BBB5F830F2E14C339E7482A4B5642728AED740175A458397B5C8F9EEE94234E；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E4"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=61434F0689B992A5684C47395A30E2B688CAEBC430DEC6C1F9172159808B5897；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E4"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 172,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=82CB23E1D1327CC1A2045A33A35D82A1320C7D7B813A30AFD34242E1F41F9A7D；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E4"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=FCD3442EDA502D9FEC51B5CD8315A2F0E420A1670C25F3954B1AF2A5A8CCD575；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E4"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 173,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=AE97473BA313E5B054F7608297B022800F41CEC8F83E1D03BA57AC5E1A25624F；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E5"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=198DC41617EECCBBDA1A28797F702C0EF7490882E6E186F617C7C9D6E50608C2；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E5"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 174,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=D0B32F27B4AE68E1502B7DDC436872AA03CEE30EAB373CCF365D3B08164F7C4B；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E5"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=63532375934D9AAAF18B045403F2A25B0B9A47441516E80CE8320E045F0BD450；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E5"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 175,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=05E9E165735895DD48F38E70F067678CADEC537DB209E9AC97E79CAED2062CD4；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E6"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=0D729E786538C79CE9BBBA1D303A9E7094009AE38A73F7B9FE50E6C17249E689；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E6"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 176,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=0BF783609F1D728107F23142B65BA70252EA70B28160232B546B8A225FD455E1；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E6"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=C6A785A1DFC55A0DD42E5F5E9A6F22D42EB831CD84B7C8AE0FF107FF1C8BE121；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E6"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 177,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=945A2B232FA2F9FF5ABC1D04AE9E68C33560F847A95A9C01340DE6D2DD336011；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E7"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=126ADF49FC16F53A3011ACB51E0BFC837C43450C655D4EFE644BADCF5C928DA9；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E7"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 178,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=E6EDDABAA5E19B34F5ECA0C45244E72E63617832389AF425942BB694716FFFC2；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E7"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=F969CF94F82B127B301838D46CFB62B2528006E2FA491D6BA15C515EE0520842；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E7"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 179,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=1066151DE6DDD9497B275455208CD745157C55B76C81913A6B4D702F8515A402；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E8"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=CE63029F78950375E3FC64A1E38615C3D7D0FD186F3704C758B3A69251AA33C6；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E8"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 180,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=1D72F52355237391B7DC83AD216A07A462DF7FDFF112772D6CB7F9A7AA773D35；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E8"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=E404D3B068FB0FDEB7CB4C8CC593B443C294DE021BC0AB8B29C3BE70BD6DEA34；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E8"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 181,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=2452757670487A225FEBB83E331EF7EFEF8DFD582F51CBAB8B08BAB3AD135A8B；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E9"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=D3C6C59A1593944022AD1C17FDD0D25405607E641E0B37C7EF033FD1BD628F7B；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E9"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 182,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=7B7A7BE65062B7B3245ED71A282F7275B75939E5A88D85E8B565CD5726E20749；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E9"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=E5F1C6F3CA18B1D348B3DC05C00386FCC778A51391C99EFE7F5BBFB9278AB13A；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16E9"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 183,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=1A50DBF0BFB088B07DF6C286E5FAA150B834D6F944427E573BCE49A0F935C949；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EA"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=4A9658267471582178D5AA8279F4A067A51FAFF80E5A0AFBC84C2EDE429EDFDF；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EA"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 184,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=6CC56F5BB4B8C331A183186A63AFCCA5B7B57DB5EE376181F5BBB073582BC4A2；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EA"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=CBD35C5C9858557B3EAD71DAAB4AFD75A0F43882B881CE0BD990AD54E9A93ECA；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EA"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 185,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=6B8D621808A08E479562510B2D20DA2C4B373C8752850DC16A1A2878E31F5B1D；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EB"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=374F49A26AD92DB0916B2C8946D081C18F2FB94B8ABBB82990C32DB30D675E60；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EB"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 186,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=A42EF0A46DFAB330A8C3E14B6B99BA9C5C96DC4816A19A382D6935A4D52E65F2；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EB"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=B3103255442B80D1880699E57CCA152459D753087CCB1A2E520947D458BA6E0E；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EB"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 187,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=CE07B9B94B42544EE630EA79FB1B0D4E3CF48FCED8EE6E883D19092CBEB04193；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EC"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=584C270C906BE9E8382597C7A04AA18F087D57B61AB14BADB6B58855A0A96732；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EC"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 188,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=E775C161C5846A101E5C9653C8BD44FD41BE49E24B35857222339EF24A7A522B；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EC"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=BC9FBE62A88D5F69C9EF5C637BE67D8F48B25AE7610FEDD33928FA0D5E78D745；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EC"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 189,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=8BE16A71885129467679A1006FE05786F2DD9032E22D97092A33F7475AF82C91；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16ED"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=0299A54733C7179D27FAE442A4024709F5145CF5FF0DC366D73A7BCA6E1F5D9A；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16ED"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 190,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=E9857EB85C9C0ED14CF954ACAEFB00681DD28363F9699EBD9B761C39E4BB64D4；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16ED"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=F35878E41880EECC60CE3588A5412432D56D7732FC3F86937A51085657DEAD47；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16ED"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 191,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=1197F02C2A28ACD342AC8F25431A102C8A23D90AEFE4C86DAECBC19F11E3828F；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EE"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=4BDA899F77ED568614B2AB460F5AAB56A00FA746DF4079444925D3CF948796F0；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EE"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 192,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=8F6AB9A4782742E46D5A904423409E75B2FF4F98ED2D90A2C49721C918DEDF6D；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EE"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=853582AA5E1F1E341D86C76E37BCC5B59121A8E00676EA54849501497B61E78C；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EE"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 193,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=4514B4CE365D22F2786CE36C79638567A245A8515B66E4F9AC7CFA04538FD43B；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EF"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=1D111DB6E0DE10E092504E6396F65582FE043DB204AB50E3ADDB4BA3E8507D07；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EF"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 194,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=4CBE4402726F656DB726E2C8404B7B3AFCDA1EDAC19579F142B5298634775A92；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EF"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=FDDDA3B21E71EFC285E7F656BDAE2B35F5A532BA3CADA4841EC296B09C65B689；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16EF"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 195,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=129307D36E932FD42AA3AA0A6DFAE7DC6BE13C2013044B1FA6FD93791B1F5031；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F0"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=BE5C50E065BE760B039F8587991BD9423E7147300FC8BC1C2C1E242881C8D0DB；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F0"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 196,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=B0292FD2F846DE147830343EE047C4CBF8DC7F5B6648BA18B09197E24DAE6F38；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F0"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=D3E60C1D1A06EC8B6666094E3E6A850D3DD8DB5C402AFBB41B27A9316F8DAB1A；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F0"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 197,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=127548CD35D952B11FFB344C4E294EB9A3175CCC398B2044BBBCBD90B9DFB20E；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F1"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=088E11ECAD20A7DC850EEE7BE357FFE7B1CDBA230E5AF2E2F05A08960224D403；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F1"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 198,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=9311149F224C7310CFADE4610E1E68EAB7B813136721B043321452FB77B1A36A；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F1"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=502E563DB6B222514174A2631342034DCF965FAE0850AD3B62A6DE2688E3D736；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F1"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 199,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=39F82E85A79773D3D9757CEF2DDAD3235C11BDE42230080F82E0EF68DA3E76D3；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F2"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=212282030C547B8EEE3A777D35C0BB4E6DA60C38678A95F1017CF92CCB9AA750；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F2"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 200,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=6F3B0248CA37872F69A42E3BA1288458E13CAB21A50C82D0B8C7350228F5CB5E；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F2"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=F5A7EE9E0D4B68CD7AB7380B7BBBCEC94D562D4106EA7B41DBB6D1818E447553；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F2"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 201,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=EBBE0556D6A389D91749C16AC541A383B231384EC21F0700139D7F10E613F307；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F3"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=9853E94BD0D75337460C9C7121B952865D96113AF0A137DE4CBB7F931A16C3E3；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F3"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 202,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=F0F5551B3D8730DFE524EB338C94E472E98C7A29657C5EDB5799E0D30F6C070D；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F3"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=B3918E75E0C74BB66FBBDEF36A1F1BE6C765012556AF43CB405E41865480CF8F；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F3"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 203,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=BDC1A4C78925D8C74E1F1BB8F83BF80F2DE1DF23C004D954297A403899594521；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F4"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=2BCF32B67E750E402855656F196DF47315B53597BAF85E5B139258C11C5111EC；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F4"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 204,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=C028B840760C05FEFB7C5AD9BC00CFB05B80ABDB4757EC8B32ED441821AA1577；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F4"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=93620C62C44AECECE9646BF93808274CA415514A6D9764F2D074A3CA0A4C3B86；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F4"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 205,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=2A9E5CEB27489DFD60CE9EFB0302B61AAAE1D56349ECFAAA9DB189506BBC82F4；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F5"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=53E4A82DD4663287D39DEE42DADCA8D9D210AF02742C7D7E84EF03057CD5B17A；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F5"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 206,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=4E842F24EADEB3B47050FA53A073D22B393F7077047CDECD8ED52A2D04EE2F6F；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F5"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=D4CBD35DF09A0230288B35097B54A0BFDB19A0A4A2A84D9D500A616E4BC8C854；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F5"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 207,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=ACBA524E9DD5572F24753769BEE63C5DC20A6EA2DE5C5E53E81EE7B1AC7F98EC；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F6"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=15A378B42DD215FF91793E092D95EC681540B7DD4AD13B7043B8AF348F9DE91D；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F6"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 208,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=EEDC9D743E8EBCFAA4BF6D5E5A08922322472659E2BF5C87AB0543E716B9615C；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F6"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=67D524E4205D45E610F3CD0BFA7B029BFBBAB4890F2D16A77AB512D5B1B9EFFD；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F6"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 209,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=03B9D5FDCDEF3E9028CBD1D08B3FCA901819B2FCEC52C52D7B900BE018ABA39B；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F7"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=540B0C7834BB79F5DD2D7FB5E9EC6F916ED086279A24A03E189213298F6264B6；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F7"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 210,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=653289AFBD455D7B33B4961065AF3CC7167FFAFF5E5C4A8D4E538F7A4A88C217；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F7"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=E30EEEE9AA0CC6CB2589677C68123EA89789C7272C928030E4489E88316A9B4A；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F7"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 211,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=1880E392EFA58BBB5490C9C0209713721A5E34D4AB415784F24189ADFB7544B6；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F8"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=B60AEF7A7F3A3D1E9C1A6A1D6D01235BF9EDE9D2BCCEDD20CBE44C9C8C4BFE54；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F8"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 212,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=716E92BF8C541A8BF6A9AB73AC99D8470F816AF6C9164FB8504B15E842F97DF3；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F8"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=ECD61DF8CA4E735798FA3CD5269777C44550404BF8821011F314625695D56FD7；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F8"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 213,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=0356583741AC059E3A1196E7413B170CEFB7E3BB36293C27409C10CF36863108；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F9"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=A9EA437F92BADFE26B3CE5208ADA383645BE7125B6822250B3C1A67D59749759；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F9"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 214,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=A1F79D3856B1003E8EFEA5BCE67663845DDC4C771F305CB6C5B4592BF5456098；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F9"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=D52DA6F8DE233515A58201B6EF4F34AC31783D00AD1D2787B79770B02E189B8F；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16F9"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 215,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=602E7CA0231FD9869AF9E83F3E0E584237D891814D492D9AF0FE66E7CE632B2E；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16FA"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=4BF3878FE1966233AAC4BE4AC6DB66A95863E39DB2247D83DA592975DF40AFC3；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16FA"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 216,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=C047877E664E4AC42681B60A35EDDA9F0ED1C54DC6298B1CB21CE163F09751E2；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16FA"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=5D8E50587F4D033A1FD2BC392653EC61E94DA87DF4245E38C2ACA6A6B900DB49；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16FA"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 217,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=238BA5546874E0DE4953C6B3E845CDF850B5EF61376089ACB630CF71451C58AC；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16FB"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=3483BBD26D0D303EFD754994A57E463A992DD2E23B89F7F27F38B012FC11A02F；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16FB"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 218,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=D426B2D886DF6604C65C53A25B27724353027D7A4A1E40C22649B1FA8B9953C5；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16FB"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=DF1D4D67201ACF0FA426B96BFFCC32C54DE07F74D16DBFF2DDB18333F81D9D9F；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16FB"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 219,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=C377DC82681C2F662ECCEBE9C6889B9A2831DF4A2B0BD547B833C8CDF56BDD32；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16FC"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=51B139A06AF4EDF925CF58073EA6999E4FC5DBE12E2B6F8C308BA532C007CBEE；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16FC"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 220,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=DBC2B2A372628333EF96450D2188C8CF34D92E07953CC923A22723447C30B2D9；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16FC"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=A11A2AEAE6519759526D225CE6890D00EC1B3D22884D3D557F9D3146F810ED45；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16FC"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 221,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=E1263C7CE796E8DFF4A9A4152BB1FDCA0E62B63AD72F8B991AE232DD3DF793E1；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16FD"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=5F81553E4E9243A5FF1EFE52BF28010B2207CB170DFB8EAD56D18A30079365D9；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16FD"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 222,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=FC7A6B5894B9ADEFFF2F6EACA1FBE73AFECC26CFE33E44FEB1D89F0ACA16BBA4；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16FD"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=C66242E829EF951ED03BA3DA5FF938C4E70EC6B5B9F506BCA3092B0068D97597；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "16FD"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 223,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=6CD26C82137D2F19F856A52C2CA17C7CF6EB0649B28312D0FEC6191FCF5F9EBF；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "1F4A"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=10C4CFB616A0EBD3BB52EF4B3558F0B3F4EA307B8E2CA0095E0C16A836CAD0B5；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "1F4A"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 224,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=A5C4BC2D13FDA965FB9C14ED780CABB6721966314C587A662D8744B3ECA4CC30；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "1F4A"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=DDE11B3FD76530E1113A48694CBE57017D524C30861D981C20818205C4A52B99；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "1F4A"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 225,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=BD8ECE89B25C2D80990312E83F1C241ADDDCF83C881DBA8D3C9B41EA77AEA9BC；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "1F4B"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=4BEEE2BB46C9F25C05C94937CC27828EE4878F80A6971AC06D150AB0C9B76444；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "1F4B"
+      ],
+      "member_ids": []
+    }
+  },
+  {
+    "remaining_order_index": 226,
+    "before": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=D09197D3FE984B7C80D514B1904C7BD58D8EA03C7C7FB302AA811006478C403A；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "1F4B"
+      ],
+      "member_ids": []
+    },
+    "canonical": {
+      "severity": "error",
+      "code": "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+      "message": "角撐本體已辨識，但沒有唯一合法的有限 Waler／Strut 關係；body_signature=C2FF75E15C494D0CB962A84EE1294DE3C8CA870DEDC3EA19626017F6A2FB2092；assessment_count=0；hard_valid_count=0；reason=zero_hard_valid_relationships。",
+      "role": "corner_brace",
+      "source_handles": [
+        "1F4B"
+      ],
+      "member_ids": []
+    }
+  }
+]

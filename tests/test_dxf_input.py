@@ -39,6 +39,7 @@ from tests.sample_dxf_assets import (
     SAMPLE_DXF_PATHS,
     Y05_DXF_PATH,
     Y05_THIRD_FLOOR_DXF_PATH,
+    Y1A_DXF_PATH,
     Y29_DXF_PATH,
     Y29_FIRST_FLOOR_DXF_PATH,
 )
@@ -129,7 +130,8 @@ class DXFLayerPreselectionTests(unittest.TestCase):
                     inference.assert_not_called()
 
     def test_all_sample_templates_and_project_code_matches_skip_name_inference(self):
-        sources = (*SAMPLE_DXF_PATHS, "Y1A_新版.dxf", "Y29車站.dxf", "施工圖-Y05-rev2.dxf")
+        sources = (Y29_FIRST_FLOOR_DXF_PATH, Y1A_DXF_PATH, Y05_DXF_PATH,
+                   Y05_THIRD_FLOOR_DXF_PATH, "Y1A_新版.dxf", "施工圖-Y05-rev2.dxf")
         for source in sources:
             with self.subTest(source=source):
                 mapping = default_layer_mapping_for_file(source)
@@ -140,6 +142,9 @@ class DXFLayerPreselectionTests(unittest.TestCase):
                     self.assertEqual(DXFImportDialog._initial_layer_use("新增-托樑", {}, mapping), "忽略")
                     self.assertEqual(DXFImportDialog._initial_layer_use("新增圍令", {}, mapping), "忽略")
                     inference.assert_not_called()
+
+    def test_unlisted_y29_filename_does_not_borrow_current_first_floor_mapping(self):
+        self.assertEqual({}, default_layer_mapping_for_file("Y29車站.dxf"))
 
     def test_unknown_case_partial_saved_values_still_allow_name_inference(self):
         for mapping in (None, {}):
@@ -364,7 +369,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
         )
         self.assertEqual(
             default_layer_mapping_for_file("C:/drawings/Y29_TEST.DXF"),
-            expected_y29_defaults,
+            {},
         )
         self.assertEqual(
             default_layer_mapping_for_file("C:/drawings/Y29第一層.DXF"),
@@ -392,7 +397,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
         )
         self.assertEqual(
             default_layer_mapping_for_file("C:/drawings/Y29車站_修正版.dxf"),
-            expected_y29_defaults,
+            {},
         )
         self.assertEqual(
             default_layer_mapping_for_file("C:/drawings/施工圖-Y05-rev2.dxf"),
@@ -932,7 +937,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
         expected_uses = {
             "0": "忽略",
             "S-COLS": "中間柱",
-            "S-BEAM": "角撐",
+            "S-BEAM": "連續壁",
             "I-WALL": "忽略",
             "G-ANNO-SYMB": "忽略",
             "S-GRID": "輔助線",

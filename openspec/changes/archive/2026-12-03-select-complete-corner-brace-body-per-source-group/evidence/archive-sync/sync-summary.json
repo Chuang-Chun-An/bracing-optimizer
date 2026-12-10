@@ -1,0 +1,57 @@
+{
+  "capabilities": [
+    {
+      "main": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\specs\\dxf-corner-brace-body-group-selection\\spec.md",
+      "relative": "dxf-corner-brace-body-group-selection\\spec.md",
+      "before_sha256": null,
+      "operation": "ADDED",
+      "requirements": 5,
+      "scenarios": 18,
+      "unaffected_requirements_preserved": 0,
+      "after_sha256": "2c358a4d7bd0907b240991b9eb3e1b2142cf3bccac2a52db723b88c05e247413"
+    },
+    {
+      "main": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\specs\\dxf-corner-brace-canonical-finite-support-core\\spec.md",
+      "relative": "dxf-corner-brace-canonical-finite-support-core\\spec.md",
+      "before_sha256": "264c7cee31c13e347c47e9235f780e39961e50581cf7481c8c64e184bf8f8385",
+      "operation": "MODIFIED",
+      "requirements": 1,
+      "scenarios": 4,
+      "unaffected_requirements_preserved": 8,
+      "after_sha256": "329e95bdbddae9de05db251bbfbd1e751d6830f6ecc3098db8bd9be93198b1a7"
+    },
+    {
+      "main": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\specs\\dxf-corner-brace-end-plate-ownership\\spec.md",
+      "relative": "dxf-corner-brace-end-plate-ownership\\spec.md",
+      "before_sha256": "be886865a36ba6d44d5adef5d8cc514f5ccd301f1344c92a8c636d416838ebd4",
+      "operation": "MODIFIED",
+      "requirements": 4,
+      "scenarios": 36,
+      "unaffected_requirements_preserved": 7,
+      "after_sha256": "71897771a5ce88425feb53c58718a3a6a4250c35af4d296f43c09c905c2731ce"
+    },
+    {
+      "main": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\specs\\dxf-corner-brace-occluded-rail-recognition\\spec.md",
+      "relative": "dxf-corner-brace-occluded-rail-recognition\\spec.md",
+      "before_sha256": "b595fe54d9a3baa4b4df33490c11bf195bb88a2dd23277b884f685372f4abb2c",
+      "operation": "MODIFIED",
+      "requirements": 2,
+      "scenarios": 49,
+      "unaffected_requirements_preserved": 3,
+      "after_sha256": "f8f166a9406f1b91b91a151d3a39d4d29c806aee32af232cdff64e0869ad4a2e"
+    },
+    {
+      "main": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\specs\\dxf-corner-brace-visible-finite-support\\spec.md",
+      "relative": "dxf-corner-brace-visible-finite-support\\spec.md",
+      "before_sha256": "718d759907da25fb4cf61a1f70ee714a9da721584a72cec9491ea909bef7b5cc",
+      "operation": "MODIFIED",
+      "requirements": 1,
+      "scenarios": 7,
+      "unaffected_requirements_preserved": 9,
+      "after_sha256": "d904e7b443d545c53bf326d9f16e2c10acfd71c3816badbc817272a17ff5db12"
+    }
+  ],
+  "requirement_blocks_exact": true,
+  "old_scenarios_preserved": true,
+  "unaffected_requirements_preserved": true
+}

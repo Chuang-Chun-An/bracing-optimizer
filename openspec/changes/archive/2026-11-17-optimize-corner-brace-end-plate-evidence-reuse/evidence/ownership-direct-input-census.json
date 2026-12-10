@@ -1,0 +1,59 @@
+[
+  {
+    "binary64_unique_keys": 824,
+    "callers": {
+      "<genexpr>": 112766
+    },
+    "candidate_reference_equal": true,
+    "exact_repeats": 111942,
+    "ownership_reference_equal": true,
+    "previous_style_python_unique_keys": 824,
+    "root": "1941",
+    "stats": {
+      "all_float_tuple_inputs": 112766,
+      "calls": 112766,
+      "deep_immutable_float_returns": 112766,
+      "empty_returns": 102326,
+      "negative_zero_coordinates": 0
+    },
+    "wall_with_observer_seconds": 7.514161100029014
+  },
+  {
+    "binary64_unique_keys": 839,
+    "callers": {
+      "<genexpr>": 121468
+    },
+    "candidate_reference_equal": true,
+    "exact_repeats": 120629,
+    "ownership_reference_equal": true,
+    "previous_style_python_unique_keys": 839,
+    "root": "178D",
+    "stats": {
+      "all_float_tuple_inputs": 121468,
+      "calls": 121468,
+      "deep_immutable_float_returns": 121468,
+      "empty_returns": 110988,
+      "negative_zero_coordinates": 0
+    },
+    "wall_with_observer_seconds": 9.85860140004661
+  },
+  {
+    "binary64_unique_keys": 824,
+    "callers": {
+      "<genexpr>": 107874
+    },
+    "candidate_reference_equal": true,
+    "exact_repeats": 107050,
+    "ownership_reference_equal": true,
+    "previous_style_python_unique_keys": 824,
+    "root": "19D4",
+    "stats": {
+      "all_float_tuple_inputs": 107874,
+      "calls": 107874,
+      "deep_immutable_float_returns": 107874,
+      "empty_returns": 98235,
+      "negative_zero_coordinates": 0
+    },
+    "wall_with_observer_seconds": 8.727366800012533
+  }
+]

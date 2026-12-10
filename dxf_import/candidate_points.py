@@ -229,6 +229,48 @@ class CandidatePointStore:
         return tuple(self._component_points)
 
 
+def _corner_boundary_endpoint_uses(
+    member: Waler | Strut | Brace | AuxiliaryComponent,
+    source_geometry: Sequence[SourceGeometry],
+) -> tuple[tuple[tuple[Point, Point], ...], ...]:
+    """Keep source endpoint uses, not extra computational lines or junctions.
+
+    Only proper raw subintervals whose exact union is an existing boundary
+    choice participate. Selected rails, foreign sources and manual geometry
+    keep their existing rules. This projection grants no connection authority.
+    """
+    if (not isinstance(member, CornerBrace) or member.body_geometry_evidence is None
+            or member.selection_source != 'auto' or member.repair_provenance is not None):
+        return ()
+    from .corner_brace_visible_support import _exact_interval, _finite_input, _supports_for_lines
+
+    raw_by_line = defaultdict(set)
+    for geometry in source_geometry:
+        if geometry.role != 'corner_brace' or geometry.source_handle not in member.source_handles:
+            continue
+        segments = tuple(zip(geometry.points, geometry.points[1:]))
+        if geometry.closed and len(geometry.points) > 2:
+            segments += ((geometry.points[-1], geometry.points[0]),)
+        for line in segments:
+            if _finite_input(line):
+                key, lo, hi = _exact_interval(line)
+                raw_by_line[key].add((lo, hi, tuple(sorted(line))))
+    groups = []
+    for boundary in member.line_candidates:
+        line = (boundary.world_start, boundary.world_end)
+        if boundary.source != 'recognized_boundary' or not _finite_input(line):
+            continue
+        key, lo, hi = _exact_interval(line)
+        proper = tuple(sorted(raw for start, end, raw in raw_by_line.get(key, ())
+            if lo <= start < end <= hi and (start, end) != (lo, hi)))
+        if len(proper) < 2:
+            continue
+        supports = _supports_for_lines(proper)
+        if len(supports) == 1 and (supports[0].start, supports[0].end) == (lo, hi):
+            groups.append(proper)
+    return tuple(groups)
+
+
 class CandidatePointBuilder:
     """Build engineering-relevant endpoint choices from recognition evidence."""
 
@@ -442,7 +484,14 @@ class CandidatePointBuilder:
                         (score, point, geometry, valid_for, side_label)
                     )
         raw_options.sort(key=lambda item: (-item[0], item[1][0], item[1][1]))
+        boundary_endpoint_uses = _corner_boundary_endpoint_uses(member, self.source_geometry)
         for score, point, geometry, valid_for, side_label in raw_options:
+            for fragments in boundary_endpoint_uses:
+                starts = {line for line in fragments if _same_point(point, line[0], store.tolerance)}
+                ends = {line for line in fragments if _same_point(point, line[1], store.tolerance)}
+                if starts and ends and len(starts | ends) > 1:
+                    valid_for = ('start', 'end')
+                    break
             store.add(
                 point,
                 point_type="source_geometry_vertex",
@@ -919,7 +968,11 @@ def connect_components_to_walers(
                     recommended_end_point_id="",
                     selected_start_point_id="",
                     selected_end_point_id="",
-                    selection_source="unresolved",
+                    selection_source=(
+                        member.selection_source
+                        if member.selection_source in {"cad_manual", "manual_candidate_points"}
+                        else "unresolved"
+                    ),
                 )
             )
             if resolution.same_waler:
@@ -932,7 +985,11 @@ def connect_components_to_walers(
                         member.source_handles,
                     )
                 )
-            elif incomplete and not direct_ambiguity:
+            elif (
+                incomplete
+                and not direct_ambiguity
+                and member.id not in blocked_connection_members
+            ):
                 count = bool(resolution.start.waler_id) + bool(
                     resolution.end.waler_id
                 )
@@ -1688,6 +1745,21 @@ def rebuild_component_associations(
     world_result = apply_coordinate_system(result, CoordinateSystem())
     from .double_waler_contact_refresh import refresh_double_waler_contacts
     world_result = refresh_double_waler_contacts(world_result, tolerances)
+    return rebuild_component_associations_from_contacts(world_result, tolerances,
+        column_decisions=column_decisions, coordinate_system=coordinate_system)
+
+
+def rebuild_component_associations_from_contacts(
+    world_result: DXFImportResult, tolerances: GeometryTolerances, *,
+    column_decisions: Sequence[ColumnAssociationDecision] = (),
+    coordinate_system: CoordinateSystem = CoordinateSystem(),
+) -> DXFImportResult:
+    """Rebuild associations after the caller has resolved current WCS contacts.
+
+    The automatic wrapper refreshes legacy contacts first. Settings transactions
+    supply contacts from their exact configured-pair preparation instead.
+    This port neither derives nor broadens Waler contact permissions.
+    """
     from .support_pairing import rebuild_double_support_projection
     world_result = rebuild_double_support_projection(world_result, tolerances)
     (
@@ -1846,6 +1918,7 @@ def apply_candidate_point_selection(
     tolerances: GeometryTolerances | None = None,
     *,
     selection_source: str = "manual_candidate_points",
+    allow_current_blockers: bool = False,
 ) -> DXFImportResult:
     """Commit a pending pair, then rebuild connections and derived Solver rows."""
 
@@ -1865,7 +1938,7 @@ def apply_candidate_point_selection(
         elevation_context=result.elevation_context,
     )
     errors = [item for item in validations if item.severity in ERROR_SEVERITIES]
-    if errors:
+    if errors and not allow_current_blockers:
         raise DXFImportError(errors[0].message)
     start_point = candidate_point_by_id(target, start_point_id)
     end_point = candidate_point_by_id(target, end_point_id)
@@ -1948,6 +2021,16 @@ def apply_candidate_point_selection(
     columns = tuple(restore_world(member) for member in result.columns)
     beams = tuple(restore_world(member) for member in result.beams)
     corner_braces = tuple(restore_world(member) for member in result.corner_braces)
+    elevation_blocked_members = frozenset(
+        member.id
+        for member in (*struts, *braces)
+        if any(
+            message.code == "ELEVATION_RELATION_REQUIRES_REVIEW"
+            and message.role == _member_model_role(member)
+            and tuple(sorted(message.source_handles)) == tuple(sorted(member.source_handles))
+            for message in result.messages
+        )
+    )
     connected_struts, connected_braces, connection_messages = (
         connect_components_to_walers(
             struts,
@@ -1956,6 +2039,7 @@ def apply_candidate_point_selection(
             tolerances,
             atomic_brace_connections=True,
             elevation_context=result.elevation_context,
+            blocked_connection_members=elevation_blocked_members,
         )
     )
     double_support_candidates = preserve_double_support_decisions(
@@ -2237,6 +2321,8 @@ def set_cad_engineering_line(
     world_start: Point,
     world_end: Point,
     tolerances: GeometryTolerances | None = None,
+    *,
+    allow_current_blockers: bool = False,
 ) -> DXFImportResult:
     """Compatibility API: add CAD endpoints and immediately commit both."""
 
@@ -2254,6 +2340,7 @@ def set_cad_engineering_line(
         end_id,
         tolerances,
         selection_source="cad_manual",
+        allow_current_blockers=allow_current_blockers,
     )
     legacy_line = EngineeringLineCandidate(
         "cad_manual_line",

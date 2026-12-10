@@ -8,6 +8,8 @@ from pathlib import Path
 import tempfile
 import tkinter as tk
 import unittest
+from tests.recognition_gui_helpers import recognize_and_wait, wait_for_recognition
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from bracing_optimizer.domain.member_design import (
@@ -62,6 +64,7 @@ class MemberDesignPreviewTests(unittest.TestCase):
         dialog = DXFImportDialog(self.root, path, initial_state=state, initial_world_result=cached,
             resume_review=True, support_design_enabled=True, support_design_version=2)
         self.root.update()
+        wait_for_recognition(dialog)
         self.assertFalse(self.errors)
         self.assert_annotations_disabled(dialog)
         self.addCleanup(self.cancel_callbacks, dialog)
@@ -180,6 +183,79 @@ class MemberDesignPreviewTests(unittest.TestCase):
         self.addCleanup(fixture.doCleanups)
         self.exercise(self.open_dialog(fixture.path, {'WALE': 'waler', 'SUPPORT': 'strut', 'BEAM': 'beam'}))
 
+    def assert_candidate_endpoint_picking(self, dialog, member_id):
+        workflow = dialog.review_workflow
+        self.assertIs(dialog.candidate_point_store, workflow.candidate_point_store)
+        self.assertIs(dialog.selection_controller.candidate_store, workflow.candidate_point_store)
+        dialog._select_member(member_id, refit=True, clear_problem=True)
+        self.root.update()
+        points = workflow.candidate_point_store.component_points(member_id)
+        self.assertTrue(points)
+        self.assertEqual(set(dialog.preview_scene.candidate_point_items), {point.id for point in points})
+        self.assertEqual({key for key, _ in dialog.canvas_candidate_hit_points}, {point.id for point in points})
+        before = workflow.world_result
+        revision = workflow.revision
+        for endpoint in ('start', 'end'):
+            dialog._begin_candidate_pick('pick_' + endpoint)
+            self.root.update()
+            current = getattr(dialog.selection_state, 'pending_' + endpoint + '_point_id')
+            eligible = [point for point in points if endpoint in point.valid_for]
+            self.assertTrue(eligible)
+            point = next((point for point in eligible if point.id != current), eligible[0])
+            item = dialog.preview_scene.candidate_point_items[point.id]
+            self.assertIn(dialog.canvas.itemcget(item, 'state'), ('', 'normal'))
+            self.assertEqual(dialog.canvas.itemcget(item, 'outline'), '#f9a825')
+            x, y = dialog._candidate_canvas_point(point)
+            # Y1A has nearby source/contact points. Use the normal zoom tool
+            # until this click identifies one point, as the UI requires.
+            for _ in range(20):
+                hits = dialog._preview_candidate_hits((x, y), dialog.canvas_candidate_hit_points)
+                if hits == (point.id,):
+                    break
+                dialog._on_canvas_mousewheel(SimpleNamespace(x=x, y=y, delta=120))
+                self.root.update()
+                x, y = dialog._candidate_canvas_point(point)
+            self.assertEqual(dialog._preview_candidate_hits((x, y), dialog.canvas_candidate_hit_points), (point.id,))
+            dialog._on_canvas_click(SimpleNamespace(x=x, y=y))
+            self.root.update()
+            self.assertEqual(getattr(dialog.selection_state, 'pending_' + endpoint + '_point_id'), point.id)
+            self.assertEqual(dialog.selection_state.selected_candidate_point_id, point.id)
+            self.assertEqual(dialog.selection_state.mode, 'idle')
+        self.assertIs(workflow.world_result, before)
+        self.assertEqual(workflow.revision, revision)
+        self.assertFalse(self.errors)
+
+    def recognize_fresh_dialog(self, path, roles):
+        dialog = DXFImportDialog(self.root, path,
+            support_design_enabled=True, support_design_version=2)
+        self.addCleanup(self.cancel_callbacks, dialog)
+        self.root.update()
+        old_store = dialog.candidate_point_store
+        self.assertEqual(old_store.component_ids(), ())
+        for layer, variable in dialog.layer_use_vars.items():
+            variable.set(dialog.ROLE_TO_USE[roles.get(layer, 'ignore')])
+        recognize_and_wait(dialog)
+        self.root.update()
+        self.assertIsNot(dialog.review_workflow.candidate_point_store, old_store)
+        return dialog
+
+    def test_first_v2_recognition_displays_candidates_and_picks_endpoints(self):
+        fixture = fixtures.DxfConstraintSourcePortTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        dialog = self.recognize_fresh_dialog(fixture.path, {'WALE': 'waler', 'SUPPORT': 'strut', 'BEAM': 'beam'})
+        self.assert_candidate_endpoint_picking(dialog, dialog.result.struts[0].id)
+
+    def test_design_commit_rebinds_candidates_for_endpoint_picking(self):
+        fixture = fixtures.DxfConstraintSourcePortTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        dialog = self.open_dialog(fixture.path, {'WALE': 'waler', 'SUPPORT': 'strut', 'BEAM': 'beam'})
+        old_store = dialog.candidate_point_store
+        self.commit(dialog, self.settings(dialog))
+        self.assertIsNot(dialog.review_workflow.candidate_point_store, old_store)
+        self.assert_candidate_endpoint_picking(dialog, dialog.result.walers[0].id)
+
     def test_full_scene_fits_geometry_once_and_zone_names_do_not_add_padding(self):
         fixture = fixtures.DxfConstraintSourcePortTests()
         fixture.setUp()
@@ -208,6 +284,14 @@ class MemberDesignPreviewTests(unittest.TestCase):
         for actual, expected in zip(dialog.preview_view_bounds, view):
             self.assertAlmostEqual(actual, expected, places=8)
         self.assertFalse(self.errors)
+
+    @unittest.skipUnless(Y1A_DXF_PATH.is_file(), 'Y1A DXF test asset unavailable')
+    def test_y1a_first_recognition_displays_candidates_and_picks_endpoints(self):
+        roles = {layer: DXFImportDialog.USE_TO_ROLE[label] for layer, label in Y1A_LAYER_MAPPING.items()}
+        dialog = self.recognize_fresh_dialog(Y1A_DXF_PATH, roles)
+        for members in (dialog.result.walers, dialog.result.struts, dialog.result.braces):
+            with self.subTest(member=members[0].id):
+                self.assert_candidate_endpoint_picking(dialog, members[0].id)
 
     @unittest.skipUnless(Y1A_DXF_PATH.is_file(), 'Y1A DXF test asset unavailable')
     def test_y1a_real_source_outlines_labels_hits_and_unset_values(self):

@@ -1,0 +1,49 @@
+{
+  "raw_full_suite": {
+    "returncode": 1,
+    "tests": 4355,
+    "passed": 4270,
+    "skipped": 51,
+    "failure_blocks": 30,
+    "error_blocks": 11,
+    "failed_cases": 23,
+    "error_cases": 11,
+    "seconds": 3041.135344399998,
+    "environment": {
+      "python": "C:\\Users\\ChunAn\\support_distribution_uv\\.venv\\Scripts\\python.exe",
+      "version": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+      "os": "Windows-11-10.0.26300-SP0",
+      "revision": "03df9a6bb3a0c48a5c7776c634d78e699e1acc91",
+      "tcl": "8.6.13",
+      "tk": "8.6.13",
+      "windowing": "win32",
+      "tk_root_created_updated_destroyed": true,
+      "environment": {
+        "TCL_LIBRARY": "C:\\Program Files\\Git\\mingw64\\lib\\tcl8.6",
+        "TK_LIBRARY": "C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tk8.6",
+        "SESSIONNAME": "Console"
+      },
+      "command": "python -m unittest discover -s tests -v",
+      "observer": "TextTestResult callbacks only; discovery/tests/assertions/GUI unchanged."
+    }
+  },
+  "raw_block_classes": {
+    "B": 38,
+    "D": 1,
+    "C": 2
+  },
+  "raw_case_classes": {
+    "B": 31,
+    "D": 1,
+    "C": 2
+  },
+  "outstanding_new_product_regressions": 0,
+  "remaining_current_cases": {
+    "B": 31,
+    "C": 2
+  },
+  "raw_suite_all_green": false,
+  "corrected_producer_fault_case_passed": true,
+  "w3_recorder_migration_complete_existing_semantic_failure_remains": true,
+  "controls_resource_boundary": "Initial missing control tmp/picture resources retained; three cases rerun after same resources supplied. One omitted-environment Jack trial skipped and is explicitly excluded from acceptance."
+}

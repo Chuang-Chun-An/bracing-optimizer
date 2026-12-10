@@ -1,0 +1,26 @@
+{
+  "event_count": 9,
+  "fixture_cache_evicted_between_same_result_checks": true,
+  "heavy_wall_run_executed": false,
+  "memo_dependency_guard_valid_before_after": [
+    true,
+    true
+  ],
+  "normal_driver_does_not_clear_cache": true,
+  "observed_phases": [
+    "contours",
+    "grouping",
+    "outlines",
+    "ownership_adapter",
+    "ownership_relations",
+    "ownership_resolution",
+    "ownership_total",
+    "ranking",
+    "terminal_cuts"
+  ],
+  "ownership_equal": true,
+  "phase_hook_count": 17,
+  "ranking_equal": true,
+  "small_fixture_only": true,
+  "unit_plan_equal": true
+}

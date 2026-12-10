@@ -1,0 +1,33 @@
+{
+  "modes": {
+    "before": {
+      "body_records": 277,
+      "unique_physical_support_classes": 277,
+      "classes_with_multiple_records": 0
+    },
+    "canonical": {
+      "body_records": 276,
+      "unique_physical_support_classes": 276,
+      "classes_with_multiple_records": 0
+    }
+  },
+  "changed_support_roots": [
+    "corner_brace:15A5",
+    "corner_brace:178D",
+    "corner_brace:181D",
+    "corner_brace:18AD",
+    "corner_brace:18AE",
+    "corner_brace:18AF",
+    "corner_brace:18B0",
+    "corner_brace:18B1",
+    "corner_brace:1941",
+    "corner_brace:19D1",
+    "corner_brace:19D2",
+    "corner_brace:19D3",
+    "corner_brace:19D4",
+    "corner_brace:19D5",
+    "corner_brace:19D6",
+    "corner_brace:19D7"
+  ],
+  "note": "Scope metadata not proven. Physical key uses exact union of selected original finite rail supports, not width or closeness. This is attribution only, not a new recognizer or golden."
+}

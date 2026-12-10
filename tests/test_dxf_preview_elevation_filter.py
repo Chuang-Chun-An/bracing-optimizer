@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 from bracing_optimizer.domain.member_elevation import MemberElevation
+from dxf_import.candidate_points import CandidatePointStore
 from dxf_import.preview_visibility import ElevationFilter, build_elevation_projection
 from dxf_import.models import Beam, Column, CoordinateSystem, SelectionState, SourceGeometry, SourceText, Strut, Waler
 from dxf_import.preview import RenderDirty, RenderScheduler
@@ -234,7 +235,7 @@ class ElevationPreviewTests(unittest.TestCase):
     def test_vanished_exact_and_unset_values_update_without_automatic_switch(self):
         dialog, _, _ = self.make_dialog()
         dialog._set_preview_elevation_filter(ElevationFilter("exact", -3500))
-        dialog.review_workflow = SimpleNamespace(snapshot=SimpleNamespace(
+        dialog.review_workflow = SimpleNamespace(candidate_point_store=CandidatePointStore(.01), snapshot=SimpleNamespace(
             elevation_values={("waler", "W1"): MemberElevation(-3700),
                               ("waler", "W2"): MemberElevation(-6000)}))
         dialog._refresh_pending_source_exclusion_controls = Mock()

@@ -1,0 +1,43 @@
+{
+  "asset": "y05-first",
+  "capture_recognition_seconds": 64.58293390000472,
+  "counts": {
+    "admission_evidence": 0,
+    "contact_positions": 0,
+    "corner_diagnostics": 32,
+    "formal_corner_braces": 65,
+    "ownership_debug": 78,
+    "relationship_assessments": 74,
+    "roots": 97,
+    "structured_bodies": 74
+  },
+  "counts_match": true,
+  "expected_counts": {
+    "formal_corner_braces": 65,
+    "structured_bodies": 74
+  },
+  "message_counts": {
+    "error:CORNER_BRACE_BODY_UNRESOLVED": 23,
+    "error:CORNER_BRACE_RELATIONSHIP_UNRESOLVED": 9,
+    "error:HATCH_WALER_BOUNDARY_INVALID": 1,
+    "error:WALER_CONTACT_FACE_UNRESOLVED": 2,
+    "error:WALER_LOOSE_SOURCE_AUTHORITY_UNRESOLVED": 2,
+    "error:WALER_LOOSE_UNPAIRED_SOURCE": 3,
+    "error:WALER_RECOGNITION_FAILED": 3,
+    "info:BIM_JOIST_DETAIL_IGNORED": 46,
+    "info:BRACE_AXIS_EXTENDED_TO_WALER": 28,
+    "info:WALER_LOOSE_WIDEST": 2
+  },
+  "review_item_status_counts": {
+    "recognized": 256,
+    "unresolved": 38
+  },
+  "route_counts": {
+    "canonical": 4,
+    "legacy": 93
+  },
+  "source_hash_preserved": true,
+  "source_path": "C:\\Users\\ChunAn\\support_distribution_uv\\assets\\sample_dxf\\670-CO-Y05-FW-圖紙 - 005 - Y05站 安全支撐系統 第一層支撐平面圖.dxf",
+  "source_sha256": "64ca4245c45cba4a86116cd50a7c83ca04ae80f5d55ea9d064b9e2cf78ca94c5",
+  "timing_limit": "Route-observed baseline capture; no before/after performance conclusion."
+}

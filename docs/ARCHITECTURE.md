@@ -178,6 +178,7 @@ DXF Models / Geometry
 ```
 
 - `dialog.py`：Tkinter Presentation。
+- `recognition_progress.py`：session-only immutable 階段事件與 optional observer；不依賴 Tk、result 或 persistence。`recognition_progress_view.py` 只提供繁體中文顯示投影。Dialog 管理辨識 worker、queue、run identity、操作守衛及 elapsed time；worker 獨占本輪 workflow 操作，terminal event 後主執行緒才同步正式 snapshot。`DXFReviewWorkflow` 的原 prepared-copy transaction 與 canonical state ownership 維持不變。
 - `preview.py`、`controllers.py`：顯示、selection 與 preview interaction。
 - `preview_pan.py`：純 Presentation 的拖曳手勢、coverage facts 與唯一 prepared scene；不保存正式模型、Tk widget 或歷史 scenes。`dialog.py` 協調原生圖元／hits 同步，`preview.py::RenderScheduler` 合併最新位置、正常重畫與收尾，正常 full renderer 仍是顯示資格的依據。
   固定視域的 idle selection／pending 顯示更新可保留 base coverage；完成 overlays、hits、登記及 live 資源檢查後，只採用已驗證的 selection guard 差異。prepared overlay inventory 不作目前 Canvas ownership 的依據。失效可撤銷重用資格，但 native replacement 前仍保留當前 culling mask，避免直接 visibility 投影露出預載圖元。
@@ -187,6 +188,10 @@ DXF Models / Geometry
   `joist_recognition.py` 是不依賴 Importer mutable state 的 BIM Joist pure service。
 - `candidate_points.py`、`support_pairing.py`：工程 review operations。
 - `source_exclusion.py`、`review_confirmation.py`：Review decision persistence。
+- `source_engineering_line_repair.py`：Waler／Strut／Brace 共用的 exact-source
+  create／update resolver、staged full rebuild 與 atomic commit boundary；不持有 Tk state。
+- `source_repair_diagnostics.py`：以 role＋exact source＋structured producer ownership
+  控制人工線可取代的舊辨識診斷，不依賴訊息文字、code 前綴或 display ID。
 - `corner_brace_repair.py`：STEP4 CornerBrace repair 的 pure WCS planning、reference eligibility、hard filtering 與 staged derived rebuild；automatic recognition 不依賴此模組。
 - `models.py`、`geometry.py`：DXF models 與幾何操作。
 - `waler_loose_line_recognition.py`：頂層圍令 LINE 的 immutable 政策、完整縱向配對、
@@ -234,6 +239,121 @@ relationship point／station，不修改來源軸。配對 confirmation 與 sour
 為原子範圍，兩個 Beam 仍各自具有可選取的 BM ID。
 
 Recognition core 不依賴 Dialog、Preview 或 Review Workflow。
+
+### CornerBrace scope-gated evidence 與 Review ownership
+
+`review_workflow.py` 擁有 authority／elevation context、一次 operation 的 handoff token
+與 staged transaction；`importer.py` 消費既有 scope decisions，僅 proved active auto-only
+root 進 canonical，protected／pending／excluded／unknown／不完整者維持原 legacy
+geometry 與 authority route。具有 structured provisional Body 的 canonical 與 legacy route
+共用同一個 admission policy；這不會把 protected／pending／excluded 提升為 auto-only。
+`corner_brace_visible_support.py`／`corner_brace_recognition.py`、recognition adapter
+與 private `corner_brace_tolerant_support.py` adapter 由同 scope 的 exact finite support
+或已證明的直接近似完整覆蓋代表，產生 immutable geometry、finite terminal／ownership、
+body／relationship structured evidence；automatic recognition 不反向依賴 repair 或 Workflow。
+原 ScopeDecision 不改寫；typed tolerant bundle 必須對當次 owner／context／fingerprint
+重驗，有限 carrier／cut 的 consumer witnesses 回查原 coverage，不授予新的 raw authority。
+無共同 owner 的 aggregate 不拆 leaf、不新增 joined owner。
+`corner_brace_repair.py`、`corner_brace_elevation.py`、source-exclusion 與 Review consumers
+讀取可核對的相同 structured evidence，不另立可編輯幾何 truth、猜配 target 或回灌 selection。
+
+CornerBrace recognition 是同一次 Importer operation 內的兩階段流程。第一階段建立每個 root
+自己的完整 raw source bundle 與 physical supports；一般完整路徑建立 RailTracks／provisional
+Bodies，合格圖塊則把本體搜尋延後至 activation。Waler／Strut
+已完成目前選定的 finite engineering lines 後，第二階段先列舉 0／1／many 關係並計算
+extension、slenderness 與 visible union。只有 admitted Bodies 進 Terminal／Contour／
+Ownership；stopped Bodies 的 raw lines 仍留在 source graph。Formalization 重用同一份
+admission relationship，不再執行另一套 gap／coverage winner 判定。
+
+在原 canonical scope 內，`corner_brace_body_selection.py` 只建立當次可證明的一支本體
+來源範圍；原 root、authority、高程及 raw provenance 不變。`corner_brace_body_ranking.py`
+依同一份 admission 的有限 span，先比較左右實際 visible unions 總長，再比較共同覆蓋。
+兩階段均對全單位最大值使用 `<=1e-6 mm` 分數精度；非等價同分保持未解。
+缺少分組證明維持原流程與原 blocker，不另加拒絕條件；完整 25 mm windows／pairs／
+Body／admission ledger 在完整路徑不因選擇而刪減。已證明各屬不同單位的完整 rails 組合保留為
+cross-unit evidence，不強塞入其中一個單位。
+
+完整路徑的 Activation 先適配完整 admitted ledger 的 finite pieces／terminal cuts，再讓同 root 的
+active winners 共同接受一次完整來源 Ownership。落選 Body 退出 host／competitor view，
+其原始線仍在 source graph；真正跨組歸屬衝突仍阻擋。`corner_brace_body_disposition.py`
+保存獨立 immutable 處置，前段 false admission 不改寫。只有最終 finite relationship、
+正式 connection、人工重播及高程重驗完成後，成功單位的唯一歸屬落選事實才為非阻擋。
+失敗時由原 structured payload 產生原 blocker，不按錯誤代碼、root 或 handles 刪訊息。
+這些資料不進既有 serializer；調查可使用獨立 debug projector，runtime policy guard
+使舊 cached result 重新辨識，不新增 persistence schema 或跨 operation cache。
+每個原 root 共用一份 frozen 來源索引摘要，讓 operation 結束後仍可查回 physical
+source、raw aliases、leaf／Block path 及原單位範圍；每個 Body 只另存原左右 selected
+source IDs。摘要不保存幾何副本或 live owner，且不參與決策 equality／hash 或授權。
+
+`corner_brace_support_audit.py` 在第一次 consumer 使用前，獨立完整檢核每 root 的實際
+raw membership、exact union／正 gap、直接代表／rank、atoms、styles、bits 與 lineage；
+不回呼投影 producer 重建。Operation-owned holder 只重用同一實際 immutable bundle 的
+結構事實，每次仍驗 active owner、fingerprint、context／scope／權限／高程／activity 與
+依賴；逐 Body 的 selected IDs、finite pieces、cuts／witnesses 仍驗。Close／abort 清除引用。
+
+`corner_brace_block_body_templates.py` 只在同 operation、同實際 document／definition 及
+完整有效內容內重用局部本體量測。DXF 具體型別的資格轉接留在 Importer；仍限頂層 LINE、
+XY 平移／Z 旋轉、正單位縮放且無 nested／array／clipping。既有單一本體模板能力保留，
+另外由模板專用純幾何清冊證明全部可靠本體組、未歸屬來源、跨組獨立性與量測界限，
+形成一份完整集合。此資格不依當地 admitted 數量，不回寫一般分組、排名或 Ownership。
+證明不足只拒絕新的省略資格，仍保留既有可用本體模板及完整後段；一般分組缺口未修復。
+
+後續實例須原子重綁全部組、自己的 raw／supports／完整 audit、leaf／path／有限區間及
+獨立性／誤差證據。合格集合經 `_CanonicalFiniteBodies` 保留當地 finite pieces、Terminal
+cuts／carrier witnesses、boundary ordering、來源選項與候選點，省略重型 graph／contour／
+outline anchoring／Ownership。它沒有虛構 assessment；diagnostics 明示未執行。
+`_CornerBraceTemplateGeometry` 不是完整 core，只有當次實際建立的 tracks／Bodies，
+須由自己的 live holder 與 registry 註冊，不偽造排名、舊 hypotheses 或 losers。
+
+每組仍驗當地唯一 Waler／Strut、visible union、extension、關係、人工與高程。完整適用後
+的當地或晚期連接失敗保留該組 Body／blocker，不完整重找、不改選或撤銷其他獨立組。
+集合採用前的正常 miss 整 root 沿目前辨識路徑處理一次，不混用部分新集合。真正來源、
+bits、依賴或集合證明失效則 abort staged，保護 live state；模板的來源資格每次重驗，
+不將含 live DXF 引用的 template geometry 納入 immutable root memo。原 body-only 模板
+完整後段的重試政策仍保留。Close／abort 釋放 registry／live proof；不進 serializer、
+不跨 operation，runtime policy guard 使舊衍生 cache 重驗。
+
+Canonical RailTrack 先以每條 source 的兩個 world endpoints 驗證最終方向框架，再對已證明合法的
+finite windows 做 maximality。舊流程已成立的合法 Track 維持原 identity；只有 first-endpoint
+maximal parent 因另一端點超界而無效時，才以 private、call-local 的 finite normal-envelope
+events 恢復其合法子視窗。邊界使用 binary64 直接比較：完整 endpoint spread `<=25.0 mm`
+合法，`>25.0 mm` 拒絕，不加 epsilon、rounding 或 quantization。此列舉不建立 persistent、
+cross-root 或 cross-operation state，也不改寫 pair／Body／Terminal／Ownership／Relationship 政策。
+
+Waler relationship 以 operation-local finite contact position 為辨識單位。Pure recognizer
+先按既有 role／usage／elevation／authority／activity scope、有限共線重疊與 supporting
+direction，將同一接觸位置的 current Waler lines 組成 immutable contributor group；再以
+selected physical supports 的 Waler 側有限端點選出唯一最近 position。等距的不同 positions
+或不同 Strut identities 保持多解。Formalization 重新讀取 current active members 並呼叫同一
+resolver；只接受相同 scope 與位置的結果，contributor A 被同位置 B 取代可通過，位置、scope
+或 Strut 關係改變則維持 unresolved。Single-contributor position 才能投影既有 exact Waler
+target；multi-contributor position 保留完整 runtime provenance，不任選代表 target。
+
+Admission／stop evidence 是 immutable、operation-local 的 structured truth，包含 Body、
+relationship source identities、有限交點、D、slenderness、extensions、左右 visible
+intervals／lengths、threshold 與 rejection reasons。Review 與 repair 只格式化這份 evidence；
+它不進 Project／Review／debug serializer，不新增 persistent 或 cross-operation cache。
+
+Physical target projection 與 raw provenance validity 是獨立責任；人工續接需兩者及明確
+relationship 唯一成立。`corner_brace_replay_trace.py` 可如實投影 protected source 的當次
+raw／atomic／leaf trace，不能因此授權 canonical。Private bundle、views、operation token、
+input dispositions、runtime policy/context guards 不進 Project／Review／debug serializer；
+cached-result runtime guard 不被持久化。Handoff／memo 只活在當次 call／root，finally 清空
+並失效，不建立 global／cross-root／cross-operation cache 或 alias registry。
+
+`corner_brace_projection_reuse.py` 僅重用同 root 已證明 immutable 的 exact derived geometry；
+typed binary64 keys 保留方向、argument order 與 signed zero，rational key 保留完整 numerator／
+denominator。Dependency 或輸入契約不符時執行原 predicate；body-specific provenance 仍驗，
+exceptions 不 cache。此為 implementation detail，不改 scope、union、seed、D3、selection、
+terminal 或 ownership 政策。Canonical diagnostic observer 只讀隔離副本；正式工程 diagnostics
+與 debug consolidation events 分離，僅省略無 consumer 的暫時 boundary output，不能刪工程證據。
+
+前次 exact-only 優化未證明普遍加速，Y29／Y1A 曾有 review 接受的短案例約1～2秒額外
+成本。本次直接近似支持的 Y05 第三層24筆 fresh-process ABBA／BAAB，完整 recognition
+median 由144.159降至131.612秒（12.547秒、8.70%），6／6組較快；此為固定輸入實測，
+不承諾其他圖檔固定加速。Observer成本另列，不與 seed reuse 歷史模型相加。詳見
+[Stage F report](../openspec/changes/allow-tolerant-corner-brace-visible-support-equivalence/stage-f-report.md)。
+Correctness、完整 provenance 與人工安全仍優先，未建立 persistent／cross-operation cache。
 
 DXF 圍令來源分組由 `layer_roles.py` 提供 pure 用途投影與查詢：`waler` 是
 第一層、`waler_secondary` 是第二層，兩者的工程角色仍是 `waler`。唯一持久
@@ -362,7 +482,9 @@ flowchart TD
 | DXF active projected result | `DXFReviewWorkflow.result` | Read-only snapshot |
 | DXF problems／ReviewItems | `DXFReviewWorkflow` | Treeview projection、目前選取項目 |
 | DXF confirmation／exclusion／manual replay | `DXFReviewWorkflow` | 操作狀態與 staged impact 顯示 |
+| DXF CAD 來源工程線 canonical decision | `DXFReviewWorkflow`／serialized Review state | Dialog 只持有單一 active target、request lease 與可丟棄 CAD draft；request／generation 不持久化 |
 | DXF 人工雙路配對定義、舊 auto decisions | `DXFReviewWorkflow` | `DoubleSupportSettingsDraft`；四欄已設定關係與 assessment 投影 |
+| DXF 圍令 manual／auto exclusion／來源待確認意圖 | `DXFReviewWorkflow.waler_pair_settings`／`waler_pending_settings` | 共用兩頁草稿、唯讀 source binding／occupancy／assessment；G 與 grant 均非持久 owner |
 | DXF coordinate origin | `DXFReviewWorkflow` | 座標設定視窗的 temporary draft |
 | Main preview selection | `SupportInputApp` Presentation projection | Stable `PreviewTargetKey`；不保存 artist identity |
 | Main preview surface／viewport／hover | committed `MainPreviewSurface` | 每個 surface 自有 viewport、home、toolbar history、callbacks 與 artists |
@@ -459,6 +581,14 @@ Support Solver 以 Zoning 為 use-case boundary。Single Waler Solver 以一根�
 `waler_group_contract`／`waler_connection_facts` 是 Application 的正式 row 組合驗證與關係投影 owner；`optimize_waler_pair` 包裝當前 immutable inputs，委派既有搜尋及 evaluator。Algorithms 的 `SharedWalerCandidateOptions` 只表示已評估的不可拆兩 plan，不讀 DXF／Project／GUI。`double_waler_results`／`double_waler_editing` 負責採用、歷史選用及 Editor 原子 staging；歷史只存 versioned 共同候選 link，正式 rows 仍是目前分組唯一 truth，沒有另存 station frame。
 
 DXF 設定兩頁籤共用既有 Workflow revision draft，一次提交。`double_waler_persistence` 與 `double_waler_recovery` 驗證巢狀 v1 source state，parent 與兩 child 都須一對一匹配；來源失配時保留原資料並要求確認，不用 parent 證據代替 child 幾何。Project schema 6 的限定空欄 adapter 在原 schema 3 adapter 之後、現行 hydration 之前執行；result format 維持 1。
+
+圍令人工設定由 `waler_pair_models` 保存 typed unordered source pairs，身分沿既有 handles／usage／root、child 或 split leaf subject，不用 W 編號或 G，也不新增 assembly／joined owner。`waler_pair_projection` 是目前雙端綁定與占用的唯一來源：完整綁定的失效意圖仍占兩支，任一端 unresolved／changed-content 不占用；完整衝突整區 quarantine、不挑 winner。工程 assessment 透過 `waler_pair_engineering` 使用既有 Application group／connection facts 與有效設計，不在 Presentation 複製工程規則。A／B 安全門檻與 C 可保存意圖分開，正式匯入／Solver gate 不變。
+
+`waler_pair_permission_context` 只提供 operation-local immutable proof；scoped contacts 在 private prepare 先撤舊 grant，再依 exact 原 assembly／兩 subjects／own evidence、目前關係／設定／fingerprint／result／revision／政策重驗。意圖、同 root 或舊 authority 字串不能授權第三支。`pair_settings_transaction` 隔離完整 mutable owner graph 及 importer 能力，兩頁最後重驗後一次 publish；`waler_pair_lifecycle` 在辨識／Review 重建／來源恢復沿同一流程撤權重算，association 消費已解析 contacts，避免 legacy refresh 復活舊權限。失敗不改 live owners 或 cache。
+
+`double_waler_persistence` 明確讀寫具名 `double_waler_settings` 與 `double_waler_settings_requires_review` format 1；Workflow 有／無 result、Pause／recovery 都接 owner，result 只攜 immutable 意圖 snapshot，debug serializer 不建立另一份設定。unknown／corrupt／conflict 保留整段 JSON，鎖圍令修改與 Complete，原 raw 不變時仍容許支撐／其他 Review 與 Save；serializer 不判 runtime 占用。Project schema 6／Review 2／result 1 維持，Completed Open／Save 不重建正式 rows／歷史，沿原 atomic save。新 reader 往返保證不延伸為舊程式安全編輯新 Review。
+
+`project_row_context`／`waler_group_projection` 共用正式轉換與工程面板的命名、保留名稱及 source→member／G mapping，G 只屬當前 snapshot。`waler_pair_view`／`waler_settings_page` 透過原 editor 呈現搜尋新增、origin 對應移除及按需詳細資訊；Tk／ttk 由 Dialog 注入。列表與面板只綁來源，詳細資訊使用同次 private preparation 的 staged result，短期 cache 綁完整 baseline／draft；套用不信 UI cache。支撐原新增、占用與下游效果契約維持。
 
 Main 在 Solver input snapshot 建立後立即向 Application `SolverOperationRegistry` 登記；Dialog 啟動 worker 時再建立 execution identity 與 read-only cancellation token。有效且非 no-op 的 CAD add／update 在正式 Project mutation 前使所有 open／running handles stale，並只對 running execution 發出合作式取消。Dialog completion 必須同時通過 registry disposition 與 Main 既有 mutation guard，才可採用 result、diagnostics、calculated time、Support candidate cache 或 Single Waler memory。registry 是 runtime-only lifecycle truth，不複製 `ProjectDataModel` 或 `ProjectResultModel`。
 

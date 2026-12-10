@@ -1079,6 +1079,15 @@ class WalerContactAdjustmentTests(unittest.TestCase):
             _result(), adjusted.to_debug_dict()
         )
         self.assertEqual(restored.walers[0].start, (0.0, 85.0))
+        self.assertEqual(
+            restored.waler_contact_reviews[0].adopted_waler_width_mm,
+            adjusted.waler_contact_reviews[0].adopted_waler_width_mm,
+        )
+        restored_again = restore_waler_contact_review_from_debug(
+            restored, adjusted.to_debug_dict()
+        )
+        self.assertEqual(restored_again.walers[0].start, (0.0, 85.0))
+        self.assertEqual(restored_again.struts[0], restored.struts[0])
 
     def test_vertical_and_diagonal_walers_translate_along_support_side(self):
         vertical = _waler("W1", (0.0, 0.0), (0.0, 1000.0))

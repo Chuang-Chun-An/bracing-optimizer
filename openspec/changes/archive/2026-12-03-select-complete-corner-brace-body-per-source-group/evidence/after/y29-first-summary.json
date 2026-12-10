@@ -1,0 +1,45 @@
+{
+  "asset": "y29-first",
+  "capture_recognition_seconds": 67.73280319999321,
+  "counts": {
+    "admission_evidence": 225,
+    "contact_positions": 73,
+    "corner_diagnostics": 191,
+    "formal_corner_braces": 74,
+    "ownership_debug": 42,
+    "relationship_assessments": 76,
+    "roots": 42,
+    "structured_bodies": 227
+  },
+  "counts_match": true,
+  "expected_counts": {
+    "formal_corner_braces": 74,
+    "structured_bodies": 227
+  },
+  "message_counts": {
+    "critical:MULTIPLE_MODELS_FROM_ONE_SOURCE": 35,
+    "error:BRACE_NOT_CONNECTED": 32,
+    "error:CORNER_BRACE_ADMISSION_STOPPED": 152,
+    "error:CORNER_BRACE_BODY_UNRESOLVED": 2,
+    "error:CORNER_BRACE_RELATIONSHIP_UNRESOLVED": 1,
+    "error:WALER_ENVELOPE_AMBIGUOUS": 1,
+    "info:TEXT_SKIPPED": 1,
+    "info:WALER_LOOSE_WIDEST": 3,
+    "info:WALER_TOPOLOGY_RECOVERED": 2,
+    "warning:BEAM_NOT_ASSOCIATED": 2,
+    "warning:CORNER_BRACE_CONNECTION_INVALID": 1,
+    "warning:DUPLICATED_COMPONENT": 2
+  },
+  "review_item_status_counts": {
+    "recognized": 203,
+    "unresolved": 3
+  },
+  "route_counts": {
+    "canonical": 40,
+    "legacy": 2
+  },
+  "source_hash_preserved": true,
+  "source_path": "C:\\Users\\ChunAn\\support_distribution_uv\\assets\\sample_dxf\\y29第一層.dxf",
+  "source_sha256": "1298b84c619a50ea55468754bd4d568c7112a08d52887975a33ea1c06d014e63",
+  "timing_limit": "Route-observed baseline capture; no before/after performance conclusion."
+}

@@ -23,12 +23,19 @@ class MemberDesignDialogTests(unittest.TestCase):
         self.settings = MemberDesignSettings(
             forms=(MemberForm('w', 'waler', 'RC'), MemberForm('s', 'strut', 'H400x350'), MemberForm('bm', 'beam')),
             zones=(MemberDesignZone('A', 'A', 0, ZoneForms(waler='w', strut='s')), MemberDesignZone('B', 'B')),
-            assignments=(MemberAssignment('strut', 'S1', 'A'), MemberAssignment('waler', 'S1', 'A')),
+            assignments=(MemberAssignment('strut', 'S1', 'A'), MemberAssignment('waler', 'S1', 'A'),
+                         MemberAssignment('strut', 'S4', 'B'), MemberAssignment('waler', 'W2', 'B'),
+                         MemberAssignment('brace', 'B2', 'B'), MemberAssignment('corner_brace', 'C2', 'B')),
             beam_settings=(BeamDesignSetting('AUX1', 'bm', 0),))
         members = (DesignDialogMember('strut:S1', 'S1', 'A', source_width=349, shared_group='G', member_id='S1'),
                    DesignDialogMember('strut:S2', 'S2', source_width=348.9, shared_group='G', member_id='S2'),
+                   DesignDialogMember('strut:S4', 'S4', 'B', member_id='S4'),
                    DesignDialogMember('waler:S1', 'S1', 'A', role='waler', member_id='S1'),
-                   DesignDialogMember('brace:B1', 'B1', role='brace', member_id='B1'))
+                   DesignDialogMember('waler:W2', 'W2', 'B', role='waler', member_id='W2'),
+                   DesignDialogMember('brace:B1', 'B1', role='brace', member_id='B1'),
+                   DesignDialogMember('brace:B2', 'B2', 'B', role='brace', member_id='B2'),
+                   DesignDialogMember('corner_brace:C1', 'C1', role='corner_brace', member_id='C1'),
+                   DesignDialogMember('corner_brace:C2', 'C2', 'B', role='corner_brace', member_id='C2'))
         context = DesignDialogContext(self.settings, members, {'strut': ('H400x350',), 'waler': ('RC',)}, '目前工程',
             beams=(DesignDialogBeam('AUX1', 'BM1', ('S1／A／0.000 m',)), DesignDialogBeam('AUX2', 'BM2')))
         self.submit = Mock(return_value=False)
@@ -69,6 +76,57 @@ class MemberDesignDialogTests(unittest.TestCase):
         self.assertFalse(editor.right_list.selection())
         self.assertEqual(editor.right_list.focus(), '')
         self.assertFalse(self.errors)
+
+    def test_other_zone_members_are_hidden_until_explicitly_unassigned(self):
+        editor = self.editor
+        for role_label, visible, hidden in (
+            ('支撐', 'strut:S2', 'strut:S4'),
+            ('圍令', None, 'waler:W2'),
+            ('斜撐', 'brace:B1', 'brace:B2'),
+            ('角撐', 'corner_brace:C1', 'corner_brace:C2'),
+        ):
+            with self.subTest(role=role_label):
+                editor.member_role_var.set(role_label)
+                editor._select_member_role()
+                self.assertEqual(editor.left_list.get_children(), (visible,) if visible else ())
+                self.assertNotIn(hidden, editor.left_list.get_children())
+                editor.search_var.set(hidden.rsplit(':', 1)[-1])
+                self.root.update()
+                self.assertEqual(editor.left_list.get_children(), ())
+                editor.search_var.set('')
+
+        editor.member_role_var.set('斜撐')
+        editor._select_member_role()
+        self.assertEqual(editor.left_list.get_children(), ('brace:B1',))
+        self.assertNotIn('brace:B2', editor.left_list.get_children())
+        editor.search_var.set('B2')
+        self.root.update()
+        self.assertEqual(editor.left_list.get_children(), ())
+        editor.search_var.set('')
+        editor._load_zone('B')
+        editor.right_list.selection_set('brace:B2')
+        editor.move_left()
+        self.assertNotIn('brace:B2', editor.assignments)
+        editor._load_zone('A')
+        self.assertIn('brace:B2', editor.left_list.get_children())
+        editor.left_list.selection_set('brace:B2')
+        editor.move_right()
+        self.assertEqual(editor.assignments['brace:B2'], 'A')
+        self.assertEqual(editor.assignments['waler:W2'], 'B')
+        self.submit.assert_not_called()
+
+    def test_stale_other_zone_selection_cannot_overwrite_assignment(self):
+        editor = self.editor
+        editor.members['strut:S3'] = DesignDialogMember(
+            'strut:S3', 'S3', shared_group='G', member_id='S3')
+        editor._refresh_members()
+        editor.left_list.selection_set(('strut:S2', 'strut:S3'))
+        editor.assignments['strut:S2'] = 'B'
+        editor.move_right()
+        self.assertEqual(editor.assignments['strut:S2'], 'B')
+        self.assertEqual(editor.assignments['strut:S3'], 'A')
+        self.assertEqual(editor.assignments['strut:S1'], 'A')
+        self.submit.assert_not_called()
 
     def test_height_and_beam_changes_cancel_together_and_precision_errors_remain_editable(self):
         editor = self.editor

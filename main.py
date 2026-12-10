@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Dict, Optional
-
+# 測試測試
 import tkinter as tk
 from tkinter import filedialog, font as tkfont, messagebox, scrolledtext, simpledialog, ttk
 
@@ -3835,6 +3835,7 @@ class SupportInputApp(EngineeringMemberEditing):
                         material_specs=self.material_specs,
                         restore_saved_layer_classification=True,
                         allow_pause=False,
+                        existing_project_rows=self._ensure_project_data().geometry_rows(),
                     ).show()
                 finally:
                     self.dxf_dialog_active = False
@@ -8428,6 +8429,7 @@ class SupportInputApp(EngineeringMemberEditing):
                 restore_saved_layer_classification=(True if resume_review else None),
                 resume_review=resume_review,
                 initial_world_result=initial_world_result,
+                existing_project_rows=self._ensure_project_data().geometry_rows(),
                 support_design_enabled=self._ensure_project_data().support_design_settings is not None,
                 support_design_version=2 if self._ensure_project_data().uses_member_design else 1,
                 reserved_form_ids=tuple(form.id for form in self._ensure_project_data().support_design_settings.forms)

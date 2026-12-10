@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 import copy
 import json
@@ -10,6 +11,8 @@ import math
 from pathlib import Path
 import re
 from typing import Any, Mapping, Sequence
+
+from .recognition_progress import ProgressReporter
 
 try:
     import ezdxf
@@ -44,6 +47,10 @@ from .geometry import (
 )
 from .layer_roles import WALER_USAGES, engineering_role
 from .elevation_context import ElevationContext
+from .corner_brace_scope import (
+    _CornerBraceLeafScope, _CornerBraceOperationScope, _CornerBraceScopeDecision,
+    _assess_corner_brace_scope,
+)
 from .corner_brace_end_plate_ownership import ownership_debug_summary
 from .models import (
     AuxiliaryComponent,
@@ -88,6 +95,87 @@ from .recognition import (
     _route_component_like_strut_block,
     _resolve_waler_contact_geometry,
 )
+
+
+def _corner_brace_template_coordinate(value: object) -> tuple | None:
+    """Convert only the supported DXF coordinate value at the DXF boundary."""
+    return tuple(float(v) for v in value) if type(value) is Vec3 else None
+
+
+def _corner_brace_template_line_leaves(definition: object) -> tuple | None:
+    """DXF type boundary only; this confers no scope or Body authority."""
+    if ezdxf is None:
+        return None
+    leaves = tuple(definition)
+    return leaves if leaves and all(type(leaf) is ezdxf.entities.Line for leaf in leaves) else None
+
+
+def _corner_brace_template_insert_definition(insert: object) -> tuple | None:
+    """Actual supported top-level DXF reference, never a name-only lookup."""
+    if ezdxf is None or type(insert) is not ezdxf.entities.Insert or insert.doc is None:
+        return None
+    document = insert.doc
+    if (document.entitydb.get(insert.dxf.handle) is not insert
+            or insert.dxf.owner != document.modelspace().block_record_handle
+            or insert.attribs or insert.mcount != 1 or insert.has_extension_dict
+            or insert.dxf.get('row_count',1) != 1 or insert.dxf.get('column_count',1) != 1
+            or tuple(float(insert.dxf.get(name,1.)) for name in ('xscale','yscale','zscale')) != (1.,1.,1.)
+            or tuple(insert.dxf.extrusion) != (0.,0.,1.)
+            or not all(math.isfinite(float(v)) for v in (*insert.dxf.insert,insert.dxf.rotation))
+            or float(insert.dxf.insert.z) != 0.):
+        return None
+    definition = document.blocks.get(insert.dxf.name)
+    return (document,definition) if definition is not None else None
+
+
+def _collect_corner_brace_admission_evidence(
+    candidates: Sequence[_Candidate],
+) -> tuple[Any, ...]:
+    """Collect distinct operation-local verdicts without persisting them."""
+
+    result: list[Any] = []
+    for candidate in candidates:
+        evidence = candidate.corner_brace_admission_evidence
+        if evidence is not None and evidence not in result:
+            result.append(evidence)
+    return tuple(result)
+
+
+def _collect_corner_brace_body_dispositions(
+    candidates: Sequence[_Candidate],
+) -> tuple[Any, ...]:
+    """Keep distinct full-fact dispositions from the same runtime stream."""
+
+    from .corner_brace_body_disposition import _CornerBraceBodyDisposition
+
+    result: list[_CornerBraceBodyDisposition] = []
+    for candidate in candidates:
+        disposition = getattr(candidate, "corner_brace_body_disposition", None)
+        if disposition is None:
+            continue
+        if not isinstance(disposition, _CornerBraceBodyDisposition):
+            raise AssertionError("CornerBrace candidate has an untyped Body disposition")
+        if disposition not in result:
+            result.append(disposition)
+    return tuple(result)
+
+
+def _collect_corner_brace_contact_positions(
+    candidates: Sequence[_Candidate],
+) -> tuple[tuple[str, Any], ...]:
+    """Project final Body/contact evidence into the current result only."""
+
+    rows: dict[str, Any] = {}
+    for candidate in candidates:
+        body = candidate.corner_brace_body_evidence
+        position = candidate.corner_brace_contact_position_evidence
+        if body is None or position is None:
+            continue
+        previous = rows.get(body.signature)
+        if previous is not None and previous != position:
+            raise DXFImportError("同一角撐本體出現不一致的圍令接觸位置。")
+        rows[body.signature] = position
+    return tuple(sorted(rows.items()))
 from .joist_recognition import (
     JoistColumnStationReference,
     JoistContextSnapshot,
@@ -324,6 +412,66 @@ class DXFImporter:
             if str(entity.dxf.layer) == layer_name
         )
 
+    @contextmanager
+    def _corner_brace_standalone_operation(self, layer_roles, *, elevation_context=None,
+                                           excluded_sources=(), source_protection=None):
+        """Gated direct-entry adapter; never synthesizes a Workflow snapshot."""
+        from .corner_brace_standalone import _standalone_corner_scopes
+        from .corner_brace_replay_trace import _CornerBraceReplayOperation
+        from .corner_brace_activation import _CornerBraceRecognitionOperation
+        context = elevation_context if elevation_context is not None else ElevationContext(fresh=True)
+        roots = tuple(sorted(str(entity.dxf.handle).strip().upper() for entity in self.document.modelspace()
+                             if layer_roles.get(str(entity.dxf.layer)) == 'corner_brace'))
+        scopes = _standalone_corner_scopes(roots, context,
+            normalize_excluded_sources(excluded_sources), source_protection, self.source_fingerprint)
+        with _CornerBraceReplayOperation(source_fingerprint=self.source_fingerprint) as owner:
+            with _CornerBraceRecognitionOperation(owner, scopes) as routes:
+                yield routes
+
+    def _convert_with_standalone_operation(
+        self,
+        *,
+        layer_roles: Mapping[str, str] | None = None,
+        elevation_context: ElevationContext | None = None,
+        excluded_sources: Sequence[ExcludedSource | Mapping[str, Any]] = (),
+        source_protection: SourceProtection | None = None,
+        **inputs: Any,
+    ) -> DXFImportResult:
+        """Prepare the direct-entry handoff before the gated public cutover.
+
+        Own only this call's source evidence. The shared converter owns the
+        geometry; its final formal result goes to the existing disposition
+        finalizer while that same operation is still alive. No Review state,
+        confirmation or cache guard is manufactured for a direct caller.
+        """
+        from .corner_brace_activation import _CornerBraceTemplateRetry
+        context = elevation_context if elevation_context is not None else ElevationContext(fresh=True)
+        source_roles = layer_roles if layer_roles is not None else {
+            inputs[key]: role for key, role in (
+                ('strut_layer', 'strut'), ('waler_layer', 'waler'), ('brace_layer', 'brace'))
+            if inputs.get(key)
+        }
+        with self._corner_brace_standalone_operation(source_roles, elevation_context=context,
+                excluded_sources=excluded_sources, source_protection=source_protection) as routes:
+            while True:
+                try:
+                    result = self.convert(layer_roles=layer_roles, elevation_context=context,
+                        excluded_sources=excluded_sources, source_protection=source_protection,
+                        _corner_brace_scope_context=routes.contexts,
+                        _corner_brace_trace_sink=routes.owner, _corner_brace_routes=routes,
+                        **inputs)
+                    from .elevation_relations import revalidate_elevation_relations
+                    result = revalidate_elevation_relations(result, self.tolerances)
+                    return routes.finalize_result_body_dispositions(result)
+                except _CornerBraceTemplateRetry as failure:
+                    # Same uncommitted retry protocol as Workflow. Never reuse
+                    # a completed/foreign root or fall back to another engine.
+                    routes.restart_after_template_failure(failure)
+                    routes.bind_context(routes.contexts)
+                    progress = inputs.get('progress')
+                    if progress is not None:
+                        progress.retry()
+
     def convert(
         self,
         *,
@@ -338,7 +486,68 @@ class DXFImporter:
         elevation_context: ElevationContext | None = None,
         source_protection: SourceProtection | None = None,
         double_waler_state: DoubleWalerState | None = None,
+        progress: ProgressReporter | None = None,
+        _corner_brace_scope_context: tuple[_CornerBraceOperationScope, ...] | None = None,
+        _corner_brace_trace_sink=None,
+        _corner_brace_routes=None,
     ) -> DXFImportResult:
+        """Convert normally; an optional private trace sink lives in this call."""
+        from .corner_brace_replay_trace import _CornerBraceReplayOperation
+        if _corner_brace_trace_sink is not None and (
+                not isinstance(_corner_brace_trace_sink, _CornerBraceReplayOperation)
+                or not _corner_brace_trace_sink.active
+                or _corner_brace_trace_sink.source_fingerprint != self.source_fingerprint):
+            raise ValueError("CornerBrace replay trace requires its active operation owner")
+        try:
+            from .corner_brace_activation import _CornerBraceRecognitionOperation, _CornerBraceTemplateRetry
+            if _corner_brace_routes is not None and (
+                    not isinstance(_corner_brace_routes, _CornerBraceRecognitionOperation)
+                    or not _corner_brace_routes.active
+                    or _corner_brace_routes.owner is not _corner_brace_trace_sink
+                    or _corner_brace_routes.contexts is not _corner_brace_scope_context):
+                raise ValueError('Canonical route requires the current Workflow operation/context')
+            return self._convert_with_replay_trace(
+                strut_layer=strut_layer, waler_layer=waler_layer, brace_layer=brace_layer,
+                layer_roles=layer_roles, endpoint_tolerance=endpoint_tolerance,
+                coordinate_system=coordinate_system, material_specs=material_specs,
+                excluded_sources=excluded_sources, elevation_context=elevation_context,
+                source_protection=source_protection, double_waler_state=double_waler_state,
+                progress=progress,
+                _corner_brace_scope_context=_corner_brace_scope_context,
+                _corner_brace_trace_sink=_corner_brace_trace_sink,
+                _corner_brace_routes=_corner_brace_routes,
+            )
+        except _CornerBraceTemplateRetry:
+            # Only the private staged coordinator handles this expected miss.
+            # No result has been adopted; its actual support owner stays live.
+            raise
+        except BaseException:
+            # Cleanup only: propagate every original failure unchanged.
+            if _corner_brace_trace_sink is not None:
+                _corner_brace_trace_sink.abort()
+            raise
+
+    def _convert_with_replay_trace(
+        self,
+        *,
+        strut_layer: str | None = None,
+        waler_layer: str | None = None,
+        brace_layer: str | None = None,
+        layer_roles: Mapping[str, str] | None = None,
+        endpoint_tolerance: float | None = None,
+        coordinate_system: CoordinateSystem | None = None,
+        material_specs: Sequence[Mapping[str, Any]] = (),
+        excluded_sources: Sequence[ExcludedSource | Mapping[str, Any]] = (),
+        elevation_context: ElevationContext | None = None,
+        source_protection: SourceProtection | None = None,
+        double_waler_state: DoubleWalerState | None = None,
+        progress: ProgressReporter | None = None,
+        _corner_brace_scope_context: tuple[_CornerBraceOperationScope, ...] | None = None,
+        _corner_brace_trace_sink=None,
+        _corner_brace_routes=None,
+    ) -> DXFImportResult:
+        progress = progress or ProgressReporter()
+        progress("prepare")
         elevation_context = elevation_context or ElevationContext(fresh=True)
         double_waler_state = double_waler_state or DoubleWalerState()
         tolerances = self.tolerances
@@ -455,6 +664,7 @@ class DXFImporter:
         )
 
         for role in engineering_roles:
+            progress(role)
             if role == "beam":
                 messages.extend(
                     _resolve_waler_contact_geometry(
@@ -462,6 +672,7 @@ class DXFImporter:
                         tolerances,
                         elevation_context=elevation_context,
                         double_waler_state=double_waler_state,
+                        _corner_brace_operation=_corner_brace_routes,
                     )
                 )
                 joist_context = self._build_joist_context(
@@ -476,6 +687,7 @@ class DXFImporter:
             active_group_count = 0
             excluded_group_count = 0
             for layer in layers:
+                progress(role, layer)
                 entities = self.entities_on_layer(layer)
                 source_counts[role] += len(entities)
                 debug_start = len(debug)
@@ -509,10 +721,19 @@ class DXFImporter:
                 else:
                     groups = self._geometry_groups(
                         role, layer, general_entities, debug, source_geometry,
+                        _scope_usages=layer_classification if role == "corner_brace" else None,
                     )
+                    if role == "corner_brace" and _corner_brace_trace_sink is not None:
+                        # Observe actual expanded sources before exclusion. No
+                        # candidate, geometry, source order or authority changes.
+                        for group in groups:
+                            _corner_brace_trace_sink.collect(group, _corner_brace_scope_context)
                 bound_evidence = tuple(group for group in groups
                     if elevation_context.bound_owner_is_excluded(role, group, excluded_identities))
                 if bound_evidence:
+                    if role == 'corner_brace' and _corner_brace_routes is not None:
+                        for excluded_group in bound_evidence:
+                            _corner_brace_routes.excluded(excluded_group)
                     bound_handles = {handle for group in bound_evidence for handle in group.handles}
                     groups = [group for group in groups if group not in bound_evidence]
                     for index in range(debug_start, len(debug)):
@@ -662,6 +883,8 @@ class DXFImporter:
                             if str(handle).strip()
                         }
                         if group_handles.intersection(excluded_handles):
+                            if role == 'corner_brace' and _corner_brace_routes is not None:
+                                _corner_brace_routes.excluded(group)
                             excluded_group_count += 1
                             continue
                         active_groups.append(group)
@@ -796,6 +1019,18 @@ class DXFImporter:
                 groups.extend(resolved_loose_groups)
                 for group in groups:
                     if role == "corner_brace":
+                        try:
+                            group.scope_evidence = _assess_corner_brace_scope(
+                                group.key, tuple(sorted(group.handles)),
+                                tuple(primitive.scope_evidence for primitive in group.primitives),
+                                _corner_brace_scope_context,
+                            )
+                        except Exception:
+                            group.scope_evidence = _CornerBraceScopeDecision(
+                                group.key, reasons=("metadata_conflict",),
+                            )
+                        # Change 1 producers remain unchanged; only this guarded
+                        # consumer may activate a complete current root.
                         brace_occluding_lines = tuple(
                             line
                             for brace in candidates_by_role.get("brace", ())
@@ -805,13 +1040,22 @@ class DXFImporter:
                                 or (brace.start, brace.end),
                             )
                         )
+                        source_scope = None
+                        if _corner_brace_routes is not None and group.constituent_groups:
+                            source_scope, _source_reasons = self._corner_brace_assembly_scope(
+                                group, _corner_brace_scope_context, elevation_context, tolerances)
                         corner_candidates, corner_messages = (
-                            _corner_brace_candidates_from_group(
+                            (_corner_brace_routes.candidates if _corner_brace_routes is not None
+                                else _corner_brace_candidates_from_group)(
                                 group,
                                 tolerances,
                                 external_occluding_lines=(
                                     brace_occluding_lines
                                 ),
+                                **({'_legacy': _corner_brace_candidates_from_group,
+                                    '_block_source': self.document.entitydb.get(group.root_handle),
+                                    '_source_scope': source_scope}
+                                   if _corner_brace_routes is not None else {}),
                             )
                         )
                         messages.extend(corner_messages)
@@ -969,14 +1213,30 @@ class DXFImporter:
                  for usage in WALER_USAGES)
                 if role == "waler" else (role_candidates,)
             )
+            corner_consolidation_events = []
             for scope in scopes:
-                kept, duplicate_messages = _deduplicate_candidates(
-                    scope, role, tolerances,
-                    elevation_context=elevation_context if role != "column" else None,
-                )
+                if role == 'corner_brace' and _corner_brace_routes is not None:
+                    kept, duplicate_messages = _corner_brace_routes.deduplicate(
+                        scope, tolerances, elevation_context=elevation_context,
+                        _events=corner_consolidation_events,
+                    )
+                else:
+                    kept, duplicate_messages = _deduplicate_candidates(
+                        scope, role, tolerances,
+                        elevation_context=elevation_context if role != "column" else None,
+                        **({"_corner_events": corner_consolidation_events} if role == "corner_brace" else {}),
+                    )
                 deduplicated.extend(kept)
                 messages.extend(duplicate_messages)
+            for event in corner_consolidation_events:
+                debug.append(EntityDebugInfo(
+                    "corner_brace", event.layer, "", "|".join(event.source_handles),
+                    "candidate_consolidation", "info", detail=event.detail(),
+                ))
             candidates_by_role[role] = deduplicated
+            if role == "waler":
+                for candidate in deduplicated:
+                    candidate.waler_usage_scope = layer_classification[candidate.layer]
             if role != "column":
                 identities = Counter(elevation_context.identity(role, candidate) for candidate in deduplicated)
                 collisions = frozenset(identity for identity, count in identities.items() if identity and count > 1)
@@ -998,11 +1258,18 @@ class DXFImporter:
                 and not active_group_count
                 and excluded_group_count == role_group_count
             )
-            if layers and not deduplicated and not all_geometry_explicitly_excluded:
+            deferred_corner_brace = bool(
+                role == "corner_brace"
+                and _corner_brace_routes is not None
+                and _corner_brace_routes.canonical
+            )
+            if (layers and not deduplicated and not all_geometry_explicitly_excluded
+                    and not deferred_corner_brace):
                 messages.append(ValidationMessage("critical", f"{role.upper()}_RECOGNITION_FAILED", f"{role} 圖層沒有可匯入的工程構件。", role))
 
         # Preview-only roles retain source geometry while intentionally bypassing
         # recognition, candidate points, connections, associations and Solver.
+        progress("associations")
         for role in preview_only_roles:
             source_counts[role] = 0
             for layer in selected[role]:
@@ -1030,6 +1297,7 @@ class DXFImporter:
                     tolerances,
                     elevation_context=elevation_context,
                     double_waler_state=double_waler_state,
+                    _corner_brace_operation=_corner_brace_routes,
                 )
             )
         # Keep the existing materialization lifecycle and each group's order.
@@ -1037,7 +1305,47 @@ class DXFImporter:
         candidates_by_role["waler"].sort(
             key=lambda candidate: WALER_USAGES.index(layer_classification[candidate.layer])
         )
-        self._validate_one_model_per_source(candidates_by_role, messages)
+        if _corner_brace_routes is not None:
+            canonical_roots = {route.root for route in _corner_brace_routes.canonical}
+            source_catalogue_candidates['corner_brace'] = [
+                candidate
+                for candidate in source_catalogue_candidates.get('corner_brace', ())
+                if candidate.corner_brace_group_key not in canonical_roots
+            ] + copy.deepcopy([
+                candidate
+                for candidate in candidates_by_role.get('corner_brace', ())
+                if candidate.corner_brace_group_key in canonical_roots
+            ])
+            ownership_debug = {
+                (
+                    route.deferred.group.root_handle
+                    or "|".join(sorted(route.deferred.group.handles))
+                ): EntityDebugInfo(
+                    "corner_brace",
+                    route.deferred.group.layer,
+                    route.deferred.group.root_entity_type,
+                    route.deferred.group.root_handle
+                    or "|".join(sorted(route.deferred.group.handles)),
+                    "end_plate_ownership",
+                    "info",
+                    detail=(_corner_brace_routes.template_debug_summary(route)
+                        if _corner_brace_routes._independent_template(route)
+                        else ownership_debug_summary(route.computation.assessment)),
+                )
+                for route in _corner_brace_routes.admission_routes
+                if route.deferred is not None and route.computation is not None
+            }
+            if ownership_debug:
+                debug = [
+                    ownership_debug.pop(item.handle)
+                    if item.status == "end_plate_ownership" and item.handle in ownership_debug
+                    else item
+                    for item in debug
+                ]
+                debug.extend(ownership_debug.values())
+            messages = _corner_brace_routes.project_candidates(candidates_by_role, messages)
+        self._validate_one_model_per_source(candidates_by_role, messages,
+            _corner_brace_routes=_corner_brace_routes)
         walers = tuple(self._make_waler(index, candidate) for index, candidate in enumerate(candidates_by_role["waler"], 1))
         struts = tuple(self._make_strut(index, candidate) for index, candidate in enumerate(candidates_by_role["strut"], 1))
         braces = tuple(self._make_brace(index, candidate) for index, candidate in enumerate(candidates_by_role["brace"], 1))
@@ -1086,6 +1394,23 @@ class DXFImporter:
         corner_evidence_candidates = tuple(
             candidates_by_role.get("corner_brace_evidence", ())
         )
+        corner_runtime_candidates = tuple(dict.fromkeys(
+            id(candidate)
+            for candidate in (
+                *candidates_by_role.get("corner_brace", ()),
+                *corner_evidence_candidates,
+            )
+        ))
+        candidate_by_id = {
+            id(candidate): candidate
+            for candidate in (
+                *candidates_by_role.get("corner_brace", ()),
+                *corner_evidence_candidates,
+            )
+        }
+        corner_runtime_candidates = tuple(
+            candidate_by_id[identity] for identity in corner_runtime_candidates
+        )
         corner_brace_body_evidence = tuple(
             {
                 candidate.corner_brace_body_evidence.signature:
@@ -1098,6 +1423,15 @@ class DXFImporter:
             assessment
             for candidate in corner_evidence_candidates
             for assessment in candidate.corner_brace_relationship_assessments
+        )
+        corner_brace_admission_evidence = _collect_corner_brace_admission_evidence(
+            corner_runtime_candidates
+        )
+        corner_brace_body_dispositions = _collect_corner_brace_body_dispositions(
+            corner_runtime_candidates
+        )
+        corner_brace_contact_positions = _collect_corner_brace_contact_positions(
+            corner_runtime_candidates
         )
         waler_id_by_source = {
             tuple(sorted(waler.source_handles)): waler.id
@@ -1163,6 +1497,7 @@ class DXFImporter:
             tolerances,
             elevation_context=elevation_context,
         )
+        progress("validation")
         messages.extend(validate_duplicate_engineering_members(
             (walers, struts, braces, columns, beams, corner_braces), tolerances,
             elevation_context=elevation_context,
@@ -1200,6 +1535,9 @@ class DXFImporter:
             corner_brace_relationship_assessments=(
                 corner_brace_relationship_assessments
             ),
+            _corner_brace_admission_evidence=corner_brace_admission_evidence,
+            _corner_brace_body_dispositions=corner_brace_body_dispositions,
+            _corner_brace_contact_positions=corner_brace_contact_positions,
             source_fingerprint=self.source_fingerprint,
             excluded_sources=normalized_exclusions,
             source_member_catalogue=self._make_source_catalogue(source_catalogue_candidates),
@@ -1569,9 +1907,19 @@ class DXFImporter:
         entities: Sequence[Any],
         debug: list[EntityDebugInfo],
         source_geometry: list[SourceGeometry],
+        *,
+        _scope_usages: Mapping[str, str] | None = None,
     ) -> list[_GeometryGroup]:
         groups: list[_GeometryGroup] = []
         ignored_text = 0
+        scope_resolver = None
+        if role == "corner_brace":
+            try:
+                from ezdxf.addons.drawing.properties import RenderContext
+                scope_resolver = RenderContext(self.document)
+            except Exception:
+                # Property resolution is optional evidence, never geometry authority.
+                pass
         for entity in entities:
             handle = str(getattr(entity.dxf, "handle", "") or f"NO_HANDLE_{len(groups)}")
             group = _GeometryGroup(
@@ -1603,7 +1951,17 @@ class DXFImporter:
                     )
                 )
                 continue
-            self._extract_entity(entity, group, debug, source_geometry, handle)
+            if role == "corner_brace":
+                scope_leaves: list[tuple[_Primitive, _CornerBraceLeafScope]] = []
+                self._extract_entity(
+                    entity, group, debug, source_geometry, handle,
+                    _scope_leaves=scope_leaves, _scope_resolver=scope_resolver,
+                    _scope_usages=_scope_usages,
+                )
+                for primitive, leaf in scope_leaves:
+                    primitive.scope_evidence = leaf
+            else:
+                self._extract_entity(entity, group, debug, source_geometry, handle)
             if group.primitives or entity.dxftype() in self.GEOMETRY_TYPES:
                 groups.append(group)
         if ignored_text:
@@ -1632,6 +1990,11 @@ class DXFImporter:
         source_geometry: list[SourceGeometry],
         root_handle: str,
         block_name: str = "",
+        *,
+        _scope_parents: tuple[Any, ...] = (),
+        _scope_leaves: list[tuple[_Primitive, _CornerBraceLeafScope]] | None = None,
+        _scope_resolver: Any = None,
+        _scope_usages: Mapping[str, str] | None = None,
     ) -> None:
         entity_type = entity.dxftype()
         if group.root_handle is None and not group.root_entity_type:
@@ -1670,7 +2033,12 @@ class DXFImporter:
                 group.block_instances.append(info)
                 debug.append(EntityDebugInfo(group.role, group.layer, entity_type, root_handle, "expanded", "info", block_instance=info.block_name, detail="virtual_entities 已套用 insertion/rotation/scale 完整座標轉換。"))
                 for child in entity.virtual_entities():
-                    self._extract_entity(child, group, debug, source_geometry, root_handle, info.block_name)
+                    self._extract_entity(
+                        child, group, debug, source_geometry, root_handle, info.block_name,
+                        _scope_parents=(*_scope_parents, entity),
+                        _scope_leaves=_scope_leaves, _scope_resolver=_scope_resolver,
+                        _scope_usages=_scope_usages,
+                    )
                 return
             points: list[Point]
             closed = False
@@ -1704,6 +2072,17 @@ class DXFImporter:
                 source_width,
             )
             group.primitives.append(primitive)
+            if _scope_leaves is not None:
+                try:
+                    leaf_scope = self._corner_brace_leaf_scope(
+                        entity, group, _scope_parents, _scope_resolver, _scope_usages,
+                    )
+                except Exception:
+                    # Optional metadata must never change geometry/error/debug output.
+                    leaf_scope = _CornerBraceLeafScope(
+                        group.key, issues=("metadata_conflict",),
+                    )
+                _scope_leaves.append((primitive, leaf_scope))
             if entity_type == "MLINE":
                 # Recognition uses the computed ordered centre path, while the
                 # gray DXF underlay should still look like the original MLINE
@@ -1767,6 +2146,112 @@ class DXFImporter:
         except Exception as exc:
             debug.append(EntityDebugInfo(group.role, group.layer, entity_type, root_handle, "error", "error", block_instance=block_name, detail=str(exc)))
 
+    def _corner_brace_leaf_scope(
+        self, entity: Any, group: _GeometryGroup, parents: tuple[Any, ...],
+        resolver: Any, usages: Mapping[str, str] | None,
+    ) -> _CornerBraceLeafScope:
+        """Describe existing expansion only; never transform or filter geometry."""
+        from ezdxf.math import Matrix44
+
+        original = getattr(entity, "origin_of_copy", None) or entity
+        leaf_handle = str(original.dxf.get("handle", "") or "")
+        path: list[str] = []
+        issues: set[str] = set()
+        proofs: list[tuple[str, str]] = []
+        raw_parents = tuple(getattr(p, "origin_of_copy", None) or p for p in parents)
+        for parent in raw_parents:
+            handle = str(parent.dxf.get("handle", "") or "")
+            if not handle:
+                issues.add("leaf_path_unproved")
+            path.append(handle)
+            if parent.mcount > 1:
+                issues.add("leaf_path_unproved")
+            if parent.has_extension_dict:
+                # Clipping visibility is not proven by virtual_entities.
+                issues.add("visibility_unresolved")
+        if not parents:
+            path.append(str(group.root_handle or ""))
+        if not leaf_handle or not path or path[0] != group.root_handle:
+            issues.add("leaf_path_unproved")
+        for parent, child in zip(raw_parents, (*raw_parents[1:], original)):
+            block = parent.block()
+            if block is None or child.dxf.get("owner") != block.block_record_handle:
+                # ezdxf may flatten an unsupported nested transform. Do not guess its path.
+                issues.add("leaf_path_unproved")
+        if not path or path[-1] != leaf_handle:
+            path.append(leaf_handle)
+        source = "/".join(path)
+        proofs.extend((("root", f"group:{group.key}"), ("leaf", f"DXF:{source}")))
+
+        layer = usage = role = None
+        style: tuple[tuple[str, str | float | int], ...] = ()
+        visible = None
+        pushed = 0
+        if resolver is not None:
+            try:
+                parent_visible = True
+                for parent in raw_parents:
+                    properties = resolver.resolve_all(parent)
+                    layer_record = self.document.layers.get(properties.layer)
+                    parent_visible &= properties.is_visible and not layer_record.is_off() and not layer_record.is_frozen()
+                    resolver.push_state(properties)
+                    pushed += 1
+                properties = resolver.resolve_all(original)
+                layer = str(properties.layer)
+                self.document.layers.get(layer)  # Renderer defaults cannot prove a missing layer.
+                usage = usages.get(layer) if usages is not None else None
+                role = engineering_role(usage) if usage is not None else None
+                visible = bool(parent_visible and properties.is_visible)
+                style = (
+                    ("color", properties.color), ("linetype", properties.linetype_name),
+                    ("pattern", repr(tuple(properties.linetype_pattern))),
+                    ("lineweight", float(properties.lineweight)),
+                    ("linetype_scale", float(properties.linetype_scale)),
+                )
+                ancestry = ";".join(
+                    f"{p.dxf.get('handle', '')}:layer={p.dxf.layer}:color={p.dxf.color}:"
+                    f"linetype={p.dxf.linetype}:lineweight={p.dxf.lineweight}"
+                    for p in (*raw_parents, original)
+                )
+                proofs.extend((
+                    ("layer", f"DXF inheritance:{ancestry}"),
+                    ("usage", f"layer_classification:{layer}={usage}"),
+                    ("style", f"DXF resolved:{ancestry}"),
+                    ("visibility", f"DXF layer/parent visibility:{source}"),
+                ))
+            finally:
+                for _ in range(pushed):
+                    resolver.pop_state()
+        else:
+            issues.update(("style_unresolved", "visibility_unresolved"))
+
+        matrix = parents[-1].matrix44() if parents else Matrix44()
+        transform = tuple(float(value) for value in matrix)
+        kind = entity.dxftype()
+        if kind == "LINE":
+            world_points = (entity.dxf.start, entity.dxf.end)
+        elif kind == "LWPOLYLINE":
+            world_points = tuple(entity.vertices_in_wcs())
+        elif kind == "POLYLINE":
+            world_points = tuple(entity.points_in_wcs())
+        elif kind in {"SOLID", "TRACE"}:
+            world_points = tuple(entity.wcs_vertices())
+        else:
+            world_points = ()
+        world_z = tuple(float(point.z) for point in world_points)
+        if (len(transform) != 16 or not world_z
+                or not all(math.isfinite(v) for v in (*transform, *world_z))
+                or len(set(world_z)) != 1):
+            issues.add("transform_or_z_unproved")
+        proofs.extend((("transform", f"ezdxf WCS instance:{source}"),
+                       ("world_z", f"existing WCS {kind}:{source}")))
+        return _CornerBraceLeafScope(
+            root_key=group.key, leaf_handle=leaf_handle, instance_path=tuple(path),
+            effective_layer=layer, usage=usage, role=role, style=style, visible=visible,
+            transform=transform, world_z=world_z, proofs=tuple(sorted(proofs)),
+            issues=tuple(sorted(issues)),
+        )
+
     @staticmethod
     def _make_source_catalogue(
         candidates_by_role: Mapping[str, Sequence[_Candidate]],
@@ -1793,6 +2278,15 @@ class DXFImporter:
                 if identity is not None:
                     output.append((role, replace(member, id=f"source:{identity}")))
         return tuple(output)
+
+    @staticmethod
+    def _corner_brace_assembly_scope(group, contexts, elevation_context, tolerances):
+        """Source-only adapter: actual existing assembly, no joined owner."""
+        from .corner_brace_assembly import _corner_brace_assembly_context
+        assembled = DXFImporter._merge_related_line_groups(
+            group.constituent_groups, tolerances, elevation_context=elevation_context)
+        return _corner_brace_assembly_context(group, contexts, elevation_context,
+                                              assembled_groups=assembled)
 
     @staticmethod
     def _merge_related_line_groups(
@@ -1907,6 +2401,7 @@ class DXFImporter:
     def _validate_one_model_per_source(
         candidates_by_role: Mapping[str, Sequence[_Candidate]],
         messages: list[ValidationMessage],
+        *, _corner_brace_routes=None,
     ) -> None:
         for role, candidates in candidates_by_role.items():
             if role == "corner_brace_evidence":
@@ -1924,6 +2419,11 @@ class DXFImporter:
                         and len({candidate.double_waler.assembly_key for candidate in source_candidates}) == 1
                         and {candidate.double_waler.slot for candidate in source_candidates} == {0, 1}):
                     continue
+                if role == 'corner_brace' and _corner_brace_routes is not None:
+                    from .corner_brace_activation import _CornerBraceRecognitionOperation
+                    if (type(_corner_brace_routes) is _CornerBraceRecognitionOperation
+                            and _corner_brace_routes.independent_source_models(source_candidates, handle)):
+                        continue
                 if role == "corner_brace" and all(
                     candidate.recognition_method
                     in {
@@ -2259,6 +2759,7 @@ Y1A_LAYER_MAPPING = {
     "DIM-軸線X": "輔助線",
 }
 
+# Legacy mapping retained for explicit callers and regression fixtures only.
 Y29_LAYER_MAPPING = {
     "圍令": "圍令（第一層）",
     "支撐": "支撐",
@@ -2273,16 +2774,16 @@ Y29_LAYER_MAPPING = {
 }
 
 Y29_FIRST_FLOOR_LAYER_MAPPING = {
-    "ES-壓樑": "托梁",
     "ES-LH350x350": "支撐",
     "ES-C300x90": "托梁",
     "ES-(大斜撐)_支撐": "斜撐",
-    "ES-圍令H400x400": "圍令（第一層）",
+    "第一層圍令": "圍令（第一層）",
     "ES_角撐": "角撐",
     "ES_角撐400": "角撐",
-    "ES-圍令H350x350": "圍令（第一層）",
+    "第二層圍令": "圍令（第二層）",
     "ES-托梁": "托梁",
-    "ES-圍令背填": "輔助線",
+    "ES-圍令背填": "連續壁",
+    "ES-DW":"輔助線"
 }
 
 Y05_LAYER_MAPPING = {
@@ -2300,7 +2801,7 @@ Y05_LAYER_MAPPING = {
 
 Y05_THIRD_FLOOR_LAYER_MAPPING = {
     "S-COLS": "中間柱",
-    "S-BEAM": "角撐",
+    "S-BEAM": "連續壁",
     "S-GRID": "輔助線",
     "S-GRID-IDEN": "輔助線",
     "支撐": "支撐",
@@ -2316,7 +2817,6 @@ DEFAULT_LAYER_MAPPING = Y1A_LAYER_MAPPING
 
 LAYER_MAPPING_BY_FILENAME = {
     "y1a擋土支撐簡化版.dxf": Y1A_LAYER_MAPPING,
-    "y29_test.dxf": Y29_LAYER_MAPPING,
     "y29第一層.dxf": Y29_FIRST_FLOOR_LAYER_MAPPING,
     "670-co-y05-fw-圖紙 - 005 - y05站 安全支撐系統 第一層支撐平面圖.dxf": Y05_LAYER_MAPPING,
     "y05第三層支撐平面圖.dxf": Y05_THIRD_FLOOR_LAYER_MAPPING,
@@ -2324,7 +2824,6 @@ LAYER_MAPPING_BY_FILENAME = {
 
 LAYER_MAPPING_BY_PROJECT_CODE = {
     "y1a": Y1A_LAYER_MAPPING,
-    "y29": Y29_LAYER_MAPPING,
     "y05": Y05_LAYER_MAPPING,
 }
 
@@ -2339,9 +2838,9 @@ def default_layer_mapping_for_file(file_path: str | Path) -> Mapping[str, str]:
 
     project_codes = {
         code
-        for code in LAYER_MAPPING_BY_PROJECT_CODE
+        for code in ("y1a", "y29", "y05")
         if re.search(rf"(?<![a-z0-9]){re.escape(code)}(?![a-z0-9])", filename)
     }
     if len(project_codes) != 1:
         return {}
-    return LAYER_MAPPING_BY_PROJECT_CODE[project_codes.pop()]
+    return LAYER_MAPPING_BY_PROJECT_CODE.get(project_codes.pop(), {})

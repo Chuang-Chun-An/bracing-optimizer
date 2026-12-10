@@ -1,0 +1,86 @@
+[
+  {
+    "binary64_unique_keys": 6762,
+    "binary64_unique_keys_by_caller": {
+      "corner_brace_end_plate_geometry.py:_simple_polygon": 2465,
+      "corner_brace_end_plate_geometry.py:build_finite_source_graph": 2556,
+      "corner_brace_end_plate_geometry.py:polygon_line_parts": 1665,
+      "corner_brace_end_plate_ownership.py:_rail_terminal_evidence": 824
+    },
+    "callers": {
+      "corner_brace_end_plate_geometry.py:_simple_polygon": 39358,
+      "corner_brace_end_plate_geometry.py:build_finite_source_graph": 2556,
+      "corner_brace_end_plate_geometry.py:polygon_line_parts": 79718,
+      "corner_brace_end_plate_ownership.py:_rail_terminal_evidence": 112766
+    },
+    "candidate_reference_equal": true,
+    "exact_repeats": 227636,
+    "ownership_reference_equal": true,
+    "previous_style_python_unique_keys": 6762,
+    "root": "1941",
+    "stats": {
+      "all_float_tuple_inputs": 234398,
+      "calls": 234398,
+      "deep_immutable_float_returns": 234398,
+      "empty_returns": 211799,
+      "negative_zero_coordinates": 0
+    },
+    "wall_with_observer_seconds": 11.088869700033683
+  },
+  {
+    "binary64_unique_keys": 7025,
+    "binary64_unique_keys_by_caller": {
+      "corner_brace_end_plate_geometry.py:_simple_polygon": 2283,
+      "corner_brace_end_plate_geometry.py:build_finite_source_graph": 2850,
+      "corner_brace_end_plate_geometry.py:polygon_line_parts": 1608,
+      "corner_brace_end_plate_ownership.py:_rail_terminal_evidence": 839
+    },
+    "callers": {
+      "corner_brace_end_plate_geometry.py:_simple_polygon": 39358,
+      "corner_brace_end_plate_geometry.py:build_finite_source_graph": 2850,
+      "corner_brace_end_plate_geometry.py:polygon_line_parts": 80162,
+      "corner_brace_end_plate_ownership.py:_rail_terminal_evidence": 121468
+    },
+    "candidate_reference_equal": true,
+    "exact_repeats": 236813,
+    "ownership_reference_equal": true,
+    "previous_style_python_unique_keys": 7025,
+    "root": "178D",
+    "stats": {
+      "all_float_tuple_inputs": 243838,
+      "calls": 243838,
+      "deep_immutable_float_returns": 243838,
+      "empty_returns": 221403,
+      "negative_zero_coordinates": 0
+    },
+    "wall_with_observer_seconds": 10.378464200010058
+  },
+  {
+    "binary64_unique_keys": 7128,
+    "binary64_unique_keys_by_caller": {
+      "corner_brace_end_plate_geometry.py:_simple_polygon": 2356,
+      "corner_brace_end_plate_geometry.py:build_finite_source_graph": 3003,
+      "corner_brace_end_plate_geometry.py:polygon_line_parts": 1616,
+      "corner_brace_end_plate_ownership.py:_rail_terminal_evidence": 824
+    },
+    "callers": {
+      "corner_brace_end_plate_geometry.py:_simple_polygon": 39358,
+      "corner_brace_end_plate_geometry.py:build_finite_source_graph": 3003,
+      "corner_brace_end_plate_geometry.py:polygon_line_parts": 75524,
+      "corner_brace_end_plate_ownership.py:_rail_terminal_evidence": 107874
+    },
+    "candidate_reference_equal": true,
+    "exact_repeats": 218631,
+    "ownership_reference_equal": true,
+    "previous_style_python_unique_keys": 7128,
+    "root": "19D4",
+    "stats": {
+      "all_float_tuple_inputs": 225759,
+      "calls": 225759,
+      "deep_immutable_float_returns": 225759,
+      "empty_returns": 204706,
+      "negative_zero_coordinates": 0
+    },
+    "wall_with_observer_seconds": 24.06235220003873
+  }
+]

@@ -1,0 +1,498 @@
+{
+  "performance_conclusion": "inconclusive",
+  "observations": [
+    {
+      "label": "normal-b2-01",
+      "instrumented": false,
+      "candidate_control": false,
+      "full_read_and_recognize_wall_seconds": 179.59502209999482,
+      "read_seconds": 1.08940490000532,
+      "recognize_wall_seconds": 178.496814299986,
+      "counts": {
+        "admission_evidence": 602,
+        "contact_positions": 76,
+        "corner_diagnostics": 0,
+        "formal_corner_braces": 76,
+        "ownership_debug": 76,
+        "relationship_assessments": 76,
+        "roots": 76,
+        "structured_bodies": 602
+      },
+      "driver_sha256": "cde98e46ed0a1003c7f5a46a054a0484d0fe68ccabe6d4e8c5acd25da63d096e"
+    },
+    {
+      "label": "candidate-control-01",
+      "instrumented": false,
+      "candidate_control": true,
+      "full_read_and_recognize_wall_seconds": 120.20388200000161,
+      "read_seconds": 1.882376599998679,
+      "recognize_wall_seconds": 118.31912550001289,
+      "counts": {
+        "admission_evidence": 602,
+        "contact_positions": 60,
+        "corner_diagnostics": 136,
+        "formal_corner_braces": 60,
+        "ownership_debug": 76,
+        "relationship_assessments": 60,
+        "roots": 76,
+        "structured_bodies": 602
+      },
+      "driver_sha256": "cde98e46ed0a1003c7f5a46a054a0484d0fe68ccabe6d4e8c5acd25da63d096e"
+    },
+    {
+      "label": "attribution-b2-01",
+      "instrumented": true,
+      "candidate_control": false,
+      "full_read_and_recognize_wall_seconds": 124.141492499999,
+      "read_seconds": 1.377985400002217,
+      "recognize_wall_seconds": 122.76110780000454,
+      "counts": {
+        "admission_evidence": 602,
+        "contact_positions": 76,
+        "corner_diagnostics": 0,
+        "formal_corner_braces": 76,
+        "ownership_debug": 76,
+        "relationship_assessments": 76,
+        "roots": 76,
+        "structured_bodies": 602
+      },
+      "driver_sha256": "cde98e46ed0a1003c7f5a46a054a0484d0fe68ccabe6d4e8c5acd25da63d096e"
+    }
+  ],
+  "normal_minus_candidate_control_seconds": 59.39114009999321,
+  "normal_minus_candidate_control_percent": 49.408670595174634,
+  "directional_observation": "The single normal B2 observation is longer than the single candidate-control observation; this direction is preserved, not presented as a proven regression.",
+  "strict_historical_equivalent_control": false,
+  "control_validation": "candidate-control-01/control-validation.json",
+  "original_projection_fields_exact": 11,
+  "projection_keys_equal": true,
+  "control_world_new_field": "_corner_brace_body_dispositions",
+  "control_private_guard_equal": false,
+  "control_ignore_policy_widened": false,
+  "normal_vs_instrumented_projection_world_review_exact": {
+    "projection": true,
+    "world": true,
+    "review": true
+  },
+  "normal_vs_accepted_pre_G4_snapshot": "All 11 projection fields, Review, private guard and every existing World field are exact; only the explicitly approved selected_source_ids/source_audit metadata fields are new.",
+  "memo_disabled_or_invalid_requests": 0,
+  "memo_disabled_inside_query": 0,
+  "root_work_counts": {
+    "all_roots": {
+      "roots": 76,
+      "before": {
+        "raw": 10640,
+        "supports": 2281,
+        "tracks": 1257,
+        "pairs": 10118,
+        "bodies": 602,
+        "admitted": 215,
+        "active": 215,
+        "contours": 28576,
+        "outlines": 5614,
+        "outline_loop_opportunity_bound": 161680
+      },
+      "after": {
+        "raw": 10640,
+        "supports": 2281,
+        "tracks": 1257,
+        "pairs": 10118,
+        "bodies": 602,
+        "admitted": 215,
+        "active": 76,
+        "contours": 28576,
+        "outlines": 3876,
+        "outline_loop_opportunity_bound": 57152
+      }
+    },
+    "single_unit_multi_admitted": {
+      "roots": 16,
+      "before": {
+        "raw": 2240,
+        "supports": 477,
+        "tracks": 357,
+        "pairs": 3818,
+        "bodies": 422,
+        "admitted": 155,
+        "active": 155,
+        "contours": 6016,
+        "outlines": 2134,
+        "outline_loop_opportunity_bound": 116560
+      },
+      "after": {
+        "raw": 2240,
+        "supports": 477,
+        "tracks": 357,
+        "pairs": 3818,
+        "bodies": 422,
+        "admitted": 155,
+        "active": 16,
+        "contours": 6016,
+        "outlines": 396,
+        "outline_loop_opportunity_bound": 12032
+      }
+    }
+  },
+  "focus_roots": [
+    "corner_brace:15A5",
+    "corner_brace:178D",
+    "corner_brace:181D",
+    "corner_brace:18AD",
+    "corner_brace:18AE",
+    "corner_brace:18AF",
+    "corner_brace:18B0",
+    "corner_brace:18B1",
+    "corner_brace:1941",
+    "corner_brace:19D1",
+    "corner_brace:19D2",
+    "corner_brace:19D3",
+    "corner_brace:19D4",
+    "corner_brace:19D5",
+    "corner_brace:19D6",
+    "corner_brace:19D7"
+  ],
+  "phase_aggregates": [
+    {
+      "calls": 36480,
+      "exclusive_of_observed_children_seconds": 9.219363497453742,
+      "inclusive_seconds": 9.219363497453742,
+      "phase": "anchoring",
+      "purpose": "original_operation",
+      "scope": "all_roots"
+    },
+    {
+      "calls": 76,
+      "exclusive_of_observed_children_seconds": 24.603826399863465,
+      "inclusive_seconds": 24.603826399863465,
+      "phase": "contours",
+      "purpose": "original_operation",
+      "scope": "all_roots"
+    },
+    {
+      "calls": 76,
+      "exclusive_of_observed_children_seconds": 3.5941408000071533,
+      "inclusive_seconds": 3.5941408000071533,
+      "phase": "core",
+      "purpose": "original_operation",
+      "scope": "all_roots"
+    },
+    {
+      "calls": 76,
+      "exclusive_of_observed_children_seconds": 0.00331269993330352,
+      "inclusive_seconds": 0.00331269993330352,
+      "phase": "diagnostic_ownership_debug",
+      "purpose": "original_operation",
+      "scope": "all_roots"
+    },
+    {
+      "calls": 774,
+      "exclusive_of_observed_children_seconds": 0.003929799975594506,
+      "inclusive_seconds": 0.003929799975594506,
+      "phase": "diagnostic_stop_payload",
+      "purpose": "original_operation",
+      "scope": "all_roots"
+    },
+    {
+      "calls": 76,
+      "exclusive_of_observed_children_seconds": 0.06396459956886247,
+      "inclusive_seconds": 0.06625959981465712,
+      "phase": "diagnostic_stopped_evidence",
+      "purpose": "original_operation",
+      "scope": "all_roots"
+    },
+    {
+      "calls": 76,
+      "exclusive_of_observed_children_seconds": 10.797727900091559,
+      "inclusive_seconds": 10.797727900091559,
+      "phase": "grouping",
+      "purpose": "original_operation",
+      "scope": "all_roots"
+    },
+    {
+      "calls": 76,
+      "exclusive_of_observed_children_seconds": 1.6594739024585579,
+      "inclusive_seconds": 10.8788373999123,
+      "phase": "outlines",
+      "purpose": "original_operation",
+      "scope": "all_roots"
+    },
+    {
+      "calls": 76,
+      "exclusive_of_observed_children_seconds": 7.775418400065973,
+      "inclusive_seconds": 43.82514210007503,
+      "phase": "ownership_adapter",
+      "purpose": "original_operation",
+      "scope": "all_roots"
+    },
+    {
+      "calls": 76,
+      "exclusive_of_observed_children_seconds": 0.0023934998316690326,
+      "inclusive_seconds": 0.0023934998316690326,
+      "phase": "ownership_relations",
+      "purpose": "original_operation",
+      "scope": "all_roots"
+    },
+    {
+      "calls": 76,
+      "exclusive_of_observed_children_seconds": 0.007042400073260069,
+      "inclusive_seconds": 0.007042400073260069,
+      "phase": "ownership_resolution",
+      "purpose": "original_operation",
+      "scope": "all_roots"
+    },
+    {
+      "calls": 76,
+      "exclusive_of_observed_children_seconds": 0.13240930033498444,
+      "inclusive_seconds": 35.62450900001568,
+      "phase": "ownership_total",
+      "purpose": "original_operation",
+      "scope": "all_roots"
+    },
+    {
+      "calls": 76,
+      "exclusive_of_observed_children_seconds": 0.04563820021576248,
+      "inclusive_seconds": 0.04563820021576248,
+      "phase": "provenance_runtime_audit",
+      "purpose": "original_operation",
+      "scope": "all_roots"
+    },
+    {
+      "calls": 215,
+      "exclusive_of_observed_children_seconds": 13.100160000147298,
+      "inclusive_seconds": 13.100160000147298,
+      "phase": "provenance_view",
+      "purpose": "original_operation",
+      "scope": "all_roots"
+    },
+    {
+      "calls": 76,
+      "exclusive_of_observed_children_seconds": 0.015169400081504136,
+      "inclusive_seconds": 0.015169400081504136,
+      "phase": "ranking",
+      "purpose": "original_operation",
+      "scope": "all_roots"
+    },
+    {
+      "calls": 215,
+      "exclusive_of_observed_children_seconds": 0.4252146999933757,
+      "inclusive_seconds": 0.4252146999933757,
+      "phase": "terminal_cuts",
+      "purpose": "original_operation",
+      "scope": "all_roots"
+    },
+    {
+      "calls": 7680,
+      "exclusive_of_observed_children_seconds": 1.8322855980077293,
+      "inclusive_seconds": 1.8322855980077293,
+      "phase": "anchoring",
+      "purpose": "original_operation",
+      "scope": "single_unit_multi_admitted"
+    },
+    {
+      "calls": 16,
+      "exclusive_of_observed_children_seconds": 6.868244199897163,
+      "inclusive_seconds": 6.868244199897163,
+      "phase": "contours",
+      "purpose": "original_operation",
+      "scope": "single_unit_multi_admitted"
+    },
+    {
+      "calls": 16,
+      "exclusive_of_observed_children_seconds": 1.585687000042526,
+      "inclusive_seconds": 1.585687000042526,
+      "phase": "core",
+      "purpose": "original_operation",
+      "scope": "single_unit_multi_admitted"
+    },
+    {
+      "calls": 16,
+      "exclusive_of_observed_children_seconds": 0.000602099986281246,
+      "inclusive_seconds": 0.000602099986281246,
+      "phase": "diagnostic_ownership_debug",
+      "purpose": "original_operation",
+      "scope": "single_unit_multi_admitted"
+    },
+    {
+      "calls": 534,
+      "exclusive_of_observed_children_seconds": 0.002606600057333708,
+      "inclusive_seconds": 0.002606600057333708,
+      "phase": "diagnostic_stop_payload",
+      "purpose": "original_operation",
+      "scope": "single_unit_multi_admitted"
+    },
+    {
+      "calls": 16,
+      "exclusive_of_observed_children_seconds": 0.03681149971089326,
+      "inclusive_seconds": 0.03827149994322099,
+      "phase": "diagnostic_stopped_evidence",
+      "purpose": "original_operation",
+      "scope": "single_unit_multi_admitted"
+    },
+    {
+      "calls": 16,
+      "exclusive_of_observed_children_seconds": 2.504277699976228,
+      "inclusive_seconds": 2.504277699976228,
+      "phase": "grouping",
+      "purpose": "original_operation",
+      "scope": "single_unit_multi_admitted"
+    },
+    {
+      "calls": 16,
+      "exclusive_of_observed_children_seconds": 0.4037811020389199,
+      "inclusive_seconds": 2.236066700046649,
+      "phase": "outlines",
+      "purpose": "original_operation",
+      "scope": "single_unit_multi_admitted"
+    },
+    {
+      "calls": 16,
+      "exclusive_of_observed_children_seconds": 1.6939654999005143,
+      "inclusive_seconds": 11.032992299995385,
+      "phase": "ownership_adapter",
+      "purpose": "original_operation",
+      "scope": "single_unit_multi_admitted"
+    },
+    {
+      "calls": 16,
+      "exclusive_of_observed_children_seconds": 0.00029519994859583676,
+      "inclusive_seconds": 0.00029519994859583676,
+      "phase": "ownership_relations",
+      "purpose": "original_operation",
+      "scope": "single_unit_multi_admitted"
+    },
+    {
+      "calls": 16,
+      "exclusive_of_observed_children_seconds": 0.0008171000808943063,
+      "inclusive_seconds": 0.0008171000808943063,
+      "phase": "ownership_resolution",
+      "purpose": "original_operation",
+      "scope": "single_unit_multi_admitted"
+    },
+    {
+      "calls": 16,
+      "exclusive_of_observed_children_seconds": 0.01615540005150251,
+      "inclusive_seconds": 9.121578600024804,
+      "phase": "ownership_total",
+      "purpose": "original_operation",
+      "scope": "single_unit_multi_admitted"
+    },
+    {
+      "calls": 16,
+      "exclusive_of_observed_children_seconds": 0.009848500019870698,
+      "inclusive_seconds": 0.009848500019870698,
+      "phase": "provenance_runtime_audit",
+      "purpose": "original_operation",
+      "scope": "single_unit_multi_admitted"
+    },
+    {
+      "calls": 155,
+      "exclusive_of_observed_children_seconds": 2.8526524000044446,
+      "inclusive_seconds": 2.8526524000044446,
+      "phase": "provenance_view",
+      "purpose": "original_operation",
+      "scope": "single_unit_multi_admitted"
+    },
+    {
+      "calls": 16,
+      "exclusive_of_observed_children_seconds": 0.007133100036298856,
+      "inclusive_seconds": 0.007133100036298856,
+      "phase": "ranking",
+      "purpose": "original_operation",
+      "scope": "single_unit_multi_admitted"
+    },
+    {
+      "calls": 155,
+      "exclusive_of_observed_children_seconds": 0.21744820007006638,
+      "inclusive_seconds": 0.21744820007006638,
+      "phase": "terminal_cuts",
+      "purpose": "original_operation",
+      "scope": "single_unit_multi_admitted"
+    },
+    {
+      "calls": 1,
+      "exclusive_of_observed_children_seconds": 0.009218799998052418,
+      "inclusive_seconds": 0.009218799998052418,
+      "phase": "diagnostic_finite_finalization",
+      "purpose": "original_operation",
+      "scope": "drawing_only"
+    },
+    {
+      "calls": 76,
+      "exclusive_of_observed_children_seconds": 12.128664100164315,
+      "inclusive_seconds": 12.128664100164315,
+      "phase": "diagnostic_projection",
+      "purpose": "original_operation",
+      "scope": "drawing_only"
+    },
+    {
+      "calls": 1,
+      "exclusive_of_observed_children_seconds": 0.016294100001687184,
+      "inclusive_seconds": 0.016294100001687184,
+      "phase": "diagnostic_result_finalization",
+      "purpose": "original_operation",
+      "scope": "drawing_only"
+    },
+    {
+      "calls": 1,
+      "exclusive_of_observed_children_seconds": 0.08801820001099259,
+      "inclusive_seconds": 0.08801820001099259,
+      "phase": "provenance_materialization",
+      "purpose": "original_operation",
+      "scope": "drawing_only"
+    },
+    {
+      "calls": 1,
+      "exclusive_of_observed_children_seconds": 0.02062699999078177,
+      "inclusive_seconds": 0.02062699999078177,
+      "phase": "relationship_revalidation",
+      "purpose": "original_operation",
+      "scope": "drawing_only"
+    }
+  ],
+  "execution_counts": {
+    "all_roots": {
+      "contours.returned": 28576,
+      "core.returned_bodies": 602,
+      "core.returned_pairs": 10118,
+      "core.returned_tracks": 1257,
+      "finite_junction.memo_entry_additions": 230344,
+      "finite_junction.memo_requests": 2752941,
+      "grouping.finite_contact_comparisons": 272160,
+      "outlines.body_terminal_contour_loop_bound": 57152,
+      "outlines.returned": 3876,
+      "provenance.geometry_source_index_rows": 2281,
+      "provenance.raw_source_reference_rows": 10640,
+      "provenance.source_audits": 76,
+      "provenance.unit_summary_rows": 76,
+      "terminal_cuts.returned": 1782
+    },
+    "single_unit_multi_admitted": {
+      "contours.returned": 6016,
+      "core.returned_bodies": 422,
+      "core.returned_pairs": 3818,
+      "core.returned_tracks": 357,
+      "finite_junction.memo_entry_additions": 49173,
+      "finite_junction.memo_requests": 770543,
+      "grouping.finite_contact_comparisons": 82320,
+      "outlines.body_terminal_contour_loop_bound": 12032,
+      "outlines.returned": 396,
+      "provenance.geometry_source_index_rows": 477,
+      "provenance.raw_source_reference_rows": 2240,
+      "provenance.source_audits": 16,
+      "provenance.unit_summary_rows": 16,
+      "terminal_cuts.returned": 516
+    },
+    "drawing_only": {}
+  },
+  "limitations": [
+    "One run per mode, no statistical repeats or historical equivalent source checkout.",
+    "Candidate control fails the unchanged strict World equivalence requirement and is not a historical baseline.",
+    "Normal wall installs no observation hooks; attribution is a separate fresh process with overlapping inclusive timings.",
+    "Tcl root initialization, serialization/evidence export and hashing are outside the timed read-and-recognize scope.",
+    "No concurrent heavy repository suite or asset recognition during the three captures; lightweight reads/report writing continued.",
+    "The observed lower instrumented wall does not establish acceleration or instrumentation overhead; no causal inference from single fresh-process timings.",
+    "Unchanged raw fragments, full 602 Body/admission ledger and 215 provenance/terminal proof calls are retained; this is active-host reduction, not elimination of all loser work.",
+    "Phase costs overlap. Do not sum parent/child or root/drawing aggregates, and do not extrapolate 16 roots to all drawings."
+  ],
+  "source_snapshot_boundaries": "Full repository suite and four-asset after-final are pre-G4 shared-source-audit metadata. These three measurements include the final G4 delta; separate exact metadata/parity comparisons validate the final current Y05 pipeline."
+}

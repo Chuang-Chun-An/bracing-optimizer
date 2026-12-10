@@ -48,6 +48,23 @@ class InitialDesignPresentationTests(unittest.TestCase):
             self.assertEqual(rows['圖面材料判讀'], expected_spec)
             self.assertEqual(rows['圖面判讀來源'], 'HATCH 外框' if expected_spec == 'RC' else '—')
             self.assertEqual(rows['圖面寬度（mm）'], dialog._engineering_width_display(expected_width))
+            item = dialog.review_workflow.review_item_for_member(member.id)
+            self.assertIsNotNone(item)
+            dialog._selected_review_item = lambda: item
+            dialog._open_waler_contact_adjustment()
+            self.root.update()
+            self.assertEqual(dialog._waler_contact_target_id, member.id)
+            self.assertIsNotNone(dialog.waler_contact_window)
+            review = next(
+                value
+                for value in dialog.review_workflow.world_result.waler_contact_reviews
+                if value.waler_id == member.id
+            )
+            self.assertEqual(
+                dialog.waler_contact_value_vars['adopted_waler_width_mm'].get(),
+                dialog._dimension_text(review.adopted_waler_width_mm),
+            )
+            dialog._close_waler_contact_adjustment()
             for waler in dialog.review_workflow.result.walers:
                 info = dict(dialog._engineering_data_rows(waler))
                 self.assertEqual(info['中心高程（m）'], '0.100' if waler.source_layer == 'SECONDARY' else '0.000')

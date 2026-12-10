@@ -1,0 +1,54 @@
+{
+  "18B0": {
+    "admitted_count": 11,
+    "body_count": 31,
+    "formal_count": 1,
+    "physical_support_count": 32,
+    "raw_count": 140,
+    "stopped_count": 20,
+    "stopped_reasons": {
+      "visible_length_below_minimum": 7,
+      "zero_finite_relationships": 13
+    }
+  },
+  "asset": "y05-third",
+  "b1_reference_all_fields_exact": false,
+  "capture_recognition_seconds": 347.0748004000052,
+  "counts": {
+    "admission_evidence": 602,
+    "contact_positions": 76,
+    "corner_diagnostics": 0,
+    "formal_corner_braces": 76,
+    "ownership_debug": 76,
+    "relationship_assessments": 76,
+    "roots": 76,
+    "structured_bodies": 602
+  },
+  "counts_match": true,
+  "expected_counts": {
+    "formal_corner_braces": 76,
+    "structured_bodies": 602
+  },
+  "message_counts": {
+    "error:AMBIGUOUS_CENTERLINE": 22,
+    "error:DUPLICATE_ENGINEERING_COMPONENT": 1,
+    "error:WALER_CONTACT_FACE_UNRESOLVED": 2,
+    "error:WALER_ENGINEERING_LINE_FAILED": 2,
+    "error:WALER_LOOSE_TOPOLOGY_GATE_FAILED": 2,
+    "error:WALER_LOOSE_UNPAIRED_SOURCE": 4,
+    "error:WALER_RECOGNITION_FAILED": 6,
+    "info:DOUBLE_WALER_RECOGNIZED": 2,
+    "warning:DUPLICATED_COMPONENT": 40
+  },
+  "review_item_status_counts": {
+    "recognized": 241,
+    "unresolved": 6
+  },
+  "route_counts": {
+    "canonical": 76
+  },
+  "source_hash_preserved": true,
+  "source_path": "C:\\Users\\ChunAn\\support_distribution_uv\\assets\\sample_dxf\\Y05第三層支撐平面圖.dxf",
+  "source_sha256": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec",
+  "timing_limit": "Route-observed baseline capture; no before/after performance conclusion."
+}

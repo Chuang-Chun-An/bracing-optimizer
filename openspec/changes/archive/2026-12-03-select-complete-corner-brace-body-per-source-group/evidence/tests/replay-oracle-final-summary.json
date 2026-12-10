@@ -1,0 +1,102 @@
+{
+  "captured_utc": "2026-12-03T12:37:35.596394+00:00",
+  "command": "C:\\Users\\ChunAn\\support_distribution_uv\\.venv\\Scripts\\python.exe openspec/changes/select-complete-corner-brace-body-per-source-group/evidence/run_unittest_verification.py replay-oracle-final tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests",
+  "python": "C:\\Users\\ChunAn\\support_distribution_uv\\.venv\\Scripts\\python.exe",
+  "python_version": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "gui": {
+    "root_created_updated_destroyed": true,
+    "tcl": "8.6.13",
+    "tk": "8.6.13",
+    "windowing_system": "win32"
+  },
+  "environment": {
+    "TCL_LIBRARY": "C:\\Program Files\\Git\\mingw64\\lib\\tcl8.6",
+    "TK_LIBRARY": "C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tk8.6",
+    "VIRTUAL_ENV": null,
+    "PYTHONPATH": null,
+    "DISPLAY": null,
+    "SESSIONNAME": "Console"
+  },
+  "revision": "03df9a6bb3a0c48a5c7776c634d78e699e1acc91",
+  "tests_run": 17,
+  "result_counts": {
+    "passed": 17
+  },
+  "counting_note": "Subtest failure blocks share their parent case; setup/teardown error holders are explicit blocks and need not add to testsRun.",
+  "failure_blocks": 0,
+  "error_blocks": 0,
+  "skipped": 0,
+  "successful": true,
+  "elapsed_seconds": 1.136408099991968,
+  "cases": [
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_active_exclude_restore_uses_new_trace_and_preserves_original_payload",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_ambiguous_subject_does_not_block_independent_unique_subject",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_complete_protected_one_to_one_replay_retains_original_record_and_exact_line",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_cross_operation_and_expired_tokens_reject_each_input_without_label_fallback",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_dispositions_are_immutable_call_local_and_absent_from_outputs",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_each_of_two_complete_current_targets_independently_passes_then_combination_is_ambiguous",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_label_rename_does_not_change_pending_or_successful_physical_target",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_missing_ambiguous_unmapped_boundaries_coverage_and_stale_views_never_apply",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_pending_exclude_restore_never_becomes_active_even_with_full_mapping",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_restore_missing_saved_body_or_current_mapping_preserves_record_requires_review",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_same_label_two_failures_different_reasons_keep_both_original_inputs",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_same_label_two_roots_both_success_have_independent_replayed_dispositions",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_same_root_different_corner_subject_keys_do_not_share_pending_membership",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_selected_fragment_membership_keeps_multiplicity_without_reordering_raw_trace",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_symmetric_two_saved_targets_each_pass_alone_but_combination_is_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_unmapped_subject_does_not_prevent_other_unique_manual_replay",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_wrong_subject_reassignment_retains_pending_and_same_subject_clears_only_it",
+      "result": "passed"
+    }
+  ]
+}

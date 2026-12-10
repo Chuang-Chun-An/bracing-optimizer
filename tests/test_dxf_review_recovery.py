@@ -569,6 +569,40 @@ class ManualOverrideRebindTests(unittest.TestCase):
         )
 
 
+    def test_changed_content_canonical_source_intent_never_retargets_by_geometry(self):
+        for role, display_id in (("strut", "S9"), ("brace", "B9")):
+            with self.subTest(role=role):
+                override = SourceManualOverride(
+                    role=role,
+                    source_handles=("OLD",),
+                    display_id=display_id,
+                    geometry_selection_source="cad_manual",
+                    world_start=(0.0, 0.0),
+                    world_end=(100.0, 0.0),
+                    source_engineering_line_adopted=True,
+                )
+                exact = CriticalMemberMatch(
+                    role, display_id, "NEW-ID", 0, 0, "source_identity", 0.0,
+                    ("OLD",), ("OLD",),
+                )
+                geometry = CriticalMemberMatch(
+                    role, display_id, "NEW-ID", 0, 0, "geometry", 1.0,
+                    ("OLD",), ("NEW",),
+                )
+
+                exact_result = rebind_manual_overrides((override,), (exact,))
+                retargeted = rebind_manual_overrides((override,), (geometry,))
+                missing = rebind_manual_overrides((override,), ())
+
+                self.assertEqual(exact_result.rebound, ())
+                self.assertEqual(len(exact_result.requires_review_labels), 1)
+                self.assertEqual(exact_result.disabled_labels, ())
+                self.assertEqual(retargeted.rebound, ())
+                self.assertEqual(len(retargeted.disabled_labels), 1)
+                self.assertEqual(missing.rebound, ())
+                self.assertEqual(len(missing.disabled_labels), 1)
+
+
 class ReviewRecoveryPlannerTests(unittest.TestCase):
     class FakeImporter:
         def __init__(self, fingerprint="NEW", layers=("WALER", "STRUT", "NEW")):

@@ -1,0 +1,284 @@
+test_staged_convert_forwards_context_and_helper_failure_preserves_payload (tests.test_corner_brace_normalization_scope.WorkflowScopeTests.test_staged_convert_forwards_context_and_helper_failure_preserves_payload) ... FAIL
+test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner (tests.test_corner_brace_tolerant_activation.TolerantActivationTests.test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner) ... 
+  test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner (tests.test_corner_brace_tolerant_activation.TolerantActivationTests.test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner) (stage='dxf_import.corner_brace_recognition._canonical_terminal_cuts') ... FAIL
+test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner (tests.test_corner_brace_tolerant_activation.TolerantActivationTests.test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner) ... FAIL
+test_existing_long_carrier_does_not_authorize_short_sources_across_their_gap (tests.test_corner_brace_tolerant_activation.TolerantActivationTests.test_existing_long_carrier_does_not_authorize_short_sources_across_their_gap) ... ERROR
+test_registered_terminal_cut_trace_does_not_search_for_a_near_carrier (tests.test_corner_brace_tolerant_activation.TolerantActivationTests.test_registered_terminal_cut_trace_does_not_search_for_a_near_carrier) ... ERROR
+test_resolved_styles_activate_once_with_original_decision_and_all_raw_witnesses (tests.test_corner_brace_tolerant_activation.TolerantActivationTests.test_resolved_styles_activate_once_with_original_decision_and_all_raw_witnesses) ... ERROR
+test_tampered_projection_context_token_or_fingerprint_cannot_supply_provenance (tests.test_corner_brace_tolerant_activation.TolerantActivationTests.test_tampered_projection_context_token_or_fingerprint_cannot_supply_provenance) ... ERROR
+test_sample_dxf_sources_are_an_exact_readable_allowlist (tests.test_dxf_assets.DXFAssetTests.test_sample_dxf_sources_are_an_exact_readable_allowlist) ... FAIL
+test_layer_defaults_are_scoped_by_project_code_and_saved_selection_wins (tests.test_dxf_input.DXFInputRecognitionTests.test_layer_defaults_are_scoped_by_project_code_and_saved_selection_wins) ... FAIL
+test_explicit_saved_and_case_settings_stop_before_inference (tests.test_dxf_input.DXFLayerPreselectionTests.test_explicit_saved_and_case_settings_stop_before_inference) ... 
+  test_explicit_saved_and_case_settings_stop_before_inference (tests.test_dxf_input.DXFLayerPreselectionTests.test_explicit_saved_and_case_settings_stop_before_inference) (saved={}, mapping={'ES-LH350x350': '支撐', 'ES-C300x90': '托梁', 'ES-(大斜撐)_支撐': '斜撐', '第一層圍令': '圍令（第一層）', 'ES_角撐': '角撐', 'ES_角撐400': '角撐', '第二層圍令': '圍令（第二層）', 'ES-托梁': '托梁', 'ES-圍令背填': '連續壁', 'ES-DW': '輔助線'}) ... FAIL
+test_fourth_asset_without_waler_inserts_keeps_all_existing_results (tests.test_dxf_waler_block_line_suppression.ExistingFirstFloorSourceRegressionTests.test_fourth_asset_without_waler_inserts_keeps_all_existing_results) ... ERROR
+test_reviewed_y1a_display_order_is_left_to_right_but_solver_order_is_preserved (tests.test_initial_single_support_y1a.InitialSingleSupportY1ATests.test_reviewed_y1a_display_order_is_left_to_right_but_solver_order_is_preserved) ... ERROR
+test_y1a_first_s1_and_reopened_s2_never_call_zone_solver_or_modify_source (tests.test_initial_single_support_y1a.InitialSingleSupportY1ATests.test_y1a_first_s1_and_reopened_s2_never_call_zone_solver_or_modify_source) ... FAIL
+test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable (tests.test_support_jack_settings_gui.SupportJackSettingsGuiTests.test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable) ... FAIL
+test_invalid_producer_adoption_preserves_all_committed_state (tests.test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) ... 
+  test_invalid_producer_adoption_preserves_all_committed_state (tests.test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='True') ... FAIL
+  test_invalid_producer_adoption_preserves_all_committed_state (tests.test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='False') ... FAIL
+  test_invalid_producer_adoption_preserves_all_committed_state (tests.test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid="'5700.4'") ... FAIL
+  test_invalid_producer_adoption_preserves_all_committed_state (tests.test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='None') ... FAIL
+  test_invalid_producer_adoption_preserves_all_committed_state (tests.test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='nan') ... FAIL
+  test_invalid_producer_adoption_preserves_all_committed_state (tests.test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='inf') ... FAIL
+  test_invalid_producer_adoption_preserves_all_committed_state (tests.test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='-inf') ... FAIL
+
+======================================================================
+ERROR: test_existing_long_carrier_does_not_authorize_short_sources_across_their_gap (tests.test_corner_brace_tolerant_activation.TolerantActivationTests.test_existing_long_carrier_does_not_authorize_short_sources_across_their_gap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_corner_brace_tolerant_activation.py", line 122, in test_existing_long_carrier_does_not_authorize_short_sources_across_their_gap
+    view, = route.views
+    ^^^^^
+ValueError: not enough values to unpack (expected 1, got 0)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_corner_brace_tolerant_activation.py", line 119, in test_existing_long_carrier_does_not_authorize_short_sources_across_their_gap
+    _CornerBraceRecognitionOperation(owner, contexts) as operation:
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\dxf_import\corner_brace_activation.py", line 86, in __exit__
+    raise _CornerBraceCanonicalFailure(str(exc)) from exc
+dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: not enough values to unpack (expected 1, got 0)
+
+======================================================================
+ERROR: test_registered_terminal_cut_trace_does_not_search_for_a_near_carrier (tests.test_corner_brace_tolerant_activation.TolerantActivationTests.test_registered_terminal_cut_trace_does_not_search_for_a_near_carrier)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_corner_brace_tolerant_activation.py", line 181, in test_registered_terminal_cut_trace_does_not_search_for_a_near_carrier
+    view, = route.views
+    ^^^^^
+ValueError: not enough values to unpack (expected 1, got 0)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_corner_brace_tolerant_activation.py", line 178, in test_registered_terminal_cut_trace_does_not_search_for_a_near_carrier
+    _CornerBraceRecognitionOperation(owner, contexts) as operation:
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\dxf_import\corner_brace_activation.py", line 86, in __exit__
+    raise _CornerBraceCanonicalFailure(str(exc)) from exc
+dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: not enough values to unpack (expected 1, got 0)
+
+======================================================================
+ERROR: test_resolved_styles_activate_once_with_original_decision_and_all_raw_witnesses (tests.test_corner_brace_tolerant_activation.TolerantActivationTests.test_resolved_styles_activate_once_with_original_decision_and_all_raw_witnesses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_corner_brace_tolerant_activation.py", line 52, in test_resolved_styles_activate_once_with_original_decision_and_all_raw_witnesses
+    self.assertEqual(1, len(candidates))
+AssertionError: 1 != 0
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_corner_brace_tolerant_activation.py", line 37, in test_resolved_styles_activate_once_with_original_decision_and_all_raw_witnesses
+    with _CornerBraceRecognitionOperation(owner, contexts) as operation, \
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\dxf_import\corner_brace_activation.py", line 86, in __exit__
+    raise _CornerBraceCanonicalFailure(str(exc)) from exc
+dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: 1 != 0
+
+======================================================================
+ERROR: test_tampered_projection_context_token_or_fingerprint_cannot_supply_provenance (tests.test_corner_brace_tolerant_activation.TolerantActivationTests.test_tampered_projection_context_token_or_fingerprint_cannot_supply_provenance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_corner_brace_tolerant_activation.py", line 109, in test_tampered_projection_context_token_or_fingerprint_cannot_supply_provenance
+    view, = route.views
+    ^^^^^
+ValueError: not enough values to unpack (expected 1, got 0)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_corner_brace_tolerant_activation.py", line 102, in test_tampered_projection_context_token_or_fingerprint_cannot_supply_provenance
+    _CornerBraceRecognitionOperation(owner, contexts) as operation:
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\dxf_import\corner_brace_activation.py", line 86, in __exit__
+    raise _CornerBraceCanonicalFailure(str(exc)) from exc
+dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: not enough values to unpack (expected 1, got 0)
+
+======================================================================
+ERROR: test_fourth_asset_without_waler_inserts_keeps_all_existing_results (tests.test_dxf_waler_block_line_suppression.ExistingFirstFloorSourceRegressionTests.test_fourth_asset_without_waler_inserts_keeps_all_existing_results)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_waler_block_line_suppression.py", line 562, in test_fourth_asset_without_waler_inserts_keeps_all_existing_results
+    ordinary = importer.convert(layer_roles=roles)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\dxf_import\importer.py", line 414, in convert
+    return self._convert_with_replay_trace(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\dxf_import\importer.py", line 480, in _convert_with_replay_trace
+    raise DXFImportError(
+dxf_import.models.DXFImportError: DXF 中沒有圖層：ES-DW
+
+======================================================================
+ERROR: test_reviewed_y1a_display_order_is_left_to_right_but_solver_order_is_preserved (tests.test_initial_single_support_y1a.InitialSingleSupportY1ATests.test_reviewed_y1a_display_order_is_left_to_right_but_solver_order_is_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_initial_single_support_y1a.py", line 45, in test_reviewed_y1a_display_order_is_left_to_right_but_solver_order_is_preserved
+    staged = ProjectService().stage_dxf_review_apply(ApplyDxfReviewRequest(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\bracing_optimizer\application\project_service.py", line 318, in stage_dxf_review_apply
+    imported, id_mapping = review_result.to_project_rows_with_mapping(existing_rows)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\dxf_import\models.py", line 1695, in to_project_rows_with_mapping
+    rows = self.to_project_rows(existing_rows, id_mapping=mapping)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\dxf_import\models.py", line 1546, in to_project_rows
+    raise DXFImportError(f"DXF 轉換含阻擋錯誤，無法匯入：{', '.join(codes)}")
+dxf_import.models.DXFImportError: DXF 轉換含阻擋錯誤，無法匯入：MULTIPLE_MODELS_FROM_ONE_SOURCE
+
+======================================================================
+FAIL: test_staged_convert_forwards_context_and_helper_failure_preserves_payload (tests.test_corner_brace_normalization_scope.WorkflowScopeTests.test_staged_convert_forwards_context_and_helper_failure_preserves_payload)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_corner_brace_normalization_scope.py", line 342, in test_staged_convert_forwards_context_and_helper_failure_preserves_payload
+    self.assertEqual(original_payload,other.serialize_review_state())
+AssertionError: {'sum[822 chars]al': 1}, 'can_import': False, 'double_support_[8699 chars]E']}} != {'sum[822 chars]al': 2}, 'can_import': False, 'double_support_[8409 chars]E']}}
+Diff is 18965 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner (tests.test_corner_brace_tolerant_activation.TolerantActivationTests.test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner) (stage='dxf_import.corner_brace_recognition._canonical_terminal_cuts')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_corner_brace_tolerant_activation.py", line 166, in test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner
+    with self.assertRaisesRegex(_CornerBraceCanonicalFailure, 'tolerant staged failure'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: _CornerBraceCanonicalFailure not raised
+
+======================================================================
+FAIL: test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner (tests.test_corner_brace_tolerant_activation.TolerantActivationTests.test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_corner_brace_tolerant_activation.py", line 170, in test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner
+    self.assertEqual(before, session.serialize_review_state())
+AssertionError: {'review_state_version': 2, 'source_path': [711 chars]: {}} != {'summary': {'selected_layers': {'waler': ([8709 chars] []}}
+Diff is 18204 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_sample_dxf_sources_are_an_exact_readable_allowlist (tests.test_dxf_assets.DXFAssetTests.test_sample_dxf_sources_are_an_exact_readable_allowlist)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_assets.py", line 57, in test_sample_dxf_sources_are_an_exact_readable_allowlist
+    self.assertEqual(SAMPLE_DXF_FILENAMES, actual_names)
+AssertionError: frozenset({'Y29_test.dxf', 'y29第一層.dxf', [85 chars]xf'}) != {'y29第一層.dxf', 'Y05第三層支撐平面圖.dxf', 'Y05第三層[115 chars]dxf'}
+
+======================================================================
+FAIL: test_layer_defaults_are_scoped_by_project_code_and_saved_selection_wins (tests.test_dxf_input.DXFInputRecognitionTests.test_layer_defaults_are_scoped_by_project_code_and_saved_selection_wins)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_input.py", line 361, in test_layer_defaults_are_scoped_by_project_code_and_saved_selection_wins
+    self.assertEqual(
+AssertionError: {'ES-LH350x350': '支撐', 'ES-C300x90': '托梁', 'ES[134 chars]輔助線'} != {'ES-壓樑': '托梁', 'ES-LH350x350': '支撐', 'ES-C300[149 chars]輔助線'}
+  {'ES-(大斜撐)_支撐': '斜撐',
+   'ES-C300x90': '托梁',
+-  'ES-DW': '輔助線',
+   'ES-LH350x350': '支撐',
++  'ES-圍令H350x350': '圍令（第一層）',
++  'ES-圍令H400x400': '圍令（第一層）',
+-  'ES-圍令背填': '連續壁',
+?              ^^^
+
++  'ES-圍令背填': '輔助線',
+?              ^^^
+
++  'ES-壓樑': '托梁',
+   'ES-托梁': '托梁',
+   'ES_角撐': '角撐',
+-  'ES_角撐400': '角撐',
+?                  ^
+
++  'ES_角撐400': '角撐'}
+?                  ^
+
+-  '第一層圍令': '圍令（第一層）',
+-  '第二層圍令': '圍令（第二層）'}
+
+======================================================================
+FAIL: test_explicit_saved_and_case_settings_stop_before_inference (tests.test_dxf_input.DXFLayerPreselectionTests.test_explicit_saved_and_case_settings_stop_before_inference) (saved={}, mapping={'ES-LH350x350': '支撐', 'ES-C300x90': '托梁', 'ES-(大斜撐)_支撐': '斜撐', '第一層圍令': '圍令（第一層）', 'ES_角撐': '角撐', 'ES_角撐400': '角撐', '第二層圍令': '圍令（第二層）', 'ES-托梁': '托梁', 'ES-圍令背填': '連續壁', 'ES-DW': '輔助線'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_input.py", line 103, in test_explicit_saved_and_case_settings_stop_before_inference
+    self.assertEqual(
+AssertionError: '連續壁' != '輔助線'
+- 連續壁
++ 輔助線
+
+
+======================================================================
+FAIL: test_y1a_first_s1_and_reopened_s2_never_call_zone_solver_or_modify_source (tests.test_initial_single_support_y1a.InitialSingleSupportY1ATests.test_y1a_first_s1_and_reopened_s2_never_call_zone_solver_or_modify_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_initial_single_support_y1a.py", line 77, in test_y1a_first_s1_and_reopened_s2_never_call_zone_solver_or_modify_source
+    self.assertTrue(completion.can_import)
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable (tests.test_support_jack_settings_gui.SupportJackSettingsGuiTests.test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_support_jack_settings_gui.py", line 166, in test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable
+    self.assertTrue(widget.winfo_ismapped())
+AssertionError: 0 is not true
+
+======================================================================
+FAIL: test_invalid_producer_adoption_preserves_all_committed_state (tests.test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='True')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_waler_forbidden_points.py", line 264, in test_invalid_producer_adoption_preserves_all_committed_state
+    self.assertIn("W1 forbidden_points[0]", outcome.error)
+AssertionError: 'W1 forbidden_points[0]' not found in '分區圍令成果與本次完整參與集合不一致，未採用任何方案。'
+
+======================================================================
+FAIL: test_invalid_producer_adoption_preserves_all_committed_state (tests.test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='False')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_waler_forbidden_points.py", line 264, in test_invalid_producer_adoption_preserves_all_committed_state
+    self.assertIn("W1 forbidden_points[0]", outcome.error)
+AssertionError: 'W1 forbidden_points[0]' not found in '分區圍令成果與本次完整參與集合不一致，未採用任何方案。'
+
+======================================================================
+FAIL: test_invalid_producer_adoption_preserves_all_committed_state (tests.test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid="'5700.4'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_waler_forbidden_points.py", line 264, in test_invalid_producer_adoption_preserves_all_committed_state
+    self.assertIn("W1 forbidden_points[0]", outcome.error)
+AssertionError: 'W1 forbidden_points[0]' not found in '分區圍令成果與本次完整參與集合不一致，未採用任何方案。'
+
+======================================================================
+FAIL: test_invalid_producer_adoption_preserves_all_committed_state (tests.test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='None')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_waler_forbidden_points.py", line 264, in test_invalid_producer_adoption_preserves_all_committed_state
+    self.assertIn("W1 forbidden_points[0]", outcome.error)
+AssertionError: 'W1 forbidden_points[0]' not found in '分區圍令成果與本次完整參與集合不一致，未採用任何方案。'
+
+======================================================================
+FAIL: test_invalid_producer_adoption_preserves_all_committed_state (tests.test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='nan')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_waler_forbidden_points.py", line 264, in test_invalid_producer_adoption_preserves_all_committed_state
+    self.assertIn("W1 forbidden_points[0]", outcome.error)
+AssertionError: 'W1 forbidden_points[0]' not found in '分區圍令成果與本次完整參與集合不一致，未採用任何方案。'
+
+======================================================================
+FAIL: test_invalid_producer_adoption_preserves_all_committed_state (tests.test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='inf')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_waler_forbidden_points.py", line 264, in test_invalid_producer_adoption_preserves_all_committed_state
+    self.assertIn("W1 forbidden_points[0]", outcome.error)
+AssertionError: 'W1 forbidden_points[0]' not found in '分區圍令成果與本次完整參與集合不一致，未採用任何方案。'
+
+======================================================================
+FAIL: test_invalid_producer_adoption_preserves_all_committed_state (tests.test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state) (invalid='-inf')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_waler_forbidden_points.py", line 264, in test_invalid_producer_adoption_preserves_all_committed_state
+    self.assertIn("W1 forbidden_points[0]", outcome.error)
+AssertionError: 'W1 forbidden_points[0]' not found in '分區圍令成果與本次完整參與集合不一致，未採用任何方案。'
+
+----------------------------------------------------------------------
+Ran 14 tests in 47.879s
+
+FAILED (failures=15, errors=6)

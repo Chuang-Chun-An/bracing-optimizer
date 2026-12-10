@@ -1,0 +1,78 @@
+"""Physical identity is not a recursive envelope of saved review bookkeeping."""
+from dataclasses import replace
+import unittest
+
+from dxf_import.corner_brace_scope import (
+    _physical_source_scope_identity, _scope_mapping_authority_known, _assess_corner_brace_scope,
+)
+from dxf_import.elevation_context import ElevationContext
+from dxf_import.member_elevations import ElevationRecord
+from dxf_import.models import SourceManualOverride
+from dxf_import.recognition import _corner_brace_geometry_support_from_group
+from tests.test_corner_brace_replay_trace import importer_fixture
+
+
+class StableSourceIdentityTests(unittest.TestCase):
+    def setUp(self):
+        self.workflow, self.root, self.roles = importer_fixture()
+        self.identity = 'corner_brace:' + self.root.dxf.handle
+        self.group, = self.workflow.importer._geometry_groups('corner_brace', 'S-BEAM', (self.root,), [], [],
+                                                             _scope_usages=self.roles)
+
+    def facts(self, context=None, *, overrides=()):
+        scopes = self.workflow._corner_brace_scope_context(self.roles, context or ElevationContext(fresh=True),
+                                                         (), overrides)
+        bundle, reasons = _corner_brace_geometry_support_from_group(self.group, scopes)
+        self.assertEqual((), reasons)
+        return bundle, scopes[0], _physical_source_scope_identity(bundle.raw, scopes[0], 'F'*64)
+
+    def test_saved_record_owner_status_confirmation_and_material_only_do_not_change_target(self):
+        bundle, scope, expected = self.facts()
+        physical_record = '["' + self.identity + '","BODY-PHYSICAL-V1:old-inspectable-payload"]'
+        for status in ('active', 'requires_review', 'dormant'):
+            record = ElevationRecord(physical_record, 'corner_brace', self.identity,
+                                     'primary_support', 1375, status, 'original')
+            current, actual, key = self.facts(ElevationContext(records=(record,),
+                source_bindings=((self.identity, record.identity),),
+                preserved_subjects=frozenset((self.identity,))))
+            self.assertEqual(expected, key)
+            self.assertEqual(record.identity, actual.elevation_owner)
+            self.assertEqual(status, actual.elevation_status)
+            self.assertEqual('protected', actual.authority)
+            self.assertTrue(current.proof.adoption_reasons)
+            self.assertNotIn(physical_record, repr(key))
+        self.workflow.review_confirmations = {physical_record: 'original-confirmation'}
+        self.assertEqual(expected, self.facts()[2])
+        self.workflow.review_confirmations.clear()
+        material = SourceManualOverride('corner_brace', (self.root.dxf.handle,),
+                                        has_material_spec=True, material_spec='original')
+        self.assertEqual(expected, self.facts(overrides=(material,))[2])
+        self.assertEqual((), bundle.proof.adoption_reasons)
+
+    def test_real_foreign_owner_and_actual_manual_targets_remain_distinct(self):
+        bundle, scope, expected = self.facts()
+        for current in (replace(scope, elevation_owner='corner_brace:FOREIGN'),
+                        replace(scope, authority='protected', protected_references=(('repair_reference', 'corner_brace:OTHER'),),
+                                target_owners=('corner_brace:OTHER',))):
+            self.assertNotEqual(expected, _physical_source_scope_identity(bundle.raw, current, 'F'*64))
+        self.assertNotEqual(expected, _physical_source_scope_identity(bundle.raw, scope, 'E'*64))
+
+    def test_unknown_authority_can_describe_geometry_but_cannot_map_manual_or_elevation(self):
+        bundle, scope, expected = self.facts()
+        current = replace(scope, authority='unknown', complete=False,
+                          proofs=tuple((key, '' if key in {'authority', 'target'} else value)
+                                       for key, value in scope.proofs))
+        assessment = _assess_corner_brace_scope(self.group.key, tuple(sorted(self.group.handles)),
+            tuple(p.scope_evidence for p in self.group.primitives), (current,))
+        self.assertTrue(assessment.geometry_proved)
+        self.assertFalse(assessment.proved)
+        self.assertFalse(_scope_mapping_authority_known(current))
+        self.assertEqual(expected, _physical_source_scope_identity(bundle.raw, current, 'F'*64))
+
+    def test_producer_reference_text_is_not_a_new_physical_owner_but_old_proof_cannot_be_reused(self):
+        bundle, scope, expected = self.facts()
+        current = replace(scope, proofs=tuple((key, 'same-source-new-producer-reference' if key == 'authority' else value)
+                                             for key, value in scope.proofs))
+        self.assertEqual(expected, _physical_source_scope_identity(bundle.raw, current, 'F'*64))
+        self.assertNotEqual(bundle.proof, _assess_corner_brace_scope(self.group.key, tuple(sorted(self.group.handles)),
+            tuple(p.scope_evidence for p in self.group.primitives), (current,)))

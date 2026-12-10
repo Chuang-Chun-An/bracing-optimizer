@@ -1,0 +1,111 @@
+{
+  "captured_utc": "2026-12-03T12:15:09.192377+00:00",
+  "control": "Same actual OwnershipWorkflow fixture. Only Operation._body_selection patched to an unproved source-unit plan and unchanged original-route ranking; production/tests/fixtures untouched.",
+  "current": {
+    "tests": 17,
+    "counts": {
+      "passed": 13,
+      "error": 3,
+      "failure": 1
+    }
+  },
+  "pre_b2_control": {
+    "tests": 9,
+    "counts": {
+      "error": 3,
+      "passed": 5,
+      "failure": 1
+    }
+  },
+  "same_nonpassed_case_ids_outcomes_and_first_failure": true,
+  "cases": {
+    "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_changed_measurement_is_not_a_namespace_equivalence": [
+      "error",
+      "ValueError: too many values to unpack (expected 1)"
+    ],
+    "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_covered_terminal_subset_without_both_rail_contacts_is_rejected": [
+      "error",
+      "ValueError: too many values to unpack (expected 1)"
+    ],
+    "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_raw_and_piece_namespaces_compare_full_same_physical_proof": [
+      "failure",
+      "AssertionError"
+    ],
+    "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_terminal_outside_real_coverage_is_rejected": [
+      "error",
+      "ValueError: too many values to unpack (expected 1)"
+    ]
+  },
+  "classification": "existing non-B2 with matching site-local control; not passed. Root also identified the same four first failures in archived formal GUI triage.",
+  "finite_adapter_cases_all_passed": 8,
+  "gui": {
+    "root_created_updated_destroyed": true,
+    "tcl": "8.6.13",
+    "tk": "8.6.13",
+    "windowing_system": "win32"
+  },
+  "environment": {
+    "TCL_LIBRARY": "C:\\Program Files\\Git\\mingw64\\lib\\tcl8.6",
+    "TK_LIBRARY": "C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tk8.6",
+    "VIRTUAL_ENV": null,
+    "PYTHONPATH": null,
+    "DISPLAY": null,
+    "SESSIONNAME": "Console"
+  },
+  "log_current": "tests/scenario-mapping-finite.txt",
+  "log_control": "tests/scenario-mapping-pre-b2-control.txt",
+  "permanent_environment_changed": false,
+  "production_or_test_edits": false,
+  "same_full_tracebacks": true,
+  "full_case_evidence": {
+    "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_changed_measurement_is_not_a_namespace_equivalence": {
+      "current": {
+        "test": "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_changed_measurement_is_not_a_namespace_equivalence",
+        "result": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_ownership_comparison.py\", line 47, in test_changed_measurement_is_not_a_namespace_equivalence\n    body, = other.world_result.corner_brace_body_evidence\n    ^^^^^\nValueError: too many values to unpack (expected 1)\n"
+      },
+      "pre_b2_control": {
+        "test": "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_changed_measurement_is_not_a_namespace_equivalence",
+        "result": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_ownership_comparison.py\", line 47, in test_changed_measurement_is_not_a_namespace_equivalence\n    body, = other.world_result.corner_brace_body_evidence\n    ^^^^^\nValueError: too many values to unpack (expected 1)\n"
+      }
+    },
+    "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_covered_terminal_subset_without_both_rail_contacts_is_rejected": {
+      "current": {
+        "test": "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_covered_terminal_subset_without_both_rail_contacts_is_rejected",
+        "result": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_ownership_comparison.py\", line 72, in test_covered_terminal_subset_without_both_rail_contacts_is_rejected\n    other = copy.copy(self.workflow); body, = other.world_result.corner_brace_body_evidence\n                                      ^^^^^\nValueError: too many values to unpack (expected 1)\n"
+      },
+      "pre_b2_control": {
+        "test": "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_covered_terminal_subset_without_both_rail_contacts_is_rejected",
+        "result": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_ownership_comparison.py\", line 72, in test_covered_terminal_subset_without_both_rail_contacts_is_rejected\n    other = copy.copy(self.workflow); body, = other.world_result.corner_brace_body_evidence\n                                      ^^^^^\nValueError: too many values to unpack (expected 1)\n"
+      }
+    },
+    "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_raw_and_piece_namespaces_compare_full_same_physical_proof": {
+      "current": {
+        "test": "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_raw_and_piece_namespaces_compare_full_same_physical_proof",
+        "result": "failure",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_ownership_comparison.py\", line 23, in test_raw_and_piece_namespaces_compare_full_same_physical_proof\n    self.assertEqual(self.fixture.physical_bodies(self.workflow), self.fixture.physical_bodies(other))\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_dxf_corner_brace_end_plate_ownership.py\", line 520, in physical_bodies\n    return self.comparison.bodies(workflow, record)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\corner_brace_workflow_ownership_comparison.py\", line 240, in bodies\n    assert len(matches) == 1\n           ^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "pre_b2_control": {
+        "test": "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_raw_and_piece_namespaces_compare_full_same_physical_proof",
+        "result": "failure",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_ownership_comparison.py\", line 23, in test_raw_and_piece_namespaces_compare_full_same_physical_proof\n    self.assertEqual(self.fixture.physical_bodies(self.workflow), self.fixture.physical_bodies(other))\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_dxf_corner_brace_end_plate_ownership.py\", line 520, in physical_bodies\n    return self.comparison.bodies(workflow, record)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\corner_brace_workflow_ownership_comparison.py\", line 240, in bodies\n    assert len(matches) == 1\n           ^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      }
+    },
+    "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_terminal_outside_real_coverage_is_rejected": {
+      "current": {
+        "test": "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_terminal_outside_real_coverage_is_rejected",
+        "result": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_ownership_comparison.py\", line 65, in test_terminal_outside_real_coverage_is_rejected\n    other = copy.copy(self.workflow); body, = other.world_result.corner_brace_body_evidence\n                                      ^^^^^\nValueError: too many values to unpack (expected 1)\n"
+      },
+      "pre_b2_control": {
+        "test": "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_terminal_outside_real_coverage_is_rejected",
+        "result": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_ownership_comparison.py\", line 65, in test_terminal_outside_real_coverage_is_rejected\n    other = copy.copy(self.workflow); body, = other.world_result.corner_brace_body_evidence\n                                      ^^^^^\nValueError: too many values to unpack (expected 1)\n"
+      }
+    }
+  },
+  "archived_non_b1_baseline": "../../archive/2026-12-01-preserve-valid-corner-brace-railtrack-subwindows/evidence/formal-gui/remaining-failures-triage.csv"
+}

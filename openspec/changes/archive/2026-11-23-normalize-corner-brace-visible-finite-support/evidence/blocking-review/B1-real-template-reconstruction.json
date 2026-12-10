@@ -1,0 +1,2556 @@
+{
+  "rows": [
+    {
+      "subject": {
+        "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+        "source_handles": [
+          "11B4"
+        ],
+        "target_kind": "unresolved",
+        "base_geometry_key": "0F7113F3484E52D86B7C255C11BBA990B6F5F222E07CEB08E5E5607738DBC015",
+        "role": "corner_brace"
+      },
+      "display_id": "CB66",
+      "target_matches": 1,
+      "template_reconstruction_valid": true,
+      "candidate": {
+        "id": "CBR-FFF5C3179D26",
+        "world_start": [
+          51969.49999999587,
+          9449.999999999933
+        ],
+        "world_end": [
+          53469.49999999975,
+          7949.999999996053
+        ],
+        "target_waler_id": "W5",
+        "target_strut_id": "S5",
+        "target_strut_endpoint_name": "to",
+        "template_reference": {
+          "subject_key": {
+            "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+            "source_handles": [
+              "11D0"
+            ],
+            "target_kind": "recognized",
+            "base_geometry_key": "[[2139,318],[2199,378]]",
+            "role": "corner_brace"
+          },
+          "member_id": "CB61",
+          "reference_class": "automatic_primary"
+        },
+        "transfer_mode": "mirrored",
+        "reference_waler_offset_mm": 1500.0000000038854,
+        "reference_strut_station_mm": 1500.00000000388,
+        "reference_fixed_length_mm": 2121.3203435651335,
+        "target_evidence": {
+          "direction_hypotheses": [
+            [
+              [
+                51731.980719024,
+                9388.019280971814
+              ],
+              [
+                52115.88276040975,
+                9091.485205230094
+              ]
+            ],
+            [
+              [
+                51731.980719024,
+                9438.019280971814
+              ],
+              [
+                52206.980719024,
+                9438.019280971814
+              ]
+            ],
+            [
+              [
+                52124.368041784,
+                9082.999923855856
+              ],
+              [
+                52336.50007613995,
+                9295.131958211812
+              ]
+            ],
+            [
+              [
+                52124.36804178399,
+                9082.999923855854
+              ],
+              [
+                53096.49844455926,
+                8110.86952108059
+              ]
+            ],
+            [
+              [
+                52115.88276040976,
+                9091.485205230094
+              ],
+              [
+                52328.01479476572,
+                9303.61723958605
+              ]
+            ],
+            [
+              [
+                52206.980719024,
+                9438.019280971814
+              ],
+              [
+                52328.01479476571,
+                9303.617239586052
+              ]
+            ],
+            [
+              [
+                53104.98372593349,
+                8102.384239706343
+              ],
+              [
+                53294.499999999774,
+                7857.030702147851
+              ]
+            ]
+          ],
+          "positional_anchors": [
+            {
+              "point": [
+                51923.93173971688,
+                9239.752243100953
+              ],
+              "kind": "corridor",
+              "source_handle": "11B4"
+            },
+            {
+              "point": [
+                51969.480719024,
+                9438.019280971814
+              ],
+              "kind": "corridor",
+              "source_handle": "11B4"
+            },
+            {
+              "point": [
+                52230.434058961975,
+                9189.065941033834
+              ],
+              "kind": "corridor",
+              "source_handle": "11B4"
+            },
+            {
+              "point": [
+                52267.49775689485,
+                9370.818260278933
+              ],
+              "kind": "corridor",
+              "source_handle": "11B4"
+            },
+            {
+              "point": [
+                52610.43324317163,
+                8596.934722468222
+              ],
+              "kind": "corridor",
+              "source_handle": "11B4"
+            },
+            {
+              "point": [
+                53199.741862966635,
+                7979.707470927096
+              ],
+              "kind": "corridor",
+              "source_handle": "11B4"
+            }
+          ],
+          "diagnostics": []
+        },
+        "matched_direction": [
+          [
+            52124.36804178399,
+            9082.999923855854
+          ],
+          [
+            53096.49844455926,
+            8110.86952108059
+          ]
+        ],
+        "positional_anchor": [
+          52230.434058961975,
+          9189.065941033834
+        ],
+        "primary_references": [
+          {
+            "subject_key": {
+              "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+              "source_handles": [
+                "11D0"
+              ],
+              "target_kind": "recognized",
+              "base_geometry_key": "[[2139,318],[2199,378]]",
+              "role": "corner_brace"
+            },
+            "member_id": "CB61",
+            "reference_class": "automatic_primary"
+          }
+        ],
+        "secondary_references": [],
+        "residual_axis": [
+          [
+            52124.36804178399,
+            9082.999923855854
+          ],
+          [
+            53096.49844455926,
+            8110.86952108059
+          ]
+        ],
+        "proximity_mm": 0.0,
+        "diagnostics": [
+          "已依保存的選用模板重建",
+          "選用模板：CB61",
+          "移植方式已依保存資料重建"
+        ],
+        "selection_mode": "reference_template",
+        "body_signature": "",
+        "relationship_assessment": null
+      },
+      "error": null,
+      "adopted_line_max_delta_mm": 0.0,
+      "saved_adopted_line": [
+        [
+          51969.49999999587,
+          9449.999999999933
+        ],
+        [
+          53469.49999999975,
+          7949.999999996053
+        ]
+      ],
+      "body_signature": "",
+      "selection_mode": "reference_template",
+      "method": "Existing read-only reconstruction; apply/commit/replay mutation not called. No replacement reference search."
+    },
+    {
+      "subject": {
+        "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+        "source_handles": [
+          "11E9"
+        ],
+        "target_kind": "unresolved",
+        "base_geometry_key": "B48A589B73C0A0E5343E1786631307E2BDF21BC5E3D74E16056B3031E3DE37E6",
+        "role": "corner_brace"
+      },
+      "display_id": "CB67",
+      "target_matches": 1,
+      "template_reconstruction_valid": true,
+      "candidate": {
+        "id": "CBR-B57FCA559CFC",
+        "world_start": [
+          51969.49999999658,
+          -9450.000000000073
+        ],
+        "world_end": [
+          53469.49999999975,
+          -7949.999999996875
+        ],
+        "target_waler_id": "W6",
+        "target_strut_id": "S5",
+        "target_strut_endpoint_name": "from",
+        "template_reference": {
+          "subject_key": {
+            "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+            "source_handles": [
+              "1205"
+            ],
+            "target_kind": "recognized",
+            "base_geometry_key": "[[2139,-318],[2199,-378]]",
+            "role": "corner_brace"
+          },
+          "member_id": "CB62",
+          "reference_class": "automatic_primary"
+        },
+        "transfer_mode": "mirrored",
+        "reference_waler_offset_mm": 1500.0000000031723,
+        "reference_strut_station_mm": 1500.0000000031978,
+        "reference_fixed_length_mm": 2121.3203435641467,
+        "target_evidence": {
+          "direction_hypotheses": [
+            [
+              [
+                51731.98071902412,
+                -9388.019280972423
+              ],
+              [
+                52115.88276040987,
+                -9091.485205230705
+              ]
+            ],
+            [
+              [
+                51731.98071902412,
+                -9438.019280972414
+              ],
+              [
+                52206.98071902412,
+                -9438.019280972418
+              ]
+            ],
+            [
+              [
+                52124.36804178411,
+                -9082.999923856467
+              ],
+              [
+                52336.500076140066,
+                -9295.131958212425
+              ]
+            ],
+            [
+              [
+                52124.36804178411,
+                -9082.999923856465
+              ],
+              [
+                53096.49844455938,
+                -8110.8695210812075
+              ]
+            ],
+            [
+              [
+                52115.88276040988,
+                -9091.485205230705
+              ],
+              [
+                52328.014794765826,
+                -9303.617239586663
+              ]
+            ],
+            [
+              [
+                52206.98071902412,
+                -9438.019280972427
+              ],
+              [
+                52328.014794765826,
+                -9303.617239586665
+              ]
+            ],
+            [
+              [
+                53104.98372593361,
+                -8102.38423970696
+              ],
+              [
+                53294.49999999981,
+                -7857.0307021485805
+              ]
+            ]
+          ],
+          "positional_anchors": [
+            {
+              "point": [
+                51923.931739716994,
+                -9239.752243101564
+              ],
+              "kind": "corridor",
+              "source_handle": "11E9"
+            },
+            {
+              "point": [
+                51969.48071902412,
+                -9438.019280972416
+              ],
+              "kind": "corridor",
+              "source_handle": "11E9"
+            },
+            {
+              "point": [
+                52221.94877758785,
+                -9197.551222408685
+              ],
+              "kind": "corridor",
+              "source_handle": "11E9"
+            },
+            {
+              "point": [
+                52267.49775689497,
+                -9370.818260279546
+              ],
+              "kind": "corridor",
+              "source_handle": "11E9"
+            },
+            {
+              "point": [
+                52610.43324317175,
+                -8596.934722468835
+              ],
+              "kind": "corridor",
+              "source_handle": "11E9"
+            },
+            {
+              "point": [
+                53199.74186296671,
+                -7979.70747092777
+              ],
+              "kind": "corridor",
+              "source_handle": "11E9"
+            }
+          ],
+          "diagnostics": []
+        },
+        "matched_direction": [
+          [
+            52124.36804178411,
+            -9082.999923856465
+          ],
+          [
+            53096.49844455938,
+            -8110.8695210812075
+          ]
+        ],
+        "positional_anchor": [
+          52221.94877758785,
+          -9197.551222408685
+        ],
+        "primary_references": [
+          {
+            "subject_key": {
+              "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+              "source_handles": [
+                "1205"
+              ],
+              "target_kind": "recognized",
+              "base_geometry_key": "[[2139,-318],[2199,-378]]",
+              "role": "corner_brace"
+            },
+            "member_id": "CB62",
+            "reference_class": "automatic_primary"
+          }
+        ],
+        "secondary_references": [],
+        "residual_axis": [
+          [
+            52124.36804178411,
+            -9082.999923856465
+          ],
+          [
+            53096.49844455938,
+            -8110.8695210812075
+          ]
+        ],
+        "proximity_mm": 0.0,
+        "diagnostics": [
+          "已依保存的選用模板重建",
+          "選用模板：CB62",
+          "移植方式已依保存資料重建"
+        ],
+        "selection_mode": "reference_template",
+        "body_signature": "",
+        "relationship_assessment": null
+      },
+      "error": null,
+      "adopted_line_max_delta_mm": 0.0,
+      "saved_adopted_line": [
+        [
+          51969.49999999658,
+          -9450.000000000073
+        ],
+        [
+          53469.49999999975,
+          -7949.999999996875
+        ]
+      ],
+      "body_signature": "",
+      "selection_mode": "reference_template",
+      "method": "Existing read-only reconstruction; apply/commit/replay mutation not called. No replacement reference search."
+    },
+    {
+      "subject": {
+        "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+        "source_handles": [
+          "113E"
+        ],
+        "target_kind": "unresolved",
+        "base_geometry_key": "4C31048AAE330CFBCA1B6E02C65499A929C18ABC202F709D5DC4C374C42975C0",
+        "role": "corner_brace"
+      },
+      "display_id": "CB68",
+      "target_matches": 1,
+      "template_reconstruction_valid": true,
+      "candidate": {
+        "id": "CBR-B458374974F8",
+        "world_start": [
+          35651.48992230888,
+          -23200.00000000017
+        ],
+        "world_end": [
+          34501.49999999988,
+          -22050.010077691215
+        ],
+        "target_waler_id": "W13",
+        "target_strut_id": "S21",
+        "target_strut_endpoint_name": "from",
+        "template_reference": {
+          "subject_key": {
+            "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+            "source_handles": [
+              "113F"
+            ],
+            "target_kind": "recognized",
+            "base_geometry_key": "[[1334,-928],[1380,-882]]",
+            "role": "corner_brace"
+          },
+          "member_id": "CB56",
+          "reference_class": "automatic_primary"
+        },
+        "transfer_mode": "mirrored",
+        "reference_waler_offset_mm": 1149.989922308996,
+        "reference_strut_station_mm": 1149.989922308956,
+        "reference_fixed_length_mm": 1626.3313447217358,
+        "target_evidence": {
+          "direction_hypotheses": [
+            [
+              [
+                34676.499999999905,
+                -21957.03761221813
+              ],
+              [
+                34866.02702524585,
+                -22202.405068581098
+              ]
+            ],
+            [
+              [
+                34676.499999999876,
+                -22408.902656575556
+              ],
+              [
+                34874.51230662008,
+                -22210.89034995535
+              ]
+            ],
+            [
+              [
+                34676.49999999991,
+                -22437.142112047102
+              ],
+              [
+                34898.042583238814,
+                -22658.684695286003
+              ]
+            ],
+            [
+              [
+                34771.98182334803,
+                -22313.420833227396
+              ],
+              [
+                35007.64413432273,
+                -22549.083144202086
+              ]
+            ],
+            [
+              [
+                34874.51230662008,
+                -22210.890349955345
+              ],
+              [
+                35110.17461759478,
+                -22446.55266093004
+              ]
+            ],
+            [
+              [
+                35110.174617594785,
+                -22870.81672964197
+              ],
+              [
+                35439.35788795296,
+                -23200.00000000015
+              ]
+            ],
+            [
+              [
+                35219.7761686787,
+                -22761.215178558057
+              ],
+              [
+                35658.56099012079,
+                -23200.000000000153
+              ]
+            ],
+            [
+              [
+                35212.70510086683,
+                -22768.28624636992
+              ],
+              [
+                35644.41885449706,
+                -23200.00000000015
+              ]
+            ],
+            [
+              [
+                35322.30665195075,
+                -22658.684695286007
+              ],
+              [
+                35846.642709395346,
+                -23183.02075273061
+              ]
+            ]
+          ],
+          "positional_anchors": [
+            {
+              "point": [
+                34787.27129161936,
+                -22547.913403666553
+              ],
+              "kind": "corridor",
+              "source_handle": "113E"
+            },
+            {
+              "point": [
+                34775.50615330998,
+                -22309.896503265452
+              ],
+              "kind": "corridor",
+              "source_handle": "113E"
+            },
+            {
+              "point": [
+                34771.26351262288,
+                -22079.721340399614
+              ],
+              "kind": "corridor",
+              "source_handle": "113E"
+            },
+            {
+              "point": [
+                34882.74191102352,
+                -22438.323056526606
+              ],
+              "kind": "corridor",
+              "source_handle": "113E"
+            },
+            {
+              "point": [
+                34889.81297883538,
+                -22431.251988714743
+              ],
+              "kind": "corridor",
+              "source_handle": "113E"
+            },
+            {
+              "point": [
+                34992.34346210743,
+                -22328.721505442692
+              ],
+              "kind": "corridor",
+              "source_handle": "113E"
+            },
+            {
+              "point": [
+                35274.76625277387,
+                -23035.408364821058
+              ],
+              "kind": "corridor",
+              "source_handle": "113E"
+            },
+            {
+              "point": [
+                35428.561977681944,
+                -22984.143123185037
+              ],
+              "kind": "corridor",
+              "source_handle": "113E"
+            },
+            {
+              "point": [
+                35439.168579399746,
+                -22980.607589279105
+              ],
+              "kind": "corridor",
+              "source_handle": "113E"
+            },
+            {
+              "point": [
+                35584.47468067305,
+                -22920.852724008306
+              ],
+              "kind": "corridor",
+              "source_handle": "113E"
+            }
+          ],
+          "diagnostics": []
+        },
+        "matched_direction": [
+          [
+            34676.49999999991,
+            -22437.142112047102
+          ],
+          [
+            34898.042583238814,
+            -22658.684695286003
+          ]
+        ],
+        "positional_anchor": [
+          34882.74191102352,
+          -22438.323056526606
+        ],
+        "primary_references": [
+          {
+            "subject_key": {
+              "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+              "source_handles": [
+                "113F"
+              ],
+              "target_kind": "recognized",
+              "base_geometry_key": "[[1334,-928],[1380,-882]]",
+              "role": "corner_brace"
+            },
+            "member_id": "CB56",
+            "reference_class": "automatic_primary"
+          }
+        ],
+        "secondary_references": [],
+        "residual_axis": [
+          [
+            34676.49999999991,
+            -22437.142112047102
+          ],
+          [
+            34898.042583238814,
+            -22658.684695286003
+          ]
+        ],
+        "proximity_mm": 0.0,
+        "diagnostics": [
+          "已依保存的選用模板重建",
+          "選用模板：CB56",
+          "移植方式已依保存資料重建"
+        ],
+        "selection_mode": "reference_template",
+        "body_signature": "",
+        "relationship_assessment": null
+      },
+      "error": null,
+      "adopted_line_max_delta_mm": 0.0,
+      "saved_adopted_line": [
+        [
+          35651.48992230888,
+          -23200.00000000017
+        ],
+        [
+          34501.49999999988,
+          -22050.010077691215
+        ]
+      ],
+      "body_signature": "",
+      "selection_mode": "reference_template",
+      "method": "Existing read-only reconstruction; apply/commit/replay mutation not called. No replacement reference search."
+    },
+    {
+      "subject": {
+        "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+        "source_handles": [
+          "1125"
+        ],
+        "target_kind": "unresolved",
+        "base_geometry_key": "CFD5A15374E3C3FBD477581E798DFC246B9FEE9B7261574E7D507D745E8899B5",
+        "role": "corner_brace"
+      },
+      "display_id": "CB69",
+      "target_matches": 1,
+      "template_reconstruction_valid": true,
+      "candidate": {
+        "id": "CBR-746963ACC642",
+        "world_start": [
+          30651.489922308894,
+          -23200.00000000017
+        ],
+        "world_end": [
+          29501.49999999988,
+          -22050.01007769119
+        ],
+        "target_waler_id": "W13",
+        "target_strut_id": "S20",
+        "target_strut_endpoint_name": "from",
+        "template_reference": {
+          "subject_key": {
+            "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+            "source_handles": [
+              "1126"
+            ],
+            "target_kind": "recognized",
+            "base_geometry_key": "[[1134,-928],[1180,-882]]",
+            "role": "corner_brace"
+          },
+          "member_id": "CB53",
+          "reference_class": "automatic_primary"
+        },
+        "transfer_mode": "mirrored",
+        "reference_waler_offset_mm": 1149.9899223090179,
+        "reference_strut_station_mm": 1149.9899223089815,
+        "reference_fixed_length_mm": 1626.3313447217718,
+        "target_evidence": {
+          "direction_hypotheses": [
+            [
+              [
+                29676.499999999924,
+                -21957.037612218148
+              ],
+              [
+                29866.02702524585,
+                -22202.40506858108
+              ]
+            ],
+            [
+              [
+                29676.499999999898,
+                -22408.902656575512
+              ],
+              [
+                29874.512306620076,
+                -22210.89034995533
+              ]
+            ],
+            [
+              [
+                29676.499999999924,
+                -22437.1421120471
+              ],
+              [
+                29998.04258323884,
+                -22758.684695286014
+              ]
+            ],
+            [
+              [
+                29771.98182334803,
+                -22313.420833227377
+              ],
+              [
+                30107.644134322756,
+                -22649.0831442021
+              ]
+            ],
+            [
+              [
+                29874.51230662008,
+                -22210.890349955327
+              ],
+              [
+                30210.174617594796,
+                -22546.55266093004
+              ]
+            ],
+            [
+              [
+                30210.174617594806,
+                -22970.81672964198
+              ],
+              [
+                30439.357887952978,
+                -23200.00000000015
+              ]
+            ],
+            [
+              [
+                30319.776168678727,
+                -22861.21517855807
+              ],
+              [
+                30658.560990120808,
+                -23200.000000000153
+              ]
+            ],
+            [
+              [
+                30312.705100866846,
+                -22868.286246369924
+              ],
+              [
+                30644.418854497075,
+                -23200.00000000015
+              ]
+            ],
+            [
+              [
+                30422.306651950756,
+                -22758.684695286
+              ],
+              [
+                30846.642709395346,
+                -23183.02075273059
+              ]
+            ]
+          ],
+          "positional_anchors": [
+            {
+              "point": [
+                29775.506153309987,
+                -22309.896503265423
+              ],
+              "kind": "corridor",
+              "source_handle": "1125"
+            },
+            {
+              "point": [
+                29771.263512622885,
+                -22079.721340399614
+              ],
+              "kind": "corridor",
+              "source_handle": "1125"
+            },
+            {
+              "point": [
+                29837.27129161938,
+                -22597.913403666556
+              ],
+              "kind": "corridor",
+              "source_handle": "1125"
+            },
+            {
+              "point": [
+                29932.741911023528,
+                -22488.323056526602
+              ],
+              "kind": "corridor",
+              "source_handle": "1125"
+            },
+            {
+              "point": [
+                29939.81297883539,
+                -22481.25198871474
+              ],
+              "kind": "corridor",
+              "source_handle": "1125"
+            },
+            {
+              "point": [
+                30042.343462107438,
+                -22378.721505442685
+              ],
+              "kind": "corridor",
+              "source_handle": "1125"
+            },
+            {
+              "point": [
+                30324.766252773894,
+                -23085.408364821065
+              ],
+              "kind": "corridor",
+              "source_handle": "1125"
+            },
+            {
+              "point": [
+                30478.56197768196,
+                -23034.143123185037
+              ],
+              "kind": "corridor",
+              "source_handle": "1125"
+            },
+            {
+              "point": [
+                30489.168579399768,
+                -23030.607589279112
+              ],
+              "kind": "corridor",
+              "source_handle": "1125"
+            },
+            {
+              "point": [
+                30634.47468067305,
+                -22970.852724008295
+              ],
+              "kind": "corridor",
+              "source_handle": "1125"
+            }
+          ],
+          "diagnostics": []
+        },
+        "matched_direction": [
+          [
+            29676.499999999924,
+            -22437.1421120471
+          ],
+          [
+            29998.04258323884,
+            -22758.684695286014
+          ]
+        ],
+        "positional_anchor": [
+          29932.741911023528,
+          -22488.323056526602
+        ],
+        "primary_references": [
+          {
+            "subject_key": {
+              "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+              "source_handles": [
+                "1126"
+              ],
+              "target_kind": "recognized",
+              "base_geometry_key": "[[1134,-928],[1180,-882]]",
+              "role": "corner_brace"
+            },
+            "member_id": "CB53",
+            "reference_class": "automatic_primary"
+          }
+        ],
+        "secondary_references": [],
+        "residual_axis": [
+          [
+            29676.499999999924,
+            -22437.1421120471
+          ],
+          [
+            29998.04258323884,
+            -22758.684695286014
+          ]
+        ],
+        "proximity_mm": 0.0,
+        "diagnostics": [
+          "已依保存的選用模板重建",
+          "選用模板：CB53",
+          "移植方式已依保存資料重建"
+        ],
+        "selection_mode": "reference_template",
+        "body_signature": "",
+        "relationship_assessment": null
+      },
+      "error": null,
+      "adopted_line_max_delta_mm": 0.0,
+      "saved_adopted_line": [
+        [
+          30651.489922308894,
+          -23200.00000000017
+        ],
+        [
+          29501.49999999988,
+          -22050.01007769119
+        ]
+      ],
+      "body_signature": "",
+      "selection_mode": "reference_template",
+      "method": "Existing read-only reconstruction; apply/commit/replay mutation not called. No replacement reference search."
+    },
+    {
+      "subject": {
+        "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+        "source_handles": [
+          "10FB"
+        ],
+        "target_kind": "unresolved",
+        "base_geometry_key": "8DC355E471C9B392BD6B1714FADB3507A303542C55B8AAF4F7E7886D8B76A30B",
+        "role": "corner_brace"
+      },
+      "display_id": "CB70",
+      "target_matches": 1,
+      "template_reconstruction_valid": true,
+      "candidate": {
+        "id": "CBR-83B08B61532B",
+        "world_start": [
+          25651.489922308898,
+          -23200.00000000017
+        ],
+        "world_end": [
+          24501.49999999987,
+          -22050.010077691182
+        ],
+        "target_waler_id": "W13",
+        "target_strut_id": "S19",
+        "target_strut_endpoint_name": "from",
+        "template_reference": {
+          "subject_key": {
+            "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+            "source_handles": [
+              "110D"
+            ],
+            "target_kind": "recognized",
+            "base_geometry_key": "[[934,-928],[980,-882]]",
+            "role": "corner_brace"
+          },
+          "member_id": "CB50",
+          "reference_class": "automatic_primary"
+        },
+        "transfer_mode": "mirrored",
+        "reference_waler_offset_mm": 1149.9899223090324,
+        "reference_strut_station_mm": 1149.9899223089888,
+        "reference_fixed_length_mm": 1626.3313447217872,
+        "target_evidence": {
+          "direction_hypotheses": [
+            [
+              [
+                25310.1746175948,
+                -23070.81672964196
+              ],
+              [
+                25439.35788795298,
+                -23200.000000000142
+              ]
+            ],
+            [
+              [
+                25419.77616867872,
+                -22961.215178558054
+              ],
+              [
+                25658.560990120815,
+                -23200.00000000015
+              ]
+            ],
+            [
+              [
+                25412.705100866846,
+                -22968.286246369913
+              ],
+              [
+                25644.41885449708,
+                -23200.000000000142
+              ]
+            ],
+            [
+              [
+                25522.306651950763,
+                -22858.684695285996
+              ],
+              [
+                25846.642709395335,
+                -23183.02075273057
+              ]
+            ],
+            [
+              [
+                24676.4999999999,
+                -21957.037612218108
+              ],
+              [
+                24866.02702524584,
+                -22202.405068581058
+              ]
+            ],
+            [
+              [
+                24676.49999999986,
+                -22408.902656575516
+              ],
+              [
+                24874.512306620065,
+                -22210.89034995531
+              ]
+            ],
+            [
+              [
+                24676.499999999873,
+                -22437.142112047037
+              ],
+              [
+                25098.042583238832,
+                -22858.684695285996
+              ]
+            ],
+            [
+              [
+                24771.98182334802,
+                -22313.420833227356
+              ],
+              [
+                25207.644134322745,
+                -22749.083144202083
+              ]
+            ],
+            [
+              [
+                24874.51230662007,
+                -22210.890349955305
+              ],
+              [
+                25310.174617594803,
+                -22646.55266093004
+              ]
+            ]
+          ],
+          "positional_anchors": [
+            {
+              "point": [
+                24775.506153309965,
+                -22309.896503265412
+              ],
+              "kind": "corridor",
+              "source_handle": "10FB"
+            },
+            {
+              "point": [
+                24771.26351262287,
+                -22079.721340399585
+              ],
+              "kind": "corridor",
+              "source_handle": "10FB"
+            },
+            {
+              "point": [
+                24887.271291619352,
+                -22647.913403666516
+              ],
+              "kind": "corridor",
+              "source_handle": "10FB"
+            },
+            {
+              "point": [
+                24982.74191102352,
+                -22538.323056526584
+              ],
+              "kind": "corridor",
+              "source_handle": "10FB"
+            },
+            {
+              "point": [
+                24989.812978835384,
+                -22531.25198871472
+              ],
+              "kind": "corridor",
+              "source_handle": "10FB"
+            },
+            {
+              "point": [
+                25092.343462107434,
+                -22428.72150544267
+              ],
+              "kind": "corridor",
+              "source_handle": "10FB"
+            },
+            {
+              "point": [
+                25374.76625277389,
+                -23135.40836482105
+              ],
+              "kind": "corridor",
+              "source_handle": "10FB"
+            },
+            {
+              "point": [
+                25528.561977681962,
+                -23084.14312318503
+              ],
+              "kind": "corridor",
+              "source_handle": "10FB"
+            },
+            {
+              "point": [
+                25539.168579399768,
+                -23080.6075892791
+              ],
+              "kind": "corridor",
+              "source_handle": "10FB"
+            },
+            {
+              "point": [
+                25684.474680673047,
+                -23020.852724008284
+              ],
+              "kind": "corridor",
+              "source_handle": "10FB"
+            }
+          ],
+          "diagnostics": []
+        },
+        "matched_direction": [
+          [
+            25310.1746175948,
+            -23070.81672964196
+          ],
+          [
+            25439.35788795298,
+            -23200.000000000142
+          ]
+        ],
+        "positional_anchor": [
+          24982.74191102352,
+          -22538.323056526584
+        ],
+        "primary_references": [
+          {
+            "subject_key": {
+              "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+              "source_handles": [
+                "110D"
+              ],
+              "target_kind": "recognized",
+              "base_geometry_key": "[[934,-928],[980,-882]]",
+              "role": "corner_brace"
+            },
+            "member_id": "CB50",
+            "reference_class": "automatic_primary"
+          }
+        ],
+        "secondary_references": [],
+        "residual_axis": [
+          [
+            25310.1746175948,
+            -23070.81672964196
+          ],
+          [
+            25439.35788795298,
+            -23200.000000000142
+          ]
+        ],
+        "proximity_mm": 0.0,
+        "diagnostics": [
+          "已依保存的選用模板重建",
+          "選用模板：CB50",
+          "移植方式已依保存資料重建"
+        ],
+        "selection_mode": "reference_template",
+        "body_signature": "",
+        "relationship_assessment": null
+      },
+      "error": null,
+      "adopted_line_max_delta_mm": 0.0,
+      "saved_adopted_line": [
+        [
+          25651.489922308898,
+          -23200.00000000017
+        ],
+        [
+          24501.49999999987,
+          -22050.010077691182
+        ]
+      ],
+      "body_signature": "",
+      "selection_mode": "reference_template",
+      "method": "Existing read-only reconstruction; apply/commit/replay mutation not called. No replacement reference search."
+    },
+    {
+      "subject": {
+        "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+        "source_handles": [
+          "105F"
+        ],
+        "target_kind": "unresolved",
+        "base_geometry_key": "7DC81393C1FED5E26CB93520A9FC759D62C5FCAA5D3371877C347377F41B3A6D",
+        "role": "corner_brace"
+      },
+      "display_id": "CB71",
+      "target_matches": 1,
+      "template_reconstruction_valid": true,
+      "candidate": {
+        "id": "CBR-5B3759700317",
+        "world_start": [
+          -29348.510077690935,
+          -23200.00000000017
+        ],
+        "world_end": [
+          -30498.50000000015,
+          -22050.01007769099
+        ],
+        "target_waler_id": "W11",
+        "target_strut_id": "S8",
+        "target_strut_endpoint_name": "from",
+        "template_reference": {
+          "subject_key": {
+            "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+            "source_handles": [
+              "108F"
+            ],
+            "target_kind": "recognized",
+            "base_geometry_key": "[[-1066,-928],[-1020,-882]]",
+            "role": "corner_brace"
+          },
+          "member_id": "CB11",
+          "reference_class": "automatic_primary"
+        },
+        "transfer_mode": "mirrored",
+        "reference_waler_offset_mm": 1149.989922309218,
+        "reference_strut_station_mm": 1149.9899223091816,
+        "reference_fixed_length_mm": 1626.3313447220548,
+        "target_evidence": {
+          "direction_hypotheses": [
+            [
+              [
+                -30125.48769337995,
+                -22210.890349955116
+              ],
+              [
+                -29153.357290604683,
+                -23183.02075273038
+              ]
+            ],
+            [
+              [
+                -30228.018176652,
+                -22313.420833227166
+              ],
+              [
+                -29341.439009879025,
+                -23200.000000000135
+              ]
+            ],
+            [
+              [
+                -30287.81003461075,
+                -22003.242927865685
+              ],
+              [
+                -30133.97297475418,
+                -22202.40506858087
+              ]
+            ],
+            [
+              [
+                -30323.50000000015,
+                -22408.902656575316
+              ],
+              [
+                -30125.487693379953,
+                -22210.89034995512
+              ]
+            ]
+          ],
+          "positional_anchors": [
+            {
+              "point": [
+                -30224.49384669005,
+                -22309.89650326522
+              ],
+              "kind": "corridor",
+              "source_handle": "105F"
+            },
+            {
+              "point": [
+                -30210.891504682462,
+                -22102.823998223277
+              ],
+              "kind": "corridor",
+              "source_handle": "105F"
+            },
+            {
+              "point": [
+                -29795.33519498331,
+                -22760.245950519587
+              ],
+              "kind": "corridor",
+              "source_handle": "105F"
+            },
+            {
+              "point": [
+                -29784.728593265514,
+                -22756.71041661365
+              ],
+              "kind": "corridor",
+              "source_handle": "105F"
+            },
+            {
+              "point": [
+                -29639.422491992314,
+                -22696.955551342748
+              ],
+              "kind": "corridor",
+              "source_handle": "105F"
+            }
+          ],
+          "diagnostics": []
+        },
+        "matched_direction": [
+          [
+            -30125.48769337995,
+            -22210.890349955116
+          ],
+          [
+            -29153.357290604683,
+            -23183.02075273038
+          ]
+        ],
+        "positional_anchor": [
+          -29795.33519498331,
+          -22760.245950519587
+        ],
+        "primary_references": [
+          {
+            "subject_key": {
+              "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+              "source_handles": [
+                "108F"
+              ],
+              "target_kind": "recognized",
+              "base_geometry_key": "[[-1066,-928],[-1020,-882]]",
+              "role": "corner_brace"
+            },
+            "member_id": "CB11",
+            "reference_class": "automatic_primary"
+          }
+        ],
+        "secondary_references": [],
+        "residual_axis": [
+          [
+            -30125.48769337995,
+            -22210.890349955116
+          ],
+          [
+            -29153.357290604683,
+            -23183.02075273038
+          ]
+        ],
+        "proximity_mm": 0.0,
+        "diagnostics": [
+          "已依保存的選用模板重建",
+          "選用模板：CB11",
+          "移植方式已依保存資料重建"
+        ],
+        "selection_mode": "reference_template",
+        "body_signature": "",
+        "relationship_assessment": null
+      },
+      "error": null,
+      "adopted_line_max_delta_mm": 0.0,
+      "saved_adopted_line": [
+        [
+          -29348.510077690935,
+          -23200.00000000017
+        ],
+        [
+          -30498.50000000015,
+          -22050.01007769099
+        ]
+      ],
+      "body_signature": "",
+      "selection_mode": "reference_template",
+      "method": "Existing read-only reconstruction; apply/commit/replay mutation not called. No replacement reference search."
+    },
+    {
+      "subject": {
+        "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+        "source_handles": [
+          "106D"
+        ],
+        "target_kind": "unresolved",
+        "base_geometry_key": "E4737C2155362B33BD4FE62A57520839E7ADCC265216FD3C339D15CCCF0FDE40",
+        "role": "corner_brace"
+      },
+      "display_id": "CB72",
+      "target_matches": 1,
+      "template_reconstruction_valid": true,
+      "candidate": {
+        "id": "CBR-EFC945623A68",
+        "world_start": [
+          -31648.48992230937,
+          -23200.00000000017
+        ],
+        "world_end": [
+          -30498.50000000015,
+          -22050.01007769099
+        ],
+        "target_waler_id": "W11",
+        "target_strut_id": "S8",
+        "target_strut_endpoint_name": "from",
+        "template_reference": {
+          "subject_key": {
+            "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+            "source_handles": [
+              "108F"
+            ],
+            "target_kind": "recognized",
+            "base_geometry_key": "[[-1066,-928],[-1020,-882]]",
+            "role": "corner_brace"
+          },
+          "member_id": "CB11",
+          "reference_class": "automatic_primary"
+        },
+        "transfer_mode": "same_side",
+        "reference_waler_offset_mm": 1149.989922309218,
+        "reference_strut_station_mm": 1149.9899223091816,
+        "reference_fixed_length_mm": 1626.3313447220548,
+        "target_evidence": {
+          "direction_hypotheses": [
+            [
+              [
+                -31436.357887953392,
+                -23200.000000000146
+              ],
+              [
+                -30708.674617595123,
+                -22472.316729641905
+              ]
+            ],
+            [
+              [
+                -31641.418854497504,
+                -23200.000000000156
+              ],
+              [
+                -30952.626457104485,
+                -22511.207602607163
+              ]
+            ],
+            [
+              [
+                -31843.64270939558,
+                -23183.020752730397
+              ],
+              [
+                -31062.22800818839,
+                -22401.60605152324
+              ]
+            ]
+          ],
+          "positional_anchors": [
+            {
+              "point": [
+                -31452.935358791983,
+                -22792.31340212682
+              ],
+              "kind": "corridor",
+              "source_handle": "106D"
+            },
+            {
+              "point": [
+                -31297.022655800996,
+                -22855.60380130366
+              ],
+              "kind": "corridor",
+              "source_handle": "106D"
+            },
+            {
+              "point": [
+                -31072.516252774258,
+                -22836.158364821025
+              ],
+              "kind": "corridor",
+              "source_handle": "106D"
+            }
+          ],
+          "diagnostics": []
+        },
+        "matched_direction": [
+          [
+            -31436.357887953392,
+            -23200.000000000146
+          ],
+          [
+            -30708.674617595123,
+            -22472.316729641905
+          ]
+        ],
+        "positional_anchor": [
+          -31297.022655800996,
+          -22855.60380130366
+        ],
+        "primary_references": [
+          {
+            "subject_key": {
+              "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+              "source_handles": [
+                "108F"
+              ],
+              "target_kind": "recognized",
+              "base_geometry_key": "[[-1066,-928],[-1020,-882]]",
+              "role": "corner_brace"
+            },
+            "member_id": "CB11",
+            "reference_class": "automatic_primary"
+          }
+        ],
+        "secondary_references": [],
+        "residual_axis": [
+          [
+            -31436.357887953392,
+            -23200.000000000146
+          ],
+          [
+            -30708.674617595123,
+            -22472.316729641905
+          ]
+        ],
+        "proximity_mm": 0.0,
+        "diagnostics": [
+          "已依保存的選用模板重建",
+          "選用模板：CB11",
+          "移植方式已依保存資料重建"
+        ],
+        "selection_mode": "reference_template",
+        "body_signature": "",
+        "relationship_assessment": null
+      },
+      "error": null,
+      "adopted_line_max_delta_mm": 0.0,
+      "saved_adopted_line": [
+        [
+          -31648.48992230937,
+          -23200.00000000017
+        ],
+        [
+          -30498.50000000015,
+          -22050.01007769099
+        ]
+      ],
+      "body_signature": "",
+      "selection_mode": "reference_template",
+      "method": "Existing read-only reconstruction; apply/commit/replay mutation not called. No replacement reference search."
+    },
+    {
+      "subject": {
+        "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+        "source_handles": [
+          "1041"
+        ],
+        "target_kind": "unresolved",
+        "base_geometry_key": "141F36D16C38C723F3345197731DD39E72618042F6732F0C7841C1D053B42A1C",
+        "role": "corner_brace"
+      },
+      "display_id": "CB73",
+      "target_matches": 1,
+      "template_reconstruction_valid": true,
+      "candidate": {
+        "id": "CBR-00668191B744",
+        "world_start": [
+          -34348.51007769091,
+          -23200.00000000017
+        ],
+        "world_end": [
+          -35498.500000000124,
+          -22050.01007769099
+        ],
+        "target_waler_id": "W11",
+        "target_strut_id": "S7",
+        "target_strut_endpoint_name": "from",
+        "template_reference": {
+          "subject_key": {
+            "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+            "source_handles": [
+              "108F"
+            ],
+            "target_kind": "recognized",
+            "base_geometry_key": "[[-1066,-928],[-1020,-882]]",
+            "role": "corner_brace"
+          },
+          "member_id": "CB11",
+          "reference_class": "automatic_primary"
+        },
+        "transfer_mode": "mirrored",
+        "reference_waler_offset_mm": 1149.989922309218,
+        "reference_strut_station_mm": 1149.9899223091816,
+        "reference_fixed_length_mm": 1626.3313447220548,
+        "target_evidence": {
+          "direction_hypotheses": [
+            [
+              [
+                -35125.48769337994,
+                -22260.890349955094
+              ],
+              [
+                -34186.37804333489,
+                -23200.000000000146
+              ]
+            ],
+            [
+              [
+                -35210.66231097494,
+                -22346.0649675501
+              ],
+              [
+                -35125.48769337994,
+                -22260.890349955098
+              ]
+            ],
+            [
+              [
+                -35219.14759234919,
+                -22337.57968617587
+              ],
+              [
+                -35133.97297475418,
+                -22252.405068580858
+              ]
+            ],
+            [
+              [
+                -35323.500000000124,
+                -22007.03761221787
+              ],
+              [
+                -35133.97297475417,
+                -22252.405068580847
+              ]
+            ]
+          ],
+          "positional_anchors": [
+            {
+              "point": [
+                -35228.736487377144,
+                -22129.72134039936
+              ],
+              "kind": "corridor",
+              "source_handle": "1041"
+            },
+            {
+              "point": [
+                -35168.075002177444,
+                -22303.4776587526
+              ],
+              "kind": "corridor",
+              "source_handle": "1041"
+            },
+            {
+              "point": [
+                -34655.93286835741,
+                -22730.44517497762
+              ],
+              "kind": "corridor",
+              "source_handle": "1041"
+            }
+          ],
+          "diagnostics": []
+        },
+        "matched_direction": [
+          [
+            -35125.48769337994,
+            -22260.890349955094
+          ],
+          [
+            -34186.37804333489,
+            -23200.000000000146
+          ]
+        ],
+        "positional_anchor": [
+          -35168.075002177444,
+          -22303.4776587526
+        ],
+        "primary_references": [
+          {
+            "subject_key": {
+              "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+              "source_handles": [
+                "108F"
+              ],
+              "target_kind": "recognized",
+              "base_geometry_key": "[[-1066,-928],[-1020,-882]]",
+              "role": "corner_brace"
+            },
+            "member_id": "CB11",
+            "reference_class": "automatic_primary"
+          }
+        ],
+        "secondary_references": [],
+        "residual_axis": [
+          [
+            -35125.48769337994,
+            -22260.890349955094
+          ],
+          [
+            -34186.37804333489,
+            -23200.000000000146
+          ]
+        ],
+        "proximity_mm": 0.0,
+        "diagnostics": [
+          "已依保存的選用模板重建",
+          "選用模板：CB11",
+          "移植方式已依保存資料重建"
+        ],
+        "selection_mode": "reference_template",
+        "body_signature": "",
+        "relationship_assessment": null
+      },
+      "error": null,
+      "adopted_line_max_delta_mm": 0.0,
+      "saved_adopted_line": [
+        [
+          -34348.51007769091,
+          -23200.00000000017
+        ],
+        [
+          -35498.500000000124,
+          -22050.01007769099
+        ]
+      ],
+      "body_signature": "",
+      "selection_mode": "reference_template",
+      "method": "Existing read-only reconstruction; apply/commit/replay mutation not called. No replacement reference search."
+    },
+    {
+      "subject": {
+        "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+        "source_handles": [
+          "104C"
+        ],
+        "target_kind": "unresolved",
+        "base_geometry_key": "7F841D499D3865E27D684F5ADEB414913089E56C3082976E51368B8CDC8460D4",
+        "role": "corner_brace"
+      },
+      "display_id": "CB74",
+      "target_matches": 1,
+      "template_reconstruction_valid": true,
+      "candidate": {
+        "id": "CBR-B58581E91A58",
+        "world_start": [
+          -36648.48992230934,
+          -23200.00000000017
+        ],
+        "world_end": [
+          -35498.500000000124,
+          -22050.01007769099
+        ],
+        "target_waler_id": "W11",
+        "target_strut_id": "S7",
+        "target_strut_endpoint_name": "from",
+        "template_reference": {
+          "subject_key": {
+            "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+            "source_handles": [
+              "108F"
+            ],
+            "target_kind": "recognized",
+            "base_geometry_key": "[[-1066,-928],[-1020,-882]]",
+            "role": "corner_brace"
+          },
+          "member_id": "CB11",
+          "reference_class": "automatic_primary"
+        },
+        "transfer_mode": "same_side",
+        "reference_waler_offset_mm": 1149.989922309218,
+        "reference_strut_station_mm": 1149.9899223091816,
+        "reference_fixed_length_mm": 1626.3313447220548,
+        "target_evidence": {
+          "direction_hypotheses": [
+            [
+              [
+                -35860.32855014657,
+                -22272.07410642884
+              ],
+              [
+                -35673.50000000012,
+                -22458.902656575305
+              ]
+            ],
+            [
+              [
+                -36386.3578879534,
+                -23200.000000000164
+              ],
+              [
+                -35673.50000000012,
+                -22487.142112046906
+              ]
+            ],
+            [
+              [
+                -36591.41885449747,
+                -23200.000000000127
+              ],
+              [
+                -35761.91075553636,
+                -22370.49190103905
+              ]
+            ],
+            [
+              [
+                -36605.56099012121,
+                -23200.000000000135
+              ],
+              [
+                -35768.98182334823,
+                -22363.420833227185
+              ]
+            ],
+            [
+              [
+                -36810.621956665316,
+                -23200.000000000135
+              ],
+              [
+                -36253.7756302746,
+                -22643.153673609442
+              ]
+            ]
+          ],
+          "positional_anchors": [
+            {
+              "point": [
+                -36532.19879346996,
+                -22921.576836804787
+              ],
+              "kind": "corridor",
+              "source_handle": "104C"
+            },
+            {
+              "point": [
+                -36176.66480501692,
+                -22785.245950519587
+              ],
+              "kind": "corridor",
+              "source_handle": "104C"
+            },
+            {
+              "point": [
+                -36029.92894397676,
+                -22843.571056023535
+              ],
+              "kind": "corridor",
+              "source_handle": "104C"
+            },
+            {
+              "point": [
+                -35766.914275073344,
+                -22365.488381502073
+              ],
+              "kind": "corridor",
+              "source_handle": "104C"
+            },
+            {
+              "point": [
+                -35763.63318233993,
+                -22351.798911487
+              ],
+              "kind": "corridor",
+              "source_handle": "104C"
+            }
+          ],
+          "diagnostics": []
+        },
+        "matched_direction": [
+          [
+            -36386.3578879534,
+            -23200.000000000164
+          ],
+          [
+            -35673.50000000012,
+            -22487.142112046906
+          ]
+        ],
+        "positional_anchor": [
+          -35763.63318233993,
+          -22351.798911487
+        ],
+        "primary_references": [
+          {
+            "subject_key": {
+              "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+              "source_handles": [
+                "108F"
+              ],
+              "target_kind": "recognized",
+              "base_geometry_key": "[[-1066,-928],[-1020,-882]]",
+              "role": "corner_brace"
+            },
+            "member_id": "CB11",
+            "reference_class": "automatic_primary"
+          }
+        ],
+        "secondary_references": [],
+        "residual_axis": [
+          [
+            -36386.3578879534,
+            -23200.000000000164
+          ],
+          [
+            -35673.50000000012,
+            -22487.142112046906
+          ]
+        ],
+        "proximity_mm": 0.0,
+        "diagnostics": [
+          "已依保存的選用模板重建",
+          "選用模板：CB11",
+          "移植方式已依保存資料重建"
+        ],
+        "selection_mode": "reference_template",
+        "body_signature": "",
+        "relationship_assessment": null
+      },
+      "error": null,
+      "adopted_line_max_delta_mm": 0.0,
+      "saved_adopted_line": [
+        [
+          -36648.48992230934,
+          -23200.00000000017
+        ],
+        [
+          -35498.500000000124,
+          -22050.01007769099
+        ]
+      ],
+      "body_signature": "",
+      "selection_mode": "reference_template",
+      "method": "Existing read-only reconstruction; apply/commit/replay mutation not called. No replacement reference search."
+    },
+    {
+      "subject": {
+        "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+        "source_handles": [
+          "FEC"
+        ],
+        "target_kind": "unresolved",
+        "base_geometry_key": "32CCB8DC68DD1DBB71F4EBF3EA8FD0D2F56CF8F0C774C596D319DA28012133AF",
+        "role": "corner_brace"
+      },
+      "display_id": "CB75",
+      "target_matches": 1,
+      "template_reconstruction_valid": true,
+      "candidate": {
+        "id": "CBR-756835035DA5",
+        "world_start": [
+          -51969.499999996464,
+          -9450.000000000056
+        ],
+        "world_end": [
+          -53469.50000000011,
+          -7949.9999999964475
+        ],
+        "target_waler_id": "W3",
+        "target_strut_id": "S2",
+        "target_strut_endpoint_name": "from",
+        "template_reference": {
+          "subject_key": {
+            "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+            "source_handles": [
+              "FD3"
+            ],
+            "target_kind": "recognized",
+            "base_geometry_key": "[[-2199,-378],[-2139,-318]]",
+            "role": "corner_brace"
+          },
+          "member_id": "CB2",
+          "reference_class": "automatic_primary"
+        },
+        "transfer_mode": "mirrored",
+        "reference_waler_offset_mm": 1500.0000000036453,
+        "reference_strut_station_mm": 1500.0000000036089,
+        "reference_fixed_length_mm": 2121.320343564772,
+        "target_evidence": {
+          "direction_hypotheses": [
+            [
+              [
+                -52115.88276041034,
+                -9091.485205230376
+              ],
+              [
+                -51731.98071902459,
+                -9388.019280972097
+              ]
+            ],
+            [
+              [
+                -52206.98071902459,
+                -9438.019280972087
+              ],
+              [
+                -51731.98071902459,
+                -9438.019280972088
+              ]
+            ],
+            [
+              [
+                -52336.50007614054,
+                -9295.131958212092
+              ],
+              [
+                -52124.36804178458,
+                -9082.999923856136
+              ]
+            ],
+            [
+              [
+                -52328.0147947663,
+                -9303.61723958633
+              ],
+              [
+                -52115.88276041034,
+                -9091.485205230376
+              ]
+            ],
+            [
+              [
+                -52328.0147947663,
+                -9303.617239586332
+              ],
+              [
+                -52206.98071902459,
+                -9438.019280972096
+              ]
+            ],
+            [
+              [
+                -53096.49844455984,
+                -8110.869521080865
+              ],
+              [
+                -52124.368041784575,
+                -9082.999923856136
+              ]
+            ],
+            [
+              [
+                -53294.50000000012,
+                -7857.0307021484305
+              ],
+              [
+                -53104.983725934064,
+                -8102.384239706617
+              ]
+            ]
+          ],
+          "positional_anchors": [
+            {
+              "point": [
+                -53199.74186296709,
+                -7979.707470927524
+              ],
+              "kind": "corridor",
+              "source_handle": "FEC"
+            },
+            {
+              "point": [
+                -52610.43324317221,
+                -8596.9347224685
+              ],
+              "kind": "corridor",
+              "source_handle": "FEC"
+            },
+            {
+              "point": [
+                -52267.49775689545,
+                -9370.818260279215
+              ],
+              "kind": "corridor",
+              "source_handle": "FEC"
+            },
+            {
+              "point": [
+                -52221.94877758832,
+                -9197.551222408354
+              ],
+              "kind": "corridor",
+              "source_handle": "FEC"
+            },
+            {
+              "point": [
+                -51969.48071902459,
+                -9438.019280972087
+              ],
+              "kind": "corridor",
+              "source_handle": "FEC"
+            },
+            {
+              "point": [
+                -51923.93173971747,
+                -9239.752243101237
+              ],
+              "kind": "corridor",
+              "source_handle": "FEC"
+            }
+          ],
+          "diagnostics": []
+        },
+        "matched_direction": [
+          [
+            -53096.49844455984,
+            -8110.869521080865
+          ],
+          [
+            -52124.368041784575,
+            -9082.999923856136
+          ]
+        ],
+        "positional_anchor": [
+          -52221.94877758832,
+          -9197.551222408354
+        ],
+        "primary_references": [
+          {
+            "subject_key": {
+              "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+              "source_handles": [
+                "FD3"
+              ],
+              "target_kind": "recognized",
+              "base_geometry_key": "[[-2199,-378],[-2139,-318]]",
+              "role": "corner_brace"
+            },
+            "member_id": "CB2",
+            "reference_class": "automatic_primary"
+          }
+        ],
+        "secondary_references": [],
+        "residual_axis": [
+          [
+            -53096.49844455984,
+            -8110.869521080865
+          ],
+          [
+            -52124.368041784575,
+            -9082.999923856136
+          ]
+        ],
+        "proximity_mm": 0.0,
+        "diagnostics": [
+          "已依保存的選用模板重建",
+          "選用模板：CB2",
+          "移植方式已依保存資料重建"
+        ],
+        "selection_mode": "reference_template",
+        "body_signature": "",
+        "relationship_assessment": null
+      },
+      "error": null,
+      "adopted_line_max_delta_mm": 0.0,
+      "saved_adopted_line": [
+        [
+          -51969.499999996464,
+          -9450.000000000056
+        ],
+        [
+          -53469.50000000011,
+          -7949.9999999964475
+        ]
+      ],
+      "body_signature": "",
+      "selection_mode": "reference_template",
+      "method": "Existing read-only reconstruction; apply/commit/replay mutation not called. No replacement reference search."
+    },
+    {
+      "subject": {
+        "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+        "source_handles": [
+          "FB7"
+        ],
+        "target_kind": "unresolved",
+        "base_geometry_key": "A31D1AC9E6AB38CFE08F045DD89FDC22A257EC4B32472F001BEDEB5362FD271B",
+        "role": "corner_brace"
+      },
+      "display_id": "CB76",
+      "target_matches": 1,
+      "template_reconstruction_valid": true,
+      "candidate": {
+        "id": "CBR-D199600CC31C",
+        "world_start": [
+          -51969.499999996566,
+          9449.999999999929
+        ],
+        "world_end": [
+          -53469.50000000011,
+          7949.999999996386
+        ],
+        "target_waler_id": "W2",
+        "target_strut_id": "S2",
+        "target_strut_endpoint_name": "to",
+        "template_reference": {
+          "subject_key": {
+            "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+            "source_handles": [
+              "F9E"
+            ],
+            "target_kind": "recognized",
+            "base_geometry_key": "[[-2199,378],[-2139,318]]",
+            "role": "corner_brace"
+          },
+          "member_id": "CB1",
+          "reference_class": "automatic_primary"
+        },
+        "transfer_mode": "mirrored",
+        "reference_waler_offset_mm": 1500.0000000035434,
+        "reference_strut_station_mm": 1500.0000000035434,
+        "reference_fixed_length_mm": 2121.3203435646537,
+        "target_evidence": {
+          "direction_hypotheses": [
+            [
+              [
+                -52115.88276041028,
+                9091.485205230261
+              ],
+              [
+                -51731.98071902453,
+                9388.019280971981
+              ]
+            ],
+            [
+              [
+                -52206.98071902453,
+                9438.019280971983
+              ],
+              [
+                -51731.98071902453,
+                9438.019280971981
+              ]
+            ],
+            [
+              [
+                -52336.50007614048,
+                9295.13195821198
+              ],
+              [
+                -52124.368041784524,
+                9082.999923856023
+              ]
+            ],
+            [
+              [
+                -52328.01479476623,
+                9303.617239586221
+              ],
+              [
+                -52115.88276041028,
+                9091.485205230261
+              ]
+            ],
+            [
+              [
+                -52328.01479476623,
+                9303.617239586221
+              ],
+              [
+                -52206.98071902453,
+                9438.019280971983
+              ]
+            ],
+            [
+              [
+                -53096.49844455978,
+                8110.869521080756
+              ],
+              [
+                -52124.36804178452,
+                9082.999923856021
+              ]
+            ],
+            [
+              [
+                -53294.500000000095,
+                7857.03070214828
+              ],
+              [
+                -53104.98372593401,
+                8102.384239706509
+              ]
+            ]
+          ],
+          "positional_anchors": [
+            {
+              "point": [
+                -53199.74186296706,
+                7979.707470927395
+              ],
+              "kind": "corridor",
+              "source_handle": "FB7"
+            },
+            {
+              "point": [
+                -52610.43324317215,
+                8596.934722468388
+              ],
+              "kind": "corridor",
+              "source_handle": "FB7"
+            },
+            {
+              "point": [
+                -52267.49775689538,
+                9370.818260279102
+              ],
+              "kind": "corridor",
+              "source_handle": "FB7"
+            },
+            {
+              "point": [
+                -52230.434058962506,
+                9189.065941034001
+              ],
+              "kind": "corridor",
+              "source_handle": "FB7"
+            },
+            {
+              "point": [
+                -51969.48071902453,
+                9438.019280971981
+              ],
+              "kind": "corridor",
+              "source_handle": "FB7"
+            },
+            {
+              "point": [
+                -51923.9317397174,
+                9239.75224310112
+              ],
+              "kind": "corridor",
+              "source_handle": "FB7"
+            }
+          ],
+          "diagnostics": []
+        },
+        "matched_direction": [
+          [
+            -53096.49844455978,
+            8110.869521080756
+          ],
+          [
+            -52124.36804178452,
+            9082.999923856021
+          ]
+        ],
+        "positional_anchor": [
+          -52230.434058962506,
+          9189.065941034001
+        ],
+        "primary_references": [
+          {
+            "subject_key": {
+              "source_fingerprint": "64CA4245C45CBA4A86116CD50A7C83CA04AE80F5D55EA9D064B9E2CF78CA94C5",
+              "source_handles": [
+                "F9E"
+              ],
+              "target_kind": "recognized",
+              "base_geometry_key": "[[-2199,378],[-2139,318]]",
+              "role": "corner_brace"
+            },
+            "member_id": "CB1",
+            "reference_class": "automatic_primary"
+          }
+        ],
+        "secondary_references": [],
+        "residual_axis": [
+          [
+            -53096.49844455978,
+            8110.869521080756
+          ],
+          [
+            -52124.36804178452,
+            9082.999923856021
+          ]
+        ],
+        "proximity_mm": 0.0,
+        "diagnostics": [
+          "已依保存的選用模板重建",
+          "選用模板：CB1",
+          "移植方式已依保存資料重建"
+        ],
+        "selection_mode": "reference_template",
+        "body_signature": "",
+        "relationship_assessment": null
+      },
+      "error": null,
+      "adopted_line_max_delta_mm": 0.0,
+      "saved_adopted_line": [
+        [
+          -51969.499999996566,
+          9449.999999999929
+        ],
+        [
+          -53469.50000000011,
+          7949.999999996386
+        ]
+      ],
+      "body_signature": "",
+      "selection_mode": "reference_template",
+      "method": "Existing read-only reconstruction; apply/commit/replay mutation not called. No replacement reference search."
+    }
+  ],
+  "subject_match_counts": {
+    "1": 11
+  },
+  "valid_template_reconstructions": 11,
+  "not_body_selection_coverage": true,
+  "not_resume_or_withdraw_roundtrip": true
+}

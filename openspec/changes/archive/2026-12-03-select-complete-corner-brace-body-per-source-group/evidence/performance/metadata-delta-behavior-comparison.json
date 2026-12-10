@@ -1,0 +1,54 @@
+{
+  "comparison": "post-G4 actual unobserved pipeline vs accepted pre-G4 after-final engineering snapshot",
+  "normal_label": "normal-b2-01",
+  "allowed_new_fields_only": [
+    "_corner_brace_body_dispositions[].selected_source_ids",
+    "_corner_brace_body_dispositions[].source_audit"
+  ],
+  "pre_delta_reference_has_no_new_fields": true,
+  "disposition_counts": [
+    602,
+    602
+  ],
+  "all_fields_exact": true,
+  "field_count": 11,
+  "projection_keys": [
+    "admission_evidence",
+    "bodies",
+    "contact_positions",
+    "counts",
+    "diagnostics",
+    "formal_corner_braces",
+    "mapping",
+    "ownership_debug",
+    "relationship_assessments",
+    "roots",
+    "source_sha256"
+  ],
+  "projection_keys_equal": true,
+  "projection_missing_fields": [],
+  "projection_extra_fields": [],
+  "correction_note": "An earlier derived label said 12 fields; direct inspection confirms all four captured projections have 11 top-level fields. Only the count/label is corrected; no capture or comparison scope changed.",
+  "projection_differences": [],
+  "all_original_world_fields_exact_after_explicit_new_field_removal": true,
+  "remaining_world_differences": [],
+  "private_guard_exact": true,
+  "review_exact": true,
+  "new_source_audit_structural_errors": [],
+  "candidate_control_ignore_policy_changed": false,
+  "instrumented_label": "attribution-b2-01",
+  "instrumented_vs_normal": {
+    "projection": true,
+    "world": true,
+    "review": true
+  },
+  "passed": true,
+  "input_sha256": {
+    "performance\\normal-b2-01\\projection.json.gz": "1521d8c5968651d59878303eeaba8df9d8d1e857b817ba137a34ddeef8935c20",
+    "performance\\normal-b2-01\\world.json.gz": "cc10ca74a9aade08245a975cb39709be487fddbc0da2f424cfe75df2f3683279",
+    "performance\\normal-b2-01\\review.json.gz": "9494cf5779fe29e0f387c6183b6871684e519f66e8675dbd5bc3e2ccbb40cc5f",
+    "after-final\\y05-third-projection.json.gz": "1521d8c5968651d59878303eeaba8df9d8d1e857b817ba137a34ddeef8935c20",
+    "after-final\\y05-third-world.json.gz": "4ee97043880da77f27f197b3c1984c043f1a51ad0c4465e8b741a90384bd1c5f",
+    "after-final\\y05-third-review.json.gz": "9494cf5779fe29e0f387c6183b6871684e519f66e8675dbd5bc3e2ccbb40cc5f"
+  }
+}

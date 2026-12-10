@@ -1,0 +1,42 @@
+{
+  "full_suite_tests": 4302,
+  "full_suite_result_counts": {
+    "passed": 4217,
+    "skipped": 51,
+    "failure": 24,
+    "error": 10
+  },
+  "full_suite_failure_blocks": 31,
+  "full_suite_error_blocks": 10,
+  "raw_block_count": 41,
+  "unique_failed_error_methods": 34,
+  "classifications_by_block": {
+    "A": 0,
+    "B": 38,
+    "C": 2,
+    "D": 1
+  },
+  "classifications_by_unique_method": {
+    "A": 0,
+    "B": 31,
+    "C": 2,
+    "D": 1
+  },
+  "B2_new_regressions": 0,
+  "remaining_unclassified_blocks": 0,
+  "D_oracle_rerun_passed": 17,
+  "full_suite_all_green": false,
+  "full_suite_source_boundary": "Pre-G4 shared-source-audit metadata and pre-Replay oracle correction. The narrow post-suite metadata/oracle checks are separate evidence, not a full-suite rerun.",
+  "evidence": [
+    "tests/full-suite-formal-summary.json",
+    "tests/final-failure-control-comparison.json",
+    "tests/w3-pre-b2-control-comparison.json",
+    "replay-oracle-contract-review.md",
+    "tests/required-focused-final-projection.json"
+  ],
+  "input_sha256": {
+    "tests\\full-suite-formal-summary.json": "c6af23f91045e0e2a76cb65aa45a56b6aedfd9e41b9f4d637a55999aac2f891e",
+    "tests\\remaining-pre-b2-control-summary.json": "fc5cfaa7e9a85e20207d37cec59c8267dcfba505e9654d8897f63584a8bd7017",
+    "tests\\remaining-pre-b2-control-isolation.json": "beee8c7662b9fafbbd3bf5be2032d8ff9bad8a33b01f822b21969c3eeafc9404"
+  }
+}

@@ -5,7 +5,7 @@ from __future__ import annotations
 from .waler_identity import WalerSubjectKey
 
 from collections import Counter, defaultdict
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 import hashlib
 import math
 from pathlib import Path
@@ -304,13 +304,37 @@ def manual_override_from_mapping(
         selection_source = ""
         coordinate_space = ""
         world_start = world_end = None
-    formalized = bool(
-        value.get("waler_engineering_line_formalized", False)
-        and role == "waler"
-        and selection_source in _MANUAL_GEOMETRY_SOURCES
-        and world_start is not None
-        and world_end is not None
+    canonical_present = "source_engineering_line_adopted" in value
+    canonical_raw = value.get("source_engineering_line_adopted")
+    # SourceManualOverride also carries unrelated CornerBrace decisions.  A
+    # dataclass/asdict round trip of those pre-existing rows contains the new
+    # optional field as None even though no source-line decision exists.  Treat
+    # that representation like an absent field only outside the three roles
+    # governed by the canonical intent contract; Waler/Strut/Brace remain
+    # strict and accept an explicitly present value only when it is boolean.
+    if canonical_present and canonical_raw is None and role not in {"waler", "strut", "brace"}:
+        canonical_present = False
+    if canonical_present and type(canonical_raw) is not bool:
+        return None
+    legacy_present = "waler_engineering_line_formalized" in value
+    legacy_raw = value.get("waler_engineering_line_formalized", False)
+    if legacy_present and type(legacy_raw) is not bool:
+        return None
+    if canonical_present and role == "waler" and legacy_present and canonical_raw != legacy_raw:
+        return None
+    adopted = canonical_raw if canonical_present else (
+        True if legacy_raw and role == "waler" else None
     )
+    if adopted is True and (
+        role not in {"waler", "strut", "brace"}
+        or selection_source not in _MANUAL_GEOMETRY_SOURCES
+        or world_start is None
+        or world_end is None
+    ):
+        if canonical_present:
+            return None
+        adopted = None
+    formalized = bool(adopted is True and role == "waler")
     return SourceManualOverride(
         role=role,
         source_handles=handles,
@@ -323,6 +347,7 @@ def manual_override_from_mapping(
         world_start=world_start,
         world_end=world_end,
         waler_engineering_line_formalized=formalized,
+        source_engineering_line_adopted=adopted,
         has_waler_contact_input=bool(
             value.get("has_waler_contact_input", False)
         ),
@@ -338,6 +363,36 @@ def manual_override_from_mapping(
             value.get("corner_brace_repair")
         ),
     )
+
+
+def manual_override_to_mapping(override: SourceManualOverride) -> dict[str, Any]:
+    """Serialize only the canonical source-adoption authority."""
+
+    row = asdict(override)
+    adopted = override.source_engineering_line_adopted
+    if adopted is None and (
+        override.role == "waler"
+        and override.waler_engineering_line_formalized
+        and override.geometry_selection_source in _MANUAL_GEOMETRY_SOURCES
+        and override.world_start is not None
+        and override.world_end is not None
+    ):
+        adopted = True
+    row.pop("waler_engineering_line_formalized", None)
+    if adopted is None:
+        row.pop("source_engineering_line_adopted", None)
+    else:
+        row["source_engineering_line_adopted"] = adopted
+    return row
+
+
+def excluded_source_to_mapping(source: ExcludedSource) -> dict[str, Any]:
+    """Serialize an exclusion through the same manual-override contract."""
+
+    row = asdict(source)
+    if source.manual_override is not None:
+        row["manual_override"] = manual_override_to_mapping(source.manual_override)
+    return row
 
 
 def excluded_source_from_mapping(
@@ -567,6 +622,15 @@ def capture_member_manual_override(
         and member.contact_face_state == "formal"
         and geometry_source
     )
+    source_adopted = bool(
+        geometry_source
+        and role in {"waler", "strut", "brace"}
+        and (
+            getattr(member, "recognition_method", "")
+            == "manual_source_engineering_line"
+            or formalized
+        )
+    )
     review = next(
         (
             item
@@ -589,8 +653,33 @@ def capture_member_manual_override(
         or repair_provenance
     ):
         return None
-    world_start = (member.world_start or member.start) if geometry_source else None
-    world_end = (member.world_end or member.end) if geometry_source else None
+    selected_line = next(
+        (
+            candidate
+            for candidate in getattr(member, "line_candidates", ())
+            if candidate.id == getattr(member, "selected_candidate_id", "")
+        ),
+        None,
+    )
+    # A connected Brace may own endpoints extended to the current Walers.
+    # Persist the selected CAD line as the user's source-bound intent; the
+    # extended endpoints are a derived connection result and are rebuilt.
+    candidate_points = {
+        point.id: point.world_point
+        for point in getattr(member, "candidate_points", ())
+    }
+    selected_points = (
+        candidate_points.get(getattr(member, "selected_start_point_id", "")),
+        candidate_points.get(getattr(member, "selected_end_point_id", "")),
+    )
+    if geometry_source == "cad_manual" and selected_line is not None:
+        world_start, world_end = selected_line.world_start, selected_line.world_end
+    elif geometry_source == "manual_candidate_points" and all(selected_points):
+        world_start, world_end = selected_points
+    elif geometry_source:
+        world_start, world_end = member.world_start or member.start, member.world_end or member.end
+    else:
+        world_start = world_end = None
     geometry_coordinate_space = ""
     if isinstance(member, Brace) and geometry_source:
         baseline = next(
@@ -672,6 +761,7 @@ def capture_member_manual_override(
         world_start=world_start,
         world_end=world_end,
         waler_engineering_line_formalized=formalized,
+        source_engineering_line_adopted=(True if source_adopted else None),
         has_waler_contact_input=has_contact,
         original_backfill_mm=(review.original_backfill_mm if has_contact else None),
         adopted_backfill_mm=(review.adopted_backfill_mm if has_contact else None),
@@ -716,7 +806,8 @@ def capture_manual_overrides(
         for enabled, fields in (
             (override.has_material_spec, ("has_material_spec", "material_spec")),
             (bool(override.geometry_selection_source), ("geometry_selection_source", "geometry_coordinate_space",
-                                                       "world_start", "world_end", "waler_engineering_line_formalized")),
+                                                       "world_start", "world_end", "waler_engineering_line_formalized",
+                                                       "source_engineering_line_adopted")),
             (override.has_waler_contact_input, ("has_waler_contact_input", "original_backfill_mm",
                                                "adopted_backfill_mm", "original_waler_width_mm", "adopted_waler_width_mm")),
             (override.corner_brace_repair is not None, ("corner_brace_repair",)),
@@ -742,7 +833,8 @@ def resolve_pending_manual_input(
             changes = {}
             if geometry:
                 changes.update(geometry_selection_source="", geometry_coordinate_space="",
-                               world_start=None, world_end=None, waler_engineering_line_formalized=False)
+                               world_start=None, world_end=None, waler_engineering_line_formalized=False,
+                               source_engineering_line_adopted=None)
             if contact:
                 changes.update(has_waler_contact_input=False, original_backfill_mm=None, adopted_backfill_mm=None,
                                original_waler_width_mm=None, adopted_waler_width_mm=None)
@@ -751,11 +843,9 @@ def resolve_pending_manual_input(
             override = replace(override, **changes)
         if override.geometry_selection_source or override.has_waler_contact_input or override.corner_brace_repair:
             pending.append(override)
-    unresolved = {canonical_source_identity(override.role, override.source_handles) for override in pending}
-    messages = tuple(message for message in result.messages if not (
-        message.code == "ELEVATION_RELATION_REQUIRES_REVIEW"
-        and canonical_source_identity(message.role, message.source_handles) == identity and identity not in unresolved))
-    return replace(result, pending_manual_overrides=tuple(pending), messages=messages)
+    # Geometry resolution cannot prove that an elevation relationship is now
+    # valid.  The elevation rebuild owns removal of its own blocker.
+    return replace(result, pending_manual_overrides=tuple(pending))
 
 
 def excluded_source_from_review_item(
@@ -907,6 +997,22 @@ class ManualReplayReport:
     disabled: tuple[str, ...] = ()
 
 
+@dataclass(frozen=True)
+class _CornerBraceReplayDisposition:
+    """Call-local outcome for the original input, never a persisted identity."""
+
+    input: SourceManualOverride
+    status: str
+    reason: str
+    resolved_target: str = ""
+
+
+def _corner_replay_needs_review(override, dispositions: tuple[_CornerBraceReplayDisposition, ...]) -> bool:
+    # These are the original immutable input objects from this invocation.
+    # Labels and display IDs are deliberately absent from membership decisions.
+    return any(item.input is override and item.status == "requires_review" for item in dispositions)
+
+
 def _override_labels(override: SourceManualOverride) -> tuple[str, ...]:
     display = override.display_id or canonical_source_identity(
         override.role, override.source_handles
@@ -957,6 +1063,10 @@ def replay_manual_overrides(
     tolerances: GeometryTolerances | None = None,
     review_confirmations: Mapping[str, str] | None = None,
     confirmation_coordinate_system: CoordinateSystem | None = None,
+    _saved_result: DXFImportResult | None = None,
+    _saved_views: tuple = (),
+    _current_views: tuple = (),
+    _operation=None,
 ) -> tuple[DXFImportResult, ManualReplayReport]:
     """Replay only explicit inputs; every relationship remains newly derived."""
 
@@ -1016,28 +1126,28 @@ def replay_manual_overrides(
         if any(other is not override and handles & set(other.source_handles)
                for other in usable if other.role == "waler"):
             return None
-        geometry = tuple(item for item in current.source_geometry if item.source_handle in handles)
-        if ({item.source_handle for item in geometry} != handles
-                or any(item.role != "waler" or item.source_entity_type != "LINE" for item in geometry)
-                or len({item.source_layer for item in geometry}) != 1):
-            return None
-        exact_error = any(set(message.source_handles) == handles and message.code.startswith("WALER_LOOSE_")
-                          for message in current.messages)
-        if not exact_error:
-            return None
         if (not all(math.isfinite(value) for point in (override.world_start, override.world_end) for value in point)
                 or _distance(override.world_start, override.world_end) < tolerances.minimum_component_length_mm):
             return None
-        used_ids = {member.id for member in _all_members(current)}
-        number = 1
-        while f"W{number}" in used_ids:
-            number += 1
-        restored = Waler(
-            f"W{number}", override.world_start, override.world_end, geometry[0].source_layer,
-            override.source_handles, ("LINE",), "saved_manual_engineering_line", False, 0.0, 1.0,
-            contact_face_state="formal", engineering_line_authority="manual_repair",
+        from .waler_source_repair import (
+            resolve_waler_source_baseline,
+            resolve_waler_source_occupancy,
+            stage_waler_from_baseline,
         )
-        return replace(current, walers=(*current.walers, restored))
+        occupancy = resolve_waler_source_occupancy(
+            current,
+            override.source_handles,
+            ignored_manual_subjects=(override.subject_identity,),
+        )
+        if not occupancy.eligible_for_source_create:
+            return None
+        baseline = resolve_waler_source_baseline(
+            current, override.source_handles,
+        )
+        if not baseline.eligible:
+            return None
+        staged, _member = stage_waler_from_baseline(current, baseline.require())
+        return staged
 
     nonzero_adjusted_waler_ids: set[str] = set()
     for candidate in usable:
@@ -1075,6 +1185,41 @@ def replay_manual_overrides(
         label = _override_labels(override)[
             1 if override.has_material_spec else 0
         ]
+        if (
+            override.source_engineering_line_adopted is True
+            and bool(str(current.source_fingerprint).strip())
+        ):
+            if override.world_start is None or override.world_end is None:
+                needs_review.append(label)
+                return
+            try:
+                from .source_engineering_line_repair import (
+                    build_source_engineering_line_target,
+                    rebuild_source_engineering_line_member,
+                )
+
+                target = build_source_engineering_line_target(
+                    current,
+                    override.role,
+                    override.source_handles,
+                    base_revision=0,
+                    member_id=(member.id if member is not None else ""),
+                    waler_subject=override.waler_subject,
+                    ignored_manual_subjects=(override.subject_identity,),
+                )
+                current, _member = rebuild_source_engineering_line_member(
+                    current,
+                    target,
+                    override.world_start,
+                    override.world_end,
+                    tolerances,
+                    ignored_manual_subjects=(override.subject_identity,),
+                )
+            except (DXFImportError, ValueError):
+                needs_review.append(label)
+                return
+            preserved.append(label)
+            return
         restored_input = restore_saved_loose_waler(override) if member is None else None
         geometry_input = restored_input or current
         if restored_input is not None:
@@ -1254,6 +1399,8 @@ def replay_manual_overrides(
 
     if repair_overrides:
         from .corner_brace_repair import (
+            _resolve_saved_corner_brace_body,
+            _resolve_saved_corner_brace_template,
             apply_corner_brace_repair,
             plan_corner_brace_repair,
             reconstruct_legacy_adopted_candidate,
@@ -1261,6 +1408,28 @@ def replay_manual_overrides(
             repair_subject_key,
         )
         from .validation import build_problem_records, build_review_items
+
+        corner_dispositions: list[_CornerBraceReplayDisposition] = []
+
+        def disposition(override, status, reason, target=""):
+            corner_dispositions.append(_CornerBraceReplayDisposition(override, status, reason, target))
+
+        # The staged owner supplies both views. Never recreate raw/atomic
+        # identity from a persisted payload or from display/computation IDs.
+        mapped_bodies = ()
+        template_inputs = Counter(override.corner_brace_repair.subject_key for override in repair_overrides
+            if override.corner_brace_repair.selection_mode == "reference_template")
+        if _operation is not None:
+            mapped_bodies = tuple((override, _resolve_saved_corner_brace_body(
+                    _saved_result, result, override.corner_brace_repair,
+                    _saved_views=_saved_views, _current_views=_current_views, _operation=_operation,
+                ) if _saved_result is not None
+                    and override.corner_brace_repair.selection_mode == "body_relationship_selection"
+                    else None) for override in repair_overrides)
+            counts = Counter((override.subject_identity, mapped) for override, mapped in mapped_bodies
+                             if mapped is not None)
+            mapped_bodies = tuple((override, mapped if counts[(override.subject_identity, mapped)] == 1 else None)
+                                  for override, mapped in mapped_bodies)
 
         pending = list(repair_overrides)
         coordinate_system = confirmation_coordinate_system or CoordinateSystem()
@@ -1274,6 +1443,31 @@ def replay_manual_overrides(
                     text for text in _override_labels(override)
                     if text.endswith("CornerBrace repair")
                 )
+                mapped_body = provenance.body_signature
+                if _operation is not None:
+                    if override.subject_identity in excluded_identities:
+                        disabled.append(label)
+                        disposition(override, "excluded", "source_excluded")
+                        continue
+                    if (provenance.selection_mode == "reference_template"
+                            and template_inputs[provenance.subject_key] != 1):
+                        needs_review.append(label)
+                        disposition(override, "requires_review", "saved_template_input_not_unique")
+                        continue
+                    if (provenance.selection_mode != "reference_template"
+                            and _saved_result is not None and override in _saved_result.pending_manual_overrides
+                            and any(source.identity == override.subject_identity for source in _saved_result.excluded_sources)):
+                        # Restoring a source does not resolve a pending manual
+                        # decision, even when its geometry can now be traced.
+                        needs_review.append(label)
+                        disposition(override, "requires_review", "pending_restore_requires_review")
+                        continue
+                    proven = tuple(mapped for original, mapped in mapped_bodies if original is override)
+                    mapped_body = proven[0] if len(proven) == 1 else None
+                    if mapped_body is None and provenance.selection_mode != "reference_template":
+                        needs_review.append(label)
+                        disposition(override, "requires_review", "physical_target_not_unique_or_unproved")
+                        continue
                 projected = apply_coordinate_system(current, coordinate_system)
                 records = build_problem_records(projected, tolerances)
                 items = build_review_items(projected, records)
@@ -1289,6 +1483,7 @@ def replay_manual_overrides(
                         targets.append(item)
                 if len(targets) != 1:
                     needs_review.append(label)
+                    disposition(override, "requires_review", "repair_subject_not_unique")
                     continue
                 target = targets[0]
                 if (
@@ -1302,6 +1497,7 @@ def replay_manual_overrides(
                     )
                 ):
                     needs_review.append(label)
+                    disposition(override, "requires_review", "preferred_display_id_conflict")
                     continue
                 plan = plan_corner_brace_repair(
                     current,
@@ -1318,7 +1514,7 @@ def replay_manual_overrides(
                         for candidate in plan.candidates
                         if candidate.selection_mode
                         == "body_relationship_selection"
-                        and candidate.body_signature == provenance.body_signature
+                        and candidate.body_signature == mapped_body
                         and canonical_source_identity(
                             "waler",
                             next(
@@ -1348,8 +1544,13 @@ def replay_manual_overrides(
                         )
                         <= tolerances.endpoint_tolerance_mm
                     ]
-                elif provenance.selected_template_reference is not None:
-                    rebuilt = reconstruct_saved_template_candidate(
+                elif (provenance.selected_template_reference is not None
+                      or _operation is not None and provenance.selection_mode == "reference_template"):
+                    template_resolver = (_resolve_saved_corner_brace_template if _operation is not None
+                                         else reconstruct_saved_template_candidate)
+                    trace_inputs = (dict(_current_views=_current_views, _operation=_operation)
+                                    if _operation is not None else {})
+                    rebuilt = template_resolver(
                         current,
                         target,
                         provenance,
@@ -1357,6 +1558,7 @@ def replay_manual_overrides(
                         confirmations=review_confirmations,
                         confirmation_result=projected,
                         tolerances=tolerances,
+                        **trace_inputs,
                     )
                     matches = (
                         [rebuilt]
@@ -1389,7 +1591,17 @@ def replay_manual_overrides(
                         deferred.append(override)
                     else:
                         needs_review.append(label)
+                        disposition(override, "requires_review", "saved_candidate_unavailable")
                     continue
+                if _operation is not None:
+                    import struct
+                    def exact_line_bits(start, end):
+                        return tuple(struct.pack(">d", v) for point in (start, end) for v in point)
+                    if exact_line_bits(matches[0].world_start, matches[0].world_end) != exact_line_bits(
+                            provenance.adopted_world_start, provenance.adopted_world_end):
+                        needs_review.append(label)
+                        disposition(override, "requires_review", "adopted_geometry_changed")
+                        continue
                 replay_plan = replace(
                     plan,
                     preferred_display_id=provenance.preferred_display_id,
@@ -1406,8 +1618,31 @@ def replay_manual_overrides(
                     )
                 except (DXFImportError, ValueError):
                     needs_review.append(label)
+                    disposition(override, "requires_review", "manual_replay_rejected")
                     continue
+                if _operation is not None:
+                    # A temporary target correspondence never rewrites the
+                    # original saved input or physical reference. Template
+                    # reconstruction already resolved each reference by its
+                    # exact source subject/class; retain its current display
+                    # member IDs just as the existing replay consumer does.
+                    # Body selection keeps its original signature/record.
+                    replayed_provenance = provenance
+                    if provenance.selection_mode == "reference_template":
+                        candidate = matches[0]
+                        if (candidate.primary_references != provenance.automatic_primary_references
+                                or candidate.secondary_references != provenance.manual_secondary_references
+                                or candidate.template_reference != provenance.selected_template_reference):
+                            replayed_provenance = replace(provenance,
+                                automatic_primary_references=candidate.primary_references,
+                                manual_secondary_references=candidate.secondary_references,
+                                selected_template_reference=candidate.template_reference)
+                    replayed_current = replace(replayed_current, corner_braces=tuple(
+                        replace(corner, repair_provenance=replayed_provenance) if corner.id == repaired_id else corner
+                        for corner in replayed_current.corner_braces))
                 if (
+                    _operation is None
+                    and
                     provenance.selected_template_reference is None
                     and provenance.selection_mode
                     != "body_relationship_selection"
@@ -1431,13 +1666,18 @@ def replay_manual_overrides(
                     and repaired_id != provenance.preferred_display_id
                 ):
                     needs_review.append(label)
+                    disposition(override, "requires_review", "preferred_display_id_changed")
                     continue
                 current = replayed_current
+                resolved_target = (mapped_body if provenance.selection_mode == "body_relationship_selection"
+                                   else matches[0].id)
                 if current.elevation_context is not None and not any(
                         connection.corner_brace_id == repaired_id for connection in current.corner_brace_connections):
                     needs_review.append(label)
+                    disposition(override, "requires_review", "connection_requires_review", resolved_target)
                 else:
                     preserved.append(label)
+                    disposition(override, "replayed", "original_manual_input_replayed", resolved_target)
                 made_progress = True
             if not deferred:
                 break
@@ -1448,16 +1688,22 @@ def replay_manual_overrides(
                         if text.endswith("CornerBrace repair")
                     )
                     needs_review.append(label)
+                    disposition(override, "requires_review", "manual_dependency_unresolved")
                 break
             pending = deferred
 
     def unique(values: Sequence[str]) -> tuple[str, ...]:
         return tuple(dict.fromkeys(values))
 
-    if result.elevation_context is not None:
+    if result.elevation_context is not None or _operation is not None:
         unresolved_labels = set(needs_review)
+        old_pending = (_saved_result.pending_manual_overrides if _saved_result is not None else ())
         current = replace(current, pending_manual_overrides=tuple(
-            override for override in overrides if unresolved_labels.intersection(_override_labels(override))
+            override for override in overrides if (
+                (_corner_replay_needs_review(override, tuple(corner_dispositions)) if override.corner_brace_repair is not None
+                 else unresolved_labels.intersection(_override_labels(override)))
+                or (_operation is not None and override.subject_identity in excluded_identities
+                    and override in (*result.pending_manual_overrides, *old_pending)))
             and (override.geometry_selection_source or override.has_waler_contact_input or override.corner_brace_repair)))
     return current, ManualReplayReport(
         preserved=unique(preserved),
@@ -1480,10 +1726,12 @@ __all__ = [
     "SharedHandleConflict",
     "canonical_source_identity",
     "capture_manual_overrides",
+    "excluded_source_to_mapping",
     "excluded_source_from_mapping",
     "excluded_source_from_review_item",
     "exclusions_from_review_state",
     "manual_overrides_from_review_state",
+    "manual_override_to_mapping",
     "manual_override_labels",
     "normalize_excluded_sources",
     "normalize_source_handles",

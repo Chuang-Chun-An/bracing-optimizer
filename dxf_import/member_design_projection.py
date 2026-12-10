@@ -10,6 +10,28 @@ from bracing_optimizer.domain.member_design import assign_member_zone
 from .member_elevations import ElevationRecord, MemberElevations, elevation_identity
 
 
+def review_design_key(settings: MemberDesignSettings, role: str, identity: str | None,
+                      bindings: tuple[tuple[str, str], ...] = ()) -> str | None:
+    """Read an existing assignment through a producer-proved, unique Body owner.
+
+    Callers use current result bindings, never a saved/local alias as geometry
+    authority. This only selects a settings key; it changes no subject or zone.
+    """
+    if role != 'corner_brace' or identity is None:
+        return identity
+    assigned = {a.member_id for a in settings.assignments if a.role == role}
+    candidates = ({identity} if identity in assigned else set()) | {
+        source for source, owner in bindings if owner == identity and source in assigned}
+    if len(candidates) > 1:
+        return None
+    if not candidates:
+        return identity
+    key, = candidates
+    if key != identity and tuple(owner for source, owner in bindings if source == key) != (identity,):
+        return None
+    return key
+
+
 def review_design_elevations(state: MemberElevations, result, settings: MemberDesignSettings,
                              *, reset_keys: frozenset[str] = frozenset()) -> MemberElevations:
     projected = copy.deepcopy(state)
@@ -17,16 +39,23 @@ def review_design_elevations(state: MemberElevations, result, settings: MemberDe
     projected.group_values_mm = dict.fromkeys(projected.group_values_mm)
     projected.session_values.clear()
     for subject in projected.subjects:
-        if subject.catalogue_only or subject.identity is None or subject.error or subject.identity in projected.collisions:
+        if ((subject.catalogue_only and subject.role != 'waler')
+                or subject.identity is None or subject.error or subject.identity in projected.collisions):
             continue
-        key = subject.identity
-        value = resolve_member_design(settings, subject.role, key).elevation_mm
-        owner = projected.source_bindings.get(key, key)
+        key = review_design_key(settings, subject.role, subject.identity, result.source_elevation_bindings)
+        owner = projected.source_bindings.get(subject.identity, subject.identity)
+        if subject.catalogue_only and owner != subject.identity:
+            continue  # A candidate setting cannot overwrite a different owner.
         old = projected.records.get(owner)
+        if key is None:
+            if old is not None:
+                projected.records[owner] = replace(old, status='requires_review', reason='設計分區來源無法唯一對應。')
+            continue
+        value = resolve_member_design(settings, subject.role, key).elevation_mm
         if value is None:
             projected.records.pop(owner, None)
             continue
-        if old is not None and old.status != "active" and key not in reset_keys:
+        if old is not None and old.status != "active" and not {key, subject.identity}.intersection(reset_keys):
             continue  # Settings cannot launder recovery/source-protection flags.
         projected.records[owner] = ElevationRecord(owner, subject.role, subject.source_identity, subject.group, value)
     return projected
@@ -42,7 +71,7 @@ def review_design_materials(result, settings: MemberDesignSettings):
                 facts[key] = (getattr(member, 'material_spec', ''), getattr(member, 'material_spec_source', ''),
                               getattr(member, 'source_width', None))
     def project(role, member):
-        key = elevation_identity(role, member)
+        key = review_design_key(settings, role, elevation_identity(role, member), result.source_elevation_bindings)
         spec = resolve_member_design(settings, role, key).material_spec if key is not None else ""
         return replace(member, material_spec=spec, material_spec_source="design_zone")
     source_facts = tuple((key, *value) for key, value in sorted(facts.items()))
@@ -75,5 +104,9 @@ def split_design_state(design, previous, current):
 def validate_review_design_projection(settings: MemberDesignSettings, raw_elevations: object) -> None:
     state = MemberElevations(raw_elevations)
     for record in state.records.values():
-        if record.status == "active" and record.value_mm != resolve_member_design(settings, record.role, record.identity).elevation_mm:
+        # Validation checks persisted consistency only; these bindings cannot
+        # authorize a new runtime owner (the producer must reprove that).
+        key = review_design_key(settings, record.role, record.identity, tuple(state.source_bindings.items()))
+        if record.status == "active" and (key is None or
+                record.value_mm != resolve_member_design(settings, record.role, key).elevation_mm):
             raise ValueError(f"Review 來源 {record.identity} 的高程投影與分區／托梁設定不一致。")

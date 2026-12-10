@@ -37,13 +37,17 @@ class SupportDesignDialogTests(unittest.TestCase):
     def test_two_tabs_and_exactly_two_member_lists_keep_source_eligibility(self):
         editor = self.editor
         self.assertEqual([editor.notebook.tab(tab, "text") for tab in editor.notebook.tabs()], ["設計分區", "支撐型式"])
-        self.assertEqual(set(editor.left_list.get_children()), {"S2", "S3"})
+        self.assertEqual(set(editor.left_list.get_children()), {"S3"})
         self.assertEqual(set(editor.right_list.get_children()), {"S1", "strut:X"})
         self.assertEqual(len(editor.zone_form_combo.cget("values")), 3)
         self.assertEqual(self.errors, [])
 
     def test_batch_arrows_search_and_cancel_never_submit_or_lose_draft(self):
         editor = self.editor
+        editor._load_zone("Z02")
+        editor.right_list.selection_set("S2")
+        editor.move_left_button.invoke()
+        editor._load_zone("Z01")
         editor.left_list.selection_set(("S2", "S3"))
         editor.move_right_button.invoke()
         self.assertEqual(editor.assignments["S2"], "Z01")
@@ -240,7 +244,7 @@ class SupportDesignDialogTests(unittest.TestCase):
         editor.right_list.selection_set("strut:X")
         editor.move_right_button.focus_set()
         editor.move_right_button.invoke()
-        self.assert_continuation(editor.left_list, editor.right_list, "S2")
+        self.assert_continuation(editor.left_list, editor.right_list, "S3")
         self.assertEqual(editor.assignments["S1"], "Z01")
         self.assertEqual(editor.assignments["S2"], "Z02")
 
@@ -258,16 +262,14 @@ class SupportDesignDialogTests(unittest.TestCase):
         self.show_lists()
         editor.members.update({key: DesignDialogMember(key, key) for key in ("S4", "S5")})
         editor._refresh_members()
-        editor.left_list.selection_set(("S4", "S2"))
+        editor.left_list.selection_set(("S4", "S3"))
         editor.move_right()
-        self.assert_continuation(editor.left_list, editor.right_list, "S3")
+        self.assert_continuation(editor.left_list, editor.right_list, "S5")
         editor.left_list.selection_set("S5")
         editor.move_right()
-        self.assert_continuation(editor.left_list, editor.right_list, "S3")
-        editor.left_list.selection_set("S3")
-        editor.move_right()
         self.assert_continuation(editor.left_list, editor.right_list, None)
-        self.assertEqual({editor.assignments[key] for key in ("S2", "S3", "S4", "S5")}, {"Z01"})
+        self.assertEqual({editor.assignments[key] for key in ("S3", "S4", "S5")}, {"Z01"})
+        self.assertEqual(editor.assignments["S2"], "Z02")
 
     def test_search_continues_only_among_visible_rows_without_resetting_filter(self):
         editor = self.editor
@@ -275,14 +277,16 @@ class SupportDesignDialogTests(unittest.TestCase):
         editor.members["S2"] = replace(editor.members["S2"], shared_group="filter-match")
         editor.members["S4"] = DesignDialogMember("S4", "S4", shared_group="filter-match")
         editor.search_var.set("filter-match")
-        editor.left_list.selection_set("S2")
+        self.assertNotIn("S2", editor.left_list.get_children())
+        editor.left_list.selection_set("S4")
         editor.move_right()
-        self.assert_continuation(editor.left_list, editor.right_list, "S4")
+        self.assert_continuation(editor.left_list, editor.right_list, None)
         self.assertEqual(editor.search_var.get(), "filter-match")
         editor.search_var.set("")
         self.root.update()
         self.assertNotIn("S3", editor.assignments)
-        self.assertEqual(editor.assignments["S2"], "Z01")
+        self.assertEqual(editor.assignments["S2"], "Z02")
+        self.assertEqual(editor.assignments["S4"], "Z01")
 
     def test_continuation_scrolls_into_view_after_moving_far_down_list(self):
         editor = self.editor
@@ -301,16 +305,16 @@ class SupportDesignDialogTests(unittest.TestCase):
         before = copy.deepcopy(editor.assignments)
         editor.move_right()
         self.assertEqual(editor.left_list.selection(), ())
-        editor.left_list.selection_set("S2")
+        editor.left_list.selection_set("S3")
         editor.form_id.set("T02")
         editor.move_right()
         self.assertEqual(editor.assignments, before)
-        self.assertEqual(editor.left_list.selection(), ("S2",))
+        self.assertEqual(editor.left_list.selection(), ("S3",))
         editor.form_id.set("T01")
         editor.current_zone = None
         editor.move_right()
         self.assertEqual(editor.assignments, before)
-        self.assertEqual(editor.left_list.selection(), ("S2",))
+        self.assertEqual(editor.left_list.selection(), ("S3",))
 
 
 if __name__ == "__main__":

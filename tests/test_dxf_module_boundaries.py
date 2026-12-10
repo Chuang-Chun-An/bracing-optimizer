@@ -1,5 +1,7 @@
 import ast
 import importlib
+import os
+import stat
 from pathlib import Path
 import unittest
 
@@ -31,6 +33,54 @@ WORKFLOW_OWNED_DIALOG_FIELDS = {
     "import_mode",
     "last_manual_replay_report",
 }
+
+# Repository-root artifact roles, not path-component names inside source.
+# tmp holds investigation reports, frozen baselines and test output (including
+# Git-tracked historical copies); it is not a Python source/fixture producer.
+# See README packaging, .gitignore and the boundary contract evidence. All other
+# Python source remains covered, including new/untracked packages and tools.
+_NON_SOURCE_ROOT_DIRECTORIES = frozenset({
+    ".git", ".venv", ".pytest_cache", "__pycache__", "build", "dist", "tmp",
+})
+
+
+def repository_python_sources(root: Path) -> tuple[Path, ...]:
+    """Scan source entry paths; a managed alias cannot inherit tmp exclusion.
+
+    Follow directory symlinks/junctions, pruning only ancestor cycles. Never
+    globally deduplicate resolved targets: the same target can also be reached
+    through a managed entry path. Filesystem errors in source fail the gate.
+    """
+    root = Path(os.path.abspath(root))
+
+    def visit(directory: Path, ancestors: frozenset[Path]):
+        resolved = directory.resolve(strict=True)
+        if resolved in ancestors:
+            return
+        ancestors = ancestors | {resolved}
+        for path in sorted(directory.iterdir()):
+            if directory == root and os.path.normcase(path.name) in _NON_SOURCE_ROOT_DIRECTORIES:
+                continue
+            mode = path.stat().st_mode  # Follow links; unreadable/dangling source fails closed.
+            if stat.S_ISDIR(mode):
+                yield from visit(path, ancestors)
+            elif path.suffix.casefold() == ".py" and stat.S_ISREG(mode):
+                yield path
+
+    return tuple(visit(root, frozenset()))
+
+
+def package_root_import_offenders(root: Path) -> list[str]:
+    root = Path(os.path.abspath(root))
+    offenders = []
+    for path in repository_python_sources(root):
+        if path == root / "dxf_import" / "__init__.py":
+            continue
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module == "dxf_import":
+                offenders.append(str(path.relative_to(root)))
+    return offenders
 
 
 def imported_roots(path: Path) -> set[str]:
@@ -125,16 +175,7 @@ class DXFModuleBoundaryTests(unittest.TestCase):
                 self.assertFalse(hasattr(public_api, name))
 
     def test_repository_uses_owner_modules_instead_of_package_root(self):
-        offenders = []
-        for path in PROJECT_ROOT.rglob("*.py"):
-            if any(part in {".venv", "build", "dist"} for part in path.parts):
-                continue
-            if path == DXF_PACKAGE / "__init__.py":
-                continue
-            tree = ast.parse(path.read_text(encoding="utf-8"))
-            for node in ast.walk(tree):
-                if isinstance(node, ast.ImportFrom) and node.module == "dxf_import":
-                    offenders.append(str(path.relative_to(PROJECT_ROOT)))
+        offenders = package_root_import_offenders(PROJECT_ROOT)
         self.assertEqual([], offenders)
 
     def test_tkinter_is_confined_to_dialog_module(self):

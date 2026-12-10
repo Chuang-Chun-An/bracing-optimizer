@@ -482,6 +482,10 @@ class SubsidiaryOwnershipTests(unittest.TestCase):
 
 class OwnershipWorkflowTests(unittest.TestCase):
     def setUp(self):
+        from tests.corner_brace_workflow_ownership_comparison import WorkflowOwnershipComparison
+        self.comparison = WorkflowOwnershipComparison()
+        self.comparison.__enter__()
+        self.addCleanup(self.comparison.__exit__, None, None, None)
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.path = Path(self.directory.name) / 'ownership.dxf'
@@ -509,14 +513,28 @@ class OwnershipWorkflowTests(unittest.TestCase):
 
     def evidence(self, workflow):
         record = next(d for d in workflow.world_result.entity_debug if d.status == 'end_plate_ownership' and d.handle == self.handle)
-        return json.loads(record.detail)
+        return self.comparison.summary(workflow, record)
+
+    def physical_bodies(self, workflow):
+        record = next(d for d in workflow.world_result.entity_debug if d.status == 'end_plate_ownership' and d.handle == self.handle)
+        return self.comparison.bodies(workflow, record)
 
     def test_debug_projection_and_disk_pause_resume_use_current_geometry(self):
         original_bytes = self.path.read_bytes()
         workflow = self.workflow()
         first = self.evidence(workflow)
-        self.assertTrue(first['suppressed_body_signatures'])
-        self.assertEqual(len(workflow.world_result.corner_brace_body_evidence), 1)
+        # The admission gate now removes subsidiary Body roles before
+        # Ownership. Their raw geometry remains structured evidence, so the
+        # survivor still sees the same contour without an Ownership suppression.
+        self.assertFalse(first['suppressed_body_signatures'])
+        self.assertEqual(len(workflow.world_result.corner_brace_body_evidence), 5)
+        self.assertEqual(
+            (1, 4),
+            (
+                sum(e.admitted for e in workflow.world_result._corner_brace_admission_evidence),
+                sum(not e.admitted for e in workflow.world_result._corner_brace_admission_evidence),
+            ),
+        )
         self.assertEqual(len(workflow.world_result.corner_braces), 1)
         # Durable state stores user decisions, not an authoritative suppression
         # list. Existing debug text is an informational result projection only.
@@ -525,7 +543,27 @@ class OwnershipWorkflowTests(unittest.TestCase):
         self.assertNotIn('suppressed_body_signatures', state)
         resumed = self.workflow(json.loads(json.dumps(state)))
         self.assertEqual(self.evidence(resumed), first)
-        self.assertEqual(resumed.world_result.corner_brace_body_evidence, workflow.world_result.corner_brace_body_evidence)
+        # Resume preserves protected authority, so the operation-local physical
+        # subject namespace may change while the complete body geometry stays
+        # identical. Compare geometry without weakening source provenance.
+        def geometry(body):
+            return (
+                body.group_key,
+                body.source_handles,
+                body.midline,
+                body.rail_separation_mm,
+                tuple(track.supporting_line for track in body.rail_tracks),
+            )
+        self.assertEqual(
+            tuple(map(geometry, workflow.world_result.corner_brace_body_evidence)),
+            tuple(map(geometry, resumed.world_result.corner_brace_body_evidence)),
+        )
+        self.assertTrue(all(
+            evidence.body_signature in {
+                body.signature for body in resumed.world_result.corner_brace_body_evidence
+            }
+            for evidence in resumed.world_result._corner_brace_admission_evidence
+        ))
         self.assertEqual(self.path.read_bytes(), original_bytes)
 
     def test_exclusion_restore_and_elevation_preserve_original_subject(self):
@@ -543,10 +581,18 @@ class OwnershipWorkflowTests(unittest.TestCase):
         plan, restoring, _identity = workflow.plan_source_exclusion_for_item(excluded)
         self.assertTrue(restoring)
         workflow.commit_source_exclusion_plan(plan)
-        self.assertEqual(workflow.world_result.corner_brace_body_evidence, (body,))
+        self.assertIn(body, workflow.world_result.corner_brace_body_evidence)
+        self.assertEqual(5, len(workflow.world_result.corner_brace_body_evidence))
+        self.assertEqual(
+            (1, 4),
+            (
+                sum(e.admitted for e in workflow.world_result._corner_brace_admission_evidence),
+                sum(not e.admitted for e in workflow.world_result._corner_brace_admission_evidence),
+            ),
+        )
         after = workflow.serialize_review_state(layer_roles=self.roles)
         self.assertEqual(after['center_elevations'], before['center_elevations'])
-        self.assertTrue(self.evidence(workflow)['suppressed_body_signatures'])
+        self.assertFalse(self.evidence(workflow)['suppressed_body_signatures'])
 
     def test_closed_polyline_plate_uses_same_conservative_ownership(self):
         doc = ezdxf.readfile(self.path)
@@ -557,9 +603,18 @@ class OwnershipWorkflowTests(unittest.TestCase):
         doc.saveas(self.path)
         workflow = self.workflow()
         evidence = self.evidence(workflow)
-        self.assertTrue(evidence['suppressed_body_signatures'])
-        self.assertEqual(len(workflow.world_result.corner_brace_body_evidence), 1)
-        self.assertEqual(workflow.world_result.corner_brace_body_evidence[0].rail_separation_mm, 300.0)
+        self.assertFalse(evidence['suppressed_body_signatures'])
+        self.assertEqual(len(workflow.world_result.corner_brace_body_evidence), 5)
+        admitted = tuple(
+            item for item in workflow.world_result._corner_brace_admission_evidence
+            if item.admitted
+        )
+        self.assertEqual(1, len(admitted))
+        selected = next(
+            body for body in workflow.world_result.corner_brace_body_evidence
+            if body.signature == admitted[0].body_signature
+        )
+        self.assertEqual(selected.rail_separation_mm, 300.0)
 
 
 class ExistingDxfOwnershipTests(unittest.TestCase):
@@ -617,10 +672,10 @@ class ExistingDxfOwnershipTests(unittest.TestCase):
                 self.assertEqual(len(remaining_errors), 2)
                 self.assertTrue(all(m.code == 'CORNER_BRACE_RELATIONSHIP_UNRESOLVED' for m in remaining_errors))
 
-    def test_y05_misdrawn_source_is_not_ignored_by_name(self):
+    def test_y05_current_unresolved_source_is_not_ignored_by_name(self):
         from tests.corner_brace_end_plate_samples import assess_sample_group
         from dxf_import.recognition import _corner_brace_candidates_from_group
-        group = self.groups['20DF']
+        group = self.groups['178D']
         evidence = assess_sample_group(group)
         self.assertFalse(evidence.suppressed_body_signatures)
         candidates, messages = _corner_brace_candidates_from_group(group, GeometryTolerances())

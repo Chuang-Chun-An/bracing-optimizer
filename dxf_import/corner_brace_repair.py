@@ -417,6 +417,177 @@ def repair_subject_signature(
     return _canonical_json_hash(payload)
 
 
+def _resolve_saved_corner_brace_body(
+    saved: DXFImportResult,
+    current: DXFImportResult,
+    provenance: CornerBraceRepairProvenance,
+    *,
+    _saved_views: tuple = (),
+    _current_views: tuple = (),
+    _operation: object | None = None,
+) -> str | None:
+    """Resolve one saved manual body by complete, operation-local evidence.
+
+    This consumer projection grants no automatic recognition authority. The
+    original provenance is never rewritten and an absent/ambiguous proof stays
+    pending. In particular a body hash or a shared source handle is insufficient.
+    """
+    from collections import Counter
+    import struct
+    from .recognition import (
+        _CornerBraceBodyProvenanceView, _corner_brace_body_provenance_valid,
+        _corner_brace_physical_target,
+    )
+    from .corner_brace_replay_trace import (
+        _CornerBraceReplayOperation, _CornerBraceReplayTrace, _corner_brace_replay_body_trace_valid,
+    )
+
+    subject = provenance.subject_key
+    trace_operation = isinstance(_operation, _CornerBraceReplayOperation) and _operation.active
+    if ((type(_operation) is not object and not trace_operation) or type(_saved_views) is not tuple
+            or type(_current_views) is not tuple or not saved.source_fingerprint
+            or saved.source_fingerprint != current.source_fingerprint
+            or saved.source_fingerprint != subject.source_fingerprint
+            or subject.role != "corner_brace" or not subject.source_handles):
+        return None
+    for result in (saved, current):
+        walers = tuple(w for w in result.walers
+                       if waler_subject_identity(w) == provenance.target_waler_identity)
+        struts = tuple(s for s in result.struts
+                       if canonical_source_identity("strut", s.source_handles)
+                       == provenance.target_strut_identity)
+        if len(walers) != 1 or len(struts) != 1:
+            return None
+
+    def targets(result, views):
+        sources = _exact_source_geometry(result, subject.source_handles)
+        if {str(s.source_handle).strip().upper() for s in sources} != set(subject.source_handles):
+            return ()
+        lines = []
+        for source in sources:
+            lines.extend(zip(source.points, source.points[1:]))
+            if source.closed and len(source.points) > 2:
+                lines.append((source.points[-1], source.points[0]))
+        if not lines or any(a == b or not all(math.isfinite(v) for p in (a, b) for v in p)
+                            for a, b in lines):
+            return ()
+        def bits(line):
+            return tuple(tuple(struct.pack(">d", value) for value in point) for point in line)
+        # This comparison preserves the whole raw source multiset, including
+        # duplicate trace and signed zero. It does not decide physical identity.
+        raw_source = Counter((s.source_handle, bits(line)) for s in sources
+            for line in (tuple(zip(s.points, s.points[1:]))
+                         + (((s.points[-1], s.points[0]),) if s.closed and len(s.points) > 2 else ())))
+        output = []
+        for body in result.corner_brace_body_evidence:
+            if normalize_source_handles(body.source_handles) != subject.source_handles:
+                continue
+            matches = tuple(v for v in views if (
+                isinstance(v, _CornerBraceBodyProvenanceView) and v.body is body and v.operation is _operation
+                or trace_operation and isinstance(v, _CornerBraceReplayTrace)
+                and v.root_key == body.group_key and v.operation is _operation.token))
+            if len(matches) != 1:
+                continue
+            view = matches[0]
+            is_trace = isinstance(view, _CornerBraceReplayTrace)
+            raw = view.raw if is_trace else view.bundle.raw
+            from .corner_brace_scope import _scope_mapping_authority_known
+            if (view.source_fingerprint != result.source_fingerprint
+                    or not _scope_mapping_authority_known(view.context)
+                    or not (_corner_brace_replay_body_trace_valid(view, body, operation=_operation)
+                            if is_trace else _corner_brace_body_provenance_valid(view))
+                    or raw_source != Counter((r.source_handle, bits(r.line)) for r in raw)):
+                continue
+            relationships = tuple(a for a in result.corner_brace_relationship_assessments
+                                  if a.body_signature == body.signature)
+            if not is_trace and view.relationships != relationships:
+                continue
+            walers = tuple(w for w in result.walers
+                           if waler_subject_identity(w) == provenance.target_waler_identity)
+            struts = tuple(s for s in result.struts
+                           if canonical_source_identity("strut", s.source_handles) == provenance.target_strut_identity)
+            selected_relationships = tuple(a for a in relationships if a.hard_valid
+                and normalize_source_handles(a.waler_source_handles) == normalize_source_handles(walers[0].source_handles)
+                and normalize_source_handles(a.strut_source_handles) == normalize_source_handles(struts[0].source_handles)
+                and a.waler_subject == getattr(walers[0], "split_subject", None))
+            if len(selected_relationships) != 1:
+                continue
+            from .corner_brace_scope import _physical_source_scope_identity
+            scope_identity = (_physical_source_scope_identity(raw, view.context, view.source_fingerprint)
+                              if is_trace else view.scope_identity)
+            output.append((body, _corner_brace_physical_target(body, scope_identity=scope_identity)))
+        return tuple(output)
+
+    old = targets(saved, _saved_views)
+    selected = tuple((body, target) for body, target in old
+                     if body.signature == provenance.body_signature)
+    if len(selected) != 1:
+        return None
+    _, target = selected[0]
+    if sum(other == target for _, other in old) != 1:
+        return None
+    matches = tuple(body for body, other in targets(current, _current_views) if other == target)
+    return matches[0].signature if len(matches) == 1 else None
+
+
+def _resolve_saved_corner_brace_template(
+    current: DXFImportResult,
+    item: ReviewItem,
+    provenance: CornerBraceRepairProvenance,
+    *,
+    _current_views: tuple = (),
+    _operation: object | None = None,
+    review_items: Sequence[ReviewItem] = (),
+    confirmations: Mapping[str, str] | None = None,
+    confirmation_result: DXFImportResult | None = None,
+    tolerances: GeometryTolerances | None = None,
+) -> CornerBraceRepairCandidate | None:
+    """Replay the saved template contract, independently of a saved body.
+
+    The payload supplies the explicit subject/reference/relationship and local
+    values. Only the live Importer trace supplies raw identity and authority;
+    no raw records or body signatures are invented from the saved payload.
+    Existing reconstruction validates the selected reference, finite target
+    evidence and current engineering relationship without ranking templates.
+    """
+    from collections import Counter
+    import struct
+    from .corner_brace_replay_trace import _corner_brace_template_trace_valid
+
+    subject = provenance.subject_key
+    if (provenance.selection_mode != "reference_template"
+            or provenance.selected_template_reference is None
+            or not current.source_fingerprint
+            or current.source_fingerprint != subject.source_fingerprint
+            or subject.role != "corner_brace" or not subject.source_handles
+            or type(_current_views) is not tuple
+            or repair_subject_key(current, item, tolerances) != subject):
+        return None
+    root = canonical_source_identity("corner_brace", subject.source_handles)
+    views = tuple(v for v in _current_views if getattr(v, "root_key", None) == root)
+    if len(views) != 1 or not _corner_brace_template_trace_valid(views[0], operation=_operation):
+        return None
+    view = views[0]
+    if (view.source_handles != subject.source_handles
+            or view.source_fingerprint != current.source_fingerprint):
+        return None
+    def bits(line):
+        return tuple(tuple(struct.pack(">d", value) for value in point) for point in line)
+    sources = _exact_source_geometry(current, subject.source_handles)
+    actual = Counter((s.source_handle, bits(line)) for s in sources
+        for line in (tuple(zip(s.points, s.points[1:]))
+                     + (((s.points[-1], s.points[0]),) if s.closed and len(s.points) > 2 else ())))
+    if actual != Counter((r.source_handle, bits(r.line)) for r in view.raw):
+        return None
+    candidate = reconstruct_saved_template_candidate(current, item, provenance,
+        review_items=review_items, confirmations=confirmations,
+        confirmation_result=confirmation_result, tolerances=tolerances)
+    if candidate is None or (bits((candidate.world_start, candidate.world_end))
+            != bits((provenance.adopted_world_start, provenance.adopted_world_end))):
+        return None
+    return candidate
+
+
 def target_residual_segments(
     result: DXFImportResult,
     subject_key: CornerBraceRepairSubjectKey,
@@ -1062,6 +1233,13 @@ def plan_corner_brace_repair(
         if normalize_source_handles(body.source_handles)
         == subject_key.source_handles
     )
+    admission_evidence = tuple(
+        evidence
+        for evidence in result._corner_brace_admission_evidence
+        if normalize_source_handles(evidence.source_handles)
+        == subject_key.source_handles
+        and not evidence.admitted
+    )
     waler_by_id = {waler.id: waler for waler in result.walers}
     strut_by_id = {strut.id: strut for strut in result.struts}
     walers_by_identity: dict[tuple[str, ...], list[Any]] = {}
@@ -1101,7 +1279,12 @@ def plan_corner_brace_repair(
             )
         return frame_cache[key]
 
-    if subject_key.target_kind == "unresolved" and len(matching_bodies) == 1:
+    # Current admission failures explain and relocate the source but cannot
+    # create the former relationship-selection Apply choices. Legacy results
+    # without typed admission evidence retain their decode/planning behavior.
+    if (not admission_evidence
+            and subject_key.target_kind == "unresolved"
+            and len(matching_bodies) == 1):
         body = matching_bodies[0]
         assessments = tuple(
             assessment
@@ -1214,6 +1397,14 @@ def plan_corner_brace_repair(
     target_evidence = extract_target_repair_evidence(result, subject_key, tolerances)
     target_evidence_index = _TargetEvidenceIndex.build(target_evidence)
     diagnostics: list[str] = list(target_evidence.diagnostics)
+    if admission_evidence:
+        from .corner_brace_admission_projection import (
+            format_corner_brace_admission_evidence,
+        )
+        diagnostics.insert(
+            0,
+            format_corner_brace_admission_evidence(admission_evidence),
+        )
     primary, secondary = eligible_repair_references(
         result,
         review_items,

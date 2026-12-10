@@ -1,0 +1,14 @@
+{
+  "non_gui_non_corner": {
+    "before": 16,
+    "current": 16,
+    "exact_failure_summaries": false
+  },
+  "tk_boundary": "Fails in Tk initialization before recognition or RailTrack builder can execute.",
+  "tk_init_errors": 41,
+  "waler_forbidden": {
+    "before": 7,
+    "current": 7,
+    "exact_failure_summaries": true
+  }
+}

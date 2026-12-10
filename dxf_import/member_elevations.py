@@ -205,9 +205,12 @@ class MemberElevations:
         subjects = elevation_subjects(result)
         counts = Counter(s.identity for s in subjects if s.identity)
         self.collisions = {identity for identity, count in counts.items() if count > 1}
-        # Collision facts cannot survive in any saved history or mapping.
+        # CornerBrace user facts survive an ambiguous physical-owner rebuild.
+        # Other roles retain their existing collision semantics.
         for identity in self.collisions:
-            self.records.pop(identity, None)
+            record = self.records.get(identity)
+            if record is None or record.role != 'corner_brace':
+                self.records.pop(identity, None)
         observed = dict(result.source_elevation_bindings)
         if len(observed) != len(result.source_elevation_bindings):
             raise ValueError("高程來源綁定不唯一。")
@@ -215,6 +218,26 @@ class MemberElevations:
         # Keep provenance only when its canonical subject or assignment exists.
         owners = {subject.identity for subject in subjects if subject.identity} | set(self.records)
         observed = {source: owner for source, owner in observed.items() if owner in owners}
+        # Only producer bindings may move a body-sensitive CornerBrace record.
+        # Inspect the complete mapping before mutating any assignment. A local
+        # source_bindings dict is deliberately not an authorization source.
+        live_counts = Counter(s.identity for s in subjects if not s.catalogue_only)
+        transfers = [(source, owner) for source, owner in observed.items()
+                     if source in self.records and self.records[source].role == 'corner_brace'
+                     and source != owner]
+        target_counts = Counter(owner for _, owner in transfers)
+        for source, owner in transfers:
+            record = self.records[source]
+            targets = tuple(s for s in subjects if not s.catalogue_only and s.identity == owner)
+            if (live_counts[owner] != 1 or target_counts[owner] != 1 or source in self.collisions
+                    or owner in self.collisions or owner in self.records
+                    or len(targets) != 1 or targets[0].source_identity != record.source_identity
+                    or targets[0].role != record.role or targets[0].group != record.group or targets[0].error):
+                observed.pop(source, None)
+                self.collisions.update((source, owner))
+                continue
+            self.records[owner] = replace(record, identity=owner)
+            self.records.pop(source)
         excluded = {source.identity for source in result.excluded_sources}
         dormant_bindings = {subject: owner for subject, owner in self.source_bindings.items()
                             if owner in self.records and self.records[owner].source_identity in excluded}
@@ -239,6 +262,17 @@ class MemberElevations:
             if subject is None:
                 hidden_parent = identity in result.waler_splits.hidden_subjects
                 dormant = record.source_identity in excluded or hidden_parent
+                if record.role == 'corner_brace' and not dormant:
+                    # No proof is not a new automatic owner. Preserve the whole
+                    # original record, including active/review status and value.
+                    self.collisions.add(identity)
+                    self.collisions.update(s.identity for s in subjects
+                        if s.role == 'corner_brace' and s.source_identity == record.source_identity
+                        and s.identity and s.identity not in self.records)
+                    if record.status == 'dormant':
+                        self.records[identity] = replace(record, status='requires_review',
+                            reason='來源已還原，但原角撐高程無唯一目前owner，請重新檢查。')
+                    continue
                 # Exclusion must not launder an unresolved decision into an
                 # active value when the source is later restored.
                 if dormant and record.status in {"requires_review", "disabled"}:
@@ -325,7 +359,7 @@ class MemberElevations:
         if not was_active or len(new) != 1:
             return
         subject = new[0]
-        if (subject.identity is None or subject.identity in self.collisions or subject.error
+        if (subject.identity is None or sum(s.identity == subject.identity for s in self.subjects) != 1 or subject.error
                 or subject.source_identity != old[0].source_identity or subject.group != old[0].group
                 or subject.identity == old[0].identity or subject.identity in self.records):
             return
@@ -334,10 +368,17 @@ class MemberElevations:
             return
         self.records.pop(old[0].identity, None)
         self.records[subject.identity] = replace(record, identity=subject.identity)
+        # This existing explicit manual command, rather than automatic owner
+        # inference, resolves exactly its old/new subject pair.
+        self.collisions.discard(old[0].identity)
+        self.collisions.discard(subject.identity)
 
     def missing(self) -> tuple[tuple[str, str, str], ...]:
-        return tuple((s.role, s.member_id, reading.reason) for s in self.subjects
+        missing = tuple((s.role, s.member_id, reading.reason) for s in self.subjects
                      if not s.catalogue_only and not (reading := self.reading(s.role, s.member_id)).is_set)
+        live = {s.identity for s in self.subjects}
+        return missing + tuple(('corner_brace', r.identity, '原角撐高程來源無唯一目前owner，請重新檢查。')
+            for r in self.records.values() if r.role == 'corner_brace' and r.identity in self.collisions and r.identity not in live)
 
     def _set(self, subject: ElevationSubject, value: int) -> bool:
         if subject.error or subject.identity in self.collisions:
@@ -423,7 +464,7 @@ class MemberElevations:
     def to_data(self) -> dict[str, Any]:
         data = {"format_version": 1, "group_values_mm": dict(self.group_values_mm),
                 "assignments": [asdict(record) for identity, record in sorted(self.records.items())
-                                if identity not in self.collisions]}
+                                if identity not in self.collisions or record.role == 'corner_brace']}
         if self.source_bindings:
             data["source_bindings"] = {"format_version": 1, "owners": [
                 {"identity": identity, "owner_identity": owner,

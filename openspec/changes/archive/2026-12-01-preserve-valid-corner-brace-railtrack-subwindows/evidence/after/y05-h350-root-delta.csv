@@ -1,0 +1,17 @@
+﻿root,before_tracks,after_tracks,track_delta,before_pairs,after_pairs,pair_delta,before_raw_bodies,after_raw_bodies,raw_body_delta,before_structured,after_structured,structured_delta,before_admissions,after_admissions,admitted,stopped,selected,ambiguous,formal,diagnostic
+corner_brace:15A5,20,21,1,190,210,20,19,25,6,19,25,6,19,25,12,13,2,False,0,CornerBrace root has no unique Body solution; body_hypothesis_count=12; reason=multiple_body_hypotheses.
+corner_brace:178D,23,24,1,253,276,23,25,31,6,25,31,6,25,31,15,16,2,False,0,CornerBrace root has no unique Body solution; body_hypothesis_count=15; reason=multiple_body_hypotheses.
+corner_brace:181D,20,21,1,190,210,20,19,25,6,19,25,6,19,25,8,17,2,False,0,CornerBrace root has no unique Body solution; body_hypothesis_count=8; reason=multiple_body_hypotheses.
+corner_brace:18AD,23,25,2,253,300,47,17,33,16,17,33,16,17,33,11,22,2,False,0,CornerBrace root has no unique Body solution; body_hypothesis_count=11; reason=multiple_body_hypotheses.
+corner_brace:18AE,21,21,0,210,210,0,25,25,0,25,25,0,25,25,12,13,2,False,0,CornerBrace root has no unique Body solution; body_hypothesis_count=12; reason=multiple_body_hypotheses.
+corner_brace:18AF,20,22,2,190,231,41,11,21,10,11,21,10,11,21,8,13,2,False,0,CornerBrace root has no unique Body solution; body_hypothesis_count=8; reason=multiple_body_hypotheses.
+corner_brace:18B0,22,22,0,231,231,0,31,31,0,31,31,0,31,31,11,20,2,False,0,CornerBrace root has no unique Body solution; body_hypothesis_count=11; reason=multiple_body_hypotheses.
+corner_brace:18B1,20,22,2,190,231,41,11,21,10,11,21,10,11,21,5,16,1,False,0,CornerBrace root has no unique Body solution; body_hypothesis_count=5; reason=multiple_body_hypotheses.
+corner_brace:1941,21,22,1,210,231,21,25,31,6,25,31,6,25,31,14,17,2,False,0,CornerBrace root has no unique Body solution; body_hypothesis_count=14; reason=multiple_body_hypotheses.
+corner_brace:19D1,20,22,2,190,231,41,11,21,10,11,21,10,11,21,8,13,2,False,0,CornerBrace root has no unique Body solution; body_hypothesis_count=8; reason=multiple_body_hypotheses.
+corner_brace:19D2,21,21,0,210,210,0,25,25,0,25,25,0,25,25,9,16,2,False,0,CornerBrace root has no unique Body solution; body_hypothesis_count=9; reason=multiple_body_hypotheses.
+corner_brace:19D3,23,23,0,253,253,0,25,25,0,25,25,0,25,25,6,19,1,False,0,CornerBrace root has no unique Body solution; body_hypothesis_count=6; reason=multiple_body_hypotheses.
+corner_brace:19D4,21,21,0,210,210,0,25,25,0,25,25,0,25,25,12,13,2,False,0,CornerBrace root has no unique Body solution; body_hypothesis_count=12; reason=multiple_body_hypotheses.
+corner_brace:19D5,21,23,2,210,253,43,13,25,12,13,25,12,13,25,9,16,2,False,0,CornerBrace root has no unique Body solution; body_hypothesis_count=9; reason=multiple_body_hypotheses.
+corner_brace:19D6,21,22,1,210,231,21,25,29,4,25,29,4,25,29,10,19,2,False,0,CornerBrace root has no unique Body solution; body_hypothesis_count=10; reason=multiple_body_hypotheses.
+corner_brace:19D7,24,25,1,276,300,24,22,29,7,22,29,7,22,29,5,24,1,False,0,CornerBrace root has no unique Body solution; body_hypothesis_count=5; reason=multiple_body_hypotheses.

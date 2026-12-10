@@ -1,0 +1,38 @@
+{
+  "all_fields_exact": false,
+  "current_counts": {
+    "admission_evidence": 602,
+    "contact_positions": 76,
+    "corner_diagnostics": 0,
+    "formal_corner_braces": 76,
+    "ownership_debug": 76,
+    "relationship_assessments": 76,
+    "roots": 76,
+    "structured_bodies": 602
+  },
+  "fields_exact": {
+    "admission_evidence": false,
+    "bodies": true,
+    "contact_positions": false,
+    "counts": false,
+    "diagnostics": false,
+    "formal_corner_braces": false,
+    "mapping": true,
+    "ownership_debug": false,
+    "relationship_assessments": false,
+    "roots": true,
+    "source_sha256": true
+  },
+  "reference": "openspec\\changes\\archive\\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\\evidence\\after\\y05-after-projection.json.gz",
+  "reference_counts": {
+    "admission_evidence": 602,
+    "contact_positions": 60,
+    "corner_diagnostics": 136,
+    "formal_corner_braces": 60,
+    "ownership_debug": 76,
+    "relationship_assessments": 60,
+    "roots": 76,
+    "structured_bodies": 602
+  },
+  "reference_sha256": "85b17d79ecea9fe2d6f78f59c8b050079b00ccb3452b16b118505a98635127ca"
+}

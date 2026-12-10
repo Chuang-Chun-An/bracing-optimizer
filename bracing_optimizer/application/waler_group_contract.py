@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from dataclasses import dataclass
+from typing import Mapping
 
 from bracing_optimizer.domain.project_domain import Waler
 from .member_elevations import project_member_elevation
@@ -58,7 +59,8 @@ class WalerGroupContract:
         return next((group for group in self.groups if identifier in group.member_ids), None)
 
 
-def build_waler_group_contract(data: ProjectDataModel, *, target_ids: frozenset[str] | None = None) -> WalerGroupContract:
+def build_waler_group_contract(data: ProjectDataModel, *, target_ids: frozenset[str] | None = None,
+                              connection_facts: Mapping[str, WalerConnectionFacts] | None = None) -> WalerGroupContract:
     """Check group meaning without rewriting directions, rows, or connections.
 
     Parallel qualification reuses the existing formal Waler-axis predicate.
@@ -73,6 +75,14 @@ def build_waler_group_contract(data: ProjectDataModel, *, target_ids: frozenset[
         if isinstance(group, str) and group.strip():
             rows_by_group[group.strip()].append(row)
     connections = build_waler_connection_facts(data) if rows_by_group else {}
+    if connection_facts is not None:
+        for identifier, facts in connection_facts.items():
+            if identifier not in connections or facts.waler_id != identifier:
+                raise ValueError('Connection facts must identify a current Waler')
+            original = connections[identifier]
+            connections[identifier] = WalerConnectionFacts(identifier, tuple(sorted(set(
+                (*original.references, *facts.references)), key=lambda ref: (
+                    ref.role, ref.member_id, ref.endpoint, ref.source_key, ref.pending))))
     groups, issues = [], []
     for group_id, rows in sorted(rows_by_group.items()):
         ids = tuple(sorted(str(row.get("WalerID", "")).strip() for row in rows))
@@ -120,8 +130,9 @@ def build_waler_group_contract(data: ProjectDataModel, *, target_ids: frozenset[
     return WalerGroupContract(tuple(groups), tuple(issues))
 
 
-def require_waler_group_contract(data: ProjectDataModel, *, target_ids: frozenset[str] | None = None) -> WalerGroupContract:
-    contract = build_waler_group_contract(data, target_ids=target_ids)
+def require_waler_group_contract(data: ProjectDataModel, *, target_ids: frozenset[str] | None = None,
+                                connection_facts: Mapping[str, WalerConnectionFacts] | None = None) -> WalerGroupContract:
+    contract = build_waler_group_contract(data, target_ids=target_ids, connection_facts=connection_facts)
     if contract.issues:
         from .solver_input_builder import SolverInputBuildError
         raise SolverInputBuildError(tuple(issue.message for issue in contract.issues))

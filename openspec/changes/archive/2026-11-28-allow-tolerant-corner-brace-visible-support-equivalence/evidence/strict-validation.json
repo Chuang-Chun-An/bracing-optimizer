@@ -1,0 +1,6 @@
+{
+  "command": "openspec validate allow-tolerant-corner-brace-visible-support-equivalence --strict --json",
+  "exit_code": 0,
+  "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"allow-tolerant-corner-brace-visible-support-equivalence\",\n      \"type\": \"change\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 209\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"C:\\\\Users\\\\ChunAn\\\\support_distribution_uv\",\n    \"source\": \"nearest\"\n  }\n}\n",
+  "stderr": ""
+}

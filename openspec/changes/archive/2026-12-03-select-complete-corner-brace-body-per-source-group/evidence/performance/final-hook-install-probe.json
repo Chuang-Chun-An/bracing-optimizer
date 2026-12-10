@@ -1,0 +1,8 @@
+{
+  "phase_hooks": 18,
+  "observed_preimported_aliases": 3,
+  "operation_method_hooks": 3,
+  "observer_install_uninstall_ok": true,
+  "heavy_workflow_executed": false,
+  "driver_sha256": "cde98e46ed0a1003c7f5a46a054a0484d0fe68ccabe6d4e8c5acd25da63d096e"
+}

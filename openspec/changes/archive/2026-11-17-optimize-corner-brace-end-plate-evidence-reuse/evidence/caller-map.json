@@ -1,0 +1,42 @@
+{
+  "actual_precision": 1e-06,
+  "direct_call_sites": [
+    {
+      "arguments": "finite_junctions(line, edge)",
+      "file": "dxf_import\\corner_brace_end_plate_geometry.py",
+      "function": "polygon_line_parts",
+      "line": 98,
+      "scope": "unchanged"
+    },
+    {
+      "arguments": "finite_junctions(first, edges[j])",
+      "file": "dxf_import\\corner_brace_end_plate_geometry.py",
+      "function": "_simple_polygon",
+      "line": 140,
+      "scope": "unchanged"
+    },
+    {
+      "arguments": "finite_junctions(first, lines[j])",
+      "file": "dxf_import\\corner_brace_end_plate_geometry.py",
+      "function": "build_finite_source_graph",
+      "line": 259,
+      "scope": "unchanged"
+    },
+    {
+      "arguments": "finite_junctions(source.line, edge.line)",
+      "file": "dxf_import\\corner_brace_end_plate_ownership.py",
+      "function": "_rail_terminal_evidence",
+      "line": 98,
+      "scope": "target A"
+    }
+  ],
+  "helpers": {
+    "distance": "def distance(a: Point, b: Point) -> float:\n    return math.hypot(a[0] - b[0], a[1] - b[1])\n",
+    "interpolate": "def interpolate(line: Line, value: float) -> Point:\n    a, b = line\n    return a[0] + (b[0] - a[0]) * value, a[1] + (b[1] - a[1]) * value\n",
+    "point_on_segment": "def point_on_segment(point: Point, line: Line) -> bool:\n    return distance(point, interpolate(line, min(1.0, max(0.0, station(point, line))))) <= SOURCE_PRECISION_MM\n",
+    "station": "def station(point: Point, line: Line) -> float:\n    a, b = line\n    dx, dy = b[0] - a[0], b[1] - a[1]\n    squared = dx * dx + dy * dy\n    return ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / squared if squared else 0.0\n"
+  },
+  "ownership_alias_is_geometry_function": true,
+  "precision_bits": "3eb0c6f7a0b5ed8d",
+  "predicate_source": "def finite_junctions(first: Line, second: Line) -> tuple[Point, ...]:\n    \"\"\"Finite intersections, overlaps and numerically equal source endpoints.\"\"\"\n\n    found = {p for p in (*first, *second) if point_on_segment(p, first) and point_on_segment(p, second)}\n    a, b = first\n    c, d = second\n    rx, ry = b[0] - a[0], b[1] - a[1]\n    sx, sy = d[0] - c[0], d[1] - c[1]\n    denominator = rx * sy - ry * sx\n    if denominator:\n        t = ((c[0] - a[0]) * sy - (c[1] - a[1]) * sx) / denominator\n        u = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / denominator\n        # Infinite-line intersections outside either finite interval confer no\n        # authority. Near-equal endpoints were handled above, without extension.\n        if 0.0 <= t <= 1.0 and 0.0 <= u <= 1.0:\n            point = interpolate(first, t)\n            if point_on_segment(point, second):\n                found.add(point)\n    return tuple(sorted(found))\n"
+}

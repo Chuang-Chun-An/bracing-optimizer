@@ -1,0 +1,17 @@
+{
+  "dxf_import/corner_brace_body_disposition.py": {
+    "bytes": 4716,
+    "sha256": "07d77ff011315f9384c53d12c913ba75c4f0b8fa3d34fcb81b860159f4c9d87f",
+    "matches_fixed_full_suite_snapshot": true,
+    "backup_method": "exact inverse of metadata-only patch; original independent suite hash matched"
+  },
+  "dxf_import/corner_brace_activation.py": {
+    "bytes": 48717,
+    "sha256": "58771fa742fe13c3d4374a664b8db00eacf96b1721b9bbbf87fbf0edaa3e5914",
+    "matches_fixed_full_suite_snapshot": true,
+    "backup_method": "exact inverse of metadata-only patch; original independent suite hash matched"
+  },
+  "tests/test_corner_brace_source_audit.py": {
+    "existed_before_delta": false
+  }
+}

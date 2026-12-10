@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from contextlib import contextmanager
+from dataclasses import dataclass, field, replace
 from types import SimpleNamespace
 import copy
+import json
 import math
 from typing import Any, Mapping, MutableMapping, Sequence
 
 from .double_waler_models import DoubleWalerMember
 from .waler_identity import WalerSubjectKey, waler_reference_identity
+from .corner_brace_scope import _CornerBraceLeafScope, _CornerBraceScopeDecision
 
 from .block_member_recognition import (
     BlockMemberPrimitive,
@@ -64,6 +67,10 @@ from .models import (
 )
 from .corner_brace_recognition import (
     CornerBraceSourceSegment,
+    _finite_member_from_candidate,
+    _probe_corner_brace_finite_relationships,
+    _relationship_extensions,
+    _same_waler_contact_position,
     assess_corner_brace_relationship,
     build_corner_brace_body_hypotheses,
     select_corner_brace_body_outcome,
@@ -102,6 +109,7 @@ class _Primitive:
     entity_type: str
     source_handle: str
     source_width: float = 0.0
+    scope_evidence: _CornerBraceLeafScope | None = field(default=None, compare=False, repr=False)
 
     def segments(self) -> list[tuple[Point, Point]]:
         pairs = list(zip(self.points, self.points[1:]))
@@ -123,6 +131,7 @@ class _GeometryGroup:
     root_entity_type: str = ""
     constituent_groups: tuple[_GeometryGroup, ...] = ()
     elevation_assembly_unresolved: bool = False
+    scope_evidence: _CornerBraceScopeDecision | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass
@@ -166,17 +175,22 @@ class _Candidate:
     corner_brace_group_key: str = ""
     corner_brace_evidence: tuple[str, ...] = ()
     corner_brace_body_evidence: CornerBraceBodyGeometryEvidence | None = None
+    corner_brace_admission_evidence: Any | None = None
+    corner_brace_body_disposition: Any | None = None
+    corner_brace_contact_position_evidence: Any | None = None
     corner_brace_relationship_assessments: tuple[
         CornerBraceBodyRelationshipAssessment, ...
     ] = ()
     corner_brace_occluding_lines: tuple[tuple[Point, Point], ...] = ()
     corner_brace_body_resolution: str = "unique"
     corner_brace_end_plate_ownership: EndPlateOwnershipAssessment | None = None
+    corner_brace_finite_trace: object | None = None
     split_subject: WalerSubjectKey | None = None
     double_waler: DoubleWalerMember | None = None
     selected_waler_subjects: tuple[WalerSubjectKey, ...] = ()
     waler_terminal_subjects: tuple[tuple[str, WalerSubjectKey | None], ...] = ()
     waler_engineering_line_authority: str = "automatic"
+    waler_usage_scope: str = ""
 
 
 @dataclass(frozen=True)
@@ -917,6 +931,462 @@ def _corner_brace_rail_separation(
     return _supporting_line_separation(first, second)
 
 
+@dataclass(frozen=True)
+class _CornerBracePhysicalTarget:
+    """Consumer identity only; this record grants no recognition authority.
+
+    Raw fragments remain the source of provenance. The key contains the exact
+    selected finite geometry, not source IDs, rounded measurements or a digest.
+    """
+
+    root_key: str
+    scope_identity: tuple[str, ...]
+    rails: tuple
+
+    @property
+    def payload(self) -> tuple:
+        return (1, self.root_key, self.scope_identity, "corner_brace_body", self.rails)
+
+    @property
+    def signature(self) -> str:
+        # Retain the inspectable content in the existing signature slot. A hash
+        # alone cannot establish equality or reconstruct a saved manual target.
+        return "BODY-PHYSICAL-V1:" + json.dumps(self.payload, separators=(",", ":"), ensure_ascii=True)
+
+
+def _corner_brace_physical_target(
+    body: CornerBraceBodyGeometryEvidence,
+    *,
+    scope_identity: tuple[str, ...],
+    _support_projection=None,
+) -> _CornerBracePhysicalTarget:
+    """Project selected supports without mutating body/root selection evidence.
+
+    The consumer supplies an already established root/authority scope identity.
+    This low-level projection neither proves same-scope nor enables the core.
+    A legacy fallback body must never be regrouped or merged using this key.
+    """
+    from .corner_brace_visible_support import _supports_for_lines
+
+    if (not body.group_key.startswith("corner_brace:")
+            or type(scope_identity) is not tuple or not scope_identity
+            or any(type(part) is not str or not part for part in scope_identity)):
+        raise ValueError("CornerBrace physical target requires an explicit authority scope")
+    if (len(body.rail_tracks) != 2 or len(set(body.selected_track_ids)) != 2
+            or {track.id for track in body.rail_tracks} != set(body.selected_track_ids)):
+        raise ValueError("CornerBrace physical target requires the actual selected rail pair")
+    rails = []
+    for track in body.rail_tracks:
+        if not track.fragments:
+            raise ValueError("CornerBrace physical target requires finite selected supports")
+        supports = (_support_projection or _supports_for_lines)(tuple(fragment.line for fragment in track.fragments))
+        rails.append(tuple(sorted((support.line_key,
+                                   (support.start.numerator, support.start.denominator),
+                                   (support.end.numerator, support.end.denominator))
+                                  for support in supports)))
+    return _CornerBracePhysicalTarget(body.group_key, scope_identity, tuple(sorted(rails)))
+
+
+@dataclass(frozen=True)
+class _CornerBraceBodyProvenanceView:
+    """Borrow existing immutable proof records for one body in one operation.
+
+    The token has identity semantics, not a persisted ID. No raw identity,
+    interval union, or namespace is generated by this consumer projection.
+    """
+    operation: object
+    source_fingerprint: str
+    bundle: Any
+    computation: Any
+    context: Any
+    body: CornerBraceBodyGeometryEvidence
+    relationships: tuple[CornerBraceBodyRelationshipAssessment, ...]
+    raw_sources: tuple[CornerBraceSourceSegment, ...] = ()
+    body_role: str = "corner_brace_body"
+
+    def finite_source_witnesses(self, line):
+        """Carrier/cut participation, with each raw source's own finite range.
+
+        The returned projection is trace evidence only, never a target mapping
+        or authority to use a short source outside its original geometry.
+        """
+        from .corner_brace_tolerant_support import _TolerantSupportBundle
+        if type(self.bundle) is not _TolerantSupportBundle:
+            raise TypeError('Direct tolerant trace requires its typed source bundle')
+        return tuple((self.bundle.raw[w.raw_index], w) for w in self.bundle.trace_line(line))
+
+    def terminal_source_witnesses(self, cut):
+        """Use the actual body -> cut -> carrier ID chain, never geometry search."""
+        from .corner_brace_tolerant_support import _TolerantSupportBundle
+        if (type(self.bundle) is not _TolerantSupportBundle
+                or cut not in dict(self.computation.terminal_cuts).get(self.body.signature, ())):
+            return ()
+        carriers = tuple(s for s in self.computation.geometry.sources if s.id == cut.carrier_id)
+        if len(carriers) != 1 or carriers[0].line != cut.carrier:
+            return ()
+        return tuple((self.bundle.raw[w.raw_index], w)
+                     for w in self.bundle.trace_carrier_cut(cut.carrier, cut.cut))
+
+    @property
+    def scope_identity(self) -> tuple[str, ...]:
+        from .corner_brace_scope import _physical_source_scope_identity
+        return _physical_source_scope_identity(self.bundle.raw, self.context, self.source_fingerprint)
+
+
+class _CornerBraceRootProvenanceChecks:
+    """Private live owner, never an externally supplied successful-proof flag."""
+    def __init__(self, operation, *, _support_evidence=None):
+        self._operation = operation
+        self._support_evidence = _support_evidence
+        self._original = self._dependencies()
+        self._values = {}
+        self._root = None
+        self._active = True
+
+    @staticmethod
+    def _dependencies():
+        from . import corner_brace_scope as scope
+        from . import corner_brace_visible_support as support
+        from .corner_brace_tolerant_support import _tolerant_bundle_valid
+        return (_corner_brace_root_provenance_valid, scope._assess_corner_brace_scope, _tolerant_bundle_valid,
+                support._exact_interval, support._finite_input)
+
+    @staticmethod
+    def _immutable(bundle, computation, context):
+        from . import corner_brace_scope as scope
+        from . import corner_brace_visible_support as support
+        from .corner_brace_recognition import _CanonicalGeometry, _CanonicalOwnership, _CanonicalFiniteBodies
+        from .corner_brace_tolerant_support import _TolerantSupportBundle
+        def sources(rows):
+            return type(rows) is tuple and all(type(s) is CornerBraceSourceSegment
+                and type(s.id) is str and type(s.source_handle) is str
+                and support._finite_input(s.line) for s in rows)
+        return (type(bundle) in (support._SupportBundle, _TolerantSupportBundle)
+            and type(context) is scope._CornerBraceOperationScope
+            and type(bundle.proof) in (scope._CornerBraceScopeDecision, scope._CornerBraceTolerantScopeProof)
+            and all(type(r) is support._RawFragment and type(r.leaf) is scope._CornerBraceLeafScope for r in bundle.raw)
+            and all(type(s) is support._FiniteSupport and all(type(a) is support._CoverageAtom for a in s.atoms) for s in bundle.supports)
+            and type(computation) in (_CanonicalOwnership, _CanonicalFiniteBodies)
+            # Template geometry retains live DXF definition references; its
+            # eligibility must be checked again even within this owner.
+            and type(computation.geometry) is _CanonicalGeometry
+            and type(computation.geometry.root_key) is str
+            and type(computation.geometry.source_handles) is tuple
+            and all(type(h) is str for h in computation.geometry.source_handles)
+            and type(computation.pieces) is tuple
+            and all(type(p) is support._FinitePiece and all(type(a) is support._CoverageAtom for a in p.coverage) for p in computation.pieces)
+            and sources(computation.geometry.sources) and sources(computation.sources))
+
+
+    def __call__(self, view):
+        if not self._active:
+            raise RuntimeError('Root provenance validation owner has expired')
+        args = (view.bundle, view.computation, view.context)
+        if self._support_evidence is not None:
+            from .corner_brace_support_audit import _CornerBraceSupportEvidence
+            if (type(self._support_evidence) is not _CornerBraceSupportEvidence
+                    or not self._support_evidence.valid_for(view.bundle, context=view.context,
+                        operation=view.operation, source_fingerprint=view.source_fingerprint)):
+                return False
+        def validate():
+            if self._support_evidence is None:
+                return _corner_brace_root_provenance_valid(*args)
+            return _corner_brace_root_provenance_valid(*args,
+                _support_evidence=self._support_evidence)
+        if (view.operation is not self._operation or type(self._operation) is not object
+                or self._dependencies() != self._original or not self._immutable(*args)):
+            return validate()
+        if self._root is None:
+            self._root = view.bundle.root_key
+        if view.bundle.root_key != self._root:
+            return validate()
+        key = tuple(id(arg) for arg in args)
+        previous = self._values.get(key)
+        if previous is not None and all(a is b for a, b in zip(previous, args)):
+            return True
+        if not validate():
+            return False
+        self._values[key] = args  # Keep immutable originals alive; no ID reuse.
+        return True
+
+    def close(self):
+        self._active = False
+        self._values.clear()
+        self._support_evidence = None
+
+
+@contextmanager
+def _corner_brace_root_provenance_checks(*, operation, _support_evidence=None):
+    owner = _CornerBraceRootProvenanceChecks(operation, _support_evidence=_support_evidence)
+    try:
+        yield owner
+    finally:
+        owner.close()
+
+
+def _corner_brace_root_provenance_valid(bundle, computation, context, *, _support_evidence=None) -> bool:
+    """Original shared root checks, independent of the selected body."""
+    from .corner_brace_scope import _assess_corner_brace_scope
+    from .corner_brace_visible_support import _exact_interval, _finite_input
+    from .corner_brace_tolerant_support import _TolerantSupportBundle, _tolerant_bundle_valid
+    from .corner_brace_recognition import _CanonicalGeometry
+    from .corner_brace_block_body_templates import _CornerBraceTemplateGeometry
+    from .corner_brace_recognition import _CanonicalFiniteBodies
+    if (type(computation) is _CanonicalFiniteBodies
+            and type(computation.geometry) is not _CornerBraceTemplateGeometry):
+        return False
+    if type(computation.geometry) is _CornerBraceTemplateGeometry:
+        from .corner_brace_support_audit import _CornerBraceSupportEvidence
+        if (type(_support_evidence) is not _CornerBraceSupportEvidence
+                or not _support_evidence.template_valid_for(computation.geometry)):
+            return False
+        if (type(computation) is _CanonicalFiniteBodies
+                and not _support_evidence.template_finite_valid_for(computation)):
+            return False
+    elif type(computation.geometry) is not _CanonicalGeometry:
+        return False
+    tolerant = type(bundle) is _TolerantSupportBundle
+    if not tolerant and _support_evidence is not None:
+        from .corner_brace_support_audit import _CornerBraceSupportEvidence
+        if (type(_support_evidence) is not _CornerBraceSupportEvidence
+                or not _support_evidence.valid_for(bundle, context=context)):
+            return False
+    if tolerant and not _tolerant_bundle_valid(bundle, context=context,
+            _support_evidence=_support_evidence):
+        return False
+    # Reuse the existing scope guard; do not create a second scope policy.
+    if _assess_corner_brace_scope(bundle.root_key, bundle.source_handles,
+                                  tuple(raw.leaf for raw in bundle.raw), (context,)) != (
+                                      bundle.proof.original if tolerant else bundle.proof):
+        return False
+    if (not all(raw.source_handle in bundle.source_handles
+                and raw.leaf.instance_path[0] == raw.source_handle for raw in bundle.raw)
+            or len(computation.geometry.sources) != len(bundle.supports)
+            or tuple(source.line for source in computation.geometry.sources) != tuple(s.line for s in bundle.supports)):
+        return False
+    # A checked tolerant bundle already proves these immutable support facts.
+    # Computation pieces/cuts below, and every selected Body, still validate.
+    if _support_evidence is None:
+        intervals = tuple(_exact_interval(raw.line) for raw in bundle.raw)
+        for support in bundle.supports:
+            members = tuple(i for i, (key, lo, hi) in enumerate(intervals)
+                            if key == support.line_key and support.start <= lo < hi <= support.end)
+            if not members or not support.atoms:
+                return False
+            cursor = support.start
+            for atom in support.atoms:
+                expected = tuple(i for i in members if intervals[i][1] <= atom.start < atom.end <= intervals[i][2])
+                if (atom.start != cursor or atom.end > support.end
+                        or not expected or atom.raw_indices != expected):
+                    return False
+                cursor = atom.end
+            if cursor != support.end:
+                return False
+            markers = sorted({value for i in members for value in intervals[i][1:]})
+            if support.endpoint_coverage != tuple(
+                    (value, tuple(i for i in members if intervals[i][1] <= value <= intervals[i][2]))
+                    for value in markers):
+                return False
+            # Preserve and check the supplied duplicate/covered trace, independently
+            # of physical identity. Missing relations must not become invisible.
+            relations = []
+            for i in members:
+                for j in members:
+                    if i == j:
+                        continue
+                    _, lo, hi = intervals[i]
+                    _, a, b = intervals[j]
+                    if (lo, hi) == (a, b):
+                        kind = "duplicate" if bundle.raw[i].line[0] == bundle.raw[j].line[0] else "reverse_duplicate"
+                        relations.append((i, j, kind))
+                    elif a <= lo and hi <= b:
+                        relations.append((i, j, "covered"))
+            if support.relations != tuple(sorted(relations)):
+                return False
+        if not tolerant and any(sum(s.line_key == key and s.start <= lo < hi <= s.end for s in bundle.supports) != 1
+               for key, lo, hi in intervals):
+            return False
+    pieces = {piece.id: piece for piece in computation.pieces}
+    sources = {source.id: source for source in computation.sources}
+    if (len(pieces) != len(computation.pieces) or len(sources) != len(computation.sources)
+            or set(pieces) != set(sources)):
+        return False
+    for identifier, piece in pieces.items():
+        if not 0 <= piece.support_index < len(bundle.supports) or not _finite_input(piece.line):
+            return False
+        support = bundle.supports[piece.support_index]
+        key, lo, hi = _exact_interval(piece.line)
+        if (key != support.line_key or not support.start <= lo < hi <= support.end
+                or sources[identifier].line != piece.line
+                or sources[identifier].source_handle not in bundle.source_handles):
+            return False
+        clipped = tuple((max(lo, a.start), min(hi, a.end), a.raw_indices)
+                        for a in support.atoms if max(lo, a.start) < min(hi, a.end))
+        if tuple((a.start, a.end, a.raw_indices) for a in piece.coverage) != clipped:
+            return False
+        if tolerant and not bundle.trace_line(piece.line):
+            return False
+    if tolerant:
+        carriers = {s.id: s.line for s in computation.geometry.sources}
+        bodies = {b.signature for b in computation.bodies}
+        if set(dict(computation.terminal_cuts)) != bodies:
+            return False
+        for signature, cuts in computation.terminal_cuts:
+            for cut in cuts:
+                if (carriers.get(cut.carrier_id) != cut.carrier
+                        or any(i not in sources for ids in cut.selected_source_ids for i in ids)
+                        or not bundle.trace_line(cut.carrier)
+                        or not bundle.trace_carrier_cut(cut.carrier, cut.cut)):
+                    return False
+    return True
+
+
+def _corner_brace_body_provenance_valid(view: _CornerBraceBodyProvenanceView, *, _root_check=None) -> bool:
+    """Validate existing ID/coverage references; never infer IDs from geometry."""
+    from .corner_brace_scope import _assess_corner_brace_scope, _CornerBraceOperationScope
+    from .corner_brace_visible_support import _exact_interval, _finite_input, _SupportBundle
+    from .corner_brace_recognition import _CanonicalOwnership, _CanonicalFiniteBodies
+    from .corner_brace_tolerant_support import _TolerantSupportBundle
+
+    bundle, computation, context, body = view.bundle, view.computation, view.context, view.body
+    if (type(bundle) not in (_SupportBundle, _TolerantSupportBundle) or type(computation) not in (_CanonicalOwnership, _CanonicalFiniteBodies)
+            or not isinstance(context, _CornerBraceOperationScope)
+            or not isinstance(body, CornerBraceBodyGeometryEvidence)
+            or type(view.raw_sources) is not tuple):
+        return False
+    tolerant = type(bundle) is _TolerantSupportBundle
+    scope_valid = ((bundle.proof.operation is view.operation
+                    and bundle.proof.source_fingerprint == view.source_fingerprint
+                    and bundle.proof.context == context) if tolerant
+                   else bundle.proof.geometry_proved and len(bundle.proof.computation_partitions) == 1)
+    if (type(view.operation) is not object or not view.source_fingerprint
+            or view.body_role != "corner_brace_body" or not scope_valid or not bundle.raw
+            or body.group_key != bundle.root_key or context.root_key != bundle.root_key
+            or computation.geometry.root_key != bundle.root_key
+            or body.source_handles != bundle.source_handles
+            or computation.geometry.source_handles != bundle.source_handles
+            or (not view.raw_sources and not any(body is item for item in computation.bodies))
+            or len({raw.id for raw in bundle.raw}) != len(bundle.raw)
+            or any(not _finite_input(raw.line) or raw.leaf is None for raw in bundle.raw)):
+        return False
+
+    if type(_root_check) is _CornerBraceRootProvenanceChecks:
+        root_valid = _root_check(view)
+    else:
+        root_valid = _corner_brace_root_provenance_valid(bundle, computation, context)
+    if not root_valid:
+        return False
+    if (len(body.rail_tracks) != 2 or len(set(body.selected_track_ids)) != 2
+            or {t.id for t in body.rail_tracks} != set(body.selected_track_ids)):
+        return False
+    selected = tuple(f for track in body.rail_tracks for f in track.fragments)
+    if sorted(selected, key=lambda f: f.id) != sorted(body.fragments, key=lambda f: f.id):
+        return False
+    selected_sources = {source.id: source for source in computation.sources}
+    if view.raw_sources:
+        # Legacy bodies refer to the unchanged raw source producer's table.
+        # It is explicitly supplied, not reconstructed from IDs or coordinates.
+        selected_sources = {s.id: s for s in view.raw_sources}
+        raw = {r.id: r for r in bundle.raw}
+        if len(selected_sources) != len(view.raw_sources) or set(selected_sources) != set(raw):
+            return False
+        if any(not _finite_input(s.line) or s.source_handle != raw[i].source_handle
+               or _exact_interval(s.line) != _exact_interval(raw[i].line)
+               for i, s in selected_sources.items()):
+            return False
+    for fragment in selected:
+        if (fragment.id not in selected_sources or fragment.line != selected_sources[fragment.id].line
+                or fragment.source_handle != selected_sources[fragment.id].source_handle):
+            return False
+    return bool(selected)
+
+
+def _corner_brace_body_provenance_view(
+    bundle, computation, context, body: CornerBraceBodyGeometryEvidence,
+    relationships: tuple[CornerBraceBodyRelationshipAssessment, ...], *,
+    operation: object, source_fingerprint: str, _raw_sources: tuple[CornerBraceSourceSegment, ...] = (),
+    _root_check=None,
+) -> _CornerBraceBodyProvenanceView | None:
+    """Recognition-side pure projection; no repair import or formal caller."""
+    if type(relationships) is not tuple:
+        return None
+    view = _CornerBraceBodyProvenanceView(operation, source_fingerprint, bundle,
+        computation, context, body, relationships, _raw_sources)
+    return view if _corner_brace_body_provenance_valid(view, _root_check=_root_check) else None
+
+
+def _corner_brace_source_rows(group: _GeometryGroup) -> tuple:
+    """One unchanged legacy source producer; retain pre-ordering raw endpoints."""
+    rows = []
+    for primitive_index, primitive in enumerate(group.primitives):
+        for segment_index, segment in enumerate(primitive.segments()):
+            if _length(*segment) <= 1e-9:
+                continue
+            source = CornerBraceSourceSegment(
+                id=f"{primitive.source_handle}:{primitive_index}:{segment_index}",
+                source_handle=primitive.source_handle,
+                line=_ordered_line(*segment),
+            )
+            rows.append((source, primitive_index, segment_index, primitive, segment))
+    return tuple(rows)
+
+
+def _corner_brace_visible_support_from_group(group: _GeometryGroup, operation_contexts: tuple | None):
+    """Existing combined-gate entry retained until the final staged cutover.
+
+    New geometry-only consumers use the source builder below, without granting
+    manual adoption rights. Final entry retirement is gated by tasks C--F.
+    """
+    from .corner_brace_scope import _assess_corner_brace_scope
+
+    proof = _assess_corner_brace_scope(group.key, tuple(sorted(group.handles)),
+        tuple(p.scope_evidence for p in group.primitives), operation_contexts)
+    if not proof.proved:
+        return None, proof.reasons
+    return _corner_brace_geometry_support_from_group(group, operation_contexts)
+
+
+def _corner_brace_geometry_support_from_group(group: _GeometryGroup, operation_contexts: tuple | None):
+    """Build actual finite source input; no formal/automatic adoption permission."""
+    from .corner_brace_scope import _assess_corner_brace_scope
+    from .corner_brace_visible_support import _RawFragment, _finite_input, _make_support_bundle
+
+    if group.role != "corner_brace":
+        return None, ('scope_input_mismatch',)
+    handles = tuple(sorted(group.handles))
+    proof = _assess_corner_brace_scope(group.key, handles,
+        tuple(p.scope_evidence for p in group.primitives), operation_contexts)
+    if not proof.geometry_proved:
+        return None, proof.geometry_reasons
+    # Check original edges before legacy segments() discards invalid/zero edges.
+    for primitive in group.primitives:
+        pairs = list(zip(primitive.points, primitive.points[1:]))
+        if primitive.closed and len(primitive.points) > 2:
+            pairs.append((primitive.points[-1], primitive.points[0]))
+        if not pairs or any(not _finite_input(tuple(tuple(p) for p in line))
+                            or _length(*line) <= 1e-9 for line in pairs):
+            return None, ('unsupported_finite_input',)
+    rows = _corner_brace_source_rows(group)
+    raw = tuple(_RawFragment(source.id, source.source_handle,
+        tuple(tuple(point) for point in segment), primitive.entity_type,
+        (primitive_index, segment_index), primitive.scope_evidence)
+        for source, primitive_index, segment_index, primitive, segment in rows)
+    return _make_support_bundle(group.key, handles, raw, operation_contexts)
+
+
+def _corner_brace_finite_core_from_group(
+    group: _GeometryGroup, operation_contexts: tuple | None, tolerances: GeometryTolerances,
+):
+    """Unconnected isolated core; real source callers cannot bypass scope proof."""
+    from .corner_brace_recognition import _build_canonical_geometry, _canonical_finite_ownership
+    bundle,reasons = _corner_brace_visible_support_from_group(group,operation_contexts)
+    if bundle is None:
+        return None,reasons
+    geometry = _build_canonical_geometry(bundle.root_key,bundle.source_handles,bundle.supports,tolerances)
+    # Implementation errors are not converted to unsupported/fallback.
+    return (bundle,_canonical_finite_ownership(geometry,bundle.supports,tolerances,bundle=bundle)),()
+
+
 def _corner_brace_candidates_from_group(
     group: _GeometryGroup,
     tolerances: GeometryTolerances,
@@ -930,21 +1400,7 @@ def _corner_brace_candidates_from_group(
     change.  No Waler/Strut relationship fact is computed here.
     """
 
-    sources: list[CornerBraceSourceSegment] = []
-    for primitive_index, primitive in enumerate(group.primitives):
-        for segment_index, segment in enumerate(primitive.segments()):
-            if _length(*segment) <= 1e-9:
-                continue
-            sources.append(
-                CornerBraceSourceSegment(
-                    id=(
-                        f"{primitive.source_handle}:"
-                        f"{primitive_index}:{segment_index}"
-                    ),
-                    source_handle=primitive.source_handle,
-                    line=_ordered_line(*segment),
-                )
-            )
+    sources = [row[0] for row in _corner_brace_source_rows(group)]
     bodies = build_corner_brace_body_hypotheses(
         group.key,
         tuple(sorted(group.handles)),
@@ -954,8 +1410,18 @@ def _corner_brace_candidates_from_group(
     ownership = classify_corner_brace_end_plates(
         group.key, tuple(sorted(group.handles)), tuple(sources), bodies,
     )
+    return _corner_brace_candidates_from_evidence(
+        group, sources, ownership, external_occluding_lines=external_occluding_lines,
+    )
+
+
+def _corner_brace_candidates_from_evidence(
+    group, sources, ownership, *, external_occluding_lines=(), selected_view=False,
+):
+    """Adapt an already completed finite body proof; keep selection unchanged."""
     eligible_bodies = ownership.retained_bodies
-    selected, ambiguous = select_corner_brace_body_outcome(eligible_bodies)
+    selected, ambiguous = ((eligible_bodies, False) if selected_view
+                           else select_corner_brace_body_outcome(eligible_bodies))
     body_messages: list[ValidationMessage] = []
     if not selected:
         reason = (
@@ -980,6 +1446,16 @@ def _corner_brace_candidates_from_group(
             return [], body_messages
         selected = eligible_bodies
 
+    return _corner_brace_body_candidate_views(
+        group, sources, selected, external_occluding_lines=external_occluding_lines,
+        ownership=ownership, ambiguous=ambiguous,
+    ), body_messages
+
+
+def _corner_brace_body_candidate_views(
+    group, sources, selected, *, external_occluding_lines=(), ownership=None, ambiguous=False,
+):
+    """Preserve finite boundaries and option order independently of Ownership."""
     source_points = tuple(
         dict.fromkeys(
             point
@@ -1055,7 +1531,33 @@ def _corner_brace_candidates_from_group(
                 ),
             )
         )
-    return candidates, body_messages
+    return candidates
+
+
+def _corner_brace_admission_stop_message(admission, body=None) -> ValidationMessage:
+    """Emit stable identity only; Review formats the typed runtime evidence."""
+
+    measurement = (
+        "measurements=missing"
+        if admission.expected_span_mm is None
+        else (
+            f"D_mm={admission.expected_span_mm:.6f}; "
+            f"threshold_mm={admission.visible_threshold_mm:.6f}; "
+            f"visible_left_mm={admission.visible_lengths_mm[0]:.6f}; "
+            f"visible_right_mm={admission.visible_lengths_mm[1]:.6f}"
+        )
+    )
+    return ValidationMessage(
+        "error",
+        "CORNER_BRACE_ADMISSION_STOPPED",
+        (
+            "CornerBrace Body stopped before Terminal and Ownership; "
+            f"reasons={'|'.join(admission.rejection_reasons)}; "
+            f"{measurement}"
+        ),
+        "corner_brace",
+        tuple(sorted(admission.source_handles)),
+    )
 
 
 def _candidate_from_group(
@@ -1601,6 +2103,40 @@ def _deduplicate_candidates(
     role: str,
     tolerances: GeometryTolerances,
     elevation_context=None,
+    *,
+    _corner_events=None,
+) -> tuple[list[_Candidate], list[ValidationMessage]]:
+    return _deduplicate_candidate_projection(candidates, role, tolerances, elevation_context,
+        _corner_events=_corner_events, _include_boundary_output=True)
+
+
+def _corner_brace_consolidation_observation(candidates, tolerances, *, elevation_context=None):
+    """Return only events from caller-owned isolated copies, never geometry.
+
+    Matching/elevation/event decisions do not read boundary_lines. Only the
+    discarded boundary projection mutates that field. Unknown consumers keep
+    the complete original projection instead of assuming that read set.
+    """
+    from .elevation_context import ElevationContext
+    from .corner_brace_visible_support import _finite_input
+    values = tuple(candidates)
+    omit_boundary_output = (elevation_context is None or type(elevation_context) is ElevationContext) and all(
+        type(candidate) is _Candidate and type(candidate.boundary_lines) is tuple
+        and all(_finite_input(line) for line in candidate.boundary_lines) for candidate in values)
+    events = []
+    _deduplicate_candidate_projection(values, 'corner_brace', tolerances, elevation_context,
+        _corner_events=events, _include_boundary_output=not omit_boundary_output)
+    return tuple(events)
+
+
+def _deduplicate_candidate_projection(
+    candidates: Sequence[_Candidate],
+    role: str,
+    tolerances: GeometryTolerances,
+    elevation_context=None,
+    *,
+    _corner_events=None,
+    _include_boundary_output=True,
 ) -> tuple[list[_Candidate], list[ValidationMessage]]:
     priority = (
         {
@@ -1625,6 +2161,8 @@ def _deduplicate_candidates(
     )
     kept: list[_Candidate] = []
     messages: list[ValidationMessage] = []
+    beam_owners = (elevation_context._beam_reassembly_owners(candidates)
+                   if role == 'beam' and elevation_context is not None else {})
     for candidate in sorted(
         candidates,
         key=lambda item: (priority.get(item.recognition_method, 0), item.confidence),
@@ -1637,6 +2175,21 @@ def _deduplicate_candidates(
                 *(elevation_context.identity(role, fact) for fact in candidate.waler_envelope_facts),
             )))
             candidate.elevation_sources = tuple(key for key in candidate.elevation_sources if key)
+        if (role == "waler" and candidate.recognition_method in {"loose_line_symmetry", "loose_line_widest"}
+                and any(item.recognition_method not in {"loose_line_symmetry", "loose_line_widest", "hatch_rc_outline_axis"}
+                    and item.source_keys.isdisjoint(candidate.source_keys)
+                    and _lines_duplicate((item.start, item.end), (candidate.start, candidate.end), tolerances)
+                    and (elevation_context is None or elevation_context.compatible("waler", item, "waler", candidate))
+                    for item in kept)):
+            # This rejects adoption; it does not consolidate source owners.
+            # Saving a candidate's own setting must not bypass the existing
+            # complete-source conflict just because both are now preserved.
+            messages.append(ValidationMessage(
+                "error", "WALER_LOOSE_SOURCE_AUTHORITY_UNRESOLVED",
+                "散線候選與既有完整來源重合；保留原完整構件與來源，散線待人工處理。",
+                "waler", tuple(sorted(candidate.handles)),
+            ))
+            continue
         duplicate = next(
             (
                 item
@@ -1667,37 +2220,45 @@ def _deduplicate_candidates(
         if duplicate is None:
             kept.append(candidate)
             continue
-        if (role == "waler" and candidate.recognition_method in {"loose_line_symmetry", "loose_line_widest"}
-                and duplicate.recognition_method not in {"loose_line_symmetry", "loose_line_widest"}
-                and duplicate.recognition_method != "hatch_rc_outline_axis"
-                and duplicate.source_keys.isdisjoint(candidate.source_keys)):
-            # A newly qualified loose alternative cannot grow a prepared root /
-            # POLYLINE source or replace its higher-authority envelope facts.
-            # Preserve every loose source as an explicit unresolved alternative.
-            # HATCH retains its existing claim / cross-layer evidence-dedup
-            # contract; it is not a prepared block source.
-            messages.append(ValidationMessage(
-                "error", "WALER_LOOSE_SOURCE_AUTHORITY_UNRESOLVED",
-                "散線候選與既有完整來源重合；保留原完整構件與來源，散線待人工處理。",
-                "waler", tuple(sorted(candidate.handles)),
-            ))
-            continue
+        corner_event = None
+        if role == "corner_brace":
+            from .corner_brace_diagnostics import _corner_brace_consolidation_event
+            corner_event = _corner_brace_consolidation_event(duplicate, candidate)
+            if _corner_events is not None:
+                _corner_events.append(corner_event)
+        beam_owner = (beam_owners.get(elevation_context.identity(role, duplicate))
+                      if beam_owners else None)
+        if beam_owner != (beam_owners.get(elevation_context.identity(role, candidate)) if beam_owners else None):
+            beam_owner = None
         duplicate.elevation_sources = tuple(dict.fromkeys((
             *duplicate.elevation_sources, *candidate.elevation_sources,
         )))
         duplicate.handles.update(candidate.handles)
+        if beam_owner is not None:
+            # Only this private pass sees the intermediate key. Do not append
+            # it to elevation_sources or publish a partial owner's assignment.
+            intermediate = elevation_context.identity(role, duplicate)
+            beam_owners[intermediate] = beam_owner
+            if intermediate != beam_owner:
+                elevation_context = elevation_context.with_bindings(((intermediate, beam_owner),))
         duplicate.entity_types.update(candidate.entity_types)
         duplicate.source_keys.update(candidate.source_keys)
         for instance in candidate.block_instances:
             if instance not in duplicate.block_instances:
                 duplicate.block_instances.append(instance)
         duplicate.source_width = max(duplicate.source_width, candidate.source_width)
-        merged_boundaries = list(duplicate.boundary_lines)
-        for boundary in candidate.boundary_lines:
-            if not any(_same_line(boundary, item) for item in merged_boundaries):
-                merged_boundaries.append(boundary)
-        duplicate.boundary_lines = tuple(merged_boundaries)
+        if _include_boundary_output:
+            merged_boundaries = list(duplicate.boundary_lines)
+            for boundary in candidate.boundary_lines:
+                if not any(_same_line(boundary, item) for item in merged_boundaries):
+                    merged_boundaries.append(boundary)
+            duplicate.boundary_lines = tuple(merged_boundaries)
         duplicate.warnings.append("DUPLICATED_COMPONENT")
+        if corner_event is not None and not corner_event.user_warning:
+            # Legacy geometry/body consolidation is deliberately unchanged.
+            # The structured pre-relationship verdict proves this was not a
+            # formal engineering component merge. Decide before emission.
+            continue
         messages.append(
             ValidationMessage(
                 "warning",
@@ -1895,6 +2456,7 @@ def _resolve_waler_contact_geometry(
     *,
     elevation_context=None,
     double_waler_state=None,
+    _corner_brace_operation=None,
 ) -> list[ValidationMessage]:
     """Stage terminal topology, contact resolution, and canonical geometry."""
 
@@ -2170,10 +2732,22 @@ def _resolve_waler_contact_geometry(
                 brace_verdicts,
             )
         )
-        messages.extend(
-            _refine_corner_brace_axis_intersections(staged, tolerances)
-        )
+        if _corner_brace_operation is not None and _corner_brace_operation.admission_routes:
+            messages.extend(
+                _corner_brace_operation.activate_deferred_roots(
+                    staged,
+                    tolerances,
+                    elevation_context=elevation_context,
+                )
+            )
+            with _corner_brace_operation.measurement_views(staged.get('corner_brace', ()), tolerances):
+                messages.extend(_refine_corner_brace_axis_intersections(staged, tolerances))
+            messages.extend(_corner_brace_operation.finalize_body_dispositions(staged))
+        else:
+            messages.extend(_refine_corner_brace_axis_intersections(staged, tolerances))
     except Exception as exc:
+        if _corner_brace_operation is not None and _corner_brace_operation.admission_routes:
+            raise
         for candidate in candidates_by_role.get("waler", ()):
             candidate.waler_contact_face_state = "provisional"
         messages.append(
@@ -2992,6 +3566,109 @@ def _refine_corner_brace_axis_intersections(
     for candidate in assessable:
         body = candidate.corner_brace_body_evidence
         assert body is not None
+        admission = candidate.corner_brace_admission_evidence
+        if admission is not None:
+            evidence_candidates.append(candidate)
+            if not admission.admitted or len(admission.relationships) != 1:
+                messages.append(_corner_brace_admission_stop_message(admission, body))
+                continue
+            relationship = (
+                admission.relationships[0]
+            )
+            current_relationships = (
+                _probe_corner_brace_finite_relationships(
+                    body,
+                    tuple(_finite_member_from_candidate("waler", member) for member in walers),
+                    tuple(_finite_member_from_candidate("strut", member) for member in struts),
+                    tolerances,
+                )
+            )
+            current_relationship = (
+                current_relationships[0]
+                if len(current_relationships) == 1
+                and current_relationships[0].strut_source_handles
+                    == relationship.strut_source_handles
+                and _same_waler_contact_position(
+                    current_relationships[0].waler_contact_position,
+                    relationship.waler_contact_position,
+                    tolerances,
+                )
+                else None
+            )
+            if current_relationship is None:
+                candidate.corner_brace_relationship_assessments = ()
+                candidate.corner_brace_contact_position_evidence = None
+                messages.append(
+                    ValidationMessage(
+                        "error",
+                        "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
+                        (
+                            "CornerBrace admission relationship no longer has one current "
+                            "Waler and one current Strut identity; "
+                            f"body_signature={body.signature}; "
+                            f"current_relationship_count={len(current_relationships)}; "
+                            "reason=current_active_relationship_changed"
+                        ),
+                        "corner_brace",
+                        tuple(sorted(candidate.handles)),
+                    )
+                )
+                continue
+            relationship = current_relationship
+            span = relationship.expected_span_mm
+            visible = admission.visible_lengths_mm or (0.0, 0.0)
+            assessment = CornerBraceBodyRelationshipAssessment(
+                body_signature=body.signature,
+                waler_source_handles=relationship.waler_source_handles,
+                strut_source_handles=relationship.strut_source_handles,
+                finite_intersections=relationship.finite_intersections,
+                expected_span_mm=span,
+                expected_slenderness_ratio=relationship.expected_slenderness_ratio,
+                per_rail_union_coverage=tuple(
+                    length / span if span > 0.0 else 0.0
+                    for length in visible
+                ),
+                internal_gaps=(),
+                terminal_gaps=(),
+                gap_occluder_assignments=(),
+                per_end_extensions_mm=_relationship_extensions(
+                    body,
+                    relationship.finite_intersections[0],
+                    relationship.finite_intersections[1],
+                ),
+                classification="visible_body",
+                hard_valid=True,
+                rejection_reasons=(),
+                waler_subject=relationship.waler_subject,
+            )
+            candidate.corner_brace_relationship_assessments = (assessment,)
+            candidate.corner_brace_contact_position_evidence = (
+                relationship.waler_contact_position
+            )
+            refined_line = _ordered_line(*relationship.finite_intersections)
+            candidate.start, candidate.end = refined_line
+            candidate.recognized_axis = refined_line
+            candidate.reference_point = _midpoint(*refined_line)
+            candidate.corner_brace_candidate_kind = "visible_body"
+            candidate.recognition_method = "corner_brace_visible_body_length"
+            candidate.corner_brace_evidence = (
+                *candidate.corner_brace_evidence,
+                "waler_source_handles=" + "|".join(relationship.waler_source_handles),
+                "waler_contact_position="
+                + ",".join(f"{value:.6f}" for value in relationship.finite_intersections[0]),
+                "waler_contact_contributors="
+                + ";".join(
+                    "|".join(contributor.source_handles)
+                    + (f"@{contributor.subject.identity}" if contributor.subject is not None else "")
+                    for contributor in relationship.waler_contact_position.contributors
+                ),
+                "strut_source_handles=" + "|".join(relationship.strut_source_handles),
+                f"visible_length_rail_1_mm={visible[0]:.6f}",
+                f"visible_length_rail_2_mm={visible[1]:.6f}",
+                f"visible_threshold_mm={admission.visible_threshold_mm:.6f}",
+            )
+            retained.append(candidate)
+            continue
         observed_stations = tuple(
             station
             for track in body.rail_tracks

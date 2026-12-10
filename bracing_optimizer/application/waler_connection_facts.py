@@ -52,6 +52,8 @@ def build_waler_connection_facts(data: ProjectDataModel) -> dict[str, WalerConne
         hosts = {str(row.get("StrutID", "")).strip(): row for row in data.struts}
         corners = {source.key: source for source in state.sources if source.role == "corner_brace"}
         represented = set()
+        active_sources = {contribution.source_key for record in state.fields
+                          for contribution in record.contributions if contribution.status == "active"}
         for record in state.fields:
             if record.field not in {"FromBraceToWalerStartLen", "FromBraceToWalerEndLen",
                                     "ToBraceToWalerStartLen", "ToBraceToWalerEndLen"}:
@@ -61,6 +63,15 @@ def build_waler_connection_facts(data: ProjectDataModel) -> dict[str, WalerConne
             for contribution in record.contributions:
                 source = corners.get(contribution.source_key)
                 if source is None:
+                    continue
+                # Inactive alternative fields are investigation, not additional
+                # connections. A uniquely adopted attachment may populate only
+                # one of four fields; the other three do not become pending.
+                # An explicit target without any active attachment is retained
+                # by the pending-source fallback below.
+                if contribution.status != "active" and source.key in active_sources:
+                    continue
+                if contribution.status != "active" and not source.target_waler_id:
                     continue
                 target = source.target_waler_id or (str(row.get(endpoint, "") or "").strip() if row else "")
                 if target not in references:

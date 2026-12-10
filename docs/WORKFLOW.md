@@ -331,6 +331,10 @@ Live Dialog 開啟期間：
 
 Recognition canonical geometry 維持 WCS。Local coordinate 是透過 `CoordinateSystem` 產生的 projection，不覆寫 WCS result。
 
+Dialog 啟動完整圖層辨識時，先在 Tk 主執行緒擷取分類，背景單一 worker 執行既有 `DXFReviewWorkflow.recognize()`；進度事件經 queue 回到主執行緒。左下狀態區依序顯示固定十個粗階段、適用時的圖層名稱、已耗時及不定進度提示；`n/10` 表示流程位置，不估算時間比例或剩餘時間。角撐內部重試共用本輪最高階段與開始時間，低階段 replay 不使畫面倒退。
+
+執行中停用 Review／Preview 及既有子編輯器操作，暫停、關閉與再次啟動均須等目前工作結束；不提供取消 worker 或部分匯入。畫面只消費 transient progress，不讀取 worker 的部分結果。成功後在主執行緒顯示第十階段並取得完整 snapshot／刷新畫面，失敗沿用既有 workflow semantics；兩者均清理動畫、timer、cursor 與操作守衛。run identity 拒絕舊事件；進度與耗時不寫入 Project／Review payload。
+
 Dialog outcome 主要為 `pause` 或 `complete`。完成 Review 不等於 Dialog 已修改 `ProjectDataModel`；Project mutation 由 Main／Application boundary 執行。
 
 #### DXF 圖層用途的初始預選
@@ -566,6 +570,45 @@ Pause／Resume、exact source restore 與 Source Exclusion 後復原都從 fresh
 rebind 到另一 identity 時列 `disabled`。本流程不提供「取消人工正式化」；選錯時再次用同一
 專用動作採用另一條合法線，新的 atomic decision 取代舊線。
 
+#### 從 CAD 修補 Waler／Strut／Brace 來源
+
+既有 repair-eligible member 與尚未建立 member 的 pristine unresolved source，共用修改工具的
+「從 CAD 指定工程線」入口；畫面不要求使用者選擇建立或取代。角色由目前 Review target
+決定，一個 exact source 只對應一支同角色構件：零 owner 建立、一個 exact owner 更新，部分
+handle 重疊、多 owner、跨角色占用或其他不可唯一處理的狀態拒絕。CornerBrace 保留自己的
+專用修補流程。來源若已排除，入口只提示先「復原此來源」；復原會從已保存的 canonical
+decision 重建目前結果，但不沿用尚未採用的 runtime CAD draft，之後要再次指定必須建立新
+request。
+
+三個角色共用一份短生命、source-bound repair request lease。request 與 CAD `ADD` event 必須
+逐項符合 protocol version、purpose、session nonce、request ID、generation、expected role、
+目前 revision／fingerprint、exact source 與 occupancy signature；選取其他來源、切換角色、
+排除／復原、關閉、取消、成功提交或建立下一代 request 都會走同一 revoke，清除舊 lease 與
+CAD draft。一般未標記的 ADD／UPDATE／CANCEL event 仍由既有主 CAD 流程消費，repair 不得
+收養錯誤角色、舊 generation 或其他 session 的事件。
+
+讀到 CAD 線只建立 WCS draft，使用者確認採用後才建立 staged plan。Waler 的指定線代表
+支撐接觸面；Strut 與 Brace 的指定線代表構件中心軸。來源高程、寬度或材料未知不妨礙建立
+Review member，也不得補造 terminal、formal pair 或零連接結論。新構件與既有 member 走同一
+common operation，依目前完整 state 重建 terminal／contact、connections、double support、
+Candidate Points、associations／CornerBrace attachment、duplicates、diagnostics、ReviewItems 與
+confirmations。只有由 structured producer ownership 證明已被人工線取代的舊幾何辨識診斷
+可以移除；高程、材料及目前連接等新問題照重算結果保留。
+
+完整 rebuild 後仍存在高程待確認、terminal ambiguity、overlap、unconnected、association 或
+contact 問題，屬新的 current Review blocker：修補仍可提交並立即顯示可再次修改的 Review
+member，但 `can_import == false`，不會轉入 Project 或 Solver。非法目標／CAD 線、stale request、
+occupancy 或 baseline 改變、rebuild 例外與 staged projection 不完整則是 mutation integrity
+failure，整筆回滾，不留下 partial member、ID、connection、diagnostic replacement 或
+confirmation 變更。
+
+成功採用後在既有 Review version 2 中保存 canonical intent：role、exact source 與使用者指定的
+WCS endpoints；正式 Brace 即使重建後端點延伸至 Waler，仍保存原始人工軸線。runtime request、
+session、generation、UI draft、baseline snapshot、暫時 ID 與 derived connections 不持久化，
+Project schema 維持 6。Same-fingerprint Resume、`EXACT_MATCH` relink 與 exclusion restore 都由
+同一 replay 重新解析 occupancy 並完整重建 current relations／diagnostics，不依賴舊 display ID。
+changed-content 只產生 `requires_review`／`disabled` disposition，不自動轉移人工 authority。
+
 #### 正式圍令切割與取消
 
 Review 修改工具的「切割圍令」固定目前正式 Waler，只輸入「距起點距離（mm）」；
@@ -595,6 +638,10 @@ Changed-content recovery 每個 root 僅配對一次；exact root 的舊意圖 r
 共同平移；成功結果同時更新兩端，保持 Brace 向量、長度與角度。平行不相容、identity
 或 baseline drift、退化幾何及 infinite-line 解落在 finite segment 外都產生 blocking
 diagnostic，整個 Waler／Strut／Brace／CornerBrace／derived-state proposal 不提交。
+
+背填厚度與圍令寬度不在 Review 一般工程資料內直接編輯。使用者選取具有 contact review 的正式 Waler 後，從「修改工具」開啟「圍令接觸位置調整」；專用視窗在開啟時固定該 Waler，顯示背填與寬度的圖面值／採用值，主畫面之後改選其他構件不會改變工具目標。草稿變更會撤銷舊預覽；關閉或取消會清除暫時 overlay，但不提交尺寸或幾何。預覽與套用前都重新確認固定目標仍是相同正式 Waler，套用仍由既有 workflow 從最新 live state 重建 proposal 並一次提交。
+
+一般工程資料只顯示可靠唯一的 Waler 圖面寬度及圖面寬度對設計型式寬度的結果。修改工具另顯示圖面寬度對採用寬度，並沿用相同的未取整 `> 1 mm` 黃色提醒門檻；兩項比較都以圖面寬度為基準。缺值、非有限、非正值或來源多解時顯示無法比較，不從採用值、材料或鄰近 Waler 補造。提醒不阻擋預覽、套用、確認、完成匯入或計算，也不建立自動同步。
 
 人工 Brace endpoint override 使用既有 version 2 `manual_overrides`，並以 optional
 `geometry_coordinate_space = "baseline_wcs"` 表示同一絕對 WCS 中尚未套用 Waler adjustment
@@ -650,8 +697,10 @@ HATCH candidate 保留完整中心軸、實際寬度及兩條縱向外表面，�
 
 #### CornerBrace 自動辨識與端板歸屬
 
-CornerBrace 先完整列舉同 exact source 的 RailTracks／body hypotheses，再由原始有限
-線段建立來源圖，對全部本體及各端部檢查完整封閉端板外框。一般閉合輪廓不直接是
+CornerBrace 在當次 proved active auto-only root 建立 canonical exact visible finite support，
+完整路徑列舉 RailTracks／body hypotheses；合格圖塊另可使用下述本體模板，其他 root 維持
+原 fragments 的 legacy 流程。各路徑各自
+以有限計算支持建立來源圖，完整保留 raw provenance，對全部本體及各端部檢查完整封閉端板外框。一般閉合輪廓不直接是
 端板；必須在本體同一端與兩條 selected rails 直接相接，兩 rail 各有真正原始板外
 延伸，且外框不涵蓋本體中段／整體。閉合與幾何等價只容許 `<= 1e-6 mm` 數值精度，
 不使用 25／50 mm 拼縫、殘線形狀推定、缺邊補合或虛擬延長。
@@ -659,7 +708,7 @@ CornerBrace 先完整列舉同 exact source 的 RailTracks／body hypotheses，�
 附屬假設的全部本體支持（含同 rail 原始延伸及直接相關競爭分解）須被端板的實際
 閉合 polygon 全長解釋，不能以包圍盒或線段兩端取代。歸屬在互相影響的 component
 上一起判斷；僅唯一無循環分解才取消該假設的獨立本體資格，再沿用原 body set
-selection、有限 Waler／Strut assessment 及診斷。多輪廓、多宿主、獨立本體反證或
+selection（未取得新來源單位證明的範圍）、有限 Waler／Strut assessment 及診斷。多輪廓、多宿主、獨立本體反證或
 其他證據不足均保留相關原假設與既有 blocker，不讓無關 component 的歧義阻擋獨立
 證明，也不限制同一 source 只能有一個真本體。
 
@@ -675,6 +724,45 @@ midline 保留；診斷由篩選後集合正常產生，不事後按 source 或�
 既有 lifecycle，由目前幾何重建證據。既有 `EntityDebugInfo.detail` 只單向投影證據
 摘要，下游不解析文字重建判斷；Project／Review schema 與原始 DXF 不變。
 
+已證明的 canonical automatic 來源單位改依本體實際可見支持完整度選擇：先比較左右
+有限 union 總長，再比較共同覆蓋，各階段使用相對全單位最大值 `<=1e-6 mm` 的同分
+集合。每單位至多一個 active winner；同分保持未解，不依最多 Body 數量或顯示編號
+取勝。原 root 仍是 scope 容器；多單位 winners 一起接受完整來源 Ownership，真實
+共板、互斥支持及循環仍阻擋，落選所用來源線也保留。分組缺證者維持原路徑。
+
+完整路徑與 fallback 的候選及 admission ledger 不刪除。Review 在最終 finite relationship、connection、
+人工重播與高程重驗之後，才將成功單位中唯一歸屬的落選／停止紀錄設為非阻擋；
+原停止理由、owner、handles、分數與 winner 對應可經獨立 debug projector 調查。
+Operation 結束後仍保留共用的唯讀來源索引摘要，可由左右 selected source IDs 查回
+raw aliases、leaf／Block path；此摘要只供調查，不參與選擇、blocker 或保存格式。
+失敗、未知或真正跨組衝突仍保留 blocker，不試次名。人工 target 依既有 raw／physical
+identity 重驗，不能以新 CB 顯示編號猜配。Runtime policy guard 使舊 cache 重驗；
+不新增 saved schema、持久單位或跨 operation cache。前一輪僅改本體選擇的完整 wall time
+效能結論仍為 inconclusive，不與後續優化相加或改稱其已有加速。
+
+同一次 operation 的每 root 支持先獨立完整 audit 一次，後續只重用已驗證的 immutable
+結構事實，仍保留 live 權限／context 與逐 Body finite witness 重驗。支援的同定義頂層
+LINE 圖塊等 Waler／Strut 就緒後依原遍歷序位處理。首次完整路徑另以純幾何清冊檢查
+全部可靠本體組與未歸屬／跨組證據、獨立性及誤差資格，成功時發布完整有序集合；某組
+當地連接失敗不等於本體不存在，不能只存當地成功組。一般分組／排名保持，不修已知缺口。
+
+後續整份重綁自己的 raw／supports、所有組、來源及獨立性／界限，保留當地 finite pieces、
+Terminal cuts／carrier witnesses、boundary ordering、工程線選項、候選點及 catalogue。
+合格集合不重搜本體、不重排，也不重建重型 graph／contour／outline anchoring／Ownership；
+debug 明示未執行並列 prototype／generation、各組來源、cuts、界限與當地停止原因。
+不複製首支 Ownership、不捏造未列舉 hypotheses、分數或 losers。
+
+每組仍以自己的有限資料計算 visible union、唯一當地關係／接點／D，重驗每端 extension、
+正式 connection、人工與高程。採用前的正常資格 miss 整 root 沿目前路徑處理一次，保留
+既有可用 body-only 模板及完整後段；不部分採新集合、不新增工程 blocker。完整適用後
+的當地或晚期關係失敗保留該組 Body／blocking evidence，不完整重找、不換 winner，
+不撤銷其他獨立組。真正來源／證明／依賴失效則 abort staged，保護 live state；含 live
+DXF 引用的模板來源資格每次重驗。既有 body-only 完整後段的重試政策保持。
+Close／abort 釋放 template／audit／live 引用，runtime guard 隔離舊衍生 cache，不新增
+保存格式或 persistent alias。完整 wall 收益依固定環境兩模式各 warm-up 與至少五次
+交錯 fresh-process 的完整 World／Review 量測，profiling 另跑；不把省略的局部秒數、
+root 比例或歷史收益相加，波動不足以支持結論時仍為 inconclusive。
+
 STEP4 提供明確觸發的 CornerBrace repair，處理 BIM 遮擋後只剩局部殘線、或自動辨識已有正式角撐但軸線不正確的情況。此工具不放寬 automatic recognizer，並依 evidence 分成兩種模式：`reference_template` 由 compatible automatic-primary template 轉移局部配置；`body_relationship_selection` 則以已唯一辨識的 body 與候選工程關係建立修補，不使用 template。
 
 兩種模式都必須保存 exact target 與 relationship identity、先 Preview，再由使用者明確 Apply 才原子更新 Review state。候選 eligibility、hard validation、provenance 與 replay 的精確規則以 [`dxf-corner-brace-repair-tool` main spec](../openspec/specs/dxf-corner-brace-repair-tool/spec.md) 為準；本 Workflow 只摘要操作與 state lifecycle，不另建 acceptance rules。
@@ -684,6 +772,56 @@ STEP4 提供明確觸發的 CornerBrace repair，處理 BIM 遮擋後只剩局�
 `reference_template`在same-fingerprint replay重新定位selected、primary與manual-secondary references時，以`(reference_class, CornerBraceRepairSubjectKey)`要求目前eligible evidence恰好一筆且整組一對一對齊；recognition產生的`CB*`顯示ID只供呈現、diagnostic與audit，不是工程identity。零筆、多筆、duplicate saved key或class不符一律安全拒絕，不用舊顯示ID、距離、順序或first match補值。成功後candidate與新provenance使用目前references，再重驗template局部尺寸、geometry、唯一connection、eligibility、target Waler／Strut canonical source identities與candidate validation。Legacy adopted-line replay共用同一reference matcher，但仍使用保存的world line，不重新ranking或改選template。
 
 CornerBrace confirmation key仍是role與normalized source handles；signature只對CornerBrace排除top-level member ID、nested repair-reference member ID、preferred display ID及其audit digest等純display metadata，source、geometry、repair／relationship evidence、warnings與problems仍必須影響signature。其他role的confirmation語意不變。Preferred repaired CornerBrace ID繼續作staged replay的命名衝突guard：ID被不同source占用或重播結果不同時不commit並列`needs_review`，不得靜默改名或轉移repair。上述行為不新增Review state或Project schema；changed-content compatible recovery邊界維持不變。
+
+#### CornerBrace visible-support 分流與人工 evidence lifecycle
+
+Workflow 擁有當次 authority context 與 staged transaction；Importer 只消費已證明的 scope。
+完整 proved、active、auto-only 且 finite input 可完整追溯的整 root 才走 canonical；protected、
+pending、excluded、unknown、proof 缺失／矛盾／非唯一或正常 unsupported input 整 root legacy。
+同 layer、兩個 None、幾何重合或歷史67/82 snapshot 都不能替代 proof；無完整 Workflow
+context 的直接 Importer caller 維持 legacy。原 fragments／body evidence 與人工 authority
+不因 trace-only evidence 可取得而升權，excluded source 不因仍有重疊 geometry 被復活。
+
+Body-selection 的 legacy target 只在同 root／scope／authority、body role、exact selected
+finite supports、完整 raw／atomic／leaf provenance 與明確 Waler／Strut target 都唯一一對一
+時續接。Physical equality 與 trace validity 分別驗證；computed IDs、fragment multiplicity
+不作人工 identity 或 authority。Reference-template 仍依前述專屬 saved-side contract 由原
+subject／template／reference／adopted line／數值與當次 trace 唯一重建，不要求不存在的
+saved body，不改選 template。Missing、ambiguous、多對一、一對多或 trace 不完整均保留
+原 record、reference、數值及 pending／excluded intent，要求 review 並阻擋受影響 subject
+的 automatic 採用／完成；其他唯一 subject 不受影響，不用 nearest、display ID 或 first-match。
+Restore 必須使用新 operation 的 current views 重驗；source restore 本身不把 pending 洗成 active。
+
+當次 root 的直接近似支持 proof 完整且 active auto-only 時，recognition 從新 physical
+supports 完整重算 automatic bodies、terminal／ownership、relationships、工程線點選項
+與 diagnostics；不要求舊 automatic 候選有 counterpart，也不補回舊 windows。此重算
+不刪原始來源，不搬移人工／高程 owner。Protected／pending／excluded、未吸收 scope
+或 composite 仍整組 legacy；沒有唯一 current raw／leaf／authority、body role、明確
+relationship 與有效 fingerprint 時，保留原人工／高程資料並 requires-review，阻止
+automatic 覆蓋及完成。Operation witnesses 僅供本次使用，不持久化 alias 或新增 schema。
+
+CornerBrace elevation bindings 沿既有 `source_elevation_bindings` producer→
+`MemberElevations.reconcile` consumer 接合；只有當次完整 trace 與唯一 owner／relationship
+可證明時才能轉換 owner。未能轉換仍保留原高程 value、status 與 legacy trace，不移除或
+降權。Confirmation 另依目前完整 geometry／高程／relationship／工程問題簽章重驗，
+不能只因 physical target key 相同沿用；純 display metadata 的既有處理與其他 roles 不變。
+
+Same-fingerprint cached result 仍須符合當前政策、tolerances、authority／elevation context
+與有效 private guard；stale 或無 guard cache 拒絕，再隔離 rebuild／manual replay。
+Physical equality 不能繞過 fingerprint／changed-content recovery；Completed Project Open／
+Save 不重新辨識。Bundle、raw／current views、operation token、disposition 與 guard 不進
+Project／Review／debug serializer，無 persistent alias、cache、schema 或新欄位。
+
+正常與失敗離開皆清空 operation-local handoff／memo 並使 token 失效。Canonical union、
+frame、coverage、terminal、ownership correctness failure 或非預期 exception 必須丟棄
+整份 staged result；不得以 legacy 成功掩蓋，也不得先採用部分 root。Live Review／Project、
+revision、manual／pending／excluded／elevation／confirmation 保留原狀。
+
+Formal diagnostic producer 分清真正工程 duplicate 與非正式 unresolved candidate
+consolidation；canonical 保留全部非等價 body／ownership 競爭證據。Fallback 只可依完整
+structured evidence 決定候選 consolidation 是否生成正式 duplicate warning，不改其原
+geometry、body、selection、ownership、relationship、BODY_UNRESOLVED 或 warning owner／
+相對順序。Debug events 沿既有出口有限投影，下游不解析 debug 字串推導工程判斷。
 
 #### Staged Source Exclusion 的 transaction 與 projection lifecycle
 
@@ -717,11 +855,21 @@ Canonical 工程線、Waler 接觸面、高程、來源排除／復原與重新�
 
 #### 雙圍令與共同設定視窗
 
-「雙路支撐／雙圍令」提供「支撐」「圍令」兩頁籤。支撐保留原四欄、人工新增、移除／排除及占用契約；圍令四欄顯示兩支、來源與狀態，本輪只提供解除，不提供 DXF 人工新增。幾何配對成立與主畫面求解資格分開呈現；兩支規格可以各自設定，不在此強制同步。
+「雙路支撐／雙圍令」提供「支撐」「圍令」兩頁籤。支撐保留原四欄、人工新增、移除／排除及較嚴新增與單端占用契約；圍令四欄顯示兩支、來源與狀態，提供「人工新增」「移除人工配對／排除自動配對」與預設收合的「詳細資訊」。人工新增以可搜尋選單選兩支既有、來源完整唯一的 Waler，包含不同 root 或同 parent 不同 child／現存 split leaf；任意文字、同一實體、隱藏 parent 或已排除來源不能建立設定，不新增幾何。
 
-兩頁共用同一 revision／source fingerprint／雙圍令 source-state baseline 草稿。切頁與子窗加入不改 live state；套用前一起重驗、在隔離 state 重建，一次成功才一起提交。任一頁失敗／stale 不提交任一頁；取消、X、Escape 丟棄本窗草稿，不回滾其他正式變更。小視窗及 100／125／150% DPI 保留可達的操作區與捲動表格。
+圍令新增分三層：A 來源不成立，或 B 被別組占用、雙側已確定都有正式關係、缺獨立合法工程線或必須向錯誤伙伴借權時拒絕；僅 C 長差、高程、平行／方向、材料或獨立線上的 pending 共同資格問題時，可保存意圖並標待驗證。設定存在不等於可計算，不補零、不反轉線、不刪連接、不強制同步材料。原 Review 完成匯入及 Main 共同計算 gate 維持；不能匯入仍可 Pause。
 
-解除後保留兩個已證明的來源子構件與各自材料，兩支匯入分組同時清空。原真實接觸及獨立人工正式線保留；只靠配對成立的 `paired_face`／`paired_axis` 重新驗證，無獨立接觸證據者可變成待修，不能把配置軸冒充實體接觸面。巢狀 `double_waler_state` v1 保存 source membership 與 exact assembly 解除意圖，頂層 Review 仍為 2；重新辨識／disk Resume 不會立即配回。記憶體快取須符合目前辨識 policy、容差及來源狀態；changed-content recovery 先匹配 parent 與兩 child，未唯一對應時保留原資料並要求檢查來源，不猜配、不複製 parent-only 人工權限。
+兩來源完整綁定的失效圍令設定仍占用兩支。任一端 unresolved 則整組不占用，可按保存來源 key 移除；changed-content 待確認紀錄及普通 auto exclusion 也不占用。來源恢復後若 A/B 與 A/C 都完整綁定，整個區塊隔離，不依順序挑 winner。先在草稿移除舊組後可評估新組，套用仍重驗最終完整集合。
+
+兩頁共用同一 revision／已驗證 source fingerprint／完整來源與設定 baseline 草稿。切頁與子窗加入不改 live state；套用前一起重驗，在完整隔離 state 撤回舊配對權限、重建工程事實與確認，最後檢查 baseline 相符才一次 publish。任一頁失敗／stale 不提交任一頁；取消、X、Escape 丟棄對應草稿，不回滾其他正式變更。最終意圖回到 baseline 為 no-op、不增 revision。小視窗及 100／125／150% DPI 保留可達的操作區與捲動表格。
+
+排除自動或移除 committed manual 後，保留兩支實體、各自材料、來源、真實獨立連接及既有成果，兩支當前分組清空並保留普通 auto exclusion；重新辨識／Resume 不自動配回。新草稿新增後移除只撤新增，不加排除。復原需「人工新增」同組，auto exclusion 保留、不阻擋 manual；原同源兩 child 的 `paired_face`／`paired_axis` 只能從目前完整證據重新授權。證明綁原 assembly、兩 subjects、各自 face／axis、terminal／side 或零 pending 關係、設定簽章、fingerprint、result／revision／operation 與原政策容差。改配第三支先撤舊 grant，各自有獨立合法工程線才可建立；配置軸不是實體 contact。
+
+列表與工程資料只做輕量來源投影，不刷新接觸或呼叫 Solver；詳細資訊按需使用同次私有 preparation 的工程事實，cache 綁完整 baseline 與草稿，加入／套用仍重算。工程資料群組、origin、partner、status 讀已提交 snapshot，未套用草稿不外洩。群組與正式匯入共用 source mapping 及保留名稱 context；完整綁定但 C 失效仍顯示 G，unresolved／待確認／隔離不猜 G 或伙伴。G 只屬當次 snapshot，排序可重排，不作持久 identity。
+
+`double_waler_settings` format 1 明確保存兩支完整 source references 的 manual／auto exclusion 意圖；Workflow 在有／無 result 兩條序列化分支都寫回具名 owner，不保存 occupancy、validity、G 或 grant。原 `double_waler_state` v1 與 legacy suppression 保留；Project schema 6、Review 2、成果格式 1 不變。未知版本、損壞或完整綁定衝突保留整段原 JSON 結構和值、鎖住全部圍令設定修改並阻擋 Complete；僅支撐或其他 Review 變更可在 raw 不變時提交及 Save，不部分清洗。
+
+same-fingerprint 以目前雙端唯一來源重綁；changed-content 人工意圖另存 `double_waler_settings_requires_review`，無占用／G／grant。明確重建須選目前兩支重過 A／B，成功同次處理舊待確認紀錄，或按保存 key 移除；一般新增不默認消解。自動來源恢復仍須原 parent／兩 child 一對一證明。Completed Project Open／Save 保留正式 rows、metadata 與歷史，不重辨識、刷新 pair 或重建 G，存檔沿原 JSON／managed DXF 原子交易。相容承諾限新 reader 讀舊檔及新區塊結構往返；舊程式進 Review 再存可能丟失新區塊，不承諾安全編輯。
 
 ### 5.3 Pause
 

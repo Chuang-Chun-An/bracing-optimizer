@@ -7,7 +7,10 @@ import math
 import re
 from typing import Any, Literal
 
-SUPPORT_DESIGN_WIDTH_WARNING_TOLERANCE_MM = 1.0
+WIDTH_WARNING_TOLERANCE_MM = 1.0
+# Compatibility name retained for callers that still describe this as a
+# support-only comparison.
+SUPPORT_DESIGN_WIDTH_WARNING_TOLERANCE_MM = WIDTH_WARNING_TOLERANCE_MM
 _H_SECTION_PATTERN = re.compile(
     r"(?i)\bH\s*[-_]?\s*(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)"
 )
@@ -40,11 +43,23 @@ class WidthComparison:
     status: Literal["match", "mismatch", "not_comparable"]
 
 
-def compare_support_width(source_width: Any, material_spec: str) -> WidthComparison:
+def compare_widths(source_width: Any, comparison_width: Any) -> WidthComparison:
+    """Compare two positive widths with the shared non-blocking tolerance."""
+
     source = _positive_width(source_width)
-    design = section_plan_width_mm(material_spec)
-    if source is None or design is None:
-        return WidthComparison(source, design, None, "not_comparable")
-    difference = abs(source - design)
-    return WidthComparison(source, design, difference,
-                           "mismatch" if difference > SUPPORT_DESIGN_WIDTH_WARNING_TOLERANCE_MM else "match")
+    comparison = _positive_width(comparison_width)
+    if source is None or comparison is None:
+        return WidthComparison(source, comparison, None, "not_comparable")
+    difference = abs(source - comparison)
+    return WidthComparison(
+        source,
+        comparison,
+        difference,
+        "mismatch" if difference > WIDTH_WARNING_TOLERANCE_MM else "match",
+    )
+
+
+def compare_support_width(source_width: Any, material_spec: str) -> WidthComparison:
+    """Compatibility wrapper comparing a drawing width with an H-section B."""
+
+    return compare_widths(source_width, section_plan_width_mm(material_spec))

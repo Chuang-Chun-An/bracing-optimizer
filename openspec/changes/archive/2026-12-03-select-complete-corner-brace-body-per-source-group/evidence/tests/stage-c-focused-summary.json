@@ -1,0 +1,14 @@
+{
+  "command": [
+    "C:\\Users\\ChunAn\\support_distribution_uv\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-m",
+    "unittest",
+    "tests.test_corner_brace_body_ranking",
+    "-v"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 9.241401300008874,
+  "tests": 17,
+  "stage": "C pure completeness proposals only; no activation or geometry/admission edits"
+}
