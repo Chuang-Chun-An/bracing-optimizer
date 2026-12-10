@@ -7,6 +7,26 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-10-add-cad-waler-source-repair" -->
+### 2026-12-10｜`add-cad-waler-source-repair`
+
+- Archive：[openspec/changes/archive/2026-12-10-add-cad-waler-source-repair](../openspec/changes/archive/2026-12-10-add-cad-waler-source-repair)
+- 完成內容：擴充 Waler 工程線修補目標，納入 active、未排除、完整且零 durable Waler subject 佔用的 unresolved root source。；以 source occupancy resolver 取代「目前沒有 visible Waler」的簡化判斷；hidden、split、orphan、manual、requires-review 與衝突 subject 都會阻止 source-create。；將 CAD bridge 擴充為 request-envelope handshake；repair event 必須能證明它屬於目前 APP session 的目前 generation。
+- Capabilities：`dxf-waler-engineering-line-repair`、`paused-dxf-review-source-relink`
+- 驗證：Artifacts 4/4 done; tasks 40/40 complete; openspec validate --strict passed; openspec validate --specs passed
+- Specs：Synced dxf-waler-engineering-line-repair and paused-dxf-review-source-relink; post-sync requirement comparison passed
+<!-- codex-archive-log:entry-end key="2026-12-10-add-cad-waler-source-repair" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-10-classify-default-elevation-connections-as-pending" -->
+### 2026-12-10｜`classify-default-elevation-connections-as-pending`
+
+- Archive：[openspec/changes/archive/2026-12-10-classify-default-elevation-connections-as-pending](../openspec/changes/archive/2026-12-10-classify-default-elevation-connections-as-pending)
+- 完成內容：未提供 proposal 摘要。
+- Capabilities：`brace-axis-waler-extension`、`dxf-elevation-pending-connections`、`dxf-review-engineering-data-presentation`、`support-design-zone-settings`
+- 驗證：Artifacts complete; tasks 25/25 complete; focused regression tests 7 passed; strict OpenSpec validation passed
+- Specs：Synced 4 delta specs to main specs; post-sync comparison complete; 83 main specs strict validation passed
+<!-- codex-archive-log:entry-end key="2026-12-10-classify-default-elevation-connections-as-pending" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-08-simplify-corner-brace-activation-lifecycle" -->
 ### 2026-12-08｜`simplify-corner-brace-activation-lifecycle`
 
