@@ -161,6 +161,8 @@ Y1A 與第二層 Waler focused case 驗證初始區政策；不得新增跨高�
 
 `D8E／DA9`、`106A／1085` 的六筆訊息／兩列 Review 差異由角撐 E 5.5 單一追蹤，A0d 不另實作。彙整診斷是否形成另一個操作來源仍待確認；若須變更診斷粒度／來源排除語意，先確認並修訂必要 Proposal／Specs，不藉此次規劃對齊刪／補錯誤、保存失敗分組或恢復時補零。W3 當前還原可與角撐 E 5.5 共用一份 public fixture，但本案改變 pair 時序後仍須重驗。
 
+**2026-12-10 決定**：六筆訊息／兩列 Review 差異確認為恢復一致性 bug，恢復後須重現 fresh 的相同診斷與 blocking；由角撐案 E 5.5 修正，本案 A0d 引用其同版本證據，不另修。
+
 ## Architecture Alignment
 
 沿用既有 Architecture：DXF workflow 擁有 private staging／publish，initial-design helper 規劃普通設定，來源／geometry／pair helper 提供各自事實與證據。Domain settings／resolver 是型式、分區及有效高程唯一模型；Presentation 只投影，不新增工程算法。依賴仍是 Presentation → workflow／Application contracts → Domain，無新 layer、外部依賴或 Solver 入口。

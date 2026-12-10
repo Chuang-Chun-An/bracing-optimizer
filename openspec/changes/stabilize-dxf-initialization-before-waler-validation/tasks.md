@@ -2,38 +2,33 @@
 
 ## 實作前閱讀
 
-- **P0 現在必讀**：[proposal 快速摘要、主要流程與不變事項](proposal.md)、[design D1／D3／D4／D6.1](design.md)。本輪只對齊兩案 planning；歷史 Apply 完成度以下列勾選及實際證據為準。
-- **A 基線／前置修正**：本次 Beam 工作只需先讀 design A0c 及初始設定 delta「Beam 還原須保留逐步合併的來源設定證據」，先 A0c 再 A0d；其他基線讀 design「背景與已確認證據」、D6。歷史證據與目前版本分開，不以微量測預填通過。
+- **P0 現在必讀**：本檔「目前狀態」、[proposal 快速摘要、主要流程與不變事項](proposal.md)、[design D1／D3／D4／D6.1](design.md)。完成度以下列勾選及實際證據為準。
+- **A 基線／前置修正**：A0b／A0c 已完成；恢復本案時先讀 design D6.1，核對 A0／A0d，再做 A1；其他基線讀 design「背景與已確認證據」、D6。歷史證據與目前版本分開，不以微量測預填通過。
 - **B 初始設定**：design D1／D2、[初始設定 delta](specs/dxf-review-initial-design-settings/spec.md)、[support-adjacency delta](specs/support-adjacency/spec.md)。
 - **C 判側及證據**：design D3／D4、[雙圍令 delta](specs/dxf-double-waler-settings/spec.md) 三個 Requirements；主規格原組 proof、直接／伙伴及未知候選邊界。
 - **D 生命週期**：design D5／D6.1、初始設定保護情境、既有來源排除／還原與 pair permission tests；共用角撐案的入口／提交後一致性證據，不重建還原框架。
 - **E 驗收**：design D6、proposal「驗收與停止條件」，對照全部 delta scenarios。
 - **P2 需要時再讀／可先跳過**：配對 UI、角撐本體算法、Solver 搜尋及其他 change；不在本案整理其架構。
 
+## 目前狀態
+
+歷次 Apply checkpoint 原文已移至 [apply-log.md](apply-log.md)；本節只記目前狀態。
+
+- **進度**：3/23（A0b、A0c、A2 完成）。B–E 未開始。
+- **暫停中**：依 design D6.1，等 `unify-corner-brace-recognition-across-review-lifecycle` 完成 D／E／F 並交回同版本證據，再核對 A0、A0d，之後建立 A1 五次正常基線。
+- **A0 線索**：角撐案紀錄顯示原 Y1A 完整保存恢復／確認測試已重跑通過（其 apply-log D6 與 3.1 checkpoint），但須在角撐正式接線後的同版本重驗，現在不勾選。
+- **A0d 阻擋**：`D8E／DA9`、`106A／1085` 六筆 Waler error／兩列 Review 恢復差異，2026-12-10 決定為恢復一致性 bug，由角撐案 5.5 修正；不在本案另修。
+
 ## 1. A：固定基線及依賴清單
 
 - [ ] 1.0 A0 修復已核准的 Y1A 前置阻擋：`independent_source_models` 接受一般 canonical 流程目前可信的 unit／winner／Body 映射，不強制走模板 collection。同步測合法同來源雙角撐、同單位重複、偽造 Body、來源／scope／owner 過期及真正歧義；保留模板原檢查。驗收：原 Y1A 完整初始化測試及最近來源／activation tests 通過，52 支角撐／52 筆正式連接保留，不改 DXF／golden 或工程規則。（既有 G3；design 前置修正）
 - [x] 1.0b A0b 接上已核准的恢復身分／普通設定交接：只消費當次 producer 的一對一 CornerBrace bindings，讓高程、待選／顯示及交接查回原 assignment，不改分區或正式幾何。測缺當次證據、多解、角色錯誤、人工清空／requires_review、序列化、非角撐不變與確認仍按完整工程狀態失效。驗收：同來源恢復設定保持，無新 schema／saved cache 或 authority；原 Y1A 完整確認斷言若因真實端板投影差異仍失敗，A0 不算通過，停止回報。（design A0b）
 - [x] 1.0c A0c 修正 Beam 逐筆合併的來源／高程證據承接，範圍限 `recognition.py`／`elevation_context.py` 及必要既有來源綁定接線。先重現三／四來源中間 key 問題，再補有效 0／非零高程與拒絕反例：來源缺少／改變／綁定缺失或衝突、不同 owner／高程、不可用／排除、幾何不符、人工清空／requires_review；亦測取消、過期、失敗不污染 live。驗收：完整可靠組讀回原設定，部分候選不取得獨立設定；原 axis／path 與來源門檻、其他角色及交易保持，不新增 schema／永久 alias 或第二套算法，最近來源高程及 module boundary tests 通過。（design A0c；Beam 還原 Requirement）
-- [ ] 1.0d A0d 在 A0c focused tests 通過後，以同版本同來源設定重跑 Y05 第三層 fresh／記憶體 Resume／磁碟 Resume，保存 manifests 及完整 World／Review／Review-state／settings／confirmation／completion 比較。驗收：兩組三／四來源 Beam 維持原完整身分與設定；逐項核對 W8／W9、contact reviews、角撐／Body／正式關係及 Project 交接效果，不只比數量、不取消 pair gate 或複製舊 grant。六筆診斷／兩列 Review 差異由角撐案 5.5 單一追蹤，本項引用相同版本證據與阻擋；其 F 正式接線後須有產品入口重驗，不以私有 staged 結果代替。仍有差異先回報，不自動擴修；這不是五次正常效能驗收，也不代表其他 Gate 已完成。（design A0c／D6／D6.1；Beam 還原 Requirement）
+- [ ] 1.0d A0d 在 A0c focused tests 通過後，以同版本同來源設定重跑 Y05 第三層 fresh／記憶體 Resume／磁碟 Resume，保存 manifests 及完整 World／Review／Review-state／settings／confirmation／completion 比較。驗收：兩組三／四來源 Beam 維持原完整身分與設定；逐項核對 W8／W9、contact reviews、角撐／Body／正式關係及 Project 交接效果，不只比數量、不取消 pair gate 或複製舊 grant。六筆診斷／兩列 Review 差異由角撐案 5.5 單一修正（2026-12-10 決定為恢復一致性 bug），本項引用相同版本證據與阻擋；其 F 正式接線後須有產品入口重驗，不以私有 staged 結果代替。仍有差異先回報，不自動擴修；這不是五次正常效能驗收，也不代表其他 Gate 已完成。（design A0c／D6／D6.1；Beam 還原 Requirement）
 - [ ] 1.1 A1 在獨立 tmp 證據目錄保存當時 source／code hashes、環境、Y05 mapping、完整 World／Review／Review-state／completion／confirmation 及正常完整前測；先跑最近初始設定與 pair 測試並記錄既存失敗。驗收：有可重現 manifest、輸出及結果，不覆寫 DXF、golden 或 saved corpus。（D6）
 - [x] 1.2 A2 在當時版本追蹤 lifecycle／prepare、普通設定及本體 finalization 階段，核對 169 筆設定往返、成功／落選處置與 W8／W9 撤權原因；逐個 signature／require_current caller 列實際讀取欄位、寫入者、失效條件、owner／階段及可重用證據。驗收：完整依賴清單涵蓋 unknown target／root-only／伙伴、可變 alias、外層 baseline 與 prepared integrity；觀察計時與正常樣本分開。未能證明完整性的檢查保留原路徑。（D2–D4）
 
-2026-12-08 首次 Apply 紀錄：[依賴清單](../../../tmp/y05_init_apply_20261208/dependency-audit.md) 已完成；當時 production／tests hashes 與所引用完整階段追查一致。A1 已保存兩次正常完整 Y05 輸出及原始程式快照，但五次前測尚未完成，因此不勾選。初始化基線 76 項測試有一項既存 Y1A 失敗，重現為 26 筆角撐 `MULTIPLE_MODELS_FROM_ONE_SOURCE` critical；不是高程／分區或人工確認缺值。首次依 Apply 規則暫停於 A，當時未進 B 或修改正式程式。完整紀錄見 [本次狀態](../../../tmp/y05_init_apply_20261208/report.md)。
-
-2026-12-08 核准 A0 後續：已接上一般 canonical 可信單位映射，保留原模板／prototype collection 分支，並更新執行期 cache policy。最近來源／activation／confirmation 共 59 tests 通過；原完整初始化測試已通過先前 line 87 的可匯入斷言，但在此前未到達的 line 97 磁碟 Resume 確認斷言失敗。唯讀追查確認 protected → legacy 重建改變 Body identity；52 支角撐／52 筆連接仍存在，52 筆角撐確認失效，代表案例原 0 mm 也未對回。此為保存／重建身分與工程投影問題，不能直接轉貼舊確認或放寬 protected authority；A0 仍未完成，B–E 未開始。依 Apply skill 暫停，待使用者確認是否納入這項額外前置修復；沒有默認擴大 scope 或接受例外。見 [恢復診斷](../../../tmp/y05_init_apply_20261208/y1a-resume-differences.json)。修正後若恢復效能前測，需重建同版本完整基線，不混入修改前兩次樣本。
-
-2026-12-09 Planning 修訂：使用者已確認將 Beam 逐步合併的來源設定承接納入本案，以 A0c／A0d 獨立前置任務追蹤；本次只修改規劃，兩項均未實作／驗收。先前 2／21 為歷史狀態，目前為 2／23。Y1A 與角撐生命週期的後續證據見相關 change，不在此批次重判其完成度；本修訂不啟動 B–E、不解除角撐 change 的 Gate，亦不宣稱 Y05 效能完成。
-
-2026-12-09 Beam Apply：A0c 完成，總進度 3／23，A0d 尚待完整 Y05 比較。正式修改只在 `elevation_context.py`／`recognition.py`，使用同 pass 的私有中間綁定，不保存該 key、不更動工程門檻。最終新增專項 15 tests；與來源高程組合 33 pass／0 skip，與 module boundaries 組合 28 pass／0 skip（組合有重疊，不相加）。實際七來源 probe 已合回原兩支 Beam 及保存 0 mm。廣域 197 tests 有三項 Y05 Waler ID 既存差異，停用新增 proof 的對照同樣失敗；另有 fixture／GUI skip，額外 GUI 重跑停滯後停止，均未冒充通過。明細與限制見 [Beam Apply 紀錄](../../../tmp/beam_elevation_reassembly_20261209/report.md)。不改斷言、來源素材或其他辨識流程，不以此解除其餘 Gate 或宣稱效能完成。
-
-2026-12-09 A0d 停止點：已收齊 Y05 第三層 fresh／記憶體 Resume／磁碟 Resume，manifest 無 concurrent changes。三階段 62 Beam、76 CornerBrace／connections、264 Body，均無缺高程；正式構件、關係、catalogue、來源綁定、association、contact reviews、設定、高程及兩組 pair engineering 全部 exact，W8／W9 維持 formal／paired_face。cached 與 disk 的整份 snapshot 全部 exact，但相對 fresh 仍少 `D8E／DA9`、`106A／1085` 各三筆 Waler error 及兩筆來源 Review 列，blocking 39→33，正式 handoff 拒絕代碼也不同。原 D7 快照已存在相同六筆訊息消失；未將它們視為允許差異或追加 Waler／診斷修正。A0d 保持未勾選、總進度仍 3／23，整體還原 gate 未通過。完整差異及上下文分類見 [classification](../../../tmp/beam_elevation_reassembly_20261209/staged-matrix/classification.json)。沿用原 staged 角撐測試入口，未切產品 dispatch、不代表其他 Gate 通過，亦未做正常五次效能驗收；在此停止等待後續範圍決定。
-
-2026-12-10 Planning 對齊：只更新兩案 design／tasks，既有勾選保持 3／23；A0b／A0c 不重做。角撐案負責共同核心、身分／人工意圖及受影響生命週期一致性，完成 D／E／F 後交回同版本證據供本案核對 A0／A0b／A0d，再建立 A1 五次正常基線並進 B–E。六筆診斷差異不是已完成的可靠 Waler 候選續接；具體診斷／操作來源契約仍待確認，不追加修法、保存失敗分組、補零或豁免 A0d。共用證據不共用完成度，程式／有效輸入改變須重驗；不另新增通用還原 tasks。（design D6.1；角撐案 5.5／6.6）
-
 ## 2. B：固定兩組及連續高程交接
-
-2026-12-08 A0b 驗證後：新增單一 `review_design_key` 查詢，沿用當次已證明的 bindings；原分區／型式／assignment 不改，Y1A 52 支角撐的高程、待選及交接恢復。85 focused、14 GUI、44 確認／Stage E tests 通過；另一次恢復／activation／confirmation 組合 76 tests 通過。原 Y1A 完整測試仍在 line 97 確認斷言失敗：已核對的代表案例，首次 canonical 端板有限支持只有一端，protected legacy 有兩端，不能視為純識別碼／排序差異。A0b 完成、A0 未完成，總進度 2／21；依 Apply 規則停於 A，B–E 未開始。下一步需先釐清端板工程投影差異，不直接複製舊確認、改 protected authority、刪端板簽章欄位或降低原測試斷言。完整證據見 [本次紀錄 A0b](../../../tmp/y05_init_apply_20261208/report.md)。
 
 - [ ] 2.1 B1 修改 `initial_design_settings.py` 新來源規劃：一般四類共用 0 mm 區、第二層 Waler 為 100 mm 區、Beam 獨立；不以 `initial_support_zoning` 分群。同步測四類混合、0°／4°／8°、ordering tie、不同端點、未連接但可靠來源、單組／Beam-only，以及來源碰撞／不可靠本體、空材料及命名。驗收：兩份初始區 delta 通過，Solver 規則未改；角撐案已實作的「可靠未採用 Waler catalogue 候選取得初次設定」（該案 `specs/dxf-review-initial-design-settings` ADDED Requirement、`tests/test_waler_candidate_initial_design.py`）必須保留，改寫規劃邏輯時不得移除候選來源。（D1）
 - [ ] 2.2 B2 在 `review_workflow.py` prepared 新來源路徑，於第一次設定相依 pair projection 前建立普通設定；核對 `waler_pair_engineering.py` 清除暫時值時已有同值普通設定。同步測入口高程、發布後無 bootstrap，以及其他 staged／exclusion caller 不改 live。驗收：不再整批失去 169 筆高程，不以缺值 fallback 0。（D2）

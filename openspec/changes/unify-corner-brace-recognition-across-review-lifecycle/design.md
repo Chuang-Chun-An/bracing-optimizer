@@ -177,6 +177,8 @@ Rollback 僅撤本案未發布的變更／丟棄 staged；不 reset dirty worktr
 
 最新 Beam A0d 三相證據見 [既有報告](../../../tmp/beam_elevation_reassembly_20261209/report.md)：正式構件、設定及關係相同，但 `D8E／DA9`、`106A／1085` 六筆錯誤及兩列 Review 仍有差異。這四條失敗 LINE 不是 D 4.4 的可靠未採用候選；E 5.5 只接手差異追蹤與證據，不將此處當成改診斷粒度或來源排除契約的授權。彙整診斷是否形成另一個可操作來源仍待確認；不得先刪／補六筆訊息、保存失敗分組、補零或豁免 Gate。若需改外部行為，先確認並同步必要 Proposal／Specs，再實作。
 
+**2026-12-10 決定**：使用者確認此差異屬恢復一致性 bug，不是新的診斷粒度或來源排除政策。依本案「相同有效輸入不因生命週期改變結果」的既有契約，cached／disk Resume 須重現 fresh 的六筆 Waler error、兩列來源 Review 及 blocking；由 E 5.5 修正，不需修改 Proposal／Specs。仍不得刪／補訊息、保存失敗分組或補零。
+
 順序是：保留已完成 Beam A0c → 完成本案既有 D／E 與來源覆蓋、處理或明確停止於未決差異 → Gate A／B 通過後正式統一並完成 F → 將同版本證據交回 Y05 案核對 A0／A0b／A0d → 重建五次正常效能基線，再做其 B–E。本案不等待尚未開始的指紋優化；同一診斷阻擋由 E 5.5 追蹤，Y05 A0d 引用，不能兩邊各造還原特例。
 
 E 5.5 與 Y05 A0d 可引用同一版本／素材 manifest 及 fresh／cached／disk 完整快照；F 正式接線後須有產品入口證據，私有 staged 通過不能代替。相同有效 inputs 才要求 parity；cache hit／miss 另核對有效輸入，stale cache 重建。changed-fingerprint recovery 保留原重新匹配／確認流程；Completed Open／Save 只驗不重辨識，不納入共用重辨識入口。兩案共用「排除 W3→修改角撐→還原」的 public fixture 證據，初始化／pair 後續實際變動後仍須重跑，不繼承變更前通過判定或共用完成度。

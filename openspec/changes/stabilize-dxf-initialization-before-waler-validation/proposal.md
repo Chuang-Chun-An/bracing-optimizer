@@ -5,7 +5,7 @@
 - **P0 現在必讀 1**：「快速摘要」「現況與目標」，了解初始兩區、判側分工與指紋減重。
 - **P0 現在必讀 2**：「主要流程」「不變事項」，確認雙圍令保護仍保留。
 - **P0 現在必讀 3**：「In Scope／Out of Scope」「驗收與停止條件」，了解效能改善的界線。
-- **P1 實作前閱讀**：本次 Beam 還原前置修正只需先讀 [design A0c](design.md)、[tasks A0c／A0d](tasks.md) 及初始設定 delta「Beam 還原須保留逐步合併的來源設定證據」；其餘初始化工作再讀 design D1–D6、tasks A–E 及三份 delta。
+- **P1 實作前閱讀**：先看 [tasks「目前狀態」](tasks.md)（A0b／A0c 已完成，本案暫停等角撐案交回證據）；恢復時讀 design D6.1，再依序讀 D1–D6、tasks A–E 及三份 delta。
 - **P2 需要時再讀／可先跳過**：[歷史效能調查](../../../tmp/y05_slowdown_20261206/report.md)、[既有雙圍令身分保護提案](../archive/2026-12-05-preserve-double-waler-identity-through-connection-errors/proposal.md)。角撐辨識演算法及 Solver 搜尋細節可先跳過。
 
 ## 快速摘要

@@ -15,6 +15,15 @@ B–E 各組修改時同步遷移與本案新行為衝突的內部 route asserti
 
 本次已經使用者授權續作 Apply。A／B 原 7 項完成紀錄及原驗證範圍保留，新增項按各自當次證據勾選；focused tests 不代表 Stop Gate 已通過。正式入口仍等 Gate A／B 後才切換，其他未完成項不預先勾選。
 
+## 目前狀態
+
+歷次 Apply checkpoint 原文已移至 [apply-log.md](apply-log.md)；本節只記目前狀態，每次 checkpoint 更新本節並在 apply-log 追加簡短紀錄。
+
+- **進度**：13/30。Stop Gate A／B／C 均未通過；正式 dispatch 未切換，舊入口未退役。
+- **進行中**：3.3。direct Importer 已定位未接既有 `finalize_result_body_dispositions` 最終查核；前一輪 Apply 在 CLI 交接已走到角撐結果、但 Solver input 拒絕缺高程 Project rows 時中斷，尚待確認是否為原 CLI 既有行為（不補 0、不跳過高程驗證）。
+- **保留追蹤**：18 個 INSERT／usage 來源 scope errors（非 loose-LINE assembly）；Y05 第三層 9 個角撐身分碰撞標記（D7）；原人工單來源圍令重播失敗。
+- **2026-12-10 決定**：Y05 第三層 fresh 與 cached／disk 差 `D8E／DA9`、`106A／1085` 六筆 Waler error 及兩列來源 Review，視為恢復一致性 bug，由 5.5 修正：相同有效輸入恢復後須重現相同診斷與 blocking。不改診斷粒度或來源排除政策、不保存失敗分組、不補零。
+
 ## 1. A：固定目前來源與工程基線
 
 - [x] 1.1 在獨立 tmp 證據目錄固定目前 source／code／assets hashes、Python／OS／Tk、layer roles、完整 World／Review／state／completion／confirmation 及正常成本；保留現有 A0／A0b diff，不覆寫 DXF／golden／saved corpus。驗收：manifest 可重現且與現版輸入相符，性能與觀察計時分開。（D6；core R9；證據：`tmp/unify_corner_brace_review_lifecycle_20261209/before/`、`initial-worktree.patch`；四素材 manifest-before／after 均無變更，單次成本不作效能驗收）
@@ -41,26 +50,6 @@ B–E 各組修改時同步遷移與本案新行為衝突的內部 route asserti
 
 **Stop Gate A：來源覆蓋與工程正確性**
 
-**2026-12-10 composite來源驗收完成：13/30。** 3.2的六組實際索引、跨constituent Body／cut、原leaf／owner、saved shared owner及不同owner反例已通過；最小trace consumer修正及原RED／58 focused／105相關回歸詳見[本輪紀錄](../../../tmp/unify_corner_brace_review_lifecycle_20261210/actual-assembly-checkpoint.md)。原18個scope errors是INSERT／usage來源缺項，並非此次loose-LINE assembly；前一checkpoint的「供3.2處理」不代表已修復，錯誤仍保留供整體來源gate追蹤。下一項3.3；formal dispatch、工程數值及所有其他未勾選tasks不變，Gate A／B／C未放行。下方為歷史checkpoint。
-
-**3.3接續定位（尚未完成）：** 相同當前Y1A／fresh有效輸入，standalone與Workflow staged完整結果皆52角撐／52連接，只有Review專用guard與156筆disposition的status／blocking不同；已定位direct尚未接到現有`finalize_result_body_dispositions`最終結果查核，其他欄位含完整source audit相同。證據`tmp/unify_corner_brace_review_lifecycle_20261210/stage-c16-direct-workflow-probe/`；未改正式入口、未刪blocking或複製確認，3.3維持未勾選，須沿既有helper完成handoff及CLI／失敗反例後再驗收。
-
-**2026-12-10 空bundle最小防護與3.1來源對帳完成：12/30。** 已依使用者確認，只在`independent_source_models`前置條件補`route.bundle is None`即回false；不捏造proof、不授權多構件、不改原caller規則、數值或正式入口。新增兩個負例（實際protected deferred及雙None同一性陷阱），RED的2個例外保留，修正後focused 6 pass、擴大95 pass／0 skips；原Y1A disk Resume完整設定／52支／52連接斷言通過，非僅消除例外。C14實際Y05重跑的World／result／Review／state／debug／completion與C12全部exact，capture無併行改動。`y05-source-accounting-closure.json`完整串接既有Body／finite Terminal／Ownership／候選用途／catalogue／來源audit／設定／診斷證據，原65支及CB1全24原線、全部非正式來源均對帳，故3.1.3及3.1總項勾選。此不是整案或Gate A／B完成；下一項依原順序為3.2 composite來源遷移，18個scope錯誤仍保留，其他生命週期／確認／診斷與正式退役工作不豁免。詳見 [本輪完成紀錄](../../../tmp/unify_corner_brace_review_lifecycle_20261210/null-bundle-fix-checkpoint.md)；下方為歷史停止點。
-
-**2026-12-10 來源清冊交接已釐清；擴大回歸遇到空 bundle 例外，仍為 10/30。** 全74筆清冊的舊軸線精確來自Body midline、新軸線精確來自合法關係的ordered finite intersections；原完整Body／來源集合及順序保留，不把588.65mm端點差當浮點誤差。既有builder可逐欄重現74支完整正式構件，從當前Waler／Strut及原provisional Body重算74筆完整admission／contact exact；74份source audit由原producer重建，完整raw／leaf／unit索引及selected fragments均對帳。此差異無須production修正或新增流程，首次觀察腳本輸入錯誤報告保留，改用完整bindings及正確producer stage後另報通過。擴大focused為76 tests：75 pass／0 failures／1 error／0 skips，唯一Y1A disk Resume在`independent_source_models`讀空bundle發生AttributeError；protected deferred route的bundle及input_bundle同為None，舊identity guard誤通過。依Apply skill停在真實例外，未改production／tests、未豁免或勾選3.1.3；最小下一步是缺bundle時保守回false、保留原caller規則及完整恢復assertions，再重跑。詳見 [本輪紀錄](../../../tmp/unify_corner_brace_review_lifecycle_20261210/catalogue-handoff-checkpoint.md)。正式入口與各gates未切換；下方為先前歷史證據。
-
-**2026-12-10 設定／Review／debug 對帳及原因文字修正：仍為 10/30。** 原184筆高程及126筆分區指派全部保留原值／status／reason／區；新增11筆為9支新正式角撐及已核准2組未採用Waler候選。5,498筆非Ownership debug原來源順序不變，164筆狀態變化全屬新增9支；非角撐messages／debug完整序列exact。修正root未解訊息把零Body、無合法admission與真正多解一律寫成multiple的文字錯誤，沿用原code／severity／owner與blocking，更新私有diagnostic cache policy，無新schema。最終57 focused tests全通過、0 skips；實際C12重跑仍74角撐／74連接，與C11相比World只有5筆訊息文字與私有guard，Review／completion exact，capture無併行來源修改。詳見 [本輪紀錄](../../../tmp/unify_corner_brace_review_lifecycle_20261210/settings-review-reason-checkpoint.md) 及逐筆JSON。3.1.3仍待source catalogue的辨識軸線→正式工程線交接及派生contact／disposition完整對帳：初查兩版均74筆來源，但舊catalogue是Body軸線、新catalogue同正式工程線，最大端點差約588.65mm，未當浮點誤差／display-only放行，也尚未判定是bug。正式入口及各gates保持；下方為先前歷史證據。
-
-**2026-12-10 候選點用途局部修正完成，整體仍 10/30。** 使用者同意後，只在既有 CandidatePointBuilder 加入同來源 proper raw subintervals 的 exact-union 用途投影，保持原中間點起／終點用途；不改計算 supports／線選項、不新增點或泛設雙端，selected rail／人工／外來來源與正 gap 反例保持。另加原派生 cache policy 版本標記，無新 schema。最終 48 focused tests 全通過、0 skips；實際 Y05 第一層 source-only staged 重跑維持74角撐／74連接，與修正前 C9 World 只有候選點 `valid_for` 及私有 guard 改變，Review exact。原65支的44點用途全部恢復且其他點用途不變；另4個新增正式角撐的變化由舊 catalogue 的原線選項、raw source 與關閉新投影的原 builder 獨立證明原可雙端，未用 handles 特判。前次只預期44點的失敗驗收保留，補獨立來源控制後另報通過，不豁免其他 World 差異。詳見 [修正／驗收紀錄](../../../tmp/unify_corner_brace_review_lifecycle_20261210/endpoint-uses-fix-checkpoint.md)。此局部差異已收，但3.1.3其餘完整 state／debug／ordering 對帳、3.5其他consumer及各gates未完成，正式入口不切換、既有public分流失敗不豁免；下方為修正前歷史證據。
-
-**2026-12-10 Y05 工程選項完整對帳：仍為 10/30，3.1.3 停止。** 原 65 支 selected finite supports 相同；30 個既有完整 Ownership 摘要按真實 Body 支持解參照後整份相同，48 個省略如實記錄，105F 為新明確調查。非角撐 catalogue／messages 原序列 exact，7 支 Strut 的 9 個角撐長度欄由既有 helper 重算相符。44 支的兩段邊界選項變一段，其 exact finite union 相同；但各有一個候選點 `valid_for` 從雙端縮成單端（19 start-only／25 end-only），controller 確實會拒絕另一端點選，不能當 display-only 或以點數相同放行。32 個省略／12 個完整路徑都有，不能關閉模板解決。詳見 [Y05 對帳紀錄](../../../tmp/unify_corner_brace_review_lifecycle_20261210/y05-world-accounting-checkpoint.md) 及逐支 JSON。依 skill 停在此真實 consumer 差異，未改 production／tests；後續先以 focused regression 定位並局部修正既有候選用途投影，不改幾何 union／數值，不把所有點改成雙端、不按 handles 特判。其他完整 Review／state 對帳仍未收，gates 與正式入口保持。
-
-**2026-12-10 候選／Ownership 對帳續作：仍為 10/30。** 經使用者確認，只修 test-only comparison 與負例定位，完整保留 5 個 Body 及其 admission，另核對實際 Ownership 參與者。最新 33 tests 為 32 pass／1 failure／0 errors／0 skips；新 staged fresh→Resume regression 完整投影相同，且六個舊算法接點呼叫即失敗。原 public regression 未改弱，仍揭露正式 dispatch 初辨 canonical、Resume legacy 的候選 fragments／端部差異，不能以 staged 通過豁免或提前切換正式入口。依 skill 暫停，3.1.3／gates 不勾選；後續沿原 Gate A／B→6.1 次序處理，不新增還原流程。完整證據見 [續作紀錄](../../../tmp/unify_corner_brace_review_lifecycle_20261210/apply-continue-checkpoint.md)；下列為修正前歷史 checkpoint。
-
-**2026-12-10 3.1.3 續作 checkpoint：仍為 10/30，因 focused tests 失敗暫停。** 當前 Y05 第一層 staged operation 重跑保留原 65 支、現 74 支及 CB1 全 24 raw；74 支 finite Terminal／admission 由既有 helper 精確重算，原 65 支 selected finite supports 相同。31 root 完整 Ownership 重算相同，48 root 依既有模板省略流程未執行重型 Ownership，如實記錄而非當全量通過。完整 World／Review 對帳仍未收。Focused 18 tests 為 14 pass／1 failure／3 errors：fixture 保留 5 個 Body（1 admitted／4 rejected），但 test-only comparison 仍將全部 Body 對入只有 1 個參與者的 Ownership namespace，另三個負例仍假定只有 1 個 Body。未刪候選、放寬有限幾何斷言或修改 tests；依 skill 暫停，續作先分開完整候選／admission 與實際 Ownership 的測試對帳。詳見 [本輪 checkpoint](../../../tmp/unify_corner_brace_review_lifecycle_20261210/apply-checkpoint.md)。3.1.3 與 gates 不勾選，正式入口不切換；單次觀察計時不作效能驗收。
-
-**2026-12-09 Apply checkpoint：未通過，暫停正式切換。** 3.1.1／3.1.2 已完成 mixed-style 接線與 focused 重驗；最新 260 tests 通過。私有實際 operation 的四份素材已產生完整快照；Y05 第一層原 65 支均保留，現 74 支，新增 9 支沿既有單側 visible-length 規則，CB1 全 24 原線均參與。Y29 aggregate authority-key abort 已修。3.1.3 的完整 Terminal／Ownership 差異及 C 其餘來源／旁路仍未全部驗收，不能以支數或 focused pass 宣稱 Gate A 通過。歷史 mixed-style 零支失敗證據保留，正式 `candidates` dispatch 未切換，無 sync／archive。
-
 A／B／C 的逐來源 evidence 及 focused tests 必須證明全部既有合法來源有統一轉接、raw／owner／coverage／反證完整、finite hard gates 保持、無合法構件無理由消失。缺轉接就停止該 gate；不能以 unsupported 全拒絕、舊 runtime fallback、修改 DXF／golden 或保留部分遷移結案。通過前不切換最終產品入口或刪除舊函式；驗收可在實際 operation 的私有 staged 接點執行，不新增 public 新舊開關。
 
 新增 mixed-style gate：3.1.1–3.1.3 全部有證據，完整可靠集合不因個別未去重消失，producer／獨立 audit／trace／最終 consumer 不再暗含整組共同 style。CB1 全 24 條、Y05 第一層逐支 65 支及未正式來源完整對帳；exact／近似／正 gap／未知及真實跨界負例保持。真正歧義、同高程與人工保護不被幾何成功解除；不得只比支數、只跑純幾何控制或修改 expected 取得通過。
@@ -81,19 +70,9 @@ A／B／C 的逐來源 evidence 及 focused tests 必須證明全部既有合法
 - [ ] 5.2 依 T7 對模板／完整 oracle 做原總預算及 kernel calls 對帳，另驗相同 inputs 跨生命週期的完整一致。驗收：0.5／12 mm 邊界及 1 ULP 反例保留，cuts／工程選項／candidate points／catalogue 不漂移，未執行重型分析如實記錄；不能用 oracle 預算容許保存恢復差異。（D5；T7、core R10）
 - [ ] 5.3 更新既有 runtime policy／cache guard 及來源／prepared freshness 接線，驗 stale／無 guard cache、來源修改、settings／高程／authority／scope／activity 變動、nested mutation、1 ULP、foreign owner、abort／retry；包含 plan 後設定、Body 或宿主變更的過期採用拒絕，以及 retry 不沿用舊 operation。驗收：舊 cache 隔離重建、舊 operation 全失效，完整 live World／settings／confirmations／revision／Project 不被失敗修改；不新增跨 operation cache 或雙圍令指紋減重。（D5／D6.1；scope R6、core R8／R10）
 - [ ] 5.4 在 4.1–4.3、5.1–5.3 完成後，完成 Y1A 52 支逐身分 fresh→確認→cached Resume／disk Resume，核對 Body／Terminal／Ownership、來源／candidate points／catalogue、設定、完整確認及 completion。補真實高程／geometry／target／relationship 變動反例。驗收：原完整初始化確認斷言通過；舊版工程內容真的不同仍撤確認，不複製簽章或刪欄位，CD52C 只是代表而非替代全量對帳。（原 4.4；D4／D5；visible R6、core R10）
-- [ ] 5.5 完成四份當前正式素材與 synthetic source-class 的 lifecycle matrix：初辨、普通重建／同值提交、cached／disk Resume、exclude／restore、人工保護、changed-content recovery、Completed Open／Save。相同有效 inputs 的 cache hit／miss 及提交後有效設定／World／Review 一致性按 D4 核對；changed-content 仍驗原重新匹配／確認，Completed 只驗不重辨識。驗收：按唯一工程身分逐項對完整 World／Review／state／diagnostics／completion，僅列明 runtime／display 差異；改過角撐再還原宿主使用當前關係，不復活歷史 host。由本項單一追蹤 Y05 六筆錯誤／兩列來源 Review 差異，初始化案 A0d 引用同版本證據；診斷粒度／操作來源契約未確認前不改行為或放行 Gate。（原 5.4；D4／D6／D6.1；core R9／R10、G5）
+- [ ] 5.5 完成四份當前正式素材與 synthetic source-class 的 lifecycle matrix：初辨、普通重建／同值提交、cached／disk Resume、exclude／restore、人工保護、changed-content recovery、Completed Open／Save。相同有效 inputs 的 cache hit／miss 及提交後有效設定／World／Review 一致性按 D4 核對；changed-content 仍驗原重新匹配／確認，Completed 只驗不重辨識。驗收：按唯一工程身分逐項對完整 World／Review／state／diagnostics／completion，僅列明 runtime／display 差異；改過角撐再還原宿主使用當前關係，不復活歷史 host。由本項單一修正 Y05 六筆錯誤／兩列來源 Review 差異（2026-12-10 決定為恢復一致性 bug：恢復後須重現 fresh 的相同診斷與 blocking，不改診斷粒度或來源排除政策），初始化案 A0d 引用同版本證據。（原 5.4；D4／D6／D6.1；core R9／R10、G5）
 
 **Stop Gate B：保護與生命週期**
-
-**2026-12-10 規劃對齊：仍為 10/30，Gate B 未通過。** 下列 D6／D7 保留為 Beam A0c 修正前的歷史 checkpoint；較新三相證據見 [Beam A0d 報告](../../../tmp/beam_elevation_reassembly_20261209/report.md)，正式集合、設定與關係已一致，但六筆錯誤及兩列 Review 差異仍未收，由 5.5 追蹤。這四條失敗 LINE 不是 4.4 的可靠 catalogue 候選，不能補零或保存失敗分組；是否分離彙整診斷與操作來源仍待產品契約確認及必要 Proposal／Specs 修訂，不在本次四文件對齊中決定。現有 staged 證據不等於產品正式接線已完成，既有勾選與所有 gates 保持。
-
-**D7 最新 checkpoint：Gate B 仍未通過，10/30。** 模板前段原以 transient CORE／TEMPLATE 身分查不到保存 physical 高程，已改為當次唯一且通過原 provenance 的 Body 精確 physical subject，僅供局部查詢，不提交 alias、不補零、不改幾何。新測試7項；模板47項及來源／人工重播51項兩組通過（有重疊），Y1A原完整確認／cached／disk／Project測試再通過；strict通過。第三層原保存資料恢復成功，9個collision標記歸零、原提交gate保留。新fresh/cached的76支角撐／76連接／264 Bodies及catalogue逐欄exact；但W8／W9恢復後formal／paired_face→provisional／automatic，工程線約移207mm，另有Beam／association／messages／completion差異，不能豁免。已因cached Gate失敗停止未完成的disk階段，未稱完整matrix通過；停止後inventory無並行修改。此處與既有`stabilize-dxf-initialization-before-waler-validation`雙圍令／初始化範圍重疊，未修改該案或擴大4.4散線修正，待確認接續順序。正式dispatch仍不切換，舊入口不退役。證據見`tmp/unify_corner_brace_review_lifecycle_20261209/stage-d7-summary.md`；下方D6等checkpoint保留為歷史。
-
-**修正前 checkpoint（歷史失敗保留）：** Y1A 全量 fresh／確認／cached／disk 的 Review／state／completion／確認相同；Y29 工程／Review／completion 相同，runtime 與散線 debug 依賴集合差異仍逐項記錄。Y05 第一層 74 支角撐逐欄相同，但恢復後 Waler 待選來源 16→14，新增十筆未配對及十筆辨識失敗；現有原產品分流同樣重現，由新增 4.4 處理，不能忽略。Y05 第三層恢復另有 69 個角撐身分碰撞標記，prepared gate 已阻止發布，原因尚待定位，不假設與圍令相同。證據在 `tmp/unify_corner_brace_review_lifecycle_20261209/stage-d3-y1a-full-matrix/`、`stage-d3-y29-disk-matrix/`、`stage-d4-y05-first-disk-matrix/`、`stage-d4-normal-y05-control/`、`stage-d4-y05-third-collision/`。
-
-**後續定位歷史：** 圍令最小案例確認 saved state 沒有未採用散線候選的高程／分區，不是單一 owner 欄位漏傳可解；當時先回使用者確認，未猜補零。第三層另釘出 `WalerSpanReference.waler_subject` 未供高程契約 `split_subject` 讀取，已補唯讀轉接；新增與原高程／boundary 50 tests 通過，但 `stage-d5-y05-third-span-matrix/` 重跑仍在 prepared collision gate 失敗，不能稱完整修復。`stage-d5-span-consumer/` 30 tests 中 29 pass，人工單來源圍令重播仍失敗；停用新增轉接的控制亦同，保留失敗，不降低 assertion。
-
-**最新 checkpoint：Gate B 仍未通過。** 使用者確認候選初次分區後，4.4 已實作並通過上述新版本第一層完整matrix；原Y1A完整保存恢復／確認／Project serializer test亦於 `stage-d6-y1a-original-resume/` 重跑通過。第三層 `stage-d6-y05-third-collision/` 恢復76角撐／21支撐，但Body264→486，9個碰撞標記集中在18AF／18B1／19D2的saved／formal／catalogue身分，prepared gate仍拒絕發布。模板／工程身分續接及原人工圍令重播失敗仍須處理，E／F不預勾；不擴Waler GUI採用／編輯資格，不把source catalogue保存當正式採用。
 
 D／E 必須證明原人工決策、分區／型式／高程、同版本有效確認、全部來源與真正 blocker 保留，模板不成另一條保存算法，stale／abort 均 fail-closed。不能只看 52／76 支或跳過整份 Review／debug。需 schema、新工程政策或既有合法結果退化時停止具體 gate，回報案例再討論。
 
