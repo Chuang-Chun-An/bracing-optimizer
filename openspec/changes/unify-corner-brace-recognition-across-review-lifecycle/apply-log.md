@@ -88,3 +88,16 @@ WIP 內已實作 `_physical_source_scope_identity`：scope 段只含實際來源
 fresh 確認時無法確認的項目（Y05_1 22、Y29_1 36、Y05_3 26）為 Waler／Beam／Brace 既存問題，以及 Y29 的 CB13／CB56／CB73（對應已延到 E 的轉角連接判定），與高程無關。manifest 唯一變動為執行中修改的測試檔。
 
 **測試。** `test_corner_brace_design_owner.Y1ADesignOwnerResumeTests` 對 fresh 與 disk Resume 加入同一核對（resolver 對 World context、連接三構件同高程、同設計 key 的有效值不變）。反向控制：World 角撐讀值偏移 1 mm 時該測試失敗。另觀察到產品 dispatch 下 Resume 的 protected root 仍走舊分支，Body signature 為舊雜湊格式（與 ownership_comparison 同因，歸 6.1），因此該測試以設計 key 而非 signature 對應。
+
+## 2026-12-10 4.3 進行中（傳統高程模式完成；設計模式待決）
+
+**分析。** 合成 focused 測試（template replay、body-selection activation、replay trace、repair 等 135 項）已涵蓋 4.3 驗收清單，但實際資料端到端失敗：staged 入口在 Y1A／Y05_1／Y29_1 commit 一筆 reference-template 修補後，cached／disk Resume 全部變 pending（三份素材皆無 body_relationship_selection 候選）。逐關定位出兩個本案範圍內的原因：
+
+1. **修補引用改變被引用 root 的實體身分。** `_corner_brace_scope_context` 把修補的 subject／template 引用以 `repair_reference`／`saved_repair_reference` 掛在被引用 root 上，值即該 root 自身 key；`_physical_source_scope_identity` 只排除 `manual_or_pending`／`excluded`／`pending_exclusion` 的自身意圖，於是存檔後被引用 root 的 scope 段多出目標邊界、身分改變，原高程／設計 owner 對不到，連接消失，template reference 不再 eligible（`saved_candidate_unavailable`）。修正：這兩種 kind 指向自身 root 時同列自身意圖（`_OWN_SOURCE_INTENT_KINDS`）；指向外來 root 仍為邊界，既有兩個外來邊界測試不變。
+2. **重播把耐久高程導向空的修補前 owner。** `apply_corner_brace_repair` 為初次採用把新 key 綁到舊 key owner；但 Resume 時 commit 已把紀錄搬到修補 key 並存檔，舊 key 無紀錄，綁定反使修補後角撐無高程、`connection_requires_review`。修正：新 key 已有自身紀錄或綁定時不再重導；初次採用行為不變。
+
+**實測。** `probe_manual_replay.py`（`stage-d43-manual-replay*`）：傳統高程模式 staged 入口，Y1A CB1、Y1A CB5、Y05_1 CB1 修補後 cached／disk Resume 皆重播成功，採用線逐位元相同、連接存在、pending 0，Y1A 存檔往返完全相同；commit 後 Workflow 與 World 高程一致。Y29_1 CB3 範本重建本身成功，但因下述 5.5 問題顯示編號前移，以 `preferred_display_id_changed` 要求複查。Y1A 產品 dispatch 仍失敗（protected root 走舊 recognizer，歸 6.1）。
+
+**新發現。** (a) Y29 組合角撐 staged＋傳統高程 Resume 75→73（`distinct_scope_partitions`），產品 dispatch 一致、設計模式不受影響，歸 5.5。(b) `test_dxf_source_exclusion` Y29 W3 排除／還原測試既存失敗（還原本輪修改仍失敗），與 ownership_comparison 同因，歸 6.1。(c) 設計分區 v2 下修補後角撐無法取得高程（見 tasks 狀態「4.3 待使用者決策」），既存，產品 dispatch 同樣失敗。
+
+**測試。** `test_corner_brace_stable_source_identity` 新增 2 項（自身 root 的 live／saved 修補引用不改 key、外來 root 仍區分；以實際 `_corner_brace_scope_context` 產生的 repair_reference 驗證）；`test_dxf_member_elevations.ElevationReplayTests` 新增 replay 耐久 key 測試（初次採用仍沿用原 owner）。反向控制：分別撤回兩項修正時新測試失敗（後者 `-3500 != None`）。回歸：角撐全部 709 項僅既知 ownership_comparison 失敗；修補／重播／高程／來源排除相關 376 項僅既存 W3 失敗。

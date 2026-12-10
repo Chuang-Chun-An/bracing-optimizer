@@ -2162,7 +2162,12 @@ def apply_corner_brace_repair(
         context = result.elevation_context
         old_key = context.identity("corner_brace", existing)
         new_key = context.identity("corner_brace", repaired)
-        if old_key and new_key and old_key != new_key:
+        # A replay (Resume/rebuild) already owns the durable record that the
+        # original commit moved to the repair key; redirecting it to the
+        # pre-repair subject would hide that record behind an empty owner.
+        durable = (new_key in dict(context.source_bindings)
+                   or any(record.identity == new_key for record in context.records))
+        if old_key and new_key and old_key != new_key and not durable:
             owner = dict(context.source_bindings).get(old_key, old_key)
             staged = replace(staged, elevation_context=context.with_bindings(((new_key, owner),)))
     staged = rebuild_candidate_points_for_components(

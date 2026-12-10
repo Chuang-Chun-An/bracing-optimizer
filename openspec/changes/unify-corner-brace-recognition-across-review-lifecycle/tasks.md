@@ -20,12 +20,14 @@ B–E 各組修改時同步遷移與本案新行為衝突的內部 route asserti
 歷次 Apply checkpoint 原文已移至 [apply-log.md](apply-log.md)；本節只記目前狀態，每次 checkpoint 更新本節並在 apply-log 追加簡短紀錄。
 
 - **進度**：18/30。Stop Gate A 已通過（2026-12-10，見 apply-log）；Gate B／C 未通過；正式 dispatch 未切換，舊入口未退役。
-- **下一項**：D 4.3（manual body-selection／reference-template 接同一當次來源及工程關係查核）。
+- **下一項**：D 4.3 進行中（傳統高程模式已在實際資料完成；設計分區模式待使用者決策，見下）。
+- **4.3 待使用者決策（設計分區 v2 × 人工角撐修補）**：修補後角撐的高程 key 變為修補主體 key（`["corner_brace",{...}]`），設計 assignment 仍掛原 Body key，且 namespace 驗證拒絕為修補 key 指定分區；結果 Review 顯示未設定，World context 卻仍沿用搬移後的值並建立連接，存檔後重開重播必因無高程而 `connection_requires_review`。產品 dispatch 同樣失敗（既存）。保留原分區需持久化「修補 key→原 key」對應或改設計 key 格式，均觸及「不新增 schema／persistent alias」。
 - **待 E 決定（Y29 第一層）**：兩組 5 線 composite 角撐（`16A289…`、`16A28F…`）位於開挖轉角，admission 關係 hard-valid，但共用連接 builder 無法唯一確認接點（`CORNER_BRACE_CONNECTION_INVALID` warning）。`16A28F` 遷移前即如此；`16A289` 遷移前為 `CORNER_BRACE_RELATIONSHIP_UNRESOLVED` error，現為正式角撐＋warning，使用者 2026-12-10 接受。轉角連接無效是否應擋完成，於 E 對兩支一併決定。
-- **已知未過測試（歸 6.1）**：`test_corner_brace_ownership_comparison.test_raw_and_piece_namespaces_compare_full_same_physical_proof`：產品 dispatch 下 Resume 的 protected root 走舊算法，多出重疊 fragment 與被拒 Body 的端板證據；同檔 staged 版通過。正式 dispatch 切換後須通過，不得放寬。
+- **已知未過測試（歸 6.1）**：`test_dxf_source_exclusion.Y29FirstFloorRecoveredSourceLifecycleTests.test_w3_exclusion_and_restore_recompute_recovery_from_active_source`：產品 dispatch 下排除／還原後 protected root 改走舊 recognizer 產生診斷，還原本輪修改後同樣失敗；與下列同因。`test_corner_brace_ownership_comparison.test_raw_and_piece_namespaces_compare_full_same_physical_proof`：產品 dispatch 下 Resume 的 protected root 走舊算法，多出重疊 fragment 與被拒 Body 的端板證據；同檔 staged 版通過。正式 dispatch 切換後須通過，不得放寬。
 - **待 D／E 檢視**：`_corner_brace_scope_context` 中任一無法解析的確認／引用會把全域 `unknown` 設為 True，使整份 Review 的角撐 authority 不完整（Y1A 52 支→0 正式）。依 design 屬保守行為，但影響面大，需在 D／E 確認是否應限縮到單一 root。
 - **已知既存問題（非本案）**：量測工具 `tools/measure_global_waler_candidate_pool.py` 組 Project 時不填中心高程，Solver input 一律被高程 gate 拒絕；與角撐路徑無關。
 - **保留追蹤**：Y05 第一層 18 個 INSERT `root_or_usage_unproved`（經 Gate A 查明為 S-BEAM 上內容屬托梁的角鋼拉桿，正確拒絕）；Y05 第三層 9 個角撐身分碰撞標記（D7）；原人工單來源圍令重播失敗。
+- **歸 5.5（Y29 組合角撐 Resume 退化）**：staged 入口、傳統高程模式下，Y29 第一層兩組 5 線組合角撐（`16A289…`、`16A28F…`）disk／cached Resume 後成為 `CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED`（`distinct_scope_partitions`），75→73，後續顯示編號前移（因此 CB3 修補重播以 `preferred_display_id_changed` 要求複查）。原因：保存的整組來源高程紀錄有正式 `BODY-PHYSICAL-V1` 與 catalogue `CORE-BODY` 兩筆，assembly owner 不唯一，且跨 5 root 的 elevation_record 觸發 partition_nonunique。產品 dispatch 初次與重開一致（1 支）；設計分區模式不受影響。
 - **2026-12-10 決定**：Y05 第三層 fresh 與 cached／disk 差 `D8E／DA9`、`106A／1085` 六筆 Waler error 及兩列來源 Review，視為恢復一致性 bug，由 5.5 修正：相同有效輸入恢復後須重現相同診斷與 blocking。不改診斷粒度或來源排除政策、不保存失敗分組、不補零。
 
 ## 1. A：固定目前來源與工程基線

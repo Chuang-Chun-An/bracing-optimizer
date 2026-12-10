@@ -284,6 +284,35 @@ class ElevationReplayTests(unittest.TestCase):
         resumed = workflow(session.world_result, initial_state=saved, resume_review=True)
         self.assertEqual(resumed.elevation("corner_brace", target.member_id).value_mm, -3500)
 
+    def test_replay_reads_durable_repair_key_record_instead_of_empty_pre_repair_owner(self):
+        # Resume restores the record that the original commit moved to the
+        # repair key; the pre-repair subject has none. Replay must not hide it.
+        from dxf_import.corner_brace_repair import apply_corner_brace_repair
+        from tests.test_dxf_corner_brace_repair import CornerBraceRepairWorkflowTests
+        session, target = CornerBraceRepairWorkflowTests()._workflow()
+        session.set_elevation_groups({"primary_support": "-3.5"})
+        before, item = session.world_result, session.review_item_by_key(target.key)
+        plan = session.plan_corner_brace_repair(target.key)
+        candidate_id = plan.candidates[0].id
+        tolerances = session.importer.tolerances
+        first, first_id = apply_corner_brace_repair(before, item, plan, candidate_id, explicit_adoption=True, tolerances=tolerances)
+        first_corner = next(c for c in first.corner_braces if c.id == first_id)
+        self.assertEqual(-3500, first.elevation_context.reading("corner_brace", first_corner).value_mm)
+        session.commit_corner_brace_repair(plan, candidate_id)
+        context = session.world_result.elevation_context
+        repaired = next(c for c in session.world_result.corner_braces if c.repair_provenance is not None)
+        new_key = context.identity("corner_brace", repaired)
+        old_key = context.identity("corner_brace", next(c for c in before.corner_braces if c.id == item.member_id))
+        durable = next(r for r in context.records if r.identity == new_key)
+        restored = tuple(r for r in before.elevation_context.records if r.identity != old_key) + (durable,)
+        replay_world = replace(before, elevation_context=replace(before.elevation_context, records=restored))
+        replayed, member_id = apply_corner_brace_repair(replay_world, item, plan, candidate_id, explicit_adoption=True,
+                                                       tolerances=tolerances)
+        corner = next(c for c in replayed.corner_braces if c.id == member_id)
+        self.assertEqual(-3500, replayed.elevation_context.reading("corner_brace", corner).value_mm)
+        self.assertNotIn(new_key, dict(replayed.elevation_context.source_bindings))
+        self.assertTrue(any(c.corner_brace_id == member_id for c in replayed.corner_brace_connections))
+
     def test_restore_without_history_or_with_same_history_and_move_group_requires_reset(self):
         current = result(walers=(waler(),))
         for batch in (False, True):

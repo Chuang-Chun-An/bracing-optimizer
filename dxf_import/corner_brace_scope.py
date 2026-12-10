@@ -300,6 +300,11 @@ def _assembly_adoption_boundary(context):
     return context.activity, context.authority, refs, unclassified
 
 
+_OWN_SOURCE_INTENT_KINDS = frozenset({
+    'manual_or_pending', 'excluded', 'pending_exclusion', 'repair_reference', 'saved_repair_reference',
+})
+
+
 def _physical_source_scope_identity(raw, context, source_fingerprint: str) -> tuple[str, str, str]:
     """Stable physical-source content, separately from live adoption checks.
 
@@ -329,9 +334,13 @@ def _physical_source_scope_identity(raw, context, source_fingerprint: str) -> tu
         _, _, refs, unclassified = _assembly_adoption_boundary(member)
         # Own-source intent (including material-only) protects adoption. It is
         # not a different physical target; body choice is in the finite rails.
+        # A live or saved CornerBrace repair that names this very root as its
+        # subject/template reference likewise only protects it: otherwise saving
+        # a repair would re-key the referenced root and orphan its elevation and
+        # design assignment on Resume. A reference naming another root stays a
+        # boundary.
         refs = tuple((kind, value) for kind, value in refs
-                     if not (kind in {'manual_or_pending', 'excluded', 'pending_exclusion'}
-                             and value == member.root_key))
+                     if not (kind in _OWN_SOURCE_INTENT_KINDS and value == member.root_key))
         targets.append((member.root_key, refs, unclassified))
     leaves = tuple(sorted({(r.leaf.root_key, r.leaf.effective_layer, r.leaf.usage,
         r.leaf.role, r.leaf.visible, tuple(0. if z == 0. else z for z in r.leaf.world_z)) for r in raw}))

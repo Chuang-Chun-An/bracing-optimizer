@@ -12,6 +12,17 @@ from dxf_import.recognition import _corner_brace_geometry_support_from_group
 from tests.test_corner_brace_replay_trace import importer_fixture
 
 
+def _self_referencing_repair(handle):
+    """A template repair whose subject and selected template share one root, as on real Y1A CD52C."""
+    from dxf_import.models import CornerBraceRepairProvenance, CornerBraceRepairReference, CornerBraceRepairSubjectKey
+    subject = CornerBraceRepairSubjectKey('F' * 64, (handle,), 'recognized', '[[0,0],[60,60]]')
+    template = CornerBraceRepairReference(replace(subject, base_geometry_key='[[60,60],[120,0]]'),
+                                          'CB2', 'automatic_primary')
+    return CornerBraceRepairProvenance(subject, (0., 0.), (60., 60.), 'waler:W', 'strut:S', (template,),
+                                       selected_template_reference=template, transfer_mode='mirrored',
+                                       reference_waler_offset_mm=0., reference_strut_station_mm=0.)
+
+
 class StableSourceIdentityTests(unittest.TestCase):
     def setUp(self):
         self.workflow, self.root, self.roles = importer_fixture()
@@ -56,6 +67,29 @@ class StableSourceIdentityTests(unittest.TestCase):
                                 target_owners=('corner_brace:OTHER',))):
             self.assertNotEqual(expected, _physical_source_scope_identity(bundle.raw, current, 'F'*64))
         self.assertNotEqual(expected, _physical_source_scope_identity(bundle.raw, scope, 'E'*64))
+
+    def test_repair_naming_this_root_protects_it_without_changing_its_physical_target(self):
+        # Saving a repair whose subject/template is this very root must not
+        # re-key it, or its elevation/design owner is orphaned on Resume.
+        bundle, scope, expected = self.facts()
+        for kinds in ((('repair_reference', self.identity),),
+                      (('saved_repair_reference', self.identity),),
+                      (('repair_reference', self.identity), ('saved_repair_reference', self.identity))):
+            current = replace(scope, authority='protected', protected_references=kinds,
+                              target_owners=(self.identity,))
+            self.assertEqual(expected, _physical_source_scope_identity(bundle.raw, current, 'F'*64))
+        for kind in ('repair_reference', 'saved_repair_reference'):
+            foreign = replace(scope, authority='protected', protected_references=((kind, 'corner_brace:OTHER'),),
+                              target_owners=('corner_brace:OTHER',))
+            self.assertNotEqual(expected, _physical_source_scope_identity(bundle.raw, foreign, 'F'*64))
+
+    def test_real_saved_template_repair_keeps_the_referenced_root_identity(self):
+        override = SourceManualOverride('corner_brace', (self.root.dxf.handle,))
+        with_repair = replace(override, corner_brace_repair=_self_referencing_repair(self.root.dxf.handle))
+        _bundle, plain_scope, expected = self.facts(overrides=(override,))
+        _bundle, scope, actual = self.facts(overrides=(with_repair,))
+        self.assertIn(('repair_reference', self.identity), scope.protected_references)
+        self.assertEqual(expected, actual)
 
     def test_unknown_authority_can_describe_geometry_but_cannot_map_manual_or_elevation(self):
         bundle, scope, expected = self.facts()
