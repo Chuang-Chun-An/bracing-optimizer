@@ -1,8 +1,0 @@
-test_complete_draft_rejects_overrun_and_accepts_joint_geometry_correction (test_validation_levels_gui.ValidationLevelsGuiTests.test_complete_draft_rejects_overrun_and_accepts_joint_geometry_correction) ... ok
-test_old_invalid_form_can_cancel_switch_and_finish_save_without_guard_loop (test_validation_levels_gui.ValidationLevelsGuiTests.test_old_invalid_form_can_cancel_switch_and_finish_save_without_guard_loop) ... ok
-test_report_marks_affected_operation_and_only_blocks_support (test_validation_levels_gui.ValidationLevelsGuiTests.test_report_marks_affected_operation_and_only_blocks_support) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 5.680s
-
-OK

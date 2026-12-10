@@ -1,7 +1,0 @@
-{
-  "dxf_import/dialog.py": "714ce79490c780e84121a12ec03de065fb5c7508c28ebe1505fc22a0ea980ef3",
-  "dxf_import/preview.py": "dce9bff1505e9250933fa807d92a0d26e4eec80901028803f83a6adeba26f4cf",
-  "dxf_import/zone_annotation_rendering.py": "29e202364b95cbf16e65c575674837280d4619fa9b7f3160808e80b8ef910a16",
-  "bracing_optimizer/presentation/cad_view_interaction.py": "22b24973531e22af090e5067f4fecf0bf7a701d206bf777109f97884701c4885",
-  "bracing_optimizer/presentation/design_zone_annotations.py": "1c7dc203fcda297a2ab7fb181579792a105d1e9485c1108df768f2d250612887"
-}

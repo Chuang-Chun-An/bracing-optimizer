@@ -1,7 +1,0 @@
-test_missing_owner_or_corrupt_reference_still_rejects (test_result_history_contract.ResultHistoryContractTests.test_missing_owner_or_corrupt_reference_still_rejects) ... ok
-test_old_shared_layout_survives_current_group_piles_count_and_required_changes (test_result_history_contract.ResultHistoryContractTests.test_old_shared_layout_survives_current_group_piles_count_and_required_changes) ... ok
-
-----------------------------------------------------------------------
-Ran 2 tests in 0.030s
-
-OK

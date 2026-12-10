@@ -1,8 +1,0 @@
-test_formal_auxiliary_high_values_are_required_by_the_source_port (test_dxf_constraint_sources.DxfConstraintSourcePortTests.test_formal_auxiliary_high_values_are_required_by_the_source_port) ... ok
-test_same_conversion_mapping_keeps_zero_station_and_does_not_touch_legacy_rows (test_dxf_constraint_sources.DxfConstraintSourcePortTests.test_same_conversion_mapping_keeps_zero_station_and_does_not_touch_legacy_rows) ... ok
-test_shared_direction_reversal_maps_corner_endpoint_and_beam_station_in_the_same_conversion (test_dxf_constraint_sources.DxfConstraintSourcePortTests.test_shared_direction_reversal_maps_corner_endpoint_and_beam_station_in_the_same_conversion) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 0.471s
-
-OK

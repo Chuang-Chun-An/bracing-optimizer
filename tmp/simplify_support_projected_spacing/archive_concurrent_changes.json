@@ -1,9 +1,0 @@
-{
-  "external_changes_observed": [
-    "bracing_optimizer/application/project_data.py",
-    "dxf_import/review_recovery_planner.py",
-    "dxf_import/review_workflow.py",
-    "openspec/changes/add-member-center-elevations/tasks.md"
-  ],
-  "note": "Other active work changed these paths during archive; no restoration or edits by this archive workflow."
-}

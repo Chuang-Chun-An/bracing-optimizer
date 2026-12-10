@@ -1,7 +1,0 @@
-test_canonical_modules_are_importable (test_package_layout.PackageLayoutTests.test_canonical_modules_are_importable) ... ok
-test_legacy_compatibility_paths_are_removed (test_package_layout.PackageLayoutTests.test_legacy_compatibility_paths_are_removed) ... ok
-
-----------------------------------------------------------------------
-Ran 2 tests in 5.462s
-
-OK

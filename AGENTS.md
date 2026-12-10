@@ -286,3 +286,17 @@ docs/WORKFLOW.md
 新增架構決策時更新 Architecture 文件。
 修改 Solver 規則時更新 Solver 文件。
 回報已知限制與尚未解決事項。
+
+10. tmp/ 調查與證據資料
+
+`tmp/` 是本機工作區，已列入 `.gitignore`，不得 commit。
+
+產生資料時：
+每個 change 的調查、基線、量測與 trace 放在 `tmp/<change-name>_<YYYYMMDD>/` 之類可辨識的資料夾。
+結論與需要長期保留的證據寫入 `openspec/` 或 `docs/`，不得只存在 `tmp/`。
+不要把打包產物（dist、build、runtime 副本）留在 `tmp/`。
+
+封存 OpenSpec change 時：
+找出 `tmp/` 中對應該 change 的資料夾。
+只保留報告類檔案（如 `report.md`、`findings.md`、`REPRODUCE.md`）；其餘原始快照、trace、量測輸出，列出清單與大小後請使用者確認，再刪除或壓縮移出 repository。
+仍被進行中 change 或 `docs/` 引用的路徑，不得刪除。
