@@ -19,13 +19,13 @@ B–E 各組修改時同步遷移與本案新行為衝突的內部 route asserti
 
 歷次 Apply checkpoint 原文已移至 [apply-log.md](apply-log.md)；本節只記目前狀態，每次 checkpoint 更新本節並在 apply-log 追加簡短紀錄。
 
-- **進度**：16/30。Stop Gate A／B／C 均未通過；正式 dispatch 未切換，舊入口未退役。
-- **下一項**：Stop Gate A 檢查，之後 D 4.1（穩定幾何身分）。
-- **待追蹤（Y29 第一層）**：兩組 5 線 composite 角撐（CB1 `16A289…`、CB2 `16A28F…`）admission 關係 hard-valid，但共用連接 builder 無法唯一確認接點（`CORNER_BRACE_CONNECTION_INVALID` warning），正式 75 支／連接 73 條；before 為 74／73。屬 admission 與連接 builder 判定不一致，需在 E 檢視，不在 3.5 修改。
+- **進度**：16/30。Stop Gate A 已通過（2026-12-10，見 apply-log）；Gate B／C 未通過；正式 dispatch 未切換，舊入口未退役。
+- **下一項**：D 4.1（physical target／scope identity 穩定幾何身分）。
+- **待 E 決定（Y29 第一層）**：兩組 5 線 composite 角撐（`16A289…`、`16A28F…`）位於開挖轉角，admission 關係 hard-valid，但共用連接 builder 無法唯一確認接點（`CORNER_BRACE_CONNECTION_INVALID` warning）。`16A28F` 遷移前即如此；`16A289` 遷移前為 `CORNER_BRACE_RELATIONSHIP_UNRESOLVED` error，現為正式角撐＋warning，使用者 2026-12-10 接受。轉角連接無效是否應擋完成，於 E 對兩支一併決定。
 - **已知未過測試（歸 6.1）**：`test_corner_brace_ownership_comparison.test_raw_and_piece_namespaces_compare_full_same_physical_proof`：產品 dispatch 下 Resume 的 protected root 走舊算法，多出重疊 fragment 與被拒 Body 的端板證據；同檔 staged 版通過。正式 dispatch 切換後須通過，不得放寬。
 - **待 D／E 檢視**：`_corner_brace_scope_context` 中任一無法解析的確認／引用會把全域 `unknown` 設為 True，使整份 Review 的角撐 authority 不完整（Y1A 52 支→0 正式）。依 design 屬保守行為，但影響面大，需在 D／E 確認是否應限縮到單一 root。
 - **已知既存問題（非本案）**：量測工具 `tools/measure_global_waler_candidate_pool.py` 組 Project 時不填中心高程，Solver input 一律被高程 gate 拒絕；與角撐路徑無關。
-- **保留追蹤**：18 個 INSERT／usage 來源 scope errors（非 loose-LINE assembly）；Y05 第三層 9 個角撐身分碰撞標記（D7）；原人工單來源圍令重播失敗。
+- **保留追蹤**：Y05 第一層 18 個 INSERT `root_or_usage_unproved`（經 Gate A 查明為 S-BEAM 上內容屬托梁的角鋼拉桿，正確拒絕）；Y05 第三層 9 個角撐身分碰撞標記（D7）；原人工單來源圍令重播失敗。
 - **2026-12-10 決定**：Y05 第三層 fresh 與 cached／disk 差 `D8E／DA9`、`106A／1085` 六筆 Waler error 及兩列來源 Review，視為恢復一致性 bug，由 5.5 修正：相同有效輸入恢復後須重現相同診斷與 blocking。不改診斷粒度或來源排除政策、不保存失敗分組、不補零。
 
 ## 1. A：固定目前來源與工程基線
@@ -53,6 +53,8 @@ B–E 各組修改時同步遷移與本案新行為衝突的內部 route asserti
 - [x] 3.5 遷移 legacy axis refinement、generic dedup mutation、source catalogue／candidate-point 與 repair 共用工程 predicates 等旁路。驗收：每個 A 清單接點均能追到同一 finite evidence，無複製第二套算法、50 mm 鄰近候選冒充 cut 或旁路捏造正式關係；原工程數值／等號及其他角色回歸保持。（D3；scope R6、core R2／R8；證據：staged 路徑上 refinement 的 legacy 分支只處理無 Body evidence 候選、generic dedup 只處理非 canonical root、catalogue 對 canonical root 取最終候選，而 staged 只產生 canonical 或具名 unresolved，三者皆不可達；repair 以共用 `build_corner_brace_connections` 重驗。`tmp/unify_corner_brace_review_lifecycle_20261210/stage-c18-bypass-retirement/` 四份素材故障注入：舊算法 0 次、dedup 無非 canonical 角撐、catalogue 全為 canonical 且帶 Body、每支正式角撐皆對應 admitted Body 與 hard-valid 關係；Y1A 52/52、Y05_1 74/74、Y05_3 76/76、Y29_1 75/73 與既有紀錄一致。新增 `tests/test_corner_brace_bypass_retirement.py`（Y1A，反向控制：legacy 時 3/4 斷言失敗）。不需改產品程式；產品 route 的 legacy 分支於 6.1 刪除）
 
 **Stop Gate A：來源覆蓋與工程正確性**
+
+> 2026-12-10 審查通過，使用者接受 Y29 `16A289` 判定變更；證據見 apply-log「Stop Gate A 通過」與 `tmp/unify_corner_brace_review_lifecycle_20261210/gate-a-review.md`。
 
 A／B／C 的逐來源 evidence 及 focused tests 必須證明全部既有合法來源有統一轉接、raw／owner／coverage／反證完整、finite hard gates 保持、無合法構件無理由消失。缺轉接就停止該 gate；不能以 unsupported 全拒絕、舊 runtime fallback、修改 DXF／golden 或保留部分遷移結案。通過前不切換最終產品入口或刪除舊函式；驗收可在實際 operation 的私有 staged 接點執行，不新增 public 新舊開關。
 

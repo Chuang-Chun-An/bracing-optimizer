@@ -64,3 +64,13 @@
 **測試。** 新增 `tests/test_corner_brace_bypass_retirement.py`（Y1A，4 個，約 18 秒）。反向控制：改用產品 dispatch 並使兩個 root 受保護時，fault injection 立即攔下 legacy；關閉該注入後，root／dedup／catalogue 三個斷言正確失敗。
 
 **待追蹤。** Y29 第一層兩組 5 線 composite（CB1、CB2）admission 關係 hard-valid，但共用連接 builder 無法唯一確認接點而發 `CORNER_BRACE_CONNECTION_INVALID` warning；before 已有一支同現象（74／73），新增一支沿同現象。屬 admission 與連接 builder 判定不一致，留待 E 檢視。
+
+## 2026-12-10 Stop Gate A 通過
+
+A／B／C 16 項已勾選；3.5 故障注入顯示四份素材 staged 路徑不呼叫舊算法；遷移前正式角撐無消失（Y1A 52→52、Y05_1 65→74、Y05_3 76→76、Y29_1 74→75）。逐項查明的未解來源：
+
+- Y05 第一層 18 個 `CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED`：S-BEAM 圖層上的「角鋼拉桿 L-75x75x9」INSERT，內部 93／97 實體在「托梁」（beam），用途不一致而拒絕，正確；非角撐、非缺轉接。（tasks 先前誤記為第三層。）
+- Y05 第一層 5 個 zero-body：3 個 19–100 mm 零碎 LINE；`1041`、`105F` 為 H300 角撐區塊但只畫一側翼板線（缺 y=+150），無兩條 300 mm 平行支持。遷移前相同。
+- Y29 第一層 `16A289…`：遷移前 `CORNER_BRACE_RELATIONSHIP_UNRESOLVED` error；新有限關係唯一判定（W7＋S4），成為正式角撐，但位於開挖轉角、連接 builder 無法唯一確認接點，只發 `CORNER_BRACE_CONNECTION_INVALID` warning，與遷移前已接受的 `16A28F…` 同型。**使用者 2026-12-10 接受**；轉角連接無效是否擋完成，於 E 對兩支一併決定。
+
+審查紀錄：`tmp/unify_corner_brace_review_lifecycle_20261210/gate-a-review.md`、`gate-a-y05_1-unresolved.json`。
