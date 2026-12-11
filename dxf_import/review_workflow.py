@@ -1281,6 +1281,7 @@ class DXFReviewWorkflow:
             records = tuple(record for record in context.records if record.identity == owner)
             assembly_record = None
             source_records: tuple = ()
+            source_owner = None  # full joined saved source owning source_records
             if not records and not bindings:
                 assembly = context.assembly_owner('corner_brace', (handle,))
                 assembled_records = tuple(record for record in context.records
@@ -1290,14 +1291,19 @@ class DXFReviewWorkflow:
                     # Multiple Body records are not one owner; never pick one.
                     assembly_record = assembled_records[0]
                     records = (assembly_record,)
-                elif (assembled_records and assembly == identity
-                      and len({record.status for record in assembled_records}) == 1):
-                    # Saved formal and catalogue Body records of this very
-                    # single-handle source: no record is picked, the source
-                    # itself owns its known, uniform-status record set (as on
-                    # a fresh pass). Mixed status or a joined source stays
-                    # unproved.
+                elif (assembled_records
+                      and len({(record.status, record.value_mm) for record in assembled_records}) == 1
+                      and (assembly == identity
+                           or handle in assembly.partition(':')[2].split('|'))):
+                    # Saved formal and catalogue Body records of one exact
+                    # saved source (this handle, or the full joined source it
+                    # belongs to) that state one and the same fact: no record
+                    # is picked, the source itself owns them (as on a fresh
+                    # pass). Records that disagree in value or status would
+                    # need a choice and stay unproved.
                     source_records = assembled_records
+                    if assembly != identity:
+                        source_owner = assembly
             if len(records) == 1 and '|' in records[0].source_identity:
                 # Existing explicit bindings can name the very same real
                 # full-source owner; do not replace them with a joined key.
@@ -1316,8 +1322,9 @@ class DXFReviewWorkflow:
                 elevation_owner, status = record.identity, record.status
                 elevation_proof = f"Workflow ElevationContext.record:{record.identity}:{record.status}"
             elif source_records:
-                elevation_owner, status = identity, source_records[0].status
-                elevation_proof = (f"Workflow ElevationContext.records exact source:{identity}:"
+                owner_source = source_owner or identity
+                elevation_owner, status = owner_source, source_records[0].status
+                elevation_proof = (f"Workflow ElevationContext.records exact source:{owner_source}:"
                                    f"{len(source_records)}:{status}")
             elif initial_values:
                 value = next(iter(initial_values))  # Exactly one existing value, never first-match.
@@ -1328,7 +1335,8 @@ class DXFReviewWorkflow:
                 elevation_proof = f"Workflow explicit ElevationContext.fresh default:{identity}"
             if identity in context.unavailable_subjects:
                 status = "unknown"
-            activity_owner = records[0].source_identity if len(records) == 1 else identity
+            activity_owner = (records[0].source_identity if len(records) == 1
+                              else source_owner or identity)
             authority = "protected" if references[handle] else ("unknown" if unknown else "auto-only")
             if handle in partition_nonunique:
                 issues.add("partition_nonunique")
@@ -1339,7 +1347,10 @@ class DXFReviewWorkflow:
                 ("authority", "Workflow complete manual/pending/excluded/saved/elevation/confirmation snapshot" if not unknown else ""),
                 ("target", "Workflow existing target references/explicit absence" if not unknown else ""),
             ) + ((('assembly', f'Workflow ElevationContext.record full source:{assembly_record.identity}'),)
-                 if assembly_record is not None else ())
+                 if assembly_record is not None else
+                 (('assembly', f'Workflow ElevationContext.records full source:{source_owner}:'
+                               f'{len(source_records)}:{status}'),)
+                 if source_owner is not None else ())
             output.append(_CornerBraceOperationScope(
                 root_key=identity, source_handles=(handle,), elevation_owner=elevation_owner,
                 elevation_status=status, activity_owner=activity_owner,
@@ -1349,7 +1360,9 @@ class DXFReviewWorkflow:
                 complete=not unknown, issues=tuple(sorted(issues)),
                 assembly_basis=(('preserved_owner', assembly_record.identity),
                                 ('source_boundary', assembly_record.source_identity))
-                               if assembly_record is not None else (),
+                               if assembly_record is not None else
+                               (('preserved_owner', source_owner), ('source_boundary', source_owner))
+                               if source_owner is not None else (),
             ))
         return tuple(output)
 

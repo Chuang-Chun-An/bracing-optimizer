@@ -95,18 +95,21 @@ class StableSourceIdentityTests(unittest.TestCase):
         # Legacy-elevation saves keep a formal and a catalogue Body record per
         # root; Resume must read the same source owner as the fresh pass.
         _bundle, _scope, expected = self.facts()
-        def records(*statuses):
+        def records(statuses, values=(-3500, -3500)):
             return tuple(ElevationRecord(f'["{self.identity}","{kind}"]', 'corner_brace', self.identity,
                                          'primary_support', value, status, '')
-                         for kind, value, status in zip(('BODY-PHYSICAL-V1:a', 'CORE-BODY:b'), (0, 100), statuses))
+                         for kind, value, status in zip(('BODY-PHYSICAL-V1:a', 'CORE-BODY:b'), values, statuses))
         for status in ('active', 'dormant', 'requires_review'):
-            _bundle, scope, key = self.facts(ElevationContext(records=records(status, status)))
+            _bundle, scope, key = self.facts(ElevationContext(records=records((status, status))))
             self.assertEqual((self.identity, status), (scope.elevation_owner, scope.elevation_status))
             self.assertIn('exact source', dict(scope.proofs)['elevation'])
             self.assertEqual(expected, key)
-        _bundle, mixed, _key = self.facts(ElevationContext(records=records('active', 'requires_review')))
-        self.assertIsNone(mixed.elevation_owner)
-        self.assertEqual('unknown', mixed.elevation_status)
+        # Records that disagree would need a choice: no owner is picked.
+        for disagreeing in (records(('active', 'requires_review')),
+                            records(('active', 'active'), values=(0, 100))):
+            _bundle, mixed, _key = self.facts(ElevationContext(records=disagreeing))
+            self.assertIsNone(mixed.elevation_owner)
+            self.assertEqual('unknown', mixed.elevation_status)
 
     def test_unknown_authority_can_describe_geometry_but_cannot_map_manual_or_elevation(self):
         bundle, scope, expected = self.facts()

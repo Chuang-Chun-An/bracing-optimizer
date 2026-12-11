@@ -168,6 +168,52 @@ class ActualAssemblyInputTests(unittest.TestCase):
                                         for c in route.context.constituents))
                     self.assertEqual((record,), saved.records)
 
+    def test_actual_saved_formal_and_catalogue_records_of_one_joined_source_prove_its_owner(self):
+        # Legacy-elevation saves keep a formal and a catalogue Body record of
+        # the full joined source; Resume reads that source as owner, picking no
+        # record, and keeps the exact fresh geometry. Mixed status stays unproved.
+        workflow, roles, context, scopes, _, groups = self.inputs
+        for group in (g for g in groups if g.constituent_groups):
+            with _CornerBraceReplayOperation(source_fingerprint=workflow.importer.source_fingerprint) as owner, \
+                    _CornerBraceRecognitionOperation(owner, scopes) as operation:
+                baseline = stage_source(operation, workflow.importer, group, context).deferred.geometry
+            source = 'corner_brace:' + '|'.join(sorted(group.handles))
+
+            def records(*statuses, values=(-3500, -3500)):
+                return tuple(ElevationRecord(f'["{source}","{kind}"]', 'corner_brace', source,
+                                             'primary_support', value, status, '')
+                             for kind, value, status in zip(('BODY-PHYSICAL-V1:a', 'CORE-BODY:b'),
+                                                            values, statuses))
+            for status in ('active', 'requires_review'):
+                with self.subTest(root=group.key, status=status):
+                    saved = ElevationContext(records=records(status, status))
+                    saved_scopes = workflow._corner_brace_scope_context(roles, saved, (), ())
+                    rebuilt, = workflow.importer._merge_related_line_groups(
+                        group.constituent_groups, T, elevation_context=saved)
+                    with _CornerBraceReplayOperation(source_fingerprint=workflow.importer.source_fingerprint) as owner, \
+                            _CornerBraceRecognitionOperation(owner, saved_scopes) as operation:
+                        route = stage_source(operation, workflow.importer, rebuilt, saved)
+                        if status == 'active':
+                            self.assert_route_mapping(operation, route)
+                        # requires_review keeps its existing elevation-review trace
+                        # issue; the owner and computed geometry are still exact.
+                        self.assertEqual(baseline, route.deferred.geometry)
+                        self.assertTrue(all((c.elevation_owner, c.elevation_status) == (source, status)
+                                            for c in route.context.constituents))
+            for label, disagreeing in (('mixed_status', records('active', 'requires_review')),
+                                       ('mixed_value', records('active', 'active', values=(0, 1375)))):
+                with self.subTest(root=group.key, status=label):
+                    mixed = ElevationContext(records=disagreeing)
+                    mixed_scopes = workflow._corner_brace_scope_context(roles, mixed, (), ())
+                    self.assertTrue(all(s.elevation_owner is None for s in mixed_scopes
+                                        if s.source_handles[0] in group.handles))
+                    scope, reasons = workflow.importer._corner_brace_assembly_scope(
+                        group, mixed_scopes, mixed, T)
+                    # Unproved constituent owners keep the joined reference a
+                    # non-unique partition, so the union is refused before the owner gate.
+                    self.assertIsNone(scope)
+                    self.assertEqual(('partition_nonunique',), reasons)
+
     def test_actual_separate_saved_owners_do_not_reuse_former_assembly_even_at_equal_elevation(self):
         workflow, roles, _, _, _, groups = self.inputs
         for group in (g for g in groups if g.constituent_groups):

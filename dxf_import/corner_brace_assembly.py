@@ -40,20 +40,36 @@ def _corner_brace_assembly_context(group, contexts, elevation_context, *, assemb
         if record.role == 'corner_brace' and set(handles).intersection(
             record.source_identity.removeprefix('corner_brace:').split('|')))
     saved = None
+    saved_set = None
     if overlapping:
         full_source = canonical_source_identity('corner_brace', handles)
-        if (len(overlapping) != 1 or overlapping[0].source_identity != full_source
+        # One saved record names its own identity as owner. Several records of
+        # exactly this full source (formal and catalogue Body) stating the same
+        # value and status are owned by the source itself; nothing is picked.
+        # Records that disagree would need a choice and stay unproved.
+        if len(overlapping) == 1:
+            owner = overlapping[0].identity
+        elif len({(record.status, record.value_mm) for record in overlapping}) == 1:
+            owner = full_source
+        else:
+            owner = None
+        if (owner is None or any(record.source_identity != full_source for record in overlapping)
                 or any(source in elevation_context.preserved_subjects for source in sources)
                 or any(not _saved_constituent_owner_valid(member)
-                       or member.elevation_owner != overlapping[0].identity for member in actual)):
+                       or member.elevation_owner != owner for member in actual)):
             return None, ('existing_assembly_owner_unproved',)
-        saved = overlapping[0]
+        if len(overlapping) == 1:
+            saved = overlapping[0]
+        else:
+            saved_set = (full_source, len(overlapping), overlapping[0].status)
     elif any(source in elevation_context.preserved_subjects for source in sources):
         return None, ('existing_assembly_owner_unproved',)
     initial = dict(elevation_context.initial_source_values)
     values = tuple(initial.get(source) for source in sources)
     if saved is not None:
         boundary = repr(('ElevationContext.record', saved.identity, saved.source_identity, saved.status))
+    elif saved_set is not None:
+        boundary = repr(('ElevationContext.records', *saved_set))
     elif elevation_context.fresh:
         boundary = 'ElevationContext.fresh explicit first-source preparation'
     elif (elevation_context.prepare_unassigned_sources and all(type(v) is int for v in values)

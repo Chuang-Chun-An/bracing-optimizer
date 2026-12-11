@@ -127,3 +127,9 @@ fresh 確認時無法確認的項目（Y05_1 22、Y29_1 36、Y05_3 26）為 Wale
 ## 2026-12-11 5.4 完成（23/30）
 
 **未改產品程式。** Y1A 52 支逐身分 18 欄對帳（Codex 撰寫執行、我抽查非空後採用）兩模式 fresh／cached／disk 全 0 差異。真實反例以實體確認身分比對：高程改值撤銷全部 52 支、排除 S2 只撤其上 4 支、未變 Resume 全保留、DXF 變動直接拒絕續接；初版以顯示編號比對誤判（重新編號），已更正。原 Y1A 完整初始化確認斷言 staged 通過、產品 dispatch 仍失敗，列入 6.1 已知未過清單。
+
+## 2026-12-11 5.5 進行中：Y29 組合角撐 Resume 退化修正
+
+**根因。** 傳統高程存檔對 joined 組合來源也保存正式＋catalogue 兩筆紀錄；Resume 時 constituent root 的 assembly owner 不唯一 → owner 未證明 → joined 確認引用造成的 `partition_nonunique` 不解除，且 `corner_brace_assembly` 要求恰一筆紀錄 → `distinct_scope_partitions`，75→73。
+
+**修正與規則衝突處理。** 初版比照 5.1 只要求狀態一致，與既有測試 `test_multiple_saved_body_owners_or_partial_owner_is_not_chosen_by_order`（同來源兩筆不同數值不得按順序選 owner）衝突；未改該測試，改為要求數值與狀態皆一致才由來源本身擁有，並把 5.1 單一 handle 路徑同步收窄（5.1 自寫測試改為一致數值＋不一致反例）。先以真實素材確認兩筆紀錄恆一致（預設與改群組高程後）。驗證見 tasks 狀態。
