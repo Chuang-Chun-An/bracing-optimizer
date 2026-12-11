@@ -113,3 +113,9 @@ fresh 確認時無法確認的項目（Y05_1 22、Y29_1 36、Y05_3 26）為 Wale
 **修正。** `review_workflow._corner_brace_scope_context`：單一 handle、assembly owner 即本身 identity、全部紀錄 status 相同時，以本身為 owner 並記錄 `exact source` proof；不挑選任一筆數值，status 不一致仍 unknown，跨 root 組合（Y29 composite）不涵蓋，仍歸 5.5。
 
 **驗證。** Y05_3 傳統高程＋CB10 修補 Resume：route／正式 0 變化（8 prototype／67 template／1 fallback，76/76），修補重播；Y05_3 設計模式、Y1A 0 變化；4.2 一致性 0 差異；Y1A CB5 修補重播逐位元相同。新增 `TemplateProtectionLifecycleTests.test_confirmed_disk_resume_keeps_template_routes_and_formal_geometry`（撤回修正即失敗）與 stable_source_identity 雙紀錄 owner 測試（含 status 不同反例）。模板相關 59 項 pass；回歸 899 項僅既知 ownership_comparison／W3（6.1）。
+
+## 2026-12-11 5.2 完成（21/30）
+
+**未改產品程式。** 以 staged 入口對四素材做模板／完整 oracle 對帳（probe 初稿由 Codex 撰寫並執行，經審查後改為 staged 入口重跑；產品 dispatch 下 Y05_1 多數 root 仍走舊算法而無 admission 可比），全部正式角撐在 T7 界限內，raw／sources／診斷逐 root 相同；kernel calls 見 tasks 5.2。生命週期 probe（四素材 × 兩種高程模式）角撐工程內容逐欄 exact，唯一差異為 Y05_1 未正式 root `1041` 私有 route 標籤（已分類）。
+
+**新觀察歸 5.5。** Y05 第三層傳統高程 Resume 後 W8／W9 工程線改變、確認保留 26→74 未確認；Y29 組合角撐 Resume 退化重現（既知）。
