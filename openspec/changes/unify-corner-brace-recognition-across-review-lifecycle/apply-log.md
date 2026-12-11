@@ -101,3 +101,7 @@ fresh 確認時無法確認的項目（Y05_1 22、Y29_1 36、Y05_3 26）為 Wale
 **新發現。** (a) Y29 組合角撐 staged＋傳統高程 Resume 75→73（`distinct_scope_partitions`），產品 dispatch 一致、設計模式不受影響，歸 5.5。(b) `test_dxf_source_exclusion` Y29 W3 排除／還原測試既存失敗（還原本輪修改仍失敗），與 ownership_comparison 同因，歸 6.1。(c) 設計分區 v2 下修補後角撐無法取得高程（見 tasks 狀態「4.3 待使用者決策」），既存，產品 dispatch 同樣失敗。
 
 **測試。** `test_corner_brace_stable_source_identity` 新增 2 項（自身 root 的 live／saved 修補引用不改 key、外來 root 仍區分；以實際 `_corner_brace_scope_context` 產生的 repair_reference 驗證）；`test_dxf_member_elevations.ElevationReplayTests` 新增 replay 耐久 key 測試（初次採用仍沿用原 owner）。反向控制：分別撤回兩項修正時新測試失敗（後者 `-3500 != None`）。回歸：角撐全部 709 項僅既知 ownership_comparison 失敗；修補／重播／高程／來源排除相關 376 項僅既存 W3 失敗。
+
+## 2026-12-11 4.3 完成（19/30）
+
+使用者決定：設計分區 v2 下人工角撐修補的高程延續（修補 key 與原設計 assignment 對不上、namespace 拒絕指派、commit 後 Review／World 不一致、重開後重播 requires-review）屬既存問題，另開 change 處理，本案不修改；目前行為維持 fail-safe。4.3 以傳統高程模式的實際資料證據（見前一節）與合成 focused 測試完成。
