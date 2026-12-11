@@ -124,6 +124,38 @@ class CornerBraceCacheGuardTests(unittest.TestCase):
                 else:other.initial_state={'manual_overrides':[{'explicit':'protected'}]}
                 self.assertIsNone(other._valid_initial_world_result(guarded))
 
+    def test_every_remaining_guard_input_change_rejects_the_cached_body(self):
+        """Each guard input changes the digest itself, not only some other cache check."""
+        from dxf_import.models import ExcludedSource
+        from dxf_import.review_workflow import PendingSourceExclusionDraft, ReviewDesignState
+        from dxf_import.design_zones import MemberDesignSettings
+        session, world = self.fixture()
+        guarded = replace(world, _corner_brace_review_guard=session._corner_brace_cache_guard(world))
+        self.assertIs(guarded, session._valid_initial_world_result(guarded))
+        source = ExcludedSource('corner_brace', ('T1',))
+        for change in ('pending_exclusion_draft', 'design_settings', 'independent_subjects',
+                       'saved_excluded_sources', 'layer_classification', 'source_elevation_bindings'):
+            with self.subTest(change=change):
+                other, candidate = copy.copy(session), guarded
+                if change == 'pending_exclusion_draft':
+                    other._pending_source_exclusion_draft = PendingSourceExclusionDraft(
+                        session.revision, str(world.source_fingerprint), 1, (source,))
+                elif change == 'design_settings':
+                    other.support_design_state = ReviewDesignState(MemberDesignSettings())
+                elif change == 'independent_subjects':
+                    other._saved_elevation_independent_subjects = frozenset({'corner_brace:T1'})
+                elif change == 'saved_excluded_sources':
+                    other.initial_state = {**session.initial_state, 'excluded_sources': [asdict(source)]}
+                elif change == 'layer_classification':
+                    candidate = replace(guarded, layer_classification={
+                        **world.layer_classification, 'PROBE-LAYER': 'corner_brace'})
+                else:
+                    candidate = replace(guarded, source_elevation_bindings=(
+                        *guarded.source_elevation_bindings, ('corner_brace:T1', 'corner_brace:OTHER')))
+                self.assertNotEqual(guarded._corner_brace_review_guard,
+                                    other._corner_brace_cache_guard(candidate))
+                self.assertIsNone(other._valid_initial_world_result(candidate))
+
     def test_runtime_guard_is_not_a_serialized_policy_or_mapping(self):
         session,world=self.fixture();before=world.to_debug_dict()
         guarded=replace(world,_corner_brace_review_guard=session._corner_brace_cache_guard(world))

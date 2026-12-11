@@ -119,3 +119,7 @@ fresh 確認時無法確認的項目（Y05_1 22、Y29_1 36、Y05_3 26）為 Wale
 **未改產品程式。** 以 staged 入口對四素材做模板／完整 oracle 對帳（probe 初稿由 Codex 撰寫並執行，經審查後改為 staged 入口重跑；產品 dispatch 下 Y05_1 多數 root 仍走舊算法而無 admission 可比），全部正式角撐在 T7 界限內，raw／sources／診斷逐 root 相同；kernel calls 見 tasks 5.2。生命週期 probe（四素材 × 兩種高程模式）角撐工程內容逐欄 exact，唯一差異為 Y05_1 未正式 root `1041` 私有 route 標籤（已分類）。
 
 **新觀察歸 5.5。** Y05 第三層傳統高程 Resume 後 W8／W9 工程線改變、確認保留 26→74 未確認；Y29 組合角撐 Resume 退化重現（既知）。
+
+## 2026-12-11 5.3 完成（22/30）
+
+**未改產品程式，補測試。** 以情境對照（Codex 初稿、逐項核對）確認既有 freshness／abort／retry 覆蓋，補 cache guard 其餘 6 項輸入及修補 plan 後高程／目標來源 1 ULP／宿主變動。初稿「宿主變動必須拒絕」的測試失敗，查明 candidate 不依宿主位置、commit 以目前 World 重新規劃並重建連接，改為驗證「採用結果等同在目前宿主上重做」；原「改 CB71 formal 起點」測試改錯對象（stale 檢查以來源幾何為準），改為改目標來源 1 ULP。cached World 只在同行程存活，不需升 policy。回歸 946 項僅既知 2 項（6.1）。
