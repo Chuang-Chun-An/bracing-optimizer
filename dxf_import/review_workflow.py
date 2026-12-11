@@ -1171,11 +1171,16 @@ class DXFReviewWorkflow:
     ) -> tuple[_CornerBraceOperationScope, ...]:
         """Freeze existing facts only; this neither grants authority nor changes state."""
         document = self.importer.document
-        roots = tuple(sorted({str(entity.dxf.handle).strip().upper()
-            for entity in document.modelspace()
-            if layer_roles.get(str(entity.dxf.layer)) == "corner_brace"}))
+        modelspace_layers = {str(entity.dxf.handle).strip().upper(): str(entity.dxf.layer)
+                             for entity in document.modelspace()}
+        roots = tuple(sorted(handle for handle, layer in modelspace_layers.items()
+                             if layer_roles.get(layer) == "corner_brace"))
         references: dict[str, set[tuple[str, str]]] = {handle: set() for handle in roots}
+        # ``unknown``: the whole Review's authority is unproved (undecodable or
+        # unlocatable saved/manual data). ``unknown_roots``: only these current
+        # roots are touched by a reference that also names non-CornerBrace sources.
         unknown = False
+        unknown_roots: set[str] = set()
         partition_nonunique: set[str] = set()
 
         def protect_identity(kind: str, identity: str) -> None:
@@ -1187,9 +1192,15 @@ class DXFReviewWorkflow:
                 if not source.startswith("corner_brace:"):
                     continue
                 handles = source.partition(":")[2].split("|")
-                reached = set(handles).intersection(roots)
-                if len(reached) != len(handles):
+                if not set(handles) <= modelspace_layers.keys():
+                    # Cannot tell which current source it protects.
                     unknown = True
+                    continue
+                reached = set(handles).intersection(roots)
+                # A reference whose existing sources are all off CornerBrace
+                # layers protects no current root and changes none of them.
+                if reached and len(reached) != len(handles):
+                    unknown_roots.update(reached)
                 if len(reached) > 1:
                     partition_nonunique.update(reached)
                 for handle in reached:
@@ -1337,15 +1348,16 @@ class DXFReviewWorkflow:
                 status = "unknown"
             activity_owner = (records[0].source_identity if len(records) == 1
                               else source_owner or identity)
-            authority = "protected" if references[handle] else ("unknown" if unknown else "auto-only")
+            root_unknown = unknown or handle in unknown_roots
+            authority = "protected" if references[handle] else ("unknown" if root_unknown else "auto-only")
             if handle in partition_nonunique:
                 issues.add("partition_nonunique")
             proofs = (
                 ("context", f"Workflow._recognize_staged:{self.importer.source_fingerprint}"),
                 ("elevation", elevation_proof),
                 ("activity", f"Workflow normalized excluded_sources/bound owner:{activity_owner}"),
-                ("authority", "Workflow complete manual/pending/excluded/saved/elevation/confirmation snapshot" if not unknown else ""),
-                ("target", "Workflow existing target references/explicit absence" if not unknown else ""),
+                ("authority", "Workflow complete manual/pending/excluded/saved/elevation/confirmation snapshot" if not root_unknown else ""),
+                ("target", "Workflow existing target references/explicit absence" if not root_unknown else ""),
             ) + ((('assembly', f'Workflow ElevationContext.record full source:{assembly_record.identity}'),)
                  if assembly_record is not None else
                  (('assembly', f'Workflow ElevationContext.records full source:{source_owner}:'
@@ -1357,7 +1369,7 @@ class DXFReviewWorkflow:
                 activity="excluded" if activity_owner in excluded else "active", authority=authority,
                 target_owners=tuple(sorted({ref for _, ref in references[handle]})),
                 proofs=proofs, protected_references=tuple(sorted(references[handle])),
-                complete=not unknown, issues=tuple(sorted(issues)),
+                complete=not root_unknown, issues=tuple(sorted(issues)),
                 assembly_basis=(('preserved_owner', assembly_record.identity),
                                 ('source_boundary', assembly_record.source_identity))
                                if assembly_record is not None else

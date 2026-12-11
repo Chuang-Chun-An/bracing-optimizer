@@ -112,6 +112,8 @@ Workflow SHALL 仍為正式高程、active／excluded、人工 overrides／pendi
 
 人工本體／reference-template／adopted geometry 只能依 visible R6 的當次唯一重播保留；無唯一對應保留原 record、值、status／reference，requires-review 並阻止受影響 automatic 覆蓋／完成。相同規則適用 Resume、排除／還原及一般重建，不走舊算法代替證明，不變更既有 schema／fingerprint／commit boundary。
 
+Authority 未證明的影響範圍 SHALL 依引用實際觸及的目前 CornerBrace root 決定（使用者 2026-12-11 決策）：引用的來源都仍存在於目前 DXF、但全部已不屬 CornerBrace layer 時，不保護也不影響任何目前 root；引用只觸及部分目前 root（其餘來源已不屬 CornerBrace）時，只有被觸及的 root 標為 authority 不完整；引用無法解碼、指向目前 DXF 不存在的來源、保存 payload 格式損壞或保存狀態不對應目前來源時，整份 Review 的 CornerBrace authority 仍為不完整。被觸及 root 的處理與原規則相同，不得因收窄而變成 auto-only 或取得採用權限。
+
 #### Scenario: 相同高程owner且status可證明
 - **WHEN** 有效高程從初始 0 mm 變成普通保存的 0 mm，幾何及有效設定不變
 - **THEN** SHALL 使用相同核心、相同本體及端部規則，不因 elevation record 存在切換路徑
@@ -127,6 +129,10 @@ Workflow SHALL 仍為正式高程、active／excluded、人工 overrides／pendi
 #### Scenario: 無法唯一partition
 - **WHEN** 人工 target／owner 無法唯一分配或資料不足
 - **THEN** SHALL 保留全部引用與具名未解，阻止不安全採用；不能只採用有利子集、改 auto-only 或切回舊算法
+
+#### Scenario: 引用只影響實際觸及的root
+- **WHEN** 已確認的 CornerBrace layer 改為其他用途後重新辨識，舊確認／人工引用只指向目前仍存在但已非 CornerBrace 的來源，或只觸及部分目前 root
+- **THEN** 未被觸及的 root SHALL 維持原 authority 與完整證明並照常辨識；被觸及的 root SHALL 標為 authority 不完整並阻止採用；引用無法解碼或指向不存在的來源時 SHALL 維持整份 Review 不完整
 
 #### Scenario: 相同值但owner不同或unknown
 - **WHEN** 高程數值相同但 owner 不同／status 矛盾，或只有缺值／drawing Z

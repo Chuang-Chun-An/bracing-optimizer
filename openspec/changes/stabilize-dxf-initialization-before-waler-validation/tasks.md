@@ -17,7 +17,7 @@
 - **進度**：3/23（A0b、A0c、A2 完成）。B–E 未開始。
 - **暫停中**：依 design D6.1，等 `unify-corner-brace-recognition-across-review-lifecycle` 完成 D／E／F 並交回同版本證據，再核對 A0、A0d，之後建立 A1 五次正常基線。
 - **A0 線索**：角撐案紀錄顯示原 Y1A 完整保存恢復／確認測試已重跑通過（其 apply-log D6 與 3.1 checkpoint），但須在角撐正式接線後的同版本重驗，現在不勾選。
-- **A0d 阻擋**：`D8E／DA9`、`106A／1085` 六筆 Waler error／兩列 Review 恢復差異，2026-12-10 決定為恢復一致性 bug，由角撐案 5.5 修正；不在本案另修。
+- **A0d（2026-12-11 更新）**：`D8E／DA9`、`106A／1085` 六筆 Waler error／兩列 Review 恢復差異，使用者 2026-12-11 決定接受為已知差異、不改程式（逐線 error 與 blocking 一致，只少整組彙總；重現須補零或保存失敗分組，見角撐案 apply-log「Y05 第三層 Waler 恢復差異定位」）。1.0d 比對時此差異不算新回歸。角撐案同時確認傳統高程 W8／W9、10 支 Strut 關聯與 4 則 `BEAM_NOT_ASSOCIATED` 對應本案 A0c 兩組 Beam，由本案 1.0c／1.0d 處理。
 
 ## 1. A：固定基線及依賴清單
 

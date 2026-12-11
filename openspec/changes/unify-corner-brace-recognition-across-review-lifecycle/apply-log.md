@@ -133,3 +133,17 @@ fresh 確認時無法確認的項目（Y05_1 22、Y29_1 36、Y05_3 26）為 Wale
 **根因。** 傳統高程存檔對 joined 組合來源也保存正式＋catalogue 兩筆紀錄；Resume 時 constituent root 的 assembly owner 不唯一 → owner 未證明 → joined 確認引用造成的 `partition_nonunique` 不解除，且 `corner_brace_assembly` 要求恰一筆紀錄 → `distinct_scope_partitions`，75→73。
 
 **修正與規則衝突處理。** 初版比照 5.1 只要求狀態一致，與既有測試 `test_multiple_saved_body_owners_or_partial_owner_is_not_chosen_by_order`（同來源兩筆不同數值不得按順序選 owner）衝突；未改該測試，改為要求數值與狀態皆一致才由來源本身擁有，並把 5.1 單一 handle 路徑同步收窄（5.1 自寫測試改為一致數值＋不一致反例）。先以真實素材確認兩筆紀錄恆一致（預設與改群組高程後）。驗證見 tasks 狀態。
+
+## 2026-12-11 5.5 進行中：使用者決策兩項
+
+**CONNECTION_INVALID（Y29 第一層轉角兩組 composite）。** 使用者決定維持 warning，不擋完成；不改診斷等級，無程式變更。
+
+**全域 unknown authority 收窄到相關 root。** 使用者決定採用收窄。`review_workflow._corner_brace_scope_context`：corner 引用的來源都存在於 modelspace 但全不在 CornerBrace layer → 忽略；部分觸及 → 只把被觸及 root 標為不完整（`complete=False`、authority／target proof 空），其餘 root 照常；無法解碼、handle 不在 modelspace、保存 repair payload 損壞或保存狀態不對應來源 → 維持全域不完整。下游 `corner_brace_scope`／activation／assembly 皆逐 context 判斷（assembly 取成員 `all(complete)`），無全域短路。證據：`tmp/unify_corner_brace_review_lifecycle_20261210/probe_global_unknown.py`，Y29_1 確認全部後把 `ES_角撐400` 改為其他用途，同 session 與 disk Resume 由 0 支變為 `ES_角撐` 2 支，角撐診斷與 fresh 該 layer 相同。測試：`test_corner_brace_normalization_scope` 新增無觸及／部分觸及／不存在來源三案例。scope spec R4 新增規則段與 Scenario，design D1 補決策與取捨。
+
+## 2026-12-11 5.5 進行中：Y05 第三層 Waler 恢復差異定位
+
+**調查。** Codex 以 `tmp/unify_corner_brace_review_lifecycle_20261210/stage-e55-y05-waler/probe_waler.py` 跑設計／傳統高程兩模式 fresh→確認→cached／disk Resume（`report.md`），Claude 逐項對照程式碼核實：第一個不同的輸入是 `ElevationContext`。Fresh 時 `D8E、DA9、106A、1085` 取初始暫時 0 mm（設計模式 `_initial_design_values`，傳統模式 `fresh=True`）；Resume 時它們不是正式構件、無保存紀錄，且已列入 `_initial_design_seen_sources`，`reading` 回傳未設定，`can_consolidate` 為 False，不組成完整來源組。
+
+**決定（使用者 2026-12-11）。** 每條線在 fresh／Resume 都有逐線 error，blocking 一致；差異只有整組彙總 6 則與 2 列 Review。重現須補零或保存失敗分組，與 2026-12-10 決定衝突，使用者決定接受差異、不改程式。
+
+**轉出。** 傳統高程 W8／W9 工程線、10 支 Strut 關聯與 4 則 `BEAM_NOT_ASSOCIATED`，對應初始化案 design A0c 已查明的兩組 Beam 中間 key 問題，屬該案 1.0c／1.0d，本案不修。

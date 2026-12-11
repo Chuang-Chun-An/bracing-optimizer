@@ -54,7 +54,7 @@
 最小資料是現有 root／operation 記錄中的三類事實：
 
 - source geometry：actual raw／leaf／transform／有限 coverage、原 root／constituents、真實 owner／partition 邊界及具名缺項。
-- adoption protection：既有人工 references／pending／excluded／authority 與能否唯一重播；不從顏色或中文訊息判斷。
+- adoption protection：既有人工 references／pending／excluded／authority 與能否唯一重播；不從顏色或中文訊息判斷。Authority 未證明的範圍依引用實際觸及的目前 root 決定（2026-12-11 使用者決策，scope R4）：引用來源都存在但全不在 CornerBrace layer 時不影響任何 root；部分觸及時只有被觸及 root 不完整；無法解碼、來源不存在或保存資料損壞仍使整份 Review 不完整。取捨：原全域規則在只修正一個 layer 分類時會讓無關角撐全部消失（Y29 第一層 75→0），收窄後被觸及 root 的保守程度不變。
 - relation：目前高程與 finite Waler／Strut、0／1／many、admission／後段結果；沿現有 evidence，不另存一份工程幾何。
 
 沿用現有 dataclasses／proof consumers 的小型擴充即可，不要求新公開型別、全系統 assessment 或通用 permission framework。具體私有欄位名稱是 implementation choice；每個結論仍需 actual producer evidence，不是一個 `safe=True`。

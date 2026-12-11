@@ -302,6 +302,40 @@ class WorkflowScopeTests(unittest.TestCase):
         self.assertEqual("unknown",other_decision.authority)
         self.assertFalse(other_decision.complete)
 
+    def test_reference_reaching_no_current_root_leaves_every_root_unchanged(self):
+        # Y29: a confirmed CornerBrace layer re-mapped to another usage; its
+        # confirmations now name existing non-CornerBrace sources only.
+        workflow, root = self.fixture()
+        off = workflow.importer.document.modelspace().add_line((0, 0), (600, 0), dxfattribs={"layer": "OTHER"})
+        baseline, = self.snapshot(workflow)
+        workflow.review_confirmations = {"corner_brace:" + off.dxf.handle: "original-signature"}
+        decision, = self.snapshot(workflow)
+        self.assertEqual(baseline, decision)
+        self.assertTrue(decision.complete)
+        self.assertEqual("auto-only", decision.authority)
+
+    def test_partial_reference_makes_only_the_reached_root_unknown(self):
+        workflow, root = self.fixture()
+        msp = workflow.importer.document.modelspace()
+        peer = msp.add_line((0, 0), (600, 0), dxfattribs={"layer": "S-BEAM"})
+        off = msp.add_line((0, 0), (600, 0), dxfattribs={"layer": "OTHER"})
+        override = SourceManualOverride("corner_brace", (root.dxf.handle, off.dxf.handle), has_material_spec=True)
+        decisions = {d.source_handles: d for d in self.snapshot(workflow, overrides=(override,))}
+        reached = decisions[(root.dxf.handle,)]
+        self.assertFalse(reached.complete)
+        self.assertEqual("protected", reached.authority)
+        self.assertEqual("", dict(reached.proofs)["authority"])
+        untouched = decisions[(peer.dxf.handle,)]
+        self.assertTrue(untouched.complete)
+        self.assertEqual("auto-only", untouched.authority)
+
+    def test_reference_to_unlocatable_source_keeps_whole_review_unknown(self):
+        workflow, root = self.fixture()
+        workflow.review_confirmations = {"corner_brace:FFFFFF": "original-signature"}
+        decision, = self.snapshot(workflow)
+        self.assertFalse(decision.complete)
+        self.assertEqual("unknown", decision.authority)
+
     def test_nonunique_manual_target_and_conflicting_binding_are_not_guessed(self):
         workflow, root = self.fixture()
         other = workflow.importer.document.modelspace().add_line((0, 0), (600, 0), dxfattribs={"layer":"S-BEAM"})
