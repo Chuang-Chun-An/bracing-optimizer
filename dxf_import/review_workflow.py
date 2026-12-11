@@ -1280,6 +1280,7 @@ class DXFReviewWorkflow:
             owner = next(iter(bindings)) if len(bindings) == 1 else identity
             records = tuple(record for record in context.records if record.identity == owner)
             assembly_record = None
+            source_records: tuple = ()
             if not records and not bindings:
                 assembly = context.assembly_owner('corner_brace', (handle,))
                 assembled_records = tuple(record for record in context.records
@@ -1289,6 +1290,14 @@ class DXFReviewWorkflow:
                     # Multiple Body records are not one owner; never pick one.
                     assembly_record = assembled_records[0]
                     records = (assembly_record,)
+                elif (assembled_records and assembly == identity
+                      and len({record.status for record in assembled_records}) == 1):
+                    # Saved formal and catalogue Body records of this very
+                    # single-handle source: no record is picked, the source
+                    # itself owns its known, uniform-status record set (as on
+                    # a fresh pass). Mixed status or a joined source stays
+                    # unproved.
+                    source_records = assembled_records
             if len(records) == 1 and '|' in records[0].source_identity:
                 # Existing explicit bindings can name the very same real
                 # full-source owner; do not replace them with a joined key.
@@ -1306,6 +1315,10 @@ class DXFReviewWorkflow:
                 record = records[0]
                 elevation_owner, status = record.identity, record.status
                 elevation_proof = f"Workflow ElevationContext.record:{record.identity}:{record.status}"
+            elif source_records:
+                elevation_owner, status = identity, source_records[0].status
+                elevation_proof = (f"Workflow ElevationContext.records exact source:{identity}:"
+                                   f"{len(source_records)}:{status}")
             elif initial_values:
                 value = next(iter(initial_values))  # Exactly one existing value, never first-match.
                 elevation_owner, status = identity, "active"

@@ -91,6 +91,23 @@ class StableSourceIdentityTests(unittest.TestCase):
         self.assertIn(('repair_reference', self.identity), scope.protected_references)
         self.assertEqual(expected, actual)
 
+    def test_saved_formal_and_catalogue_records_of_one_source_prove_its_owner_without_picking(self):
+        # Legacy-elevation saves keep a formal and a catalogue Body record per
+        # root; Resume must read the same source owner as the fresh pass.
+        _bundle, _scope, expected = self.facts()
+        def records(*statuses):
+            return tuple(ElevationRecord(f'["{self.identity}","{kind}"]', 'corner_brace', self.identity,
+                                         'primary_support', value, status, '')
+                         for kind, value, status in zip(('BODY-PHYSICAL-V1:a', 'CORE-BODY:b'), (0, 100), statuses))
+        for status in ('active', 'dormant', 'requires_review'):
+            _bundle, scope, key = self.facts(ElevationContext(records=records(status, status)))
+            self.assertEqual((self.identity, status), (scope.elevation_owner, scope.elevation_status))
+            self.assertIn('exact source', dict(scope.proofs)['elevation'])
+            self.assertEqual(expected, key)
+        _bundle, mixed, _key = self.facts(ElevationContext(records=records('active', 'requires_review')))
+        self.assertIsNone(mixed.elevation_owner)
+        self.assertEqual('unknown', mixed.elevation_status)
+
     def test_unknown_authority_can_describe_geometry_but_cannot_map_manual_or_elevation(self):
         bundle, scope, expected = self.facts()
         current = replace(scope, authority='unknown', complete=False,

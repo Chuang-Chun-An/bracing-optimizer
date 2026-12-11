@@ -105,3 +105,11 @@ fresh 確認時無法確認的項目（Y05_1 22、Y29_1 36、Y05_3 26）為 Wale
 ## 2026-12-11 4.3 完成（19/30）
 
 使用者決定：設計分區 v2 下人工角撐修補的高程延續（修補 key 與原設計 assignment 對不上、namespace 拒絕指派、commit 後 Review／World 不一致、重開後重播 requires-review）屬既存問題，另開 change 處理，本案不修改；目前行為維持 fail-safe。4.3 以傳統高程模式的實際資料證據（見前一節）與合成 focused 測試完成。
+
+## 2026-12-11 5.1 完成（20/30）
+
+**根因。** 傳統高程模式存檔後，每個角撐 root 有正式 `BODY-PHYSICAL-V1` 與 catalogue `CORE-BODY`／`TEMPLATE-BODY` 兩筆同 source_identity 紀錄。Resume 時 `_corner_brace_scope_context` 要求 assembly 紀錄唯一，否則不證明 elevation owner → tolerant bundle 缺 owner／status → `_block_body_source` 無 support evidence → 全部模板 route 關閉，部分角撐改走完整核心後落入不同結果（Y05_3＋CB10 修補：76→71 正式、42 連接）。
+
+**修正。** `review_workflow._corner_brace_scope_context`：單一 handle、assembly owner 即本身 identity、全部紀錄 status 相同時，以本身為 owner 並記錄 `exact source` proof；不挑選任一筆數值，status 不一致仍 unknown，跨 root 組合（Y29 composite）不涵蓋，仍歸 5.5。
+
+**驗證。** Y05_3 傳統高程＋CB10 修補 Resume：route／正式 0 變化（8 prototype／67 template／1 fallback，76/76），修補重播；Y05_3 設計模式、Y1A 0 變化；4.2 一致性 0 差異；Y1A CB5 修補重播逐位元相同。新增 `TemplateProtectionLifecycleTests.test_confirmed_disk_resume_keeps_template_routes_and_formal_geometry`（撤回修正即失敗）與 stable_source_identity 雙紀錄 owner 測試（含 status 不同反例）。模板相關 59 項 pass；回歸 899 項僅既知 ownership_comparison／W3（6.1）。

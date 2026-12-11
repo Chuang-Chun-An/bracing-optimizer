@@ -19,8 +19,8 @@ B–E 各組修改時同步遷移與本案新行為衝突的內部 route asserti
 
 歷次 Apply checkpoint 原文已移至 [apply-log.md](apply-log.md)；本節只記目前狀態，每次 checkpoint 更新本節並在 apply-log 追加簡短紀錄。
 
-- **進度**：19/30。Stop Gate A 已通過（2026-12-10，見 apply-log）；Gate B／C 未通過；正式 dispatch 未切換，舊入口未退役。
-- **下一項**：E 5.1（模板 T1／T5 幾何資格與採用保護接點）。
+- **進度**：20/30。Stop Gate A 已通過（2026-12-10，見 apply-log）；Gate B／C 未通過；正式 dispatch 未切換，舊入口未退役。
+- **下一項**：E 5.2（T7 模板／完整 oracle 預算與 kernel calls 對帳）。
 - **本案範圍外，另開 change（使用者 2026-12-11 決定）——設計分區 v2 × 人工角撐修補**：修補後角撐的高程 key 變為修補主體 key（`["corner_brace",{...}]`），設計 assignment 仍掛原 Body key，且 namespace 驗證拒絕為修補 key 指定分區；結果 Review 顯示未設定，World context 卻仍沿用搬移後的值並建立連接，存檔後重開重播必因無高程而 `connection_requires_review`。產品 dispatch 同樣失敗（既存）。保留原分區需持久化「修補 key→原 key」對應或改設計 key 格式，均觸及「不新增 schema／persistent alias」。目前行為為 fail-safe（requires review、原資料保留），本案不修改。
 - **待 E 決定（Y29 第一層）**：兩組 5 線 composite 角撐（`16A289…`、`16A28F…`）位於開挖轉角，admission 關係 hard-valid，但共用連接 builder 無法唯一確認接點（`CORNER_BRACE_CONNECTION_INVALID` warning）。`16A28F` 遷移前即如此；`16A289` 遷移前為 `CORNER_BRACE_RELATIONSHIP_UNRESOLVED` error，現為正式角撐＋warning，使用者 2026-12-10 接受。轉角連接無效是否應擋完成，於 E 對兩支一併決定。
 - **已知未過測試（歸 6.1）**：`test_dxf_source_exclusion.Y29FirstFloorRecoveredSourceLifecycleTests.test_w3_exclusion_and_restore_recompute_recovery_from_active_source`：產品 dispatch 下排除／還原後 protected root 改走舊 recognizer 產生診斷，還原本輪修改後同樣失敗；與下列同因。`test_corner_brace_ownership_comparison.test_raw_and_piece_namespaces_compare_full_same_physical_proof`：產品 dispatch 下 Resume 的 protected root 走舊算法，多出重疊 fragment 與被拒 Body 的端板證據；同檔 staged 版通過。正式 dispatch 切換後須通過，不得放寬。
@@ -74,7 +74,7 @@ A／B／C 的逐來源 evidence 及 focused tests 必須證明全部既有合法
 
 ## 5. E：模板、生命週期與目前性
 
-- [ ] 5.1 調整模板 T1／T5 的幾何資格與採用保護接點，保留完整清冊／獨立性／唯一重綁、正常 miss 與適用後當地失敗。同步測僅增加 protected／確認／保存紀錄、實際 manual choice 不同、第一處失敗／後處成功、多組原子重綁及共享端板。驗收：前者不改工程答案，後者依真實決策處理，不全關模板、不改 T2–T8 安全資格。（D5；T1／T5／T7）
+- [x] 5.1 調整模板 T1／T5 的幾何資格與採用保護接點，保留完整清冊／獨立性／唯一重綁、正常 miss 與適用後當地失敗。同步測僅增加 protected／確認／保存紀錄、實際 manual choice 不同、第一處失敗／後處成功、多組原子重綁及共享端板。驗收：前者不改工程答案，後者依真實決策處理，不全關模板、不改 T2–T8 安全資格。（D5；T1／T5／T7；證據：定位到傳統高程模式下 Resume 時，每個角撐 root 保存兩筆同 source_identity 的高程紀錄（正式 `BODY-PHYSICAL-V1`＋catalogue `CORE-BODY`／`TEMPLATE-BODY`），`_corner_brace_scope_context` 因非唯一而未證明 elevation owner，tolerant bundle／support evidence 缺失，整份模板被關閉。修正：單一 handle 且 assembly owner 等於本身 identity、全部紀錄 status 相同時，以本身為 owner（不挑值、不涵蓋 joined 來源，跨 root 組合仍歸 5.5；status 不同仍 unknown）。Y05_3 傳統高程＋CB10 修補：舊碼 Resume 76→71 正式、42 連接；修正後 route 0 變化、正式 0 變化（8 prototype／67 template／1 fallback、76/76），修補照常重播；Y05_3 設計模式及 Y1A 0 變化，4.2 一致性仍 0 差異、Y1A CB5 修補重播逐位元相同。新增 `TemplateProtectionLifecycleTests`（確認後 disk Resume 模板 route 與正式幾何不變，反向控制失敗）及 stable_source_identity 正式／catalogue 雙紀錄 owner 測試；第一處失敗／後處成功、原子重綁、共享端板由既有 `test_corner_brace_block_template_activation`、`standalone_handoff`、`template_independence`、`body_selection_activation` 覆蓋，59 項 pass。回歸 899 項僅既知 ownership_comparison／W3 失敗（6.1）。probe：`tmp/unify_corner_brace_review_lifecycle_20261210/stage-e51-template-protection/`）
 - [ ] 5.2 依 T7 對模板／完整 oracle 做原總預算及 kernel calls 對帳，另驗相同 inputs 跨生命週期的完整一致。驗收：0.5／12 mm 邊界及 1 ULP 反例保留，cuts／工程選項／candidate points／catalogue 不漂移，未執行重型分析如實記錄；不能用 oracle 預算容許保存恢復差異。（D5；T7、core R10）
 - [ ] 5.3 更新既有 runtime policy／cache guard 及來源／prepared freshness 接線，驗 stale／無 guard cache、來源修改、settings／高程／authority／scope／activity 變動、nested mutation、1 ULP、foreign owner、abort／retry；包含 plan 後設定、Body 或宿主變更的過期採用拒絕，以及 retry 不沿用舊 operation。驗收：舊 cache 隔離重建、舊 operation 全失效，完整 live World／settings／confirmations／revision／Project 不被失敗修改；不新增跨 operation cache 或雙圍令指紋減重。（D5／D6.1；scope R6、core R8／R10）
 - [ ] 5.4 在 4.1–4.3、5.1–5.3 完成後，完成 Y1A 52 支逐身分 fresh→確認→cached Resume／disk Resume，核對 Body／Terminal／Ownership、來源／candidate points／catalogue、設定、完整確認及 completion。補真實高程／geometry／target／relationship 變動反例。驗收：原完整初始化確認斷言通過；舊版工程內容真的不同仍撤確認，不複製簽章或刪欄位，CD52C 只是代表而非替代全量對帳。（原 4.4；D4／D5；visible R6、core R10）

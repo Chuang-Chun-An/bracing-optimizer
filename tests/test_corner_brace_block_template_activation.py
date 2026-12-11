@@ -265,4 +265,44 @@ class BlockTemplateActivationTests(unittest.TestCase):
             self.assertEqual(1,session.revision)
 
 
+class TemplateProtectionLifecycleTests(unittest.TestCase):
+    """T1: confirmation / saved records alone never change the template answer."""
+
+    def test_confirmed_disk_resume_keeps_template_routes_and_formal_geometry(self):
+        import json
+        import struct
+        from dxf_import.corner_brace_activation import _CornerBraceRecognitionOperation as Operation
+        from dxf_import.review_workflow import DXFReviewWorkflow
+        original=Operation.finalize_result_body_dispositions
+        seen=[]
+        def observe(operation,result):
+            seen.append(tuple((r.root,r.template_mode,r.context.authority) for r in operation.canonical))
+            return original(operation,result)
+        def formal(workflow):
+            world=workflow.world_result
+            bits=lambda p:tuple(struct.pack('>d',v) for v in p)
+            return sorted((c.body_geometry_evidence.group_key,bits(c.start)+bits(c.end),
+                           tuple((x.waler_id,x.strut_id) for x in world.corner_brace_connections
+                                 if x.corner_brace_id==c.id)) for c in world.corner_braces)
+        with patch.object(Operation,'candidates',Operation._stage_source_candidates), \
+                patch.object(rec,'_corner_brace_candidates_from_group',side_effect=AssertionError('old recognizer')), \
+                patch.object(Operation,'finalize_result_body_dispositions',observe):
+            session,roles=workflow_with_two_instances()
+            session.recognize(roles)
+            corners=tuple(i for i in session.unconfirmed_formal_review_items() if i.role=='corner_brace')
+            self.assertEqual(2,len(corners))
+            for item in corners:
+                self.assertTrue(session.confirm(item))
+            state=json.loads(json.dumps(session.serialize_review_state()))
+            resumed=DXFReviewWorkflow(session.importer,session.file_path,initial_state=state,resume_review=True)
+            resumed.recognize(roles)
+        fresh,restored=seen[0],seen[-1]
+        self.assertEqual(['prototype','template'],sorted(mode for _,mode,_ in fresh))
+        self.assertEqual({'auto-only'},{authority for *_,authority in fresh})
+        self.assertEqual({'protected'},{authority for *_,authority in restored})
+        self.assertEqual([(root,mode) for root,mode,_ in fresh],[(root,mode) for root,mode,_ in restored])
+        self.assertEqual(2,len(session.world_result.corner_brace_connections))
+        self.assertEqual(formal(session),formal(resumed))
+
+
 if __name__=='__main__':unittest.main()
