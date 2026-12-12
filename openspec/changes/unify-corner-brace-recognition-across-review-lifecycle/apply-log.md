@@ -147,3 +147,11 @@ fresh 確認時無法確認的項目（Y05_1 22、Y29_1 36、Y05_3 26）為 Wale
 **決定（使用者 2026-12-11）。** 每條線在 fresh／Resume 都有逐線 error，blocking 一致；差異只有整組彙總 6 則與 2 列 Review。重現須補零或保存失敗分組，與 2026-12-10 決定衝突，使用者決定接受差異、不改程式。
 
 **轉出。** 傳統高程 W8／W9 工程線、10 支 Strut 關聯與 4 則 `BEAM_NOT_ASSOCIATED`，對應初始化案 design A0c 已查明的兩組 Beam 中間 key 問題，屬該案 1.0c／1.0d，本案不修。
+
+## 2026-12-12 5.5 完成、Stop Gate B 通過
+
+**矩陣。** Codex 以 `tmp/unify_corner_brace_review_lifecycle_20261210/stage-e55-matrix/probe_matrix.py` 跑四素材設計模式 staged 入口（`report.md`、四案 JSON），Claude 抽查並補 `split_p2.py`（分離 Resume 與排除效應）、`p4_product.py`（產品 dispatch 對照）。普通重建、同值設定提交、cached／disk Resume 工程相等（Y05_3 僅已接受差異）。Completed 開存僅 Y1A 可完成：重開／存檔 0 次辨識、exact。排除／還原時角撐 Body／formal／connections 在 Y1A、Y05_1、Y29_1 兩種排除皆相等且用當前 host；Y05_3 排除角撐亦相等。新增 `tests/test_corner_brace_synthetic_lifecycle.py`：LINE／LWPOLYLINE／POLYLINE／INSERT／nested／旋轉鏡像 INSERT 七類 cached／disk Resume 一致。人工保護由既有 replay trace／repair／elevation restore 測試覆蓋（2026-12-11 回歸 913 項通過，僅既知 1 項）。
+
+**既有缺陷（使用者決定另開 change）。** 排除採用路徑跳過衍生投影致設計材料來源遺失；設計模式改檔恢復 `INCOMPATIBLE_SOURCE`。兩項產品 dispatch 下相同，非本案退化。Y05_3 Waler `DD3` 還原後接觸面退化屬 Waler 範圍。
+
+**Gate B 判斷。** 原人工決策、分區／高程、同版本確認、全部來源與 blocker 保留由 5.1–5.5 與 4.x 證據覆蓋；未發現本案造成的既有合法結果退化，故通過，例外如上。
