@@ -36,7 +36,7 @@ def _oracle_candidate_dispatch(callback, *, deduplicate=None):
 
     Formal activation now owns the outer candidate dispatch. This test-only
     scope sends every root to the existing isolated oracle callback, including
-    roots which production correctly routes to legacy. No product switch,
+    roots which production names unresolved (no legacy route since F 6.1). No product switch,
     proof, expected value or production state is changed.
     """
     from dxf_import.corner_brace_activation import _CornerBraceRecognitionOperation

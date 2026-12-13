@@ -169,3 +169,7 @@ fresh 確認時無法確認的項目（Y05_1 22、Y29_1 36、Y05_3 26）為 Wale
 **切換暴露的 Resume 中止（已修正）。** `test_member_design_preview_gui` Y1A 卡在錯誤對話框：清除設計分區 B 高程後 52 支角撐皆 `zero_finite_relationships` 而無唯一 Body；舊 recognizer 仍把這些來源放入 catalogue，保存的 26 筆角撐高程紀錄有 owner；統一核心對 unresolved root 不產 catalogue，紀錄無 owner，`reconcile` 依既有規則保留並列入 `collisions`，但 `recognize()` 對任何 collision 中止整個 Resume（`DXF 來源身分碰撞`）。既有設計（`missing()`、`to_data` 保留角撐紀錄、`test_source_without_any_current_body_keeps_both_records_for_review`）是保留供複查，非兩構件碰撞（主規格 `member-elevation-persistence` 的碰撞 Requirement 指兩構件解析同一 identity）。修正：`MemberElevations.unowned_corner_brace_records()`；`recognize()` 只對其餘 collision 中止（`test_exact_subject_collision_rejects_entire_private_publication` 仍通過）；design 模式 `missing_elevations` 對無 subject 項目保留原因（原 `next()` StopIteration）。新增 `test_dxf_initial_design_settings` Y1A 測試，反向控制（停用修正）以身分碰撞失敗。
 
 **既有限制（非本案，待另開）。** 同一 session 清除再恢復分區 B 高程，正式角撐 52→28（HEAD 相同）：無 Body 時無 owner 的紀錄無法回到該角撐，而 Body 選擇又需要高程關係。Resume 後結果與同 session 相同。
+
+## 2026-12-13 F 6.2 完成：route 斷言最終清查
+
+route 斷言只剩 canonical／unresolved 與 Importer 排除 owner 的 legacy 紀錄；舊 recognizer 函式在測試中只作 guard 或單元 oracle。metadata 故障具名缺項／abort／live 保護由既有測試覆蓋（見 tasks 6.2）。驗收群組 74 模組平行全過；順帶修正本案 3.5 新增測試違反 module boundary（package root import），`test_dxf_module_boundaries` 由既存失敗轉為通過。無刪測試或降低 assertion。

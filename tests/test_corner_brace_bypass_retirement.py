@@ -15,7 +15,7 @@ from contextlib import ExitStack
 import unittest
 from unittest.mock import patch
 
-from dxf_import import recognition
+import dxf_import.recognition as recognition
 from dxf_import.corner_brace_activation import _CornerBraceRecognitionOperation as Operation
 from dxf_import.dialog import DXFImportDialog
 from dxf_import.importer import DXFImporter, Y1A_LAYER_MAPPING
