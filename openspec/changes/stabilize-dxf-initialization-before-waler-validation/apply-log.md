@@ -24,3 +24,7 @@
 ## 2026-12-14 恢復：A0、A0d 於產品入口核對
 
 角撐案 Stop Gate C 通過並交回同版本證據（`unify-corner-brace-recognition-across-review-lifecycle/handover-y05.md`）。A0 唯一剩餘阻擋（protected→legacy 重建改 Body identity）已由角撐案 6.1 移除：原 Y1A 完整初始化測試產品入口通過，fresh／磁碟 Resume 皆 52／52 可匯入。A0d 以原 `acceptance.py` 產品入口重跑 Y05 第三層三階段（`tmp/beam_elevation_reassembly_20261209/product-20261214/`），正式內容全 exact，唯一差異為使用者已接受的六則 Waler error／兩列 Review，計數與 staged 相同。進度 5/23；下一項 A1。
+
+## 2026-12-14 A1 與 B1–B4
+
+A1：`1120b3c5` 上五次串行 fresh-process Y05 全 passed、manifest 無變動、完整輸出雜湊五次相同，前測 77 tests OK。第 1–3 次與並行單元測試重疊，計時不作 E2 基準（`tmp/y05_init_apply_20261214/report.md`）。B1（`ebf221c5`）依用途兩組起始區；B3（`0fb05695`）同次晚揭露重用本次區／型式；B2（`92c52e19`）普通設定在首個 pair 投影前交接；B4（`611d3e89`）policy v3、failure injection 移至實際交接點。受影響 48 模組 568 tests：僅既存 entry GUI 失敗及負載 flaky 的 progress GUI（單獨 OK）。Y05 trace：lifecycle／prepare 3→2，完整比較只差預期設定欄位。Stop Gate A 通過；進度 10/23，下一項 C1。
