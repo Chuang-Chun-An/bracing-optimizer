@@ -700,7 +700,12 @@ class Y05CornerBraceOcclusionRegressionTests(unittest.TestCase):
 
         self.assertEqual(len(members), 1)
         member = members[0]
-        self.assertEqual(member.recognition_method, "occluded_parallel_rails")
+        # F 6.1: the unified core reports the complete visible Body; the outer
+        # rails, true width and W2/S2 relationship are unchanged.
+        self.assertEqual(member.recognition_method, "corner_brace_visible_body_length")
+        self.assertEqual(member.relationship_assessment.classification, "visible_body")
+        self.assertTrue(member.relationship_assessment.hard_valid)
+        self.assertEqual(len(member.body_geometry_evidence.rail_tracks), 2)
         self.assertAlmostEqual(member.source_width, 300.0, places=5)
         selected_rails = [
             line
@@ -754,7 +759,10 @@ class Y05CornerBraceOcclusionRegressionTests(unittest.TestCase):
             if len(member.source_handles) == 1
             and member.source_handles[0] in bodies
         }
-        self.assertEqual(set(members), {"1081", "F9E"})
+        # F 6.1: 104C and FB7 are formal under the unified core's single-side
+        # visible-length rule (Y05 first floor 65 -> 74, accepted at Stop Gate A;
+        # see the change apply-log). They were rejected only by the retired path.
+        self.assertEqual(set(members), {"104C", "1081", "F9E", "FB7"})
         self.assertTrue(
             all(
                 len(member.body_geometry_evidence.rail_tracks) == 2
@@ -770,20 +778,24 @@ class Y05CornerBraceOcclusionRegressionTests(unittest.TestCase):
             )
             for handle, body in bodies.items()
         }
-        self.assertTrue(
-            any(
-                "rail_2_coverage_below_minimum"
-                in assessment.rejection_reasons
-                for assessment in assessments["104C"]
+        self.assertTrue(all(abs(member.source_width - 300.0) < 0.01
+                            for member in members.values()))
+        connections = {
+            handle: tuple(
+                (connection.waler_id, connection.strut_id)
+                for connection in self.result.corner_brace_connections
+                if connection.corner_brace_id == member.id
             )
+            for handle, member in members.items()
+        }
+        self.assertEqual(
+            connections,
+            {"104C": (("W11", "S7"),), "1081": (("W11", "S9"),),
+             "F9E": (("W2", "S2"),), "FB7": (("W2", "S2"),)},
         )
-        self.assertTrue(
-            any(
-                "rail_2_coverage_below_minimum"
-                in assessment.rejection_reasons
-                for assessment in assessments["FB7"]
-            )
-        )
+        for handle in ("104C", "FB7"):
+            self.assertTrue(any(assessment.hard_valid and not assessment.rejection_reasons
+                                for assessment in assessments[handle]), handle)
 
     def test_expected_slenderness_population_remains_valid(self):
         self.assertGreaterEqual(len(self.result.corner_braces), 60)
@@ -821,7 +833,7 @@ class Y1ACornerBraceRegressionTests(unittest.TestCase):
         )
         self.assertEqual(
             {member.recognition_method for member in result.corner_braces},
-            {"corner_brace_complete_tracks"},
+            {"corner_brace_visible_body_length"},
         )
         self.assertTrue(
             all(abs(member.source_width - 300.0) < 0.01 for member in result.corner_braces)

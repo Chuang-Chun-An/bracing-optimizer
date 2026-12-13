@@ -78,6 +78,41 @@ def _plan_projection(plan):
     )
 
 
+Y05_REPAIR_SOURCES = ("1041", "104C", "105F", "106D", "10FB", "1125", "113E", "11B4", "11E9", "FB7", "FEC")
+
+
+def _repaired_by_source(world_result):
+    return {
+        member.source_handles: member
+        for member in world_result.corner_braces
+        if member.repair_provenance is not None
+    }
+
+
+def _assert_saved_repairs_replayed(case, world_result, replay):
+    """Every saved Y05 repair is formal at its exact adopted line (F 6.1).
+
+    Under the unified core nine of the eleven sources are recognized
+    automatically and recognition renumbers members: the manual input still
+    wins, a repair whose display ID changed stays pending as needs_review,
+    and none is disabled or lost.
+    """
+    repaired = _repaired_by_source(world_result)
+    case.assertEqual(set(repaired), {(handle,) for handle in Y05_REPAIR_SOURCES})
+    for handles, member in repaired.items():
+        provenance = member.repair_provenance
+        case.assertEqual(sum(value.source_handles == handles for value in world_result.corner_braces), 1)
+        case.assertEqual((member.world_start, member.world_end),
+                         (provenance.adopted_world_start, provenance.adopted_world_end), handles)
+        case.assertEqual(provenance.subject_key.target_kind, "unresolved")
+    case.assertEqual(replay.disabled, ())
+    case.assertFalse(set(replay.preserved) & set(replay.needs_review))
+    case.assertEqual(len(replay.preserved) + len(replay.needs_review), len(Y05_REPAIR_SOURCES))
+    renumbered = sum(member.id != member.repair_provenance.preferred_display_id
+                     for member in repaired.values())
+    case.assertEqual(len(replay.needs_review), renumbered)
+
+
 @unittest.skipUnless(
     Y05_DXF_PATH.is_file() and Y05_PROJECT.is_file(),
     "Y05 DXF/project fixture unavailable",
@@ -109,12 +144,7 @@ class Y05SourceExclusionReplayRegressionTests(unittest.TestCase):
         self.assertFalse(restoring)
         self.assertEqual((restoring, identity), (canonical_restoring, canonical_identity))
         self.assertEqual(_plan_projection(optimized), _plan_projection(canonical))
-        self.assertEqual(
-            optimized.manual_replay.preserved,
-            tuple(f"CB{number} CornerBrace repair" for number in range(66, 77)),
-        )
-        self.assertEqual(optimized.manual_replay.needs_review, ())
-        self.assertEqual(optimized.manual_replay.disabled, ())
+        _assert_saved_repairs_replayed(self, optimized.world_result, optimized.manual_replay)
         self.assertEqual(
             [
                 member.id
@@ -163,31 +193,42 @@ class Y05SourceExclusionReplayRegressionTests(unittest.TestCase):
             (canonical_restoring, canonical_identity),
         )
         self.assertEqual(_plan_projection(planned), _plan_projection(canonical))
-        self.assertEqual(
-            planned.manual_replay.preserved,
-            tuple(f"CB{number} CornerBrace repair" for number in range(66, 77)),
-        )
-        self.assertEqual(planned.manual_replay.needs_review, ())
-        self.assertEqual(planned.manual_replay.disabled, ())
+        _assert_saved_repairs_replayed(self, planned.world_result, planned.manual_replay)
         self.assertEqual(dict(workflow.review_confirmations), {})
         self.assertEqual(dict(planned.review_confirmations), {})
+        # The braces carried by the excluded strut (formerly CB28～CB31), by
+        # identity rather than by renumbered display ID (F 6.1).
+        excluded_strut_ids = {
+            value.id
+            for value in workflow.world_result.struts
+            if canonical_source_identity("strut", value.source_handles) == identity
+        }
+        carried_ids = {
+            value.corner_brace_id
+            for value in workflow.world_result.corner_brace_connections
+            if value.strut_id in excluded_strut_ids
+        }
         removed_source_handles = {
             value.source_handles
             for value in workflow.world_result.corner_braces
-            if value.id in {"CB28", "CB29", "CB30", "CB31"}
+            if value.id in carried_ids
         }
-        self.assertTrue(removed_source_handles)
+        self.assertEqual(len(removed_source_handles), 4)
         self.assertFalse(
             removed_source_handles.intersection(
                 value.source_handles for value in planned.world_result.corner_braces
             )
         )
 
+        # Saved CB66～CB70 are addressed by their stable repair source; the
+        # unified core renumbers display IDs (F 6.1).
         before_corners = {
-            value.id: value for value in workflow.world_result.corner_braces
+            value.source_handles[0]: value
+            for value in _repaired_by_source(workflow.world_result).values()
         }
         after_corners = {
-            value.id: value for value in planned.world_result.corner_braces
+            value.source_handles[0]: value
+            for value in _repaired_by_source(planned.world_result).values()
         }
         before_connections = {
             value.corner_brace_id: value
@@ -203,24 +244,25 @@ class Y05SourceExclusionReplayRegressionTests(unittest.TestCase):
         after_struts = {value.id: value for value in planned.world_result.struts}
 
         expected_targets = {
-            "CB66": ("W5", "W5", "waler:B29", "S5", "S5", "strut:B05"),
-            "CB67": ("W6", "W6", "waler:B34", "S5", "S5", "strut:B05"),
+            # saved CB66～CB70
+            "11B4": ("W5", "W5", "waler:B29", "S5", "S5", "strut:B05"),
+            "11E9": ("W6", "W6", "waler:B34", "S5", "S5", "strut:B05"),
             # The saved-state protected single LINE subjects C72 / CA2 now
             # remain source errors without W* numbers. Exact targets are kept.
-            "CB68": ("W11", "W11", "waler:1647", "S21", "S20", "strut:D74"),
-            "CB69": ("W11", "W11", "waler:1647", "S20", "S19", "strut:D4B"),
-            "CB70": ("W11", "W11", "waler:1647", "S19", "S18", "strut:D34"),
+            "113E": ("W11", "W11", "waler:1647", "S21", "S20", "strut:D74"),
+            "1125": ("W11", "W11", "waler:1647", "S20", "S19", "strut:D4B"),
+            "10FB": ("W11", "W11", "waler:1647", "S19", "S18", "strut:D34"),
         }
         expected_references = {
-            "CB66": ("CB61", "CB57", ("11D0",)),
-            "CB67": ("CB62", "CB58", ("1205",)),
-            "CB68": ("CB56", "CB52", ("113F",)),
-            "CB69": ("CB53", "CB49", ("1126",)),
-            "CB70": ("CB50", "CB46", ("110D",)),
+            "11B4": ("11D0",),
+            "11E9": ("1205",),
+            "113E": ("113F",),
+            "1125": ("1126",),
+            "10FB": ("110D",),
         }
-        for corner_id, expected in expected_targets.items():
-            before_connection = before_connections[corner_id]
-            after_connection = after_connections[corner_id]
+        for source, expected in expected_targets.items():
+            before_connection = before_connections[before_corners[source].id]
+            after_connection = after_connections[after_corners[source].id]
             actual = (
                 before_connection.waler_id,
                 after_connection.waler_id,
@@ -251,21 +293,23 @@ class Y05SourceExclusionReplayRegressionTests(unittest.TestCase):
                 expected[5],
             )
 
-            before_provenance = before_corners[corner_id].repair_provenance
-            after_provenance = after_corners[corner_id].repair_provenance
+            before_provenance = before_corners[source].repair_provenance
+            after_provenance = after_corners[source].repair_provenance
             self.assertIsNotNone(before_provenance)
             self.assertIsNotNone(after_provenance)
             assert before_provenance is not None
             assert after_provenance is not None
             self.assertEqual(before_provenance.manual_secondary_references, ())
-            self.assertEqual(
-                (
-                    before_provenance.selected_template_reference.member_id,
-                    after_provenance.selected_template_reference.member_id,
-                    before_provenance.selected_template_reference.subject_key.source_handles,
-                ),
-                expected_references[corner_id],
-            )
+            reference_handles = before_provenance.selected_template_reference.subject_key.source_handles
+            self.assertEqual(reference_handles, expected_references[source])
+            # Display member IDs are presentation only: each must name the
+            # current member that actually owns the same template source.
+            for result, provenance in ((workflow.world_result, before_provenance),
+                                       (planned.world_result, after_provenance)):
+                self.assertEqual(
+                    [value.id for value in result.corner_braces if value.source_handles == reference_handles],
+                    [provenance.selected_template_reference.member_id],
+                )
             self.assertEqual(
                 after_provenance.selected_template_reference.subject_key,
                 before_provenance.selected_template_reference.subject_key,
@@ -276,9 +320,8 @@ class Y05SourceExclusionReplayRegressionTests(unittest.TestCase):
             for item in planned.review_items
             if item.role == "corner_brace" and item.status == "recognized"
         }
-        self.assertTrue(set(range(66, 77)).issubset(
-            {int(value[2:]) for value in reviewed_ids if value and value.startswith("CB")}
-        ))
+        self.assertTrue({member.id for member in _repaired_by_source(planned.world_result).values()}
+                        .issubset(reviewed_ids))
 
     def test_multi_pending_matches_same_final_canonical_exclusion_set(self):
         workflow = _workflow(Y05_DXF_PATH, Y05_PROJECT)
@@ -312,8 +355,8 @@ class Y05SourceExclusionReplayRegressionTests(unittest.TestCase):
 
         self.assertEqual(_plan_projection(pending_plan), _plan_projection(canonical_plan))
         self.assertEqual(pending_plan.manual_replay.preserved, canonical_plan.manual_replay.preserved)
-        self.assertEqual(pending_plan.manual_replay.needs_review, ())
-        self.assertEqual(pending_plan.manual_replay.disabled, ())
+        self.assertEqual(pending_plan.manual_replay.needs_review, canonical_plan.manual_replay.needs_review)
+        _assert_saved_repairs_replayed(self, pending_plan.world_result, pending_plan.manual_replay)
         self.assertEqual(
             {
                 member.id: member.repair_provenance

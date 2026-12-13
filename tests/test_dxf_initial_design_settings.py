@@ -114,6 +114,74 @@ class InitialDesignWorkflowTests(unittest.TestCase):
         self.assertEqual(len(restored.struts), 15)
         self.assertEqual(hashlib.sha256(Y1A_DXF_PATH.read_bytes()).hexdigest(), before)
 
+    @unittest.skipUnless(Y1A_DXF_PATH.is_file(), 'Y1A DXF asset unavailable')
+    def test_y1a_resume_keeps_corner_brace_records_without_current_body_for_review(self):
+        """F 6.1: a cleared zone height leaves no unique CornerBrace Body; the
+        saved records have no current owner, are not a two-member collision,
+        and must not abort the Resume. They return once the Body is proven."""
+        from bracing_optimizer.domain.member_design import (
+            BeamDesignSetting, MemberAssignment, MemberDesignZone,
+        )
+        session = self.session(Y1A_DXF_PATH)
+        roles = _internal_layer_roles(session.importer, Y1A_LAYER_MAPPING)
+        with patch.object(logging.getLogger('ezdxf'), 'level', logging.ERROR):
+            session.recognize(roles)
+        formal = len(session.world_result.corner_braces)
+        self.assertGreater(formal, 0)
+        entries = session.support_design_entries()
+        settings = MemberDesignSettings(
+            zones=(MemberDesignZone('A', 'A', -3500), MemberDesignZone('B', 'B', -3500)),
+            assignments=tuple(MemberAssignment(entry.role, entry.key, 'A' if index % 2 else 'B')
+                              for index, entry in enumerate(entries)
+                              if entry.role != 'beam' and entry.eligible),
+            beam_settings=tuple(BeamDesignSetting(entry.key, elevation_mm=0) for entry in entries
+                                if entry.role == 'beam' and entry.eligible))
+
+        def commit(target, value):
+            target.set_support_design_settings(value, expected_revision=target.revision,
+                source_fingerprint=target._current_source_fingerprint())
+
+        commit(session, settings)
+        self.assertEqual(len(session.world_result.corner_braces), formal)
+        cleared = replace(settings, zones=(settings.zones[0], replace(settings.zones[1], elevation_mm=None)))
+        commit(session, cleared)
+        self.assertFalse(session.world_result.corner_braces)
+        # Same-session control: restoring the height re-proves the Bodies it
+        # can (an existing limit, unchanged by F 6.1, leaves some unresolved).
+        commit(session, settings)
+        same_session = (tuple(member.source_handles for member in session.world_result.corner_braces),
+                        session.member_elevations.unowned_corner_brace_records())
+        self.assertTrue(same_session[0])
+        commit(session, cleared)
+        saved = {identity: record for identity, record in session.member_elevations.records.items()
+                 if record.role == 'corner_brace'}
+        self.assertTrue(saved)
+
+        resumed = DXFReviewWorkflow(DXFImporter(Y1A_DXF_PATH).read(), Y1A_DXF_PATH,
+            initial_state=session.serialize_review_state(), resume_review=True,
+            support_design_enabled=True, support_design_version=2)
+        with patch.object(logging.getLogger('ezdxf'), 'level', logging.ERROR):
+            resumed.recognize(roles)
+        elevations = resumed.member_elevations
+        self.assertEqual({identity: record for identity, record in elevations.records.items()
+                          if record.role == 'corner_brace'}, saved)
+        self.assertEqual(elevations.unowned_corner_brace_records(), frozenset(saved))
+        self.assertEqual({identity for role, identity, _ in elevations.missing() if role == 'corner_brace'},
+                         set(saved))
+        # The design-mode Review projection lists them too (and does not crash).
+        self.assertTrue(set(saved) <= {identity for role, identity, _ in resumed.missing_elevations()
+                                       if role == 'corner_brace'})
+        status = resumed.completion_status()
+        self.assertFalse(status.can_import)
+        self.assertTrue(set(saved) <= {identity for role, identity, _ in status.missing_elevations
+                                       if role == 'corner_brace'})
+        self.assertEqual({record['identity'] for record in elevations.to_data()['assignments']
+                          if record['role'] == 'corner_brace'}, set(saved))
+
+        commit(resumed, settings)
+        self.assertEqual((tuple(member.source_handles for member in resumed.world_result.corner_braces),
+                          resumed.member_elevations.unowned_corner_brace_records()), same_session)
+
     def test_secondary_uses_planar_side_but_has_no_cross_level_connection(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'two-level.dxf'

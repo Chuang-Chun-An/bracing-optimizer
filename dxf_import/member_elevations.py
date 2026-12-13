@@ -373,12 +373,22 @@ class MemberElevations:
         self.collisions.discard(old[0].identity)
         self.collisions.discard(subject.identity)
 
+    def unowned_corner_brace_records(self) -> frozenset[str]:
+        """Preserved CornerBrace records that currently have no subject at all.
+
+        They are kept for review rather than adopted; no current subject
+        shares their identity, so they are not a two-member collision.
+        """
+        live = {s.identity for s in self.subjects}
+        return frozenset(r.identity for r in self.records.values()
+                         if r.role == 'corner_brace' and r.identity in self.collisions and r.identity not in live)
+
     def missing(self) -> tuple[tuple[str, str, str], ...]:
         missing = tuple((s.role, s.member_id, reading.reason) for s in self.subjects
                      if not s.catalogue_only and not (reading := self.reading(s.role, s.member_id)).is_set)
-        live = {s.identity for s in self.subjects}
+        unowned = self.unowned_corner_brace_records()
         return missing + tuple(('corner_brace', r.identity, '原角撐高程來源無唯一目前owner，請重新檢查。')
-            for r in self.records.values() if r.role == 'corner_brace' and r.identity in self.collisions and r.identity not in live)
+            for r in self.records.values() if r.identity in unowned)
 
     def _set(self, subject: ElevationSubject, value: int) -> bool:
         if subject.error or subject.identity in self.collisions:

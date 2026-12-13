@@ -164,6 +164,8 @@ D 4.2／E 5.3／5.5 補驗提交後的一致性：同一權威 resolver 對 `mem
 
 Rollback 僅撤本案未發布的變更／丟棄 staged；不 reset dirty worktree、清 saved intent／確認或回寫 DXF／corpus。若需保存格式或新工程政策，停止 review，不能在 Apply 臨時擴張。
 
+**F 6.1 切換決策（2026-12-13）。** 正式 `candidates()` 一律經統一核心，route 只剩 canonical 或具名 unresolved；未知 authority 補 `CORNER_BRACE_SOURCE_AUTHORITY_UNRESOLVED`，不退回舊算法。direct `convert()` 無 routes 時改由 Importer-owned standalone operation 處理，與 Workflow 同走 `revalidate_elevation_relations`，因此少數 direct 診斷改為統一核心的訊息（逐項列於 apply-log）；late `DXFImportError` 保留原型別。舊 recognizer／legacy refinement／`build_corner_brace_body_hypotheses` 只留作測試 oracle，正式路徑遇無 Body evidence 候選即 `AssertionError`，不再靜默接受。切換後原由舊算法失敗而人工修補的 Y05 來源多數改為自動辨識且編號位移，使用者決定人工優先、以新 ID 套用並提示 `preferred_display_id_changed`（delta spec `dxf-corner-brace-repair-tool`）。取捨：保留 preferred ID 不被占用的安全 guard，代價是 Resume 後需使用者重新確認編號變動的修補。切換暴露兩個既有核心議題另開 change：成對 INSERT 以原軸線構件交點定位，以及 Waler／BIM 歧義時保留具體訊息。
+
 本案通過後只將逐項證據交給現有 Y05 change；本輪不改該案 tasks／狀態。Y05 案必須重跑 A0 原完整測試、核對 A0b、建立同版本新基線，再做其 B–E。過去兩次 255／209 秒或歷史 82／173 秒不能混成新的五次基線。本案另記完整正常成本以揭露 regression，不宣稱指紋加速已完成。
 
 ### D6.1：兩案分工與共用還原驗收（2026-12-10 規劃對齊）

@@ -100,13 +100,6 @@ class _CornerBraceDeferredRootBundle:
     bodies: tuple = ()
 
 
-@dataclass(frozen=True)
-class _CornerBraceLegacyAdmissionComputation:
-    sources: tuple
-    bodies: tuple
-    assessment: object
-
-
 class _CornerBraceRecognitionOperation:
     """Borrow the existing active owner and discard all computation on exit."""
     def __init__(self, owner, contexts):
@@ -164,11 +157,7 @@ class _CornerBraceRecognitionOperation:
 
     @property
     def admission_routes(self):
-        return tuple(
-            r for r in self._roots.values()
-            if r.route in {'canonical', 'legacy-admission'}
-            or (r.route == 'legacy' and r.deferred is not None)
-        )
+        return tuple(r for r in self._roots.values() if r.route == 'canonical')
 
     def record(self, route):
         self._roots[route.root] = route
@@ -182,7 +171,7 @@ class _CornerBraceRecognitionOperation:
             contexts[0] if len(contexts) == 1 else None, self.owner.token if self.active else None,
             'Importer source exclusion', 'legacy', tuple(sorted(set((*proof.reasons, 'excluded_source_owner'))))))
 
-    def _prepare_support_input(self, group, source_builder, contexts, *, _preserve_product_route=False):
+    def _prepare_support_input(self, group, source_builder, contexts):
         """One audited source adapter shared by the staged migration entries."""
         from .corner_brace_tolerant_support import (
             _TolerantSupportBundle, _tolerant_support_bundle_from_group,
@@ -209,11 +198,6 @@ class _CornerBraceRecognitionOperation:
                     support_evidence.close()
                     raise
                 if tolerant is not None:
-                    # Remove this migration-only dispatch guard at F 6.1, not
-                    # before the full source/lifecycle gates have passed.
-                    if _preserve_product_route and not tolerant.proof.common_styles:
-                        support_evidence.close()
-                        return bundle, tuple(sorted(set((*reasons, 'style_partition_not_absorbed'))))
                     # Keep exact-only roots on their established typed bundle
                     # when normalization makes no computational change.
                     if bundle is None or tolerant.supports != bundle.supports:
@@ -234,74 +218,19 @@ class _CornerBraceRecognitionOperation:
             raise _CornerBraceCanonicalFailure(str(exc)) from exc
         return bundle, reasons
 
-    def candidates(self, group, tolerances, *, external_occluding_lines=(), _legacy=None,
+    def candidates(self, group, tolerances, *, external_occluding_lines=(),
                    _block_source=None, _source_scope=None):
-        """Original product dispatch, retained only until the retirement gates."""
-        from . import recognition as rec
-        matching = tuple(c for c in self.contexts or () if c.root_key == group.key)
-        context = matching[0] if len(matching) == 1 else None
-        bundle, reasons = self._prepare_support_input(group,
-            rec._corner_brace_visible_support_from_group, self.contexts,
-            _preserve_product_route=True)
-        if bundle is None:
-            protected_replay_reasons = {
-                'protected_authority',
-                'elevation_owner_unproved',
-                'elevation_status_unproved',
-            }
-            deferred_legacy = (
-                self.active
-                and context is not None
-                and 'protected_authority' in reasons
-                and set(reasons) <= protected_replay_reasons
-            )
-            if deferred_legacy:
-                sources = tuple(row[0] for row in rec._corner_brace_source_rows(group))
-                bodies = rec.build_corner_brace_body_hypotheses(
-                    group.key,
-                    tuple(sorted(group.handles)),
-                    sources,
-                    tolerances,
-                )
-                deferred = _CornerBraceDeferredRootBundle(
-                    root=group.key,
-                    proof=group.scope_evidence,
-                    context=context,
-                    operation=self.owner.token,
-                    group=group,
-                    input_bundle=None,
-                    geometry=None,
-                    external_occluding_lines=tuple(external_occluding_lines),
-                    sources=sources,
-                    bodies=bodies,
-                )
-                candidates, messages = (
-                    _legacy or rec._corner_brace_candidates_from_group
-                )(
-                    group,
-                    tolerances,
-                    external_occluding_lines=external_occluding_lines,
-                )
-                self.record(_CornerBraceRootRoute(
-                    group.key,
-                    group.scope_evidence,
-                    context,
-                    self.owner.token,
-                    'Importer.convert',
-                    'legacy',
-                    tuple(reasons),
-                    deferred=deferred,
-                ))
-                return candidates, messages
-            self.record(_CornerBraceRootRoute(group.key, group.scope_evidence, context,
-                self.owner.token if self.active else None, 'Importer.convert', 'legacy', tuple(reasons)))
-            return (_legacy or rec._corner_brace_candidates_from_group)(group, tolerances,
-                external_occluding_lines=external_occluding_lines)
-        return self._defer_source_geometry(group, tolerances, bundle, context,
-            external_occluding_lines=external_occluding_lines, block_source=_block_source)
+        """The single formal CornerBrace dispatch: the unified source-only core.
+
+        No old recognizer, protected rescue or legacy route remains reachable;
+        unprovable sources return named unresolved diagnostics (F 6.1).
+        """
+        return self._stage_source_candidates(group, tolerances,
+            external_occluding_lines=external_occluding_lines,
+            _block_source=_block_source, _source_scope=_source_scope)
 
     def _stage_source_candidates(self, group, tolerances, *, external_occluding_lines=(),
-                                 _block_source=None, _legacy=None, _source_scope=None):
+                                 _block_source=None, _source_scope=None):
         """Private gated source-only entry: never invokes the old recognizer.
 
         Tests exercise this with the actual Importer operation before final
@@ -1209,18 +1138,8 @@ class _CornerBraceRecognitionOperation:
             if any(view is None for view in views):
                 raise AssertionError('Canonical body lost its exact raw finite provenance')
         else:
-            ownership = rec.classify_corner_brace_end_plates(
-                deferred.group.key,
-                tuple(sorted(deferred.group.handles)),
-                deferred.sources,
-                admitted_bodies,
-            )
-            computation = _CornerBraceLegacyAdmissionComputation(
-                deferred.sources,
-                admitted_bodies,
-                ownership,
-            )
-            views = ()
+            # Only unified-core roots are deferred for admission (F 6.1).
+            raise AssertionError('Deferred CornerBrace root is not a unified-core route')
 
         candidates, candidate_messages = rec._corner_brace_candidates_from_evidence(
             deferred.group,

@@ -24,6 +24,7 @@ from dxf_import.importer import (
 )
 from dxf_import.models import DXFImportResult, GeometryTolerances, SourceManualOverride
 from dxf_import.recognition import _refine_corner_brace_axis_intersections
+import dxf_import.recognition as recognition
 from dxf_import.review_workflow import DXFReviewWorkflow
 from tests.test_corner_brace_visible_support_geometry import scoped_group
 from tests.test_dxf_corner_brace_occluded_recognition import _member_candidate
@@ -283,20 +284,39 @@ class LateBodySelectionActivationTests(unittest.TestCase):
             self.assertTrue(any(message.code == "CORNER_BRACE_BODY_UNRESOLVED"
                                 for message in result.messages))
 
-    def test_protected_excluded_and_unknown_elevation_do_not_get_new_unit_authority(self):
-        for changes in (
-            {"authority": "protected", "target_owners": ("manual target",)},
-            {"activity": "excluded"}, {"elevation_status": "unknown"},
-            {"authority": "unknown"},
+    def test_protected_excluded_and_unknown_elevation_preserve_adoption_facts_in_core(self):
+        for changes, authority_message, independent_source_models in (
+            ({"authority": "protected", "target_owners": ("manual target",)}, True, False),
+            ({"activity": "excluded"}, False, True),
+            ({"elevation_status": "unknown"}, False, True),
+            ({"authority": "unknown"}, True, False),
         ):
-            with self.subTest(changes=changes), _activated(context_changes=changes) as (
+            with self.subTest(changes=changes), \
+                 patch.object(recognition, '_corner_brace_candidates_from_group',
+                              side_effect=AssertionError('retired recognizer forbidden')) as retired, \
+                 _activated(context_changes=changes) as (
                 operation, _roles, _messages, group,
             ):
                 route = operation._roots[group.key]
-                self.assertEqual("legacy", route.route)
-                self.assertIsNone(route.unit_plan)
-                self.assertIsNone(route.body_ranking)
-                self.assertTrue(route.reasons)
+                self.assertEqual("canonical", route.route)
+                self.assertEqual(1, route.canonical_calls)
+                self.assertTrue(route.unit_plan.proved)
+                self.assertTrue(route.body_ranking.ready)
+                self.assertEqual((), route.reasons)
+                self.assertEqual(changes.get("authority", route.context.authority),
+                                 route.context.authority)
+                self.assertEqual(changes.get("activity", route.context.activity),
+                                 route.context.activity)
+                self.assertEqual(changes.get("elevation_status", route.context.elevation_status),
+                                 route.context.elevation_status)
+                self.assertEqual(authority_message, any(
+                    message.code == "CORNER_BRACE_SOURCE_AUTHORITY_UNRESOLVED"
+                    for message in _messages
+                ))
+                self.assertEqual(independent_source_models,
+                    operation.independent_source_models(
+                        _roles["corner_brace"], next(iter(group.handles))))
+                retired.assert_not_called()
 
     def test_real_shared_plate_ownership_remains_blocking_after_finite_gates(self):
         from tests.test_corner_brace_active_body_view import _shared_plate_fixture
@@ -326,30 +346,39 @@ class LateBodySelectionActivationTests(unittest.TestCase):
 
 
 class BodySelectionWorkflowCompatibilityTests(unittest.TestCase):
-    def assert_protected_resume(self, before, state, resumed):
+    def assert_protected_resume(self, before, state, resumed, expected_completion):
         after = resumed.world_result
         self.assertEqual(state, resumed.initial_state)
         self.assertEqual(before.source_geometry, after.source_geometry)
         self.assertEqual(before.source_fingerprint, after.source_fingerprint)
-        self.assertEqual((), after._corner_brace_body_dispositions)
-        self.assertEqual((), after.corner_braces)
-        self.assertTrue(after.corner_brace_body_evidence)
-        self.assertTrue(any(message.code == "CORNER_BRACE_BODY_UNRESOLVED"
-                            for message in after.messages))
+        for name in (
+            "corner_brace_body_evidence",
+            "corner_braces",
+            "corner_brace_connections",
+            "_corner_brace_admission_evidence",
+            "_corner_brace_body_dispositions",
+            "messages",
+        ):
+            self.assertEqual(getattr(before, name), getattr(after, name), name)
+        self.assertTrue(after.corner_braces)
+        self.assertTrue(after._corner_brace_body_dispositions)
         items = tuple(item for item in resumed.review_items if item.role == "corner_brace")
         self.assertTrue(items)
-        self.assertTrue(all(item.status == "unresolved" for item in items))
-        self.assertGreater(resumed.completion_status().blocking_error_count, 0)
+        self.assertTrue(all(item.status == "recognized" for item in items))
+        self.assertEqual(expected_completion, resumed.completion_status())
         current = resumed.serialize_review_state()
         for name in ("manual_overrides", "review_confirmations", "center_elevations",
                      "elevation_independent_subjects", "excluded_sources"):
             self.assertEqual(state.get(name), current.get(name), name)
-        # The saved payload stays intact. Only regenerated formal output drops
-        # from one to zero while its exact protected mapping is unproved.
+        # Runtime dispositions are rebuilt, while the saved payload remains
+        # byte-for-byte free of those private records and retains its formal.
         self.assertEqual(1, len(resumed.initial_state["converted"]["corner_braces"]))
-        self.assertEqual([], current["converted"]["corner_braces"])
+        self.assertEqual(
+            json.loads(json.dumps(state["converted"]["corner_braces"])),
+            json.loads(json.dumps(current["converted"]["corner_braces"])),
+        )
         saved_body = before.corner_braces[0].body_geometry_evidence
-        self.assertFalse(any(
+        self.assertTrue(any(
             body.midline == saved_body.midline
             and body.rail_separation_mm == saved_body.rail_separation_mm
             and tuple(track.supporting_line for track in body.rail_tracks)
@@ -390,11 +419,11 @@ class BodySelectionWorkflowCompatibilityTests(unittest.TestCase):
             resume_review=True,
         )
         self.assertIsNone(resumed.world_result)
-        with patch.object(_CornerBraceRecognitionOperation, "_body_selection",
-                          side_effect=AssertionError("protected source cannot acquire B2 authority")) as selection:
+        with patch.object(recognition, '_corner_brace_candidates_from_group',
+                          side_effect=AssertionError('retired recognizer forbidden')) as retired:
             resumed.recognize(ROLES)
-        self.assertEqual(0, selection.call_count)
-        self.assert_protected_resume(before, state, resumed)
+        retired.assert_not_called()
+        self.assert_protected_resume(before, state, resumed, session.completion_status())
         self.assertEqual(resumed._corner_brace_cache_guard(resumed.world_result),
                          resumed.world_result._corner_brace_review_guard)
 
@@ -414,31 +443,15 @@ class BodySelectionWorkflowCompatibilityTests(unittest.TestCase):
             session.importer, session.file_path, initial_state=state, resume_review=True,
         )
         self.assertIsNone(resumed.world_result)
-        resumed.recognize(ROLES)
-        self.assert_protected_resume(before, state, resumed)
-        # An equivalent B2-disabled control must produce exactly this safe
-        # legacy rejection, rather than requiring canonical promotion to pass.
-        control = DXFReviewWorkflow(
-            session.importer, session.file_path, initial_state=deepcopy(state), resume_review=True,
-        )
-        routes = []
-        original_record = _CornerBraceRecognitionOperation.record
-
-        def observe(operation, route):
-            routes.append((route.route, route.context.authority, route.reasons))
-            return original_record(operation, route)
-
-        with patch.object(_CornerBraceRecognitionOperation, "_body_selection",
-                          side_effect=AssertionError("B2-disabled protected control")) as selection, \
-                patch.object(_CornerBraceRecognitionOperation, "record", observe):
-            control.recognize(ROLES)
-        self.assertEqual(0, selection.call_count)
-        self.assertTrue(routes)
-        self.assertTrue(all(route == "legacy" and authority == "protected"
-                            and "protected_authority" in reasons
-                            for route, authority, reasons in routes))
-        self.assertEqual(resumed.world_result.to_debug_dict(), control.world_result.to_debug_dict())
-        self.assertEqual(resumed.serialize_review_state(), control.serialize_review_state())
+        with patch.object(recognition, '_corner_brace_candidates_from_group',
+                          side_effect=AssertionError('retired recognizer forbidden')) as retired:
+            resumed.recognize(ROLES)
+        retired.assert_not_called()
+        self.assert_protected_resume(before, state, resumed, session.completion_status())
+        self.assertEqual(before._corner_brace_body_dispositions,
+                         resumed.world_result._corner_brace_body_dispositions)
+        self.assertEqual(project_corner_brace_body_dispositions(before),
+                         project_corner_brace_body_dispositions(resumed.world_result))
 
     def test_changed_fingerprint_requires_recovery_without_guessing_saved_manual_target(self):
         from dxf_import.review_recovery import CriticalMemberMatch, rebind_manual_overrides

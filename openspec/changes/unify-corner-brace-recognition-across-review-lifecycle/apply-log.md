@@ -155,3 +155,17 @@ fresh 確認時無法確認的項目（Y05_1 22、Y29_1 36、Y05_3 26）為 Wale
 **既有缺陷（使用者決定另開 change）。** 排除採用路徑跳過衍生投影致設計材料來源遺失；設計模式改檔恢復 `INCOMPATIBLE_SOURCE`。兩項產品 dispatch 下相同，非本案退化。Y05_3 Waler `DD3` 還原後接觸面退化屬 Waler 範圍。
 
 **Gate B 判斷。** 原人工決策、分區／高程、同版本確認、全部來源與 blocker 保留由 5.1–5.5 與 4.x 證據覆蓋；未發現本案造成的既有合法結果退化，故通過，例外如上。
+
+## 2026-12-13 F 6.1 完成：正式入口切到統一核心
+
+**切換。** `_CornerBraceRecognitionOperation.candidates()` 一律經 `_stage_source_candidates`，移除 `_legacy` 參數與 `_CornerBraceLegacyAdmissionComputation`；未知 authority 補 `CORNER_BRACE_SOURCE_AUTHORITY_UNRESOLVED`。direct `convert()` 無 routes 時委派 `_convert_with_standalone_operation`，與 Workflow 同走 `revalidate_elevation_relations`。舊 recognizer 函式只留作測試 oracle；`tests/test_corner_brace_legacy_retirement.py` 以 AST 清查、故障注入與 direct 契約鎖定。
+
+**route 斷言遷移。** Codex 兩批（`stage-f61-route-migration/report.md`、`report2.md`）由 Claude 逐檔審核：只改 route 標籤與舊算法期望，工程／來源／人工／原子性 assertions 保留；`test_dxf_corner_brace_occluded_recognition` 改為統一核心實際的 visible-body 結果並逐支核對連接。
+
+**使用者決策（2026-12-13）。** 成對 INSERT critical、Waler 歧義與 BIM BRACE_ONE_END 具體訊息：另開 change，4 項測試保留失敗。Y05 人工修補來源現多由統一核心自動辨識且編號位移：人工優先、以新 ID 套用並 `needs_review`（`preferred_display_id_changed`）；規格衝突決定修改規格（delta spec `specs/dxf-corner-brace-repair-tool/spec.md`）。實作：`replay_manual_overrides` 以 unresolved 形式穩定主體對應已辨識來源；移除 preferred ID 預先衝突拒絕，改為 commit 後比對 ID。新增兩個 unit tests；Y05 三個 fixture 測試改以來源 handle／身分斷言（S14 排除的 4 支角撐以連到 `strut:D1A` 認定）。
+
+**回歸。** 309 模組平行執行（6 workers），與 HEAD `ef20a1af` 基線比對：新增失敗僅上述 4 項及 `test_dxf_review_layout.test_displayable_preview_matrix`、`test_dxf_recognition_progress_gui.test_worker_queue_stage_elapsed_and_action_guards`（平行負載下計時失敗，單獨執行皆 OK）。`test_dxf_source_exclusion_fixture_regression` 單獨執行 5 項（2 skip）通過。原 6.1 既知三項（ownership_comparison、W3、Y1A 初始化）通過。
+
+**切換暴露的 Resume 中止（已修正）。** `test_member_design_preview_gui` Y1A 卡在錯誤對話框：清除設計分區 B 高程後 52 支角撐皆 `zero_finite_relationships` 而無唯一 Body；舊 recognizer 仍把這些來源放入 catalogue，保存的 26 筆角撐高程紀錄有 owner；統一核心對 unresolved root 不產 catalogue，紀錄無 owner，`reconcile` 依既有規則保留並列入 `collisions`，但 `recognize()` 對任何 collision 中止整個 Resume（`DXF 來源身分碰撞`）。既有設計（`missing()`、`to_data` 保留角撐紀錄、`test_source_without_any_current_body_keeps_both_records_for_review`）是保留供複查，非兩構件碰撞（主規格 `member-elevation-persistence` 的碰撞 Requirement 指兩構件解析同一 identity）。修正：`MemberElevations.unowned_corner_brace_records()`；`recognize()` 只對其餘 collision 中止（`test_exact_subject_collision_rejects_entire_private_publication` 仍通過）；design 模式 `missing_elevations` 對無 subject 項目保留原因（原 `next()` StopIteration）。新增 `test_dxf_initial_design_settings` Y1A 測試，反向控制（停用修正）以身分碰撞失敗。
+
+**既有限制（非本案，待另開）。** 同一 session 清除再恢復分區 B 高程，正式角撐 52→28（HEAD 相同）：無 Body 時無 owner 的紀錄無法回到該角撐，而 Body 選擇又需要高程關係。Resume 後結果與同 session 相同。

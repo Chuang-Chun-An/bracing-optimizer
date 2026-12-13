@@ -4,7 +4,7 @@ from copy import deepcopy
 from fractions import Fraction as F
 import unittest
 import json
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 from dxf_import.corner_brace_activation import (
     _CornerBraceRecognitionOperation, _CornerBraceCanonicalFailure,
@@ -14,11 +14,13 @@ from dxf_import.corner_brace_scope import _assess_corner_brace_scope
 from dxf_import.corner_brace_tolerant_support import (
     _TolerantSupportBundle, _tolerant_bundle_valid,
 )
+from dxf_import.corner_brace_visible_support import _SupportBundle
 from dxf_import.models import GeometryTolerances
 from dxf_import.recognition import _corner_brace_body_provenance_valid
 from tests.test_corner_brace_tolerant_gate1 import styled_group
 from tests.test_corner_brace_tolerant_support import sources
 import dxf_import.corner_brace_recognition as core
+import dxf_import.recognition as recognition
 
 
 def prepare(group, contexts):
@@ -44,11 +46,12 @@ class TolerantActivationTests(unittest.TestCase):
         group, contexts = prepare(*styled_group())
         old = group.scope_evidence
         raw = tuple((tuple(p.points), p.scope_evidence) for p in group.primitives)
-        legacy = Mock(side_effect=AssertionError('legacy retry forbidden'))
         with _CornerBraceReplayOperation(source_fingerprint='F') as owner:
             with _CornerBraceRecognitionOperation(owner, contexts) as operation, \
-                    patch.object(core, '_build_canonical_geometry', wraps=core._build_canonical_geometry) as build:
-                candidates, messages = operation.candidates(group, GeometryTolerances(), _legacy=legacy)
+                    patch.object(core, '_build_canonical_geometry', wraps=core._build_canonical_geometry) as build, \
+                    patch.object(recognition, '_corner_brace_candidates_from_group',
+                                 side_effect=AssertionError('retired recognizer forbidden')) as retired:
+                candidates, messages = operation.candidates(group, GeometryTolerances())
                 candidates, late_messages = activate(operation, candidates, GeometryTolerances())
                 messages.extend(late_messages)
                 route, = operation.canonical
@@ -74,7 +77,7 @@ class TolerantActivationTests(unittest.TestCase):
                 self.assertTrue(candidates[0].corner_brace_body_evidence.signature.startswith('BODY-PHYSICAL-V1'))
             self.assertEqual({}, operation._roots)
         self.assertFalse(route.proof.valid_for(owner))
-        legacy.assert_not_called()
+        retired.assert_not_called()
         self.assertIs(old, group.scope_evidence)
         self.assertEqual(raw, tuple((tuple(p.points), p.scope_evidence) for p in group.primitives))
 
@@ -90,25 +93,39 @@ class TolerantActivationTests(unittest.TestCase):
             self.assertIsInstance(route.bundle, _TolerantSupportBundle)
             self.assertEqual(2, len(route.bundle.supports))
 
-    def test_unabsorbed_style_and_protected_contexts_are_whole_root_legacy_zero_core(self):
+    def test_unabsorbed_style_and_protected_contexts_use_the_unified_core(self):
         group, contexts = styled_group(unabsorbed=True)
-        cases = [(group, contexts)]
-        for changes in ({'authority': 'protected', 'protected_references': (('manual', group.key),)},
-                        {'activity': 'pending'}, {'activity': 'excluded'}, {'authority': 'unknown'},
-                        {'elevation_status': 'pending'}, {'target_owners': (group.key,)}):
+        cases = [(group, contexts, _TolerantSupportBundle, ())]
+        for changes, bundle_type, message_codes in (
+                ({'authority': 'protected',
+                  'protected_references': (('manual', group.key),)},
+                 _TolerantSupportBundle, ()),
+                ({'activity': 'pending'}, _SupportBundle,
+                 ('CORNER_BRACE_SOURCE_AUTHORITY_UNRESOLVED',)),
+                ({'activity': 'excluded'}, _TolerantSupportBundle, ()),
+                ({'authority': 'unknown'}, _SupportBundle,
+                 ('CORNER_BRACE_SOURCE_AUTHORITY_UNRESOLVED',)),
+                ({'elevation_status': 'pending'}, _SupportBundle, ()),
+                ({'target_owners': (group.key,)}, _SupportBundle, ())):
             g, c = styled_group()
-            cases.append((g, (replace(c[0], **changes),)))
-        for group, contexts in cases:
+            cases.append((g, (replace(c[0], **changes),), bundle_type, message_codes))
+        for group, contexts, bundle_type, message_codes in cases:
             prepare(group, contexts)
-            legacy = Mock(return_value=([], []))
             with self.subTest(context=contexts), _CornerBraceReplayOperation(source_fingerprint='F') as owner, \
                     _CornerBraceRecognitionOperation(owner, contexts) as operation, \
-                    patch.object(core, '_build_canonical_geometry', side_effect=AssertionError('forbidden')) as build:
-                operation.candidates(group, GeometryTolerances(), _legacy=legacy)
+                    patch.object(core, '_build_canonical_geometry', wraps=core._build_canonical_geometry) as build, \
+                    patch.object(recognition, '_corner_brace_candidates_from_group',
+                                 side_effect=AssertionError('retired recognizer forbidden')) as retired:
+                candidates, messages = operation.candidates(group, GeometryTolerances())
                 route = operation._roots[group.key]
-                self.assertEqual('legacy', route.route)
-                self.assertEqual(0, route.canonical_calls)
-                build.assert_not_called(); legacy.assert_called_once()
+                self.assertEqual('canonical', route.route)
+                self.assertEqual(1, route.canonical_calls)
+                self.assertEqual((), route.reasons)
+                self.assertEqual((), tuple(candidates))
+                self.assertEqual(message_codes, tuple(message.code for message in messages))
+                self.assertIsInstance(route.bundle, bundle_type)
+                build.assert_called_once()
+                retired.assert_not_called()
 
     def test_tampered_projection_context_token_or_fingerprint_cannot_supply_provenance(self):
         group, contexts = prepare(*styled_group())
@@ -145,18 +162,19 @@ class TolerantActivationTests(unittest.TestCase):
 
     def test_unexpected_producer_failure_aborts_without_legacy_retry(self):
         group, contexts = prepare(*styled_group())
-        legacy = Mock(return_value=([], []))
         with _CornerBraceReplayOperation(source_fingerprint='F') as owner, \
-                _CornerBraceRecognitionOperation(owner, contexts) as operation:
+                _CornerBraceRecognitionOperation(owner, contexts) as operation, \
+                patch.object(recognition, '_corner_brace_candidates_from_group',
+                             side_effect=AssertionError('retired recognizer forbidden')) as retired:
             # Patch the actual producer used by scope preparation. The old
             # validator-only alias is intentionally no longer called by the
             # audited operation path; faulting it would not fault a producer.
             with patch('dxf_import.corner_brace_visible_support._project_tolerant_supports',
                        side_effect=RuntimeError('normalizer failure')) as producer:
                 with self.assertRaisesRegex(_CornerBraceCanonicalFailure, 'normalizer failure'):
-                    operation.candidates(group, GeometryTolerances(), _legacy=legacy)
+                    operation.candidates(group, GeometryTolerances())
                 producer.assert_called_once()
-        legacy.assert_not_called()
+        retired.assert_not_called()
         self.assertFalse(owner.active)
 
     def test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner(self):
@@ -219,14 +237,15 @@ class TolerantActivationTests(unittest.TestCase):
     def test_zero_body_still_requires_complete_original_source_provenance(self):
         group, contexts, _ = sources((((0., 0.), (600., 0.)), ((10., 5e-11), (590., 5e-11))))
         prepare(group, contexts)
-        legacy = Mock(side_effect=AssertionError('legacy retry forbidden'))
         with self.assertRaisesRegex(_CornerBraceCanonicalFailure, 'Zero-body'), \
                 _CornerBraceReplayOperation(source_fingerprint='F') as owner, \
                 _CornerBraceRecognitionOperation(owner, contexts) as operation, \
-                patch('dxf_import.recognition._corner_brace_root_provenance_valid', return_value=False) as check:
-            operation.candidates(group, GeometryTolerances(), _legacy=legacy)
+                patch('dxf_import.recognition._corner_brace_root_provenance_valid', return_value=False) as check, \
+                patch.object(recognition, '_corner_brace_candidates_from_group',
+                             side_effect=AssertionError('retired recognizer forbidden')) as retired:
+            operation.candidates(group, GeometryTolerances())
             activate(operation, [], GeometryTolerances())
-        check.assert_called_once(); legacy.assert_not_called()
+        check.assert_called_once(); retired.assert_not_called()
         self.assertFalse(owner.active)
 
     def test_actual_workflow_serializers_do_not_embed_private_scope_record_representations(self):

@@ -221,8 +221,11 @@ def run_canonical_diagnostic_oracle():
 
     with ExitStack() as stack:
         stack.enter_context(_oracle_candidate_dispatch(root, deduplicate=dedup))
-        for module in (recognition, importer_module):
-            stack.enter_context(patch.object(module, '_corner_brace_candidates_from_group', root))
+        # The retired oracle is defined only in recognition; Importer no longer
+        # re-exports it after the formal F 6.1 dispatch retirement.
+        stack.enter_context(patch.object(
+            recognition, '_corner_brace_candidates_from_group', root,
+        ))
         # Only the Importer's consumer is substituted. The product observer's
         # recognition._deduplicate_candidates remains the real generic producer,
         # so copied candidates never recurse through the fixture dispatch.

@@ -835,8 +835,13 @@ class DXFReviewWorkflow:
         from .member_design_projection import review_design_key
         output = []
         for role, identifier, reason in missing:
-            subject = next(s for s in state.subjects if (s.role, s.member_id) == (role, identifier))
-            record = state.records.get(state.source_bindings.get(subject.identity, subject.identity))
+            subject = next((s for s in state.subjects if (s.role, s.member_id) == (role, identifier)), None)
+            if subject is None:
+                # A preserved CornerBrace record without a current subject
+                # (MemberElevations.unowned_corner_brace_records) keeps its reason.
+                output.append((role, identifier, reason))
+                continue
+            record =state.records.get(state.source_bindings.get(subject.identity, subject.identity))
             if subject.identity and not subject.error and subject.identity not in state.collisions and record is None:
                 key = review_design_key(self.support_design_state.settings, role, subject.identity,
                                         self.world_result.source_elevation_bindings)
@@ -1642,7 +1647,10 @@ class DXFReviewWorkflow:
         prepared.candidate_point_store = copy.deepcopy(self.candidate_point_store)
         prepared._initial_design_values = self._new_source_values(layer_roles)
         mutation = prepared._recognize_current(layer_roles, **progress_options)
-        if prepared.member_elevations.collisions:
+        # A preserved CornerBrace record without any current subject stays for
+        # review (missing()); only real identity collisions abort the commit.
+        elevations = prepared.member_elevations
+        if elevations.collisions - elevations.unowned_corner_brace_records():
             raise DXFImportError('DXF 來源身分碰撞，辨識與初始設定未提交。')
         prepared._initial_design_seen_sources |= frozenset(key for key, _ in prepared._initial_design_values)
         del prepared._initial_design_values

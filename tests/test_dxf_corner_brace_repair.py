@@ -2914,7 +2914,9 @@ class CornerBraceRepairPersistenceTests(unittest.TestCase):
         self.assertEqual(untouched.start, other.start)
         self.assertTrue(any(value.endswith("CornerBrace repair") for value in report.preserved))
 
-    def test_unresolved_replay_reports_preferred_id_conflict_without_creating_member(self):
+    def test_unresolved_replay_commits_under_free_id_when_preferred_id_is_taken(self):
+        """Spec (2026-12-13): a taken preferred ID is never taken over; the
+        repair commits under a free ID and stays pending as needs_review."""
         result, _ = _result(target_kind="unresolved")
         unresolved_message = ValidationMessage(
             "warning",
@@ -2961,7 +2963,78 @@ class CornerBraceRepairPersistenceTests(unittest.TestCase):
         self.assertIsNone(
             next(value for value in replayed.corner_braces if value.id == "CB11").repair_provenance
         )
-        self.assertTrue(any(value.endswith("CornerBrace repair") for value in report.needs_review))
+        repaired_members = [
+            value for value in replayed.corner_braces if value.repair_provenance is not None
+        ]
+        self.assertEqual(len(repaired_members), 1)
+        self.assertNotEqual(repaired_members[0].id, "CB11")
+        # The committed member names its actual ID; the saved input keeps the
+        # original preferred ID while it is pending review.
+        self.assertEqual(
+            repaired_members[0].repair_provenance.preferred_display_id,
+            repaired_members[0].id,
+        )
+        self.assertEqual(overrides[0].corner_brace_repair.preferred_display_id, "CB11")
+        self.assertEqual(report.preserved, ())
+        self.assertEqual(report.disabled, ())
+        # The pending label names the saved input.
+        self.assertEqual(report.needs_review, ("CB11 CornerBrace repair",))
+
+    def test_unresolved_repair_replays_when_source_is_now_auto_recognized(self):
+        """Spec (2026-12-13): the unresolved-form stable subject proves the
+        same source after the core recognizes it; the manual input wins."""
+        result, _ = _result(target_kind="unresolved")
+        unresolved_message = ValidationMessage(
+            "warning",
+            "CORNER_BRACE_UNRESOLVED",
+            "CornerBrace source requires review.",
+            role="corner_brace",
+            source_handles=("T1",),
+        )
+        unresolved_result = replace(result, messages=(unresolved_message,))
+        target = next(
+            item
+            for item in build_review_items(
+                unresolved_result, build_problem_records(unresolved_result)
+            )
+            if item.status == "unresolved" and item.source_handles == ("T1",)
+        )
+        plan = plan_corner_brace_repair(
+            unresolved_result,
+            target,
+            base_revision=0,
+            review_items=_items(unresolved_result, target),
+        )
+        repaired, created_id = apply_corner_brace_repair(
+            unresolved_result,
+            target,
+            plan,
+            plan.candidates[0].id,
+            explicit_adoption=True,
+        )
+        adopted = next(value for value in repaired.corner_braces if value.id == created_id)
+        overrides = capture_manual_overrides(repaired)
+        self.assertEqual(
+            overrides[0].corner_brace_repair.subject_key.target_kind, "unresolved"
+        )
+
+        # The source is now recognized automatically, at a different line.
+        auto = _corner(created_id, (500.0, 3500.0), (1500.0, 2500.0), "T1")
+        replay_base = replace(result, corner_braces=(*result.corner_braces, auto))
+        connections, messages = build_corner_brace_connections(replay_base)
+        replay_base = replace(
+            replay_base, corner_brace_connections=connections, messages=messages
+        )
+        replayed, report = replay_manual_overrides(replay_base, overrides)
+        members = [value for value in replayed.corner_braces if value.source_handles == ("T1",)]
+        self.assertEqual(len(members), 1)
+        self.assertEqual(members[0].id, created_id)
+        self.assertIsNotNone(members[0].repair_provenance)
+        self.assertEqual(
+            (members[0].start, members[0].end), (adopted.start, adopted.end)
+        )
+        self.assertEqual(report.disabled, ())
+        self.assertEqual(report.preserved, (f"{created_id} CornerBrace repair",))
 
     def test_changed_content_recovery_never_geometry_rebinds_repair(self):
         result, target = _result()

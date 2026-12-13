@@ -86,7 +86,6 @@ from .recognition import (
     _candidate_from_group,
     _characterize_waler_candidate_envelope,
     _build_waler_span_context,
-    _corner_brace_candidates_from_group,
     _deduplicate_candidates,
     _engineering_line_candidates,
     _mline_center_path,
@@ -444,6 +443,27 @@ class DXFImporter:
         finalizer while that same operation is still alive. No Review state,
         confirmation or cache guard is manufactured for a direct caller.
         """
+        from .corner_brace_activation import _CornerBraceCanonicalFailure
+        try:
+            return self._run_standalone_operation(
+                layer_roles=layer_roles, elevation_context=elevation_context,
+                excluded_sources=excluded_sources, source_protection=source_protection, **inputs)
+        except _CornerBraceCanonicalFailure as failure:
+            # Public contract: a direct caller receives the importer's own
+            # DXFImportError, not the Workflow-internal canonical wrapper.
+            if isinstance(failure.__cause__, DXFImportError):
+                raise failure.__cause__
+            raise
+
+    def _run_standalone_operation(
+        self,
+        *,
+        layer_roles: Mapping[str, str] | None,
+        elevation_context: ElevationContext | None,
+        excluded_sources: Sequence[ExcludedSource | Mapping[str, Any]],
+        source_protection: SourceProtection | None,
+        **inputs: Any,
+    ) -> DXFImportResult:
         from .corner_brace_activation import _CornerBraceTemplateRetry
         context = elevation_context if elevation_context is not None else ElevationContext(fresh=True)
         source_roles = layer_roles if layer_roles is not None else {
@@ -493,6 +513,18 @@ class DXFImporter:
     ) -> DXFImportResult:
         """Convert normally; an optional private trace sink lives in this call."""
         from .corner_brace_replay_trace import _CornerBraceReplayOperation
+        if _corner_brace_routes is None:
+            if _corner_brace_trace_sink is not None or _corner_brace_scope_context is not None:
+                raise ValueError('CornerBrace scope/trace require the operation that owns them')
+            # Direct callers (import_dxf, CLI, tests) use the same unified
+            # CornerBrace core through the gated standalone adapter.
+            return self._convert_with_standalone_operation(
+                strut_layer=strut_layer, waler_layer=waler_layer, brace_layer=brace_layer,
+                layer_roles=layer_roles, endpoint_tolerance=endpoint_tolerance,
+                coordinate_system=coordinate_system, material_specs=material_specs,
+                excluded_sources=excluded_sources, elevation_context=elevation_context,
+                source_protection=source_protection, double_waler_state=double_waler_state,
+                progress=progress)
         if _corner_brace_trace_sink is not None and (
                 not isinstance(_corner_brace_trace_sink, _CornerBraceReplayOperation)
                 or not _corner_brace_trace_sink.active
@@ -1044,19 +1076,17 @@ class DXFImporter:
                         if _corner_brace_routes is not None and group.constituent_groups:
                             source_scope, _source_reasons = self._corner_brace_assembly_scope(
                                 group, _corner_brace_scope_context, elevation_context, tolerances)
-                        corner_candidates, corner_messages = (
-                            (_corner_brace_routes.candidates if _corner_brace_routes is not None
-                                else _corner_brace_candidates_from_group)(
-                                group,
-                                tolerances,
-                                external_occluding_lines=(
-                                    brace_occluding_lines
-                                ),
-                                **({'_legacy': _corner_brace_candidates_from_group,
-                                    '_block_source': self.document.entitydb.get(group.root_handle),
-                                    '_source_scope': source_scope}
-                                   if _corner_brace_routes is not None else {}),
-                            )
+                        if _corner_brace_routes is None:
+                            # Every formal entry owns a CornerBrace operation
+                            # (Workflow or the standalone adapter); there is no
+                            # old-recognizer fallback (F 6.1).
+                            raise AssertionError('CornerBrace recognition requires its operation')
+                        corner_candidates, corner_messages = _corner_brace_routes.candidates(
+                            group,
+                            tolerances,
+                            external_occluding_lines=brace_occluding_lines,
+                            _block_source=self.document.entitydb.get(group.root_handle),
+                            _source_scope=source_scope,
                         )
                         messages.extend(corner_messages)
                         if corner_candidates:

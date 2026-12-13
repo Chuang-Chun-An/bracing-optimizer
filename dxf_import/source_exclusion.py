@@ -1481,24 +1481,27 @@ def replay_manual_overrides(
                         continue
                     if key == provenance.subject_key:
                         targets.append(item)
+                if not targets and provenance.subject_key.target_kind == "unresolved":
+                    # The unified CornerBrace core may now recognize the exact
+                    # source this repair was made for. The saved manual input
+                    # still decides adoption: target that source's one formal
+                    # member (never a sibling or another source); the adopted
+                    # line must still reproduce exactly below.
+                    from .corner_brace_repair import _unresolved_subject_key
+                    targets = [
+                        item for item in items
+                        if item.role == "corner_brace" and item.status == "recognized"
+                        and _unresolved_subject_key(current, item, tolerances) == provenance.subject_key
+                    ]
                 if len(targets) != 1:
                     needs_review.append(label)
                     disposition(override, "requires_review", "repair_subject_not_unique")
                     continue
                 target = targets[0]
-                if (
-                    provenance.subject_key.target_kind == "unresolved"
-                    and provenance.preferred_display_id
-                    and any(
-                        corner.id == provenance.preferred_display_id
-                        and normalize_source_handles(corner.source_handles)
-                        != provenance.subject_key.source_handles
-                        for corner in current.corner_braces
-                    )
-                ):
-                    needs_review.append(label)
-                    disposition(override, "requires_review", "preferred_display_id_conflict")
-                    continue
+                # A preferred ID held by another source is never taken over;
+                # the repair receives a free ID and is flagged for review after
+                # its exact replay below (renumbered recognition must not drop
+                # the manual member).
                 plan = plan_corner_brace_repair(
                     current,
                     target,
@@ -1661,17 +1664,18 @@ def replay_manual_overrides(
                             for corner in replayed_current.corner_braces
                         ),
                     )
+                current = replayed_current
+                resolved_target = (mapped_body if provenance.selection_mode == "body_relationship_selection"
+                                   else matches[0].id)
                 if (
                     provenance.preferred_display_id
                     and repaired_id != provenance.preferred_display_id
                 ):
+                    # Exact replay committed under a different display ID; the
+                    # original input stays pending so the user is prompted.
                     needs_review.append(label)
-                    disposition(override, "requires_review", "preferred_display_id_changed")
-                    continue
-                current = replayed_current
-                resolved_target = (mapped_body if provenance.selection_mode == "body_relationship_selection"
-                                   else matches[0].id)
-                if current.elevation_context is not None and not any(
+                    disposition(override, "requires_review", "preferred_display_id_changed", resolved_target)
+                elif current.elevation_context is not None and not any(
                         connection.corner_brace_id == repaired_id for connection in current.corner_brace_connections):
                     needs_review.append(label)
                     disposition(override, "requires_review", "connection_requires_review", resolved_target)

@@ -70,6 +70,7 @@ from dxf_import.preview import (
 from dxf_import.recognition import (
     _Candidate,
     _refine_corner_brace_axis_intersections,
+    _refine_corner_brace_axis_intersections_legacy,
     rectangle_centerline,
 )
 from dxf_import.validation import (
@@ -1761,7 +1762,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
 
         self.assertEqual(len(result.corner_braces), 1)
         corner = result.corner_braces[0]
-        self.assertEqual(corner.recognition_method, "corner_brace_complete_tracks")
+        self.assertEqual(corner.recognition_method, "corner_brace_visible_body_length")
         self.assertAlmostEqual(corner.world_start[0], 125.0)
         self.assertAlmostEqual(corner.world_start[1], 0.0)
         self.assertAlmostEqual(corner.world_end[0], 1000.0)
@@ -1843,6 +1844,25 @@ class DXFInputRecognitionTests(unittest.TestCase):
         )
         return waler, strut
 
+    # F 6.1: the four tests below keep the retired legacy axis refinement as a
+    # test oracle (no production caller). The formal refinement only accepts
+    # unified-core candidates that carry structured Body evidence.
+    def test_formal_refinement_rejects_candidates_without_body_evidence(self):
+        waler, strut = self._corner_refinement_members(
+            ((0.0, 0.0), (1000.0, 0.0)),
+            ((500.0, 0.0), (500.0, 1000.0)),
+        )
+        corner = self._corner_refinement_candidate(
+            (200.0, 200.0),
+            (400.0, 400.0),
+            "parallel_edges_midline",
+        )
+        with self.assertRaisesRegex(AssertionError, "without structured Body evidence"):
+            _refine_corner_brace_axis_intersections(
+                {"waler": (waler,), "strut": (strut,), "corner_brace": (corner,)},
+                GeometryTolerances(),
+            )
+
     def test_corner_refinement_requires_reliable_axis_for_non_legacy_method(self):
         waler, strut = self._corner_refinement_members(
             ((0.0, 0.0), (1000.0, 0.0)),
@@ -1862,7 +1882,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
             corner.reference_point,
         )
 
-        messages = _refine_corner_brace_axis_intersections(
+        messages = _refine_corner_brace_axis_intersections_legacy(
             {"waler": (waler,), "strut": (strut,), "corner_brace": (corner,)},
             GeometryTolerances(),
         )
@@ -1901,7 +1921,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
             source_points=source_points,
         )
 
-        messages = _refine_corner_brace_axis_intersections(
+        messages = _refine_corner_brace_axis_intersections_legacy(
             {"waler": (waler,), "strut": (strut,), "corner_brace": (corner,)},
             GeometryTolerances(),
         )
@@ -1964,7 +1984,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
                     corner.reference_point,
                 )
 
-                messages = _refine_corner_brace_axis_intersections(
+                messages = _refine_corner_brace_axis_intersections_legacy(
                     {
                         "waler": (waler,),
                         "strut": (strut,),
@@ -2004,7 +2024,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
             ),
         )
 
-        messages = _refine_corner_brace_axis_intersections(
+        messages = _refine_corner_brace_axis_intersections_legacy(
             {"waler": (waler,), "strut": (strut,), "corner_brace": (corner,)},
             GeometryTolerances(),
         )

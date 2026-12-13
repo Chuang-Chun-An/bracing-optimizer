@@ -50,7 +50,6 @@ class WorkflowPhysicalOwnershipComparisonTests(unittest.TestCase):
         with ExitStack() as stack:
             stack.enter_context(patch.object(Operation, 'candidates', Operation._stage_source_candidates))
             for target in (
-                'dxf_import.importer._corner_brace_candidates_from_group',
                 'dxf_import.recognition._corner_brace_candidates_from_group',
                 'dxf_import.recognition.build_corner_brace_body_hypotheses',
                 'dxf_import.recognition.classify_corner_brace_end_plates',

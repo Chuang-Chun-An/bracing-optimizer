@@ -8,6 +8,8 @@ from ezdxf.addons.drawing.properties import RenderContext
 from ezdxf.math import Matrix44
 
 from dxf_import.importer import DXFImporter
+from dxf_import.corner_brace_activation import _CornerBraceRecognitionOperation
+from dxf_import.corner_brace_replay_trace import _CornerBraceReplayOperation
 from dxf_import.recognition import _GeometryGroup, _Primitive
 from dxf_import.review_workflow import DXFReviewWorkflow
 from dxf_import.elevation_context import ElevationContext
@@ -541,31 +543,61 @@ class ScopeEligibilityTests(unittest.TestCase):
                 self.assertEqual(2,len(decision.partitions))
                 self.assertIn("distinct_scope_partitions",decision.reasons)
 
-    def test_proved_unknown_and_protected_all_enter_the_same_legacy_recognizer(self):
+    def test_proved_unknown_and_protected_all_enter_the_same_unified_core(self):
         workflow,group,contexts=self.fixture()
         document=workflow.importer.document
         for layer in ("WALER","STRUT"):document.layers.add(layer)
         document.modelspace().add_line((0,-1000),(2000,-1000),dxfattribs={"layer":"WALER"})
         document.modelspace().add_line((500,0),(500,1000),dxfattribs={"layer":"STRUT"})
         roles={"WALER":"waler","STRUT":"strut","S-BEAM":"corner_brace"}
-        import dxf_import.importer as importer_module
-        original=importer_module._corner_brace_candidates_from_group
-        decisions=[];arguments=[]
-        def legacy(actual,*args,**kwargs):
-            decisions.append(actual.scope_evidence)
-            arguments.append((actual.key,tuple(tuple(p.points) for p in actual.primitives),tuple(sorted(actual.handles))))
-            return original(actual,*args,**kwargs)
-        payloads=[]
-        for context in (contexts,None,(replace(contexts[0],authority="protected"),)):
-            with patch.object(importer_module,"_corner_brace_candidates_from_group",side_effect=legacy):
-                result=workflow.importer.convert(layer_roles=roles,_corner_brace_scope_context=context)
-            payloads.append(result.to_debug_dict())
-        self.assertEqual([True,False,False],[d.proved for d in decisions])
-        self.assertEqual(arguments[0],arguments[1])
-        self.assertEqual(arguments[1],arguments[2])
-        self.assertEqual(payloads[0],payloads[1])
-        self.assertEqual(payloads[1],payloads[2])
-        self.assertNotIn("scope_evidence",str(payloads[0]))
+        import dxf_import.corner_brace_recognition as core
+        import dxf_import.recognition as recognition
+        results=[]; routes=[]
+        cases=(
+            (contexts, ()),
+            ((replace(contexts[0],authority="unknown"),),
+             ("CORNER_BRACE_SOURCE_AUTHORITY_UNRESOLVED",)),
+            ((replace(contexts[0],authority="protected",
+                      target_owners=("saved-body-owner",)),),
+             ("CORNER_BRACE_SOURCE_AUTHORITY_UNRESOLVED",)),
+        )
+        for context, expected_messages in cases:
+            with self.subTest(context=context), \
+                    _CornerBraceReplayOperation(
+                        source_fingerprint=workflow.importer.source_fingerprint) as owner, \
+                    _CornerBraceRecognitionOperation(owner,context) as operation, \
+                    patch.object(core,"_build_canonical_geometry",
+                                 wraps=core._build_canonical_geometry) as build, \
+                    patch.object(recognition,"_corner_brace_candidates_from_group",
+                                 side_effect=AssertionError("retired recognizer forbidden")) as retired:
+                result=workflow.importer.convert(
+                    layer_roles=roles,
+                    _corner_brace_scope_context=context,
+                    _corner_brace_trace_sink=owner,
+                    _corner_brace_routes=operation,
+                )
+                route,=operation.canonical
+                self.assertEqual("canonical",route.route)
+                self.assertEqual(1,route.canonical_calls)
+                self.assertGreaterEqual(build.call_count,1)
+                retired.assert_not_called()
+                self.assertEqual(expected_messages,tuple(
+                    message.code for message in result.messages
+                    if message.code=="CORNER_BRACE_SOURCE_AUTHORITY_UNRESOLVED"
+                ))
+                results.append(result)
+                routes.append(route)
+        reference=results[0]
+        for result in results[1:]:
+            self.assertEqual(reference.source_geometry,result.source_geometry)
+            self.assertEqual(reference.corner_brace_body_evidence,
+                             result.corner_brace_body_evidence)
+            self.assertEqual(reference.corner_braces,result.corner_braces)
+            self.assertEqual(reference.corner_brace_connections,
+                             result.corner_brace_connections)
+        self.assertEqual([True,False,False],[route.proof.original.proved
+            if hasattr(route.proof,"original") else route.proof.proved for route in routes])
+        self.assertNotIn("scope_evidence",str(reference.to_debug_dict()))
 
 
 if __name__ == "__main__":

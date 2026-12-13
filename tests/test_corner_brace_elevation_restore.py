@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 import dxf_import.corner_brace_elevation as elevation
 import dxf_import.corner_brace_recognition as core
+import dxf_import.recognition as recognition
 from dxf_import.corner_brace_activation import _CornerBraceRecognitionOperation
 from dxf_import.corner_brace_replay_trace import _CornerBraceReplayOperation
 from dxf_import.member_elevations import elevation_identity
@@ -82,7 +83,7 @@ class CornerBraceElevationRestoreTests(unittest.TestCase):
         for word in ('_saved_views', '_current_views', '_operation', 'SupportBundle', 'ReplayTrace', 'alias_registry'):
             self.assertNotIn(word, json.dumps(resumed.serialize_review_state()))
 
-    def test_restoration_uses_new_tokens_and_remains_protected_with_zero_core_calls(self):
+    def test_restoration_uses_new_tokens_and_the_unified_core(self):
         session = self.session(); tokens = []; routes = []
         before = self.payload(session)
         enter = _CornerBraceReplayOperation.__enter__; record = _CornerBraceRecognitionOperation.record
@@ -92,31 +93,41 @@ class CornerBraceElevationRestoreTests(unittest.TestCase):
             routes.append(route); return record(operation, route)
         with patch.object(_CornerBraceReplayOperation, '__enter__', entered), \
              patch.object(_CornerBraceRecognitionOperation, 'record', recorded), \
-             patch.object(core, '_build_canonical_geometry', side_effect=AssertionError('protected core forbidden')) as build:
+             patch.object(core, '_build_canonical_geometry', wraps=core._build_canonical_geometry) as build, \
+             patch.object(recognition, '_corner_brace_candidates_from_group',
+                          side_effect=AssertionError('retired recognizer forbidden')) as retired:
             self.exclude(session); self.restore(session)
-        self.assertEqual(0, build.call_count)
+        self.assertEqual(1, build.call_count)
+        retired.assert_not_called()
         self.assertEqual(2, len(tokens)); self.assertIsNot(tokens[0], tokens[1])
         self.assertTrue(routes)
+        excluded, *restored = routes
+        self.assertEqual('legacy', excluded.route)
+        self.assertIn('excluded_source_owner', excluded.reasons)
+        self.assertEqual(0, excluded.canonical_calls)
+        self.assertIs(excluded.operation, tokens[0])
+        self.assertTrue(restored)
         self.assertTrue(all(
-            r.route in {'legacy', 'legacy-admission'}
-            and r.context.authority == 'protected'
-            and r.canonical_calls == 0
-            for r in routes
+            route.route == 'canonical'
+            and route.context.authority == 'protected'
+            and route.canonical_calls == 1
+            and route.operation is tokens[1]
+            for route in restored
         ))
-        # Admission is published by current late activation, while protected
-        # roots retain their legacy route. Require the actual same-operation
-        # evidence instead of the retired eager branch's internal label.
+        # Admission is published from current same-operation unified evidence.
         completed = tuple(r for r in routes
             if r.operation is tokens[1] and r.computation is not None)
         self.assertTrue(completed)
         for route in completed:
-            self.assertEqual('legacy', route.route)
+            self.assertEqual('canonical', route.route)
             self.assertIs(route.deferred.operation, tokens[1])
             self.assertIs(route.deferred.context, route.context)
             self.assertEqual(route.root, route.deferred.root)
             self.assertTrue(route.admissions)
+            # Canonical deferred input keeps its Bodies in the complete
+            # geometry; every one has exactly one admission, in order.
             self.assertEqual(
-                tuple(body.signature for body in route.deferred.bodies),
+                tuple(body.signature for body in route.deferred.geometry.bodies),
                 tuple(admission.body_signature for admission in route.admissions),
             )
             self.assertTrue(all(a.group_key == route.root for a in route.admissions))
@@ -124,12 +135,26 @@ class CornerBraceElevationRestoreTests(unittest.TestCase):
                 {a.body_signature for a in route.admissions if a.admitted},
                 {body.signature for body in route.computation.bodies},
             )
-            self.assertEqual(
-                {a.body_signature for a in route.admissions if not a.admitted},
-                {c.corner_brace_body_evidence.signature for c in route.stopped_candidates
-                    if not c.corner_brace_admission_evidence.admitted},
+            rejected = tuple(a for a in route.admissions if not a.admitted)
+            stopped = tuple(c for c in route.stopped_candidates
+                if not c.corner_brace_admission_evidence.admitted)
+            self.assertEqual(len(rejected), len(stopped))
+            self.assertTrue(all(
+                candidate.corner_brace_body_evidence.signature
+                    == candidate.corner_brace_admission_evidence.body_signature
+                for candidate in stopped
+            ))
+            def admission_facts(admission):
+                facts = asdict(admission)
+                facts.pop('body_signature')
+                return facts
+            self.assertCountEqual(
+                tuple(admission_facts(admission) for admission in rejected),
+                tuple(admission_facts(candidate.corner_brace_admission_evidence)
+                      for candidate in stopped),
             )
         self.assertEqual(before, self.payload(session))
+        self.assertEqual((), session.world_result.source_elevation_bindings)
 
     def test_other_roles_and_their_complete_elevation_records_do_not_change(self):
         session = self.session()
@@ -140,7 +165,7 @@ class CornerBraceElevationRestoreTests(unittest.TestCase):
         self.assertEqual(members, {f: getattr(session.world_result, f) for f in fields})
         self.assertEqual(records, {k: v for k, v in session.member_elevations.records.items() if v.role != 'corner_brace'})
 
-    def rejected_catalogue(self, transform):
+    def rejected_catalogue(self, transform, *, expect_missing=True):
         session = self.session(); self.exclude(session)
         original = elevation._produce_corner_brace_elevation_bindings
         observed = []
@@ -158,9 +183,49 @@ class CornerBraceElevationRestoreTests(unittest.TestCase):
         zero, = tuple(r for r in after.values() if r.role == 'corner_brace' and r.value_mm == 0)
         self.assertEqual('requires_review', zero.status)
         self.assertNotEqual('來源已排除', zero.reason)
-        self.assertTrue(session.missing_elevations())
+        self.assertEqual(expect_missing, bool(session.missing_elevations()))
         self.assertTrue(observed)
+        self.assertTrue(all(bindings == () for bindings in observed))
+        self.assertEqual((), session.world_result.source_elevation_bindings)
         return session
+
+    def assert_bad_projection_is_ignored_like_no_trace(self, transform):
+        def restored(project):
+            session = self.session(); self.exclude(session)
+            original = elevation._produce_corner_brace_elevation_bindings
+            observed = []
+
+            def produce(current, records, **kwargs):
+                current, kwargs = project(current, kwargs)
+                result = original(current, records, **kwargs)
+                observed.append(result.source_elevation_bindings)
+                return result
+
+            with patch.object(elevation, '_produce_corner_brace_elevation_bindings', produce), \
+                 patch.object(recognition, '_corner_brace_candidates_from_group',
+                              side_effect=AssertionError('retired recognizer forbidden')) as retired:
+                self.restore(session)
+            retired.assert_not_called()
+            self.assertTrue(observed)
+            self.assertTrue(all(bindings == () for bindings in observed))
+            self.assertEqual((), session.world_result.source_elevation_bindings)
+            return session
+
+        no_trace = lambda current, kwargs: (current, {**kwargs, '_current_views': ()})
+        actual = restored(transform)
+        control = restored(no_trace)
+        self.assertEqual(self.payload(control), self.payload(actual))
+        self.assertEqual(control.member_elevations.records,
+                         actual.member_elevations.records)
+        for name in ('corner_braces', 'corner_brace_body_evidence',
+                     'corner_brace_connections', 'messages'):
+            self.assertEqual(getattr(control.world_result, name),
+                             getattr(actual.world_result, name), name)
+        zero, = tuple(record for record in actual.member_elevations.records.values()
+                      if record.role == 'corner_brace' and record.value_mm == 0)
+        self.assertEqual('active', zero.status)
+        self.assertEqual((), actual.missing_elevations())
+        return actual
 
     def test_missing_current_catalogue_preserves_zero_record_for_review(self):
         self.rejected_catalogue(lambda current, kwargs: (replace(current,
@@ -171,13 +236,17 @@ class CornerBraceElevationRestoreTests(unittest.TestCase):
             row, = tuple(p for p in current.source_member_catalogue if p[0] == 'corner_brace')
             return replace(current, source_member_catalogue=(*current.source_member_catalogue,
                 (row[0], replace(row[1], id='second-source-alternative')))), kwargs
-        self.rejected_catalogue(duplicate)
+        session = self.rejected_catalogue(duplicate, expect_missing=False)
+        zero, = tuple(record for record in session.member_elevations.records.values()
+                      if record.role == 'corner_brace' and record.value_mm == 0)
+        self.assertEqual('requires_review', zero.status)
 
     def test_missing_operation_mapping_does_not_restore_by_name(self):
-        self.rejected_catalogue(lambda current, kwargs: (current, {**kwargs, '_current_views': ()}))
+        self.assert_bad_projection_is_ignored_like_no_trace(
+            lambda current, kwargs: (current, {**kwargs, '_current_views': ()}))
 
     def test_cross_operation_token_is_rejected(self):
-        self.rejected_catalogue(lambda current, kwargs: (current, {**kwargs,
+        self.assert_bad_projection_is_ignored_like_no_trace(lambda current, kwargs: (current, {**kwargs,
             '_operation': _CornerBraceReplayOperation(source_fingerprint=current.source_fingerprint)}))
 
     def test_atomic_coverage_gap_is_rejected(self):
@@ -185,25 +254,25 @@ class CornerBraceElevationRestoreTests(unittest.TestCase):
             view, = kwargs['_current_views']
             first = replace(view.intervals[0], atoms=())
             return current, {**kwargs, '_current_views': (replace(view, intervals=(first, *view.intervals[1:])),)}
-        self.rejected_catalogue(broken)
+        self.assert_bad_projection_is_ignored_like_no_trace(broken)
 
     def test_wrong_root_trace_is_rejected(self):
         def broken(current, kwargs):
             view, = kwargs['_current_views']
             return current, {**kwargs, '_current_views': (replace(view, root_key='corner_brace:OTHER'),)}
-        self.rejected_catalogue(broken)
+        self.assert_bad_projection_is_ignored_like_no_trace(broken)
 
     def test_unknown_authority_is_not_upgraded_by_restore(self):
         def broken(current, kwargs):
             view, = kwargs['_current_views']
             return current, {**kwargs, '_current_views': (replace(view, context=replace(view.context, authority='unknown')),)}
-        self.rejected_catalogue(broken)
+        self.assert_bad_projection_is_ignored_like_no_trace(broken)
 
     def test_excluded_activity_trace_cannot_revive_a_source(self):
         def broken(current, kwargs):
             view, = kwargs['_current_views']
             return current, {**kwargs, '_current_views': (replace(view, context=replace(view.context, activity='excluded')),)}
-        self.rejected_catalogue(broken)
+        self.assert_bad_projection_is_ignored_like_no_trace(broken)
 
     def test_different_role_does_not_claim_corner_catalogue_owner(self):
         self.rejected_catalogue(lambda current, kwargs: (replace(current, source_member_catalogue=tuple(

@@ -88,7 +88,7 @@ class StandaloneInputTests(unittest.TestCase):
         importer = workflow.importer
         with importer._corner_brace_standalone_operation(roles) as routes, \
              patch.object(routes, 'candidates', routes._stage_source_candidates), \
-             patch('dxf_import.importer._corner_brace_candidates_from_group',
+             patch('dxf_import.recognition._corner_brace_candidates_from_group',
                    side_effect=AssertionError('old recognizer forbidden')) as legacy:
             result = importer.convert(layer_roles=roles, _corner_brace_scope_context=routes.contexts,
                                        _corner_brace_trace_sink=routes.owner, _corner_brace_routes=routes)

@@ -385,6 +385,38 @@ def repair_subject_key(
     )
 
 
+def _unresolved_subject_key(
+    result: DXFImportResult,
+    item: ReviewItem,
+    tolerances: GeometryTolerances | None = None,
+) -> CornerBraceRepairSubjectKey | None:
+    """The unresolved-form key of a now-recognized CornerBrace source.
+
+    A repair saved for an unresolved source keeps its exact source-geometry
+    identity. When the unified core later recognizes that same source, this
+    key proves the identity (fingerprint, handles and exact source segments);
+    it never matches a sibling, another source or changed geometry.
+    """
+
+    tolerances = tolerances or GeometryTolerances()
+    if item.role != "corner_brace" or item.status != "recognized":
+        return None
+    handles = normalize_source_handles(item.source_handles)
+    if not handles:
+        return None
+    segment_keys = sorted(
+        _line_key(segment, tolerances)
+        for source in _exact_source_geometry(result, handles)
+        for segment in _source_segments(source, tolerances)
+    )
+    return CornerBraceRepairSubjectKey(
+        source_fingerprint=result.source_fingerprint,
+        source_handles=handles,
+        target_kind="unresolved",
+        base_geometry_key=_canonical_json_hash({"segments": segment_keys}),
+    )
+
+
 def repair_subject_signature(
     result: DXFImportResult,
     item: ReviewItem,
@@ -561,7 +593,8 @@ def _resolve_saved_corner_brace_template(
             or current.source_fingerprint != subject.source_fingerprint
             or subject.role != "corner_brace" or not subject.source_handles
             or type(_current_views) is not tuple
-            or repair_subject_key(current, item, tolerances) != subject):
+            or subject not in {repair_subject_key(current, item, tolerances),
+                               _unresolved_subject_key(current, item, tolerances)}):
         return None
     root = canonical_source_identity("corner_brace", subject.source_handles)
     views = tuple(v for v in _current_views if getattr(v, "root_key", None) == root)

@@ -3,6 +3,8 @@ from dataclasses import replace
 import unittest
 
 from dxf_import.importer import DXFImporter
+import dxf_import.recognition as recognition
+from unittest.mock import patch
 from tests.test_corner_brace_body_selection_activation import _activated
 from tests.test_corner_brace_body_ranking import Y1A_FINITE_SUPPORTS, Y1A_MEMBERS
 
@@ -58,20 +60,28 @@ class CanonicalSourceModelTests(unittest.TestCase):
             operation.record(route)
             self.assertTrue(operation.independent_source_models(candidates, handle))
 
-    def test_actual_protected_deferred_route_without_bundle_is_not_unit_authority(self):
-        with _activated(Y1A_FINITE_SUPPORTS,
+    def test_actual_protected_deferred_route_uses_core_without_adoption_authority(self):
+        with patch.object(recognition, '_corner_brace_candidates_from_group',
+                          side_effect=AssertionError('retired recognizer forbidden')) as retired, \
+             _activated(Y1A_FINITE_SUPPORTS,
                 waler_lines=(Y1A_MEMBERS[0],), strut_lines=(Y1A_MEMBERS[1],),
                 context_changes={'authority': 'protected', 'target_owners': ('saved-body-owner',)}) as (
                     operation, roles, _messages, group):
             route = operation._roots[group.key]
-            self.assertEqual('legacy', route.route)
+            self.assertEqual('canonical', route.route)
+            self.assertEqual('protected', route.context.authority)
+            self.assertEqual(('saved-body-owner',), route.context.target_owners)
+            self.assertEqual(1, route.canonical_calls)
             self.assertIsNotNone(route.computation)
-            self.assertIsNone(route.bundle)
-            self.assertIsNone(route.deferred.input_bundle)
+            self.assertIsNotNone(route.bundle)
+            self.assertIs(route.bundle, route.deferred.input_bundle)
+            self.assertTrue(route.unit_plan.proved)
+            self.assertTrue(route.body_ranking.ready)
             self.assertGreaterEqual(len(roles['corner_brace']), 2)
             self.assertFalse(operation.independent_source_models(
                 roles['corner_brace'], next(iter(group.handles))))
             self.assertIs(route, operation._roots[group.key])
+            retired.assert_not_called()
 
     def test_current_scope_owner_units_and_ownership_cannot_be_bypassed(self):
         with self.activation() as (operation, roles, _messages, group):

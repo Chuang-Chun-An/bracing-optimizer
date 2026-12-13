@@ -37,7 +37,7 @@ class Y05DoubleWalerAcceptanceTests(unittest.TestCase):
         self.assertAlmostEqual(first.double_waler.outer_faces[1][0][1], second.double_waler.outer_faces[0][0][1], places=5)
         self.assertEqual(source_file_fingerprint(Y05_THIRD_FLOOR_DXF_PATH), self.before)
 
-    def test_only_near_child_is_connected_partner_has_own_face_and_other_corners_remain_unresolved(self):
+    def test_only_near_child_is_connected_partner_has_own_face_and_unified_corners_have_real_hosts(self):
         near, partner = self.children
         self.assertEqual((near.engineering_line_authority, partner.engineering_line_authority), ("automatic", "paired_face"))
         self.assertAlmostEqual(near.world_start[1], 7972., places=5)
@@ -47,8 +47,24 @@ class Y05DoubleWalerAcceptanceTests(unittest.TestCase):
         self.assertFalse(any(partner.id in (member.from_waler, member.to_waler)
                              for member in (*self.result.struts, *self.result.braces)))
         self.assertFalse(any(connection.waler_id == partner.id for connection in self.result.corner_brace_connections))
-        self.assertTrue(any(message.code.startswith("CORNER_BRACE_") and "UNRESOLVED" in message.code
-                            for message in self.result.messages))
+        corner_ids = {member.id for member in self.result.corner_braces}
+        connections = self.result.corner_brace_connections
+        self.assertEqual(76, len(corner_ids))
+        self.assertEqual(corner_ids, {connection.corner_brace_id for connection in connections})
+        self.assertTrue(all(member.relationship_assessment.hard_valid for member in self.result.corner_braces))
+        waler_ids = {member.id for member in self.result.walers}
+        strut_ids = {member.id for member in self.result.struts}
+        self.assertTrue(all(connection.waler_id in waler_ids and connection.strut_id in strut_ids
+                            for connection in connections))
+        formerly_body_unresolved = {
+            "15A5", "178D", "181D", "18AD", "18AE", "18AF", "18B0", "18B1",
+            "1941", "19D1", "19D2", "19D3", "19D4", "19D5", "19D6", "19D7",
+        }
+        self.assertTrue(formerly_body_unresolved.issubset({
+            handle for member in self.result.corner_braces for handle in member.source_handles
+        }))
+        self.assertFalse(any(message.code.startswith("CORNER_BRACE_") and "UNRESOLVED" in message.code
+                             for message in self.result.messages))
 
 
 if __name__ == "__main__":

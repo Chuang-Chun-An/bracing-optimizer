@@ -219,17 +219,43 @@ class CanonicalCandidateIsolationTests(unittest.TestCase):
         importer = DXFImporter('fixture.dxf')
         importer._document = document
         importer._source_fingerprint = 'F' * 64
-        guards = ('dxf_import.recognition._corner_brace_finite_core_from_group',
-            'dxf_import.corner_brace_recognition._build_canonical_geometry',
-            'dxf_import.corner_brace_recognition._canonical_finite_ownership')
+        from dxf_import.corner_brace_activation import _CornerBraceRecognitionOperation
+        observer_event = _CornerBraceConsolidationEvent(
+            ('corner_brace:observer',), 'S-BEAM', ('OBSERVER',), ('BODY',),
+            'canonical_candidate_consolidation_observation', 'observer_only', False)
+        deduplicate = _CornerBraceRecognitionOperation.deduplicate
+        observed = []
+
+        def with_observer_event(operation, *args, **kwargs):
+            kept, messages = deduplicate(operation, *args, **kwargs)
+            events = kwargs.get('_events')
+            if events is not None:
+                events.append(observer_event)
+                observed.append(observer_event)
+            return kept, messages
+
+        guards = ('dxf_import.recognition._corner_brace_candidates_from_group',
+            'dxf_import.corner_brace_recognition.build_corner_brace_body_hypotheses',
+            'dxf_import.corner_brace_recognition._terminal_plates')
         from contextlib import ExitStack
         with ExitStack() as stack:
-            spies = [stack.enter_context(patch(name, side_effect=AssertionError('formal canonical call'))) for name in guards]
+            spies = [stack.enter_context(patch(name,
+                side_effect=AssertionError('retired corner-brace recognizer called'))) for name in guards]
+            stack.enter_context(patch.object(_CornerBraceRecognitionOperation,
+                'deduplicate', new=with_observer_event))
             mapping = {'S-BEAM': 'corner_brace', 'W': 'waler', 'S': 'strut'}
             first = importer.convert(layer_roles=mapping)
             with patch.object(_CornerBraceConsolidationEvent, 'detail', return_value='observer-only'):
                 second = importer.convert(layer_roles=mapping)
-        self.assertTrue(any(d.status == 'candidate_consolidation' for d in first.entity_debug))
+        first_observations = tuple(d for d in first.entity_debug
+            if d.status == 'candidate_consolidation')
+        second_observations = tuple(d for d in second.entity_debug
+            if d.status == 'candidate_consolidation')
+        self.assertGreater(len(observed), 0)
+        self.assertEqual(len(first_observations), len(second_observations))
+        self.assertGreater(len(first_observations), 0)
+        self.assertTrue(all(d.detail != 'observer-only' for d in first_observations))
+        self.assertTrue(all(d.detail == 'observer-only' for d in second_observations))
         for field in ('corner_braces', 'corner_brace_body_evidence', 'corner_brace_relationship_assessments',
                       'source_geometry', 'messages'):
             self.assertEqual(getattr(first, field), getattr(second, field))

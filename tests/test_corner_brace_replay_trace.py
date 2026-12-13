@@ -158,40 +158,51 @@ class ReplayTraceProjectionTests(unittest.TestCase):
 
 
 class ReplayTraceHandoffTests(unittest.TestCase):
-    def test_importer_no_sink_and_sink_are_exact_equal_and_never_call_core(self):
+    def test_direct_and_owned_operation_convert_are_exact_equal_without_old_recognizer(self):
+        # F 6.1: the direct entry uses the standalone adapter and the same core;
+        # an explicitly owned operation must give the identical result.
+        from dxf_import.corner_brace_activation import _CornerBraceRecognitionOperation
         workflow, root, roles = importer_fixture()
         importer = workflow.importer
         context = workflow._corner_brace_scope_context(roles, ElevationContext(fresh=True), (), ())
-        before = importer.convert(layer_roles=roles, _corner_brace_scope_context=context)
-        with _CornerBraceReplayOperation(source_fingerprint="F" * 64) as operation, patch(
-                "dxf_import.recognition._corner_brace_finite_core_from_group", side_effect=AssertionError("canonical called")) as core:
-            after = importer.convert(layer_roles=roles, _corner_brace_scope_context=context, _corner_brace_trace_sink=operation)
-            view, = operation.snapshot()
-            self.assertTrue(_corner_brace_replay_trace_valid(view, operation=operation), view.issues)
-            self.assertTrue(after.corner_brace_body_evidence)
-            sources = {source.id: source for source in view.sources}
-            for body in after.corner_brace_body_evidence:
-                for fragment in body.fragments:
-                    self.assertEqual(fragment.line, sources[fragment.id].line)
-            self.assertEqual(before, after)
-            self.assertEqual(before.to_debug_dict(), after.to_debug_dict())
-            self.assertEqual(json.dumps(before.to_debug_dict(), sort_keys=True),
-                             json.dumps(after.to_debug_dict(), sort_keys=True))
-            def source_bits(result):
-                return tuple(struct.pack(">d", value) for source in result.source_geometry
-                             for point in source.points for value in point)
-            self.assertEqual(source_bits(before), source_bits(after))
-            self.assertEqual(0, core.call_count)
-            self.assertFalse(any("trace" in f.name or "bundle" in f.name or "token" in f.name for f in fields(after)))
+        with patch("dxf_import.recognition._corner_brace_candidates_from_group",
+                   side_effect=AssertionError("old recognizer")) as legacy:
+            before = importer.convert(layer_roles=roles)
+            with _CornerBraceReplayOperation(source_fingerprint="F" * 64) as operation:
+                with _CornerBraceRecognitionOperation(operation, context) as routes:
+                    after = importer.convert(layer_roles=roles, _corner_brace_scope_context=routes.contexts,
+                                             _corner_brace_trace_sink=operation, _corner_brace_routes=routes)
+                view, = operation.snapshot()
+                self.assertTrue(_corner_brace_replay_trace_valid(view, operation=operation), view.issues)
+        self.assertTrue(after.corner_brace_body_evidence)
+        # Unified-core fragments use core ids; each must still be exactly one
+        # traced source line of the same handle (no new or moved geometry).
+        traced = {(source.id.partition(":")[0], source.line) for source in view.sources}
+        for body in after.corner_brace_body_evidence:
+            for fragment in body.fragments:
+                self.assertIn((fragment.source_handle, fragment.line), traced)
+        self.assertEqual(before, after)
+        self.assertEqual(before.to_debug_dict(), after.to_debug_dict())
+        self.assertEqual(json.dumps(before.to_debug_dict(), sort_keys=True),
+                         json.dumps(after.to_debug_dict(), sort_keys=True))
+        def source_bits(result):
+            return tuple(struct.pack(">d", value) for source in result.source_geometry
+                         for point in source.points for value in point)
+        self.assertEqual(source_bits(before), source_bits(after))
+        self.assertEqual(0, legacy.call_count)
+        self.assertFalse(any("trace" in f.name or "bundle" in f.name or "token" in f.name for f in fields(after)))
 
     def test_excluded_source_is_observed_before_filtering_but_not_revived(self):
         workflow, root, roles = importer_fixture()
         handle = root.dxf.handle
         excluded = ExcludedSource("corner_brace", (handle,))
         context = workflow._corner_brace_scope_context(roles, ElevationContext(fresh=True), (excluded,), ())
-        with _CornerBraceReplayOperation(source_fingerprint="F" * 64) as operation:
+        from dxf_import.corner_brace_activation import _CornerBraceRecognitionOperation
+        with _CornerBraceReplayOperation(source_fingerprint="F" * 64) as operation, \
+                _CornerBraceRecognitionOperation(operation, context) as routes:
             result = workflow.importer.convert(layer_roles=roles, excluded_sources=(excluded,),
-                _corner_brace_scope_context=context, _corner_brace_trace_sink=operation)
+                _corner_brace_scope_context=routes.contexts, _corner_brace_trace_sink=operation,
+                _corner_brace_routes=routes)
             view, = operation.snapshot()
             self.assertEqual("excluded", view.context.activity)
             self.assertEqual("protected", view.context.authority)
@@ -203,10 +214,15 @@ class ReplayTraceHandoffTests(unittest.TestCase):
     def test_importer_exception_discards_collected_trace_and_reraises(self):
         workflow, _, roles = importer_fixture()
         contexts = workflow._corner_brace_scope_context(roles, ElevationContext(fresh=True), (), ())
+        from dxf_import.corner_brace_activation import _CornerBraceRecognitionOperation
         with _CornerBraceReplayOperation(source_fingerprint="F" * 64) as operation:
-            with patch("dxf_import.importer._corner_brace_candidates_from_group", side_effect=RuntimeError("injected failure")):
+            # F 6.1: inject into the unified core; the old recognizer is unreachable.
+            with patch("dxf_import.corner_brace_recognition._build_canonical_geometry",
+                       side_effect=RuntimeError("injected failure")):
                 with self.assertRaisesRegex(RuntimeError, "injected failure"):
-                    workflow.importer.convert(layer_roles=roles, _corner_brace_scope_context=contexts, _corner_brace_trace_sink=operation)
+                    with _CornerBraceRecognitionOperation(operation, contexts) as routes:
+                        workflow.importer.convert(layer_roles=roles, _corner_brace_scope_context=routes.contexts,
+                                                  _corner_brace_trace_sink=operation, _corner_brace_routes=routes)
             self.assertFalse(operation.active)
             self.assertEqual([], operation._views)
             with self.assertRaises(RuntimeError):
@@ -250,7 +266,7 @@ class ReplayTraceHandoffTests(unittest.TestCase):
         self.assertFalse(owners[0].active)
         self.assertEqual([], owners[0]._views)
 
-    def test_real_manual_and_pending_staged_calls_receive_protected_trace_without_canonical_calls(self):
+    def test_real_manual_and_pending_staged_calls_receive_protected_trace_without_old_recognizer(self):
         for kind in ("manual", "pending"):
             with self.subTest(kind=kind):
                 workflow, root, roles = importer_fixture()
@@ -273,10 +289,12 @@ class ReplayTraceHandoffTests(unittest.TestCase):
                     return views
                 with ExitStack() as stack:
                     stack.enter_context(patch.object(_CornerBraceReplayOperation, "snapshot", snapshot))
-                    spies = [stack.enter_context(patch(path, side_effect=AssertionError("canonical called")))
-                             for path in ("dxf_import.recognition._corner_brace_finite_core_from_group",
-                                          "dxf_import.corner_brace_recognition._build_canonical_geometry",
-                                          "dxf_import.corner_brace_recognition._canonical_finite_ownership")]
+                    # F 6.1 / D1: protected sources compute geometry with the unified
+                    # core; adoption stays protected. The old recognizer never runs.
+                    spies = [stack.enter_context(patch(path, side_effect=AssertionError("old recognizer")))
+                             for path in ("dxf_import.recognition._corner_brace_candidates_from_group",
+                                          "dxf_import.recognition.build_corner_brace_body_hypotheses",
+                                          "dxf_import.corner_brace_recognition._terminal_plates")]
                     workflow._recognize_staged((), (override,), layer_roles=roles, elevation_state=state)
                     self.assertEqual([0, 0, 0], [spy.call_count for spy in spies])
                 view, valid = observed[0]

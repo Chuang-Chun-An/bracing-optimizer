@@ -3546,15 +3546,9 @@ def _refine_corner_brace_axis_intersections(
     )
     messages: list[ValidationMessage] = []
     if legacy:
-        legacy_roles: dict[str, Sequence[_Candidate]] = dict(candidates_by_role)
-        legacy_roles["corner_brace"] = legacy
-        messages.extend(
-            _refine_corner_brace_axis_intersections_legacy(
-                legacy_roles,
-                tolerances,
-            )
-        )
-        legacy = tuple(legacy_roles.get("corner_brace", ()))
+        # Every formal CornerBrace candidate comes from the unified core with
+        # structured Body evidence; the legacy axis refinement is retired (F 6.1).
+        raise AssertionError("CornerBrace candidate without structured Body evidence")
     if not structured:
         candidates_by_role["corner_brace"] = list(legacy)
         return messages
