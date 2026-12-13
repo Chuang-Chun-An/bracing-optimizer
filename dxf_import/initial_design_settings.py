@@ -18,7 +18,9 @@ from .member_elevations import ROLE_COLLECTIONS, elevation_identity, member_grou
 from .source_exclusion import canonical_source_identity
 
 
-INITIAL_DESIGN_POLICY = ('dxf_initial_design', 2, 0, 100)
+# Runtime cache policy: version 3 = two usage groups handed over before the
+# first pair projection; older cached Worlds are rebuilt, settings kept.
+INITIAL_DESIGN_POLICY = ('dxf_initial_design', 3, 0, 100)
 SECONDARY_WALER_ELEVATION_MM = 100
 
 

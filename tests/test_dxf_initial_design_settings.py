@@ -630,6 +630,9 @@ class InitialDesignLifecycleTests(unittest.TestCase):
         self.assertIs(resumed.world_result, cached)
         self.assertIsNone(self.open(state, replace(cached, waler_contact_geometry_policy=())).world_result)
         self.assertIsNone(self.open(state, replace(cached, initial_design_geometry_policy=())).world_result)
+        # A World cached under the previous runtime policy is a miss (B4).
+        self.assertIsNone(self.open(state, replace(cached, initial_design_geometry_policy=(
+            'dxf_initial_design', 2, 0, 100))).world_result)
 
     def test_failure_at_each_private_stage_keeps_all_live_truth(self):
         world = self.session.world_result
@@ -639,9 +642,11 @@ class InitialDesignLifecycleTests(unittest.TestCase):
         self.session.importer.document.modelspace().add_line((3000,350),(3000,5000),dxfattribs={'layer':'NEW'})
         before = copy.deepcopy(self.session.serialize_review_state())
         roles = {**self.roles, 'NEW':'strut'}
-        # Initial membership no longer runs support zoning (B1); the planning
-        # stages that remain on the real handover path are injected here.
+        # Initial membership no longer runs support zoning (B1). Inject at the
+        # real handover: settings creation, and the first pair projection that
+        # runs after the private prepared copy already holds new settings.
         for target in ('dxf_import.initial_design_settings.initialize_design_settings',
+                       'dxf_import.waler_pair_lifecycle.project_waler_lifecycle',
                        'dxf_import.member_design_projection.review_design_materials'):
             with self.subTest(target=target), patch(target, side_effect=ValueError('injected stage failure')):
                 with self.assertRaisesRegex(ValueError, 'injected stage failure'):
@@ -841,6 +846,27 @@ class InitialDesignLifecycleTests(unittest.TestCase):
         after = self.session.serialize_review_state()
         for key in ('support_design_settings', 'center_elevations'):
             self.assertEqual(after.get(key), before.get(key))
+
+    def test_handed_over_settings_do_not_trigger_another_growth_rebuild(self):
+        """B4: values already handed over are not re-added as new subjects."""
+        session = self.open()
+        seed = DXFReviewWorkflow._seed_initial_design_settings
+        rebuild = DXFReviewWorkflow._rebuild_derived_state
+        events = []
+        def observed_seed(workflow, world):
+            changed = seed(workflow, world)
+            events.append(('seed', changed))
+            return changed
+        def observed_rebuild(workflow, *args, **kwargs):
+            events.append(('rebuild', None))
+            return rebuild(workflow, *args, **kwargs)
+        with patch.object(DXFReviewWorkflow, '_seed_initial_design_settings', observed_seed), \
+                patch.object(DXFReviewWorkflow, '_rebuild_derived_state', observed_rebuild):
+            session.recognize(self.roles)
+        self.assertEqual(events[0], ('seed', True))
+        self.assertFalse([e for e in events[1:] if e == ('seed', True)])
+        self.assertEqual(events.count(('rebuild', None)), 1)
+        self.assertFalse(session.missing_elevations())
 
     def test_later_independent_source_keeps_existing_zone_isolated(self):
         before = self.session.support_design_state.settings
