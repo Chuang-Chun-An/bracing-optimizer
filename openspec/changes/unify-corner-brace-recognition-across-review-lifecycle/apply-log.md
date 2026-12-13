@@ -173,3 +173,9 @@ fresh 確認時無法確認的項目（Y05_1 22、Y29_1 36、Y05_3 26）為 Wale
 ## 2026-12-13 F 6.2 完成：route 斷言最終清查
 
 route 斷言只剩 canonical／unresolved 與 Importer 排除 owner 的 legacy 紀錄；舊 recognizer 函式在測試中只作 guard 或單元 oracle。metadata 故障具名缺項／abort／live 保護由既有測試覆蓋（見 tasks 6.2）。驗收群組 74 模組平行全過；順帶修正本案 3.5 新增測試違反 module boundary（package root import），`test_dxf_module_boundaries` 由既存失敗轉為通過。無刪測試或降低 assertion。
+
+## 2026-12-14 F 6.3／6.4 完成
+
+**6.3。** 最終完整回歸 311 模組 4599 tests 與 HEAD 基線比對，只多使用者決定另開的 4 項；平行負載下的 GUI 計時／鍵盤失敗單獨執行皆通過。效能以 fresh-process 交錯 3 輪量測（`stage-f63-performance/report.md`）：正式角撐 Y05_1 65→74、Y29_1 74→75 為產品入口改走統一核心的預期結果；calls 相同的素材中位數仍慢 15–23%，原因未查，列為後續 profiling，不在本案宣稱或處理。
+
+**6.4。** 長期文件（Architecture／Workflow／Domain §4.9）改述單一統一核心、身分與保護規則；數值與 Solver 政策未動。main spec `dxf-corner-brace-normalization-scope-proof` 的 Purpose 敘述留作 sync 時交接。

@@ -260,7 +260,7 @@ legacy／v1 DXF 匯入的新 Strut 的 Zoning 留白。v2 新來源提供可編�
 
 CornerBrace 完整辨識路徑的本體寬度由已選定兩條 physical rail tracks 量測。具完整 scope proof
 的 canonical branch 使用下述 selected-only common frame 與 unique finite-length weighting；
-legacy fallback 保留原 fragments 與 supporting-line 正交間距規則。正式 rail separation
+無法證明完整有限來源支持的 root 以具名原因 unresolved 阻擋，不再退回舊 fragments 規則。正式 rail separation
 仍必須位於 `(250.0, 600.0] mm`；恰好 `250.0 mm` 或更小，以及大於 `600.0 mm` 均不合格。
 端板長度、兩端板平均值或有限 rail 端點距離不能代替本體寬度；平行 supporting lines
 相距 `300 mm` 時，有限 overhang 不會把寬度放大。
@@ -366,7 +366,7 @@ connection extension 是兩個獨立規則。舊雙側 coverage、逐 gap occlud
 選中者後續失敗也不改試次名。通過同一組 admission relationship、既有 terminal、
 ownership、高程與 authority gates 才建立 formal CornerBrace；只有正式 connection
 及後段重驗也成立，成功單位的落選／停止事實才投影為非阻擋調查證據。
-完整路徑與 fallback 的全部 Body／false admission 真值保留，模板保留當次實際 Body／admission。
+完整路徑的全部 Body／false admission 真值保留，模板保留當次實際 Body／admission。
 缺證來源仍用原選擇與 unresolved 語意；
 零／多 relationship 不參與排名，本流程不建立 relationship-selection winner。
 

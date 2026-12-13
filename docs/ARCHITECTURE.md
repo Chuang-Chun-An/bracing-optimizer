@@ -243,10 +243,13 @@ Recognition core 不依賴 Dialog、Preview 或 Review Workflow。
 ### CornerBrace scope-gated evidence 與 Review ownership
 
 `review_workflow.py` 擁有 authority／elevation context、一次 operation 的 handoff token
-與 staged transaction；`importer.py` 消費既有 scope decisions，僅 proved active auto-only
-root 進 canonical，protected／pending／excluded／unknown／不完整者維持原 legacy
-geometry 與 authority route。具有 structured provisional Body 的 canonical 與 legacy route
-共用同一個 admission policy；這不會把 protected／pending／excluded 提升為 auto-only。
+與 staged transaction；`importer.py` 消費既有 scope decisions。每個 root 都經同一統一核心：
+有限來源支持可證明者走 canonical，保留原 authority（protected 不因此提升為 auto-only，
+採用仍受 authority／admission gates 限制）；無法證明者以具名原因 unresolved
+（`CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED`）；authority 證據不完整時保留 Body 並加
+`CORNER_BRACE_SOURCE_AUTHORITY_UNRESOLVED` 阻擋。舊 recognizer、protected rescue 與 legacy
+refinement 不在正式 call graph，只作測試 oracle；排除來源由 Importer exclusion owner 記錄，
+不經辨識。無 Workflow routes 的 direct `convert()` 由 Importer-owned standalone operation 執行同一核心。
 `corner_brace_visible_support.py`／`corner_brace_recognition.py`、recognition adapter
 與 private `corner_brace_tolerant_support.py` adapter 由同 scope 的 exact finite support
 或已證明的直接近似完整覆蓋代表，產生 immutable geometry、finite terminal／ownership、

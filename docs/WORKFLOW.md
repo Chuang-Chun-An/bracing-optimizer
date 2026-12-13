@@ -698,8 +698,8 @@ HATCH candidate 保留完整中心軸、實際寬度及兩條縱向外表面，�
 #### CornerBrace 自動辨識與端板歸屬
 
 CornerBrace 在當次 proved active auto-only root 建立 canonical exact visible finite support，
-完整路徑列舉 RailTracks／body hypotheses；合格圖塊另可使用下述本體模板，其他 root 維持
-原 fragments 的 legacy 流程。各路徑各自
+完整路徑列舉 RailTracks／body hypotheses；合格圖塊另可使用下述本體模板；無法證明完整
+有限來源支持的 root 以具名原因 unresolved，不退回舊 fragments 流程。各路徑各自
 以有限計算支持建立來源圖，完整保留 raw provenance，對全部本體及各端部檢查完整封閉端板外框。一般閉合輪廓不直接是
 端板；必須在本體同一端與兩條 selected rails 直接相接，兩 rail 各有真正原始板外
 延伸，且外框不涵蓋本體中段／整體。閉合與幾何等價只容許 `<= 1e-6 mm` 數值精度，
@@ -771,16 +771,19 @@ STEP4 提供明確觸發的 CornerBrace repair，處理 BIM 遮擋後只剩局�
 
 `reference_template`在same-fingerprint replay重新定位selected、primary與manual-secondary references時，以`(reference_class, CornerBraceRepairSubjectKey)`要求目前eligible evidence恰好一筆且整組一對一對齊；recognition產生的`CB*`顯示ID只供呈現、diagnostic與audit，不是工程identity。零筆、多筆、duplicate saved key或class不符一律安全拒絕，不用舊顯示ID、距離、順序或first match補值。成功後candidate與新provenance使用目前references，再重驗template局部尺寸、geometry、唯一connection、eligibility、target Waler／Strut canonical source identities與candidate validation。Legacy adopted-line replay共用同一reference matcher，但仍使用保存的world line，不重新ranking或改選template。
 
-CornerBrace confirmation key仍是role與normalized source handles；signature只對CornerBrace排除top-level member ID、nested repair-reference member ID、preferred display ID及其audit digest等純display metadata，source、geometry、repair／relationship evidence、warnings與problems仍必須影響signature。其他role的confirmation語意不變。Preferred repaired CornerBrace ID繼續作staged replay的命名衝突guard：ID被不同source占用或重播結果不同時不commit並列`needs_review`，不得靜默改名或轉移repair。上述行為不新增Review state或Project schema；changed-content compatible recovery邊界維持不變。
+CornerBrace confirmation key仍是role與normalized source handles；signature只對CornerBrace排除top-level member ID、nested repair-reference member ID、preferred display ID及其audit digest等純display metadata，source、geometry、repair／relationship evidence、warnings與problems仍必須影響signature。其他role的confirmation語意不變。Preferred repaired CornerBrace ID繼續作staged replay的命名衝突guard：不得改套或轉移占用該ID的構件；重新辨識使編號位移時，若其餘重播條件成立且adopted line逐位元重現，repair以不衝突的新ID commit，原input維持pending並列`needs_review`（`preferred_display_id_changed`），不得靜默接受新ID。保存的unresolved修補來源若已由統一核心自動辨識，以unresolved形式穩定主體證明同一來源後人工優先重播。上述行為不新增Review state或Project schema；changed-content compatible recovery邊界維持不變。
 
 #### CornerBrace visible-support 分流與人工 evidence lifecycle
 
 Workflow 擁有當次 authority context 與 staged transaction；Importer 只消費已證明的 scope。
-完整 proved、active、auto-only 且 finite input 可完整追溯的整 root 才走 canonical；protected、
-pending、excluded、unknown、proof 缺失／矛盾／非唯一或正常 unsupported input 整 root legacy。
+每個 root 都經統一核心：finite input 可完整追溯者走 canonical，保留原 authority；proof
+缺失／矛盾／非唯一或 unsupported input 以具名原因 unresolved，authority 不明者保留 Body
+並加 blocking `CORNER_BRACE_SOURCE_AUTHORITY_UNRESOLVED`。沒有 legacy 退路。
 同 layer、兩個 None、幾何重合或歷史67/82 snapshot 都不能替代 proof；無完整 Workflow
-context 的直接 Importer caller 維持 legacy。原 fragments／body evidence 與人工 authority
+context 的直接 Importer caller 由 Importer-owned standalone operation 走同一核心。body evidence 與人工 authority
 不因 trace-only evidence 可取得而升權，excluded source 不因仍有重疊 geometry 被復活。
+保存的角撐高程紀錄若目前無任何 subject（例如高程清除後無唯一 Body），保留原紀錄並列入
+缺高程複查，不視為兩構件身分碰撞而中止 Resume。
 
 Body-selection 的 legacy target 只在同 root／scope／authority、body role、exact selected
 finite supports、完整 raw／atomic／leaf provenance 與明確 Waler／Strut target 都唯一一對一
