@@ -1690,10 +1690,15 @@ class DXFReviewWorkflow:
             # A failed classification edit must not discard committed truth.
             raise
         if self._uses_member_design() and getattr(self, '_initial_design_values', ()):
-            from .initial_design_settings import initialize_design_settings, INITIAL_DESIGN_POLICY
+            from .initial_design_settings import (
+                INITIAL_DESIGN_POLICY, initialization_plan, initialize_design_settings,
+            )
             eligible = frozenset(key for key, _ in self._initial_design_values)
-            settings = initialize_design_settings(staged, self.support_design_state.settings, eligible,
+            before_initial = self.support_design_state.settings
+            settings = initialize_design_settings(staged, before_initial, eligible,
                 reserved_form_ids=self.reserved_form_ids, reserved_zone_names=self.reserved_zone_names)
+            # Private to this unpublished initialization; never saved.
+            initial_zones, initial_forms = initialization_plan(before_initial, settings)
             self.support_design_state = ReviewDesignState(settings)
             staged = replace(staged, initial_design_geometry_policy=INITIAL_DESIGN_POLICY)
         if self._uses_member_design():
@@ -1722,10 +1727,15 @@ class DXFReviewWorkflow:
             for _ in range(bound):
                 seed_view = replace(self.world_result, elevation_context=replace(
                     self.world_result.elevation_context, initial_source_values=self._initial_design_values))
-                settings = initialize_design_settings(seed_view, self.support_design_state.settings, eligible,
-                    reserved_form_ids=self.reserved_form_ids, reserved_zone_names=self.reserved_zone_names)
-                if settings == self.support_design_state.settings:
+                current = self.support_design_state.settings
+                settings = initialize_design_settings(seed_view, current, eligible,
+                    reserved_form_ids=self.reserved_form_ids, reserved_zone_names=self.reserved_zone_names,
+                    initial_zones=initial_zones, initial_forms=initial_forms)
+                if settings == current:
                     break
+                grown_zones, grown_forms = initialization_plan(current, settings)
+                initial_zones = {**grown_zones, **initial_zones}
+                initial_forms = {**grown_forms, **initial_forms}
                 self.support_design_state = ReviewDesignState(settings)
                 self._rebuild_derived_state()
             else:

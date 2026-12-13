@@ -53,6 +53,22 @@ def _allocate(prefix: str, occupied: set[str], *, casefold: bool = False) -> str
     return value
 
 
+def initialization_plan(before: MemberDesignSettings,
+                        after: MemberDesignSettings) -> tuple[dict[int, str], dict[str, str]]:
+    """Zones (by elevation) and forms (by role) created by one initialization.
+
+    The mapping is private to one unpublished initialization: it lets late
+    reliable subjects of the same new source set join their start zone and
+    form.  It is never saved and never matches other zones by name/height.
+    """
+    old_zones = {zone.id for zone in before.zones}
+    old_forms = {form.id for form in before.forms}
+    zones = {zone.elevation_mm: zone.id for zone in after.zones
+             if zone.id not in old_zones and zone.elevation_mm is not None}
+    forms = {form.role: form.id for form in after.forms if form.id not in old_forms}
+    return zones, forms
+
+
 def initialize_design_settings(
     result,
     settings: MemberDesignSettings,
@@ -60,6 +76,8 @@ def initialize_design_settings(
     *,
     reserved_form_ids: frozenset[str] = frozenset(),
     reserved_zone_names: frozenset[str] = frozenset(),
+    initial_zones: Mapping[int, str] | None = None,
+    initial_forms: Mapping[str, str] | None = None,
 ) -> MemberDesignSettings:
     """Assign only new reliable subjects; existing assignments never change.
 
@@ -109,8 +127,13 @@ def initialize_design_settings(
         return settings
     forms = list(settings.forms)
     form_ids = set(reserved_form_ids) | {form.id for form in forms}
+    reusable_forms = {form.id: form.role for form in forms}
     default_forms = {}
     for role in sorted({role for role, _, _ in members}):
+        reused = (initial_forms or {}).get(role)
+        if reused is not None and reusable_forms.get(reused) == role:
+            default_forms[role] = reused
+            continue
         identifier = _allocate({'waler': 'W-T', 'strut': 'S-T', 'brace': 'B-T',
                                 'corner_brace': 'C-T', 'beam': 'BM-T'}[role], form_ids)
         forms.append(MemberForm(identifier, role, ''))
@@ -129,7 +152,19 @@ def initialize_design_settings(
         if value is None:
             continue  # Protection/recovery is never repaired by initialization.
         buckets.setdefault(value, []).append((role, key))
+    zone_index = {zone.id: index for index, zone in enumerate(zones)}
     for elevation, entries in sorted(buckets.items()):
+        reused = (initial_zones or {}).get(elevation)
+        if reused in zone_index and zones[zone_index[reused]].elevation_mm == elevation:
+            # Same unpublished initialization: join its start zone; existing
+            # membership and occupied slots are never reassigned.
+            zone = zones[zone_index[reused]]
+            slots = {role: zone.form_ids[role] for role in zone.form_ids}
+            for role, _ in entries:
+                slots[role] = slots[role] or default_forms[role]
+            zones[zone_index[reused]] = replace(zone, form_ids=ZoneForms(**slots))
+            assignments.extend(MemberAssignment(role, key, reused) for role, key in entries)
+            continue
         zone_id = _allocate('DZ', zone_ids)
         prefix = '第二層圍令分區' if elevation == SECONDARY_WALER_ELEVATION_MM else '一般構件分區'
         name = _allocate(prefix, zone_names, casefold=True)
