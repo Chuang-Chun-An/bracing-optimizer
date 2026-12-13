@@ -179,3 +179,11 @@ route 斷言只剩 canonical／unresolved 與 Importer 排除 owner 的 legacy �
 **6.3。** 最終完整回歸 311 模組 4599 tests 與 HEAD 基線比對，只多使用者決定另開的 4 項；平行負載下的 GUI 計時／鍵盤失敗單獨執行皆通過。效能以 fresh-process 交錯 3 輪量測（`stage-f63-performance/report.md`）：正式角撐 Y05_1 65→74、Y29_1 74→75 為產品入口改走統一核心的預期結果；calls 相同的素材中位數仍慢 15–23%，原因未查，列為後續 profiling，不在本案宣稱或處理。
 
 **6.4。** 長期文件（Architecture／Workflow／Domain §4.9）改述單一統一核心、身分與保護規則；數值與 Solver 政策未動。main spec `dxf-corner-brace-normalization-scope-proof` 的 Purpose 敘述留作 sync 時交接。
+
+## 2026-12-14 F 6.5／6.6 完成、Stop Gate C 通過
+
+**6.5。** `verification.md` 對七份 delta spec 逐 Requirement 列實作與測試；一致性檢查發現 repair delta S14 Scenario 以顯示編號及 `W13` 描述（`W13` 與 HEAD 前測試 `W11` 原已不一致），改以修補來源 handle／source identity 描述。部分 Scenario 標題沿用歷史 legacy 名稱但內文已禁止舊算法，保留以利追溯。
+
+**6.6。** `handover-y05.md` 交還 Y05 效能案：版本 commit、四素材 SHA-256、A0（原 Y1A 完整測試於產品入口通過）、A0b 未退化、A0d 已接受差異在產品入口未擴大、W3 public fixture 通過；舊版前測不可混用，Y05 案須於同版本重建五次基線。未修改該案檔案。
+
+**Gate C。** 通過。本案未 sync／archive，待使用者決定。

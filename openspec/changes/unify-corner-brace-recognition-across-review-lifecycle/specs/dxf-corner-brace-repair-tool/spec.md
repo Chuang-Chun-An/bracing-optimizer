@@ -78,10 +78,10 @@ CornerBrace review confirmation 的 persisted key SHALL 以 role、normalized so
 - **AND** 因顯示編號改變者 SHALL標示`needs_review`提示，MUST NOT遺失人工正式構件
 
 #### Scenario: S14 target實體與顯示編號基準
-- **WHEN** Y05 saved Review state排除Strut `S14`／`strut:D1A`並重播CB66～CB70
-- **THEN** target Waler SHALL維持CB66=`W5`／`waler:B29`、CB67=`W6`／`waler:B34`、CB68～CB70=`W13`／`waler:1647`
-- **AND** target Strut SHALL維持CB66=`S5`／`strut:B05`、CB67=`S5`／`strut:B05`，且CB68～CB70分別由`S21`→`S20`／`strut:D74`、`S20`→`S19`／`strut:D4B`、`S19`→`S18`／`strut:D34`
-- **AND** 系統 MUST NOT因CB68～CB70的Strut顯示編號位移拒絕repair或改接另一source identity
+- **WHEN** Y05 saved Review state排除Strut `S14`／`strut:D1A`並重播保存的CB66～CB70（修補來源 handle 依序 `11B4`、`11E9`、`113E`、`1125`、`10FB`；統一核心下顯示編號會重排，以來源 handle 為準）
+- **THEN** target Waler SHALL維持`11B4`=`W5`／`waler:B29`、`11E9`=`W6`／`waler:B34`、`113E`／`1125`／`10FB`=`waler:1647`（目前顯示`W11`；單一LINE來源`C72`／`CA2`為來源錯誤不再取得W編號，顯示編號只供呈現）
+- **AND** target Strut SHALL維持`11B4`／`11E9`=`S5`／`strut:B05`，且`113E`、`1125`、`10FB`分別由`S21`→`S20`／`strut:D74`、`S20`→`S19`／`strut:D4B`、`S19`→`S18`／`strut:D34`
+- **AND** 系統 MUST NOT因Strut或角撐顯示編號位移拒絕repair或改接另一source identity；template reference SHALL指向目前擁有同一reference來源的構件
 
 #### Scenario: Stable reference 無匹配
 - **WHEN** 一筆保存的 selected template 或 secondary reference 在目前 eligible references 中沒有 stable identity match
