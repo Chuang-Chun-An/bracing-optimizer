@@ -782,6 +782,66 @@ class InitialDesignLifecycleTests(unittest.TestCase):
         self.assertEqual(zero.form_ids['strut'], next(f.id for f in settings.forms if f.role == 'strut'))
         self.assertEqual(session.elevation('strut', session.world_result.struts[0].id).value_mm, 0)
 
+    def test_ordinary_settings_precede_first_pair_projection(self):
+        """B2: the first settings-dependent pair projection already resolves
+        every new source height through ordinary settings, never a 0 fallback."""
+        from dxf_import import waler_pair_lifecycle as lifecycle
+        from dxf_import.member_elevations import ROLE_COLLECTIONS
+        from dxf_import.pair_settings_transaction import settings_review_inputs
+        from dxf_import.waler_pair_engineering import project_pair_design
+        original = lifecycle.project_waler_lifecycle
+        entries = []
+        def observed(workflow, world, **kwargs):
+            review = settings_review_inputs(workflow)
+            if kwargs.get('elevations') is not None:
+                review['center_elevations'] = kwargs['elevations'].to_data()
+            projected = project_pair_design(world, review)
+            entries.append(dict(
+                assignments=len(workflow.support_design_state.settings.assignments),
+                values={(role, m.id): projected.elevation_context.reading(role, m).value_mm
+                        for role, collection in ROLE_COLLECTIONS.items() if role != 'beam'
+                        for m in getattr(projected, collection)}))
+            return original(workflow, world, **kwargs)
+        session = self.open()
+        with patch.object(lifecycle, 'project_waler_lifecycle', observed):
+            session.recognize(self.roles)
+        self.assertTrue(entries)
+        first = entries[0]
+        self.assertEqual(first['assignments'], len(session.support_design_state.settings.assignments))
+        self.assertEqual(len(first['values']), 5)
+        self.assertNotIn(None, first['values'].values())
+        self.assertEqual(sorted(first['values'].values()), [0, 0, 0, 100, 100])
+        self.assertFalse(session.missing_elevations())
+        self.assertFalse(hasattr(session, '_initial_design_plan'))
+        self.assertFalse(hasattr(session, '_initial_design_values'))
+        self.assertFalse(session.world_result.elevation_context.initial_source_values)
+
+    def test_missing_ordinary_value_is_never_filled_with_zero(self):
+        """A source outside this initialization stays missing; no 0 fallback."""
+        session = self.open()
+        original = DXFReviewWorkflow._new_source_values
+        with patch.object(DXFReviewWorkflow, '_new_source_values',
+                          lambda workflow, roles: tuple(v for v in original(workflow, roles)
+                                                        if not v[0].startswith('strut:'))):
+            session.recognize(self.roles)
+        strut = session.world_result.struts[0]
+        self.assertIsNone(session.elevation('strut', strut.id).value_mm)
+        self.assertIn('strut', {role for role, *_ in session.missing_elevations()})
+        self.assertFalse(any(a.role == 'strut' for a in session.support_design_state.settings.assignments))
+
+    def test_other_staged_callers_do_not_change_live_settings(self):
+        before = copy.deepcopy(self.session.serialize_review_state())
+        settings = self.session.support_design_state.settings
+        self.session.importer.document.layers.new('NEW')
+        self.session.importer.document.modelspace().add_line((3000,350),(3000,5000),dxfattribs={'layer':'NEW'})
+        staged, _ = self.session.recognize_staged(self.session.excluded_sources, (),
+                                                  layer_roles={**self.roles, 'NEW': 'strut'})
+        self.assertEqual(len(staged.struts), 2)
+        self.assertIs(self.session.support_design_state.settings, settings)
+        after = self.session.serialize_review_state()
+        for key in ('support_design_settings', 'center_elevations'):
+            self.assertEqual(after.get(key), before.get(key))
+
     def test_later_independent_source_keeps_existing_zone_isolated(self):
         before = self.session.support_design_state.settings
         self.session.importer.document.layers.new('NEW')

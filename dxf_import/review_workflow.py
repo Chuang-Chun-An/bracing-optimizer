@@ -1548,11 +1548,36 @@ class DXFReviewWorkflow:
             column_decisions=tuple(self.column_association_decisions.values()),
             double_support_decisions=self.double_support_decisions,
         )
+        if self._uses_member_design() and getattr(self, '_initial_design_values', ()):
+            # New sources hand their explicit 0/100 mm values to ordinary
+            # settings before the first settings-dependent pair projection,
+            # which clears those temporary values (D2).
+            self._seed_initial_design_settings(staged)
         from .waler_pair_lifecycle import project_waler_lifecycle
         staged = project_waler_lifecycle(self, staged, elevations=state)
         staged = routes.finalize_result_body_dispositions(staged)
         staged = replace(staged, _corner_brace_review_guard=self._corner_brace_cache_guard(staged, _state=state))
         return staged, replay_report
+
+    def _seed_initial_design_settings(self, world: DXFImportResult) -> bool:
+        """Grow ordinary settings for this unpublished initialization only.
+
+        The zone/form plan lives on the private prepared copy, is reused by
+        later bounded growth of the same new source set and is never saved.
+        """
+        from .initial_design_settings import initialization_plan, initialize_design_settings
+        eligible = frozenset(key for key, _ in self._initial_design_values)
+        before = self.support_design_state.settings
+        zones, forms = getattr(self, '_initial_design_plan', ({}, {}))
+        settings = initialize_design_settings(world, before, eligible,
+            reserved_form_ids=self.reserved_form_ids, reserved_zone_names=self.reserved_zone_names,
+            initial_zones=zones, initial_forms=forms)
+        if settings == before:
+            return False
+        grown_zones, grown_forms = initialization_plan(before, settings)
+        self._initial_design_plan = ({**grown_zones, **zones}, {**grown_forms, **forms})
+        self.support_design_state = ReviewDesignState(settings)
+        return True
 
     def recognize_staged(
         self,
@@ -1654,6 +1679,7 @@ class DXFReviewWorkflow:
             raise DXFImportError('DXF 來源身分碰撞，辨識與初始設定未提交。')
         prepared._initial_design_seen_sources |= frozenset(key for key, _ in prepared._initial_design_values)
         del prepared._initial_design_values
+        prepared.__dict__.pop('_initial_design_plan', None)
         if self.revision != revision or self.importer.source_fingerprint != fingerprint:
             raise DXFImportError('DXF Review 已變更，初始化未提交。')
         self.__dict__.update(prepared.__dict__)
@@ -1690,17 +1716,7 @@ class DXFReviewWorkflow:
             # A failed classification edit must not discard committed truth.
             raise
         if self._uses_member_design() and getattr(self, '_initial_design_values', ()):
-            from .initial_design_settings import (
-                INITIAL_DESIGN_POLICY, initialization_plan, initialize_design_settings,
-            )
-            eligible = frozenset(key for key, _ in self._initial_design_values)
-            before_initial = self.support_design_state.settings
-            settings = initialize_design_settings(staged, before_initial, eligible,
-                reserved_form_ids=self.reserved_form_ids, reserved_zone_names=self.reserved_zone_names)
-            # Private to this unpublished initialization; never saved.
-            initial_zones, initial_forms = initialization_plan(before_initial, settings)
-            self.support_design_state = ReviewDesignState(settings)
-            staged = replace(staged, initial_design_geometry_policy=INITIAL_DESIGN_POLICY)
+            self._seed_initial_design_settings(staged)
         if self._uses_member_design():
             from .initial_design_settings import INITIAL_DESIGN_POLICY
             staged = replace(staged, initial_design_geometry_policy=INITIAL_DESIGN_POLICY)
@@ -1720,23 +1736,14 @@ class DXFReviewWorkflow:
             # Derived recognition may expose additional auxiliary subjects.
             # Grow only ordinary settings, with a finite monotone bound; never
             # publish a bootstrap context or rerun membership on old subjects.
-            from .initial_design_settings import initialize_design_settings
             eligible = frozenset(key for key, _ in self._initial_design_values)
             bound = len(eligible) + sum(len(getattr(self.world_result, collection))
                 for collection in ('walers', 'struts', 'braces', 'corner_braces', 'beams')) + 1
             for _ in range(bound):
                 seed_view = replace(self.world_result, elevation_context=replace(
                     self.world_result.elevation_context, initial_source_values=self._initial_design_values))
-                current = self.support_design_state.settings
-                settings = initialize_design_settings(seed_view, current, eligible,
-                    reserved_form_ids=self.reserved_form_ids, reserved_zone_names=self.reserved_zone_names,
-                    initial_zones=initial_zones, initial_forms=initial_forms)
-                if settings == current:
+                if not self._seed_initial_design_settings(seed_view):
                     break
-                grown_zones, grown_forms = initialization_plan(current, settings)
-                initial_zones = {**grown_zones, **initial_zones}
-                initial_forms = {**grown_forms, **initial_forms}
-                self.support_design_state = ReviewDesignState(settings)
                 self._rebuild_derived_state()
             else:
                 raise DXFImportError('DXF 初始設定未收斂，未提交辨識結果。')
