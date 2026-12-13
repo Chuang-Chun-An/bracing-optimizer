@@ -20,3 +20,7 @@
 ## 原位置：2. B：固定兩組及連續高程交接
 
 2026-12-08 A0b 驗證後：新增單一 `review_design_key` 查詢，沿用當次已證明的 bindings；原分區／型式／assignment 不改，Y1A 52 支角撐的高程、待選及交接恢復。85 focused、14 GUI、44 確認／Stage E tests 通過；另一次恢復／activation／confirmation 組合 76 tests 通過。原 Y1A 完整測試仍在 line 97 確認斷言失敗：已核對的代表案例，首次 canonical 端板有限支持只有一端，protected legacy 有兩端，不能視為純識別碼／排序差異。A0b 完成、A0 未完成，總進度 2／21；依 Apply 規則停於 A，B–E 未開始。下一步需先釐清端板工程投影差異，不直接複製舊確認、改 protected authority、刪端板簽章欄位或降低原測試斷言。完整證據見 [本次紀錄 A0b](../../../tmp/y05_init_apply_20261208/report.md)。
+
+## 2026-12-14 恢復：A0、A0d 於產品入口核對
+
+角撐案 Stop Gate C 通過並交回同版本證據（`unify-corner-brace-recognition-across-review-lifecycle/handover-y05.md`）。A0 唯一剩餘阻擋（protected→legacy 重建改 Body identity）已由角撐案 6.1 移除：原 Y1A 完整初始化測試產品入口通過，fresh／磁碟 Resume 皆 52／52 可匯入。A0d 以原 `acceptance.py` 產品入口重跑 Y05 第三層三階段（`tmp/beam_elevation_reassembly_20261209/product-20261214/`），正式內容全 exact，唯一差異為使用者已接受的六則 Waler error／兩列 Review，計數與 staged 相同。進度 5/23；下一項 A1。

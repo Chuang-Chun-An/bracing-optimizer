@@ -14,17 +14,17 @@
 
 歷次 Apply checkpoint 原文已移至 [apply-log.md](apply-log.md)；本節只記目前狀態。
 
-- **進度**：3/23（A0b、A0c、A2 完成）。B–E 未開始。
-- **暫停中**：依 design D6.1，等 `unify-corner-brace-recognition-across-review-lifecycle` 完成 D／E／F 並交回同版本證據，再核對 A0、A0d，之後建立 A1 五次正常基線。
+- **進度**：5/23（A0、A0b、A0c、A0d、A2 完成）。B–E 未開始。
+- **已恢復（2026-12-14）**：角撐案 Stop Gate C 通過並交回同版本證據（[handover-y05.md](../unify-corner-brace-recognition-across-review-lifecycle/handover-y05.md)）；A0、A0d 已於產品入口核對。下一項 A1 五次正常基線。
 - **A0 線索**：角撐案紀錄顯示原 Y1A 完整保存恢復／確認測試已重跑通過（其 apply-log D6 與 3.1 checkpoint），但須在角撐正式接線後的同版本重驗，現在不勾選。
 - **A0d（2026-12-11 更新）**：`D8E／DA9`、`106A／1085` 六筆 Waler error／兩列 Review 恢復差異，使用者 2026-12-11 決定接受為已知差異、不改程式（逐線 error 與 blocking 一致，只少整組彙總；重現須補零或保存失敗分組，見角撐案 apply-log「Y05 第三層 Waler 恢復差異定位」）。1.0d 比對時此差異不算新回歸。角撐案同時確認傳統高程 W8／W9、10 支 Strut 關聯與 4 則 `BEAM_NOT_ASSOCIATED` 對應本案 A0c 兩組 Beam，由本案 1.0c／1.0d 處理。
 
 ## 1. A：固定基線及依賴清單
 
-- [ ] 1.0 A0 修復已核准的 Y1A 前置阻擋：`independent_source_models` 接受一般 canonical 流程目前可信的 unit／winner／Body 映射，不強制走模板 collection。同步測合法同來源雙角撐、同單位重複、偽造 Body、來源／scope／owner 過期及真正歧義；保留模板原檢查。驗收：原 Y1A 完整初始化測試及最近來源／activation tests 通過，52 支角撐／52 筆正式連接保留，不改 DXF／golden 或工程規則。（既有 G3；design 前置修正）
+- [x] 1.0 A0 修復已核准的 Y1A 前置阻擋：`independent_source_models` 接受一般 canonical 流程目前可信的 unit／winner／Body 映射，不強制走模板 collection。同步測合法同來源雙角撐、同單位重複、偽造 Body、來源／scope／owner 過期及真正歧義；保留模板原檢查。驗收：原 Y1A 完整初始化測試及最近來源／activation tests 通過，52 支角撐／52 筆正式連接保留，不改 DXF／golden 或工程規則。（既有 G3；design 前置修正；證據 2026-12-14：2026-12-08 已接上一般 canonical 可信單位映射，唯一剩餘阻擋為 protected→legacy 重建改變 Body identity；角撐案 6.1（`ae0cd2cb`）移除該路徑後，原 `test_y1a_has_four_walers_fifteen_struts_and_one_normal_support_zone` 於產品入口通過；Y1A fresh 與磁碟 Resume 皆 52 支角撐／52 筆連接、可匯入；`test_corner_brace_source_models`、`exact_source_models`、`body_selection_activation`、`independent_template_activation` 於角撐案最終回歸通過）
 - [x] 1.0b A0b 接上已核准的恢復身分／普通設定交接：只消費當次 producer 的一對一 CornerBrace bindings，讓高程、待選／顯示及交接查回原 assignment，不改分區或正式幾何。測缺當次證據、多解、角色錯誤、人工清空／requires_review、序列化、非角撐不變與確認仍按完整工程狀態失效。驗收：同來源恢復設定保持，無新 schema／saved cache 或 authority；原 Y1A 完整確認斷言若因真實端板投影差異仍失敗，A0 不算通過，停止回報。（design A0b）
 - [x] 1.0c A0c 修正 Beam 逐筆合併的來源／高程證據承接，範圍限 `recognition.py`／`elevation_context.py` 及必要既有來源綁定接線。先重現三／四來源中間 key 問題，再補有效 0／非零高程與拒絕反例：來源缺少／改變／綁定缺失或衝突、不同 owner／高程、不可用／排除、幾何不符、人工清空／requires_review；亦測取消、過期、失敗不污染 live。驗收：完整可靠組讀回原設定，部分候選不取得獨立設定；原 axis／path 與來源門檻、其他角色及交易保持，不新增 schema／永久 alias 或第二套算法，最近來源高程及 module boundary tests 通過。（design A0c；Beam 還原 Requirement）
-- [ ] 1.0d A0d 在 A0c focused tests 通過後，以同版本同來源設定重跑 Y05 第三層 fresh／記憶體 Resume／磁碟 Resume，保存 manifests 及完整 World／Review／Review-state／settings／confirmation／completion 比較。驗收：兩組三／四來源 Beam 維持原完整身分與設定；逐項核對 W8／W9、contact reviews、角撐／Body／正式關係及 Project 交接效果，不只比數量、不取消 pair gate 或複製舊 grant。六筆診斷／兩列 Review 差異由角撐案 5.5 單一修正（2026-12-10 決定為恢復一致性 bug），本項引用相同版本證據與阻擋；其 F 正式接線後須有產品入口重驗，不以私有 staged 結果代替。仍有差異先回報，不自動擴修；這不是五次正常效能驗收，也不代表其他 Gate 已完成。（design A0c／D6／D6.1；Beam 還原 Requirement）
+- [x] 1.0d A0d 在 A0c focused tests 通過後，以同版本同來源設定重跑 Y05 第三層 fresh／記憶體 Resume／磁碟 Resume，保存 manifests 及完整 World／Review／Review-state／settings／confirmation／completion 比較。驗收：兩組三／四來源 Beam 維持原完整身分與設定；逐項核對 W8／W9、contact reviews、角撐／Body／正式關係及 Project 交接效果，不只比數量、不取消 pair gate 或複製舊 grant。六筆診斷／兩列 Review 差異由角撐案 5.5 單一修正（2026-12-10 決定為恢復一致性 bug），本項引用相同版本證據與阻擋；其 F 正式接線後須有產品入口重驗，不以私有 staged 結果代替。仍有差異先回報，不自動擴修；這不是五次正常效能驗收，也不代表其他 Gate 已完成。（design A0c／D6／D6.1；Beam 還原 Requirement；證據 2026-12-14 產品入口：`tmp/beam_elevation_reassembly_20261209/product-20261214/report.md`，三階段 62 Beam／76 角撐／76 連接／264 Body，兩組三／四來源 Beam 完整，W8／W9 formal／paired_face，正式集合／設定／高程／確認／pair engineering exact；唯一差異為使用者 2026-12-11 接受的六則 Waler error／兩列 Review，與 2026-12-09 staged 計數相同，無新增訊息）
 - [ ] 1.1 A1 在獨立 tmp 證據目錄保存當時 source／code hashes、環境、Y05 mapping、完整 World／Review／Review-state／completion／confirmation 及正常完整前測；先跑最近初始設定與 pair 測試並記錄既存失敗。驗收：有可重現 manifest、輸出及結果，不覆寫 DXF、golden 或 saved corpus。（D6）
 - [x] 1.2 A2 在當時版本追蹤 lifecycle／prepare、普通設定及本體 finalization 階段，核對 169 筆設定往返、成功／落選處置與 W8／W9 撤權原因；逐個 signature／require_current caller 列實際讀取欄位、寫入者、失效條件、owner／階段及可重用證據。驗收：完整依賴清單涵蓋 unknown target／root-only／伙伴、可變 alias、外層 baseline 與 prepared integrity；觀察計時與正常樣本分開。未能證明完整性的檢查保留原路徑。（D2–D4）
 
