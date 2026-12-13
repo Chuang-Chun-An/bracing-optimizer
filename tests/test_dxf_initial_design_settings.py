@@ -790,7 +790,7 @@ class InitialDesignLifecycleTests(unittest.TestCase):
     def test_ordinary_settings_precede_first_pair_projection(self):
         """B2: the first settings-dependent pair projection already resolves
         every new source height through ordinary settings, never a 0 fallback."""
-        from dxf_import import waler_pair_lifecycle as lifecycle
+        import dxf_import.waler_pair_lifecycle as lifecycle
         from dxf_import.member_elevations import ROLE_COLLECTIONS
         from dxf_import.pair_settings_transaction import settings_review_inputs
         from dxf_import.waler_pair_engineering import project_pair_design

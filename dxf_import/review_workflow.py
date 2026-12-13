@@ -316,6 +316,22 @@ class ReviewCompletionStatus:
     missing_elevations: tuple[tuple[str, str, str], ...] = ()
 
 
+def _body_disposition_inputs(result: DXFImportResult) -> tuple:
+    """Exactly the facts the Body disposition finalizer reads."""
+    def body(member):
+        evidence, assessment = member.body_geometry_evidence, member.relationship_assessment
+        return (member.id,
+                None if evidence is None else (evidence.signature, evidence.group_key),
+                None if assessment is None else assessment.hard_valid)
+    return (
+        tuple(result._corner_brace_body_dispositions),
+        tuple((c.corner_brace_id, c.waler_id, c.strut_id) for c in result.corner_brace_connections),
+        tuple(body(member) for member in result.corner_braces),
+        tuple((m.id, tuple(sorted(m.source_handles)), m.split_subject) for m in result.walers),
+        tuple((m.id, tuple(sorted(m.source_handles))) for m in result.struts),
+    )
+
+
 class DXFReviewWorkflow:
     """Own the formal and derived state for one DXF Review workflow."""
 
@@ -1553,9 +1569,16 @@ class DXFReviewWorkflow:
             # settings before the first settings-dependent pair projection,
             # which clears those temporary values (D2).
             self._seed_initial_design_settings(staged)
+        # Publish the one (non-idempotent) Body disposition decision before
+        # the first pair assessment, so an unfinished winner/loser is never
+        # read as a final blocker that revokes and later restores a partner
+        # line (D3).  Pair preparation never rewrites what it read; enforce it.
+        staged = routes.finalize_result_body_dispositions(staged)
+        disposition_inputs = _body_disposition_inputs(staged)
         from .waler_pair_lifecycle import project_waler_lifecycle
         staged = project_waler_lifecycle(self, staged, elevations=state)
-        staged = routes.finalize_result_body_dispositions(staged)
+        if _body_disposition_inputs(staged) != disposition_inputs:
+            raise DXFImportError('角撐本體處置後的正式關係已變更，辨識結果未提交。')
         staged = replace(staged, _corner_brace_review_guard=self._corner_brace_cache_guard(staged, _state=state))
         return staged, replay_report
 

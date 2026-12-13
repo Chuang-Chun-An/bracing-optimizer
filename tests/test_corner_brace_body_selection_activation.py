@@ -483,17 +483,30 @@ class BodySelectionWorkflowCompatibilityTests(unittest.TestCase):
         self.assertEqual(original, asdict(manual))
 
     def test_late_workflow_failure_cannot_adopt_a_successful_disposition(self):
+        # Y05 C2: the one Body disposition decision is made before the first
+        # pair assessment.  A later pair-lifecycle failure must still discard
+        # that private decision: nothing is published or adopted.
         session, _roots = _workflow()
+        finalize = _CornerBraceRecognitionOperation.finalize_result_body_dispositions
+        decided = []
+        def observed(operation, result):
+            finalized = finalize(operation, result)
+            decided.append(tuple(d.status for d in finalized._corner_brace_body_dispositions))
+            return finalized
         with patch("dxf_import.waler_pair_lifecycle.project_waler_lifecycle",
                    side_effect=RuntimeError("late lifecycle failure")), patch.object(
-            _CornerBraceRecognitionOperation, "finalize_result_body_dispositions",
-            side_effect=AssertionError("must not publish after failed gate"),
-        ) as finalize:
+            _CornerBraceRecognitionOperation, "finalize_result_body_dispositions", observed):
             with self.assertRaisesRegex(RuntimeError, "late lifecycle failure"):
                 session.recognize(ROLES)
-        self.assertEqual(0, finalize.call_count)
+        self.assertEqual(1, len(decided))
+        self.assertIn("successful_unit_winner", decided[0])
         self.assertIsNone(session.world_result)
         self.assertEqual(0, session.revision)
+        # The discarded decision is never reused; a retry decides afresh.
+        session.recognize(ROLES)
+        self.assertEqual(1, session.revision)
+        self.assertIn("successful_unit_winner", tuple(
+            d.status for d in session.world_result._corner_brace_body_dispositions))
 
 
 if __name__ == "__main__":
