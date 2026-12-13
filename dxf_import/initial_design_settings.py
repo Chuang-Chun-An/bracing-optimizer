@@ -58,11 +58,16 @@ def initialize_design_settings(
     settings: MemberDesignSettings,
     eligible_sources: frozenset[str],
     *,
-    support_groups: tuple[tuple[str, ...], ...] = (),
     reserved_form_ids: frozenset[str] = frozenset(),
     reserved_zone_names: frozenset[str] = frozenset(),
 ) -> MemberDesignSettings:
-    """Assign only new reliable subjects; existing assignments never change."""
+    """Assign only new reliable subjects; existing assignments never change.
+
+    Membership follows the explicit source usage only: first-layer Waler,
+    Strut, Brace and CornerBrace share one 0 mm zone, second-layer Waler
+    gets one 100 mm zone and Beam keeps its independent setting.  Pair
+    topology, direction, ordering and formal connections never split it.
+    """
     members = []
     assigned = {(a.role, a.member_id) for a in settings.assignments}
     assigned.update(('beam', b.member_id) for b in settings.beam_settings)
@@ -115,7 +120,6 @@ def initialize_design_settings(
     beams = list(settings.beam_settings)
     zone_ids = {zone.id for zone in zones}
     zone_names = {name.strip().casefold() for name in reserved_zone_names} | {zone.name.casefold() for zone in zones}
-    grouped = {identifier: index for index, group in enumerate(support_groups) for identifier in group}
     buckets = {}
     for role, key, member in members:
         if role == 'beam':
@@ -124,12 +128,10 @@ def initialize_design_settings(
         value = result.elevation_context.reading(role, member).value_mm
         if value is None:
             continue  # Protection/recovery is never repaired by initialization.
-        bucket = ('strut', grouped.get(member.id, ('single', key)), value) if role == 'strut' else ('general', value)
-        buckets.setdefault(bucket, []).append((role, key))
-    for bucket, entries in sorted(buckets.items(), key=lambda item: repr(item[0])):
-        elevation = bucket[-1]
+        buckets.setdefault(value, []).append((role, key))
+    for elevation, entries in sorted(buckets.items()):
         zone_id = _allocate('DZ', zone_ids)
-        prefix = '支撐分區' if bucket[0] == 'strut' else ('第二層圍令分區' if elevation == 100 else '一般構件分區')
+        prefix = '第二層圍令分區' if elevation == SECONDARY_WALER_ELEVATION_MM else '一般構件分區'
         name = _allocate(prefix, zone_names, casefold=True)
         slots = {role: default_forms[role] for role, _ in entries}
         zones.append(MemberDesignZone(zone_id, name, elevation, ZoneForms(**slots)))

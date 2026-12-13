@@ -1691,10 +1691,8 @@ class DXFReviewWorkflow:
             raise
         if self._uses_member_design() and getattr(self, '_initial_design_values', ()):
             from .initial_design_settings import initialize_design_settings, INITIAL_DESIGN_POLICY
-            from .initial_support_zoning import initial_support_groups, support_units_from_result
             eligible = frozenset(key for key, _ in self._initial_design_values)
             settings = initialize_design_settings(staged, self.support_design_state.settings, eligible,
-                support_groups=initial_support_groups(support_units_from_result(staged)),
                 reserved_form_ids=self.reserved_form_ids, reserved_zone_names=self.reserved_zone_names)
             self.support_design_state = ReviewDesignState(settings)
             staged = replace(staged, initial_design_geometry_policy=INITIAL_DESIGN_POLICY)

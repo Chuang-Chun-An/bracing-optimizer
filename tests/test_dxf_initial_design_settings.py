@@ -64,6 +64,11 @@ class InitialDesignWorkflowTests(unittest.TestCase):
         self.assertEqual(len(entries), 15)
         self.assertEqual(len({entry.zone_id for entry in entries}), 1)
         self.assertTrue(all(entry.zone_id for entry in entries))
+        # B1: the four first-layer Walers share the one 0 mm initial zone.
+        self.assertEqual(len(settings.zones), 1)
+        self.assertEqual(settings.zones[0].elevation_mm, 0)
+        self.assertEqual(sorted(a.role for a in settings.assignments), ['strut'] * 15 + ['waler'] * 4)
+        self.assertEqual({a.zone_id for a in settings.assignments}, {settings.zones[0].id})
         for strut in session.result.struts:
             self.assertEqual((strut.from_waler, strut.to_waler), ('W3', 'W2'))
             self.assertEqual(session.elevation('strut', strut.id).value_mm, 0)
@@ -299,6 +304,173 @@ class InitialSourcePolicyTests(unittest.TestCase):
         self.assertEqual(initialize_design_settings(result, settings, frozenset(dict(values))), settings)
 
 
+def _member_at(member, identifier, handle, start, end, **values):
+    return replace(member, id=identifier, source_handles=(handle,), start=start, end=end, **values)
+
+
+class InitialTwoGroupPlanningTests(unittest.TestCase):
+    """B1: membership follows source usage only, never support topology."""
+
+    def plan(self, result, values, settings=MemberDesignSettings(), **kwargs):
+        result = replace(result, elevation_context=ElevationContext(initial_source_values=tuple(values)))
+        return initialize_design_settings(result, settings, frozenset(key for key, _ in values), **kwargs)
+
+    def mixed(self):
+        from tests.test_dxf_review_confirmation import _result
+        base = _result()
+        waler, strut = base.walers[0], base.struts[0]
+        walers = (waler,
+                  _member_at(waler, 'W2', 'HW2', (0., 5000.), (10000., 5000.)),
+                  _member_at(waler, 'W3', 'HW3', (0., 10000.), (10000., 10000.)),
+                  _member_at(waler, 'W9', 'HW9', (0., 0.), (10000., 0.)))
+        # 0/4/8 degree directions, two different Waler pairs, a 0.5 mm lateral
+        # projection tie across pairs and one reliable Strut with no pair.
+        struts = (
+            _member_at(strut, 'S1', 'HS1', (3000., 0.), (3000., 5000.), from_waler='W1', to_waler='W2'),
+            _member_at(strut, 'S2', 'HS2', (8000., 0.), (8349.6, 5000.), from_waler='W1', to_waler='W2'),
+            _member_at(strut, 'S3', 'HS3', (5000., 5000.), (5702.7, 10000.), from_waler='W2', to_waler='W3'),
+            _member_at(strut, 'S4', 'HS4', (3000.5, 10000.), (3000.5, 5000.), from_waler='W3', to_waler='W2'),
+            _member_at(strut, 'S5', 'HS5', (9000., 1500.), (9000., 3500.), from_waler='', to_waler=''),
+        )
+        result = replace(base, walers=walers, struts=struts)
+        values = [('waler:HW', 0), ('waler:HW2', 0), ('waler:HW3', 0), ('waler:HW9', 100),
+                  *((f'strut:HS{i}', 0) for i in range(1, 6)),
+                  ('brace:HB', 0), ('corner_brace:HK', 0), ('beam:HM', 0)]
+        return result, values
+
+    def test_four_roles_share_one_zero_zone_and_secondary_waler_gets_one_other(self):
+        result, values = self.mixed()
+        settings = self.plan(result, values)
+        self.assertEqual(sorted((z.elevation_mm, z.name) for z in settings.zones),
+                         [(0, '一般構件分區1'), (100, '第二層圍令分區1')])
+        zones = {z.elevation_mm: z for z in settings.zones}
+        members = {(a.role, a.member_id): a.zone_id for a in settings.assignments}
+        zero = {key for key, zone in members.items() if zone == zones[0].id}
+        self.assertEqual({role for role, _ in zero}, {'waler', 'strut', 'brace', 'corner_brace'})
+        self.assertEqual(sum(role == 'strut' for role, _ in zero), 5)
+        self.assertEqual([role for (role, _), zone in members.items() if zone == zones[100].id], ['waler'])
+        # Each role references its own empty-material form; Beam stays independent.
+        forms = {form.id: form for form in settings.forms}
+        self.assertEqual(sorted(form.role for form in settings.forms),
+                         ['beam', 'brace', 'corner_brace', 'strut', 'waler'])
+        self.assertTrue(all(form.material_spec == '' for form in settings.forms))
+        for zone in settings.zones:
+            for role, form_id in zone.form_ids.items():
+                if form_id is not None:
+                    self.assertEqual(forms[form_id].role, role)
+        self.assertEqual(zones[100].form_ids['waler'], zones[0].form_ids['waler'])
+        self.assertNotIn(('beam', 'beam:HM'), members)
+        self.assertEqual([(b.member_id, b.elevation_mm) for b in settings.beam_settings], [('beam:HM', 0)])
+
+    def test_reordering_reversal_and_renumbering_keep_equivalent_membership(self):
+        result, values = self.mixed()
+        def membership(settings):
+            names = {z.id: (z.elevation_mm, z.name) for z in settings.zones}
+            return sorted((a.role, a.member_id, names[a.zone_id]) for a in settings.assignments)
+        expected = membership(self.plan(result, values))
+        reversed_struts = tuple(replace(m, id=f'X{i}', start=m.end, end=m.start,
+                                        from_waler=m.to_waler, to_waler=m.from_waler)
+                                for i, m in enumerate(reversed(result.struts)))
+        changed = replace(result, struts=reversed_struts, walers=tuple(reversed(result.walers)))
+        self.assertEqual(membership(self.plan(changed, list(reversed(values)))), expected)
+        # Initialization never rewrites member endpoints or From/To.
+        self.assertEqual([(m.start, m.end) for m in changed.struts], [(m.start, m.end) for m in reversed_struts])
+
+    def test_single_group_and_beam_only_create_no_empty_zone(self):
+        result, values = self.mixed()
+        zero_only = replace(result, walers=result.walers[:3], beams=())
+        settings = self.plan(zero_only, [v for v in values if v[0] not in {'waler:HW9', 'beam:HM'}])
+        self.assertEqual([z.elevation_mm for z in settings.zones], [0])
+        secondary = replace(result, walers=result.walers[3:], struts=(), braces=(), corner_braces=(), beams=())
+        settings = self.plan(secondary, [('waler:HW9', 100)])
+        self.assertEqual([z.elevation_mm for z in settings.zones], [100])
+        beam_only = replace(result, walers=(), struts=(), braces=(), corner_braces=())
+        settings = self.plan(beam_only, [('beam:HM', 0)])
+        self.assertEqual((settings.zones, settings.assignments), ((), ()))
+        self.assertEqual([b.member_id for b in settings.beam_settings], ['beam:HM'])
+        self.assertEqual([f.role for f in settings.forms], ['beam'])
+
+    def test_collided_or_unreliable_subjects_gain_no_membership(self):
+        result, values = self.mixed()
+        strut = result.struts[0]
+        collided = replace(result, struts=(*result.struts, replace(strut, id='S99')))
+        settings = self.plan(collided, values)
+        self.assertNotIn('strut:HS1', {a.member_id for a in settings.assignments})
+        self.assertEqual(sum(a.role == 'strut' for a in settings.assignments), 4)
+        # A root outside this initialization never gains a zone through grouping.
+        settings = self.plan(result, [v for v in values if v[0] != 'strut:HS5'])
+        self.assertNotIn('strut:HS5', {a.member_id for a in settings.assignments})
+        manual = replace(result, struts=(replace(strut, selection_source='cad_manual'),))
+        self.assertFalse(any(a.role == 'strut' for a in self.plan(manual, values).assignments))
+
+    def test_names_and_form_ids_avoid_reserved_and_existing_data(self):
+        from bracing_optimizer.domain.member_design import MemberDesignZone, MemberForm
+        result, values = self.mixed()
+        existing = MemberDesignSettings(forms=(MemberForm('S-T1', 'strut', 'H300'),),
+                                        zones=(MemberDesignZone('DZ1', '一般構件分區1', 0),))
+        settings = self.plan(result, values, existing, reserved_form_ids=frozenset({'W-T1'}),
+                             reserved_zone_names=frozenset({'第二層圍令分區1', '一般構件分區2'}))
+        self.assertEqual(settings.zones[0], existing.zones[0])
+        new_zones = settings.zones[1:]
+        self.assertEqual(sorted(z.name for z in new_zones), ['一般構件分區3', '第二層圍令分區2'])
+        self.assertEqual(len({z.id for z in settings.zones}), 3)
+        self.assertNotIn('DZ1', {a.zone_id for a in settings.assignments})
+        new_forms = {f.role: f.id for f in settings.forms[1:]}
+        self.assertEqual((new_forms['waler'], new_forms['strut']), ('W-T2', 'S-T2'))
+        self.assertEqual(settings.forms[0], existing.forms[0])
+
+
+def mixed_direction_source(path: Path) -> dict[str, str]:
+    """Struts at 0/4/8 degrees in two Waler pairs, a 0.5 mm cross-pair
+    projection tie and one reliable Strut touching no Waler."""
+    import math
+    document = ezdxf.new('R2018')
+    roles = {'PRIMARY': 'waler', 'SECONDARY': 'waler_secondary', 'STRUT': 'strut'}
+    for layer in roles:
+        document.layers.new(layer)
+    model = document.modelspace()
+    for layer, levels in (('PRIMARY', (0., 5000., 10000.)), ('SECONDARY', (0., 5000.))):
+        for y in levels:
+            model.add_lwpolyline([(0., y), (20000., y), (20000., y + 350.), (0., y + 350.)],
+                                 close=True, dxfattribs={'layer': layer})
+    for x, degrees in ((3000., 0.), (8000., 4.), (13000., 8.)):
+        model.add_line((x, 350.), (x + math.tan(math.radians(degrees)) * 4650., 5000.),
+                       dxfattribs={'layer': 'STRUT'})
+    model.add_line((3000.5, 5350.), (3000.5, 10000.), dxfattribs={'layer': 'STRUT'})
+    model.add_line((17000., 1500.), (17000., 3500.), dxfattribs={'layer': 'STRUT'})
+    document.saveas(path)
+    return roles
+
+
+class InitialTwoGroupWorkflowTests(unittest.TestCase):
+    def test_directions_pairs_ties_and_unconnected_struts_share_the_zero_zone(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'mixed.dxf'
+            roles = mixed_direction_source(path)
+            session = DXFReviewWorkflow(DXFImporter(path).read(), path,
+                                        support_design_enabled=True, support_design_version=2)
+            with patch.object(logging.getLogger('ezdxf'), 'level', logging.ERROR):
+                session.recognize(roles)
+        world = session.world_result
+        self.assertEqual(len(world.struts), 5)
+        pairs = {frozenset((m.from_waler, m.to_waler)) for m in world.struts}
+        self.assertGreaterEqual(len(pairs - {frozenset({''})}), 2)
+        self.assertIn(('', ''), {(m.from_waler, m.to_waler) for m in world.struts})
+        settings = session.support_design_state.settings
+        self.assertEqual(sorted(z.elevation_mm for z in settings.zones), [0, 100])
+        zones = {z.elevation_mm: z.id for z in settings.zones}
+        by_role = {}
+        for assignment in settings.assignments:
+            by_role.setdefault((assignment.role, assignment.zone_id), 0)
+            by_role[(assignment.role, assignment.zone_id)] += 1
+        self.assertEqual(by_role, {('strut', zones[0]): 5, ('waler', zones[0]): 3, ('waler', zones[100]): 2})
+        self.assertTrue(all(form.material_spec == '' for form in settings.forms))
+        # No extra default warning is raised by the shared initial zone.
+        self.assertFalse([m for m in world.messages if '分區' in getattr(m, 'text', str(m))])
+        for strut in world.struts:
+            self.assertEqual(session.elevation('strut', strut.id).value_mm, 0)
+
+
 class PlanarSideAuthorityTests(unittest.TestCase):
     def fact(self, handle, y):
         rails = (((0., y), (10000., y)), ((0., y + 350.), (10000., y + 350.)))
@@ -429,8 +601,9 @@ class InitialDesignLifecycleTests(unittest.TestCase):
         self.session.importer.document.modelspace().add_line((3000,350),(3000,5000),dxfattribs={'layer':'NEW'})
         before = copy.deepcopy(self.session.serialize_review_state())
         roles = {**self.roles, 'NEW':'strut'}
+        # Initial membership no longer runs support zoning (B1); the planning
+        # stages that remain on the real handover path are injected here.
         for target in ('dxf_import.initial_design_settings.initialize_design_settings',
-                       'dxf_import.initial_support_zoning.initial_support_groups',
                        'dxf_import.member_design_projection.review_design_materials'):
             with self.subTest(target=target), patch(target, side_effect=ValueError('injected stage failure')):
                 with self.assertRaisesRegex(ValueError, 'injected stage failure'):
