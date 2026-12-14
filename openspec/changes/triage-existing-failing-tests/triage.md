@@ -46,20 +46,20 @@
 | 1 | `test_dxf_bim_block_recognition.test_b8_rejects_local_160_width_and_uses_300_outer_envelope` | master `03df9a6b` 前 | 測試過時（待同意） |
 | 1 | `test_dxf_bim_block_recognition.test_characterization_separates_general_pure_and_connection_outcomes` | master `03df9a6b` 前 | 測試過時（待同意） |
 | 1 | `test_waler_forbidden_points.test_invalid_producer_adoption_preserves_all_committed_state` | master `03df9a6b` 前 | 程式錯誤（已修） |
-| 3A | `test_dxf_assets.test_sample_dxf_sources_are_an_exact_readable_allowlist` | `d460ce38`（WIP 快照） | 待判定 |
-| 3A | `test_dxf_input.test_explicit_saved_and_case_settings_stop_before_inference` | `d460ce38`（WIP 快照） | 待判定 |
-| 3A | `test_dxf_input.test_layer_defaults_are_scoped_by_project_code_and_saved_selection_wins` | `d460ce38`（WIP 快照） | 待判定 |
-| 3A | `test_dxf_waler_block_line_suppression.test_fourth_asset_without_waler_inserts_keeps_all_existing_results` | `d460ce38`（WIP 快照） | 待判定 |
-| 3B | `test_dxf_elevation_editing_gui.test_y1a_keeps_sixteen_braces_and_shared_outline_centerline_elevations` | `d460ce38`（WIP 快照） | 待判定 |
-| 3B | `test_dxf_elevation_review_refresh.test_group_edit_refreshes_waler_brace_and_global_issues_and_clears_them` | `d460ce38`（WIP 快照） | 待判定 |
-| 3B | `test_dxf_elevation_review_refresh.test_individual_edit_refreshes_selected_detail_and_global_issues` | `d460ce38`（WIP 快照） | 待判定 |
-| 3B | `test_support_design_entry_gui.test_main_creates_zone_and_moves_only_selected_member_without_losing_versions` | `d460ce38`（WIP 快照） | 待判定 |
-| 3C | `test_double_waler_sources.test_both_child_manual_inputs_capture_and_replay_without_root_collision` | `d460ce38`（WIP 快照） | 待判定 |
-| 3C | `test_dxf_waler_block_line_suppression.test_manual_engineering_line_does_not_move_the_original_boundary` | `d460ce38`（WIP 快照） | 待判定 |
-| 3C | `test_dxf_waler_loose_line_integration.test_saved_manual_authority_replays_exact_single_source_only` | `d460ce38`（WIP 快照） | 待判定 |
-| 3C | `test_dxf_waler_split_lifecycle.test_failed_replay_retains_intent_and_hides_failed_parent_until_safe_cancel` | `d460ce38`（WIP 快照） | 待判定 |
-| 3C | `test_waler_group_projection.test_other_rows_and_auxiliary_values_are_unchanged_by_manual_group` | `d460ce38`（WIP 快照） | 待判定 |
-| 3D | `test_dxf_input.test_error_column_uses_red_cross_and_label_without_status_ring` | `d460ce38`（WIP 快照） | 待判定 |
+| 3A | `test_dxf_assets.test_sample_dxf_sources_are_an_exact_readable_allowlist` | `d460ce38`（WIP 快照） | 待使用者決定（範例資產） |
+| 3A | `test_dxf_input.test_explicit_saved_and_case_settings_stop_before_inference` | `d460ce38`（WIP 快照） | 待使用者決定（圖層對照） |
+| 3A | `test_dxf_input.test_layer_defaults_are_scoped_by_project_code_and_saved_selection_wins` | `d460ce38`（WIP 快照） | 待使用者決定（圖層對照） |
+| 3A | `test_dxf_waler_block_line_suppression.test_fourth_asset_without_waler_inserts_keeps_all_existing_results` | `d460ce38`（WIP 快照） | 待使用者決定（圖層對照） |
+| 3B | `test_dxf_elevation_editing_gui.test_y1a_keeps_sixteen_braces_and_shared_outline_centerline_elevations` | `d460ce38`（WIP 快照） | 測試過時（待同意） |
+| 3B | `test_dxf_elevation_review_refresh.test_group_edit_refreshes_waler_brace_and_global_issues_and_clears_them` | `d460ce38`（WIP 快照） | 程式錯誤（待決定處理方式） |
+| 3B | `test_dxf_elevation_review_refresh.test_individual_edit_refreshes_selected_detail_and_global_issues` | `d460ce38`（WIP 快照） | 程式錯誤（待決定處理方式） |
+| 3B | `test_support_design_entry_gui.test_main_creates_zone_and_moves_only_selected_member_without_losing_versions` | `d460ce38`（WIP 快照） | 測試過時（待同意） |
+| 3C | `test_double_waler_sources.test_both_child_manual_inputs_capture_and_replay_without_root_collision` | `d460ce38`（WIP 快照） | 測試過時（待同意） |
+| 3C | `test_dxf_waler_block_line_suppression.test_manual_engineering_line_does_not_move_the_original_boundary` | `d460ce38`（WIP 快照） | 待判定（疑同 3C 根因） |
+| 3C | `test_dxf_waler_loose_line_integration.test_saved_manual_authority_replays_exact_single_source_only` | `d460ce38`（WIP 快照） | 程式錯誤（待決定處理方式） |
+| 3C | `test_dxf_waler_split_lifecycle.test_failed_replay_retains_intent_and_hides_failed_parent_until_safe_cancel` | `d460ce38`（WIP 快照） | 程式錯誤（待決定處理方式） |
+| 3C | `test_waler_group_projection.test_other_rows_and_auxiliary_values_are_unchanged_by_manual_group` | `d460ce38`（WIP 快照） | 待判定（疑同 3C 根因） |
+| 3D | `test_dxf_input.test_error_column_uses_red_cross_and_label_without_status_ring` | `d460ce38`（WIP 快照） | 測試過時（待同意） |
 | OOS | `test_dxf_bim_block_recognition.test_recognized_brace_with_one_waler_keeps_axis_but_no_partial_connection` | `ef20a1af`..`1120b3c5` 之間 | 待判定 |
 | OOS | `test_dxf_bim_block_recognition.test_waler_context_does_not_choose_or_extend_brace_geometry` | `ef20a1af`..`1120b3c5` 之間 | 待判定 |
 | OOS | `test_dxf_input.test_corner_brace_pair_uses_original_axis_member_intersections` | `ef20a1af`..`1120b3c5` 之間 | 待判定 |
@@ -120,6 +120,58 @@
 - **驗證**：
   - `tests.test_waler_forbidden_points` 17 個測試全部通過。
   - 與圍令、Solver 相關的 32 個模組只剩已知的 3C 失敗（`test_waler_group_projection`）。
+
+### 第 3A 組：範例 DXF 與圖層預設（4 個，待使用者決定）
+
+- WIP 快照 `d460ce38` 同時改了範例圖檔與 `dxf_import/importer.py` 的案例圖層對照：
+  - 刪除 `Y29_test.dxf`。
+  - 修改 `y29第一層.dxf`、`第四層支撐平面圖.dxf`、`Y05第三層支撐平面圖.dxf`。
+  - `Y29_FIRST_FLOOR_LAYER_MAPPING` 刪除 `ES-壓樑`→托梁；`ES-圍令H400x400`／`H350x350` 改為 `第一層圍令`→第一層、`第二層圍令`→第二層；`ES-圍令背填` 從輔助線改為連續壁；新增 `ES-DW`→輔助線。
+  - `Y05_THIRD_FLOOR_LAYER_MAPPING` 的 `S-BEAM` 從角撐改為連續壁。
+  - 移除 y29 案號對照。
+- 已提交的 `y29第一層.dxf` 實際圖層：
+  - 有 `ES-壓樑`（32 個圖元）、`ES-圍令RC`（15 個，未對照）。
+  - 只有 `SE-DW`，沒有 `ES-DW`。
+- `test_fourth_asset_without_waler_inserts…`（實際讀的是 y29 第一層）因對照中的 `ES-DW` 不存在於圖中而報錯「DXF 中沒有圖層：ES-DW」。審查畫面會先過濾掉圖中不存在的圖層，所以畫面不受影響，但對照與圖檔名稱不一致。
+- `Y29_test.dxf` 刪除後，共有 47 個測試以「Y29 資產不存在」為由跳過，不會報錯，也不會被執行。（2026-12-14 以 `-v` 實測 11 個模組的 skip 原因。）
+
+### 第 3B 組（4 個）
+
+- **`test_dxf_elevation_review_refresh` 2 個：程式錯誤。**
+  - 用同一份來源、已保存的審查狀態與記憶體成果重開審查時，`DXFReviewWorkflow._valid_initial_world_result` 因角撐 cache guard 不一致而丟棄成果，審查畫面因此沒有構件。
+  - 實測發現兩處不一致：
+    1. 同一 workflow 辨識後立即重算的 guard，已經和成果上記錄的 guard 不同（記錄的值過期）。
+    2. 重開時 `_saved_elevation_independent_subjects` 的身分格式不同：新辨識是 `brace:CDA17|CDA1E`，重開後是 `brace:CDA17`。
+  - 影響：暫停後繼續審查（記憶體續作）時，可能無法沿用成果。
+- **`test_support_design_entry_gui.test_main_creates_zone…`：測試過時（待同意）。**
+  - WIP 快照把分區編輯左側清單由「未加入本區」改為「未分區」，只列出尚未分區的構件。
+  - 已在其他分區的 S1 因此不再出現在左側，無法直接搬到新分區。
+  - 沒有 spec 規範這個清單。
+- **`test_dxf_elevation_editing_gui.test_y1a_keeps_sixteen…`：測試過時（待同意）。**
+  - catalogue-only 來源共 84 個：`brace` 32 個（與測試預期相同），另外新增 `corner_brace` 52 個。這是角撐統一生命週期讓角撐來源進入來源 catalogue 的結果。
+  - 擬修：改為分別檢查 brace=32、corner_brace=52。這比原本更嚴格。
+
+### 第 3C 組（5 個）
+
+- **`test_double_waler_sources.test_both_child…`：測試過時（待同意）。**
+  - 測試用 `asdict()` 序列化人工輸入，再用 `manual_override_from_mapping` 讀回。WIP 快照新增的 `source_engineering_line_adopted` 對圍令採嚴格檢查，值為 `None` 時拒絕讀回。
+  - 正式保存流程使用的是 `manual_override_to_mapping`，它會省略 `None`。
+  - 擬修：測試改用正式序列化函式；assertion 不變。已用暫存副本驗證可以通過。
+- **`test_dxf_waler_loose_line_integration.test_saved_manual_authority…`：程式錯誤（待決定）。**
+  - 測試只設定舊欄位 `waler_engineering_line_formalized=True`，沒有轉成新欄位，所以無法重播（0 支圍令）。
+  - 改用新欄位後，又出現另一個問題：來源 handle 多了一個不存在的 `FFFF` 時，人工輸入仍被接受，圍令的來源記錄成 `('32','FFFF')`。
+  - 這違反「只重播完全相同的來源」規則。
+- **`test_dxf_waler_split_lifecycle.test_failed_replay…`：程式錯誤（待決定）。**
+  - 人工把 S1 拉成斜線，使它與 W1 的交點落在切割點 4000 旁 150 mm 處（小於 300 mm 接頭淨距）。
+  - 存檔後重開，S1 被還原成原本位置 (0,0)→(10000,0)：人工 CAD 修改沒有重播，切割因此仍是 active。
+  - 未重開時，同一個 session 也沒有把該切割標成需要檢視。
+- **`test_dxf_waler_block_line_suppression.test_manual_engineering_line…`、`test_waler_group_projection.test_other_rows…`：尚未細查。** 錯誤分別為「人工工程線移動了原本的邊界」與「投影時出現阻擋錯誤」，疑似與上面的人工輸入重播是同一個根因。
+
+### 第 3D 組（1 個，測試過時，待同意）
+
+- `test_error_column_uses_red_cross…`：WIP 快照把預覽的問題等級來源由 `problem_records` 改為審查項目的 `presentation_category`，並新增 `pending` 等級。
+- 測試只提供 `problem_records`，所以柱被畫成綠色。
+- 擬修：測試補上一筆 `presentation_category="error"` 的審查項目；紅色 assertion 不變。
 
 （其他組處理時補上。每筆紀錄包括：錯誤內容、依據、擬修方式；屬於「測試過時」的，另外記錄使用者同意。）
 

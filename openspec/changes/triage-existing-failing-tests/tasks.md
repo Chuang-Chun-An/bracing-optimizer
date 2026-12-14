@@ -24,20 +24,20 @@
 
 ## 2. master 前就失敗的測試（第 1 組，4 個）
 
-- [ ] 2.1 判定 3 個 Y05 BIM 測試的圍令編號差異（預期 W14／W13，實際 W12／W11）。查出編號規則的來源，以及何時改變，寫入 `triage.md`。驗證：判定紀錄完整；若為「測試過時」，附證據並等使用者同意。
+- [x] 2.1 判定 3 個 Y05 BIM 測試的圍令編號差異（預期 W14／W13，實際 W12／W11）。查出編號規則的來源，以及何時改變，寫入 `triage.md`。驗證：判定紀錄完整；若為「測試過時」，附證據並等使用者同意。
 - [x] 2.2 判定 `test_waler_forbidden_points` 的錯誤訊息差異（預期含「W1 forbidden_points[0]」，實際是較籠統的訊息）：確認目前的訊息是否還能讓使用者找到出錯的點。驗證：判定紀錄完整；若為程式錯誤，修正後 7 個 subTest 全部通過。
 - [ ] 2.3 依 2.1、2.2 的判定與使用者決定執行修正。驗證：`tests.test_dxf_bim_block_recognition`、`tests.test_waler_forbidden_points` 只剩 Out of Scope 的 2 個 `BRACE_ONE_END` 失敗。
 
 ## 3. 範例 DXF 與圖層預設（第 3A 組，4 個）
 
-- [ ] 3.1 比對 WIP 快照 `d460ce38` 前後的差異：範例 DXF 清單（刪除 `Y29_test.dxf` 等）、y29 第一層與第四層圖檔的圖層、程式裡的案例圖層對照。也確認哪些測試仍引用 `Y29_test.dxf`。寫入 `triage.md`。驗證：每一項差異都有「目前狀態」和「測試預期」的對照。
+- [x] 3.1 比對 WIP 快照 `d460ce38` 前後的差異：範例 DXF 清單（刪除 `Y29_test.dxf` 等）、y29 第一層與第四層圖檔的圖層、程式裡的案例圖層對照。也確認哪些測試仍引用 `Y29_test.dxf`。寫入 `triage.md`。驗證：每一項差異都有「目前狀態」和「測試預期」的對照。
 - [ ] 3.2 把 3.1 的結果用白話整理給使用者，逐項詢問以哪一邊為準。驗證：`triage.md` 記錄每一項的使用者決定與日期。
 - [ ] 3.3 依 3.2 的決定修正測試或資產。本機未提交的第四層 DXF 不提交。驗證：在乾淨取出目錄，`tests.test_dxf_assets`、`tests.test_dxf_input` 的圖層相關 2 個測試，以及 `tests.test_dxf_waler_block_line_suppression` 的第四層測試都通過，或已依決定列入已知失敗清單。
 
 ## 4. 審查畫面找不到構件、Y1A 角撐來源數（第 3B 組，4 個）
 
-- [ ] 4.1 查出 `test_dxf_elevation_review_refresh` 兩個測試找不到 W1／B1，以及 `test_support_design_entry_gui` 找不到 `strut:S1` 的原因（構件編號、畫面項目 id，或辨識結果改變）。寫入 `triage.md`。驗證：每個測試都有判定與證據。
-- [ ] 4.2 查出 Y1A 角撐來源數由 32 變 84 的原因（`test_dxf_elevation_editing_gui`），並判定新數量是否符合角撐來源與高程的既有 spec。驗證：判定紀錄完整；牽涉工程規則時先問使用者。
+- [x] 4.1 查出 `test_dxf_elevation_review_refresh` 兩個測試找不到 W1／B1，以及 `test_support_design_entry_gui` 找不到 `strut:S1` 的原因（構件編號、畫面項目 id，或辨識結果改變）。寫入 `triage.md`。驗證：每個測試都有判定與證據。
+- [x] 4.2 查出 Y1A 角撐來源數由 32 變 84 的原因（`test_dxf_elevation_editing_gui`），並判定新數量是否符合角撐來源與高程的既有 spec。驗證：判定紀錄完整；牽涉工程規則時先問使用者。
 - [ ] 4.3 依判定修正（測試過時的部分先取得同意）。驗證：這 3 個模組在乾淨取出目錄的相關測試都通過；另跑 `tests.test_corner_brace_*` 與 `tests.test_dxf_initial_design_settings`，確認沒有新失敗。
 
 ## 5. 圍令人工修改的保存與重新套用（第 3C 組，5 個）
