@@ -18,7 +18,7 @@
 | D1 初始兩組 | initial-design「初始分區與空材料型式必須成為一般設定」；support-adjacency 零高程初始區 | B1、B3 |
 | D2 連續交接 | initial-design 連續交接；double-waler 齊備設定 | A2、B2–B4 |
 | D3 判側與正式關係分離 | double-waler「可靠判側不得與正式關係或零關係證明混用」 | C1–C2 |
-| D4 完整且分用途的目前性 | double-waler「證據重用須保留完整依賴及交易目前性」 | A2、C3–C5 |
+| D4 完整且分用途的目前性 | double-waler「證據重用須保留完整依賴及交易目前性」 | A2、C5（C3／C4 已移出） |
 | D5 既有資料與當前還原 | initial-design 保護情境；既有 source exclusion／pair contract | D1–D4 |
 | D6 完整結果與效能 | 三份 delta 全部情境 | A1、E1–E4 |
 
@@ -109,7 +109,11 @@ initial-design、double-waler 分別指本案 `dxf-review-initial-design-setting
 
 拒絕把側別當零關係 proof、忽略所有角撐待處理資料、或靠改顏色取消工程問題。D3 只分工，不放寬正式硬條件。
 
+> **實作與範圍決定（2026-12-14）**：C2 將唯一一次 `finalize_result_body_dispositions` 移到第一次 `project_waler_lifecycle` 之前；pair 準備不改寫 finalizer 讀取的處置、角撐連接身分、本體證據／hard_valid 與 Waler／Strut 身分，`_recognize_staged` 以這組輸入前後相等作守門，不等即整筆拒絕發布。正常 Y05 因此不再進入 scoped 準備。使用者決定不在缺高程時放寬判側（維持 Domain「缺高程不授權關係」），也不拆 `double_waler_contact_refresh`；初始化流程的判側由 D2 提早交接的高程支持，C1 只以測試確認。缺高程判側另案。
+
 ### D4：按用途保留完整必要證據，減少 operation 內整份 World 重簽
+
+> **範圍決定（2026-12-14，使用者）**：D2／D3 實作後正常 Y05 初始化完整 prepare 3→0，本節的內部證據重用（原 C3／C4）移至後續 change。本案不替換任何 signature／require_current 檢查；下列表格與限制保留為後續 change 的設計輸入及本案「不得削弱」的邊界。
 
 採其他既有辨識同樣的保護原則：實際內容及依賴目前性、明確 owner／scope、原子交易；不要求每個 helper 都建立全案指紋。參考現有 corner-brace source audit／template scope 的局部內容驗證，不把它們擴成全系統框架。
 

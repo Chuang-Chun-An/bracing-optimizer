@@ -28,3 +28,7 @@
 ## 2026-12-14 A1 與 B1–B4
 
 A1：`1120b3c5` 上五次串行 fresh-process Y05 全 passed、manifest 無變動、完整輸出雜湊五次相同，前測 77 tests OK。第 1–3 次與並行單元測試重疊，計時不作 E2 基準（`tmp/y05_init_apply_20261214/report.md`）。B1（`ebf221c5`）依用途兩組起始區；B3（`0fb05695`）同次晚揭露重用本次區／型式；B2（`92c52e19`）普通設定在首個 pair 投影前交接；B4（`611d3e89`）policy v3、failure injection 移至實際交接點。受影響 48 模組 568 tests：僅既存 entry GUI 失敗及負載 flaky 的 progress GUI（單獨 OK）。Y05 trace：lifecycle／prepare 3→2，完整比較只差預期設定欄位。Stop Gate A 通過；進度 10/23，下一項 C1。
+
+## 2026-12-14 C2 與範圍修訂
+
+C2（`58319b98`）：本體處置唯一一次 finalization 提前到首次 pair lifecycle 前，pair 準備後以 finalizer 讀取輸入守門。Y05 完整 prepare 2→0（B 前為 3），Review／World debug exact，W8／W9 contact review 不再留撤權殘留。全套件 312 模組無未解新失敗。使用者決定：缺高程時判側不放寬、不拆 refresh（C1 改為只驗證），C3／C4 證據重用減重移至後續 change；proposal／design D3 D4／double-waler delta／tasks 已同步修訂。進度 11/21。

@@ -37,7 +37,7 @@
 
 ### Requirement: 可靠判側不得與正式關係或零關係證明混用
 
-系統 SHALL 允許目前可靠來源、原 assembly／兩 child 幾何及有限 Strut／Brace 本體提供接觸方向／child 側別，不要求先完成分區或全部 CornerBrace 正式連接。尚未完成的候選處置 MUST NOT 單獨否定已可靠的側別事實；真正來源或幾何矛盾 SHALL 重新評估並保留診斷，不任選側別。
+系統 SHALL 允許目前可靠來源、原 assembly／兩 child 幾何及有限 Strut／Brace 本體提供接觸方向／child 側別，不要求使用者先完成分區調整或全部 CornerBrace 正式連接。判側 SHALL 沿用既有同高程條件：構件與 Waler 任一缺高程時不判側（不放寬「缺高程不授權關係」）；新來源初始化的高程由普通設定在第一次 pair 評估前提供。尚未完成的候選處置 MUST NOT 單獨否定已可靠的側別事實；真正來源或幾何矛盾 SHALL 重新評估並保留診斷，不任選側別。
 
 早期判側 MUST NOT 等同「另一支已證明無任何正式或 pending 關係」，亦不得授予正式衍生工程線權限。MUST NOT 僅憑側別建立 From／To、CornerBrace attachment、Candidate Point adoption、forbidden point、Project row 或 Solver input。正式連接及 grant SHALL 沿用主規格完整目前來源、原組、relationship scope、同高程及其他既有硬條件；跨來源／改配不得借用原組側別授權。
 
@@ -63,15 +63,15 @@
 
 ### Requirement: 證據重用須保留完整依賴及交易目前性
 
-系統 SHALL 在同一私有 operation 中，僅對已證明隔離、固定且完整涵蓋實際依賴的證據重用檢查結果，避免內部交接反覆展開未變的全案內容。完整 live baseline 與 prepared-result integrity／freshness SHALL 保持；重用 MUST NOT 降低對目前來源、設定、高程、scope、authority、blocker、政策／容差及待採用結果變更的偵測能力。
+本案 MUST NOT 減少或替換既有內部 signature／require_current 檢查；同一私有 operation 內的證據重用移至後續 change。後續若實作重用，系統 SHALL 僅對已證明隔離、固定且完整涵蓋實際依賴的證據重用檢查結果。完整 live baseline 與 prepared-result integrity／freshness SHALL 保持；重用 MUST NOT 降低對目前來源、設定、高程、scope、authority、blocker、政策／容差及待採用結果變更的偵測能力。
 
 原組證據 SHALL 完整綁定真實 assembly、parent／usage、兩 child subjects、原 own axes／faces 及目前相關 terminal／side／relationship 證據。正式關係 scope SHALL 包含全部必要有效候選及未知／root-only／可能伙伴證據，不得只以既有引用、顯示 ID 或距離縮小。來源、本體、provenance 等資料是否必要 SHALL 依實際工程依賴判定，不因體積大而刪除。
 
 必要輸入變動或不能證明固定時 SHALL 重新驗證／重建證據或拒絕採用。MUST NOT 以 top-level frozen、shallow copy、相同 token／ID／revision／物件 identity 或舊 digest 代替內容目前性；MUST NOT 跨 operation、Pause／Resume、abort／retry 或保存檔重用 proof。來源過期、取消或任何晚期失敗 SHALL 保持完整 live 狀態與 Current Project 不變。
 
-#### Scenario: 固定證據在同次交接安全共用
-- **WHEN** 同一 private operation 內，完整來源及各階段必要輸入已真正隔離且固定，多個內部步驟需要相同證據
-- **THEN** SHALL 可共用已驗證內容，不為每次交接重新展開整份 World
+#### Scenario: 本案保留既有完整檢查
+- **WHEN** 同一 private operation 內多個內部步驟需要相同證據
+- **THEN** 本案 SHALL 保留既有各步驟的完整檢查，不以共用內容、token、ID 或舊 digest 取代
 - **AND** SHALL 仍驗證所屬 operation、適用依賴及發布前完整目前性，不建立可保存的 grant cache
 
 #### Scenario: 無 revision 變動的內容修改仍被攔截
