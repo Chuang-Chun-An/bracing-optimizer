@@ -11,34 +11,34 @@
 
 ## 1. 基線
 
-- [ ] 1.1 存下四份範例圖的兩種基線，放在 `tmp/waler_ambiguity_message_20261214/baseline/`：
+- [x] 1.1 存下四份範例圖的兩種基線，放在 `tmp/waler_ambiguity_message_20261214/baseline/`：
   - 直接匯入結果；
   - 再跑 `revalidate_elevation_relations(reconnect=True)` 後的結果（支撐／斜撐連接與連接訊息）。
 
 ## 2. 訊息保留
 
-- [ ] 2.1 新增測試：
+- [x] 2.1 新增測試：
   - 支撐等距、斜撐一端：重新驗證後保留具體原因，沒有重複的籠統訊息；
   - 連接被撤回的構件：改用新訊息；
   - 斜撐無圍令：仍為 `BRACE_NOT_CONNECTED`。
-- [ ] 2.2 實作 `elevation_relations.revalidate_elevation_relations` 的訊息保留（design「訊息保留規則」）。
-- [ ] 2.3 跑三個已知失敗測試與 `test_dxf_elevation_relations`。
+- [x] 2.2 實作 `elevation_relations.revalidate_elevation_relations` 的訊息保留（design「訊息保留規則」）。
+- [x] 2.3 跑三個已知失敗測試與 `test_dxf_elevation_relations`。
   - 驗收：通過。
 
 ## 3. 重新連接一致
 
-- [ ] 3.1 新增測試：
+- [x] 3.1 新增測試：
   - (5,5)、(5,8)、(5,30)：初次與 `reconnect=True` 都不接、皆為 error；
   - (5,31)：接較近者、無歧義訊息；
   - 預設參數時，`connect_components_to_walers` 行為不變。
-- [ ] 3.2 實作 `ambiguous_strut_terminals` 參數。在 `revalidate_elevation_relations(reconnect=True)` 與 `apply_candidate_point_selection` 啟用。
-- [ ] 3.3 新增 `apply_candidate_point_selection` 路徑的測試。
-- [ ] 3.4 改正 `waler_contact_face.py` 初次辨識「採用距離較近者」的文字。檢查引用此文字的測試；舊存檔顯示用的測試不改。
+- [x] 3.2 實作 `ambiguous_strut_terminals` 參數。在 `revalidate_elevation_relations(reconnect=True)` 與 `apply_candidate_point_selection` 啟用。
+- [x] 3.3 新增 `apply_candidate_point_selection` 路徑的測試。
+- [x] 3.4 改正 `waler_contact_face.py` 初次辨識「採用距離較近者」的文字。檢查引用此文字的測試；舊存檔顯示用的測試不改。
 
 ## 4. 回歸
 
-- [ ] 4.1 四份範例圖直接匯入比對：構件逐欄相同，列出所有連接訊息的變化。
-- [ ] 4.2 四份範例圖重新連接比對：列出連接改變的支撐端點。
+- [x] 4.1 四份範例圖直接匯入比對：構件逐欄相同，列出所有連接訊息的變化。
+- [x] 4.2 四份範例圖重新連接比對：列出連接改變的支撐端點。
   - 若有改變，先停下回報使用者，不自行接受。
 - [ ] 4.3 相關模組（`test_dxf_elevation*`、`test_dxf_review*`、`test_dxf_input`、`test_dxf_bim_block_recognition`、`test_double_waler*`、`test_dxf_waler_contact_face_recognition`、`test_dxf_brace_waler_extension`、`test_waler_pair_permissions`、`test_dxf_manual_double_support`、`test_dxf_source_exclusion`、`test_dxf_waler_engineering_line_repair`）平行執行；然後在乾淨目錄跑全套。
   - 驗收：沒有不在已知清單上的新失敗。

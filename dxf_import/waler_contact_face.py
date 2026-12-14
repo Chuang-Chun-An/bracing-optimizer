@@ -1486,7 +1486,7 @@ def build_member_terminal_relations(
                             "斜撐端點沿軸線延伸時同時符合多個 provisional 圍令來源，"
                             "無法唯一建立接觸關係。"
                             if relation_kind == "axis_extension"
-                            else "構件端點同時接近多個 provisional 圍令來源，採用距離較近者。"
+                            else "構件端點同時接近多個 provisional 圍令來源，距離差在判定值內，無法唯一決定連接。"
                         ),
                         member.role,
                         _source_identity(member.source_handles),

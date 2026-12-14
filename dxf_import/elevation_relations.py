@@ -15,6 +15,51 @@ from .validation import validate_duplicate_engineering_members
 from .waler_contact_adjustment import build_corner_brace_connections
 
 
+# Recognition-time reasons that explain why a terminal stayed unconnected.
+SPECIFIC_CONNECTION_REASON_CODES = frozenset({
+    "AMBIGUOUS_WALER_CONNECTION",
+    "AMBIGUOUS_BRACE_AXIS_WALER_CONNECTION",
+    "BRACE_ONE_END_NOT_CONNECTED",
+    "BRACE_SAME_WALER_CONNECTION",
+})
+
+
+def _retain_specific_connection_reasons(
+    result: DXFImportResult, struts: Sequence, braces: Sequence,
+    regenerated: Sequence[ValidationMessage],
+) -> list[ValidationMessage]:
+    """Keep recognition-time reasons for unchanged, still unconnected members.
+
+    The committed reconnection only knows connected/unconnected and would
+    replace a specific reason with a generic one. For each Strut/Brace whose
+    committed pair is unchanged and still incomplete, and whose recognition
+    messages include a specific reason, those original connection messages
+    replace the regenerated ones. Changed connections always use new messages.
+    """
+    original = {member.id: (member.from_waler, member.to_waler)
+                for member in (*result.struts, *result.braces)}
+
+    def owned(message: ValidationMessage, role: str, member) -> bool:
+        return (message.role == role and bool(member.source_handles)
+                and set(member.source_handles) <= set(message.source_handles))
+
+    kept: list[ValidationMessage] = []
+    replaced: list[tuple[str, object]] = []
+    for role, member in (*(("strut", item) for item in struts), *(("brace", item) for item in braces)):
+        pair = (member.from_waler, member.to_waler)
+        if pair != original.get(member.id) or all(pair):
+            continue
+        reasons = [message for message in result.messages
+                   if message.code in CONNECTION_VALIDATION_CODES and owned(message, role, member)]
+        if not any(message.code in SPECIFIC_CONNECTION_REASON_CODES for message in reasons):
+            continue
+        replaced.append((role, member))
+        kept.extend(reasons)
+    retained = [message for message in regenerated
+                if not any(owned(message, role, member) for role, member in replaced)]
+    return [*retained, *kept]
+
+
 def revalidate_elevation_relations(
     result: DXFImportResult, tolerances: GeometryTolerances, *, reconnect: bool = False,
     column_decisions: Sequence[ColumnAssociationDecision] = (),
@@ -34,6 +79,7 @@ def revalidate_elevation_relations(
     struts, braces, connection_messages = connect_components_to_walers(
         result.struts, result.braces, result.walers, tolerances,
         committed_connections=committed, atomic_brace_connections=True, elevation_context=result.elevation_context,
+        ambiguous_strut_terminals="unresolved" if reconnect else "adopt_nearest",
     )
     blocked = {(override.role, canonical_source_identity(override.role, override.source_handles))
                for override in result.pending_manual_overrides
@@ -54,6 +100,9 @@ def revalidate_elevation_relations(
         return replace(member, **changes)
     struts = tuple(withdraw("strut", member) for member in struts)
     braces = tuple(withdraw("brace", member) for member in braces)
+    if not reconnect:
+        connection_messages = _retain_specific_connection_reasons(
+            result, struts, braces, connection_messages)
     stage = rebuild_double_support_projection(replace(result, struts=struts, braces=braces), tolerances)
     pairs = stage.double_support_candidates
     struts, columns, beams, associations, association_messages = associate_components_to_struts(

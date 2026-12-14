@@ -69,7 +69,8 @@ ambiguous_strut_terminals: Literal["adopt_nearest", "unresolved"] = "adopt_neare
 設為 `"unresolved"` 時，Strut 端點符合「第二近也在容差內，且與最近者的差 ≤ `ambiguous_connection_delta_mm`」就：
 - 回傳 `""` 與原端點；
 - 產生 error `AMBIGUOUS_WALER_CONNECTION`，訊息例如「S1 起點同時接近 W1 與 W3，無法唯一決定連接。」。既有 formatter 會補上「尚未建立正式連接」。
-- 兩端都依此判定後，`STRUT_ONE_END_NOT_CONNECTED`／`STRUT_NOT_CONNECTED` 照現有規則再產生，保留「這支支撐未完整連接」的阻擋。
+- 若這支支撐每個未連接的端點都已有歧義 error，就不再產生 `STRUT_ONE_END_NOT_CONNECTED`／`STRUT_NOT_CONNECTED`，與辨識當下及訊息保留規則一致（不重複表達同一原因）。阻擋由歧義 error 維持。
+  - 若還有沒有歧義、單純太遠的端點，照現有規則產生籠統訊息。
 
 啟用 `"unresolved"` 的正式路徑：
 - `elevation_relations.revalidate_elevation_relations`，`reconnect=True` 時；

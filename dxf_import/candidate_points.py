@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass, replace
 import math
-from typing import Any, Iterable, Mapping, Sequence, TYPE_CHECKING
+from typing import Any, Iterable, Literal, Mapping, Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .elevation_context import ElevationContext
@@ -762,12 +762,16 @@ def connect_components_to_walers(
     blocked_connection_members: frozenset[str] = frozenset(),
     atomic_brace_connections: bool = False,
     elevation_context: ElevationContext | None = None,
+    ambiguous_strut_terminals: Literal["adopt_nearest", "unresolved"] = "adopt_nearest",
 ) -> tuple[tuple[Strut, ...], tuple[Brace, ...], tuple[ValidationMessage, ...]]:
     """Connect endpoints, preferring a committed recognition resolution.
 
     Import recognition supplies complete start/end Waler identities after its
     staged contact-face transaction.  Other callers retain the established
     nearest-finite-segment behavior by omitting ``committed_connections``.
+    Formal reconnection passes ``ambiguous_strut_terminals="unresolved"`` so a
+    Strut terminal whose two nearest Walers differ by no more than
+    ``ambiguous_connection_delta_mm`` stays unconnected, as in recognition.
     """
 
     tolerances = tolerances or GeometryTolerances()
@@ -776,7 +780,9 @@ def connect_components_to_walers(
     walers = tuple(waler for waler in walers
                    if waler.engineering_line_authority != "paired_axis")
 
-    def connect(point: Point, role: str, member: Strut) -> tuple[str, Point]:
+    ambiguous_terminals: dict[str, int] = {}
+
+    def connect(point: Point, role: str, member: Strut, endpoint_label: str) -> tuple[str, Point]:
         distances = sorted(
             (
                 _segment_distance(point, waler.start, waler.end),
@@ -794,6 +800,19 @@ def connect_components_to_walers(
             and distances[1][0] <= tolerances.connection_tolerance_mm
             and distances[1][0] - nearest[0] <= tolerances.ambiguous_connection_delta_mm
         ):
+            if ambiguous_strut_terminals == "unresolved":
+                # Same policy as recognition: no winner by distance, ID or order.
+                ambiguous_terminals[member.id] = ambiguous_terminals.get(member.id, 0) + 1
+                messages.append(
+                    ValidationMessage(
+                        "error",
+                        "AMBIGUOUS_WALER_CONNECTION",
+                        f"{member.id} {endpoint_label}同時接近 {nearest[1]} 與 {distances[1][1]}，無法唯一決定連接。",
+                        role,
+                        member.source_handles,
+                    )
+                )
+                return "", point
             messages.append(
                 ValidationMessage(
                     "warning",
@@ -818,8 +837,8 @@ def connect_components_to_walers(
     for member in struts:
         committed = qualified_committed("strut", member, (committed_connections or {}).get(member.id))
         if committed is None:
-            from_waler, start = connect(member.start, "strut", member)
-            to_waler, end = connect(member.end, "strut", member)
+            from_waler, start = connect(member.start, "strut", member, "起點")
+            to_waler, end = connect(member.end, "strut", member, "終點")
         else:
             from_waler, to_waler = committed
             start, end = member.start, member.end
@@ -836,7 +855,10 @@ def connect_components_to_walers(
         )
         connected_struts.append(connected)
         count = bool(from_waler) + bool(to_waler)
-        if count == 0 and member.id not in blocked_connection_members:
+        if ambiguous_terminals.get(member.id, 0) == 2 - count:
+            # Every unconnected end already has its specific ambiguity error.
+            pass
+        elif count == 0 and member.id not in blocked_connection_members:
             messages.append(ValidationMessage("error", "STRUT_NOT_CONNECTED", f"{member.id} 兩端皆未連接圍令。", "strut", member.source_handles))
         elif count == 1 and member.id not in blocked_connection_members:
             messages.append(ValidationMessage("error", "STRUT_ONE_END_NOT_CONNECTED", f"{member.id} 僅一端連接圍令。", "strut", member.source_handles))
@@ -2040,6 +2062,7 @@ def apply_candidate_point_selection(
             atomic_brace_connections=True,
             elevation_context=result.elevation_context,
             blocked_connection_members=elevation_blocked_members,
+            ambiguous_strut_terminals="unresolved",
         )
     )
     double_support_candidates = preserve_double_support_decisions(
