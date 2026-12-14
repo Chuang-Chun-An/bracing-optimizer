@@ -646,6 +646,7 @@ class InitialDesignLifecycleTests(unittest.TestCase):
         # real handover: settings creation, and the first pair projection that
         # runs after the private prepared copy already holds new settings.
         for target in ('dxf_import.initial_design_settings.initialize_design_settings',
+                       'dxf_import.corner_brace_activation._CornerBraceRecognitionOperation.finalize_result_body_dispositions',
                        'dxf_import.waler_pair_lifecycle.project_waler_lifecycle',
                        'dxf_import.member_design_projection.review_design_materials'):
             with self.subTest(target=target), patch(target, side_effect=ValueError('injected stage failure')):
@@ -934,6 +935,29 @@ class InitialDesignLifecycleTests(unittest.TestCase):
         self.assertEqual(resumed.support_design_state.settings, edited)
         self.assertEqual({resumed.elevation('waler', w.id).value_mm for w in resumed.result.walers}, {-250, 125})
         self.assertTrue(all(w.material_spec == 'H350x350x12x19' for w in resumed.result.walers))
+
+    def test_saved_split_zones_under_old_policy_resume_without_regrouping(self):
+        """D1: a saved Review with the former per-support zones (old runtime
+        policy) is rebuilt as a cache miss but its zones are never merged into
+        the new single 0 mm start zone."""
+        import json
+        from bracing_optimizer.domain.member_design import MemberDesignZone
+        settings = self.session.support_design_state.settings
+        zero = next(z for z in settings.zones if z.elevation_mm == 0)
+        old = MemberDesignZone('DZ-OLD', '支撐分區1', 0, zero.form_ids)
+        edited = replace(settings, zones=(*settings.zones, old))
+        strut = next(a for a in edited.assignments if a.role == 'strut')
+        edited = assign_member_zone(edited, 'strut', strut.member_id, 'DZ-OLD')
+        self.commit(edited)
+        state = json.loads(json.dumps(self.session.serialize_review_state()))
+        stale = replace(self.session.world_result,
+                        initial_design_geometry_policy=('dxf_initial_design', 2, 0, 100))
+        resumed = self.open(state, stale)
+        self.assertIsNone(resumed.world_result)  # old policy: rebuild, not reuse
+        resumed.recognize(self.roles)
+        self.assertEqual(resumed.support_design_state.settings, edited)
+        self.assertEqual(len([z for z in resumed.support_design_state.settings.zones if z.elevation_mm == 0]), 2)
+        self.assertFalse(resumed.missing_elevations())
 
     def test_double_waler_children_keep_exact_values_instead_of_parent_bootstrap(self):
         from tests.test_double_waler_state import DoubleWalerParentLifecycleTests

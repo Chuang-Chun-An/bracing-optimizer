@@ -14,7 +14,7 @@
 
 歷次 Apply checkpoint 原文已移至 [apply-log.md](apply-log.md)；本節只記目前狀態。
 
-- **進度**：13/21（A 全部、B1–B4 完成；C3／C4 已於 2026-12-14 移出本案）。Stop Gate A 通過；C1／C2／C5 完成，Stop Gate B 通過（本案未減少既有檢查）；下一項 D1。
+- **進度**：17/21（A 全部、B1–B4 完成；C3／C4 已於 2026-12-14 移出本案）。Stop Gate A 通過；C1／C2／C5 完成，Stop Gate B 通過；D1–D4 完成，Stop Gate C 通過；下一項 E1。
 - **Stop Gate A（2026-12-14）**：B focused tests 證明未連接的可靠 Strut 也取得起始區、普通設定在首個 pair 投影前齊備、非本次來源缺值不補零、同次補齊重用本次區／型式、private staging 與失敗注入不改 live。Y05 產品 trace：lifecycle／prepare 3→2，首入口已有設定，169／107／62 不變；完整比較只差 policy 版本、guard digest 及 settings zones／assignments，Review／World debug exact（`tmp/y05_init_apply_20261214/report.md`）。剩餘兩次完整 prepare 屬 C。
 - **已恢復（2026-12-14）**：角撐案 Stop Gate C 通過並交回同版本證據（[handover-y05.md](../unify-corner-brace-recognition-across-review-lifecycle/handover-y05.md)）；A0、A0d 已於產品入口核對。
 - **A0 線索**：角撐案紀錄顯示原 Y1A 完整保存恢復／確認測試已重跑通過（其 apply-log D6 與 3.1 checkpoint），但須在角撐正式接線後的同版本重驗，現在不勾選。
@@ -53,10 +53,10 @@
 
 ## 4. D：來源、權限及當前還原語意
 
-- [ ] 4.1 D1 跑初始設定與 workflow 生命週期回歸，補人工高程／分區、刻意清空、Pause／Resume、既有 22 區、exclude／restore、changed-content recovery、Append／Replace、completed Open／Save。沿用角撐案的相同有效 inputs／cache hit-miss 及提交後有效 resolver 一致性對照，初始化／pair 改變後重跑受影響部分；changed-content 仍驗原重新匹配，completed 只驗不重辨識。驗收：既有資料及缺值優先，只有確定新來源套初值，無 schema migration／重分區或 stale identity。（D5／D6.1）
-- [ ] 4.2 D2 跑 pair permission／projection／relationship-errors，涵蓋 W7-only blocker、W8 可能涉入、同原組人工恢復、跨來源／改配第三支、exclusion／occupancy 及 stale authority。驗收：原組身分及已證明工程線保留，完成／共同計算仍阻擋；新 pair 不借舊權，info 藍色及其他顯示政策未改。（D3–D5；雙圍令全部情境）
-- [ ] 4.3 D3 用 public Workflow fixture 補「排除 W3、修改仍存在角撐、再還原 W3」可連及不可連測試，可與角撐案 5.5 共用同版本 fixture／完整對照，不各造一套還原；本案改變初始化／pair 時序後仍須重跑。驗收：W3 自身來源／幾何合格即可還原，再依當前角撐重算；不要求歷史關係相同、不復活 host／attachment／grant、不套初始兩區。獨立既存失敗先分類，不擴成還原重設計。（D5／D6.1）
-- [ ] 4.4 D4 在普通設定準備後、本體處置交接、pair 準備後及 publish 前注入 failure／abort／來源或 revision 過期。驗收：完整 live World／settings／confirmations／revision／Current Project／必要 owner-cache 保持原狀，重試不重複資料、不復用舊 proof；最近 source exclusion 及 pair workflow tests 通過。（D2–D5）
+- [x] 4.1 D1 跑初始設定與 workflow 生命週期回歸，補人工高程／分區、刻意清空、Pause／Resume、既有 22 區、exclude／restore、changed-content recovery、Append／Replace、completed Open／Save。沿用角撐案的相同有效 inputs／cache hit-miss 及提交後有效 resolver 一致性對照，初始化／pair 改變後重跑受影響部分；changed-content 仍驗原重新匹配，completed 只驗不重辨識。驗收：既有資料及缺值優先，只有確定新來源套初值，無 schema migration／重分區或 stale identity。（D5／D6.1；證據 2026-12-14：新增 `test_saved_split_zones_under_old_policy_resume_without_regrouping`（舊 policy v2 cache miss 重建，保存的逐支撐分區原樣保留、不併入 0 mm 起始區）；人工高程／分區／名稱、刻意清空、Pause／Resume、exclude／restore、Append／Replace、changed-content 及 Completed 開存由既有 `test_dxf_initial_design_settings`、`test_dxf_initial_zoning`、`test_member_design_roundtrip`、`test_dxf_source_exclusion`、`test_dxf_review_workflow` 等覆蓋，C2 後全套件通過）
+- [x] 4.2 D2 跑 pair permission／projection／relationship-errors，涵蓋 W7-only blocker、W8 可能涉入、同原組人工恢復、跨來源／改配第三支、exclusion／occupancy 及 stale authority。驗收：原組身分及已證明工程線保留，完成／共同計算仍阻擋；新 pair 不借舊權，info 藍色及其他顯示政策未改。（D3–D5；雙圍令全部情境；證據 2026-12-14：C2 後全套件 `test_waler_pair_relationship_errors` 11、`test_waler_pair_permissions` 13、`test_waler_pair_projection` 15、`test_waler_pair_workflow`、`test_waler_pair_persistence`、`test_waler_pair_view`、`test_dxf_source_exclusion` 81 皆通過；本案未改 pair 權限／顯示程式）
+- [x] 4.3 D3 用 public Workflow fixture 補「排除 W3、修改仍存在角撐、再還原 W3」可連及不可連測試，可與角撐案 5.5 共用同版本 fixture／完整對照，不各造一套還原；本案改變初始化／pair 時序後仍須重跑。驗收：W3 自身來源／幾何合格即可還原，再依當前角撐重算；不要求歷史關係相同、不復活 host／attachment／grant、不套初始兩區。獨立既存失敗先分類，不擴成還原重設計。（D5／D6.1；證據 2026-12-14：新增 `tests/test_dxf_waler_restore_current_relations.py`（Y1A v2）：排除再還原 W3 回到原來源／幾何，26＋26 連接依當前關係重算、設定不變不套初始區；將一支 W3 角撐改到 −500 mm 後排除／還原 W3，該角撐保持 −500 mm、不復活 W3 連接，51 連接。Y1A 排除 W3 時全部角撐暫不存在，故「修改」在排除前進行）
+- [x] 4.4 D4 在普通設定準備後、本體處置交接、pair 準備後及 publish 前注入 failure／abort／來源或 revision 過期。驗收：完整 live World／settings／confirmations／revision／Current Project／必要 owner-cache 保持原狀，重試不重複資料、不復用舊 proof；最近 source exclusion 及 pair workflow tests 通過。（D2–D5；證據 2026-12-14：`test_failure_at_each_private_stage_keeps_all_live_truth` 注入點為普通設定建立、本體處置 finalization、首個 pair lifecycle、設計材料投影，皆保持 live World／settings／revision 並可重試；`test_pair_preparation_changing_finalized_facts_fails_closed`、`test_stale_private_initialization_does_not_publish`、`test_fingerprint_changed_during_private_stage_does_not_publish` 涵蓋晚期變動與來源／revision 過期）
 
 **Stop Gate C：工程及生命週期**
 
