@@ -702,8 +702,8 @@ Project schema 5 保留選用 top-level `support_design_settings` v1，缺省保
 
 ### v2 DXF 初始設定責任
 
-`initial_design_settings.py` 是 source-bound 純規劃服務，只為確定新來源提供暫時的 0／100 mm context 與正常設定。`initial_support_zoning.py` 消費正式 subjects pair 及 Domain support adjacency facts，以保守集合規劃初始 membership；不直接使用 Solver builder、不新增 Domain grouping authority 或距離政策。`DXFReviewWorkflow` 擁有私有 stage、來源生命周期、bounded 補齊與 revision／fingerprint publish，成功後仍只有普通 MemberDesignSettings／Beam setting truth。Main／Dialog 僅提供只讀保留名稱及既有呈現，不複製幾何規則。
+`initial_design_settings.py` 是 source-bound 純規劃服務，只為確定新來源提供暫時的 0／100 mm context 與正常設定；membership 只依高程分桶（0 mm 一般四類、100 mm 第二層圍令），`initialization_plan` 回傳本次新建區／型式供同次補齊重用。`initial_support_zoning.py` 已不在初始化路徑上（保留 helper 與其測試供其他 consumer），不新增 Domain grouping authority 或距離政策。`DXFReviewWorkflow` 擁有私有 stage、來源生命周期、bounded 補齊與 revision／fingerprint publish：`_seed_initial_design_settings` 在 `_recognize_staged` 的第一次 `project_waler_lifecycle` 前執行，角撐 `finalize_result_body_dispositions` 也移到該處之前且仍只一次，`_body_disposition_inputs` 守門 pair 準備未改寫其輸入。成功後仍只有普通 MemberDesignSettings／Beam setting truth。Main／Dialog 僅提供只讀保留名稱及既有呈現，不複製幾何規則。
 
-`WalerPlanarSideEvidence` 與正式 terminal topology 為不同 outcomes。跨高程 query 共用有限幾何 helper，但只進入接觸側解析；From／To、端點、forbidden points、association、初始分區 formal pair 仍消費同高程正式事實。來源材料量測在設計投影前保存運行期間的唯讀 facts，未新增 Project 設計材料權威或 wire version。
+`WalerPlanarSideEvidence` 與正式 terminal topology 為不同 outcomes。跨高程 query 共用有限幾何 helper，但只進入接觸側解析；From／To、端點、forbidden points、association 仍消費同高程正式事實。來源材料量測在設計投影前保存運行期間的唯讀 facts，未新增 Project 設計材料權威或 wire version。
 
 ReviewItem 的角撐確認 subject 是既有 body／repair identity 的運行期間投影；confirmation map 格式不變。獨立確認不依賴顯示編號，既有 source exclusion 仍按根來源處理，不能混用確認與排除身分。

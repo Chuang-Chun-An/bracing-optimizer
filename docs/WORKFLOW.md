@@ -1599,7 +1599,9 @@ Preview 高程篩選只讀目前分區／托梁的解析值及明確來源 owner
 
 Review 將新來源初值、辨識、人工 replay、普通設定投影與派生關係在副本準備，後出現的可靠輔助 subject 僅做有界單調補齊；revision／fingerprint 仍相符才一次發布。失敗、取消或過期不留部分設定。bootstrap 不持久化為第二份高程權威。一般 0 mm、第二層圍令 100 mm 可分開，型式材料保持空白，來源判讀／寬度另列工程資訊，不強制開窗或新增預設警告。
 
-初始支撐分區以可靠同高程正式 subjects pair 優先，缺拓樸才用既有全組 5° 與唯一 unit 投影；競爭、1 mm tie、方向鏈無法唯一歸屬就自行成區，不加距離／長度／重疊門檻。正式 accepted shared pair 是不可拆 initial unit，初始化不修復 pair 或放寬工程資格。已接受資料、刻意清空、舊 paused 缺值、requires_review、來源改內容未映射及 split／double 精確子身分均保護。重新辨識不重分既有構件；新 live 來源可獨立補齊。
+初始分區只依來源用途分兩組（2026-12-14 起，policy v3）：第一層圍令、Strut、Brace、CornerBrace 共用一個 0 mm 起始區，第二層圍令一個 100 mm 起始區，只建立有成員的區；Beam 維持獨立設定。不依 Waler pair、方向、排序、長度或正式連接分群，同區不代表已合法成組，求解仍驗原規則。初始化不修復 pair 或放寬工程資格。
+
+交接順序：私有 prepared 副本在第一次依設定的雙圍令 pair 投影前就建立普通設定，避免暫時高程被清掉後再補回同批構件；角撐本體處置（winner／loser）也在第一次 pair 評估前一次完成，pair 準備不得改寫處置所讀的連接與身分，否則整筆不發布。同次晚揭露的可靠構件重用本次的起始區與型式（只存在私有副本、不保存）；之後另次新增的來源另建區，不依同名或同高程併入既有區。已接受資料、刻意清空、舊 paused 缺值、requires_review、來源改內容未映射及 split／double 精確子身分均保護。重新辨識不重分既有構件；新 live 來源可獨立補齊。
 
 快取檢查包含目前辨識政策、用途、來源、高程與人工決策；舊政策重建而非復活舊設定。same-fingerprint Resume 由普通設定恢復；changed-content recovery 不猜補值。自動型式／區名避開只讀 Project 保留清冊，自訂碰撞沿原交接規則整筆拒絕；Append 保留既有清冊，Replace 使用本次清冊。completed Project Open／Save 不重新初始化，schema／Review version 不變。
 

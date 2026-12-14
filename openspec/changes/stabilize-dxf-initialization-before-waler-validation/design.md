@@ -109,7 +109,7 @@ initial-design、double-waler 分別指本案 `dxf-review-initial-design-setting
 
 拒絕把側別當零關係 proof、忽略所有角撐待處理資料、或靠改顏色取消工程問題。D3 只分工，不放寬正式硬條件。
 
-> **實作與範圍決定（2026-12-14）**：C2 將唯一一次 `finalize_result_body_dispositions` 移到第一次 `project_waler_lifecycle` 之前；pair 準備不改寫 finalizer 讀取的處置、角撐連接身分、本體證據／hard_valid 與 Waler／Strut 身分，`_recognize_staged` 以這組輸入前後相等作守門，不等即整筆拒絕發布。正常 Y05 因此不再進入 scoped 準備。使用者決定不在缺高程時放寬判側（維持 Domain「缺高程不授權關係」），也不拆 `double_waler_contact_refresh`；初始化流程的判側由 D2 提早交接的高程支持，C1 只以測試確認。缺高程判側另案。
+> **實作與範圍決定（2026-12-14）**：C2 將唯一一次 `finalize_result_body_dispositions` 移到第一次 `project_waler_lifecycle` 之前；pair 準備不改寫 finalizer 讀取的處置、角撐連接身分、本體證據／hard_valid 與 Waler／Strut 身分，`_recognize_staged` 以這組輸入前後相等作守門，不等即整筆拒絕發布。正常 Y05 因此不再進入 scoped 準備。使用者決定不新增缺高程時的判側放寬（維持 Domain「缺高程不授權關係」，既有判側行為不變），也不拆 `double_waler_contact_refresh`；初始化流程的判側由 D2 提早交接的高程支持，C1 只以測試確認。缺高程判側另案。
 
 ### D4：按用途保留完整必要證據，減少 operation 內整份 World 重簽
 

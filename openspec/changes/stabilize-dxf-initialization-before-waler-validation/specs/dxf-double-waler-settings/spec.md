@@ -37,7 +37,7 @@
 
 ### Requirement: 可靠判側不得與正式關係或零關係證明混用
 
-系統 SHALL 允許目前可靠來源、原 assembly／兩 child 幾何及有限 Strut／Brace 本體提供接觸方向／child 側別，不要求使用者先完成分區調整或全部 CornerBrace 正式連接。判側 SHALL 沿用既有同高程條件：構件與 Waler 任一缺高程時不判側（不放寬「缺高程不授權關係」）；新來源初始化的高程由普通設定在第一次 pair 評估前提供。尚未完成的候選處置 MUST NOT 單獨否定已可靠的側別事實；真正來源或幾何矛盾 SHALL 重新評估並保留診斷，不任選側別。
+系統 SHALL 允許目前可靠來源、原 assembly／兩 child 幾何及有限 Strut／Brace 本體提供接觸方向／child 側別，不要求使用者先完成分區調整或全部 CornerBrace 正式連接。本案 SHALL 沿用既有判側規則，不新增缺高程時的判側放寬；缺高程 MUST NOT 建立 From／To 或其他正式關係。新來源初始化的高程由普通設定在第一次 pair 評估前提供；缺高程判側政策另案檢討。尚未完成的候選處置 MUST NOT 單獨否定已可靠的側別事實；真正來源或幾何矛盾 SHALL 重新評估並保留診斷，不任選側別。
 
 早期判側 MUST NOT 等同「另一支已證明無任何正式或 pending 關係」，亦不得授予正式衍生工程線權限。MUST NOT 僅憑側別建立 From／To、CornerBrace attachment、Candidate Point adoption、forbidden point、Project row 或 Solver input。正式連接及 grant SHALL 沿用主規格完整目前來源、原組、relationship scope、同高程及其他既有硬條件；跨來源／改配不得借用原組側別授權。
 

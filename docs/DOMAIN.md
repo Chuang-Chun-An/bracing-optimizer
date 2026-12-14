@@ -105,7 +105,7 @@ Brace endpoint、`FromWaler`／`ToWaler` 與 forbidden point；`competing` relat
 判側；同側可完成正式接觸面，兩側衝突則維持 contact-face ambiguous。member verdict 只決定
 Brace 能否成為正式構件，不反向撤銷 Waler 已消費的側向 evidence。
 
-Waler 平面判側可使用其他高程的有限 member body evidence，沿用原 unique-first、direct／extension 與衝突規則；它只選目標 envelope 的實體外面。正式 terminal topology 仍只使用同高程事實；跨高程 side-only 不授權端點調整、From／To、forbidden points、association 或初始支撐分區的拓樸。
+Waler 平面判側可使用其他高程的有限 member body evidence，沿用原 unique-first、direct／extension 與衝突規則；它只選目標 envelope 的實體外面。正式 terminal topology 仍只使用同高程事實；跨高程 side-only 不授權端點調整、From／To、forbidden points 或 association；初始分區已不使用拓樸。
 
 Waler 背填或寬度調整使接觸線平移時，正式 Brace 採 Engineering Hard Constraint：
 兩端必須使用同一個 WCS 平移向量，並分別落在兩端最終 Waler 的有限線段上，因此
@@ -254,7 +254,7 @@ SharedLayoutGroup 兩 lane 保留各自三槽／側別。通過既有正式 geom
 
 上述 tolerance 是 Solver 前置驗證，不限制 Main 編輯或保存。使用者可保留 invalid Zoning；求解時系統回報錯誤、不自動拆組、改名或覆寫 Zoning，且不進入 Phase 2。
 
-legacy／v1 DXF 匯入的新 Strut 的 Zoning 留白。v2 新來源提供可編輯的初始支撐分區：可靠正式同高程 Waler subjects pair 優先；不同 subjects 不猜 chain 等價。拓樸不足時只在完整集合全 physical-pair 無向角差 <=5°、unit 橫向排序唯一且無競爭歸屬時合併，否則各自成區；<=1 mm 是排序歧義，0°／4°／8° 不可傳遞合併。不以長度、縱向重疊或絕對距離拆群，也沒有最大間距。正式 accepted shared lanes 為不可拆 unit，代表位置是 lane 中點平均，不提升 pending pair 的工程資格。這只是初始化建議；求解仍驗證原規則，使用者修改後不重套。Append 不重分或覆寫既有 Project rows。
+legacy／v1 DXF 匯入的新 Strut 的 Zoning 留白。v2 新來源提供可編輯的初始分區，只依來源用途分兩組：第一層圍令、Strut、Brace、CornerBrace 共用一個 0 mm 起始區，第二層圍令一個 100 mm 起始區，空組不建區；Beam 維持獨立設定。初始 membership 不依 Waler pair、方向、橫向排序、長度、距離或正式連接分群，0°／4°／8° 或不同 pair 的支撐也先同區。同區只是可編輯的起始資料，不代表已形成合法 Solver 群組；求解仍驗證全組 <=5° 無向角、有向一致、<=1 mm 排序 tie 拒絕、Jack 間距與材料等原規則，系統不為通過求解而反轉端點或改幾何。正式 accepted shared lanes 保留原實體與資格，不提升 pending pair。使用者修改後不重套。Append 不重分或覆寫既有 Project rows。
 
 ### 4.9 CornerBrace 本體 rail 寬度與 visible finite support
 

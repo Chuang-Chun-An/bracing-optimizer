@@ -32,3 +32,7 @@ A1：`1120b3c5` 上五次串行 fresh-process Y05 全 passed、manifest 無變�
 ## 2026-12-14 C2 與範圍修訂
 
 C2（`58319b98`）：本體處置唯一一次 finalization 提前到首次 pair lifecycle 前，pair 準備後以 finalizer 讀取輸入守門。Y05 完整 prepare 2→0（B 前為 3），Review／World debug exact，W8／W9 contact review 不再留撤權殘留。全套件 312 模組無未解新失敗。使用者決定：缺高程時判側不放寬、不拆 refresh（C1 改為只驗證），C3／C4 證據重用減重移至後續 change；proposal／design D3 D4／double-waler delta／tasks 已同步修訂。進度 11/21。
+
+## 2026-12-14 C1／C5、D、E
+
+C1 以測試確認初始化判側（Y05 每個 pair 入口雙圍令 child 皆正式、無撤權）及缺高程不建立關係；C5 確認 pair transaction 程式未改且測試通過。D1–D4 新增舊 policy 分區保留、W3 排除／還原依當前關係、處置交接失敗注入測試。E1 三案例完整比較只有定義差異；E2 五輪交錯中位 258.6→117.2 s；E3 更新三份長期文件；E4 見 verification.md。21/21，Stop Gate D 通過，未 sync／archive。spec 判側句改為「沿用既有規則、不新增缺高程放寬」（原「任一缺高程不判側」與實測現況不符）。
