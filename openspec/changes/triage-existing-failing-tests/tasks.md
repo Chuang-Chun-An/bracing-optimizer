@@ -60,5 +60,5 @@
 ## 7. 收尾：已知失敗清單、全套回歸、驗證
 
 - [x] 7.1 建立 `docs/KNOWN_FAILING_TESTS.md`，列出仍失敗的測試、原因與負責的後續案，至少包含 Out of Scope 的 4 個角撐統一核心測試。驗證：清單上的每一項都能對應到全套測試裡的實際失敗。
-- [ ] 7.2 在乾淨取出目錄跑全套測試（平行 6–7 個 worker），與 2026-12-14 的基線比較。不穩定的 GUI 測試要單獨重跑確認。驗證：全套測試的失敗都在 `docs/KNOWN_FAILING_TESTS.md` 上；沒有新的失敗。
-- [ ] 7.3 執行 openspec-verify-change，並寫 `verification.md`：對照 spec 的 3 個 Requirement 與所有 task，確認沒有超出 proposal 的範圍。驗證：`openspec validate triage-existing-failing-tests --strict` 通過，verify 沒有 CRITICAL。
+- [x] 7.2 在乾淨取出目錄跑全套測試（平行 6–7 個 worker），與 2026-12-14 的基線比較。不穩定的 GUI 測試要單獨重跑確認。驗證：全套測試的失敗都在 `docs/KNOWN_FAILING_TESTS.md` 上；沒有新的失敗。
+- [x] 7.3 執行 openspec-verify-change，並寫 `verification.md`：對照 spec 的 3 個 Requirement 與所有 task，確認沒有超出 proposal 的範圍。驗證：`openspec validate triage-existing-failing-tests --strict` 通過，verify 沒有 CRITICAL。
