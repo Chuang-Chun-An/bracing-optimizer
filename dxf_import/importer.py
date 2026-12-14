@@ -2832,7 +2832,7 @@ Y05_LAYER_MAPPING = {
 
 Y05_THIRD_FLOOR_LAYER_MAPPING = {
     "S-COLS": "中間柱",
-    "S-BEAM": "角撐",
+    "S-BEAM": "連續壁",
     "S-GRID": "輔助線",
     "S-GRID-IDEN": "輔助線",
     "支撐": "支撐",

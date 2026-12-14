@@ -941,7 +941,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
         expected_uses = {
             "0": "忽略",
             "S-COLS": "中間柱",
-            "S-BEAM": "角撐",  # user decision 2026-12-14: keep the release spec value
+            "S-BEAM": "連續壁",
             "I-WALL": "忽略",
             "G-ANNO-SYMB": "忽略",
             "S-GRID": "輔助線",

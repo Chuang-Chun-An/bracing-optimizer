@@ -204,8 +204,20 @@
 - **`Y29_test.dxf` 移出**：範例清單、`SupportSolver.spec` 與 `release-package-assets` delta 一起修改。在乾淨取出目錄，`test_dxf_assets` 預期會通過；本機因 `.bak` 檔仍會失敗。
 - **列入 `docs/KNOWN_FAILING_TESTS.md`**：
   - 審查重開與人工輸入重播 7 個，含第四層測試；
-  - Y05 第三層基準 4 個；
   - OOS 4 個；
   - 偶發 1 個；
-  - 本機限定 1 個；
+  - 範例清單 1 個（第四層圖檔）；
   - 跳過 43 個。
+
+### 全套回歸（task 7.2）發現的補充事項
+
+- 在乾淨取出目錄跑 313 個模組、4618 個測試。另有 7 個不在清單上的失敗：
+  - **`test_optimize_waler.test_raw_y05_y29_waler_lengths_resolve_with_canonical_tail`：環境問題（已修）。** 測試讀取 git 忽略的根目錄 `project_cases/`。改讀已追蹤的 `assets/project_cases/` 發行副本後通過；assertion 不變。兩份 `project.json` 的雜湊不同，但所有 assertion 都通過。
+  - **6 個角撐 Y05 第三層測試**（`test_corner_brace_canonical_diagnostics` 4 個、`test_corner_brace_block_template_y05` 2 個）：S-BEAM 改回角撐後，roots 由 76 變為 151，與 `dxf-corner-brace-body-group-selection` 等規格的正式 76-root 基準衝突。
+- `test_dxf_assets` 在乾淨取出目錄仍失敗，原因是已提交的 `第四層支撐平面圖.dxf` 不在發行清單。
+
+| 日期 | 項目 | 決定 |
+|---|---|---|
+| 2026-12-14 | Y05 第三層 `S-BEAM`（第三次確認，兩份規格衝突） | 採連續壁：發行規格改為 S-BEAM＝連續壁，與角撐正式 76-root 基準及 Y05 圍令配對基準一致；先前列入清單的 4 個 Y05 測試移出 |
+| 2026-12-14 | `第四層支撐平面圖.dxf` 不在發行清單 | 暫列已知清單，之後再決定 |
+

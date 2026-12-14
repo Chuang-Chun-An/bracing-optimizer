@@ -31,28 +31,17 @@
 | `test_waler_group_projection.WalerGroupProjectionTests.test_other_rows_and_auxiliary_values_are_unchanged_by_manual_group` | 人工分組投影出現阻擋錯誤；疑與人工輸入重播同一根因，尚未細查 |
 | `test_dxf_waler_block_line_suppression.ExistingFirstFloorSourceRegressionTests.test_fourth_asset_without_waler_inserts_keeps_all_existing_results` | y29 第一層在 `SourceProtection(unresolved=True)` 下的角撐結果與一般匯入不同（與是否加入 `ES-壓樑` 無關） |
 
-### 1.3 Y05 第三層 S-BEAM 改回角撐後的基準（後續新案）
-
-2026-12-14 使用者決定 Y05 第三層 `S-BEAM` 預設為角撐，與 `release-package-assets` 規格一致。以下測試的預期值是在 `S-BEAM`＝連續壁時建立的，需要以角撐重新檢視基準。
-
-| 測試 | 原因摘要 |
-|---|---|
-| `test_waler_pair_current_y05.CurrentY05PairReadinessTests.test_normal_source_keeps_all_formals_relationships_geometry_and_messages` | 基準建立在 S-BEAM＝連續壁 |
-| `test_waler_pair_current_y05.CurrentY05PairReadinessTests.test_partner_lines_are_never_revoked_and_restored_during_initialization` | 同上 |
-| `test_waler_pair_current_y05.CurrentY05PairReadinessTests.test_root_1272_has_normal_info_not_historical_error_and_keeps_real_gate` | 同上 |
-| `test_double_waler_y05.Y05DoubleWalerAcceptanceTests.test_only_near_child_is_connected_partner_has_own_face_and_unified_corners_have_real_hosts` | 同上 |
-
-### 1.4 偶發失敗
+### 1.3 偶發失敗
 
 | 測試 | 原因摘要 |
 |---|---|
 | `test_dxf_recognition_progress_gui.RecognitionDialogTests.test_worker_queue_stage_elapsed_and_action_guards` | 與其他測試平行執行時偶發失敗，單獨執行通過；屬於計時相關的 GUI 測試 |
 
-### 1.5 只在本機工作目錄失敗
+### 1.4 範例清單測試
 
 | 測試 | 原因摘要 |
 |---|---|
-| `test_dxf_assets.DXFAssetTests.test_sample_dxf_sources_are_an_exact_readable_allowlist` | 本機 `assets/sample_dxf/` 有未追蹤的 `.bak` 檔；乾淨取出目錄會通過 |
+| `test_dxf_assets.DXFAssetTests.test_sample_dxf_sources_are_an_exact_readable_allowlist` | 已提交的 `assets/sample_dxf/第四層支撐平面圖.dxf` 不在發行素材清單；使用者 2026-12-14 決定暫列已知、之後再決定其去留。另外，本機未追蹤的 `.bak` 檔也會讓本機工作目錄失敗 |
 
 ## 2. 因資產移除而跳過的測試
 
