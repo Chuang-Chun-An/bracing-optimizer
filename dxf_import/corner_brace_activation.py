@@ -887,6 +887,54 @@ class _CornerBraceRecognitionOperation:
                 and type(route.deferred.geometry) is _CornerBraceTemplateGeometry
                 and route.deferred.geometry.binding is not None)
 
+    # Unit-proof gaps that the complete-root joint result can settle for the
+    # source-model check. Scope/proof mismatches and any other reason still fail.
+    _JOINT_SOURCE_MODEL_REASONS = frozenset({
+        'single_body_unit_not_proved',
+        'source_units_unproved',
+        'unassigned_body_hypothesis',
+    })
+
+    @classmethod
+    def _jointly_processed_distinct_models(cls, route, candidates):
+        """Accept the complete-root joint result as distinct source models.
+
+        Used only when source units alone are unproved. Every admitted Body of
+        the original root must map to exactly one current unique candidate, and
+        the mapped Bodies must use disjoint original source lines. Possible
+        Bodies that failed admission are not a third member (user decision
+        2026-12-14); their evidence is left untouched. This only settles
+        MULTIPLE_MODELS_FROM_ONE_SOURCE, never recognition or Ownership.
+        """
+        from .corner_brace_body_selection import _body_source_ids
+        plan, ranking = route.unit_plan, route.body_ranking
+        if (not ranking.reasons
+                or not set(ranking.reasons) <= cls._JOINT_SOURCE_MODEL_REASONS
+                or not set(plan.reasons) <= cls._JOINT_SOURCE_MODEL_REASONS):
+            return False
+        scored = {score.body_signature for score in ranking.scores}
+        if (len(scored) != len(ranking.scores)
+                or not {body.signature for body in route.computation.bodies} <= scored):
+            return False
+        admitted = {score.body_signature for score in ranking.scores if score.admitted}
+        mapped = []
+        for candidate in candidates:
+            body = candidate.corner_brace_body_evidence
+            if (body is None or tuple(sorted(candidate.handles)) != route.bundle.source_handles
+                    or candidate.corner_brace_body_resolution != 'unique'):
+                return False
+            matches = tuple(actual for actual in route.computation.bodies
+                if actual.signature in admitted and replace(body, signature=actual.signature) == actual)
+            if len(matches) != 1:
+                return False
+            mapped.append(matches[0])
+        signatures = [body.signature for body in mapped]
+        if len(set(signatures)) != len(signatures) or set(signatures) != admitted:
+            return False
+        sources = [_body_source_ids(body) for body in mapped]
+        return all(not (first & second)
+                   for index, first in enumerate(sources) for second in sources[index + 1:])
+
     def independent_source_models(self, candidates, source_handle):
         """Validate current distinct units for the narrow source-model consumer."""
         from .corner_brace_block_body_templates import _CornerBraceBlockBodyCollection
@@ -928,11 +976,13 @@ class _CornerBraceRecognitionOperation:
             # A template collection is an optimization, not a prerequisite for
             # recognizing two distinct physical members in the original root.
             plan, ranking = route.unit_plan, route.body_ranking
-            if (plan is None or ranking is None or not plan.proved or not ranking.usable
+            if (plan is None or ranking is None
                     or plan.root_key != route.root or ranking.root_key != route.root
                     or route.ownership_blocked
                     or route.block_source is not None and not route.block_source.current()):
                 return False
+            if not plan.proved or not ranking.usable:
+                return self._jointly_processed_distinct_models(route, candidates)
             units = {outcome.proposed_signature: outcome.unit_key
                 for outcome in ranking.unit_outcomes if outcome.unique
                 and any(unit.key == outcome.unit_key

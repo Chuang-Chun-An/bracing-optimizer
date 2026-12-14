@@ -44,11 +44,15 @@
 2. 若 `unit_plan` 未證明或 `body_ranking` 不可用，改走「完整來源共同處理」路徑，下列條件全部成立才回 `True`：
    - 前段既有檢查都已通過：route 屬於本次操作、證據有效、來源 handle 屬於該 root。
    - `route.ownership_blocked` 為假；若有 `block_source`，必須仍是目前版本。
+   - 失敗原因只能是「單位證明不足」類：`body_ranking.reasons` 非空，且它與 `unit_plan.reasons` 都只含 `single_body_unit_not_proved`、`source_units_unproved`、`unassigned_body_hypothesis`。
+     - 來源範圍或證明不符（例如 `original_scope_proof_mismatch`）及其他理由照舊失敗。
+     - 這是實作時發現的收窄：既有測試 `test_current_scope_owner_units_and_ownership_cannot_be_bypassed` 以任意理由使單位不可用，仍須失敗。
    - `route.body_ranking` 存在，其 `scores` 涵蓋完整 geometry 的每個本體，並以 `admitted` 標示是否通過准入。
    - 每個候選的 handles 等於 root 的完整來源 handle、resolution 為 `unique`，並以既有的逐欄比對方式（`replace(body, signature=actual.signature) == actual`）在 admitted 本體中恰好對到 1 個。
    - 對到的本體集合**等於**全部 admitted 本體集合，且彼此不同：沒有多出來的 admitted 本體，也沒有兩候選對同一本體。
    - 各對到本體的原來源線（`_body_source_ids`）兩兩不重疊。
 3. 未 admitted 的本體不參與比對（使用者決定 1），它們的資料不被修改。
+4. admitted 的跨單位組合（一支角撐的邊線配另一支的邊線，例如 Y1A 的 4 個）在單位已證明時由既有路徑處理為 cross-unit；單位未證明時它們沒有候選對應，依第 2 步照舊阻擋。
 
 模板／prototype 分支不變。
 

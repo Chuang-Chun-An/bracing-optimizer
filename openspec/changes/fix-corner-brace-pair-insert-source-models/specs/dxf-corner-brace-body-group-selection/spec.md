@@ -20,7 +20,7 @@ T8後續合格完整集合 SHALL 保留各組有限來源及當地cuts，省略�
 
 來源檢查的合法多模型 SHALL 由下列任一證明成立；兩者都只影響MULTIPLE_MODELS_FROM_ONE_SOURCE判定，不改角撐候選、本體選擇、Ownership、正式化或其他訊息：
 - 已證明單位：既有 G1／G2 已證明單位與可用排名（含模板路徑），每個候選對應不同單位。
-- 完整來源共同處理：canonical 非模板路徑下，已證明單位或排名不可用時，若原 root 完整來源共同處理後，全部通過角撐准入（admitted）的本體與該來源的候選一一對應、各候選本體唯一（unique）且與目前登錄事實逐欄相符、各本體使用的原來源線兩兩不重疊，且沒有Ownership阻擋及過期來源，SHALL 視為不同的合法模型。
+- 完整來源共同處理：canonical 非模板路徑下，已證明單位或排名僅因單位證明不足（單一本體單位未證明、來源單位未證明或有未歸屬本體）而不可用時，若原 root 完整來源共同處理後，全部通過角撐准入（admitted）的本體與該來源的候選一一對應、各候選本體唯一（unique）且與目前登錄事實逐欄相符、各本體使用的原來源線兩兩不重疊，且沒有Ownership阻擋及過期來源，SHALL 視為不同的合法模型。
 
 未通過角撐准入的可能本體 SHALL NOT 在來源檢查中被當作第三支角撐的可能；其原來源、geometry、admission 理由與 trace 保留不變。存在未對應候選的 admitted 本體、兩候選對應同一本體、本體共用原來源線、Ownership 阻擋或來源已變更時，MUST 照舊報 MULTIPLE_MODELS_FROM_ONE_SOURCE。本規則屬 DXF recognition policy／Implementation Detail，不是 Engineering Hard Constraint。
 

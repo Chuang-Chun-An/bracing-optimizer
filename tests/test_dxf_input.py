@@ -1704,7 +1704,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
         self.assertEqual(len(result.corner_braces), 2)
         self.assertEqual(
             {member.recognition_method for member in result.corner_braces},
-            {"corner_brace_complete_tracks"},
+            {"corner_brace_visible_body_length"},
         )
         self.assertEqual(
             {
