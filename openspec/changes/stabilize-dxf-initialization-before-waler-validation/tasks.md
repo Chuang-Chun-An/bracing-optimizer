@@ -14,7 +14,7 @@
 
 歷次 Apply checkpoint 原文已移至 [apply-log.md](apply-log.md)；本節只記目前狀態。
 
-- **進度**：11/21（A 全部、B1–B4 完成；C3／C4 已於 2026-12-14 移出本案）。Stop Gate A 通過；C2 完成（11/21）；下一項 C1 驗證。
+- **進度**：13/21（A 全部、B1–B4 完成；C3／C4 已於 2026-12-14 移出本案）。Stop Gate A 通過；C1／C2／C5 完成，Stop Gate B 通過（本案未減少既有檢查）；下一項 D1。
 - **Stop Gate A（2026-12-14）**：B focused tests 證明未連接的可靠 Strut 也取得起始區、普通設定在首個 pair 投影前齊備、非本次來源缺值不補零、同次補齊重用本次區／型式、private staging 與失敗注入不改 live。Y05 產品 trace：lifecycle／prepare 3→2，首入口已有設定，169／107／62 不變；完整比較只差 policy 版本、guard digest 及 settings zones／assignments，Review／World debug exact（`tmp/y05_init_apply_20261214/report.md`）。剩餘兩次完整 prepare 屬 C。
 - **已恢復（2026-12-14）**：角撐案 Stop Gate C 通過並交回同版本證據（[handover-y05.md](../unify-corner-brace-recognition-across-review-lifecycle/handover-y05.md)）；A0、A0d 已於產品入口核對。
 - **A0 線索**：角撐案紀錄顯示原 Y1A 完整保存恢復／確認測試已重跑通過（其 apply-log D6 與 3.1 checkpoint），但須在角撐正式接線後的同版本重驗，現在不勾選。
@@ -42,10 +42,10 @@
 
 ## 3. C：判側分工及 operation-local 證據減重
 
-- [ ] 3.1 C1（2026-12-14 範圍修訂：只驗證，不改判側程式）以測試確認初始化流程在第一次 pair 評估前已可靠判側（雙圍令 child 已有正式接觸面、無撤權），且判側未放寬缺高程規則、不產生零關係 proof、grant、正式 From／To、attachment、adoption、forbidden point 或 Project／Solver 效果；真正幾何矛盾仍診斷（沿用既有 contact face 測試）。缺高程判側及 refresh 拆分另案。（D3；判側 Requirement）
+- [x] 3.1 C1（2026-12-14 範圍修訂：只驗證，不改判側程式）以測試確認初始化流程在第一次 pair 評估前已可靠判側（雙圍令 child 已有正式接觸面、無撤權），且判側未放寬缺高程規則、不產生零關係 proof、grant、正式 From／To、attachment、adoption、forbidden point 或 Project／Solver 效果；真正幾何矛盾仍診斷（沿用既有 contact face 測試）。缺高程判側及 refresh 拆分另案。（D3；判側 Requirement；證據 2026-12-14：`test_waler_pair_current_y05` 每個 pair lifecycle 入口四個雙圍令 child 皆已正式接觸面、無撤權／blocked，W8 無角撐正式連接；`test_missing_ordinary_value_is_never_filled_with_zero` 缺 Strut 高程時無 From／To 並有 `STRUT_NOT_CONNECTED`；判側／contact face 程式未改，既有 contact face 測試於全套件通過）
 - [x] 3.2 C2 調整本體有效處置與正式 pair 評估交接，使正常 Y05 不因未完成處置先撤回 W8／W9 再恢復。同步用真實 workflow 測成功 winner／非阻擋 loser、有效未解、伙伴候選、root-only／unknown target 及晚期關係變動。驗收：不重複執行非冪等 finalizer、不預設候選成功，正常關係保持，直接／伙伴真正 blocker 仍阻擋。（D2／D3；證據 2026-12-14 `58319b98`：finalizer 移到首次 `project_waler_lifecycle` 前仍只一次，pair 準備後以 finalizer 讀取輸入相等守門、不等整筆拒絕；`test_dxf_body_disposition_handover`（順序、晚期變動 fail closed＋重試）、`test_waler_pair_current_y05`（每個 lifecycle 入口無撤權／無 blocked、四個雙圍令 child 正式且 contact review 保留 support normal）；原 order-pinned 晚期失敗測試改驗一次決定、失敗不發布、重試重新決定。Y05 trace：完整 prepare 2→0，Review／World debug exact，W8／W9 contact review 不再有撤權殘留（`tmp/y05_init_apply_20261214/trace-C2`）。全套件 312 模組：新失敗只有已修正的 module boundary import 與負載 flaky progress GUI（單獨 OK））
 - **C3／C4 已移出本案（2026-12-14 使用者決定）**：原「在 pair operation 內建立 typed 內容證據」及「替換重複 full-World signature 檢查」改由後續 change 處理；設計輸入見 design D4 與 A2 依賴清單。理由：C2 後正常 Y05 初始化不再進入完整 prepare（3→0），只剩人工 pair 設定流程受益，風險較高。
-- [ ] 3.5 C5（範圍修訂：本案未改這些檢查，只確認保持）保留 `pair_settings_transaction` 完整 workflow／live owner baseline、發布前 freshness 與完整 prepared-result integrity。同步測不改 revision 的 live nested settings／evidence 修改、prepared layer／assessment／relationship 修改、abort／retry、來源／scope／authority 過期。驗收：拒絕過期採用、原 live／Project／確認／cache 不變，重試新 token、不沿用舊 grant；不能為速度縮成 pair-only baseline。（D4）
+- [x] 3.5 C5（範圍修訂：本案未改這些檢查，只確認保持）保留 `pair_settings_transaction` 完整 workflow／live owner baseline、發布前 freshness 與完整 prepared-result integrity。同步測不改 revision 的 live nested settings／evidence 修改、prepared layer／assessment／relationship 修改、abort／retry、來源／scope／authority 過期。驗收：拒絕過期採用、原 live／Project／確認／cache 不變，重試新 token、不沿用舊 grant；不能為速度縮成 pair-only baseline。（D4；證據 2026-12-14：本案 commits 未修改 `pair_settings_transaction.py`／`waler_pair_projection.py`／`waler_pair_permission_context.py`；`test_waler_pair_permissions`、`test_waler_pair_projection`、`test_waler_pair_workflow`、`test_waler_pair_persistence` 於 C2 後全套件通過）
 
 **Stop Gate B：判側及證據安全**
 

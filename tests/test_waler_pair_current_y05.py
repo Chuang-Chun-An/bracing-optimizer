@@ -30,6 +30,8 @@ class CurrentY05PairReadinessTests(unittest.TestCase):
             cls.lifecycle_entries.append(dict(
                 revoked=tuple(m.id for m in world.walers if m.double_waler is not None
                               and not m.has_available_layout_line),
+                provisional=tuple(m.id for m in world.walers if m.double_waler is not None
+                                  and not m.has_formal_contact_face),
                 blocked=any(a.completion_blocked for a in lifecycle.current_waler_pair_relationships(world))))
             return project(workflow, world, **kwargs)
         from unittest.mock import patch
@@ -57,7 +59,9 @@ class CurrentY05PairReadinessTests(unittest.TestCase):
         pair assessment, so no partner lane goes through revoke -> restore."""
         self.assertTrue(self.lifecycle_entries)
         for entry in self.lifecycle_entries:
-            self.assertEqual(entry, dict(revoked=(), blocked=False))
+            # C1: every double-Waler child already has its reliable side
+            # (formal contact face) before any pair assessment.
+            self.assertEqual(entry, dict(revoked=(), provisional=(), blocked=False))
         doubles = [m for m in self.world.walers if m.double_waler is not None]
         self.assertEqual(len(doubles), 4)
         reviews = {r.waler_id: r for r in self.world.waler_contact_reviews}

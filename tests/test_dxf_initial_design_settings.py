@@ -833,6 +833,9 @@ class InitialDesignLifecycleTests(unittest.TestCase):
         self.assertIsNone(session.elevation('strut', strut.id).value_mm)
         self.assertIn('strut', {role for role, *_ in session.missing_elevations()})
         self.assertFalse(any(a.role == 'strut' for a in session.support_design_state.settings.assignments))
+        # C1: no elevation, no relationship: side facts never relax this rule.
+        self.assertEqual((strut.from_waler, strut.to_waler), ('', ''))
+        self.assertIn('STRUT_NOT_CONNECTED', {m.code for m in session.world_result.messages})
 
     def test_other_staged_callers_do_not_change_live_settings(self):
         before = copy.deepcopy(self.session.serialize_review_state())
