@@ -129,6 +129,12 @@ T8後續合格完整集合 SHALL 保留各組有限來源及當地cuts，省略�
 
 來源檢查 SHALL 使用當次可信單位／候選／原來源映射，容許同INSERT內不同可靠組的合法模型，不以共用handle自動判MULTIPLE_MODELS_FROM_ONE_SOURCE；亦不得按recognition_method全面豁免、掩蓋同組重複模型或未證明衝突。
 
+來源檢查的合法多模型 SHALL 由下列任一證明成立；兩者都只影響MULTIPLE_MODELS_FROM_ONE_SOURCE判定，不改角撐候選、本體選擇、Ownership、正式化或其他訊息：
+- 已證明單位：既有 G1／G2 已證明單位與可用排名（含模板路徑），每個候選對應不同單位。
+- 完整來源共同處理：canonical 非模板路徑下，已證明單位或排名僅因單位證明不足（單一本體單位未證明、來源單位未證明或有未歸屬本體）而不可用時，若原 root 完整來源共同處理後，全部通過角撐准入（admitted）的本體與該來源的候選一一對應、各候選本體唯一（unique）且與目前登錄事實逐欄相符、各本體使用的原來源線兩兩不重疊，且沒有Ownership阻擋及過期來源，SHALL 視為不同的合法模型。
+
+未通過角撐准入的可能本體 SHALL NOT 在來源檢查中被當作第三支角撐的可能；其原來源、geometry、admission 理由與 trace 保留不變。存在未對應候選的 admitted 本體、兩候選對應同一本體、本體共用原來源線、Ownership 阻擋或來源已變更時，MUST 照舊報 MULTIPLE_MODELS_FROM_ONE_SOURCE。本規則屬 DXF recognition policy／Implementation Detail，不是 Engineering Hard Constraint。
+
 #### Scenario: 同 root 的兩個角撐共用端板
 - **WHEN** 兩個本體單位各有winner，但沒有完整跨組獨立性證明，且完整來源Ownership發現同一有限端板有多個有效宿主
 - **THEN** 系統 MUST 保留 same_plate_multiple_hosts 的未解效果，不因分組成功而解除
@@ -156,6 +162,19 @@ T8後續合格完整集合 SHALL 保留各組有限來源及當地cuts，省略�
 #### Scenario: 不相關未歸屬線不強制合組
 - **WHEN** 未歸屬來源已在完整清冊中證明不影響兩組支持、端部或歸屬
 - **THEN** SHALL保留它及來源trace，不僅因同root而要求獨立組共同重算；未能證明不相關者仍完整處理。
+
+#### Scenario: 中間有非角撐線的成對圖塊
+- **WHEN** 同一 INSERT 有兩支已辨識且唯一的角撐，另有幾條線可配成可能本體但都未通過角撐准入（如 y29第一層 `JIB40-2` 中央 4 條 600 mm 水平線）
+- **THEN** 系統 SHALL NOT 對該來源報 MULTIPLE_MODELS_FROM_ONE_SOURCE
+- **AND** 兩支角撐的位置、長度、連接與那幾條線的來源／admission 理由 MUST 與修正前相同
+
+#### Scenario: 兩支角撐互相碰到
+- **WHEN** 同一 INSERT 的兩支完整角撐邊線在支撐附近交叉，原始線連成單一接觸區塊，已證明單位無法成立，但完整來源共同處理得到恰好兩個 admitted 且唯一的本體、兩者不共用原來源線
+- **THEN** 系統 SHALL 視為兩個合法模型，不報 MULTIPLE_MODELS_FROM_ONE_SOURCE
+
+#### Scenario: 共同處理仍有未解衝突
+- **WHEN** 完整來源共同處理後另有未對應候選的 admitted 本體，或兩候選對應同一本體、共用原來源線，或有 Ownership 阻擋
+- **THEN** 系統 MUST 照舊報 MULTIPLE_MODELS_FROM_ONE_SOURCE，不得以 recognition_method 或候選數量放行
 
 ### Requirement: G4 落選事實保留但成功單位不再衍生假阻擋
 
