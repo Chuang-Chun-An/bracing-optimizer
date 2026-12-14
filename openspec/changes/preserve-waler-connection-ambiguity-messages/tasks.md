@@ -7,7 +7,7 @@
 - **P2 需要時再讀**：第 4 節比對方式。
 - **可先跳過**：第 5 節收尾。
 
-**目前狀態**：0/12。尚未實作。
+**目前狀態**：12/12。全部完成，見 [verification.md](verification.md)。
 
 ## 1. 基線
 
@@ -40,9 +40,9 @@
 - [x] 4.1 四份範例圖直接匯入比對：構件逐欄相同，列出所有連接訊息的變化。
 - [x] 4.2 四份範例圖重新連接比對：列出連接改變的支撐端點。
   - 若有改變，先停下回報使用者，不自行接受。
-- [ ] 4.3 相關模組（`test_dxf_elevation*`、`test_dxf_review*`、`test_dxf_input`、`test_dxf_bim_block_recognition`、`test_double_waler*`、`test_dxf_waler_contact_face_recognition`、`test_dxf_brace_waler_extension`、`test_waler_pair_permissions`、`test_dxf_manual_double_support`、`test_dxf_source_exclusion`、`test_dxf_waler_engineering_line_repair`）平行執行；然後在乾淨目錄跑全套。
+- [x] 4.3 相關模組（`test_dxf_elevation*`、`test_dxf_review*`、`test_dxf_input`、`test_dxf_bim_block_recognition`、`test_double_waler*`、`test_dxf_waler_contact_face_recognition`、`test_dxf_brace_waler_extension`、`test_waler_pair_permissions`、`test_dxf_manual_double_support`、`test_dxf_source_exclusion`、`test_dxf_waler_engineering_line_repair`）平行執行；然後在乾淨目錄跑全套。
   - 驗收：沒有不在已知清單上的新失敗。
 
 ## 5. 收尾
 
-- [ ] 5.1 更新 `docs/KNOWN_FAILING_TESTS.md`：移除 §1.1 的 3 個測試並註明提交；寫 `verification.md`。
+- [x] 5.1 更新 `docs/KNOWN_FAILING_TESTS.md`：移除 §1.1 的 3 個測試並註明提交；寫 `verification.md`。

@@ -8,17 +8,11 @@
 
 ## 1. 會失敗的測試
 
-### 1.1 角撐統一核心切換後的行為差異（後續「圍令判斷不明確時的提示文字」案）
+### 1.1 角撐統一核心切換後的行為差異（已全部解決）
 
-原本 4 個在 `ef20a1af` 還通過，到 `1120b3c5` 才失敗，是使用者先前決定留給後續案處理的項目。
-- `test_dxf_input.DXFInputRecognitionTests.test_corner_brace_pair_uses_original_axis_member_intersections` 已由 `fix-corner-brace-pair-insert-source-models` 案（`fb660427`）解決，移出清單。
-- 其餘 3 個依使用者 2026-12-14 決定，由下一案「圍令判斷不明確時的提示文字」負責。
-
-| 測試 | 原因摘要 |
-|---|---|
-| `test_dxf_bim_block_recognition.BIMBlockCandidateIntegrationTests.test_recognized_brace_with_one_waler_keeps_axis_but_no_partial_connection` | 預期 `BRACE_ONE_END_NOT_CONNECTED`，實際只回報 `BRACE_NOT_CONNECTED` |
-| `test_dxf_bim_block_recognition.BIMBlockCandidateIntegrationTests.test_waler_context_does_not_choose_or_extend_brace_geometry` | 同上 |
-| `test_dxf_input.DXFInputRecognitionTests.test_numerically_equal_waler_relations_block_connection` | 找不到預期的圍令歧義訊息（StopIteration） |
+原本 4 個在 `ef20a1af` 還通過，到 `1120b3c5` 才失敗：
+- `test_dxf_input.DXFInputRecognitionTests.test_corner_brace_pair_uses_original_axis_member_intersections`：由 `fix-corner-brace-pair-insert-source-models` 案（`fb660427`）解決。
+- `test_dxf_bim_block_recognition` 的 `test_recognized_brace_with_one_waler_keeps_axis_but_no_partial_connection`、`test_waler_context_does_not_choose_or_extend_brace_geometry`，以及 `test_dxf_input.DXFInputRecognitionTests.test_numerically_equal_waler_relations_block_connection`：由 `preserve-waler-connection-ambiguity-messages` 案（`e7430455`）解決。
 
 ### 1.2 重開審查時人工修改與暫存成果的保存（後續新案，2026-12-14 使用者決定另開）
 
@@ -39,6 +33,7 @@
 | `test_dxf_recognition_progress_gui.RecognitionDialogTests.test_worker_queue_stage_elapsed_and_action_guards` | 與其他測試平行執行時偶發失敗，單獨執行通過；屬於計時相關的 GUI 測試 |
 | `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_displayable_preview_matrix` | 2026-12-14 全套平行執行時前景視窗不符而失敗，單獨執行通過；屬於視窗焦點相關的 GUI 測試 |
 | `test_support_jack_settings_gui.SupportJackSettingsGuiTests.test_changed_replaced_or_missing_row_rejects_stale_draft` | 2026-12-14 全套平行執行時找不到「資料已變更」提示而失敗，單獨執行通過；屬於計時相關的 GUI 測試 |
+| `test_member_design_preview_gui.MemberDesignPreviewTests.test_y1a_real_source_outlines_labels_hits_and_unset_values` | 2026-12-14 全套平行執行時 Y1A 辨識在等待時限內未完成而失敗，單獨執行整個模組通過；屬於計時相關的 GUI 測試 |
 
 ### 1.4 範例清單測試
 
