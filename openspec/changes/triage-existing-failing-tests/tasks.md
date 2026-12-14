@@ -25,7 +25,7 @@
 ## 2. master 前就失敗的測試（第 1 組，4 個）
 
 - [ ] 2.1 判定 3 個 Y05 BIM 測試的圍令編號差異（預期 W14／W13，實際 W12／W11）。查出編號規則的來源，以及何時改變，寫入 `triage.md`。驗證：判定紀錄完整；若為「測試過時」，附證據並等使用者同意。
-- [ ] 2.2 判定 `test_waler_forbidden_points` 的錯誤訊息差異（預期含「W1 forbidden_points[0]」，實際是較籠統的訊息）：確認目前的訊息是否還能讓使用者找到出錯的點。驗證：判定紀錄完整；若為程式錯誤，修正後 7 個 subTest 全部通過。
+- [x] 2.2 判定 `test_waler_forbidden_points` 的錯誤訊息差異（預期含「W1 forbidden_points[0]」，實際是較籠統的訊息）：確認目前的訊息是否還能讓使用者找到出錯的點。驗證：判定紀錄完整；若為程式錯誤，修正後 7 個 subTest 全部通過。
 - [ ] 2.3 依 2.1、2.2 的判定與使用者決定執行修正。驗證：`tests.test_dxf_bim_block_recognition`、`tests.test_waler_forbidden_points` 只剩 Out of Scope 的 2 個 `BRACE_ONE_END` 失敗。
 
 ## 3. 範例 DXF 與圖層預設（第 3A 組，4 個）

@@ -42,10 +42,10 @@
 | 0 | `test_dxf_waler_loose_line_integration.test_symmetry_winner_owns_six_lines_and_leaves_extra_source_error` | 乾淨取出目錄（無 `tmp/`） | 環境問題（已修） |
 | 0 | `test_dxf_waler_loose_line_integration.test_usage_groups_and_other_role_are_isolated` | 乾淨取出目錄（無 `tmp/`） | 環境問題（已修） |
 | 0 | `test_support_design_entry_gui.test_review_gui_to_main_handoff_conflict_retry_append_and_replace` | 乾淨取出目錄（無 `tmp/`） | 環境問題（已修） |
-| 1 | `test_dxf_bim_block_recognition.test_actual_d4b_characterizes_local_pair_then_imports_whole_section` | master `03df9a6b` 前 | 待判定 |
-| 1 | `test_dxf_bim_block_recognition.test_b8_rejects_local_160_width_and_uses_300_outer_envelope` | master `03df9a6b` 前 | 待判定 |
-| 1 | `test_dxf_bim_block_recognition.test_characterization_separates_general_pure_and_connection_outcomes` | master `03df9a6b` 前 | 待判定 |
-| 1 | `test_waler_forbidden_points.test_invalid_producer_adoption_preserves_all_committed_state` | master `03df9a6b` 前 | 待判定 |
+| 1 | `test_dxf_bim_block_recognition.test_actual_d4b_characterizes_local_pair_then_imports_whole_section` | master `03df9a6b` 前 | 測試過時（待同意） |
+| 1 | `test_dxf_bim_block_recognition.test_b8_rejects_local_160_width_and_uses_300_outer_envelope` | master `03df9a6b` 前 | 測試過時（待同意） |
+| 1 | `test_dxf_bim_block_recognition.test_characterization_separates_general_pure_and_connection_outcomes` | master `03df9a6b` 前 | 測試過時（待同意） |
+| 1 | `test_waler_forbidden_points.test_invalid_producer_adoption_preserves_all_committed_state` | master `03df9a6b` 前 | 程式錯誤（已修） |
 | 3A | `test_dxf_assets.test_sample_dxf_sources_are_an_exact_readable_allowlist` | `d460ce38`（WIP 快照） | 待判定 |
 | 3A | `test_dxf_input.test_explicit_saved_and_case_settings_stop_before_inference` | `d460ce38`（WIP 快照） | 待判定 |
 | 3A | `test_dxf_input.test_layer_defaults_are_scoped_by_project_code_and_saved_selection_wins` | `d460ce38`（WIP 快照） | 待判定 |
@@ -83,6 +83,43 @@
   - 在沒有 `tmp/` 的乾淨 HEAD 取出目錄執行上述 4 個模組，共 58 個測試。FileNotFoundError 全部消失。
   - 剩下 2 個失敗分屬 3B（`test_main_creates_zone…`）和 3C（`test_saved_manual_authority…`）。
   - `git status` 只顯示修改的 4 個測試檔，沒有新增檔案。
+
+### 第 1 組：master 前就失敗（4 個）
+
+#### 1-a Y05 BIM 圍令編號（3 個，測試過時，待使用者同意）
+
+- **測試**：
+  - `test_characterization_separates_general_pure_and_connection_outcomes`：DE9 預期接 `("W14","W13")`。
+  - `test_b8_rejects_local_160_width_and_uses_300_outer_envelope`：DD9 預期接 `("W14","W13")`。
+  - `test_actual_d4b_characterizes_local_pair_then_imports_whole_section`：D4B 預期接 `{"W7","W15"}`。
+- **錯誤**：實際分別是 `("W12","W11")`、`("W12","W11")`、`{"W7","W13"}`。座標相關的 assertion 全部通過。
+- **調查**：
+  - 預期值寫於 `4d5e7220`（09-28）與 `a9636deb`（09-30）。
+  - Y05 範例 DXF 從 09-28 至今是同一個 blob（`4363cb8f`），沒有改過。
+  - 用同一份 DXF，逐一在 `a9636deb`、`109977e0`、`b6a954d5`、`32ad37ac`、`c95d333d`、`b8ad4f95`、`25cfa7cd` 的程式上執行。
+  - 前 6 個提交：16 支圍令，DE9→W14/W13，D4B→W15/W7。
+  - `25cfa7cd`（11-16）起：14 支圍令。來源 `C72`（圍令層單一 LINE，(56400,−9800)→(39000,−9800)）與 `CA2`（圍令層單一 LINE，(22039,−23900)→(−22351,−23900)）不再成為圍令，後面的編號因此往前移 2 號。
+  - 對照來源 handle，實際連接的是同一批圍令：
+    - DE9／DD9 連到 `163D`（x=−37000 直向）與 `E65`（y=−23200 左段）。
+    - D4B 連到 `C86`（W7）與 `1647`（y=−23200 右段）。
+  - 斜撐軸線端點 (−37000, −20769)／(−34569, −23200) 確實落在這兩支圍令上。
+- **依據**：
+  - 單一 LINE 不形成圍令、只保留為來源錯誤，是刻意的規則。見 `tests/test_dxf_source_exclusion_fixture_regression.py` 註解：「The saved-state protected single LINE subjects C72 / CA2 now remain source errors without W* numbers」。
+  - `test_dxf_waler_loose_line_integration.test_single_and_collinear_chain_stay_source_only` 也鎖定同一規則。
+- **擬修**：
+  - 預期編號改為 `("W12","W11")` 與 `{"W7","W13"}`。
+  - 另外新增 assertion：確認對應圍令的來源 handle 是 `163D`／`E65`／`1647`／`C86`。這會讓檢查更嚴格，以後編號再變時能分辨是編號改了、還是連到別支圍令。
+- **使用者同意**：（待補）
+
+#### 1-b 禁接點錯誤訊息（1 個，程式錯誤，已修）
+
+- **測試**：`test_waler_forbidden_points.test_invalid_producer_adoption_preserves_all_committed_state`，7 個 subTest。
+- **錯誤**：非法禁接點仍然被拒絕，也沒有寫入任何成果。但錯誤訊息是較籠統的「分區圍令成果與本次完整參與集合不一致」，沒有指出是哪支圍令、哪個禁接點。
+- **依據**：主 spec `openspec/specs/global-waler-result-adoption/spec.md` 的 Scenario「非法來源仍在正式提交前拒絕」要求：「錯誤 SHALL 可辨識圍令與禁接點欄位」。原因是 `25cfa7cd` 在 `validate_waler_scope_result` 新增的參與集合檢查比禁接點檢查早執行。這個問題在 `2026-11-26-add-manual-double-waler-settings` 的 verification-report 已有紀錄，但當時沒有修。
+- **修法**：在 `bracing_optimizer/application/waler_solve_scope.py` 的 `validate_waler_scope_result` 中，先對每筆結果呼叫既有的 `validate_waler_forbidden_points`，再做集合檢查。接受與拒絕的條件不變，只是讓錯誤訊息恢復到能指出出錯欄位。
+- **驗證**：
+  - `tests.test_waler_forbidden_points` 17 個測試全部通過。
+  - 與圍令、Solver 相關的 32 個模組只剩已知的 3C 失敗（`test_waler_group_projection`）。
 
 （其他組處理時補上。每筆紀錄包括：錯誤內容、依據、擬修方式；屬於「測試過時」的，另外記錄使用者同意。）
 
