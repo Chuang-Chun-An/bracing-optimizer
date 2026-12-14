@@ -2804,6 +2804,7 @@ Y29_LAYER_MAPPING = {
 }
 
 Y29_FIRST_FLOOR_LAYER_MAPPING = {
+    "ES-壓樑": "托梁",
     "ES-LH350x350": "支撐",
     "ES-C300x90": "托梁",
     "ES-(大斜撐)_支撐": "斜撐",
@@ -2813,7 +2814,7 @@ Y29_FIRST_FLOOR_LAYER_MAPPING = {
     "第二層圍令": "圍令（第二層）",
     "ES-托梁": "托梁",
     "ES-圍令背填": "連續壁",
-    "ES-DW":"輔助線"
+    "SE-DW": "輔助線",
 }
 
 Y05_LAYER_MAPPING = {
@@ -2831,7 +2832,7 @@ Y05_LAYER_MAPPING = {
 
 Y05_THIRD_FLOOR_LAYER_MAPPING = {
     "S-COLS": "中間柱",
-    "S-BEAM": "連續壁",
+    "S-BEAM": "角撐",
     "S-GRID": "輔助線",
     "S-GRID-IDEN": "輔助線",
     "支撐": "支撐",

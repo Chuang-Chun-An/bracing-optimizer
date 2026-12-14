@@ -132,6 +132,10 @@ class SupportDesignEntryGuiTests(unittest.TestCase):
 
     def test_main_creates_zone_and_moves_only_selected_member_without_losing_versions(self):
         editor = self.open_main()
+        # The left list now shows only unzoned members, so S1 must first
+        # leave its current zone Z1 before it can join the new zone.
+        editor.right_list.selection_set("strut:S1")
+        editor.move_left_button.invoke()
         editor.add_zone()
         editor.zone_name.set("B區")
         editor.zone_form_combos['strut'].current(1)

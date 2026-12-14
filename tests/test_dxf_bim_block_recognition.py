@@ -246,6 +246,7 @@ def _y05_brace_characterization():
         [],
     )
     result = importer.convert(layer_roles=Y05_LAYER_ROLES)
+    waler_handles = {waler.id: tuple(waler.source_handles) for waler in result.walers}
     records = []
     for group in groups:
         source = _recognition_source_from_group(group)
@@ -292,6 +293,11 @@ def _y05_brace_characterization():
                         member.from_waler,
                         member.to_waler,
                         member.recognition_method,
+                        # Physical Waler identity behind the display IDs.
+                        (
+                            waler_handles.get(member.from_waler, ()),
+                            waler_handles.get(member.to_waler, ()),
+                        ),
                     )
                     for member in members
                 ),
@@ -837,9 +843,12 @@ class Y05BraceSourceCharacterizationTests(unittest.TestCase):
             self.assertEqual(de9["formal"][0][2:4], ("", ""))
             self.assertEqual(de9["formal"][0][:2], de9["pure"][1])
         else:
-            # The reuploaded Y05 source includes the W13/W14 context needed
-            # to finalize this already-recognized Brace axis.
-            self.assertEqual(de9["formal"][0][2:4], ("W14", "W13"))
+            # The reuploaded Y05 source includes the Waler context needed to
+            # finalize this already-recognized Brace axis.  Display IDs moved
+            # from W14/W13 to W12/W11 when single-LINE sources C72/CA2 stopped
+            # forming Walers (25cfa7cd); the physical Walers are unchanged.
+            self.assertEqual(de9["formal"][0][2:4], ("W12", "W11"))
+            self.assertEqual(de9["formal"][0][5], (("163D",), ("E65",)))
 
         b9c = self._known_fixture(records, "B9C", "1CE7")
         self.assertEqual(b9c["pure"][0], "recognized")
@@ -970,7 +979,9 @@ class Y05BraceCenterAuthorityRegressionTests(unittest.TestCase):
         self.assertEqual(len(record["formal"]), 1)
         member = record["formal"][0]
         self.assertEqual(member[4], "bim_block_whole_axis")
-        self.assertEqual(member[2:4], ("W14", "W13"))
+        # Display IDs follow the current Waler set (see DE9 above).
+        self.assertEqual(member[2:4], ("W12", "W11"))
+        self.assertEqual(member[5], (("163D",), ("E65",)))
         self.assertAlmostEqual(member[0][0], -37000.0, places=3)
         self.assertAlmostEqual(member[0][1], -18368.859, places=3)
         self.assertAlmostEqual(member[1][0], -32168.859, places=3)
@@ -5807,7 +5818,14 @@ class Y05S19WalerConstrainedRegressionTests(unittest.TestCase):
         self.assertAlmostEqual(member.start[0], 29501.5, places=6)
         self.assertAlmostEqual(member.end[0], 29501.5, places=6)
         self.assertAlmostEqual(member.source_width, 350.0, places=6)
-        self.assertEqual({member.from_waler, member.to_waler}, {"W7", "W15"})
+        # Display IDs follow the current Waler set; C86 / 1647 are the
+        # physical Walers this Strut has always connected.
+        self.assertEqual({member.from_waler, member.to_waler}, {"W7", "W13"})
+        waler_handles = {waler.id: tuple(waler.source_handles) for waler in result.walers}
+        self.assertEqual(
+            {waler_handles[member.from_waler], waler_handles[member.to_waler]},
+            {("C86",), ("1647",)},
+        )
         self.assertNotAlmostEqual(member.start[0], 29411.0, places=3)
 
 

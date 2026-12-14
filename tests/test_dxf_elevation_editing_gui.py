@@ -1,5 +1,6 @@
 """Real Tk checks for member-only elevation editing, including the Y1A DXF."""
 
+from collections import Counter
 import copy
 import tkinter as tk
 from tkinter import ttk
@@ -137,8 +138,9 @@ class MemberElevationGuiTests(unittest.TestCase):
         self.assertFalse(hasattr(dialog, '_open_elevation_settings'))
         self.assertEqual(len(workflow.result.braces), 16)
         sources = [subject for subject in workflow.member_elevations.subjects if subject.catalogue_only]
-        self.assertEqual(len(sources), 32)
-        self.assertEqual({subject.role for subject in sources}, {'brace'})
+        # Brace sources stay 32; the unified CornerBrace lifecycle also lists
+        # all 52 Y1A CornerBrace sources in the same source catalogue.
+        self.assertEqual(Counter(subject.role for subject in sources), {'brace': 32, 'corner_brace': 52})
         owners = dict(workflow.world_result.source_elevation_bindings)
         catalogue = {elevation_identity(role, member): member
                      for role, member in workflow.world_result.source_member_catalogue}

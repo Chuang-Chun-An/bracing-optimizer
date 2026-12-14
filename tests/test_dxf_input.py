@@ -90,7 +90,7 @@ class DXFLayerPreselectionTests(unittest.TestCase):
         cases = (
             ({layer: "ignore"}, {layer: "輔助線"}, "忽略"),
             ({layer: "waler_secondary"}, {layer: "輔助線"}, "圍令（第二層）"),
-            ({}, Y29_FIRST_FLOOR_LAYER_MAPPING, "輔助線"),
+            ({}, Y29_FIRST_FLOOR_LAYER_MAPPING, "連續壁"),
             ({}, {layer: "忽略"}, "忽略"),
             # Invalid or empty explicit values must reach existing validation,
             # rather than becoming a trigger to infer a replacement.
@@ -332,17 +332,20 @@ class DXFInputRecognitionTests(unittest.TestCase):
             "壓樑": "托梁",
             "角撐": "角撐",
         }
+        # Matches the layers of the current y29第一層.dxf (user decision
+        # 2026-12-14, triage-existing-failing-tests).
         expected_y29_first_floor_defaults = {
             "ES-壓樑": "托梁",
             "ES-LH350x350": "支撐",
             "ES-C300x90": "托梁",
             "ES-(大斜撐)_支撐": "斜撐",
-            "ES-圍令H400x400": "圍令（第一層）",
+            "第一層圍令": "圍令（第一層）",
             "ES_角撐": "角撐",
             "ES_角撐400": "角撐",
-            "ES-圍令H350x350": "圍令（第一層）",
+            "第二層圍令": "圍令（第二層）",
             "ES-托梁": "托梁",
-            "ES-圍令背填": "輔助線",
+            "ES-圍令背填": "連續壁",
+            "SE-DW": "輔助線",
         }
         expected_y05_defaults = {
             "I-WALL": "連續壁",
@@ -938,7 +941,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
         expected_uses = {
             "0": "忽略",
             "S-COLS": "中間柱",
-            "S-BEAM": "連續壁",
+            "S-BEAM": "角撐",  # user decision 2026-12-14: keep the release spec value
             "I-WALL": "忽略",
             "G-ANNO-SYMB": "忽略",
             "S-GRID": "輔助線",
@@ -2644,6 +2647,15 @@ class DXFSelectionArchitectureTests(unittest.TestCase):
         )
         dialog.problem_records = (
             SimpleNamespace(severity="error", member_ids=(column.id,)),
+        )
+        # Preview issue levels now come from the Review item presentation
+        # category (which also carries the newer "pending" level).
+        dialog.review_items = (
+            SimpleNamespace(
+                status="recognized",
+                member_id=column.id,
+                presentation_category="error",
+            ),
         )
         dialog.focus_member_ids = set()
         dialog.canvas_member_hit_lines = []
