@@ -16,194 +16,228 @@
 
 ### Requirement: R1 Scope證據必須可追溯且只屬當次operation
 
-當次 scope／authority 證據仍 MUST 限於本 root，不跨 root 搬移。僅 dxf-corner-brace-block-body-template T1–T7 允許同 operation 不同 INSERT 共用純局部本體幾何及定義內來源索引；這不合併 root／owner，也不使第一支 proof 授權第二支。相同 immutable root 證據通過一次獨立完整結構檢核後 SHALL 可按 T3 重用該事實，每次仍驗 active owner、fingerprint、current context／elevation／authority／activity、實際引用與依賴，不 persistent。下文「不cache」限制 scope 授權的搬用，不禁止此狹義 root 結構檢核重用。
+系統 SHALL 以當次真實 DXF root／leaf、有效 layer／usage／role、resolved style／visibility、instance path／transform／world Z、有限 coverage 及 Workflow 的 owner／status／authority／activity／target references 提供不可變、可追溯證據，不得用無來源 safe 旗標。來源幾何可評估性、人工採用保護及正式連接資格 MUST 分開表達；protected 仍是 protected，不得改寫成 auto-only 才准許幾何計算。
 
-系統 SHALL 在既有CornerBrace root內，以不可變當次metadata描述effective layer／usage／role、resolved style／visibility、leaf instance path／transform／有效Z、elevation owner／status／proof、active/excluded source owner及auto-only/protected/unknown authority與target owner。每項eligibility proof SHALL 指出實際producer、引用的既有source／Workflow事實與解析狀態；不得只用一個無證據的safe旗標。
+原 DXF geometry、catalogue、原數值 bits、順序、source identity、root grouping 及人工 target MUST 保留。既有 composite SHALL 保留 constituents 及各自 owner，不將計算來源集合變成人工 joined owner。不同 root／權限的來源不得因幾何重合或單一局部 proof 被合併。幾何本體單位不是新的 authority partition。
 
-證據 SHALL 僅描述現有事實，不得改寫source identity、root分組、圖層用途、工程高程或人工target。原始實體、source catalogue、geometry與既有原數值語意 MUST 保留；metadata MUST NOT成為幾何票數或另一份可編輯state。生命週期 MUST 限本operation，不persistent、不cache、不跨root搬移。此契約是DXF內部evidence／非干擾要求，不增Engineering Hard Constraint或Solver規則。
+本 change 的 core／visible／body-group 契約涉及同 root 計算 scope 時，SHALL 區分原來源 root 與 aggregate 計算身分。前者保留實際 leaf／handle／path 及 owner／authority；後者只能表示 Importer 依既有組裝規則已證明的完整 constituent 集合，不是新來源 owner。既有 `assembly_owner`／`source_bindings` 或首次來源準備的完整組裝證據 SHALL 可回查；joined key、接觸、同高程或兩個未知 owner MUST NOT 單獨授權共同 scope，不新增跨頂層 INSERT／外部散線 grouping。
+
+Composite SHALL 保存每個 coverage atom 對應的全部 raw fragments，以及每份 raw 唯一的原 leaf／constituent root／實際 owner／authority；不得遺漏未選來源或改寫 leaf 的原 root。支持 union／單位選擇只有在共同計算 scope 已完整證明且其餘實際 partition 條件成立時才可依原 exact／visible R2／G1 規則處理。同處來源清冊不授權跨 owner／權限／高程／activity 合併；foreign root／缺項／非唯一映射仍拒絕，MUST NOT 以直接移除 root equality guard 取代完整對應驗證。
+
+完整來源集合的可評估性 SHALL 與逐支持組的去重證明分開。已解析 style 差異 SHALL 保留為原來源屬性，不單獨等同於實際 role／visibility／owner／人工權限衝突；可靠既有組內不能去重的有效支持 SHALL 原樣保留參與同一核心分析，MUST NOT 因缺少整 root 共同 style／全部吸收證明而拒絕整組或新增工程 blocker。局部去重成功也 MUST NOT 被提升為其他來源／權限事實完整的證明。
+
+證據 SHALL 限當次 operation，不持有可編輯 Workflow／DXF 引用，不持久化、不跨 operation cache。僅 T1–T8 合格局部模板可跨 INSERT 重用純幾何；root supports／完整 audit／來源權限不得共用。同 root 實際 immutable 結構事實可依 T3 重用，逐 consumer 仍驗 live owner、fingerprint、context／依賴及逐 Body coverage。此為 DXF recognition contract／Implementation Detail，不新增 Solver 規則。
 
 #### Scenario: 每項proof都有來源
-- **WHEN** evaluator將某範圍標為同scope proved
-- **THEN** SHALL能逐項追回DXF leaf/root與Workflow owner/status／authority證據，不得以解析後相同值取代缺少的來源
+- **WHEN** 某來源範圍被判定可供統一核心使用
+- **THEN** SHALL 逐項追回實際 root／leaf／有限 coverage 及必要 owner／權限證據，不能以解析值相同補足缺項
 
 #### Scenario: 缺少operation context
-- **WHEN** 直接Importer呼叫沒有明確Workflow context，或舊caller未提供metadata
-- **THEN** SHALL標明context缺失並整root legacy fallback，空tuple／None不得推定auto-only
+- **WHEN** 直接 Importer 沒有 Workflow context
+- **THEN** SHALL 由其實際 document／caller inputs 建立明確 standalone 操作證據，或回報具名缺項；不得推定不存在人工權限，也不得轉用舊辨識器
 
 #### Scenario: Operation結束
-- **WHEN** 成功完成或丟棄本次辨識操作
-- **THEN** 新scope records SHALL隨私有operation資料釋放，不寫回DXF、Review／Project、global或跨operation cache
+- **WHEN** 正常完成、例外離開或 consumer 使用另一 operation token
+- **THEN** SHALL 清空並失效私有證據，拒絕跨 operation 使用，不寫入 Project／Review／debug serializer
 
 #### Scenario: 本體模板路徑的狹義例外
-- **WHEN** 目前實例完整符合 dxf-corner-brace-block-body-template T1–T7，或模板資格／當地檢查不符
-- **THEN** 系統 SHALL 分別依上述模板例外處理，或使用原完整路徑；原來源／權限／有限覆蓋與真正阻擋 MUST 保持
+- **WHEN** 目前實例完整符合 T1–T8，或其模板資格／當地檢查不符
+- **THEN** 系統 SHALL 分別使用合格局部幾何最佳化或同一完整核心；原來源／權限／有限覆蓋與真正阻擋 MUST 保持，不切換舊辨識器。
 
 ### Requirement: R2 有效layer與style／visibility必須依實際繼承解析
 
-系統 SHALL 記錄nested Block各leaf的effective child layer、既有usage／role與解析來源，保留顯式設定、BYLAYER、BYBLOCK及parent inheritance的區別。Style／visibility proof SHALL基於實際有效屬性及可見性來源；未知、placeholder、unsupported或互相矛盾的解析 MUST NOT視為相同。不同role、usage、visibility或resolved style MUST NOT直接合併為同scope證明。唯一style例外：同operation／root／role／usage／elevation owner/status／authority／activity且lineage／transform／visibility完整，全部style差異被visible-finite-support R2 direct groups吸收、剩餘來源完整scope一致時，SHALL可依R5形成整root證明。原style解析／partitions／每raw到代表coverage MUST保留，不能只清style_unresolved／distinct_scope_partitions或按linetype名稱特判。已可靠解析非空pattern SHALL與真正未知／placeholder／矛盾style區分，後者不可吸收。不得全域移除style guard。
+系統 SHALL 記錄 nested Block 每個 leaf 的 effective layer／usage／role、顯式與 BYLAYER／BYBLOCK／parent 繼承、resolved style 及 visibility 與 producer。未知、placeholder、unsupported 或矛盾屬性 MUST NOT 被當成相同；不同 role／usage／visibility 不得合併。
 
-解析metadata MUST NOT改既有layer分類、忽略／新增實體、重新繪製或變更geometry；無法可靠解析的root依R5 fallback。
+同一可靠既有來源組的不同已解析 color／linetype／pattern／lineweight／scale SHALL 可完整提供同一核心的候選分析，MUST NOT 要求整組共同 style 或所有 style 差異均被重畫吸收。Exact duplicate／reverse／covered／partial overlap／exact adjacency SHALL 按 visible R2 的原精確閉區間規則去重；近似去重 SHALL 逐 member 對最終既有代表通過同 R2 全部硬條件，MUST NOT 因僅同組或 style 已解析而自動通過。其餘真實來源／owner／權限邊界、lineage／transform、visibility 與 coverage 仍 MUST 完整；每份原 style／partitions／raw mapping SHALL 保留，不改寫成共同 style。
+
+未通過幾何去重的有效支持 SHALL 原樣保留，與去重結果共同進入完整分析；此結果本身 MUST NOT 被當成整組來源無效。原 DXF LINE 的 resolved pattern SHALL 視為顯示屬性，不重新產生不存在的 dash fragments／gap；真正分離原線的正 gap MUST 保留，不以虛線型態補齊。MUST NOT 按 linetype 名稱指定本體、端板、hidden 或輔助角色。
+
+Metadata SHALL 不改 layer 分類、增刪實體、重繪或改 geometry；不得依 linetype 名稱特判、把未知 style 清成已知，或由一對近線宣稱整體安全。既有來源格式 SHALL 補齊實際繼承／展開轉接；真正缺項依 R5 保留原來源與具名未解，不再觸發舊算法。
 
 #### Scenario: 多層Block與layer0繼承
-- **WHEN** leaf經多層INSERT繼承layer／style
-- **THEN** SHALL依完整parent鏈保存effective結果及proof；不得只用最外層layer宣稱全部leaf相同
-
-#### Scenario: BYLAYER與BYBLOCK有明確解析
-- **WHEN** layer table與parent properties足以解析BYLAYER／BYBLOCK或leaf顯式style
-- **THEN** SHALL保存實際effective style與來源，不能將原placeholder字串當resolved值比較
-
-#### Scenario: Visibility不同或無法證明
-- **WHEN** leaf具有不同可見性、off/frozen/invisible來源，或clipping／style無法可靠解析
-- **THEN** SHALL保留其差異或unknown理由並按R5處理，不得改既有顯示／辨識或因兩個未知值相等而標safe
+- **WHEN** leaf 經多層 INSERT 或 layer0 繼承
+- **THEN** SHALL 保存完整 parent 鏈與有效解析結果，不只讀最外層 layer
 
 #### Scenario: 已解析patterned重畫的狹義證明
-- **WHEN** 非空pattern有完整解析來源，所有style差異被R2直接代表吸收，剩餘完整scope一致
-- **THEN** SHALL保留原style／partitions及全部raw映射並提供proof，不按隱藏或continuous名稱給特殊角色
+- **WHEN** 某組 resolved patterned 重畫通過 exact 或 visible R2 的直接代表證明，其餘真實來源邊界完整
+- **THEN** SHALL 只對該組去重並保留原 style／raw coverage；其他有效支持仍參與完整分析，不要求整 root style 差異全部吸收，不依名稱給特殊權限
+
+#### Scenario: 同組實線與獨立虛線共同辨識
+- **WHEN** 可靠同組包含已解析實線型與 patterned 線，部分線彼此不重疊、不能去重
+- **THEN** SHALL 保留全部有限支持與原屬性，交同一核心完整分析候選；MUST NOT 因 mixed-style 拒絕整組、丟棄 patterned 或先只取舊 selected 本體線
+
+#### Scenario: 顯示pattern與實際gap分開
+- **WHEN** 一條原 LINE 使用非空顯示 pattern，另有實際由兩條原線構成且相隔正 gap 的輸入
+- **THEN** 前者 SHALL 使用原 LINE 的有限起終點幾何，後者 MUST 保留 gap；不得把前者拆成顯示 dash 來增減支持，也不得把後者補成整線
 
 #### Scenario: 未知style不能靠近線解除
-- **WHEN** style缺欄位／BYLAYER或BYBLOCK未解析／矛盾，或visibility不明，即使geometry相同
-- **THEN** SHALL保留具名理由並整root legacy，不能以兩未知值或一對近線替代完整proof
+- **WHEN** style／visibility 仍缺失或矛盾，即使幾何接近
+- **THEN** MUST NOT 進行未證明的來源合併；SHALL 回報實際缺項並保留原資料，不以舊辨識成功掩蓋
+
+#### Scenario: BYLAYER與BYBLOCK有明確解析
+- **WHEN** layer table 與 parent properties 足以解析繼承或顯式 style
+- **THEN** SHALL 保存實際 effective style 與來源，不把 placeholder 當 resolved；所有生命週期使用同一來源轉接規則。
+
+#### Scenario: Visibility不同或無法證明
+- **WHEN** leaf 具有不同 visibility、off／frozen／invisible 或 clipping／style 缺項
+- **THEN** SHALL 保留差異與具名缺項並依 R5 處理，不改原 geometry、不以未知值相等授予合併或改走舊辨識。
 
 ### Requirement: R3 Leaf lineage與transform／Z必須有完整來源證明
 
-系統 SHALL保存root到leaf的實際Block instance path、可用原leaf reference及完整展開transform／有效Z證據。不同instance即使共用Block定義handle也 MUST可區分；entity traversal ordinal MUST NOT作lineage或eligibility的替代證明。缺少唯一lineage、transform不完整／不可靠或有效Z不明者依R5 fallback。
+系統 SHALL 保存 root 到 leaf 的實際 instance path、原 leaf reference、完整展開 transform 與 WCS Z／平面證據。Nested、reflection／scale 或其他既有可展開輸入 SHALL 使用同一來源轉接契約，不因不符合模板資格而失去完整核心支援。多個實例共用定義 handle 時仍 MUST 可區分，不以 traversal ordinal 猜 lineage。
 
-Transform／Z metadata MUST僅記錄既有展開來源，MUST NOT再套用transform、改XY端點、吸附、投影／rounding或把drawing Z推成工程高程owner。Metadata不足不得使原geometry消失。
+來源轉接 SHALL 只描述既有展開，不再套 transform、不改 XY bits、不 snap／round／投影補幾何，不由 drawing Z 推定工程高程。缺少唯一 lineage、nonfinite／退化、transform 或平面證據不足時依 R5 保留原始 geometry 及具名結果，不呼叫舊辨識器。
 
 #### Scenario: Rotation reflection與nested transform
-- **WHEN** 同一leaf經rotation、reflection、scale及多層INSERT展開
-- **THEN** SHALL追到該instance的完整transform／有效Z證據，原WCS geometry typed binary64維持不變
+- **WHEN** 既有展開器可正確展開 nested／rotation／reflection／scale
+- **THEN** SHALL 以實際 WCS endpoints 與完整 path／transform 送同一核心，不因模板不適用切換舊規則
 
 #### Scenario: Block定義重用
-- **WHEN** 兩個instances引用同一leaf定義handle
-- **THEN** SHALL分別保存實際instance path，不得僅憑handle或幾何重合合併scope
+- **WHEN** 不同 instances 共用 leaf handle，或某 virtual entity 無法唯一追回 leaf
+- **THEN** 前者 SHALL 保留不同 instance 身分，後者 SHALL 保留具名缺項；不得依序號、幾何接近或兩個未知值猜配
 
 #### Scenario: Leaf或Z證據遺失
-- **WHEN** 虛擬實體無法唯一追回leaf／instance，或transform／有效Z不足
-- **THEN** SHALL整root fallback並保留具名原因，仍保留原始展開geometry；不得以iteration order猜配
+- **WHEN** virtual entity 無法唯一追回 leaf／instance，或 transform／有效 Z 證據不足
+- **THEN** SHALL 保留原始展開 geometry 及具名原因，不按 traversal order 猜配；補既有可證明的 producer 缺口，真缺項依 R5 未解，不呼叫舊算法。
 
 ### Requirement: R4 高程與人工authority只能由既有Workflow事實提供
 
-系統 SHALL從同一次既有Workflow狀態投影elevation scope owner／status／proof、active/excluded source owner及auto-only/protected/unknown authority與target owner。Manual overrides、pending inputs、excluded intent／records、confirmation、saved target／reference及人工elevation等既有權限 SHALL完整納入保護判斷；state解析不足／來源不唯一仍是unknown或protected，不得降低為auto-only。
+Workflow SHALL 仍為正式高程、active／excluded、人工 overrides／pending、repair references、saved targets 與確認的 truth。普通分區／高程、確認、saved converted member、preserved subject 或 source binding 的存在 MUST NOT 單獨改變辨識算法或 physical geometry。Protected／unknown 的實際事實 MUST 保留，不因統一核心可計算而變成 auto-only 或取得採用權限。
 
-相同高程數值、兩個None、同layer、相同XY或drawing Z MUST NOT代替同owner／status proof。Protected root MUST標legacy fallback；無法唯一將authority分配給既有root／partition時，整root MUST fallback。只有完整、明確的既有context才能證明auto-only；沒有context不得用「沒看到人工record」作absence proof。
+高程數值相同、兩個 None、drawing Z、同 layer 或 XY 重合 MUST NOT 代替來源正規化所需的共同 owner／status 證明。這不新增正式關係的共同 owner／同分區條件：構件及宿主 SHALL 各自由既有 resolver 取得有效整數 mm，高程依既有 `same_member_elevation` 完全相等後仍須通過全部原有限幾何及採用硬條件。尚未有有效高程可保留可靠本體，但缺值／requires-review 不授權正式連接。排除來源只供必要來源／重播查核，不得形成 active formal、attachment 或 contribution。
 
-本change MUST NOT修改人工record、pending/excluded狀態、高程數值、confirmation、Resume／fingerprint gate或replay／commit語意；不執行target mapping或schema migration，不重新開啟已核准B1/B2。
+人工本體／reference-template／adopted geometry 只能依 visible R6 的當次唯一重播保留；無唯一對應保留原 record、值、status／reference，requires-review 並阻止受影響 automatic 覆蓋／完成。相同規則適用 Resume、排除／還原及一般重建，不走舊算法代替證明，不變更既有 schema／fingerprint／commit boundary。
+
+Authority 未證明的影響範圍 SHALL 依引用實際觸及的目前 CornerBrace root 決定（使用者 2026-12-11 決策）：引用的來源都仍存在於目前 DXF、但全部已不屬 CornerBrace layer 時，不保護也不影響任何目前 root；引用只觸及部分目前 root（其餘來源已不屬 CornerBrace）時，只有被觸及的 root 標為 authority 不完整；引用無法解碼、指向目前 DXF 不存在的來源、保存 payload 格式損壞或保存狀態不對應目前來源時，整份 Review 的 CornerBrace authority 仍為不完整。被觸及 root 的處理與原規則相同，不得因收窄而變成 auto-only 或取得採用權限。
 
 #### Scenario: 相同高程owner且status可證明
-- **WHEN** 同範圍各leaf有可追溯的共同elevation owner／status／proof且其他scope條件完整
-- **THEN** SHALL保留該同scope證據；proved亦仍受R6 legacy-only限制
-
-#### Scenario: 相同值但owner不同或unknown
-- **WHEN** 高程值相同但owner不同、status矛盾，或只有兩個缺值／drawing Z
-- **THEN** MUST NOT證明同scope，SHALL保留理由並依R5 fallback
-
-#### Scenario: Active及excluded來源
-- **WHEN** Workflow已有明確active／excluded owner或bound-owner事實
-- **THEN** SHALL如實投影，excluded不得被標可供normalization的safe root，也不得被復活；原exclusion結果不變
+- **WHEN** 有效高程從初始 0 mm 變成普通保存的 0 mm，幾何及有效設定不變
+- **THEN** SHALL 使用相同核心、相同本體及端部規則，不因 elevation record 存在切換路徑
 
 #### Scenario: Pending與protected人工state
-- **WHEN** root涉及manual／pending／excluded override、保存target或人工elevation權限
-- **THEN** SHALL保留protected事實並整root fallback，不得因record失配／待處理而忽略其保護
+- **WHEN** protected 來源具有可靠有限來源，且有明確人工本體／修補／target
+- **THEN** SHALL 用同一核心評估目前幾何，另外驗證原決策；不得 automatic 改選或借核心成功清除 pending
+
+#### Scenario: Active及excluded來源
+- **WHEN** 排除來源被明確還原
+- **THEN** SHALL 驗其自身目前來源並以當時構件重算關係，不復活舊 host／attachment，也不要求歷史連接完全相同
 
 #### Scenario: 無法唯一partition
-- **WHEN** 已知人工target涵蓋的root／partition無法唯一解析，或state來源不完整
-- **THEN** SHALL標nonunique／unknown並整root fallback；不能將可辨識的子集標safe後忽略剩餘authority
+- **WHEN** 人工 target／owner 無法唯一分配或資料不足
+- **THEN** SHALL 保留全部引用與具名未解，阻止不安全採用；不能只採用有利子集、改 auto-only 或切回舊算法
 
-### Requirement: R5 Eligibility必須保守且提供穩定的整root fallback理由
+#### Scenario: 引用只影響實際觸及的root
+- **WHEN** 已確認的 CornerBrace layer 改為其他用途後重新辨識，舊確認／人工引用只指向目前仍存在但已非 CornerBrace 的來源，或只觸及部分目前 root
+- **THEN** 未被觸及的 root SHALL 維持原 authority 與完整證明並照常辨識；被觸及的 root SHALL 標為 authority 不完整並阻止採用；引用無法解碼或指向不存在的來源時 SHALL 維持整份 Review 不完整
 
-同root完整scope、effective style／visibility、lineage、elevation owner／status、authority／activity MUST 保持。幾何本體分組不是新的authority partition，不會把局部proof提升為整root同scope。T1–T8的完整一組／多組集合額外要求完整清冊／可靠本體／獨立性／誤差及當地唯一映射；失敗為模板正常miss時走既有完整route，不以template資格不足冒稱scope未證，也不新增工程blocker。真正scope不完整仍依下文整root legacy；composites及protected等邊界不變。
+#### Scenario: 相同值但owner不同或unknown
+- **WHEN** 高程數值相同但 owner 不同／status 矛盾，或只有缺值／drawing Z
+- **THEN** MUST NOT 僅以數值相同證明共同 normalization scope；SHALL 保留來源及理由，正式關係另驗各自有效高程與原幾何規則，不因 owner 不同直接拒絕，也不將 unknown／矛盾 status 當成有效高程。
 
-模板專用完整清冊證明 SHALL 與一般分組入口分離；本次不修一般principal缺口，也不新增端板候選分類。新省略資格不足 SHALL 保留目前route及既有可用本體模板、完整後段與原工程結果，MUST NOT因證明不足改一般winner／Ownership輸入、強制canonical轉legacy或新增user-facing warning。
+#### Scenario: 不同分區仍可形成同高程連接
+- **WHEN** 角撐與 Waler／Strut 各自屬不同 owner／分區，但 resolver 分別取得有效且完全相等的整數 mm，全部原有限關係及採用條件也成立
+- **THEN** SHALL 允許該正式關係，不新增共同 owner 條件；此關係 MUST NOT 反向授權來源正規化合併、重分區或搬動 owner
 
-系統 SHALL產生可檢查的root／partition scope proof、欄位來源及具名fallback reasons；只有全部必要事實完整、相容且authority明確auto-only的輸入範圍才能標proved。單一partition的證據 MUST NOT被提升為整root same-scope proof；不同root／role／elevation／visibility／authority不得混成同scope。Protected、unknown、缺metadata、相互矛盾或不能唯一partition的root MUST整體標legacy fallback，不做部分啟用。
+#### Scenario: 缺值或待檢查不等於有效同高程
+- **WHEN** 任一關係端點高程缺值／requires-review／無法唯一解析，即使保存文字數值相同或 drawing Z 相同
+- **THEN** SHALL 保留原資料及具名 blocker，MUST NOT 建立正式同高程關係或補零；不同有效高程也仍拒絕連接
 
-Reasons SHALL區分至少context缺失、root/usage未證、style/visibility未解、leaf/transform/Z未證、elevation owner/status未證、activity未明、protected/unknown authority、非唯一partition及metadata conflict。多重理由與scope結論 SHALL採deterministic排序，不受entity iteration order影響；trace仍如實保留原來源。Proof失敗 MUST NOT新增工程warning／blocker、清除state或抑制原辨識。
+### Requirement: R5 資格不足必須回報具名結果而非切換舊算法
 
-#### Scenario: 部分metadata完整
-- **WHEN** root的一部分leaf或partition有proof，另一部分缺失／矛盾／protected
-- **THEN** SHALL保留逐項證據但整root標fallback，不能把局部proof當全root安全
+本 Requirement 的 fallback SHALL 僅指統一核心內的明確結果或合格模板 miss 後執行同一完整核心，MUST NOT 再指 runtime 舊辨識器。來源／幾何證據、人工採用保護、正式關係狀態 SHALL 分別提供可檢查理由；protected 本身不是幾何錯誤或改算法的理由。
 
-#### Scenario: 矛盾證據
-- **WHEN** 不同producer對同一owner／usage／style或activity給出矛盾事實
-- **THEN** SHALL保留conflict及具名reason並fallback，不first-match覆蓋或挑有利值
+系統 SHALL 完整檢查 root／constituents、role／usage、style／visibility、leaf／transform／Z、來源 owner、權限／activity 及有限 mapping，不將一個 partition 的 proof 提升為整 root。已存在 composite 的來源集合 SHALL 依 R1 的原來源／計算身分區分保留全部 constituent 與跨來源反證，補齊可證明的 aggregate input，不創造 joined owner、不拆掉問題 leaf，也不因 body=0 跳過來源 evidence。
 
-#### Scenario: Entity order重排
-- **WHEN** 同一實體與Workflow資料只改iteration order，原root／leaf／instance身份不變
-- **THEN** Scope proof及fallback reasons的語意與順序 SHALL一致；不得依ordinal重新分配authority
+只有 resolved style 不同或某個去重配對不成立、而完整來源及其餘邊界可靠時，SHALL 依 R2 保留獨立支持並繼續同一核心，MUST NOT 回報為整 root 幾何錯誤。Producer、完整來源 audit／trace 及下游 consumer SHALL 使用相同分離契約；不得只清 rejection reason、只保存未被 consumer 使用的 sidecar 或把一對去重成功冒稱全來源安全。
 
-#### Scenario: 不同partition沒有同scope授權
-- **WHEN** 已辨識出不同role／visibility／elevation／authority partition
-- **THEN** SHALL保留分界及各自proof，MUST NOT宣稱整root同scope或跨partition合併；正式流程仍依R6全legacy
+既有合法來源支援 MUST 經來源遷移驗收；不能把先前正常來源統一改成 unsupported 作退役。真正 nonfinite、退化、缺資料、矛盾、非唯一權限或未支援輸入 SHALL 保留原來源及穩定、具名未解結果，阻止受影響不安全採用；非預期 correctness failure SHALL abort staged。理由排序 MUST deterministic，不受 entity order 影響，不依 code／handle 清除工程問題。
 
-對resolved style狹義例外，proof SHALL明列被吸收的原partitions／groups、每raw的direct representative及原coverage、剩餘scope一致性、完整authority／elevation／activity owners/status及有效operation context。76個Block roots SHALL逐root分類：R1為全部style差異吸收且剩餘scope、新支持全部候選／terminal／ownership／relationship／diagnostics完整重算，原始與人工高程／confirmation／Resume及當次proof完整通過；不要求舊automatic counterpart；R2為部分近似成立但仍有其他scope差異；R3為真正獨立原始有限支持誤合併或新流程漏列合法候選；R4為來源／authority／operation或人工資料不足。僅R1可新增canonical，R2–R4整root legacy，不預填143／6或把舊T2直接視為R1。
-
-6個composite roots SHALL整組legacy且不屬第一階段啟用範圍；只讀盤點可記錄既有共同owner事實並提未來建議，MUST NOT創造joined owner、改grouping、拆leaf或partial canonical／legacy，也不能因body=0跳過unresolved／source evidence。
-
-#### Scenario: 整root直接代表及剩餘scope完整
-- **WHEN** 所有resolved style差異由合格groups吸收，全部raw coverage／剩餘scope／人工高程及operation gates通過
-- **THEN** SHALL可分類R1並提供逐項proof，正式caller仍須遵守R6整合gates
-
-#### Scenario: 部分合格或缺資料
-- **WHEN** 仍有scope差異、獨立原始支持誤合併／新候選漏列或consumer／人工資料不足
-- **THEN** SHALL分別分類R2／R3／R4、列具體原因並整root legacy，不做部分啟用
+模板專用完整性／獨立性 guard SHALL 與一般分組及工程 gate 分開；正常 miss 不新增工程 blocker，不改一般 winner，沿同一完整核心處理一次。T1–T8 對實際來源、全部組及未歸屬部分的保護不省略，scope／權限不共用。
 
 #### Scenario: Composites保持共同evidence
-- **WHEN** 65／59／8／20／2／2 constituents六組缺完整aggregate proof，即使whole core零body或geometry連通
-- **THEN** SHALL保持整組legacy及跨來源body／terminal／ownership／unresolved／source evidence，不創造owner或拆leaf啟用
+- **WHEN** 舊路徑可處理多個 constituent 的完整來源集合，包含歷史六組索引
+- **THEN** SHALL 以當次真實來源證明遷移至同一核心，保留跨來源 body／terminal／Ownership／未解 evidence；無法安全遷移時停止退役 gate，不保留舊 runtime 暗門
+
+#### Scenario: 部分metadata完整
+- **WHEN** 某部分具證據而其餘有真正來源缺失、矛盾或非唯一權限分配，而非僅不同已解析 style／不能去重
+- **THEN** SHALL 如實保留逐項證據及未解，不能略過剩餘資料、first-match 或宣稱完整採用
 
 #### Scenario: 本體模板路徑的狹義例外
-- **WHEN** 目前實例完整符合 dxf-corner-brace-block-body-template T1–T7，或模板資格／當地檢查不符
-- **THEN** 系統 SHALL 分別依上述模板例外處理，或使用原完整路徑；原來源／權限／有限覆蓋與真正阻擋 MUST 保持
+- **WHEN** 本體集合／變換／獨立性不符合模板資格而來源本身可靠
+- **THEN** SHALL 只拒絕該最佳化，使用同一完整核心，不切舊算法、不新增工程錯誤
 
-### Requirement: R6 完整proof亦不得改變正式辨識或持久輸出
+#### Scenario: Entity order重排
+- **WHEN** 相同來源與有效設定只重排 traversal
+- **THEN** SHALL 保持相同資格／未解語意及 deterministic 理由，不用 ordinal 分配來源權限
 
-模板資格不足與適用後當地失敗 SHALL 分開：前者整root完整辨識一次，後者逐組保留本體及blocking evidence、不回頭搜尋、不改試次名且不污染其他獨立組；來源corruption／foreign owner／非預期錯誤則abort。T8後續實例保留cuts，重型端部未執行的窄差異依T6／T7，當地live scope與人工／高程／fingerprint／serializer仍全部有效。下文歷史未接線階段及全legacy要求只在其原階段適用，完整proof本身從不授權模板。
+#### Scenario: 矛盾證據
+- **WHEN** 不同 producer 對 owner／usage／style／activity 提供矛盾事實
+- **THEN** SHALL 保留 conflict 及具名理由，阻止不安全採用，不 first-match 或用舊算法選有利答案。
 
-Scope metadata 本身 SHALL只描述原有來源與 Workflow 狀態，不得改變既有 geometry、group、人工 record 或工程結果。完整 proof 本身 MUST NOT授權啟用 canonical recognition；未完成 `integrate-corner-brace-visible-support-review-compatibility` 的人工／高程／Resume、diagnostic producer 與核心完整驗收 gates 前，所有正式入口 MUST維持 legacy、canonical calls 為0。
+#### Scenario: 不同partition沒有同scope授權
+- **WHEN** 已辨識出不同 role／visibility／elevation／authority partition
+- **THEN** SHALL 保留分界與各自證據，MUST NOT 宣稱整體同 scope、跨 partition 合併或創 joined owner；來源集合仍按同一核心的證據契約處理。
 
-上述整合 gates 通過且正式接線獲准後，只有當次完整同 scope、active、auto-only 且可完整建立 canonical 輸入的 root SHALL可由既有 consumer 使用 canonical core。Protected、pending、excluded、unknown、缺 metadata、矛盾、非唯一 partition 或正常 unsupported input MUST整 root legacy fallback，不做部分啟用；不得以歷史 oracle、67 proved／82 fallback snapshot、同 layer、None 或幾何重合代替實際 proof。除R2／R5明列近似重畫style吸收例外外，Eligibility、metadata producer與R1–R5 authority政策 MUST保持。新增tolerant路徑 SHALL先通過誤差、原始事實保全／新完整重算／consumer及人工高程gates，只允許當次完整R1；不能用152pairs、67／82或預計143／6當資格。
+#### Scenario: 整root直接代表及剩餘scope完整
+- **WHEN** 所有 resolved style 差異被合法 direct groups 吸收，raw coverage 與其餘來源／權限／operation 證據完整
+- **THEN** SHALL 保留全部映射並使用統一核心，但全部吸收不是進入核心的必要條件；同組另有獨立可靠支持仍依 R2 參與分析，正式採用另驗權限與關係。
 
-Fallback SHALL保持原 fragments、geometry、RailTracks、body hypotheses／原body evidence、width、handles、boundaries、selection、terminal、ownership、relationships與人工 state。Visible-finite-support R7對fallback僅決定有完整structured證明的unresolved candidate consolidation是否生成正式duplicate warning，不授權canonical physical identity合併、geometry／body變更、刪競爭／ownership／BODY_UNRESOLVED證據或搬root／owner。無足夠structured證明時 SHALL保留原工程證據及原warning並停止producer驗收，不事後按code／root／handles名單刪除。Scope reason 本身 MUST NOT新增 user warning／blocker。Core correctness failure、無法追溯 finite coverage 或非預期程式錯誤 MUST停止 staged 採用，不能轉成成功 fallback。
+#### Scenario: 去重局部失敗不拒絕完整可靠來源
+- **WHEN** 同組部分 exact／近似去重成立，另一對支持因獨立 offset、超界或正 gap 而不能去重，但來源本身可靠
+- **THEN** SHALL 保留未去重支持及全部 provenance 共同分析，不補 gap、不改 ε，也不新增整組 style／去重資格 blocker；真正多解仍按原工程 gate 阻擋
 
-原 DXF、source geometry／catalogue、Project／Review payload 結構及 schema SHALL保持；scope records／reasons、canonical bundle／view MUST NOT流入持久或 debug serializer，不新增 schema 版本／欄位、persistent cache、UI／public 開關或通用 framework。正式工程派生內容僅能出現已核准的 branch-specific 變化；人工／高程數值、record 及 fingerprint／交易權限 MUST保持。全部 canonical oracle 與真實 mixed-route expected MUST分開驗收，不能宣稱正式結果無條件為513／290或與 legacy 全欄位一致。
+#### Scenario: 部分合格或缺資料
+- **WHEN** 仍有 scope 差異、真實獨立支持誤合併、新候選漏列或 consumer／人工資料缺項
+- **THEN** SHALL 列出具體來源與缺項並停止不安全採用／相應遷移 gate；不以局部成功、body=0 或舊 runtime fallback 結案。
 
-#### Scenario: 完整safe proof仍走legacy
-- **WHEN** evaluator 已證明完整 same-scope auto-only root，但整合 gates 或正式接線授權尚未完成
-- **THEN** 正式辨識 SHALL仍呼叫原 legacy 流程，canonical recognizer 呼叫次數必須為0，geometry 及工程輸出不變
+### Requirement: R6 正式角撐入口必須統一並保留持久邊界
 
-#### Scenario: Fallback不變成新工程問題
-- **WHEN** Metadata 缺失或 protected 而產生 fallback reason
-- **THEN** 只有私有 scope record 記錄 reason，SHALL保持 legacy geometry 與人工權限，MUST NOT因 proof 失敗新增診斷；候選 consolidation 的非工程 warning 則依 R7 producer 契約處理
+所有正式 CornerBrace 辨識入口 SHALL 使用同一有限支持核心；首次辨識、Review 重建、cached／disk Resume、排除／還原、direct Importer 與 repair 的來源查核 MUST NOT 再按 auto-only／protected／pending／unknown 或保存歷史選擇舊算法。幾何計算成功不授權正式採用；權限、高程、關係與完成 gate 仍分別驗證。Excluded 不產生 active formal。
 
-#### Scenario: 序列化完全不變
-- **WHEN** 執行既有 Project／Review／debug serializer 或 Pause／Resume
-- **THEN** Payload schema／欄位結構及原 manual／elevation record 與數值 SHALL保持，不得因 dataclass 遞迴序列化多出 scope records／fallback reasons；合法新派生結果與既有 signature 欄位內容依已核准 branch-specific 契約驗收
+所有原來源類別完成轉接、工程對照與生命週期 gates 前，MUST NOT 宣告 B 完成；正式切換後舊幾何 recognizer 與救援分支 MUST 不可由產品入口到達。舊保存格式的解碼／唯一 target 相容性 reader 可保留，但不得重新執行舊本體、近端板或舊 axis refinement 來生成另一份工程 truth。
 
-#### Scenario: 政策或schema必須改動時停止
-- **WHEN** 實作超出本change已列明的模板專用安全資格／完整集合／獨立性／失敗分流，需修一般分組缺口、加端板候選分類、schema／通用 framework、取不到既有 Workflow authority、metadata 改寫來源語意、unknown/protected 可能成 safe，或需修改 D1/D2/D3/B1/B2 政策
-- **THEN** SHALL停止並提出具體矛盾供 review，不自行擴 scope、遷移、降低人工權限或放寬 proof
+Core correctness、coverage／selected ID、finite Terminal／Ownership、foreign operation 或其他非預期錯誤 SHALL 停止整次 staged 採用，保護 live World、Project、revision、人工／設定／確認，不以另一條算法成功掩蓋。模板正常 miss 與適用後當地失敗維持 T5 語意，不重搜換 winner。
+
+原 DXF、raw source catalogue、人工／高程數值及 record、schema／payload 結構 MUST 保持。Private bundle／proof／view／operation token／guard MUST NOT 被持久化，不加 persistent alias／cache／UI 開關。Derived cache 缺少或不符目前 policy／context 時 SHALL 隔離重建並保留 saved intent；Completed Project Open／Save 不自動重辨識。
+
+歷史全 legacy、67／82 或其他 mixed-route gate SHALL 僅作原階段證據，不再授權當前雙軌。工程派生差異須依 core R9／R10 逐項驗收，不能用數量、舊 oracle 或 scope 旗標替代證明。
 
 #### Scenario: 整合完成後按實際proof分流
-- **WHEN** 整合 gates 與正式接線均已獲准，當次 root 具有完整相符 proof、active auto-only authority 及可建立的有限輸入
-- **THEN** SHALL僅對該 root 啟用 canonical recognition；其他 root 保持整體 fallback，不能借用此 root 的 proof
-
-#### Scenario: Canonical正確性失敗不偽裝fallback
-- **WHEN** 已進 canonical 的 root 出現 union／frame／coverage／selected-ID／terminal／ownership correctness failure 或非預期 exception
-- **THEN** MUST停止該 staged 採用並保留原 live Review／Project 及 failure evidence，不得以 legacy 成功掩蓋
+- **WHEN** 同一來源、有效設定及人工決策經初辨、恢復或還原
+- **THEN** SHALL 使用同一工程判定規則，不因保護紀錄多寡改本體／Terminal／Ownership 答案
 
 #### Scenario: Fallback沒有core呼叫
-- **WHEN** root為R2／R3／R4、composite、protected／pending／excluded／unknown或缺當次完整proof
-- **THEN** SHALL整root legacy且canonical core calls為0，原geometry／候選／terminal／ownership／relationship／diagnostics保持原branch契約
+- **WHEN** 所有正式入口的舊 recognizer／近端板／legacy refinement 被設為呼叫即失敗
+- **THEN** 正常、protected、composite 及 direct Importer 回歸 SHALL 仍通過；不得靠重新命名或私下複製算法規避
+
+#### Scenario: Canonical正確性失敗不偽裝fallback
+- **WHEN** 統一核心或必要證據發生非預期錯誤
+- **THEN** SHALL 丟棄 staged 結果並保留完整 live state，不以舊路徑、部分 root 發布或清空人工資料成功返回
 
 #### Scenario: 新政策不繞runtime及持久boundary
-- **WHEN** Resume或caller遇到不符tolerant政策／context的derived cache
-- **THEN** SHALL沿原guard拒絕並隔離rebuild/replay、保留人工高程，不加schema／persistent alias／cache；core correctness failure仍停止staged adoption，不轉成功fallback
+- **WHEN** Pause／Resume 遇到無 guard 或舊 policy 的 derived cache
+- **THEN** SHALL 拒絕該 cache、依同一核心重建，保留原人工／高程／設定，無新增 schema 或跨 operation 成功權限
+
+#### Scenario: 完整safe proof仍走legacy
+- **WHEN** 檢查歷史以完整 proof 仍走 legacy 的階段限制，並執行本案統一正式切換
+- **THEN** 歷史標題 SHALL 僅保留為追溯；當前可靠輸入 MUST 依共同核心，不再因該歷史 gate 保留正式舊算法。
+
+#### Scenario: Fallback不變成新工程問題
+- **WHEN** 只有普通保存／protected 標籤或模板最佳化缺證，但沒有新增工程錯誤
+- **THEN** SHALL 保留真實保護及具體證據，不將該標籤／模板 miss 冒稱幾何失敗；實際來源缺項依 R5 未解，不用舊算法救援。
+
+#### Scenario: 序列化完全不變
+- **WHEN** Project／Review／debug serializer 或 Pause／Resume 執行
+- **THEN** SHALL 保持 payload schema／欄位結構與原人工／高程 record／數值，不序列化私有 proof／tokens；合法派生內容依 core R9／R10 逐項驗收。
+
+#### Scenario: 政策或schema必須改動時停止
+- **WHEN** 統一既有來源需要新增工程政策、改 schema／通用框架、偽造 owner 或降低人工權限
+- **THEN** SHALL 停止受影響 gate，提供具體矛盾供 review，不以本案 B 範圍為由任意擴張工程政策。
 
 #### Scenario: Gate 1只產生候選proof
-- **WHEN** tolerant private proof producer取得完整resolved style吸收事實及原始authority而Gate 2未授權
-- **THEN** SHALL只記operation-local候選proof／R分類，原scope decision及正式67／82不改，tolerant正式core calls為0；不得偽造live owner或以R1名義activation
+- **WHEN** 只有歷史 Gate 1 分類、舊 snapshot 或尚未通過本案來源／人工／生命周期 gates
+- **THEN** SHALL 不將歷史分類當成目前採用授權；正式切換按本案驗收進行，不能藉舊 67／82 保留 runtime 雙軌。
 
 #### Scenario: 本體模板路徑的狹義例外
-- **WHEN** 目前實例完整符合 dxf-corner-brace-block-body-template T1–T7，或模板資格／當地檢查不符
-- **THEN** 系統 SHALL 分別依上述模板例外處理，或使用原完整路徑；原來源／權限／有限覆蓋與真正阻擋 MUST 保持
+- **WHEN** 目前實例完整符合 T1–T8，或其模板資格／當地檢查不符
+- **THEN** 系統 SHALL 分別使用合格局部幾何最佳化或同一完整核心；原來源／權限／有限覆蓋與真正阻擋 MUST 保持，不切換舊辨識器。

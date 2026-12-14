@@ -358,9 +358,9 @@ Stable subject evidence中的`base_geometry_key` MUST 保留既有語意：recog
 
 CornerBrace review confirmation 的 persisted key SHALL 以 role、normalized source handles 與既有可靠 body geometry／repair subject 區別同根來源的正式角撐；一般僅有根身分且恰一個構件時沿原 root 語意。確認仍逐構件，MUST NOT 以顯示 ID、列舉順序或任選 tie-break 區別，亦不得由一支確認擴散到 siblings。真正精確 subject 碰撞或 ReviewItem subject 與來源不一致時 MUST NOT 任選確認。舊 root 確認只有目前恰一個相符角撐且原簽章完全匹配時可安全續用；多個 siblings 需要分別確認。Review／Project 的確認 map 欄位格式與版本維持不變。其signature MUST保留使用者確認時的source、geometry、repair evidence、relationship與review problems，但 MUST NOT因同一工程subject的CornerBrace ID、nested repair reference member ID、preferred display ID或其他純display metadata重編而失效。此規則只適用CornerBrace confirmation；其他role的confirmation contract不因本change改變。
 
-保存的preferred repaired CornerBrace ID MUST繼續作replay結果與命名衝突的安全guard，而非source identity或reference fallback。該ID已由不同source subject占用，或staged replay無法產生相同preferred ID時，系統 MUST NOT commit部分replay、轉移repair或靜默接受新ID，並 SHALL依既有語意標示`needs_review`。
+保存的preferred repaired CornerBrace ID MUST繼續作命名衝突的安全guard，而非source identity或reference fallback。該ID已由不同source subject占用時，系統 MUST NOT改套或轉移占用該ID的構件。重新辨識使編號位移、致staged replay無法取得相同preferred ID時，若該repair其餘replay條件全部成立且adopted world line逐位元重現，系統 SHALL以不與任何現有構件衝突的新ID commit該repair，並 SHALL將原input維持pending、標示`needs_review`（`preferred_display_id_changed`）提示使用者；MUST NOT靜默接受新ID，亦不得因編號位移使人工正式構件消失。
 
-相同 DXF fingerprint 的 Pause／Resume 重新辨識 MUST 先確認 exact target subject、保存的 target Waler／Strut 與 adopted world line 仍可唯一核對。`body_relationship_selection` 只有在保存的 body signature、exact active target relationship identities 與 adopted world line 仍能唯一核對並通過該模式的現行檢核時才可重播，且不得為了完成 replay 改選 template 或新的 target relationship。任一模式無法滿足其 replay 條件時，系統 MUST 保留 candidate-based state 並要求重新修補。既有不含 template-transfer fields 的 version 2 repair payload MUST 保持可讀，並以其保存的 adopted world line、target identities 與 references 走既有安全 replay；不得因本 change 靜默套用新的 reference selection。
+相同 DXF fingerprint 的 Pause／Resume 重新辨識 MUST 先確認 exact target subject、保存的 target Waler／Strut 與 adopted world line 仍可唯一核對。保存的repair subject為`unresolved`、而統一CornerBrace核心現已將同一來源自動辨識為正式構件時，系統 SHALL以unresolved形式的stable subject（相同source fingerprint、normalized source handles與exact source geometry key）證明該來源恰對應一支recognized ReviewItem，並以保存的人工input在該構件上依其selection mode重播；人工採用的adopted world line優先於自動幾何。不得以sibling、其他source、幾何鄰近或顯示ID取代該證明；零筆或多筆時 MUST依既有語意安全拒絕。`body_relationship_selection` 只有在保存的 body signature、exact active target relationship identities 與 adopted world line 仍能唯一核對並通過該模式的現行檢核時才可重播，且不得為了完成 replay 改選 template 或新的 target relationship。任一模式無法滿足其 replay 條件時，系統 MUST 保留 candidate-based state 並要求重新修補。既有不含 template-transfer fields 的 version 2 repair payload MUST 保持可讀，並以其保存的 adopted world line、target identities 與 references 走既有安全 replay；不得因本 change 靜默套用新的 reference selection。
 
 候選 DXF fingerprint 不同時，stable reference identity match MUST NOT 授權 compatible recovery 套用舊修補效果或恢復舊 reference eligibility。系統 MUST 維持 `paused-dxf-review-source-relink` 對角撐修補 decision 的 `requires_review`／`disabled` 分類、candidate-based recovered state 與重新確認要求。
 
@@ -394,15 +394,26 @@ CornerBrace review confirmation 的 persisted key SHALL 以 role、normalized so
 - **AND** 系統 MUST依既有confirmation規則使該確認失效
 
 #### Scenario: Preferred repaired ID衝突
-- **WHEN** 保存的preferred repaired CornerBrace ID已由不同source subject占用，或staged replay產生的ID與preferred ID不同
-- **THEN** 系統 MUST NOT commit該staged repair、改套占用該ID的構件或靜默接受新ID
-- **AND** SHALL依既有語意將該repair標示為`needs_review`
+- **WHEN** 保存的preferred repaired CornerBrace ID已由不同source subject占用，或staged replay產生的ID與preferred ID不同，而該repair其餘replay條件均成立且adopted world line逐位元重現
+- **THEN** 系統 SHALL以不衝突的新ID commit該repair，MUST NOT改套或轉移占用該ID的構件
+- **AND** SHALL將原input維持pending並標示`needs_review`（`preferred_display_id_changed`），不得靜默接受新ID
+- **AND** 其餘replay條件任一不成立時，MUST NOT commit該repair，並依既有語意標示`needs_review`
+
+#### Scenario: 保存的unresolved修補來源已由統一核心自動辨識
+- **WHEN** 相同source fingerprint下，保存repair的subject為`unresolved`，而目前統一核心已將同一source（相同normalized handles與exact source geometry）辨識為恰一支正式CornerBrace
+- **THEN** 系統 SHALL以保存的人工input在該構件上重播，正式幾何 SHALL為保存的adopted world line（人工優先），repair provenance SHALL保留原保存input
+- **AND** 同一source無正式構件、多支正式構件或exact source geometry不同時，MUST NOT改套其他構件，並依既有語意安全拒絕
+
+#### Scenario: Y05人工修補在統一核心下保留
+- **WHEN** Y05 saved Review state含CB66～CB76共11筆`reference_template` repair，其中9個來源現由統一核心自動辨識，另2個的preferred ID因重新編號被其他來源占用，經Resume或排除S14重建
+- **THEN** 11筆repair SHALL全部以保存的adopted world line重播為正式CornerBrace，總數與保存時相同
+- **AND** 因顯示編號改變者 SHALL標示`needs_review`提示，MUST NOT遺失人工正式構件
 
 #### Scenario: S14 target實體與顯示編號基準
-- **WHEN** Y05 saved Review state排除Strut `S14`／`strut:D1A`並重播CB66～CB70
-- **THEN** target Waler SHALL維持CB66=`W5`／`waler:B29`、CB67=`W6`／`waler:B34`、CB68～CB70=`W13`／`waler:1647`
-- **AND** target Strut SHALL維持CB66=`S5`／`strut:B05`、CB67=`S5`／`strut:B05`，且CB68～CB70分別由`S21`→`S20`／`strut:D74`、`S20`→`S19`／`strut:D4B`、`S19`→`S18`／`strut:D34`
-- **AND** 系統 MUST NOT因CB68～CB70的Strut顯示編號位移拒絕repair或改接另一source identity
+- **WHEN** Y05 saved Review state排除Strut `S14`／`strut:D1A`並重播保存的CB66～CB70（修補來源 handle 依序 `11B4`、`11E9`、`113E`、`1125`、`10FB`；統一核心下顯示編號會重排，以來源 handle 為準）
+- **THEN** target Waler SHALL維持`11B4`=`W5`／`waler:B29`、`11E9`=`W6`／`waler:B34`、`113E`／`1125`／`10FB`=`waler:1647`（目前顯示`W11`；單一LINE來源`C72`／`CA2`為來源錯誤不再取得W編號，顯示編號只供呈現）
+- **AND** target Strut SHALL維持`11B4`／`11E9`=`S5`／`strut:B05`，且`113E`、`1125`、`10FB`分別由`S21`→`S20`／`strut:D74`、`S20`→`S19`／`strut:D4B`、`S19`→`S18`／`strut:D34`
+- **AND** 系統 MUST NOT因Strut或角撐顯示編號位移拒絕repair或改接另一source identity；template reference SHALL指向目前擁有同一reference來源的構件
 
 #### Scenario: Stable reference 無匹配
 - **WHEN** 一筆保存的 selected template 或 secondary reference 在目前 eligible references 中沒有 stable identity match
@@ -458,7 +469,6 @@ CornerBrace review confirmation 的 persisted key SHALL 以 role、normalized so
 - **WHEN** compatible recovery 的候選 DXF fingerprint 與保存值不同，即使舊修補使用的 reference 可由 stable subject identity 唯一對齊
 - **THEN** 系統 MUST NOT 因該 match 套用舊修補效果或恢復舊 reference eligibility
 - **AND** SHALL 維持 changed-content recovery 的 `requires_review`／`disabled` 與重新確認語意
-
 
 #### Scenario: 同一來源多個正式角撐各自確認
 - **GIVEN** 同一 DXF 根來源產生兩個可靠且不同的 body／repair subjects

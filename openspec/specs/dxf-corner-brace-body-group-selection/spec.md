@@ -16,7 +16,9 @@
 
 ### Requirement: G1 分組必須保留來源權限並證明獨立本體邊界
 
-本規則屬 DXF recognition policy／Implementation Detail。分組 SHALL 以原完整 canonical auto-only root 的實際有限來源為準；原 root 仍是來源／authority／activity／elevation 容器，不建立 joined owner。不同頂層INSERT、INSERT與外部散線不因接觸／靠近合併；同一INSERT可有多個本體單位，每單位表示一支本體及其替代解釋。
+本規則屬 DXF recognition policy／Implementation Detail。分組 SHALL 以統一核心已完整證明的原 root／既有 composite constituents 之實際有限來源為準，不再以 auto-only 或 legacy route 當資格；原 root 仍是來源／authority／activity／elevation 容器，不建立 joined owner。不同頂層INSERT、INSERT與外部散線不因接觸／靠近合併；同一INSERT可有多個本體單位，每單位表示一支本體及其替代解釋。
+
+既有 composite SHALL 依 scope R1 使用已證明的 aggregate 計算身分，並逐 atom／raw 保存原 leaf／constituent root／owner／authority 映射；不是把多個 root 改寫成單一來源 owner。只有完整既有 assembly 及共同計算 scope／其餘真實 partition 條件可證明時，才可在該範圍建立跨 constituent 本體與 Terminal／Ownership evidence。共同清冊、同高程、接觸或 joined key 本身 MUST NOT 授權 union／共同 winner；所有未選來源與跨 constituent 反證 SHALL 保留。
 
 本次新增的完整清冊證明 SHALL 僅用於T1–T8模板資格，與一般分組及G2排名分離。一般principal／admission／disposition行為與原完整路徑 SHALL 保持；其已知完整性缺口留待後續change，MUST NOT宣稱本次已修復，也不得將模板證明不足傳回一般路徑新增blocker或改變原winner。
 
@@ -26,7 +28,7 @@
 
 兩條完整selected Tracks分屬兩個已證明單位的跨單位組合 SHALL 記cross-unit pair，保存原geometry／admission、兩單位及各側有限支持，不算第三個本體、不強塞任一組。單一Track跨區、未知連續支持或未決獨立本體仍不享此處置。未歸屬線保留原來源、coverage與可供Terminal／Ownership／其他構件的用途，不因未歸屬就稱無用或端板。
 
-T1–T8模板 SHALL 額外要求所有組及未歸屬來源的完整性、每組可靠本體、G3獨立性與誤差資格；此證明不能由首次當地成功組推廣。不得只保存部分組。本版完整證明不足者保留原root完整路徑，legacy範圍及來源權限不變。
+T1–T8模板 SHALL 額外要求所有組及未歸屬來源的完整性、每組可靠本體、G3獨立性與誤差資格；此證明不能由首次當地成功組推廣。不得只保存部分組。本版完整證明不足者保留原root完整路徑，來源權限不變，不能轉用舊辨識器。
 
 #### Scenario: 一個 INSERT 有兩支角撐及中間來源
 - **WHEN** 同一 INSERT 的兩套本體有限支持可獨立證明，中間另有不屬於兩套本體的來源
@@ -42,8 +44,16 @@ T1–T8模板 SHALL 額外要求所有組及未歸屬來源的完整性、每組
 - **THEN** 系統 MUST 保留原候選與阻擋，不得僅因其他單位已有 winner 而將它設為非阻擋落選
 
 #### Scenario: 不同權限與高程
-- **WHEN** 支持屬不同 root、role／usage、elevation、authority 或 activity boundary
+- **WHEN** 支持屬未證明共同既有 assembly 計算範圍的不同 root，或屬不同實際 role／usage、elevation、source owner／人工 target 權限或 activity boundary
 - **THEN** 系統 MUST 不跨界建立單位、合併或選出共同 winner
+
+#### Scenario: 已證明assembly保留跨constituent本體與cut
+- **WHEN** 既有 assembly S 的左右 rail／端線分別來自 C1／C2／C3，當次完整組裝及同計算 scope 證據成立，且全部原有限支持／權限條件合格
+- **THEN** SHALL 在 S 範圍辨識完整本體與實際 cut，每個支持／cut 可追回全部原 constituent／leaf／owner；MUST NOT 因原 root 名稱不同拆掉本體，也不得捏造 S 的 joined owner
+
+#### Scenario: 相同高程不合併獨立owner
+- **WHEN** 兩套來源已屬獨立 owner／人工 target 邊界，即使同高程、互相接觸或出現在同一 aggregate 清冊
+- **THEN** MUST NOT 跨界 union、建立共同單位或 winner；SHALL 保留全部來源與反證，不假造共同 assembly，構件間正式連接另依 scope R4 的有效高程及原幾何規則判斷
 
 #### Scenario: 單側可見本體
 - **WHEN** 一側通過既有可見長度門檻、另一側不足，且沒有本 change 所需的分組證明
@@ -65,6 +75,10 @@ T1–T8模板 SHALL 額外要求所有組及未歸屬來源的完整性、每組
 #### Scenario: 複雜端板候選使加速證明不足
 - **WHEN** 一般完整辨識能選出本體，但完整清冊中其他線段組合尚無可驗證的同本體／附屬或永久不合格證明
 - **THEN** 系統 SHALL 拒絕新的模板省略資格並保持目前完整辨識，不新增端板角色、來源白名單、工程blocker或一般分組規則；不得僅憑端板外觀排除候選。
+
+#### Scenario: 同一來源保存後仍有可信單位
+- **WHEN** 當次有限來源及有效 inputs 不變，只增加普通保存紀錄或 protected 標籤
+- **THEN** SHALL 以相同來源證明取得同樣單位與候選對應，不因 auto-only guard 失去多模型合法性證據；人工採用保護仍另驗
 
 ### Requirement: G2 每單位依實際可見支持完整度選擇至多一本體
 
@@ -149,7 +163,7 @@ T8後續合格完整集合 SHALL 保留各組有限來源及當地cuts，省略�
 
 T8集合 SHALL 按組保存當次本體、來源重綁、cuts、當地admission／relationship及明確重型分析未執行狀態，不捏造舊未列舉候選或Ownership。可靠本體但零／多關係或其他當地gate失敗者保留blocking unresolved，不稱落選、不因另一組成功清除。未證明獨立本體、未知未歸屬來源、真跨組terminal／Ownership、人工／高程／authority問題維持阻擋；證明不足本身不新增原流程不存在的工程錯誤。
 
-其他角色及legacy的diagnostics全文／severity／owner／handles／相對ordering保持，正式與debug共享同份structured事實，不建立第二個winner。
+其他角色的diagnostics全文／severity／owner／handles／相對ordering保持；角撐所有正式入口依同一structured事實及visible R7投影，不保留legacy專屬幾何／處置，舊差異依core R9逐項驗收，不能建立第二個winner。
 
 模板證明不足的正常miss SHALL 保持目前完整路徑的geometry／admission／排名／Ownership／disposition與diagnostics；私有資格miss記錄不構成新增user-facing warning，也不作一般分組缺口的修補入口。
 
@@ -192,8 +206,12 @@ T8集合 SHALL 按組保存當次本體、來源重綁、cuts、當地admission�
 
 #### Scenario: 其他範例與 legacy
 - **WHEN** 核對B2歷史完整路徑的Y29、Y1A與Y05第一層固定資產快照
-- **THEN** 系統 SHALL 分別保留 74、52、65 支 formal 及既有工程關係；227、156、74 筆 Body evidence 保留，legacy route 不變
+- **THEN** 系統 SHALL 以原 74、52、65 支 formal 及 227、156、74 筆 Body evidence 作歷史reference；當前輸入須另固定baseline並逐筆驗收統一核心、來源／人工／正式關係，不能把這些數量或legacy route當runtime資格，未解差異依core R9停止review
 
 #### Scenario: 本體模板路徑的狹義例外
 - **WHEN** 目前實例符合 dxf-corner-brace-block-body-template T8，或其模板資格／來源對應不符，或已適用本體遇到當地連接失敗
 - **THEN** 系統 SHALL 分別省略端部重辨識、於資格不適用時完整辨識一次，或保留本體與當地 unresolved；原來源／權限／有限覆蓋與真正 blocker MUST 保持
+
+#### Scenario: 生命周期對帳不是沿用舊route
+- **WHEN** 當前相同來源與有效設定經初辨、保存恢復或排除還原
+- **THEN** SHALL 依core R10逐身分核對完整工程答案與確認，不因可信單位共享handle誤報多模型，也不以模板或舊route名稱全面豁免

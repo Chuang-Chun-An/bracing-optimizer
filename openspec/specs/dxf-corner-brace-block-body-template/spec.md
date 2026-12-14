@@ -18,7 +18,7 @@
 
 本版 SHALL 支援已完整證明的一組或多組本體集合，不假定一個 INSERT 只有一支。仍限完整頂層 LINE 圖塊、有限 XY 平移及標準 Z 旋轉；x/y/z scale 各嚴格等於正 1.0，extrusion 為 (0,0,1)。Nested／clipping／array／reflection／scale／未知來源、散線及 composite SHALL 保持原完整路徑。不得跨 root、role／usage、elevation owner／status、authority 或 activity 合併來源、共用 scope 或完整 audit。
 
-同內容的建立者 SHALL 依原檔固定遍歷順序取第一個通過 T2／T7／T8 完整資格者，保存來源與 generation；不得按 Y05 handles 名單挑選。排序改變可能改變建立者，須依 T7 逐筆驗收。每個套用實例 MUST 重新取得自己的完整 active auto-only scope；protected／pending／excluded／unknown 與人工 target 不借用首支權限。
+同內容的建立者 SHALL 依原檔固定遍歷順序取第一個通過 T2／T7／T8 完整資格者，保存來源與 generation；不得按 Y05 handles 名單挑選。排序改變可能改變建立者，須依 T7 逐筆驗收。每個套用實例 MUST 重新取得自己的完整來源幾何證據與當次採用保護；普通保存／確認／protected標籤本身不改模板幾何資格。Protected／pending／excluded／unknown與人工target仍不得借用首支權限；實際來源不足、決策不同或排除時分別依當次來源／manual replay／activity處理，不能生成無權formal。
 
 #### Scenario: 同名但內容不同
 - **WHEN** 圖塊名稱相同但定義、leaf／幾何／有效樣式、可見性或當次內容已改變
@@ -26,7 +26,7 @@
 
 #### Scenario: 同圖塊但某支被人工保護
 - **WHEN** 其他實例已有模板，而目前實例涉及人工 target、排除、高程待確認或未知 authority
-- **THEN** 系統 MUST 保留目前實例的原保護及原路徑，不借用第一支的 auto-only proof
+- **THEN** 系統 MUST 保留目前實例的真實來源與採用保護，不借用第一支proof；來源幾何及T2／T7／T8完整資格相同時使用相同最佳化規則，真實人工選擇另行唯一重播，不因protected標籤切回舊辨識
 
 #### Scenario: 圖塊有兩個來源單位或未支援變換
 - **WHEN** 完整分組有兩支角撐，或分組／獨立性未證明，或實例有 nested／reflection／scale／clipping
@@ -121,9 +121,9 @@
 
 每個已適用組 SHALL 使用自己的實際 finite intervals，在模板 body frame 下重新列舉當地 Waler／Strut identities、交點、D、actual visible union、slenderness、每端 extension、高程及正式 connection。必須恰一組有限關係、250 mm < width <=600 mm、slenderness >=3、各端 extension <=600 mm、任一側 visible union >0.5×(D−600 mm)；等號與所有既有 hard gates 保持，誤差預算不得放寬工程 gate。
 
-單次完整 fallback SHALL 僅用於集合尚未適用的正常 miss：無合格集合、分組／獨立性／誤差資格不足、未支援變換、leaf／有限區間不能唯一對回或 selected window 完整 endpoint spread >25.0 mm。清除未採用暫存後，沿原 root scope／route 完整辨識一次，沿用仍有效的 root 支持及 audit。模板 miss 不等於將 canonical root 改 legacy；既有 scope fallback 邊界不變。
+單次完整 fallback SHALL 僅用於集合尚未適用的正常 miss：無合格集合、分組／獨立性／誤差資格不足、未支援變換、leaf／有限區間不能唯一對回或 selected window 完整 endpoint spread >25.0 mm。清除未採用暫存後，沿同一統一核心完整辨識一次，保留原root／constituents與仍有效的支持／audit。模板miss不能切到舊算法；scope缺項依scope R5處理，不偽造共同owner。
 
-此處「完整」SHALL 指保留新省略前的目前辨識路徑與完整後段，包含其既有合格本體模板能力；不強制切到禁用既有模板的完整builder oracle，也不混用部分新集合與部分完整結果。新省略資格不足 SHALL 只記正常miss，不改一般分組、winner、Ownership輸入或新增工程blocker。真正來源損壞仍依下文abort，不能以正常miss掩蓋。
+此處「完整」SHALL 指統一核心的目前完整辨識與完整後段，包含其既有合格本體模板能力；不強制切到禁用既有模板的完整builder oracle，也不混用部分新集合與部分完整結果。新省略資格不足 SHALL 只記正常miss，不改一般分組、winner、Ownership輸入或新增工程blocker。真正來源損壞仍依下文abort，不能以正常miss掩蓋。
 
 全部來源／本體／集合資格成立後，某組零／多關係、visible-length、slenderness、extension、高程或晚期連接失敗 SHALL 保留該本體、真實 stop facts、owner／handles 與 blocking unresolved；MUST NOT 完整重搜、換模板、改試次名或撤掉其他獨立組。當地失敗不是新模板資格 miss。明確使用者修補／重新辨識入口保持。
 
@@ -218,6 +218,12 @@ Stage A SHALL 固定當前程式／資產／環境及全 World／Review baseline
 #### Scenario: 接點誤差不能由width單獨推論
 - **WHEN** width差符合界限，但當地交會方向或有限範圍使接點／D的保守界限無法確認
 - **THEN** SHALL 在集合採用前作資格miss，不宣稱width合格即保證全部工程誤差；不得為量誤差逐支重跑完整辨識。
+
+同一版本、相同來源及有效設定／人工決策在初辨、重建、cached／disk Resume與排除還原回到同狀態時，SHALL另通過core R10的完整工程一致性。上述0.5／12 mm只限模板與完整oracle的既有總預算，MUST NOT作同輸入跨生命週期漂移的允許差異。不能因protected、保存紀錄或確認數量改變建立者／本體語意，也不能整體停用模板來規避相容性驗收。
+
+#### Scenario: 保存不改模板答案
+- **WHEN** 相同圖塊、來源、有效設定與決策經保存恢復，僅增加protected／confirmation／保存紀錄
+- **THEN** SHALL保持相同模板適用與工程答案，逐Body／cuts／工程選項／candidate points／catalogue／正式關係／診斷及有效確認核對，不以小於0.5／12 mm宣稱跨生命週期變動可接受
 
 ### Requirement: T8 已證明獨立的完整本體集合只檢查當地連接
 
