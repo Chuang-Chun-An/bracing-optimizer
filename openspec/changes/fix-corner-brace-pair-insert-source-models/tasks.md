@@ -7,7 +7,7 @@
 - **P2 需要時再讀**：第 4 節的比對方式；`tmp/corner_brace_pair_insert_20261214/` 的探測腳本。
 - **可先跳過**：第 5 節（收尾），做到時再讀。
 
-**目前狀態**：9/13。實作與四圖比對完成（`tmp/corner_brace_pair_insert_20261214/compare_report.txt`）；剩 4.2、4.3 回歸與收尾。
+**目前狀態**：13/13。全部完成，見 [verification.md](verification.md)。
 
 ## 1. 基線
 
@@ -40,14 +40,14 @@
 - [x] 4.1 四份範例圖與基線逐欄比對。
   - 驗收：只有 y29 少 35 個 `MULTIPLE_MODELS_FROM_ONE_SOURCE`，其餘完全相等。
   - 不符時停下來回報，不調整判定規則去配合。
-- [ ] 4.2 角撐相關測試模組（`tests/test_*corner_brace*.py`、`test_dxf_input`、`test_dxf_bim_block_recognition`）平行執行（6–7 workers）。
+- [x] 4.2 角撐相關測試模組（`tests/test_*corner_brace*.py`、`test_dxf_input`、`test_dxf_bim_block_recognition`）平行執行（6–7 workers）。
   - 驗收：只剩 `docs/KNOWN_FAILING_TESTS.md` 列出的失敗。
-- [ ] 4.3 乾淨取出目錄跑全套平行測試。
+- [x] 4.3 乾淨取出目錄跑全套平行測試。
   - 驗收：沒有不在已知清單上的新失敗。
 
 ## 5. 收尾
 
-- [ ] 5.1 更新 `docs/KNOWN_FAILING_TESTS.md`：
+- [x] 5.1 更新 `docs/KNOWN_FAILING_TESTS.md`：
   - 移除 `test_corner_brace_pair_uses_original_axis_member_intersections`，註明解決的提交。
   - 把 §1.1 剩下的 3 個測試改標為下一案「圍令判斷不明確時的提示文字」負責。
-- [ ] 5.2 寫 `verification.md`：對照 spec 三個新 Scenario 與 4.1 的比對結果。
+- [x] 5.2 寫 `verification.md`：對照 spec 三個新 Scenario 與 4.1 的比對結果。
