@@ -18,9 +18,9 @@
 
 ## 1. 測試在乾淨取出目錄也能跑（第 0 組，17 個）
 
-- [ ] 1.1 建立 `triage.md`（D2 格式），寫入 2026-12-14 的三環境比較與三個提交點結果作為起點。驗證：文件列出 35 個在範圍內的測試和 4 個 Out of Scope 測試，各自有最早失敗版本。
-- [ ] 1.2 修正 `tests/test_dxf_waler_loose_line_integration.py` 的暫存資料夾準備：資料夾不存在時先建立，位置不變，assertion 不改。驗證：在沒有 `tmp/` 的乾淨 HEAD 取出目錄執行該模組，原本因 FileNotFoundError 失敗的 16 個不再出現該錯誤；`git status` 沒有新的未忽略檔案。
-- [ ] 1.3 修正 `tests/test_support_design_entry_gui.py` 中 `dir="tmp"` 的用法，改以專案根目錄為基準，並確保資料夾存在。檢查 `test_support_design_integration.py`、`test_support_design_roundtrip.py` 是否有相同問題，若有一併修正。驗證：乾淨取出目錄執行這三個模組，不再出現找不到 `tmp` 的錯誤。
+- [x] 1.1 建立 `triage.md`（D2 格式），寫入 2026-12-14 的三環境比較與三個提交點結果作為起點。驗證：文件列出 35 個在範圍內的測試和 4 個 Out of Scope 測試，各自有最早失敗版本。
+- [x] 1.2 修正 `tests/test_dxf_waler_loose_line_integration.py` 的暫存資料夾準備：資料夾不存在時先建立，位置不變，assertion 不改。驗證：在沒有 `tmp/` 的乾淨 HEAD 取出目錄執行該模組，原本因 FileNotFoundError 失敗的 16 個不再出現該錯誤；`git status` 沒有新的未忽略檔案。
+- [x] 1.3 修正 `tests/test_support_design_entry_gui.py` 中 `dir="tmp"` 的用法，改以專案根目錄為基準，並確保資料夾存在。檢查 `test_support_design_integration.py`、`test_support_design_roundtrip.py` 是否有相同問題，若有一併修正。驗證：乾淨取出目錄執行這三個模組，不再出現找不到 `tmp` 的錯誤。
 
 ## 2. master 前就失敗的測試（第 1 組，4 個）
 

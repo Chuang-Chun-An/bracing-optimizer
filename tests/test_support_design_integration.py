@@ -22,6 +22,13 @@ from dxf_import.models import DXFImportResult, Strut, Waler
 from tests.test_engineering_input_change_impact import project
 
 
+def _project_tmp_dir() -> Path:
+    """Return the git-ignored project tmp folder, creating it for clean checkouts."""
+    path = Path(__file__).resolve().parents[1] / "tmp"
+    path.mkdir(exist_ok=True)
+    return path
+
+
 def design(spec="", name="Z1"):
     return SupportDesignSettings((SupportForm("T01", "型式", spec),), (DesignZone("Z01", name, "T01"),))
 
@@ -106,7 +113,7 @@ class SupportDesignPersistenceTests(unittest.TestCase):
         data.support_design_settings = design()
         state = {"support_design_settings": ReviewDesignState(design(name="歷史區"), (("strut:A", "Z01"),)).to_data()}
         payload = self.payload(data, state)
-        with tempfile.TemporaryDirectory(dir="tmp") as directory:
+        with tempfile.TemporaryDirectory(dir=_project_tmp_dir()) as directory:
             first, second = Path(directory) / "one.json", Path(directory) / "two.json"
             saved = self.service.save_project(SaveProjectRequest(first, payload, None, None, state, None, False))
             again = self.service.save_project(SaveProjectRequest(second, saved.payload, first, None, state, None, False))

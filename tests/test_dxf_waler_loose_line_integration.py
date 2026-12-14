@@ -16,9 +16,16 @@ from dxf_import.review_workflow import DXFReviewWorkflow
 from dxf_import.source_exclusion import replay_manual_overrides
 
 
+def _project_tmp_dir() -> Path:
+    """Return the git-ignored project tmp folder, creating it for clean checkouts."""
+    path = Path(__file__).resolve().parents[1] / "tmp"
+    path.mkdir(exist_ok=True)
+    return path
+
+
 class LooseLineImporterTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1] / "tmp")
+        self.temp = tempfile.TemporaryDirectory(dir=_project_tmp_dir())
         self.addCleanup(self.temp.cleanup)
         self.path = Path(self.temp.name) / "loose.dxf"
         self.doc = ezdxf.new("R2010")

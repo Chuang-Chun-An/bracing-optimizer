@@ -22,6 +22,13 @@ from tests.test_support_design_integration import formal_result, design
 from tests.test_dxf_review_workflow import create_dxf
 
 
+def _project_tmp_dir() -> Path:
+    """Return the git-ignored project tmp folder, creating it for clean checkouts."""
+    path = Path(__file__).resolve().parents[1] / "tmp"
+    path.mkdir(exist_ok=True)
+    return path
+
+
 class SupportDesignEntryGuiTests(unittest.TestCase):
     def setUp(self):
         try:
@@ -334,7 +341,7 @@ class SupportDesignEntryGuiTests(unittest.TestCase):
 
     def test_review_gui_to_main_handoff_conflict_retry_append_and_replace(self):
         app = self.app
-        with tempfile.TemporaryDirectory(dir="tmp") as directory:
+        with tempfile.TemporaryDirectory(dir=_project_tmp_dir()) as directory:
             source = create_dxf(Path(directory) / "review.dxf")
             result = replace(formal_result(), source_path=str(source.resolve()), source_fingerprint=source_file_fingerprint(source))
             for mode in ("append", "replace"):
