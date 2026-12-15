@@ -6,7 +6,7 @@
   - 「結論」；
   - 「使用者決定與重新判定」。
 - **P1 需要時讀**：「Requirement 對照」「全套驗收紀錄」。
-- **P2 可先跳過**：原始結果在 `tmp/add-local-verification-entrypoint/` 與 `tmp/add-local-verification-entrypoint_20261214/`，這兩個資料夾不提交。
+- **P2 可先跳過**：原始結果（逐模組結果、log、git 快照）於封存時壓縮到 `C:\archive\2026-12-15-add-local-verification-entrypoint_tmp.zip`，不在 repository 內。`tmp/add-local-verification-entrypoint_20261214/` 只留報告類檔案。重跑 `reclassify_run2.py` 前，要先把壓縮檔解到 repository 根目錄。
 
 ## 結論
 

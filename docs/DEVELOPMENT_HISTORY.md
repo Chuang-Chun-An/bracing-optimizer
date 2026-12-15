@@ -7,6 +7,16 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-15-add-local-verification-entrypoint" -->
+### 2026-12-15｜`add-local-verification-entrypoint`
+
+- Archive：[openspec/changes/archive/2026-12-15-add-local-verification-entrypoint](../openspec/changes/archive/2026-12-15-add-local-verification-entrypoint)
+- 完成內容：未提供 proposal 摘要。
+- Capabilities：`local-verification`、`regression-test-baseline`
+- 驗證：artifacts 4/4 完成；tasks 17/17 完成；全套驗收以新清單判定通過（verification.md）
+- Specs：已同步：新增 local-verification 主規格；regression-test-baseline 新增 1 條 Requirement；兩份主規格 strict validation 通過
+<!-- codex-archive-log:entry-end key="2026-12-15-add-local-verification-entrypoint" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-10-add-cad-waler-source-repair" -->
 ### 2026-12-10｜`add-cad-waler-source-repair`
 
