@@ -4,7 +4,7 @@
 
 - **P0 現在必讀**：「結論」。
 - **P1 需要時讀**：「Requirement 對照」「計時」「全套驗收」。
-- **P2 可先跳過**：原始資料在 `tmp/y05_init_speedup_20261214/`（快照、計時原始值、剖析檔），封存時壓縮移出 repository。
+- **P2 可先跳過**：原始資料（快照、計時原始值、剖析檔、全套逐模組結果）封存時壓縮到 `C:\archive\2026-12-15-speed-up-corner-brace-hot-paths_tmp.zip`，不在 repository 內。`tmp/y05_init_speedup_20261214/` 只留 `reclassify_full.py` 與 `reclassify_full.txt`；重跑腳本前，要先把壓縮檔解到 repository 根目錄。
 
 ## 結論
 

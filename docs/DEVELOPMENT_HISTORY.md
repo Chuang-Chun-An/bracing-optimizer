@@ -7,6 +7,16 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-15-speed-up-corner-brace-hot-paths" -->
+### 2026-12-15｜`speed-up-corner-brace-hot-paths`
+
+- Archive：[openspec/changes/archive/2026-12-15-speed-up-corner-brace-hot-paths](../openspec/changes/archive/2026-12-15-speed-up-corner-brace-hot-paths)
+- 完成內容：未提供 proposal 摘要。
+- Capabilities：`dxf-corner-brace-canonical-finite-support-core`
+- 驗證：artifacts 4/4 done；tasks 全部完成；全套 clean 驗收經使用者決定新增 1 個偶發後重新判定通過
+- Specs：R11 已同步至 dxf-corner-brace-canonical-finite-support-core 主規格
+<!-- codex-archive-log:entry-end key="2026-12-15-speed-up-corner-brace-hot-paths" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-15-add-local-verification-entrypoint" -->
 ### 2026-12-15｜`add-local-verification-entrypoint`
 
