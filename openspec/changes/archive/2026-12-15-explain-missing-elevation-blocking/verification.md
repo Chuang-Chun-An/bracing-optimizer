@@ -4,7 +4,7 @@
 
 - **P0 現在必讀**：「結論」「已知限制」。
 - **P1 需要時讀**：「Requirement 對照」「Y05 第三層缺高程情境」「全套驗收」。
-- **P2 可先跳過**：原始資料在 `tmp/missing_elevation_side_20261215/`，封存時壓縮（位置見「原始資料」）。
+- **P2 可先跳過**：原始資料已壓縮到 `C:\archive\2026-12-15-explain-missing-elevation-blocking_tmp.zip`（見「原始資料」）。
 
 ## 結論
 
@@ -95,4 +95,9 @@
 
 ## 原始資料
 
-`tmp/missing_elevation_side_20261215/`：探針腳本與輸出（`probe_y05.py`／`probe_y05_after.py`、`after_*.txt`、`strut.txt` 等）、快照（`snap_base/`、`snap_after/`～`snap_after4/`）、Y1A 檢查 `debug_y1a.py`、focused 與全套輸出。封存時依 AGENTS §10 壓縮。
+- 封存時（2026-12-15）已壓縮到 `C:\archive\2026-12-15-explain-missing-elevation-blocking_tmp.zip`（738 個檔案，CRC 與大小已逐一驗證），原檔已刪除，不在 repository 內：
+  - `tmp/missing_elevation_side_20261215/`：探針腳本與輸出（`probe_y05.py`／`probe_y05_after.py`、`after*_*.txt`、`debug_*.py`）、快照（`snap_base/`、`snap_after/`～`snap_after4/`）、focused 與全套輸出；
+  - `tmp/explain-missing-elevation-blocking/`：`verify_last.*`、`results/`、`logs/`、`review_1_diff.patch`。
+- 保留在 `tmp/explain-missing-elevation-blocking/`：`review_1.md`、`review_1_request.md`（Codex 審查紀錄與需求）。
+- 重跑腳本前，要先把壓縮檔解到 repository 根目錄。
+- 中途停止的第一次全套驗收留下的 HEAD 乾淨複本 `clean_a07e978e/` 屬可由 commit 重建的執行副本，未壓縮直接刪除。

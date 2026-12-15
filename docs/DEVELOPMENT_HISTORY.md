@@ -7,6 +7,16 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-15-explain-missing-elevation-blocking" -->
+### 2026-12-15｜`explain-missing-elevation-blocking`
+
+- Archive：[openspec/changes/archive/2026-12-15-explain-missing-elevation-blocking](../openspec/changes/archive/2026-12-15-explain-missing-elevation-blocking)
+- 完成內容：未提供 proposal 摘要。
+- Capabilities：`member-elevation-connections`
+- 驗證：全部 artifact 完成，tasks 15/15；全套 clean 驗收通過（新失敗 0）
+- Specs：member-elevation-connections 新增 2 條 Requirement，已同步主規格
+<!-- codex-archive-log:entry-end key="2026-12-15-explain-missing-elevation-blocking" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-15-speed-up-corner-brace-hot-paths" -->
 ### 2026-12-15｜`speed-up-corner-brace-hot-paths`
 
