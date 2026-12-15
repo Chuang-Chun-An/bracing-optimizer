@@ -94,6 +94,8 @@
 2. **根因提示、A2、A3**：新模組 `elevation_missing_diagnostics.py` 提供純函式 `explain_missing_elevations(result, tolerances) -> DXFImportResult`，在 `revalidate_elevation_relations` 的最後呼叫。
    - 這個函式會被直接匯入（`importer._run_standalone_operation`）、審查辨識，以及高程修改後的重新驗證共用。
    - 實作時確認高程修改路徑確實經過此函式；若沒有，在該路徑補同一個呼叫。
+   - 實作時發現：審查流程在重新驗證之後，還會由圍令生命週期與關聯重建重新產生部分訊息（例如雙圍令子構件的判側錯誤）。
+     因此在 `DXFReviewWorkflow._rebuild_derived_state` 產生最終 world_result 後再呼叫一次；函式冪等，訊息沒變時保留原物件。
 3. **缺高程清單**：在 Review 的 `missing_elevations()` 補上 A1 記錄、而且自身缺有效高程的圖塊支撐，顯示為「支撐來源 <handle>」。
    - 不改 `MemberElevations` 的主體清單。這些支撐多半沒有清冊項目，無法成為主體；改主體會牽動高程紀錄的對應與衝突判斷。
    - 其他 catalogue_only 主體維持排除，避免把不相關的來源也報為缺高程。

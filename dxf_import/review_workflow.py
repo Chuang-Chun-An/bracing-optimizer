@@ -1080,6 +1080,13 @@ class DXFReviewWorkflow:
         from .waler_split_validation import ACTIVE_CUT_INVALID, revalidate_active_cuts
         if self.waler_splits.operations or any(message.code == ACTIVE_CUT_INVALID for message in self.world_result.messages):
             self.world_result = revalidate_active_cuts(self.world_result, self.importer.tolerances)
+        # The Waler lifecycle and association rebuilds above regenerate some
+        # messages after relation revalidation; explain missing elevations
+        # again (idempotent, text only). Keep the cached object when unchanged.
+        from .elevation_missing_diagnostics import explain_missing_elevations
+        explained = explain_missing_elevations(self.world_result, self.importer.tolerances)
+        if explained.messages != self.world_result.messages:
+            self.world_result = explained
         requested_mode = coordinate_mode or (
             "local" if self.selected_origin_world is not None else "world"
         )
