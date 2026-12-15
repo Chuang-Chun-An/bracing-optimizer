@@ -844,6 +844,15 @@ class DXFReviewWorkflow:
         return self._elevation_state().reading(role, member_id)
 
     def missing_elevations(self) -> tuple[tuple[str, str, str], ...]:
+        missing = self._missing_member_elevations()
+        # explain-missing-elevation-blocking: a block Strut that vanished only
+        # because of elevation has no Review subject, yet lacks its own value.
+        from .elevation_missing_diagnostics import elevation_blocked_strut_label, missing_blocked_struts
+        blocked = tuple(("strut", elevation_blocked_strut_label(member), reason.rstrip("。") + "；請至設計分區與型式設定。")
+                        for member, reason in missing_blocked_struts(self.world_result)) if self.world_result else ()
+        return (*missing, *blocked)
+
+    def _missing_member_elevations(self) -> tuple[tuple[str, str, str], ...]:
         state = self._elevation_state()
         missing = state.missing()
         if not self._uses_member_design():

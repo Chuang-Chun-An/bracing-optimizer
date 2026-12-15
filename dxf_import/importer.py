@@ -329,6 +329,39 @@ def _group_is_hatch_boundary_evidence(
     )
 
 
+def _explain_elevation_blocked_strut_span(
+    group: Any,
+    tolerances: GeometryTolerances,
+    block_route: Any,
+    waler_context: Sequence[Any],
+    same_elevation_walers: Sequence[Any],
+    elevation_context: Any,
+) -> tuple[ValidationMessage, ...]:
+    """A1 (explain-missing-elevation-blocking): annotate, never re-route.
+
+    A span failure is annotated only when the same-elevation filter removed
+    Walers, the unfiltered context would determine the span, and the Strut
+    source or a removed Waler lacks a valid elevation. The unfiltered route is
+    discarded; the formal result is exactly the filtered route's.
+    """
+    from .elevation_missing_diagnostics import SPAN_INCOMPLETE_CODE, annotate_missing_elevation
+
+    messages = tuple(block_route.messages)
+    if (block_route.candidate is not None or elevation_context is None
+            or len(same_elevation_walers) == len(waler_context)
+            or not any(message.code == SPAN_INCOMPLETE_CODE for message in messages)):
+        return messages
+    kept = {id(reference) for reference in same_elevation_walers}
+    removed = tuple(reference for reference in waler_context if id(reference) not in kept)
+    if (elevation_context.reading("strut", group).is_set
+            and all(elevation_context.reading("waler", reference).is_set for reference in removed)):
+        return messages
+    if _route_component_like_strut_block(group, tolerances, waler_context=tuple(waler_context)).candidate is None:
+        return messages
+    return tuple(annotate_missing_elevation(message) if message.code == SPAN_INCOMPLETE_CODE else message
+                 for message in messages)
+
+
 class DXFImporter:
     """Read one DXF and recognize component-level engineering-line candidates.
 
@@ -956,12 +989,16 @@ class DXFImporter:
                         source_route = _route_component_like_strut_block(group, tolerances)
                         if source_route.candidate is not None:
                             source_catalogue_candidates.setdefault(role, []).append(source_route.candidate)
+                    same_elevation_walers = (
+                        tuple(reference for reference in waler_context
+                              if elevation_context.compatible("strut", group, "waler", reference))
+                        if role == "strut" else ()
+                    )
                     block_route = (
                         _route_component_like_strut_block(
                             group,
                             tolerances,
-                            waler_context=tuple(reference for reference in waler_context
-                                                if elevation_context.compatible("strut", group, "waler", reference)),
+                            waler_context=same_elevation_walers,
                         )
                         if role == "strut"
                         else _route_component_like_member_block(
@@ -972,7 +1009,14 @@ class DXFImporter:
                     if not block_route.handled:
                         general_groups.append(group)
                         continue
-                    messages.extend(block_route.messages)
+                    if role == "strut":
+                        block_route_messages = _explain_elevation_blocked_strut_span(
+                            group, tolerances, block_route, waler_context,
+                            same_elevation_walers, elevation_context,
+                        )
+                    else:
+                        block_route_messages = block_route.messages
+                    messages.extend(block_route_messages)
                     if block_route.candidate is not None:
                         role_candidates.append(block_route.candidate)
 

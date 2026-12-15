@@ -26,16 +26,23 @@
 
 ## 根因提示
 
-- 代碼 `ELEVATION_MISSING_ROOT_CAUSE`，severity `error`，role 留空。
-- source_handles：所有列出構件的 handles；member_ids：其中屬於正式構件的 ID。
+- 代碼 `ELEVATION_MISSING_ROOT_CAUSE`，severity `critical`，role 留空。
+  - `critical` 與 `error` 同屬 `ERROR_SEVERITIES`，阻擋匯入的效果相同；`problem_severity_rank` 只影響排序。
+  - 缺高程時常同時出現「圖層沒有可匯入的工程構件」等 critical 訊息，所以用 `error` 會排在它們後面（實作前以合成圖確認，2026-12-15）。
+- source_handles 與 member_ids 一律留空，構件只寫在文字中。
+  - 實作時發現：若帶構件 handles，問題清單會把根因提示當成每個構件自己的問題，使那些構件在設計分區畫面變成「不可指派」，等於改了規則（2026-12-15）。
+  - 問題清單排序不受影響：根因提示仍是第一則。
 - 文字範本：
   > 有 N 個構件尚未設定有效中心高程：A（原因）、B（原因）…。缺高程時不建立連接，並可能使圖塊支撐無法決定範圍、圍令無法判側、角撐無法辨識；請先設定高程後重新辨識。
 
   - 超過 10 個時，只列前 10 個並寫「等 N 個」。
-  - 原因文字沿用 `missing_elevations()` 既有的原因，例如「尚未指定設計分區；請至設計分區與型式設定」。
+  - 原因文字使用 `ElevationContext.reading()` 的原因；結尾固定提示「請至設計分區與型式設定」。
+  - `missing_elevations()` 依設計分區產生的詳細原因屬於 Review 狀態，重新驗證時拿不到，所以不使用。
 - 來源：
   - 正式構件：用 `result.elevation_context.reading(role, member)` 判斷是否有效。
-  - 圖塊支撐：取 A1 判定的那些。
+  - 圖塊支撐：取 A1 判定、而且自身缺有效高程的那些。
+    - 判斷時不採計初始化暫存值（`initial_source_values`）。這些暫存值只交給設計分區清單中的構件；消失的圖塊支撐不在清單中，初始化結束後就沒有高程。若採計，根因提示會與缺高程清單不一致（實作時以合成圖確認，2026-12-15）。
+    - 因此「只缺圍令」的新圖，消失的圖塊支撐也會列為缺高程。
 - 放在 `result.messages` 最前面。重新計算前，先移除舊的根因提示，確保結果冪等。
 
 ## 加註規則 A1–A3
@@ -80,11 +87,15 @@
    - 「因缺高程無法決定範圍」的支撐清單需要傳到後段。不新增保存欄位，有兩種做法：
      - 由加註過的 `BIM_BLOCK_WALER_SPAN_INCOMPLETE` 訊息帶出來源 handles；
      - 在 result 的非比較、非序列化欄位（`compare=False`、`repr=False`，比照 `waler_loose_source_context`）傳遞軸線。
-   - 實作時擇一，並確認不進入 serializer。
+   - 採用前者：由加註過的訊息帶出來源 handles。訊息本來就會序列化，不新增欄位。
+   - 來源清冊有這支支撐時用清冊項目；沒有時改用只帶 handles 的替身。
+     - Y05 第三層的圖塊支撐需要圍令才能決定整體範圍，所以清冊裡沒有它們（實作時確認，2026-12-15）。
+     - 替身沒有軸線，所以不提供 A2 的判側證據；這時圍令判側錯誤只在圍令自身缺高程時加註。
 2. **根因提示、A2、A3**：新模組 `elevation_missing_diagnostics.py` 提供純函式 `explain_missing_elevations(result, tolerances) -> DXFImportResult`，在 `revalidate_elevation_relations` 的最後呼叫。
    - 這個函式會被直接匯入（`importer._run_standalone_operation`）、審查辨識，以及高程修改後的重新驗證共用。
    - 實作時確認高程修改路徑確實經過此函式；若沒有，在該路徑補同一個呼叫。
-3. **缺高程清單**：`MemberElevations.missing()` 納入 A1 記錄的圖塊支撐（catalogue_only 主體中，被標記的那些）。
+3. **缺高程清單**：在 Review 的 `missing_elevations()` 補上 A1 記錄、而且自身缺有效高程的圖塊支撐，顯示為「支撐來源 <handle>」。
+   - 不改 `MemberElevations` 的主體清單。這些支撐多半沒有清冊項目，無法成為主體；改主體會牽動高程紀錄的對應與衝突判斷。
    - 其他 catalogue_only 主體維持排除，避免把不相關的來源也報為缺高程。
 
 ## 驗證方式
@@ -101,5 +112,5 @@
 ## 不採用的做法
 
 - **把連帶錯誤收合到根因提示底下**：使用者決定保留全部。
-- **根因提示用 warning**：問題清單依嚴重度排序，warning 會排在一百多則錯誤之後，達不到「最前面」的目的。
+- **根因提示用 warning 或 error**：問題清單依嚴重度排序，warning 會排在一百多則錯誤之後；error 會排在同時出現的 critical 訊息之後，都達不到「最前面」的目的。
 - **把所有 catalogue_only 主體列入缺高程清單**：會把與缺高程無關的來源也報出來。

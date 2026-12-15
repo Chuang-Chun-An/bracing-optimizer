@@ -11,18 +11,18 @@
 
 ### Requirement: 缺高程必須在問題清單以根因提示說明
 
-只要目前辨識結果中有 Waler、Strut、Brace、CornerBrace 或 Beam 缺少有效中心高程，結果訊息 SHALL 包含恰好一則代碼為 `ELEVATION_MISSING_ROOT_CAUSE` 的錯誤（severity `error`），並排在所有既有訊息之前。缺少有效中心高程包含：
+只要目前辨識結果中有 Waler、Strut、Brace、CornerBrace 或 Beam 缺少有效中心高程，結果訊息 SHALL 包含恰好一則代碼為 `ELEVATION_MISSING_ROOT_CAUSE` 的訊息（severity `critical`，與 `error` 同樣阻擋匯入，只提高問題清單的排序），並排在所有既有訊息之前。缺少有效中心高程包含：
 - 未設定；
 - requires_review；
 - 來源無法唯一對應。
 
-該訊息 SHALL 列出缺高程構件的數量、構件代號與原因。缺高程的範圍包含正式構件，以及來源清冊中「因缺高程而無法以同高程圍令決定範圍」的圖塊支撐。訊息 SHALL 說明可能連帶影響支撐範圍、圍令判側與角撐辨識，並指出設定方式。
+該訊息 SHALL 列出缺高程構件的數量、構件代號與原因。缺高程的範圍包含正式構件，以及來源清冊中「因缺高程而無法以同高程圍令決定範圍、且自身缺有效高程」的圖塊支撐；後者以初始化結束後仍保留的值判斷，不採計初始化暫存值。訊息 SHALL 說明可能連帶影響支撐範圍、圍令判側與角撐辨識，並指出設定方式。
 
 缺高程清單（Review 的 `missing_elevations`）SHALL 包含上述圖塊支撐。
 
 所有缺值都補齊後，該訊息 SHALL 消失。直接匯入、審查辨識，以及修改高程後的重新驗證，對相同輸入 SHALL 產生相同的訊息。
 
-此提示 MUST NOT 改變任何辨識、連接、判側或高程規則，也 MUST NOT 新增保存欄位。
+此提示 MUST NOT 改變任何辨識、連接、判側或高程規則，也 MUST NOT 新增保存欄位。根因提示 MUST NOT 帶構件的來源 handles 或 member_ids，以免成為個別構件的審查問題，改變設計分區的可指派性。
 
 #### Scenario: 只缺支撐高程
 

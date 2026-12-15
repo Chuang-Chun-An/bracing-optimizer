@@ -157,7 +157,9 @@ def revalidate_elevation_relations(
     stage = replace(stage, corner_brace_connections=connections,
         messages=(*retained, *connection_messages, *association_messages, *corner_messages,
                   *duplicate_messages, *pending_messages, *manual_corner_messages))
-    return rebuild_candidate_points_for_components(stage,
+    stage = rebuild_candidate_points_for_components(stage,
         tuple(member.id for member in (*stage.walers, *stage.struts, *stage.braces,
                                         *stage.columns, *stage.beams, *stage.corner_braces)),
         tolerances, selection_source=None)
+    from .elevation_missing_diagnostics import explain_missing_elevations
+    return explain_missing_elevations(stage, tolerances)
