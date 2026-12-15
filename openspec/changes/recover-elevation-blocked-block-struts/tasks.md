@@ -38,5 +38,5 @@
 ## 6. 驗收
 
 - [x] 6.1 `python -m tools.verify` focused、boundary 通過。
-- [ ] 6.2 commit 後 full `--clean` 通過。
-- [ ] 6.3 撰寫 `verification.md`（測試結果、快照比對、審查摘要、已知限制）。
+- [x] 6.2 commit 後 full `--clean` 通過。
+- [x] 6.3 撰寫 `verification.md`（測試結果、快照比對、審查摘要、已知限制）。
