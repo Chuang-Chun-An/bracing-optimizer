@@ -85,6 +85,8 @@ class Y1AUnassignedSourceTests(unittest.TestCase):
         session = self.workflow()
         self.assertEqual(self.source_pairs(session), legacy_pairs)
         self.assertTrue(session.member_elevations.records)
+        initial_struts = len(session.world_result.struts)
+        self.assertEqual(initial_struts, 15)
         self.assertTrue(all(record.value_mm == 0 for record in session.member_elevations.records.values()))
         self.assertFalse(session.missing_elevations())
         self.commit(session, MemberDesignSettings())  # Explicit clear, rather than fresh v2 default.
@@ -109,17 +111,14 @@ class Y1AUnassignedSourceTests(unittest.TestCase):
                                 if entry.role == 'beam' and entry.eligible))
         self.commit(session, settings)
         self.assertEqual(self.source_pairs(session), legacy_pairs)
-        # explain-missing-elevation-blocking: the 15 block Struts vanished after
-        # the clear (their span needs same-elevation Walers) and are no design
-        # entries, so they stay missing; every other member is now set.
-        missing = session.missing_elevations()
-        vanished = {message.source_handles for message in session.world_result.messages
-                    if message.code == 'BIM_BLOCK_WALER_SPAN_INCOMPLETE'}
-        self.assertFalse(session.world_result.struts)
-        self.assertEqual(len(vanished), 15)
-        self.assertEqual(sorted(missing), sorted(('strut', '支撐來源 ' + ', '.join(handles),
-                                                  '未設定中心高程；請至設計分區與型式設定。')
-                                                 for handles in vanished))
+        # recover-elevation-blocked-block-struts: elevation only gates
+        # connection, so the 15 block Struts stay formal through the clear and
+        # connect again once every member has the assigned elevation.
+        self.assertFalse(session.missing_elevations())
+        self.assertFalse([m for m in session.world_result.messages
+                          if m.code == 'BIM_BLOCK_WALER_SPAN_INCOMPLETE'])
+        self.assertEqual(len(session.world_result.struts), initial_struts)
+        self.assertTrue(all(s.from_waler and s.to_waler for s in session.world_result.struts))
         before = copy.deepcopy(session.serialize_review_state())
         with patch.object(session.importer, 'convert', side_effect=ValueError('recognition failed')):
             with self.assertRaisesRegex(ValueError, 'recognition failed'):

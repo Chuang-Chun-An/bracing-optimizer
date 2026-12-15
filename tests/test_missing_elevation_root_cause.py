@@ -1,7 +1,9 @@
 """explain-missing-elevation-blocking: root cause and annotations for missing elevations.
 
 Recognition results must not change; only one root-cause message is added and
-messages that are provably related to missing elevation get a fixed suffix.
+messages of a member whose own elevation is missing get a fixed suffix.
+recover-elevation-blocked-block-struts: a block Strut no longer vanishes when
+elevations are missing; it stays a formal, unconnected Strut.
 """
 from __future__ import annotations
 
@@ -23,6 +25,7 @@ ROOT_CAUSE = "ELEVATION_MISSING_ROOT_CAUSE"
 SUFFIX = "（與缺中心高程有關：請先設定高程後重新辨識。）"
 SPAN = "BIM_BLOCK_WALER_SPAN_INCOMPLETE"
 CONTACT = "WALER_CONTACT_FACE_UNRESOLVED"
+UNCONNECTED = "STRUT_NOT_CONNECTED"
 ROLES = {STRUT_LAYER: "strut", BRACE_LAYER: "brace", WALER_LAYER: "waler"}
 
 
@@ -79,25 +82,24 @@ class MissingElevationRootCauseTests(unittest.TestCase):
                 self.assertEqual(records[0].code, ROOT_CAUSE)
 
     def test_root_cause_lists_only_members_whose_own_elevation_is_missing(self):
-        strut_label = f"支撐來源 {self.root}"
         strut_only = self.by_code(("strut:",), ROOT_CAUSE)[0]
         self.assertIn("有 1 個構件", strut_only.message)
-        self.assertIn(strut_label, strut_only.message)
+        self.assertIn("S1（", strut_only.message)
         self.assertIn("請至設計分區與型式設定", strut_only.message)
         self.assertNotIn("W1（", strut_only.message)  # the Walers' own values are set
         waler_only = self.by_code(("waler:",), ROOT_CAUSE)[0]
-        # The vanished Strut's initialization value is temporary and is handed
-        # only to design entries, so it is also missing after initialization.
-        self.assertIn("有 3 個構件", waler_only.message)
+        # The formal Strut keeps its initialization value through settings.
+        self.assertIn("有 2 個構件", waler_only.message)
         self.assertIn("W1（", waler_only.message)
         self.assertIn("W2（", waler_only.message)
-        self.assertIn(strut_label, waler_only.message)
+        self.assertNotIn("S1（", waler_only.message)
         both = self.by_code(("strut:", "waler:"), ROOT_CAUSE)[0]
         self.assertIn("有 3 個構件", both.message)
-        self.assertIn(strut_label, both.message)
+        self.assertIn("S1（", both.message)
 
     def test_block_strut_without_catalogue_entry_is_still_listed(self):
-        # A block whose whole extent needs Walers has no catalogue member (Y05).
+        # A block whose whole extent needs Walers has no catalogue member (Y05);
+        # it is listed as the formal Strut it now always becomes.
         from dataclasses import replace
         from dxf_import.elevation_missing_diagnostics import explain_missing_elevations
         session = self.sessions[("strut:",)]
@@ -105,8 +107,8 @@ class MissingElevationRootCauseTests(unittest.TestCase):
             item for item in session.world_result.source_member_catalogue if item[0] != "strut"))
         explained = explain_missing_elevations(bare, session.importer.tolerances)
         self.assertEqual(explained.messages[0].code, ROOT_CAUSE)
-        self.assertIn(f"有 1 個構件", explained.messages[0].message)
-        self.assertIn(f"支撐來源 {self.root}", explained.messages[0].message)
+        self.assertIn("有 1 個構件", explained.messages[0].message)
+        self.assertIn("S1（", explained.messages[0].message)
         self.assertEqual(Counter(m.code for m in explained.messages if m.code != ROOT_CAUSE),
                          Counter(m.code for m in bare.messages if m.code != ROOT_CAUSE))
 
@@ -157,25 +159,25 @@ class MissingElevationRootCauseTests(unittest.TestCase):
         self.assertNotIn("W10（", message.message)
         self.assertIn("等 12 個", message.message)
 
-    def test_missing_list_includes_vanished_block_strut_with_missing_own_value(self):
+    def test_missing_list_includes_block_strut_with_missing_own_value(self):
         strut_only = self.sessions[("strut:",)].missing_elevations()
-        self.assertEqual([role for role, *_ in strut_only], ["strut"])
+        self.assertEqual([(role, member) for role, member, _ in strut_only], [("strut", "S1")])
         waler_only = self.sessions[("waler:",)].missing_elevations()
-        self.assertEqual(sorted(role for role, *_ in waler_only), ["strut", "waler", "waler"])
+        self.assertEqual(sorted(role for role, *_ in waler_only), ["waler", "waler"])
         both = self.sessions[("strut:", "waler:")].missing_elevations()
         self.assertEqual(sorted(role for role, *_ in both), ["strut", "waler", "waler"])
 
     # ---- annotations ----
-    def test_span_and_contact_errors_are_annotated_without_changing_identity(self):
-        for drop in (("strut:",), ("waler:",), ("strut:", "waler:")):
+    def test_strut_connection_error_is_annotated_only_for_its_own_missing_value(self):
+        for drop, annotated in ((("strut:",), True), (("waler:",), False), (("strut:", "waler:"), True)):
             with self.subTest(drop=drop):
-                span = self.by_code(drop, SPAN)
-                contact = self.by_code(drop, CONTACT)
-                self.assertEqual(len(span), 1)
-                self.assertEqual(len(contact), 2)
-                self.assertTrue(all(m.message.endswith(SUFFIX) for m in (*span, *contact)))
-                self.assertTrue(all(m.severity == "error" for m in (*span, *contact)))
-                self.assertEqual(span[0].source_handles, (self.root,))
+                self.assertFalse(self.by_code(drop, SPAN))
+                self.assertFalse(self.by_code(drop, CONTACT))
+                unconnected = self.by_code(drop, UNCONNECTED)
+                self.assertEqual(len(unconnected), 1)
+                self.assertEqual(unconnected[0].message.endswith(SUFFIX), annotated)
+                self.assertEqual(unconnected[0].severity, "error")
+                self.assertEqual(unconnected[0].source_handles, (self.root,))
 
     def test_unprovable_messages_keep_original_text(self):
         for drop in (("strut:",), ("waler:",), ("strut:", "waler:")):
@@ -185,8 +187,7 @@ class MissingElevationRootCauseTests(unittest.TestCase):
                         self.assertFalse(message.message.endswith(SUFFIX))
 
     def test_only_one_message_added_and_codes_severities_unchanged(self):
-        expected = Counter({(SPAN, "error"): 1, (CONTACT, "error"): 2,
-                            ("STRUT_RECOGNITION_FAILED", "critical"): 1,
+        expected = Counter({(UNCONNECTED, "error"): 1,
                             ("BRACE_RECOGNITION_FAILED", "critical"): 1})
         for drop in (("strut:",), ("waler:",), ("strut:", "waler:")):
             with self.subTest(drop=drop):
@@ -194,11 +195,14 @@ class MissingElevationRootCauseTests(unittest.TestCase):
                 self.assertEqual(actual, expected)
 
     def test_recognition_results_are_unchanged_by_diagnostics(self):
+        from dxf_import.elevation_missing_diagnostics import explain_missing_elevations
         for drop in (("strut:",), ("waler:",), ("strut:", "waler:")):
             with self.subTest(drop=drop):
                 world = self.sessions[drop].world_result
-                self.assertFalse(world.struts)
-                self.assertEqual({w.contact_face_state for w in world.walers}, {"provisional"})
+                self.assertEqual([(s.id, s.from_waler, s.to_waler) for s in world.struts], [("S1", "", "")])
+                self.assertEqual({w.contact_face_state for w in world.walers}, {"formal"})
+                explained = explain_missing_elevations(world, self.sessions[drop].importer.tolerances)
+                self.assertEqual((explained.struts, explained.walers), (world.struts, world.walers))
 
     # ---- idempotence and recovery ----
     def test_explaining_twice_is_idempotent(self):

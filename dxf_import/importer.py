@@ -329,37 +329,32 @@ def _group_is_hatch_boundary_evidence(
     )
 
 
-def _explain_elevation_blocked_strut_span(
+SPAN_INCOMPLETE_CODE = "BIM_BLOCK_WALER_SPAN_INCOMPLETE"
+
+
+def _route_block_strut_with_elevation_fallback(
     group: Any,
     tolerances: GeometryTolerances,
-    block_route: Any,
     waler_context: Sequence[Any],
     same_elevation_walers: Sequence[Any],
-    elevation_context: Any,
-) -> tuple[ValidationMessage, ...]:
-    """A1 (explain-missing-elevation-blocking): annotate, never re-route.
+) -> Any:
+    """Decide a block Strut's span; elevation only gates connection.
 
-    A span failure is annotated only when the same-elevation filter removed
-    Walers, the unfiltered context would determine the span, and the Strut
-    source or a removed Waler lacks a valid elevation. The unfiltered route is
-    discarded; the formal result is exactly the filtered route's.
+    recover-elevation-blocked-block-struts: the same-elevation Walers decide
+    the span first. Only when that span is incomplete because the elevation
+    filter removed Walers is the same route run once on every Waler; a unique
+    span from it is adopted. A failed or ambiguous unfiltered route keeps the
+    filtered outcome. Formal From/To still connect same-elevation Walers only.
     """
-    from .elevation_missing_diagnostics import SPAN_INCOMPLETE_CODE, annotate_missing_elevation
-
-    messages = tuple(block_route.messages)
-    if (block_route.candidate is not None or elevation_context is None
+    filtered = _route_component_like_strut_block(
+        group, tolerances, waler_context=tuple(same_elevation_walers))
+    if (filtered.candidate is not None
             or len(same_elevation_walers) == len(waler_context)
-            or not any(message.code == SPAN_INCOMPLETE_CODE for message in messages)):
-        return messages
-    kept = {id(reference) for reference in same_elevation_walers}
-    removed = tuple(reference for reference in waler_context if id(reference) not in kept)
-    if (elevation_context.reading("strut", group).is_set
-            and all(elevation_context.reading("waler", reference).is_set for reference in removed)):
-        return messages
-    if _route_component_like_strut_block(group, tolerances, waler_context=tuple(waler_context)).candidate is None:
-        return messages
-    return tuple(annotate_missing_elevation(message) if message.code == SPAN_INCOMPLETE_CODE else message
-                 for message in messages)
+            or not any(message.code == SPAN_INCOMPLETE_CODE for message in filtered.messages)):
+        return filtered
+    unfiltered = _route_component_like_strut_block(
+        group, tolerances, waler_context=tuple(waler_context))
+    return unfiltered if unfiltered.candidate is not None else filtered
 
 
 class DXFImporter:
@@ -995,10 +990,11 @@ class DXFImporter:
                         if role == "strut" else ()
                     )
                     block_route = (
-                        _route_component_like_strut_block(
+                        _route_block_strut_with_elevation_fallback(
                             group,
                             tolerances,
-                            waler_context=same_elevation_walers,
+                            waler_context,
+                            same_elevation_walers,
                         )
                         if role == "strut"
                         else _route_component_like_member_block(
@@ -1009,14 +1005,7 @@ class DXFImporter:
                     if not block_route.handled:
                         general_groups.append(group)
                         continue
-                    if role == "strut":
-                        block_route_messages = _explain_elevation_blocked_strut_span(
-                            group, tolerances, block_route, waler_context,
-                            same_elevation_walers, elevation_context,
-                        )
-                    else:
-                        block_route_messages = block_route.messages
-                    messages.extend(block_route_messages)
+                    messages.extend(block_route.messages)
                     if block_route.candidate is not None:
                         role_candidates.append(block_route.candidate)
 

@@ -1335,6 +1335,13 @@ def build_member_terminal_relations(
         eligible_walers = tuple(waler for waler in walers
                                 if eligible_relation is None or eligible_relation(member, waler))
         walers_by_identity = {waler_subject_identity(waler): waler for waler in eligible_walers}
+        # recover-elevation-blocked-block-struts: a selected Waler outside the
+        # eligible (same-elevation) set whose intersection is geometrically
+        # valid is not a geometry failure; that end stays unconnected and the
+        # connection diagnostics explain it. A genuine failure still reports.
+        excluded_walers = ({identity: waler for waler in walers
+                            if (identity := waler_subject_identity(waler)) not in walers_by_identity}
+                           if eligible_relation is not None else {})
         child_identities = tuple(waler_subject_identity(waler) for waler in eligible_walers if waler.split_subject is not None)
         if len(set(child_identities)) != len(child_identities):
             raise ValueError("Canonical Waler subjects must be unique")
@@ -1366,6 +1373,8 @@ def build_member_terminal_relations(
                     tolerances,
                 )
                 if result is None:
+                    if _selected_identity_candidate(identity, axis, excluded_walers, tolerances) is not None:
+                        continue
                     issues.append(
                         TerminalTopologyIssue(
                             "error",

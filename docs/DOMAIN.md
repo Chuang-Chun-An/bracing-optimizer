@@ -107,6 +107,8 @@ Brace 能否成為正式構件，不反向撤銷 Waler 已消費的側向 eviden
 
 Waler 平面判側可使用其他高程的有限 member body evidence，沿用原 unique-first、direct／extension 與衝突規則；它只選目標 envelope 的實體外面。正式 terminal topology 仍只使用同高程事實；跨高程 side-only 不授權端點調整、From／To、forbidden points 或 association；初始分區已不使用拓樸。
 
+高程只決定能否相接，不決定構件是否存在或顯示範圍。圖塊（BIM INSERT）支撐由兩側圍令決定範圍時，先只用同高程圍令；若因高程篩除圍令而範圍不完整，改用全部圍令以同一規則再決定一次，唯一時採用，否則維持原結果。如此成立的支撐若兩側圍令高程不同或缺值，仍是正式但未連接的支撐（只有連接類問題），可經設計分區補正高程；正式 From／To 仍只接同高程圍令（recover-elevation-blocked-block-struts）。
+
 Waler 背填或寬度調整使接觸線平移時，正式 Brace 採 Engineering Hard Constraint：
 兩端必須使用同一個 WCS 平移向量，並分別落在兩端最終 Waler 的有限線段上，因此
 Brace 的向量、長度與角度保持不變，兩端 longitudinal station 可以同時改變。非平行

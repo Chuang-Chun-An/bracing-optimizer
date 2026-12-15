@@ -63,7 +63,7 @@ return filtered
 
 改為：
 - 身分在全部 `walers` 中存在、只是被 `eligible_relation` 排除 → 不報錯、不建立 terminal，這一端未連接，由既有 `STRUT_NOT_CONNECTED`／`STRUT_ONE_END_NOT_CONNECTED` 表達；
-- 身分在全部 `walers` 中也找不到，或找到但交點真的無法建立 → 照舊報錯。
+- 身分在全部 `walers` 中也找不到，或找到但交點真的無法建立 → 照舊報錯。只有被排除的圍令以同一交點函式確認交點成立時，才略過錯誤（Codex review 1 指出初版未確認交點）。
 
 判側查詢不帶 `eligible_relation`，不受影響。實作時確認沒有其他呼叫端依賴此錯誤；以測試覆蓋同高程時此錯誤仍照舊出現。
 
@@ -91,6 +91,7 @@ A3 定義（沿用前案）：角色為 waler、strut、brace、corner_brace 或
 
 - **範例圖結果改變**：高程完整時同高程範圍本來就能決定，預期不變。基準快照檢查四張範例圖；有差異就暫停回報（proposal 重新評估條件）。
 - **錯誤條件放寬過頭**：第 2 項若誤把真正的幾何失敗也略過，會讓壞支撐可指派。以測試區分「只因高程被排除」與「全部圍令中也找不到」。
+- **角撐的連帶效果**（實作時發現，Codex review 1）：過去清除分區高程時，圖塊支撐消失，依附它的角撐本體也一併消失。現在支撐保留，角撐本體也保留，只在同高程時相接。這是「高程只影響相接」的直接結果，角撐核心規則未改。既有測試 `test_y1a_resume_keeps_corner_brace_records_without_current_body_for_review` 依賴「角撐本體消失」來製造「保存紀錄沒有目前擁有者」的情境；該測試改為在測試期間以舊的「只用同高程範圍」路由重現此情境，原有斷言不變。新行為由 `Y1AClearedZoneTests` 驗證。
 - **前案測試**：`test_missing_elevation_root_cause` 中 A1／A2 的測試以「支撐消失」為前提，需要改寫斷言；`test_dxf_unassigned_source_deduplication` 的 Y1A 測試恢復為可補回。修改既有 assertion 前依 AGENTS §7.2 做跨模型審查。
 
 ## 驗證方式
