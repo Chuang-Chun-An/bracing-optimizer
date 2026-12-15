@@ -9,10 +9,12 @@
 ## 結論
 
 - 缺高程時，問題清單第一則變成 `ELEVATION_MISSING_ROOT_CAUSE`，列出缺高程的構件與設定位置。
+- 根因提示不改變能不能匯入（使用者 2026-12-15 決定）：原本已不能匯入時為 critical，否則為 warning。
 - 能確定與缺高程有關的連帶錯誤，原文後加註「（與缺中心高程有關：請先設定高程後重新辨識。）」。代碼、嚴重度、數量、handles 都不變，沒有隱藏任何錯誤。
 - 高程齊全時：Y05 兩層與 Y1A 的完整輸出與改前逐位元相同。y29 本來就有 32 支斜撐缺高程，只多出預期的根因提示與加註（見快照段落）。
 - 辨識、連接、判側、高程規則都沒有改。
-- 新測試 14 項通過；focused 7 個模組新失敗 0；全套驗收結果見「全套驗收」。
+- 新測試 16 項通過；focused 13 個模組新失敗 0；全套驗收結果見「全套驗收」。
+- Codex 審查 1 輪（`tmp/explain-missing-elevation-blocking/review_1.md`）：4 項既有測試修改判定成立、未放寬；指出 1 個排序漏洞，已修正。
 
 ## 實作中的調整（已同步到 proposal／design／spec）
 
@@ -20,12 +22,14 @@
 2. **消失的圖塊支撐不採計初始化暫存值**：新圖的初始值只交給設計分區清單中的構件；消失的圖塊支撐不在清單中，初始化後就沒有高程。因此「只缺圍令」時，消失的支撐也列為缺高程，根因提示與缺高程清單才一致。
 3. **沒有清冊項目的圖塊支撐**：Y05 第三層的圖塊支撐需要圍令才能決定整體範圍，來源清冊裡沒有它們。改由加註過的範圍錯誤帶出 handles，顯示為「支撐來源 <handle>」；缺高程清單在 Review 的 `missing_elevations()` 補上，不改 `MemberElevations` 主體。
 4. **審查流程的第二個呼叫點**：Y05 只缺圍令時，雙圍令子構件的 4 則判側錯誤原本沒有加註。原因是這些訊息在重新驗證之後才由圍令生命週期重新產生。改為在 `_rebuild_derived_state` 結尾再呼叫一次（冪等）；改後 10 則都加註。
+5. **根因提示不改變能否匯入**：第一次全套驗收發現，一律 critical 會讓原本可匯入的情況變成不能匯入，並遮住既有的托梁來源保護（`test_dxf_session_only_import`）。使用者決定「不擋，維持現在的提醒」：以「不計根因提示時的 `can_import`」決定 critical／warning。
 
 ## Requirement 對照
 
 | 條款 | 證據 |
 |---|---|
-| 根因提示 critical、排第一、恰好一則 | `test_root_cause_is_first_critical_and_top_of_problem_list`；Y05 三種情況 first message／first problem record 都是根因提示 |
+| 根因提示排第一、恰好一則 | `test_root_cause_is_first_critical_and_top_of_problem_list`、`test_root_cause_is_critical_when_a_non_message_blocker_prevents_import`；Y05 三種情況 first message／first problem record 都是根因提示 |
+| 不改變能否匯入 | `test_root_cause_never_changes_whether_import_is_allowed`；`test_dxf_session_only_import` 全部通過 |
 | 列出構件、原因、截斷 | `test_root_cause_lists_only_members_whose_own_elevation_is_missing`、`test_root_cause_truncates_after_ten_members`；Y05 全缺時「等 93 個」 |
 | 缺高程清單包含消失的圖塊支撐 | `test_missing_list_includes_vanished_block_strut_with_missing_own_value`、`test_block_strut_without_catalogue_entry_is_still_listed`；Y05 只缺支撐 0 → 21 筆 |
 | 高程齊全時不變 | `test_complete_elevations_add_no_root_cause_or_annotation`；4 份範例圖快照相同（下表） |
@@ -68,13 +72,27 @@
 
 ## 已知限制（未在本案處理，需要使用者決定是否另開新案）
 
+- Y1A 實例：清除所有高程、存檔重開、把可指派構件全部指派後，15 支圖塊支撐仍回不來（改前即如此，只是缺高程清單原本是空的）。
+
 - 圖塊支撐因缺高程消失時，設計分區畫面不會列出它；圍令若因此判不出側別，也被判為不可指派。所以在這種情況下，照提示去設計分區畫面無法補上高程。這是既有的可指派規則，本案依「只改提示，不改規則」沒有修改。
 - 測試以合成圖確認：BIM 圖塊支撐全缺時，圍令與支撐都不在可指派清單中；LINE 支撐的情境則可以經設計分區補齊。
 
+## 修改既有測試的期望（Level 2，經 Codex 審查）
+
+| 測試 | 原因 | 修改 |
+|---|---|---|
+| `test_dxf_review_workflow...test_incomplete_third_member_rolls_back_every_committed_field` | 測試自建的 S3 沒有高程紀錄，其錯誤依 A3 加註 | 期望改為加註後的完整訊息，仍精確比對 |
+| `test_dxf_unassigned_source_deduplication...test_legacy_source_pairs_survive_unset_pause_assignment_clear_and_resume` | Y1A 清除高程重開後，15 支圖塊支撐消失且不在設計分區清單（改前即如此）；spec 要求列入缺高程清單 | `assertFalse(missing)` 改為精確斷言缺高程清單恰好是這 15 支、正式支撐為空 |
+| `test_verify_tool.KnownListTests.test_real_list_is_readable` | 前一案（d0ba4912）經使用者核准新增第 10 個偶發項目，計數未同步 | 9 → 10 |
+
 ## 全套驗收
 
-（待補：`python -m tools.verify --tier full --clean --change explain-missing-elevation-blocking`）
+- 第 1 次（HEAD `6cdd0bcf`）：新失敗 5，處理見上表、第 5 項調整與模組邊界修正（新測試改用 owner module 匯入）。
+- 第 2 次（HEAD `b6d80d40`，`python -m tools.verify --tier full --clean --change explain-missing-elevation-blocking --workers 6`）：**通過**，結束碼 0。
+  - 318 個模組、4687 項：passed 4624、skipped 54；新失敗 0、新跳過 0、模組錯誤 0。
+  - 已知失敗 8（`docs/KNOWN_FAILING_TESTS.md`）；偶發重跑通過 1：`test_dxf_recognition_progress_gui.RecognitionDialogTests.test_worker_queue_stage_elapsed_and_action_guards`（已列 §1.3）。
+
 
 ## 原始資料
 
-`tmp/missing_elevation_side_20261215/`：探針腳本與輸出（`probe_y05.py`／`probe_y05_after.py`、`after_*.txt`、`strut.txt` 等）、快照（`snap_base/`、`snap_after/`、`snap_after2/`）、focused 與全套輸出。封存時依 AGENTS §10 壓縮。
+`tmp/missing_elevation_side_20261215/`：探針腳本與輸出（`probe_y05.py`／`probe_y05_after.py`、`after_*.txt`、`strut.txt` 等）、快照（`snap_base/`、`snap_after/`～`snap_after4/`）、Y1A 檢查 `debug_y1a.py`、focused 與全套輸出。封存時依 AGENTS §10 壓縮。

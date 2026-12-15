@@ -43,5 +43,5 @@
   - 只缺支撐時，缺高程清單 ≥ 21 筆；
   - 加註數量合理，並與 1.2 比對：原訊息代碼與數量不變，只多一則根因提示。
 - [x] 5.3 `python -m tools.verify --tier focused` 執行受影響模組，新失敗 0。
-- [ ] 5.4 `python -m tools.verify --tier full --clean` 全套驗收，新失敗 0。
-- [ ] 5.5 撰寫 `verification.md`。
+- [x] 5.4 `python -m tools.verify --tier full --clean` 全套驗收，新失敗 0。
+- [x] 5.5 撰寫 `verification.md`。
