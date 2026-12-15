@@ -18,23 +18,35 @@ from .geometry import Point
 from .models import CornerBraceRailFragmentEvidence, CornerBraceRailTrackEvidence
 
 
+_IMMUTABLE_SCALAR_TYPES = frozenset((str, int, float, bool, Fraction, type(None)))
+# Code-structure table only: exact record class -> its dataclass field names.
+# It holds no evidence values; subclasses never enter it and keep the original path.
+_IMMUTABLE_RECORD_FIELD_NAMES: dict[type, tuple[str, ...]] = {}
+
+
 def _immutable_scope_value(value: object) -> None:
-    if type(value) in (str, int, float, bool, Fraction, type(None)):
+    kind = type(value)
+    if kind in _IMMUTABLE_SCALAR_TYPES:
         return
-    if type(value) is tuple:
+    if kind is tuple:
         for item in value:
             _immutable_scope_value(item)
         return
-    if isinstance(value, (_CornerBraceLeafScope, _CornerBraceOperationScope, _CornerBraceScopeDecision,
-                          _RawFragment, _CoverageAtom, _FiniteSupport, _SupportBundle,
-                          _FiniteSupportMatch, _DirectSupportAlias, _RawSupportProjection,
-                          _TolerantSupportProjection, _TolerantCoverageWitness,
-                          _FinitePiece,
-                          _BodyMeasurement, CornerBraceRailTrackEvidence, CornerBraceRailFragmentEvidence)):
-        for field in fields(value):
-            _immutable_scope_value(getattr(value, field.name))
-        return
-    raise TypeError("CornerBrace support evidence requires immutable private values")
+    names = _IMMUTABLE_RECORD_FIELD_NAMES.get(kind)
+    if names is None:
+        records = (_CornerBraceLeafScope, _CornerBraceOperationScope, _CornerBraceScopeDecision,
+                   _RawFragment, _CoverageAtom, _FiniteSupport, _SupportBundle,
+                   _FiniteSupportMatch, _DirectSupportAlias, _RawSupportProjection,
+                   _TolerantSupportProjection, _TolerantCoverageWitness,
+                   _FinitePiece,
+                   _BodyMeasurement, CornerBraceRailTrackEvidence, CornerBraceRailFragmentEvidence)
+        if not isinstance(value, records):
+            raise TypeError("CornerBrace support evidence requires immutable private values")
+        names = tuple(field.name for field in fields(value))
+        if kind in records:
+            _IMMUTABLE_RECORD_FIELD_NAMES[kind] = names
+    for name in names:
+        _immutable_scope_value(getattr(value, name))
 
 
 @dataclass(frozen=True)

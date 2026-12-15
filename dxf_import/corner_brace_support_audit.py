@@ -96,13 +96,18 @@ def _audit_tolerant_support(bundle: object, group: object) -> bool:
     ranked=sorted(range(len(exact)),key=lambda i:(-exact[i].squared_length,exact[i].geometry_key))
     retained=[]
     aliases=[]
-    def possible(member, rep):
-        return all(min(q[k] for q in rep.exact_line)-EPS <= point[k] <= max(q[k] for q in rep.exact_line)+EPS
-                   for point in member.exact_line for k in (0,1))
+    # Same EPS-expanded bbox test as before; each line and box computed once per call.
+    exact_lines=tuple(s.exact_line for s in exact)
+    boxes=tuple(tuple((min(q[k] for q in line)-EPS,max(q[k] for q in line)+EPS) for k in (0,1))
+                for line in exact_lines)
+    def possible(member_index, rep_index):
+        box=boxes[rep_index]
+        return all(box[k][0] <= point[k] <= box[k][1]
+                   for point in exact_lines[member_index] for k in (0,1))
     for i in ranked:
         eligible=[]
         for j in retained:
-            if possible(exact[i],exact[j]):
+            if possible(i,j):
                 measured=support._match_finite_support(exact[i],exact[j],epsilon_mm=EPS)
                 if measured.admissible:eligible.append((j,measured))
         if eligible:rep,measured=eligible[0]

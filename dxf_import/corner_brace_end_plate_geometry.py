@@ -17,6 +17,12 @@ from .corner_brace_recognition import CornerBraceSourceSegment
 
 
 SOURCE_PRECISION_MM = 1e-6
+# Negative prefilter only: two finite segments whose XY boxes are farther apart
+# than this cannot share a point within SOURCE_PRECISION_MM (1e-6 mm), even with
+# binary64 rounding at ~1e6 mm coordinates (< 1e-9 mm). Skipped pairs are exactly
+# those for which finite_junctions/point_on_segment would find nothing. Derived
+# from SOURCE_PRECISION_MM; not tuned from any drawing or measurement.
+_JUNCTION_PREFILTER_MARGIN_MM = 1.0
 Line = tuple[Point, Point]
 JunctionQuery = Callable[[Line, Line], tuple[Point, ...]]
 
@@ -314,6 +320,30 @@ def _cycle_blocks(adjacency: dict[int, set[int]]) -> tuple[dict[int, set[int]], 
     return tuple(blocks)
 
 
+def _prefilter_box(line: Line) -> tuple[float, float, float, float]:
+    (x1, y1), (x2, y2) = line
+    return min(x1, x2), max(x1, x2), min(y1, y2), max(y1, y2)
+
+
+def _boxes_separated(first: tuple[float, float, float, float],
+                     second: tuple[float, float, float, float]) -> bool:
+    """True only when the boxes are certainly farther apart than the margin.
+
+    NaN comparisons are False, so non-finite input is never skipped here.
+    """
+    margin = _JUNCTION_PREFILTER_MARGIN_MM
+    return (first[1] + margin < second[0] or second[1] + margin < first[0]
+            or first[3] + margin < second[2] or second[3] + margin < first[2])
+
+
+def _point_near_box(point: Point, box: tuple[float, float, float, float]) -> bool:
+    """False only when the point is certainly outside the margin-expanded box."""
+    margin = _JUNCTION_PREFILTER_MARGIN_MM
+    x, y = point
+    return not (x < box[0] - margin or x > box[1] + margin
+                or y < box[2] - margin or y > box[3] + margin)
+
+
 def build_finite_source_graph(
     sources: Sequence[CornerBraceSourceSegment], *, junction_query: JunctionQuery | None = None,
 ) -> FiniteSourceGraph:
@@ -331,20 +361,24 @@ def build_finite_source_graph(
             grouped.setdefault(tuple(sorted(source.line)), set()).add(source.id)
     lines = tuple(sorted(grouped))
     split_points = [set(line) for line in lines]
+    boxes = tuple(_prefilter_box(line) for line in lines)
     for i, first in enumerate(lines):
         for j in range(i + 1, len(lines)):
+            if _boxes_separated(boxes[i], boxes[j]):
+                continue
             junctions = query(first, lines[j])
             split_points[i].update(junctions)
             split_points[j].update(junctions)
     all_points = set().union(*split_points) if split_points else set()
     nodes, mapping, unsafe = _numerical_nodes(all_points)
     supports: dict[tuple[int, int], set[str]] = {}
-    for line, points in zip(lines, split_points):
+    for line, points, box in zip(lines, split_points, boxes):
         # Split *every* overlapping source at the same canonical nodes. Without
         # this, numerically duplicate LINEs can leave overlapping long/short
         # graph chords and exponentially many representations of one boundary.
         indices = sorted(
-            {mapping[p] for p in points} | {i for i, point in enumerate(nodes) if point_on_segment(point, line)},
+            {mapping[p] for p in points} | {i for i, point in enumerate(nodes)
+                                             if _point_near_box(point, box) and point_on_segment(point, line)},
             key=lambda i: station(nodes[i], line),
         )
         for a, b in zip(indices, indices[1:]):

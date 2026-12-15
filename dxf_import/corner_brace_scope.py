@@ -10,18 +10,32 @@ import ast
 import math
 
 
+_SCOPE_SCALAR_TYPES = frozenset((str, bool, int, float, type(None)))
+# Code-structure table only: exact dataclass -> field names. No evidence values.
+_SCOPE_RECORD_FIELD_NAMES: dict[type, tuple[str, ...]] = {}
+
+
 def _check_immutable(record: object) -> None:
     """Reject mutable containers at this small evidence boundary."""
     def check(value: object) -> None:
+        # Exact scalar types are neither tuples nor scope records: same outcome.
+        if type(value) in _SCOPE_SCALAR_TYPES:
+            return
         if isinstance(value, tuple):
             for item in value:
                 check(item)
         elif isinstance(value, _CornerBraceOperationScope):
             _check_immutable(value)
-        elif value is not None and type(value) not in (str, bool, int, float):
+        else:
             raise TypeError("CornerBrace scope facts must contain immutable scalar tuples")
-    for field in fields(record):
-        check(getattr(record, field.name))
+    kind = type(record)
+    names = _SCOPE_RECORD_FIELD_NAMES.get(kind)
+    if names is None:
+        names = tuple(field.name for field in fields(record))
+        if kind in (_CornerBraceLeafScope, _CornerBraceOperationScope, _CornerBraceScopeDecision):
+            _SCOPE_RECORD_FIELD_NAMES[kind] = names
+    for name in names:
+        check(getattr(record, name))
 
 
 @dataclass(frozen=True)
