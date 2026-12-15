@@ -124,7 +124,8 @@ def _label(role: str, member: Any, formal: bool) -> str:
     return f"{_ROLE_LABELS.get(role, role)}來源 {', '.join(member.source_handles)}"
 
 
-def _root_cause(result: DXFImportResult, missing: list[tuple[str, Any, str]]) -> ValidationMessage:
+def _root_cause(result: DXFImportResult, missing: list[tuple[str, Any, str]], *,
+                blocked: bool = True) -> ValidationMessage:
     formal_ids = {id(member) for _, collection in _ELEVATION_ROLES for member in getattr(result, collection)}
     parts = []
     for role, member, reason in missing[:ROOT_CAUSE_LIST_LIMIT]:
@@ -136,7 +137,10 @@ def _root_cause(result: DXFImportResult, missing: list[tuple[str, Any, str]]) ->
             "請先設定高程後重新辨識。")
     # No handles or member ids: a root cause bound to members would become
     # each member's own Review problem and change design-zone eligibility.
-    return ValidationMessage("critical", ROOT_CAUSE_CODE, text)
+    # Never changes whether import is allowed: critical (sorted first) only
+    # when other messages already block import; otherwise a warning, like the
+    # existing non-blocking missing-elevation reminder.
+    return ValidationMessage("critical" if blocked else "warning", ROOT_CAUSE_CODE, text)
 
 
 def _side_provable_walers(result: DXFImportResult, tolerances: GeometryTolerances,
@@ -202,5 +206,8 @@ def explain_missing_elevations(result: DXFImportResult, tolerances: GeometryTole
     messages = [annotate_missing_elevation(message) if not is_elevation_blocked_span(message) and related(message)
                 else message for message in messages]
     if missing:
-        messages.insert(0, _root_cause(result, missing))
+        # Import eligibility without the root cause also counts non-message
+        # blockers (pending manual overrides, Waler pair relationships).
+        blocked = not replace(result, messages=tuple(messages)).can_import
+        messages.insert(0, _root_cause(result, missing, blocked=blocked))
     return replace(result, messages=tuple(messages))

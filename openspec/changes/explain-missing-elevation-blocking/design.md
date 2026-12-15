@@ -26,8 +26,11 @@
 
 ## 根因提示
 
-- 代碼 `ELEVATION_MISSING_ROOT_CAUSE`，severity `critical`，role 留空。
-  - `critical` 與 `error` 同屬 `ERROR_SEVERITIES`，阻擋匯入的效果相同；`problem_severity_rank` 只影響排序。
+- 代碼 `ELEVATION_MISSING_ROOT_CAUSE`，role 留空。
+- severity：以「不計根因提示時」的 `can_import` 決定；原本已不能匯入時為 `critical`，否則為 `warning`（使用者 2026-12-15 決定，不改變能不能匯入）。
+  - `can_import` 除了錯誤訊息，也會被待處理人工修改與雙圍令關係擋住；只看訊息會在這些情況排到第二（Codex 審查 review_1 指出）。
+  - 已有錯誤時本來就不能匯入，用 `critical` 只提高排序。
+  - 只缺高程時，原本可以匯入並跳出缺高程提醒；用 `warning` 才不會改成停用匯入。
   - 缺高程時常同時出現「圖層沒有可匯入的工程構件」等 critical 訊息，所以用 `error` 會排在它們後面（實作前以合成圖確認，2026-12-15）。
 - source_handles 與 member_ids 一律留空，構件只寫在文字中。
   - 實作時發現：若帶構件 handles，問題清單會把根因提示當成每個構件自己的問題，使那些構件在設計分區畫面變成「不可指派」，等於改了規則（2026-12-15）。
@@ -114,5 +117,6 @@
 ## 不採用的做法
 
 - **把連帶錯誤收合到根因提示底下**：使用者決定保留全部。
-- **根因提示用 warning 或 error**：問題清單依嚴重度排序，warning 會排在一百多則錯誤之後；error 會排在同時出現的 critical 訊息之後，都達不到「最前面」的目的。
+- **根因提示一律用 warning 或 error**：問題清單依嚴重度排序，warning 會排在一百多則錯誤之後；error 會排在同時出現的 critical 訊息之後，都達不到「最前面」的目的。
+- **根因提示一律用 critical**：只缺高程時會把原本可匯入的情況改成停用匯入，屬於規則變更；全套驗收也顯示它會遮住既有的托梁來源保護。使用者 2026-12-15 決定不採用。
 - **把所有 catalogue_only 主體列入缺高程清單**：會把與缺高程無關的來源也報出來。

@@ -11,7 +11,7 @@
 
 ### Requirement: 缺高程必須在問題清單以根因提示說明
 
-只要目前辨識結果中有 Waler、Strut、Brace、CornerBrace 或 Beam 缺少有效中心高程，結果訊息 SHALL 包含恰好一則代碼為 `ELEVATION_MISSING_ROOT_CAUSE` 的訊息（severity `critical`，與 `error` 同樣阻擋匯入，只提高問題清單的排序），並排在所有既有訊息之前。缺少有效中心高程包含：
+只要目前辨識結果中有 Waler、Strut、Brace、CornerBrace 或 Beam 缺少有效中心高程，結果訊息 SHALL 包含恰好一則代碼為 `ELEVATION_MISSING_ROOT_CAUSE` 的訊息，並排在所有既有訊息之前。其 severity SHALL 依「不計此根因提示時」結果能否匯入決定：原本已不能匯入（含錯誤訊息、待處理人工修改、雙圍令關係等阻擋）時為 `critical`，否則為 `warning`；根因提示 MUST NOT 改變結果能否匯入。缺少有效中心高程包含：
 - 未設定；
 - requires_review；
 - 來源無法唯一對應。
@@ -29,6 +29,11 @@
 - **WHEN** Y05 第三層的圍令有高程，圖塊支撐的來源沒有高程
 - **THEN** 問題清單第一則 SHALL 為 `ELEVATION_MISSING_ROOT_CAUSE`，並列出這 21 支支撐
 - **AND** 缺高程清單 SHALL 包含這 21 支支撐，不再顯示 0 筆
+
+#### Scenario: 只缺高程時不改變能否匯入
+
+- **WHEN** 結果除了缺高程之外沒有任何 `error` 或 `critical` 訊息
+- **THEN** 根因提示的 severity SHALL 為 `warning`，結果仍可匯入，匯入時沿用原有的缺高程提醒
 
 #### Scenario: 高程齊全
 

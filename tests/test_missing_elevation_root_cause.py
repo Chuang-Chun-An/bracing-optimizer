@@ -110,6 +110,30 @@ class MissingElevationRootCauseTests(unittest.TestCase):
         self.assertEqual(Counter(m.code for m in explained.messages if m.code != ROOT_CAUSE),
                          Counter(m.code for m in bare.messages if m.code != ROOT_CAUSE))
 
+    def test_root_cause_never_changes_whether_import_is_allowed(self):
+        # Missing elevation alone is a non-blocking reminder at import time.
+        from dataclasses import replace
+        from dxf_import.elevation_missing_diagnostics import explain_missing_elevations
+        session = self.sessions[("waler:",)]
+        quiet = replace(session.world_result, messages=tuple(
+            m for m in session.world_result.messages if m.severity not in {"error", "critical"}))
+        self.assertTrue(quiet.can_import)
+        explained = explain_missing_elevations(quiet, session.importer.tolerances)
+        self.assertEqual((explained.messages[0].code, explained.messages[0].severity), (ROOT_CAUSE, "warning"))
+        self.assertTrue(explained.can_import)
+
+    def test_root_cause_is_critical_when_a_non_message_blocker_prevents_import(self):
+        from dataclasses import replace
+        from dxf_import.elevation_missing_diagnostics import explain_missing_elevations
+        session = self.sessions[("waler:",)]
+        quiet = replace(session.world_result, messages=tuple(
+            m for m in session.world_result.messages if m.severity not in {"error", "critical"}),
+            pending_manual_overrides=(object(),))
+        self.assertFalse(quiet.can_import)
+        explained = explain_missing_elevations(quiet, session.importer.tolerances)
+        self.assertEqual((explained.messages[0].code, explained.messages[0].severity), (ROOT_CAUSE, "critical"))
+        self.assertEqual(build_problem_records(explained)[0].code, ROOT_CAUSE)
+
     def test_root_cause_is_not_bound_to_members(self):
         # Bound handles would turn it into every member's own Review problem.
         for drop in (("strut:",), ("waler:",), ("strut:", "waler:")):
@@ -123,7 +147,7 @@ class MissingElevationRootCauseTests(unittest.TestCase):
     def test_root_cause_truncates_after_ten_members(self):
         from dataclasses import replace
         from types import SimpleNamespace
-        from dxf_import import elevation_missing_diagnostics as diagnostics
+        import dxf_import.elevation_missing_diagnostics as diagnostics
         result = self.sessions[("waler:",)].world_result
         walers = tuple(SimpleNamespace(id=f"W{index}", source_handles=(f"H{index}",)) for index in range(12))
         missing = [("waler", member, "未設定中心高程。") for member in walers]

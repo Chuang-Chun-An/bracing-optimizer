@@ -109,7 +109,17 @@ class Y1AUnassignedSourceTests(unittest.TestCase):
                                 if entry.role == 'beam' and entry.eligible))
         self.commit(session, settings)
         self.assertEqual(self.source_pairs(session), legacy_pairs)
-        self.assertFalse(session.missing_elevations())
+        # explain-missing-elevation-blocking: the 15 block Struts vanished after
+        # the clear (their span needs same-elevation Walers) and are no design
+        # entries, so they stay missing; every other member is now set.
+        missing = session.missing_elevations()
+        vanished = {message.source_handles for message in session.world_result.messages
+                    if message.code == 'BIM_BLOCK_WALER_SPAN_INCOMPLETE'}
+        self.assertFalse(session.world_result.struts)
+        self.assertEqual(len(vanished), 15)
+        self.assertEqual(sorted(missing), sorted(('strut', '支撐來源 ' + ', '.join(handles),
+                                                  '未設定中心高程；請至設計分區與型式設定。')
+                                                 for handles in vanished))
         before = copy.deepcopy(session.serialize_review_state())
         with patch.object(session.importer, 'convert', side_effect=ValueError('recognition failed')):
             with self.assertRaisesRegex(ValueError, 'recognition failed'):

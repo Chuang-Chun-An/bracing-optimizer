@@ -1934,7 +1934,10 @@ class FinalizationDiagnosticWorkflowTests(unittest.TestCase):
                     self.plan(flow)
             self.assertEqual(len(completed), 2)
             self.assertEqual(self.committed(flow), before)
-            self.assertIn(third_failure, flow.world_result.messages)
+            # S3 is a fabricated Strut without an elevation record, so its own
+            # failure carries the missing-elevation suffix (explain-missing-elevation-blocking A3).
+            from dxf_import.elevation_missing_diagnostics import annotate_missing_elevation
+            self.assertIn(annotate_missing_elevation(third_failure), flow.world_result.messages)
 
     def test_stale_commit_and_projection_failure_leave_complete_old_state(self):
         flow = self.workflow()
