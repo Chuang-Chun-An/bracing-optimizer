@@ -16,30 +16,35 @@
 
 ### 1.2 重開審查時人工修改與暫存成果的保存（後續新案，2026-12-14 使用者決定另開）
 
-| 測試 | 原因摘要 |
-|---|---|
-| `test_dxf_elevation_review_refresh.ElevationReviewRefreshGuiTests.test_group_edit_refreshes_waler_brace_and_global_issues_and_clears_them` | 用已保存狀態加記憶體成果重開審查時，角撐 cache guard 不一致，成果被丟棄，畫面沒有構件 |
-| `test_dxf_elevation_review_refresh.ElevationReviewRefreshGuiTests.test_individual_edit_refreshes_selected_detail_and_global_issues` | 同上 |
-| `test_dxf_waler_loose_line_integration.LooseLineImporterTests.test_saved_manual_authority_replays_exact_single_source_only` | 只設舊欄位的人工權威無法重播；改用新欄位後，含不存在來源 handle 的人工輸入仍被接受 |
-| `test_dxf_waler_split_lifecycle.WalerSplitLifecycleTests.test_failed_replay_retains_intent_and_hides_failed_parent_until_safe_cancel` | 重開後人工 CAD 支撐修改沒有重播，原本應失敗的切割仍是 active |
-| `test_dxf_waler_block_line_suppression.BlockLineWorkflowTests.test_manual_engineering_line_does_not_move_the_original_boundary` | 人工工程線移動了原本的邊界；疑與人工輸入重播同一根因，尚未細查 |
-| `test_waler_group_projection.WalerGroupProjectionTests.test_other_rows_and_auxiliary_values_are_unchanged_by_manual_group` | 人工分組投影出現阻擋錯誤；疑與人工輸入重播同一根因，尚未細查 |
-| `test_dxf_waler_block_line_suppression.ExistingFirstFloorSourceRegressionTests.test_fourth_asset_without_waler_inserts_keeps_all_existing_results` | y29 第一層在 `SourceProtection(unresolved=True)` 下的角撐結果與一般匯入不同（與是否加入 `ES-壓樑` 無關） |
+| 測試 | 判定 | 原因摘要 |
+|---|---|---|
+| `test_dxf_elevation_review_refresh.ElevationReviewRefreshGuiTests.test_group_edit_refreshes_waler_brace_and_global_issues_and_clears_them` | 失敗 | 用已保存狀態加記憶體成果重開審查時，角撐 cache guard 不一致，成果被丟棄，畫面沒有構件 |
+| `test_dxf_elevation_review_refresh.ElevationReviewRefreshGuiTests.test_individual_edit_refreshes_selected_detail_and_global_issues` | 失敗 | 同上 |
+| `test_dxf_waler_loose_line_integration.LooseLineImporterTests.test_saved_manual_authority_replays_exact_single_source_only` | 失敗 | 只設舊欄位的人工權威無法重播；改用新欄位後，含不存在來源 handle 的人工輸入仍被接受 |
+| `test_dxf_waler_split_lifecycle.WalerSplitLifecycleTests.test_failed_replay_retains_intent_and_hides_failed_parent_until_safe_cancel` | 失敗 | 重開後人工 CAD 支撐修改沒有重播，原本應失敗的切割仍是 active |
+| `test_dxf_waler_block_line_suppression.BlockLineWorkflowTests.test_manual_engineering_line_does_not_move_the_original_boundary` | 失敗 | 人工工程線移動了原本的邊界；疑與人工輸入重播同一根因，尚未細查 |
+| `test_waler_group_projection.WalerGroupProjectionTests.test_other_rows_and_auxiliary_values_are_unchanged_by_manual_group` | 失敗 | 人工分組投影出現阻擋錯誤；疑與人工輸入重播同一根因，尚未細查 |
+| `test_dxf_waler_block_line_suppression.ExistingFirstFloorSourceRegressionTests.test_fourth_asset_without_waler_inserts_keeps_all_existing_results` | 失敗 | y29 第一層在 `SourceProtection(unresolved=True)` 下的角撐結果與一般匯入不同（與是否加入 `ES-壓樑` 無關） |
 
 ### 1.3 偶發失敗
 
-| 測試 | 原因摘要 |
-|---|---|
-| `test_dxf_recognition_progress_gui.RecognitionDialogTests.test_worker_queue_stage_elapsed_and_action_guards` | 與其他測試平行執行時偶發失敗，單獨執行通過；屬於計時相關的 GUI 測試 |
-| `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_displayable_preview_matrix` | 2026-12-14 全套平行執行時前景視窗不符而失敗，單獨執行通過；屬於視窗焦點相關的 GUI 測試 |
-| `test_support_jack_settings_gui.SupportJackSettingsGuiTests.test_changed_replaced_or_missing_row_rejects_stale_draft` | 2026-12-14 全套平行執行時找不到「資料已變更」提示而失敗，單獨執行通過；屬於計時相關的 GUI 測試 |
-| `test_member_design_preview_gui.MemberDesignPreviewTests.test_y1a_real_source_outlines_labels_hits_and_unset_values` | 2026-12-14 全套平行執行時 Y1A 辨識在等待時限內未完成而失敗，單獨執行整個模組通過；屬於計時相關的 GUI 測試 |
+| 測試 | 判定 | 原因摘要 |
+|---|---|---|
+| `test_dxf_recognition_progress_gui.RecognitionDialogTests.test_worker_queue_stage_elapsed_and_action_guards` | 偶發 | 與其他測試平行執行時偶發失敗，單獨執行通過；屬於計時相關的 GUI 測試 |
+| `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_displayable_preview_matrix` | 偶發 | 2026-12-14 全套平行執行時前景視窗不符而失敗，單獨執行通過；屬於視窗焦點相關的 GUI 測試 |
+| `test_support_jack_settings_gui.SupportJackSettingsGuiTests.test_changed_replaced_or_missing_row_rejects_stale_draft` | 偶發 | 2026-12-14 全套平行執行時找不到「資料已變更」提示而失敗，單獨執行通過；屬於計時相關的 GUI 測試 |
+| `test_member_design_preview_gui.MemberDesignPreviewTests.test_y1a_real_source_outlines_labels_hits_and_unset_values` | 偶發 | 2026-12-14 全套平行執行時 Y1A 辨識在等待時限內未完成而失敗，單獨執行整個模組通過；屬於計時相關的 GUI 測試 |
+| `test_member_design_preview_gui.MemberDesignPreviewTests.test_y1a_first_recognition_displays_candidates_and_picks_endpoints` | 偶發 | 2026-12-15 `tools.verify` 全套平行執行時失敗，單獨重跑通過；屬於計時相關的 GUI 測試。使用者 2026-12-15 決定列為偶發 |
+| `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_formal_direction_key_and_idle_preserve_original_keyboard_focus` | 偶發 | 2026-12-15 `tools.verify` 全套平行執行時失敗，單獨重跑通過；屬於視窗焦點相關的 GUI 測試。使用者 2026-12-15 決定列為偶發 |
+| `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_not_created_preview_matrix` | 偶發 | 2026-12-15 `tools.verify` 全套平行執行時失敗，單獨重跑通過；屬於視窗焦點相關的 GUI 測試。使用者 2026-12-15 決定列為偶發 |
+| `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_iconified_preview_matrix` | 偶發 | 2026-12-14 `tools.verify` 全套平行執行（中斷前）時失敗；同模組單獨執行 80 項全部通過；屬於視窗焦點相關的 GUI 測試。使用者 2026-12-15 決定列為偶發 |
+| `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_withdrawn_preview_matrix` | 偶發 | 2026-12-14 `tools.verify` 全套平行執行（中斷前）時失敗；同模組單獨執行 80 項全部通過；屬於視窗焦點相關的 GUI 測試。使用者 2026-12-15 決定列為偶發 |
 
 ### 1.4 範例清單測試
 
-| 測試 | 原因摘要 |
-|---|---|
-| `test_dxf_assets.DXFAssetTests.test_sample_dxf_sources_are_an_exact_readable_allowlist` | 已提交的 `assets/sample_dxf/第四層支撐平面圖.dxf` 不在發行素材清單；使用者 2026-12-14 決定暫列已知、之後再決定其去留。另外，本機未追蹤的 `.bak` 檔也會讓本機工作目錄失敗 |
+| 測試 | 判定 | 原因摘要 |
+|---|---|---|
+| `test_dxf_assets.DXFAssetTests.test_sample_dxf_sources_are_an_exact_readable_allowlist` | 失敗 | 已提交的 `assets/sample_dxf/第四層支撐平面圖.dxf` 不在發行素材清單；使用者 2026-12-14 決定暫列已知、之後再決定其去留。另外，本機未追蹤的 `.bak` 檔也會讓本機工作目錄失敗 |
 
 ## 2. 因資產移除而跳過的測試
 
@@ -47,7 +52,7 @@
 
 | 模組 | 跳過數 |
 |---|---:|
-| `test_dxf_waler_contact_face_recognition` | 15 |
+| `test_dxf_waler_contact_face_recognition` | 16 |
 | `test_double_support` | 9 |
 | `test_dxf_corner_brace_occluded_recognition` | 7 |
 | `test_dxf_waler_topology_recovery` | 3 |
@@ -56,7 +61,8 @@
 | `test_dxf_review_workflow` | 2 |
 | `test_dxf_bim_joist_recognition` | 1 |
 | `test_dxf_source_exclusion` | 1 |
-| 其他（多資產 fixture） | 1 |
+
+`test_dxf_waler_contact_face_recognition` 的 16 個中，15 個是 `Y29WalerOverlapRegressionTests`，1 個是需要 Y05／Y29／Y1A 三份素材的 `WalerWidthFixtureCharacterizationTests`（原本列為「其他（多資產 fixture）」，2026-12-15 以實際執行結果確認歸屬）。
 
 部分規格仍以 `Y29_test.dxf` 作為回歸 fixture，例如 `brace-axis-waler-extension` 的「Y29 重疊 Waler 端點必須維持未解析」。資產移除後，這些條款目前無法用真實圖檔驗證。是否改用其他圖檔驗證，留待後續決定。
 

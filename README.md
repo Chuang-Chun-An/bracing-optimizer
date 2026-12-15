@@ -397,6 +397,26 @@ Analyze → Spec → Plan → Implement → Verify → Review
 3. 不以刪除測試、降低 assertion 或忽略錯誤讓測試通過。
 4. 若改變長期 Architecture、Domain、Solver 或 Workflow truth，同步更新對應專責文件。
 
+### 11.1a 本地驗證入口
+
+用 `tools.verify` 跑測試，並自動比對 [`docs/KNOWN_FAILING_TESTS.md`](docs/KNOWN_FAILING_TESTS.md)。只要出現清單外的失敗、多出的跳過，或模組崩潰、逾時，就判為不通過。
+
+```powershell
+python -m tools.verify --tier focused test_dxf_input test_project_service   # 指定模組
+python -m tools.verify --tier boundary                                      # 架構邊界測試
+python -m tools.verify --tier full --clean --change <change 名稱>            # 全套，在 HEAD 乾淨匯出目錄執行
+python -m tools.verify --tier full --low-load                               # 只用 2 個 worker，不占滿電腦
+python -m tools.verify --status --change <change 名稱>                       # 查詢進度或是否中斷
+```
+
+- **結束碼**：
+  - `0`：通過；
+  - `1`：有新失敗、新跳過或模組錯誤；
+  - `2`：工具錯誤，例如參數錯誤或清單無法解析。
+- **偶發失敗**：清單上「判定」為 `偶發` 的測試，平行執行失敗後會自動單獨重跑。清單外的失敗即使重跑通過，仍算新失敗。
+- **狀態與結果**：寫在 `tmp/<change 名稱>/verify_last.json` 與 `verify_last.md`；未指定 `--change` 時寫在 `tmp/adhoc/`。
+- **`--clean`**：只測已提交的內容，不改變 git 狀態。比對用的已知失敗清單仍取自目前的工作目錄。
+
 ### 11.2 Solver 變更
 
 修改 Waler／Support 核心前先讀 [`docs/SOLVER.md`](docs/SOLVER.md) 與相關 regression tests。除非 requirement 明確要求，不自行調整 scoring、Candidate Count、Beam Width、Random Seed、搜尋階段、合法性、Jack constraint 或材料比例。
