@@ -240,27 +240,107 @@ Solver 的「比較快」不代表「比較正確」。
 
 工程限制優先於運算速度。
 
-7. Development Workflow
+## 7. 自主開發與授權
 
-非微小功能預設流程：
+目標：AI 承擔執行、除錯與驗證；使用者保留需求、工程判斷與最終決策。
 
-需求
-↓
-Analyze
-↓
-Spec
-↓
-Plan
-↓
-Implement
-↓
-Verify
-↓
-Review
+### 7.1 流程
 
-詳細規範見：
+非微小功能：需求 → Analyze → Spec → Plan → Implement → Verify → Review。
 
-docs/WORKFLOW.md
+- OpenSpec artifact 的格式與 apply、archive 規則見 `openspec/config.yaml`。
+- `docs/WORKFLOW.md` 描述軟體的 runtime 流程，不是開發流程。
+
+使用者核准 proposal 等於授權該 change 的範圍。核准後依 tasks 連續推進，不逐項等待「請繼續」。
+
+### 7.2 授權分級
+
+**Level 1：AI 自行處理，不中斷使用者**
+- 已核准 spec 範圍內的實作細節與技術選擇。
+- 一般程式錯誤、除錯、補必要的測試。
+- 修正不改變既有需求的測試失敗。
+- 符合既有架構的局部調整。
+- 在非 master 分支做本地 commit（見 7.5）。
+
+**Level 2：先請另一個模型審查（見 7.4），再決定是否需要使用者**
+- 同一問題超過修復上限（見 7.3）。
+- 有多種解法，而且影響重大。
+- 涉及多個模組或重要資料契約。
+- 修改 §6 列出的 Solver 檔案或項目、演算法或工程計算。
+- 要修改既有測試的 assertion（仍受 regression-test-baseline 規範：放寬檢查一律禁止）。
+- 對實作是否正確沒有把握，或懷疑 spec 與實作有重大落差。
+
+**Level 3：必須由使用者決定，AI 不得自行核准**
+- 需求或產品行為變更；Engineering Hard Constraint 變更。
+- 重大架構調整；超出已核准的範圍。
+- 資料格式或相容性政策變更。
+- 修改正式範例圖（golden）、範例 DXF 或圖層預設對照。
+- 新增項目到 `docs/KNOWN_FAILING_TESTS.md`，包括標為偶發。
+- 無法由既有 spec 解決的需求衝突。
+- Git 的 push、merge、rebase、reset、刪除分支；正式發布；刪除使用者資料。
+
+即使經過 Level 2 審查，也不得繞過 Level 3 或既有的工具權限與安全限制。
+
+### 7.3 自主修復上限
+
+依測試成本設定上限：
+- 局部測試失敗：同一問題以不同假設修復 3 次仍失敗，就進入 Level 2。
+- 只在全套測試出現的失敗：每輪約 40～60 分鐘，所以修復 2 次仍失敗就進入 Level 2。
+- 修正需要動到 §6 的 Solver 項目：不自行嘗試，直接進入 Level 2。
+
+Level 2 審查對同一問題最多 2 輪。仍無法解決時暫停，並以白話向使用者說明狀況與選項。
+
+### 7.4 跨模型審查
+
+- 預設 Claude Code 為主要開發者、Codex 為審查者；角色可以互換。
+- 同一個工作範圍一次只有一個模型修改。審查者只讀，不修改同一份工作中的檔案。
+- 審查需求必須寫得自足：change 名稱、要讀的 spec 與檔案、diff 範圍，並要求審查者先獨立判斷，再比較主要模型的結論。
+- 審查結果的每個發現都必須附證據（檔案與行號，或指令原始輸出）。沒有證據的結論不採用。實測曾發生 Codex 不附證據就答錯。
+- 主要模型逐條判定發現是否成立並寫下理由。兩個模型意見一致不代表正確，分歧以 spec、程式碼與測試結果裁決。
+- 審查紀錄放在 `tmp/<change>/review_N.md`，最終報告只放摘要。
+- 不得把帳號憑證、API key 或未授權的敏感資料交給其他模型。不新增付費 API 支出。
+- Codex CLI 呼叫須知：
+  - 用 `codex exec -s read-only`；
+  - 以 `-m <目前帳號可用的模型>` 明確指定模型，因為設定檔的預設模型曾經失效；
+  - 背景執行時加 `< /dev/null`，否則會卡在等待 stdin。
+
+### 7.5 Git 與 commit
+
+- 只在非 master 分支、已核准的 change 內 commit。
+- 一個 change 驗證通過後 commit 一次；封存另外 commit 一次。
+- 未完成或測試失敗的狀態不 commit。
+- 只提交本 change 的路徑，因為同一分支可能有其他 session 的未提交修改。
+
+### 7.6 回報與中斷
+
+只在以下情況主動找使用者：
+- 需要 Level 3 決策；
+- 超出授權範圍；
+- 卡住無法自行解決；
+- 完成里程碑或整個 change。
+
+一般進度、測試與除錯不逐項回報。
+
+要接續工作時，以下列資料為準，不靠對話記憶：
+- tasks.md 的勾選狀態；
+- `tmp/<change>/verify_last.json`；
+- 長時間驗證可用 `python -m tools.verify --status --change <change>` 查詢。
+
+向使用者提問時用白話，先講影響，技術細節留在文件。
+
+### 7.7 交付報告
+
+完成一個 change 時，以精簡格式回報：
+- 已完成的需求與主要修改；
+- 實際執行的測試與結果，以及尚未執行的驗證；
+- 跨模型審查結果（如有）；
+- 已知風險與限制；
+- 是否超出原始規格；
+- 需要使用者確認的事項；
+- 是否符合 Definition of Done（§9）。
+
+詳細證據寫在該 change 的 `verification.md`。
+
 8. Testing
 
 修改程式後：
@@ -272,6 +352,18 @@ docs/WORKFLOW.md
 修改 Solver 時需執行 Solver regression tests。
 
 不得以刪除測試、降低 assertion 或忽略錯誤的方式讓測試通過。
+
+使用 `python -m tools.verify` 執行並判定：
+- focused：指定模組；
+- boundary：架構邊界測試；
+- full：全套，加 `--clean` 時在 HEAD 乾淨目錄執行。
+
+結果以結束碼為準，不以口頭轉述為準：
+- 0：通過；
+- 1：有新失敗、新跳過或模組錯誤；
+- 2：工具錯誤。
+
+用法見 README §11.1a。
 
 9. Definition of Done
 
@@ -298,5 +390,5 @@ docs/WORKFLOW.md
 
 封存 OpenSpec change 時：
 找出 `tmp/` 中對應該 change 的資料夾。
-只保留報告類檔案（如 `report.md`、`findings.md`、`REPRODUCE.md`）；其餘原始快照、trace、量測輸出，列出清單與大小後請使用者確認，再刪除或壓縮移出 repository。
+只保留報告類檔案（如 `report.md`、`findings.md`、`REPRODUCE.md`，以及 `verification.md` 有引用的檔案）；其餘原始快照、trace、量測輸出，壓縮到 `C:\archive\<封存名稱>_tmp.zip`，驗證壓縮檔完整後刪除原檔。不需要逐次請使用者確認清單（使用者 2026-12-15 決定）。在 `verification.md` 註明壓縮檔位置。
 仍被進行中 change 或 `docs/` 引用的路徑，不得刪除。
