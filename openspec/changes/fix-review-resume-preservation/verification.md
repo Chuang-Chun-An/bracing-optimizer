@@ -25,7 +25,7 @@
 | focused（17 模組） | 通過：456 passed、3 skipped、0 新失敗 | `focused2.txt` |
 | boundary | 通過：27 passed | `boundary.txt` |
 | full `--clean`（`dccab18c`） | 不通過：新失敗 2。(1) `test_waler_pair_workflow…isolates_all_owners_and_importer`：本案造成，存檔就地更新檢查碼使設定視窗基準失效，已在 `2a73a198` 修正；(2) `test_verify_tool…test_real_list_is_readable`：已知失敗數寫死為 8，同步為 2。跨模型審查 `review_3.md` | `full_clean.txt` |
-| full `--clean`（`2a73a198`） | 4709 項：passed 4648、skipped 54；已知失敗 2、偶發重跑通過 4；新失敗 1：`test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_preview_click_sync_keeps_canvas_focus_and_does_not_loop`（平行執行時 `focus_get()` 為 None，單獨重跑通過；與同類別已列偶發的焦點測試同型，上一輪全套通過）。是否列為偶發待使用者決定（AGENTS §7.2 Level 3） | `full_clean2.txt` |
+| full `--clean`（`2a73a198`） | 4709 項：passed 4648、skipped 54；已知失敗 2、偶發重跑通過 4；新失敗 1：`test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_preview_click_sync_keeps_canvas_focus_and_does_not_loop`（平行執行時 `focus_get()` 為 None，單獨重跑通過；與同類別已列偶發的焦點測試同型，上一輪全套通過）。使用者 2026-12-16 決定列為偶發，已加入 KNOWN_FAILING_TESTS §1.3（`test_verify_tool` 偶發數同步為 11）。依此判定全套通過 | `full_clean2.txt` |
 
 新增測試在修正前都會失敗（以 `git stash` 或審查 1 原文證實）：
 - `test_corner_brace_body_selection_activation`：

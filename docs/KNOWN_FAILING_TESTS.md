@@ -36,6 +36,7 @@
 | `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_iconified_preview_matrix` | 偶發 | 2026-12-14 `tools.verify` 全套平行執行（中斷前）時失敗；同模組單獨執行 80 項全部通過；屬於視窗焦點相關的 GUI 測試。使用者 2026-12-15 決定列為偶發 |
 | `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_withdrawn_preview_matrix` | 偶發 | 2026-12-14 `tools.verify` 全套平行執行（中斷前）時失敗；同模組單獨執行 80 項全部通過；屬於視窗焦點相關的 GUI 測試。使用者 2026-12-15 決定列為偶發 |
 | `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_background_callbacks_respect_other_and_subsequently_changed_focus` | 偶發 | 2026-12-15 `tools.verify` 全套平行執行（speed-up-corner-brace-hot-paths，HEAD 0693d074）時失敗，單獨重跑通過，單獨執行整個測試類別 3 次也通過；測試圖檔沒有角撐；屬於視窗焦點相關的 GUI 測試。使用者 2026-12-15 決定列為偶發 |
+| `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_preview_click_sync_keeps_canvas_focus_and_does_not_loop` | 偶發 | 2026-12-16 `tools.verify` 全套平行執行（fix-review-resume-preservation，HEAD 2a73a198）時 `focus_get()` 為 None 而失敗，單獨重跑通過；同一 change 前一輪全套通過；屬於視窗焦點相關的 GUI 測試。使用者 2026-12-16 決定列為偶發 |
 
 ### 1.4 範例清單測試
 

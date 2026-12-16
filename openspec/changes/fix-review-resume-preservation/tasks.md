@@ -41,6 +41,6 @@
 - [x] 5.1 focused：本案修改與新增的測試模組，加上檢查碼、人工修改、序列化相關模組
 - [x] 5.2 boundary
 - [x] 5.3 範例圖快照與基準比較：初次辨識結果完全相同
-- [ ] 5.4 full `--clean`
+- [x] 5.4 full `--clean`（`2a73a198`；唯一新失敗經使用者 2026-12-16 決定列為偶發）
 - [x] 5.5 從 `docs/KNOWN_FAILING_TESTS.md` §1.2 移除修好的 6 個測試；C 保留並註明另案
-- [ ] 5.6 寫 `verification.md`，commit
+- [x] 5.6 寫 `verification.md`，commit
