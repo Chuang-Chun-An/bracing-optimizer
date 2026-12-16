@@ -7,6 +7,26 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-16-relax-double-waler-pair-corner-brace-blocking" -->
+### 2026-12-16｜`relax-double-waler-pair-corner-brace-blocking`
+
+- Archive：[openspec/changes/archive/2026-12-16-relax-double-waler-pair-corner-brace-blocking](../openspec/changes/archive/2026-12-16-relax-double-waler-pair-corner-brace-blocking)
+- 完成內容：未提供 proposal 摘要。
+- Capabilities：`dxf-double-waler-settings`、`dxf-review-engineering-data-presentation`
+- 驗證：全部工作完成；full --clean 通過（新偶發經使用者 2026-12-16 決定列入 KNOWN_FAILING §1.3）
+- Specs：已同步主規格（openspec archive，validate --specs --strict 85 項通過）
+<!-- codex-archive-log:entry-end key="2026-12-16-relax-double-waler-pair-corner-brace-blocking" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-16-fix-review-resume-preservation" -->
+### 2026-12-16｜`fix-review-resume-preservation`
+
+- Archive：[openspec/changes/archive/2026-12-16-fix-review-resume-preservation](../openspec/changes/archive/2026-12-16-fix-review-resume-preservation)
+- 完成內容：未提供 proposal 摘要。
+- Capabilities：`paused-dxf-review-source-relink`
+- 驗證：全部工作完成；full --clean 通過（新偶發經使用者 2026-12-16 決定列入 KNOWN_FAILING §1.3）
+- Specs：已同步主規格（openspec archive，validate --specs --strict 85 項通過）
+<!-- codex-archive-log:entry-end key="2026-12-16-fix-review-resume-preservation" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-16-recover-elevation-blocked-block-struts" -->
 ### 2026-12-16｜`recover-elevation-blocked-block-struts`
 

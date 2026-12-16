@@ -45,3 +45,7 @@ Codex（gpt-5.6-sol，read-only）2 輪，見 `review_1.md`、`review_2.md`：
 
 - 若真實圖面有「本體未解卻沒有錯誤訊息」的角撐靠近雙圍令，以前會經由配對擋住匯入，現在可以匯入（D4）。五張範例圖沒有這種情況。
 - `SourceManualOverride` 沒有限制 `corner_brace_repair` 只能搭配 role=corner_brace。異常資料會落入支撐／斜撐的較嚴格規則，不會因此放寬。
+
+## 暫存檔封存
+
+`tmp/relax-double-waler-pair-corner-brace-blocking/` 只保留報告與本紀錄引用的檔案；其餘 3370 個檔案（乾淨匯出、verify 紀錄、探針、diff）已壓縮到 `C:\archive\2026-12-16-relax-double-waler-pair-corner-brace-blocking_tmp.zip`，並已驗證可完整讀取。

@@ -62,3 +62,7 @@
 ## 已知限制
 
 - 檢查碼只在序列化時重記。若有呼叫端不經序列化就把記憶體成果交給重開，成果會被捨棄並重新辨識；這是安全側的結果。
+
+## 暫存檔封存
+
+`tmp/fix-review-resume-preservation/` 只保留報告與本紀錄引用的檔案；其餘 3356 個檔案（乾淨匯出、verify 紀錄、探針、diff）已壓縮到 `C:\archive\2026-12-16-fix-review-resume-preservation_tmp.zip`，並已驗證可完整讀取。調查資料夾 `tmp/review-resume-preservation_20261216/` 只保留 `findings.md`、`plan_draft.md`，其餘探針已壓縮到 `C:\archive\2026-12-16-review-resume-preservation_investigation_tmp.zip`。

@@ -22,7 +22,7 @@
 
 A／B 成立後，長差 >5 mm、高程不同／未定、平行／方向不合、材料問題及不需借權即可獨立成立工程線的 pending 關係 SHALL 可作目前失效／待驗證（C）保存，加入與套用不得僅因 C 拒絕。不得補零、反轉軸、改材料或刪關係來放行。對跨來源 pair、改配第三支或無法完整重驗原 assembly／兩 child subjects 的 pair，pending 若使所需獨立或衍生工程線無法成立，仍屬 B，不能利用 C 繞過安全條件。
 
-對完整原同源 auto assembly 的兩個 child subjects，若目前證據仍能確認 configured pair 與原組完全一致、兩支幾何／方向／長度資格成立、目前有效的關係證據能排除無連接側的正式或 pending 支撐／斜撐／角撐關係，則可確定只屬於有連接側的 blocking 關係 SHALL NOT 否定 pair 身分或撤回原組已證明的工程線。該 blocker MUST 使整組目前不可完成／不可共同計算，並依 Review presentation contract 對兩支顯示 error；不得將伙伴連動 error 說成無連接側自己的連接或工程線失效。若 pending 的候選確實包含無連接側、無法以 subject-level 證據排除無連接側，或原 assembly proof 已不完整，仍 MUST fail closed，不得假定為零連接。正式引用未建立、target 尚未保存、空 forbidden points 或本次未執行某辨識階段 MUST NOT 單獨作為零連接證明。
+對完整原同源 auto assembly 的兩個 child subjects，若目前證據仍能確認 configured pair 與原組完全一致、兩支幾何／方向／長度資格成立、目前有效的關係證據能排除無連接側的正式支撐／斜撐／角撐關係及 pending 支撐／斜撐關係，則可確定只屬於有連接側的 blocking 關係 SHALL NOT 否定 pair 身分或撤回原組已證明的工程線。該 blocker MUST 使整組目前不可完成／不可共同計算，並依 Review presentation contract 對兩支顯示 error；不得將伙伴連動 error 說成無連接側自己的連接或工程線失效。未解角撐關係依「未解角撐關係不參與雙圍令配對評估」處理，不參與本段判斷。若 pending 支撐／斜撐的候選確實包含無連接側、無法以 subject-level 證據排除無連接側，或原 assembly proof 已不完整，仍 MUST fail closed，不得假定為零連接。正式引用未建立、target 尚未保存、空 forbidden points 或本次未執行某辨識階段 MUST NOT 單獨作為零連接證明。
 
 設定存在 MUST NOT 等同可計算。Main 驗證及計算／新候選採用 SHALL 繼續檢查全部原共同資格：既有平行、同向、有效同高程、原始長差 `<=5.0 mm` 含等號、有效材料及關係等；兩支空材料仍依原 fallback，不一律視為失效。既有 Review 完成匯入的分區／高程、工程線、blocking 問題及確認 gate 不變；不能匯入時仍可 Pause 保存意圖，不能以單支求解代替無效共同組。
 
@@ -60,25 +60,25 @@ A／B 成立後，長差 >5 mm、高程不同／未定、平行／方向不合�
 
 #### Scenario: 原同源連接側 pending 不撤銷原組身分
 
-- **WHEN** 原 auto assembly 的 W7／W8 仍由完整兩 child subjects 與合格幾何證明為同組，W7 有 blocking 角撐關係，而 W8 沒有任何正式或 subject-level pending 關係
+- **WHEN** 原 auto assembly 的 W7／W8 仍由完整兩 child subjects 與合格幾何證明為同組，W7 有 blocking 支撐或斜撐關係，而 W8 沒有任何正式或 subject-level pending 關係
 - **THEN** 系統 SHALL 保留 W7／W8 的 pair 身分與原組已證明的 W8 工程線，整組維持不可完成／不可共同計算，且 MUST NOT 報 W8 沒有合法工程線
 
 #### Scenario: 無法排除無連接側時仍須失敗關閉
 
-- **WHEN** pending 關係的候選包含 W8、證據只能定位共同 root 而無法排除 W8，或原 assembly／subjects proof 已改變
+- **WHEN** pending 支撐／斜撐關係的候選包含 W8、證據只能定位共同 root 而無法排除 W8，或原 assembly／subjects proof 已改變
 - **THEN** 系統 MUST NOT 宣稱 W8 為已證明的零連接側，並 SHALL 依既有 B／C 安全規則阻擋
 
 ### Requirement: 完整原同源雙圍令不得因連接側問題失去身分與工程線
 
 此規則分類為 Engineering Hard Constraint 的證據邊界：原同源 pair 的身分與工程線 SHALL 由目前完整 auto assembly、兩個 child subjects、原 own face／axis、configured pair、source fingerprint、辨識政策與 operation context 證明；目前完成／計算資格 SHALL 另由連接及禁止點完整性判斷。
 
-只屬於其中一個 subject 的支撐、斜撐或角撐 blocker MUST NOT 透過共同 parent handle 被視為另一個 subject 的直接關係，也 MUST NOT 單獨撤回完整原組已證明的 paired face／axis。系統不得因此建立 forbidden point、複製關係或把有連接側的關係移到無連接側。
+只屬於其中一個 subject 的支撐或斜撐 blocker MUST NOT 透過共同 parent handle 被視為另一個 subject 的直接關係，也 MUST NOT 單獨撤回完整原組已證明的 paired face／axis。系統不得因此建立 forbidden point、複製關係或把有連接側的關係移到無連接側。
 
-關係證據 SHALL 沿用目前辨識政策的本體選擇與阻擋處置：成功單位的落選／前段停止假設只屬非阻擋調查紀錄，不得重新成為 pair pending、撤權或完成阻擋。仍未解的有效本體、未證明單位與真正跨組衝突 SHALL 保留既有阻擋；不能僅因同 root 另一支已成功就全部忽略。若已啟用的模板政策允許本體有效而未執行 Terminal／Ownership，系統 SHALL 使用目前當地關係及來源檢核，不以未執行狀態自動製造 blocker，也不把它當成有效零連接 proof。模板本體的當地連接真正失敗時，仍 SHALL 依目前可追溯 target／候選範圍處理，不複製模板建立者的關係。
+未解角撐關係依「未解角撐關係不參與雙圍令配對評估」處理，不成為本規則的 blocker。關係證據 SHALL 沿用目前辨識政策的本體選擇與阻擋處置：成功單位的落選／前段停止假設只屬非阻擋調查紀錄，不得重新成為 pair pending、撤權或完成阻擋。支撐／斜撐仍未解的有效本體、未證明單位與真正跨組衝突 SHALL 保留既有阻擋；未解角撐只保留角撐自身的錯誤與匯入阻擋，不成為雙圍令阻擋；不能僅因同 root 另一支已成功就全部忽略。若已啟用的模板政策允許本體有效而未執行 Terminal／Ownership，系統 SHALL 使用目前當地關係及來源檢核，不以未執行狀態自動製造 blocker，也不把它當成有效零連接 proof。模板本體的當地連接真正失敗時，仍 SHALL 依目前可追溯 target／候選範圍處理，不複製模板建立者的關係。
 
 #### Scenario: 連接側有錯誤而無連接側維持空關係
 
-- **WHEN** W7 的直接角撐關係為 blocking error，W8 沒有正式或 subject-level pending 關係，且原組 proof 仍完整
+- **WHEN** W7 的直接支撐或斜撐關係為 blocking error，W8 沒有正式或 subject-level pending 關係，且原組 proof 仍完整
 - **THEN** W8 的真實關係 SHALL 保持空、原組工程線 SHALL 保留，W7／W8 pair 身分 SHALL 成立
 - **AND** 兩支目前完成／共同計算資格 SHALL 因 W7 blocker 而失敗
 
@@ -105,8 +105,13 @@ A／B 成立後，長差 >5 mm、高程不同／未定、平行／方向不合�
 
 #### Scenario: 沒有正式 target 不代表無連接
 
-- **WHEN** 有效未解角撐只有共同 root 或缺少 child target，現有關係證據無法排除 W8
+- **WHEN** 有效未解支撐或斜撐只有共同 root 或缺少 child target，現有關係證據無法排除 W8
 - **THEN** 系統 SHALL 保留範圍未解及既有阻擋，MUST NOT 因 W8 的正式引用為空而宣稱 W8 是已證明的無連接側
+
+#### Scenario: 未解角撐不影響原組
+
+- **WHEN** 有效未解角撐只有共同 root、缺少 child target，或其候選包含 W8
+- **THEN** W7／W8 的 pair 身分、原組工程線與完成／共同計算資格 SHALL 不因該角撐改變；該角撐 SHALL 保留自身的未解錯誤
 
 #### Scenario: 模板端部未執行與當地連接失敗分別處理
 
@@ -318,7 +323,7 @@ Completed Project Open／Save SHALL 保留正式 rows、metadata 與歷史，不
 
 早期判側 MUST NOT 等同「另一支已證明無任何正式或 pending 關係」，亦不得授予正式衍生工程線權限。MUST NOT 僅憑側別建立 From／To、CornerBrace attachment、Candidate Point adoption、forbidden point、Project row 或 Solver input。正式連接及 grant SHALL 沿用主規格完整目前來源、原組、relationship scope、同高程及其他既有硬條件；跨來源／改配不得借用原組側別授權。
 
-正式關係評估 SHALL 使用目前有效的本體處置及完整關係證據；成功 winner 對應的非阻擋 loser 保留為調查紀錄，不復活為 blocker。真正未解 Body、unknown target、root-only 或候選可能涉入伙伴時 SHALL 保留原阻擋及 fail-closed 語意，不得因正式引用尚空或早期側別指向另一支就排除。
+正式關係評估 SHALL 使用目前有效的本體處置及完整關係證據；成功 winner 對應的非阻擋 loser 保留為調查紀錄，不復活為 blocker。支撐／斜撐的真正未解 Body、unknown target、root-only 或候選可能涉入伙伴時 SHALL 保留原阻擋及 fail-closed 語意，不得因正式引用尚空或早期側別指向另一支就排除。未解角撐關係依「未解角撐關係不參與雙圍令配對評估」處理。
 
 #### Scenario: 先有接觸側而角撐尚未完成
 - **WHEN** 原雙圍令來源及兩 child 幾何可靠，有限 Strut／Brace 證據唯一指向 W7，而角撐正式關係尚未完成
@@ -326,8 +331,8 @@ Completed Project Open／Save SHALL 保留正式 rows、metadata 與歷史，不
 - **AND** MUST NOT 因此宣稱 W8 零關係、建立正式連接或 grant，尚未成立的完成／共同計算資格不得放行
 
 #### Scenario: 伙伴可能涉入仍保留問題
-- **WHEN** 角撐的有效未解候選包含 W8，或只有共同 root／未知 target 而無法排除 W8
-- **THEN** SHALL 保留真正關係阻擋，不以 Strut／Brace 指向 W7 為由移除 W8 的必要檢核或授權
+- **WHEN** 支撐或斜撐的有效未解候選包含 W8，或只有共同 root／未知 target 而無法排除 W8
+- **THEN** SHALL 保留真正關係阻擋，不以其他 Strut／Brace 指向 W7 為由移除 W8 的必要檢核或授權
 
 #### Scenario: 成功本體的處置不製造撤權往返
 - **WHEN** 正常 Y05 的可靠本體已成立，其候選依現行政策最終為成功 winner／非阻擋 loser，且無真正相關 blocker
@@ -363,3 +368,34 @@ Completed Project Open／Save SHALL 保留正式 rows、metadata 與歷史，不
 - **WHEN** prepared result 任一必要內容在檢核後改變，或提交前 live baseline 過期、取消或發生錯誤
 - **THEN** SHALL 拒絕過期採用並保持 live 幾何、設定、關係、權限、確認、revision、owner/cache 及 Current Project，不留下半套結果
 - **AND** 重試 SHALL 使用新 operation，不能復用舊 proof
+
+### Requirement: 未解角撐關係不參與雙圍令配對評估
+
+雙圍令配對的身分、權限、原組工程線、完成與共同計算資格評估 SHALL 只計入角撐的正式連接（使用者 2026-12-16 決策：配對最重要的是兩支條件一致、一支有構件相連一支沒有，構件是否真的接到某一支不是配對的判斷依據）。
+
+尚未完成的角撐關係 MUST NOT 參與上述評估，包括：
+- 目標圍令未知；
+- 只能定位共同 root；
+- 候選包含任一支或兩支；
+- 本體未解；
+- 正式連接未通過；
+- 待確認的人工角撐修補。
+
+這些角撐 MUST NOT 撤銷配對權限、使整組不可完成或不可共同計算，也 MUST NOT 讓兩支圍令顯示直接或伙伴連動 error。該角撐 SHALL 保留自身的錯誤；匯入 SHALL 由角撐自身的錯誤訊息與待確認修補阻擋，與附近有沒有雙圍令無關，MUST NOT 再經由雙圍令配對的完成資格阻擋。
+
+角撐的正式連接 SHALL 照常參與評估，例如「已確定雙側均有正式關係」的判斷。支撐與斜撐的正式、pending 與未解關係 SHALL 維持既有規則。
+
+#### Scenario: 不知道接哪支圍令的角撐
+
+- **WHEN** 人工配對 W1／W2，附近有一支沒有正式連接、沒有修補紀錄、也沒有評估目標的角撐
+- **THEN** 配對 SHALL 不被撤銷，也不被標為不可完成；該角撐 SHALL 保留自身的未連接錯誤
+
+#### Scenario: 候選包含無連接側的角撐
+
+- **WHEN** 原同源 W7／W8 中，未解角撐的候選包含 W8
+- **THEN** W7／W8 的配對身分、原組工程線與共同計算資格 SHALL 不因該角撐改變
+
+#### Scenario: 角撐修好後成為正式連接
+
+- **WHEN** 上述角撐經修補後正式連接到 W7
+- **THEN** 該正式連接 SHALL 依既有規則參與配對評估
