@@ -28,7 +28,7 @@
 | focused（32 模組） | 通過：361 passed；目標測試由已知失敗轉為通過 | `focused2.txt` |
 | focused（審查後，6 模組含 `test_dxf_review_layout`） | 通過：165 passed | `focused3.txt` |
 | boundary | 通過：27 passed | `boundary.txt` |
-| full `--clean`（`9ab6b7ce`） | 4712 項：passed 4654、skipped 54；已知失敗 1；新失敗 2，都在 `test_dxf_recognition_progress_gui`，都是計時逾時：(1) `test_worker_queue_stage_elapsed_and_action_guards`（已列偶發，全套中單獨重跑仍逾時）；(2) `test_official_fixture_background_equals_synchronous`（單獨重跑通過）。本輪全套耗時約 3 小時，平常約 50 分鐘，機器負載異常高。之後整個模組單獨執行 2 次皆通過。兩者不涉及雙圍令程式。第 (2) 項是否列為偶發待使用者決定 | `full_clean.txt` |
+| full `--clean`（`9ab6b7ce`） | 4712 項：passed 4654、skipped 54；已知失敗 1；新失敗 2，都在 `test_dxf_recognition_progress_gui`，都是計時逾時：(1) `test_worker_queue_stage_elapsed_and_action_guards`（已列偶發，全套中單獨重跑仍逾時）；(2) `test_official_fixture_background_equals_synchronous`（單獨重跑通過）。本輪全套耗時約 3 小時，平常約 50 分鐘，機器負載異常高。之後整個模組單獨執行 2 次皆通過。兩者不涉及雙圍令程式。使用者 2026-12-16 決定將第 (2) 項列為偶發，已加入 KNOWN_FAILING_TESTS §1.3（`test_verify_tool` 偶發數同步為 12）；第 (1) 項原已列偶發。依此判定全套通過 | `full_clean.txt` |
 
 ## 跨模型審查
 

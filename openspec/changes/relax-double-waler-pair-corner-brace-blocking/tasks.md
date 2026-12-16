@@ -33,5 +33,5 @@
 - [x] 5.1 改後快照與基準比較；差異只限雙圍令與角撐的紅字或配對狀態，並逐項說明
 - [x] 5.2 focused：雙圍令、角撐、審查呈現相關模組
 - [x] 5.3 boundary
-- [ ] 5.4 full --clean
-- [ ] 5.5 撰寫 `verification.md` 並 commit
+- [x] 5.4 full --clean（`9ab6b7ce`；新失敗經使用者 2026-12-16 決定列為偶發）
+- [x] 5.5 撰寫 `verification.md` 並 commit
