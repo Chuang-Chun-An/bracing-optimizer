@@ -140,17 +140,11 @@ def _derive_double_waler_contacts(
         pending_roots.update(item.waler_source_handles for item in pending_topology.evidence)
         pending_roots.update(handles for issue in pending_topology.issues
                              for handles in issue.competing_waler_source_handles)
+    # Unresolved corner braces (pending repairs, ineffective provenance, their
+    # elevation reviews) never mark a double Waler as awaiting a connection;
+    # they keep their own error and import gate (dxf-double-waler-settings).
     pending_roots.update(tuple(message.source_handles) for message in result.messages
-                         if message.code == "ELEVATION_RELATION_REQUIRES_REVIEW")
-    effective_corners = {connection.corner_brace_id for connection in result.corner_brace_connections}
-    pending_roots.update(waler.source_handles for waler in doubles for corner in result.corner_braces
-                         if corner.repair_provenance is not None and corner.id not in effective_corners
-                         and corner.repair_provenance.target_waler_identity == waler_subject_identity(waler))
-    from .source_exclusion import canonical_source_identity
-    pending_roots.update(waler.source_handles for waler in doubles for override in result.pending_manual_overrides
-                         if override.corner_brace_repair is not None
-                         and override.corner_brace_repair.target_waler_identity in {
-                             waler_subject_identity(waler), canonical_source_identity("waler", waler.source_handles)})
+                         if message.code == "ELEVATION_RELATION_REQUIRES_REVIEW" and message.role != "corner_brace")
     if pending_roots:
         topology = replace(topology, issues=(*topology.issues, TerminalTopologyIssue(
             "error", "DOUBLE_WALER_CONTACT_REQUIRES_REVIEW", "雙圍令尚有待確認連接。", "waler", (),

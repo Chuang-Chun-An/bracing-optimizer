@@ -2,7 +2,7 @@
 
 ## 閱讀導航
 
-- **P0 現在必讀**：D1。
+- **P0 現在必讀**：D1、D4。
 - **P1 實作前閱讀**：D2、D3、風險。
 - **P2 需要時再讀**：現況說明的程式位置。
 
@@ -42,6 +42,21 @@ pending 的 trace 會讓下列項目改變：
 支撐、斜撐、待確認人工軸線與 `ELEVATION_RELATION_REQUIRES_REVIEW` 的來源不變。
 
 `ELEVATION_RELATION_REQUIRES_REVIEW` 可能由角撐訊息產生。依新規則，只有 `message.role == 'corner_brace'` 的不列入；其他 role 維持不變。D1 的 trace 收集有相同條件，role 由 `add()` 判斷。
+
+## D4 匯入阻擋只看角撐自身的錯誤
+
+現況：`DXFImportResult.can_import` 有三個阻擋來源：error 訊息、待確認人工修改，以及配對的 `completion_blocked`。後者會依未解角撐的型別化證據擋住匯入，即使沒有對應的錯誤訊息。不過這只在附近有雙圍令時才成立。
+
+實作時曾考慮另外保留一個「角撐保底阻擋」。結果發現它會讓目標測試 `test_other_rows_and_auxiliary_values_are_unchanged_by_manual_group` 出現矛盾：
+
+- 同一張圖裡有一支沒連接的角撐；
+- 沒有雙圍令時可以匯入，加了雙圍令就不能匯入。
+
+角撐能不能匯入，不應該取決於附近有沒有雙圍令，所以不採用這個保底。決定：
+
+- 角撐的匯入阻擋與其他位置的角撐相同，只看角撐自身的錯誤訊息（`can_import` 不變）。
+- `assess_pair_relationships` 把略過的未解角撐 trace 收在 `unresolved_corner_relationships`，只供調查與測試確認，不作任何判斷或阻擋。
+- 風險：若真實圖面有「本體未解卻沒有錯誤訊息」的角撐靠近雙圍令，以前會被配對擋住，現在可以匯入。以範例圖快照比較 `can_import` 確認；若有改變，列入驗證報告並向使用者說明。
 
 ## D3 測試改寫原則
 

@@ -3,7 +3,7 @@
 ## 閱讀導航
 
 - **P0 現在必讀（3 項）**：本檔「問題」「現況與目標」「In／Out Scope」。
-- **P1 實作前閱讀**：`design.md` D1–D3；`specs/dxf-double-waler-settings/spec.md` 新增的 Requirement。
+- **P1 實作前閱讀**：`design.md` D1–D4；`specs/dxf-double-waler-settings/spec.md` 新增的 Requirement。
 - **P2 需要時再讀**：兩份差異規格裡的 MODIFIED Requirement（只改提到角撐的句子與 scenario）；調查證據 `tmp/review-resume-preservation_20261216/findings.md` C 節。
 - **可以先跳過**：支撐、斜撐的雙圍令規則沒有改；Solver、角撐本身的辨識規則都不受影響。
 
@@ -16,7 +16,7 @@
 
 目前只要雙圍令附近有一支未解角撐，而且程式無法排除它可能接到「不接構件的那一支」，就會撤銷整組配對，兩支圍令都顯示紅字。
 
-使用者 2026-12-16 判定這條規則太嚴：雙圍令配對最重要的是兩支條件一致、一支有構件相連、一支沒有；構件是否真的接到某一支，不是配對的判斷依據。而且未解角撐本身已經會顯示錯誤並擋住整個匯入，不需要再把圍令配對一起撤掉。
+使用者 2026-12-16 判定這條規則太嚴：雙圍令配對最重要的是兩支條件一致、一支有構件相連、一支沒有；構件是否真的接到某一支，不是配對的判斷依據。而且未解角撐通常已經有自己的錯誤訊息，會擋住整個匯入，不需要再把圍令配對一起撤掉。角撐的匯入阻擋改為只看角撐自身的錯誤訊息與待確認修補；型別化的未解紀錄本身不再經由雙圍令配對提供額外的保底阻擋（design D4）。
 
 KNOWN_FAILING_TESTS §1.2 剩下的 `test_other_rows_and_auxiliary_values_are_unchanged_by_manual_group` 就是這個情況：人工配對的兩支圍令，因為一支不知道接哪支的角撐而被撤銷。
 
@@ -29,7 +29,7 @@ KNOWN_FAILING_TESTS §1.2 剩下的 `test_other_rows_and_auxiliary_values_are_un
 | 未解角撐只接到有連接的那支 | 配對保留，兩支都有紅字（直接、伙伴連動） | 配對保留，圍令不顯示紅字；只有角撐自己顯示錯誤 |
 | 角撐已正式接上圍令 | 算作該側有連接 | 不變 |
 | 未解支撐或斜撐 | 依現行規則保留或撤銷 | 不變 |
-| 未解角撐擋住整個匯入 | 擋 | 不變 |
+| 未解角撐的錯誤訊息或待確認修補擋住整個匯入 | 擋 | 不變；角撐的匯入阻擋與附近有沒有雙圍令無關（design D4） |
 
 ## In Scope
 
@@ -42,7 +42,7 @@ KNOWN_FAILING_TESTS §1.2 剩下的 `test_other_rows_and_auxiliary_values_are_un
 ## Out of Scope
 
 - 支撐、斜撐的雙圍令規則。
-- 角撐本身的辨識、錯誤訊息與匯入阻擋。
+- 角撐本身的辨識、錯誤訊息與匯入阻擋（錯誤訊息、待確認修補）。原本只在附近有雙圍令時才額外存在的配對保底阻擋，隨本案一起移除（design D4）。
 - Solver、DXF、範例圖、保存格式。
 
 ## Capabilities

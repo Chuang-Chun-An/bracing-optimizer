@@ -102,6 +102,11 @@ class WalerPairRelationshipAssessment:
     pair_unresolved_relationships: tuple[WalerRelationshipTrace, ...] = ()
     permission_effect: str = "unavailable"
     review_impacts: tuple[WalerMemberImpact, ...] = ()
+    # Unresolved corner-brace relationships near this pair, kept for
+    # investigation only. They never take part in pair identity, permission,
+    # completion, import or member impacts (user decision 2026-12-16): the
+    # corner brace's own validation errors gate the import, as everywhere else.
+    unresolved_corner_relationships: tuple[WalerRelationshipTrace, ...] = ()
 
     @property
     def completion_blocked(self) -> bool:
@@ -124,14 +129,18 @@ def assess_pair_relationships(
     roots = {tuple(member.source_handles) for member in members}
     root_subjects = {waler_reference_identity(handles, None) for handles in roots}
     traces: set[WalerRelationshipTrace] = set()
+    corner_blockers: set[WalerRelationshipTrace] = set()
     corners_by_id = {corner.id:corner for corner in result.corner_braces}
 
     def add(role, source, member_id, targets, pending, *, body="", units=(), reason="", complete=True, endpoint=""):
         targets = tuple(sorted(set(targets)))
         if complete and targets and not set(targets).intersection(subjects):
             return
-        traces.add(WalerRelationshipTrace(role, source, member_id, body, tuple(units),
-                                         targets, pending, reason, complete, endpoint))
+        trace = WalerRelationshipTrace(role, source, member_id, body, tuple(units),
+                                       targets, pending, reason, complete, endpoint)
+        # Formal corner connections still count as a connected side; unresolved
+        # ones belong to the corner brace alone (dxf-double-waler-settings).
+        (corner_blockers if role == "corner_brace" and pending else traces).add(trace)
 
     for member, subject in zip(members, subjects):
         for ref in facts.get(member.id, ()).references if member.id in facts else ():
@@ -262,7 +271,8 @@ def assess_pair_relationships(
         unique_impacts.setdefault(key, impact)
     preserve = identity_proven and not unresolved and any(not refs for refs in direct)
     return WalerPairRelationshipAssessment(pair, ids, subjects, "complete" if identity_proven else "unavailable",
-        direct, unresolved, "preserve" if preserve else "revoke", tuple(unique_impacts.values()))
+        direct, unresolved, "preserve" if preserve else "revoke", tuple(unique_impacts.values()),
+        tuple(sorted(corner_blockers, key=lambda trace: trace.key)))
 
 
 def format_member_impact(impact: WalerMemberImpact) -> str:

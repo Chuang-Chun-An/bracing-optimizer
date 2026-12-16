@@ -26,19 +26,42 @@ class WalerPairViewTests(unittest.TestCase):
         normal = WalerDetails(session).text(draft, row)
         self.assertIn('已辨識為雙圍令', normal)
         self.assertNotIn('共同工程資料尚未完成', normal)
+        # Unresolved corner braces never change the pair details (user decision
+        # 2026-12-16, relax-double-waler-pair-corner-brace-blocking).
         for kwargs in ({}, {'root_only':True}):
             session.world_result = relationship_failure(world, children, **kwargs)
             session._rebuild_derived_state()
             draft = session.double_support_settings_draft(); row = draft_rows(session, draft)[0][0]
             text = WalerDetails(session).text(draft, row)
-            if not kwargs:
-                self.assertIn('已辨識為雙圍令，但共同工程資料尚未完成', text)
-                self.assertIn('伙伴 ' + children[0].id, text)
-                self.assertIn('本支未發現直接連接', text)
-                self.assertNotIn('WALER_PAIR_ENGINEERING_LINE', text)
-            else:
-                self.assertIn('範圍待釐清', text)
-                self.assertNotIn('本支未發現直接連接', text)
+            self.assertIn('已辨識為雙圍令', text)
+            self.assertNotIn('共同工程資料尚未完成', text)
+            self.assertNotIn('伙伴 ' + children[0].id, text)
+            self.assertNotIn('範圍待釐清', text)
+        # Direct/partner and unknown scope are still distinguished for Struts.
+        from bracing_optimizer.application.waler_connection_facts import WalerConnectionFacts, WalerConnectionReference
+        from dxf_import.models import SourceManualOverride
+        from dxf_import.waler_pair_relationships import current_connection_facts
+        def with_pending_strut(result):
+            facts = dict(current_connection_facts(result))
+            near = children[0].id
+            facts[near] = WalerConnectionFacts(near, (*facts[near].references,
+                WalerConnectionReference('strut', 'S9', 'ToWaler', '', True)))
+            return facts
+        session.world_result = world
+        with patch('dxf_import.waler_pair_projection.current_connection_facts', with_pending_strut):
+            session._rebuild_derived_state()
+            draft = session.double_support_settings_draft(); row = draft_rows(session, draft)[0][0]
+            text = WalerDetails(session).text(draft, row)
+        self.assertIn('已辨識為雙圍令，但共同工程資料尚未完成', text)
+        self.assertIn('伙伴 ' + children[0].id, text)
+        self.assertIn('本支未發現直接連接', text)
+        self.assertNotIn('WALER_PAIR_ENGINEERING_LINE', text)
+        session.world_result = replace(world, pending_manual_overrides=(SourceManualOverride('strut', ('9Z',), 'S9'),))
+        session._rebuild_derived_state()
+        draft = session.double_support_settings_draft(); row = draft_rows(session, draft)[0][0]
+        text = WalerDetails(session).text(draft, row)
+        self.assertIn('範圍待釐清', text)
+        self.assertNotIn('本支未發現直接連接', text)
 
     def test_list_and_options_bind_only_without_engineering_rebuild_and_sort_naturally(self):
         session = mixed_session();current = session.world_result

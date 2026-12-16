@@ -298,12 +298,27 @@ class DxfReviewPhase3LayoutTests(unittest.TestCase):
     def test_pair_relationship_impacts_use_existing_list_preview_and_detail_styles(self):
         from tests import test_double_waler_state as fixtures
         from tests.test_waler_pair_relationship_errors import relationship_failure
+        from bracing_optimizer.application.waler_connection_facts import WalerConnectionFacts, WalerConnectionReference
+        from dxf_import.waler_pair_relationships import current_connection_facts
         fixture = fixtures.DoubleWalerParentLifecycleTests(); fixture.setUp()
         self.addCleanup(fixture.doCleanups)
         session = fixture.workflow; world = session.world_result
         children = tuple(sorted(fixture.children(world), key=lambda m:m.start[1]))
+        # Unresolved corner braces no longer paint the pair (user decision
+        # 2026-12-16); a pending Strut on one child drives direct + partner.
         session.world_result = relationship_failure(world, children)
         session._rebuild_derived_state()
+        self.assertFalse(any(i.member_id in {m.id for m in children} and i.highest_severity == 'error'
+                             for i in session.review_items))
+        def with_pending_strut(result):
+            facts = dict(current_connection_facts(result))
+            near = children[0].id
+            facts[near] = WalerConnectionFacts(near, (*facts[near].references,
+                WalerConnectionReference('strut', 'S9', 'ToWaler', '', True)))
+            return facts
+        session.world_result = world
+        with patch('dxf_import.waler_pair_projection.current_connection_facts', with_pending_strut):
+            session._rebuild_derived_state()
         items = {i.member_id:i for i in session.review_items}
         dialog = DXFImportDialog.__new__(DXFImportDialog)
         dialog.review_items = session.review_items
