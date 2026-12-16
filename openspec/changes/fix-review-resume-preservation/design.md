@@ -28,29 +28,38 @@
 
 ## Decisions
 
-### D1：檢查碼改用「存檔正規化內容」計算，並在提交後重新記錄
+### D1：暫停端以「重開端會讀到的存檔內容」重新記錄檢查碼
 
-- 抽出一個小函式，產生「會寫入存檔的不依賴高程來源清單」，內容沿用 `serialize_review_state` 目前的規則：`saved | formal | protected − aliases`。`serialize_review_state` 改呼叫此函式，輸出不變。
-- 檢查碼中的不依賴高程來源元件：
-  - 暫停端：用上述函式算出的集合。
-  - 重開端驗證暫存成果時：用存檔讀回的 `_saved_elevation_independent_subjects`。存檔就是上述集合，所以兩端相同。
-  - 由於 aliases 與 protected 的計算需要目前成果，重開端驗證時直接比較存檔值即可，不在驗證前重算 protection。
-- 高程元件：一律使用 `MemberElevations.to_data()` 的正規化結果。暫停端使用提交後（已整理）的 `member_elevations`；重開端使用存檔讀回的值。
-- 記錄時機：暫存階段仍照舊計算（保留 `test_current_context_policy_guard_can_reuse_the_same_result` 的既有語意），並在辨識或重新驗證提交、`_rebuild_derived_state` 完成後，以提交後的狀態重新記錄到 `world_result`。只在 `world_result` 原本已有檢查碼時才重記，不替沒有檢查碼的成果補上。
+- 分析：重開端驗證暫存成果時，檢查碼的內容幾乎都來自存檔：
+  - 高程：存檔 `center_elevations` 正規化後的值；
+  - 不依賴高程來源清單：存檔的 `elevation_independent_subjects`；
+  - 存檔的 `manual_overrides` 與 `excluded_sources` 原始 row。
+
+  暫停端卻用記憶體中尚未整理、或尚未加上存檔補充內容的值，所以兩端不對稱。
+- 決策：`serialize_review_state` 產生存檔內容之後，若 `world_result` 已帶檢查碼，就用「剛產生的存檔內容」重新計算並記錄檢查碼。計算方式與重開端完全相同：同一個函式，傳入存檔內容視圖。
+  - 重開端驗證（`_valid_initial_world_result`）的計算方式不變。
+  - 暫存階段的計算方式也不變，保留 `test_current_context_policy_guard_can_reuse_the_same_result` 的語意。
+- 為什麼在序列化時重記：暫停一定經過序列化（`dialog._pause` → `_build_review_state`），而且序列化時的狀態就是重開端會讀到的狀態。不必找出所有提交路徑，也不會漏掉高程修改等後續變更。`serialize_review_state` 本來就會更新 `review_confirmations`，在這裡更新私有快取碼符合現有慣例。
+- 以原地更新私有 compare=False 欄位記錄，不換掉 `world_result` 物件（序列化不得改變 live 物件身分）。
+- 設計設定組成項目由 `asdict(design.settings)` 改為 `design.to_data()`，納入 v1 `assignments`（審查 1 發現 2：原本只改指派時摘要不變）。除此之外，不新增或移除檢查碼的組成項目。暫停後存檔內容任何一項改變，重開端算出的值都會不同，暫存成果仍會被捨棄。
 - 替代方案：
-  - 不比對這兩個元件：會放寬保護，不採用。
-  - 存檔時把檢查碼寫進存檔：改變存檔格式，不採用。
+  - 移除不一致的組成項目：會放寬保護，不採用。
+  - 把檢查碼寫進存檔：改變存檔格式，不採用。
 - 驗收：
-  - 辨識後立即序列化並重開，成果被沿用（3B 兩個 GUI 測試）。
-  - 修改高程、排除來源、人工修改或設計設定後，舊成果被捨棄（新增反向測試）。
-  - `test_old_policy_guard_is_rejected...` 與既有檢查碼測試全部通過。
+  - 辨識後序列化、重開，暫存成果被沿用（3B 兩個 GUI 測試）。
+  - 序列化後再修改存檔中的高程、人工修改或排除來源，暫存成果被捨棄（新增反向測試）。
+  - 沿用的成果與同一存檔重新辨識的結果相同（新增等價測試）。
+  - 既有檢查碼測試全部通過。
 
 ### D2：人工工程線重播前，存檔來源代碼必須全部存在
 
-- 在 `resolve_source_repair_occupancy` 或重播入口檢查：目標代碼集合必須是目前來源事實的子集合。來源事實包括目前的 `source_geometry`，以及正式構件與來源清冊中完全相同來源的 handles。
-- 有代碼不存在時視為衝突（reject）。重播因此列為 needs_review，不建立構件。
-- 互動式修補（使用者在審查中直接指定）走同一個 occupancy，也會擋下不存在的代碼。這和既有「exact source」規則一致。
-- 驗收：新欄位加上 `FFFF` 時不建立圍令，並列為 needs_review；只用存在的 handle 時照常重播。
+- 在 `replay_manual_overrides` 重播存檔的採用決策（`source_engineering_line_adopted is True`）時檢查：存檔的來源代碼必須全部出現在目前的來源事實中，否則列為 needs_review，不建立構件。沒有任何來源事實時同樣列為 needs_review（fail-closed，審查 1 發現 3）。來源事實包括：
+  - `source_geometry`；
+  - `entity_debug` 的圖元代碼；
+  - 正式構件的 handles；
+  - 來源清冊的 handles。
+- 不放在共用的 `resolve_source_repair_occupancy`。該函式的既有契約與測試（`test_zero_owner_creates_without_geometry_catalogue_or_elevation`、`test_catalogue_and_geometry_are_supporting_not_occupancy`）明定佔用判斷不依賴圖面幾何或清冊。互動式修補的來源一定取自目前辨識結果，不會含不存在的代碼。
+- 驗收：存檔 row 的來源多一個 `FFFF` 時不建立圍令，並列為 needs_review；只用存在的 handle 時照常重播。驗收由 D4 修改後的 loose-line 測試涵蓋。
 
 ### D3：CAD 人工端點取法
 
@@ -73,9 +82,8 @@
 
 ## Risks / Trade-offs
 
-- D1 重記檢查碼：若某條提交路徑的 `world_result` 其實不是在提交後狀態下的辨識結果，重記會讓不該沿用的成果被沿用。
-  - 緩解：只在辨識或重新驗證提交路徑重記。
-  - 驗證：新增測試，比較「沿用暫存成果」與「同一存檔重新辨識」的正式構件、連接與問題清單，兩者必須相同（Y1A、Y05 第三層）。
+- D1 重記檢查碼：若記憶體中的 `world_result` 與「依存檔內容重新辨識」的結果不同（例如存檔遺漏某項影響辨識的設定），重記會讓這份成果在重開時被沿用。
+  - 驗證：新增等價測試，比較「沿用暫存成果」與「同一存檔重新辨識」的正式構件、連接與問題清單，兩者必須相同。
 - D2 可能讓原本靠「多餘代碼」也能通過的舊存檔重開時變成待確認。這是規格要求的行為；全套測試與範例圖快照可以確認沒有正式範例受影響。
 - D3 若有路徑在 `cad_manual` 時沒有設定選取點，會退回構件端點，與 d460ce38 之前相同。
 

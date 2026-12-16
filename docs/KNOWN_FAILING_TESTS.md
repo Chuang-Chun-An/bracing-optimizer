@@ -14,17 +14,13 @@
 - `test_dxf_input.DXFInputRecognitionTests.test_corner_brace_pair_uses_original_axis_member_intersections`：由 `fix-corner-brace-pair-insert-source-models` 案（`fb660427`）解決。
 - `test_dxf_bim_block_recognition` 的 `test_recognized_brace_with_one_waler_keeps_axis_but_no_partial_connection`、`test_waler_context_does_not_choose_or_extend_brace_geometry`，以及 `test_dxf_input.DXFInputRecognitionTests.test_numerically_equal_waler_relations_block_connection`：由 `preserve-waler-connection-ambiguity-messages` 案（`e7430455`）解決。
 
-### 1.2 重開審查時人工修改與暫存成果的保存（後續新案，2026-12-14 使用者決定另開）
+### 1.2 雙圍令人工分組遇到未知目標角撐（後續新案，2026-12-16 使用者決定另開）
+
+其餘重開審查項目已由 `fix-review-resume-preservation` 修正並移出本表。
 
 | 測試 | 判定 | 原因摘要 |
 |---|---|---|
-| `test_dxf_elevation_review_refresh.ElevationReviewRefreshGuiTests.test_group_edit_refreshes_waler_brace_and_global_issues_and_clears_them` | 失敗 | 用已保存狀態加記憶體成果重開審查時，角撐 cache guard 不一致，成果被丟棄，畫面沒有構件 |
-| `test_dxf_elevation_review_refresh.ElevationReviewRefreshGuiTests.test_individual_edit_refreshes_selected_detail_and_global_issues` | 失敗 | 同上 |
-| `test_dxf_waler_loose_line_integration.LooseLineImporterTests.test_saved_manual_authority_replays_exact_single_source_only` | 失敗 | 只設舊欄位的人工權威無法重播；改用新欄位後，含不存在來源 handle 的人工輸入仍被接受 |
-| `test_dxf_waler_split_lifecycle.WalerSplitLifecycleTests.test_failed_replay_retains_intent_and_hides_failed_parent_until_safe_cancel` | 失敗 | 重開後人工 CAD 支撐修改沒有重播，原本應失敗的切割仍是 active |
-| `test_dxf_waler_block_line_suppression.BlockLineWorkflowTests.test_manual_engineering_line_does_not_move_the_original_boundary` | 失敗 | 人工工程線移動了原本的邊界；疑與人工輸入重播同一根因，尚未細查 |
-| `test_waler_group_projection.WalerGroupProjectionTests.test_other_rows_and_auxiliary_values_are_unchanged_by_manual_group` | 失敗 | 人工分組投影出現阻擋錯誤；疑與人工輸入重播同一根因，尚未細查 |
-| `test_dxf_waler_block_line_suppression.ExistingFirstFloorSourceRegressionTests.test_fourth_asset_without_waler_inserts_keeps_all_existing_results` | 失敗 | y29 第一層在 `SourceProtection(unresolved=True)` 下的角撐結果與一般匯入不同（與是否加入 `ES-壓樑` 無關） |
+| `test_waler_group_projection.WalerGroupProjectionTests.test_other_rows_and_auxiliary_values_are_unchanged_by_manual_group` | 失敗 | 人工分組投影出現阻擋錯誤；不知道接哪支圍令的角撐被視為影響所有配對而撤銷人工配對（`dxf-double-waler-settings` 現行規則）；使用者判定規則太嚴，另案修改 |
 
 ### 1.3 偶發失敗
 

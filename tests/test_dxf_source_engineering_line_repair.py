@@ -702,6 +702,12 @@ class SourceEngineeringLineWorkflowTests(unittest.TestCase):
         self.assertEqual(common.messages, established.messages)
 
 
+def with_current_source(current: DXFImportResult, role: str, handle: str = "A") -> DXFImportResult:
+    """Current drawing facts: saved exact-source replay must prove the source still exists."""
+    geometry = SourceGeometry(role, handle, ((0.0, 0.0), (1000.0, 0.0)), False, "L", "LINE")
+    return replace(current, source_geometry=(*current.source_geometry, geometry))
+
+
 class SourceEngineeringLinePersistenceTests(unittest.TestCase):
     def rebuild(self, current, role, handles=("A",), *, start=(0.0, 0.0), end=(1000.0, 0.0)):
         target = build_source_engineering_line_target(
@@ -767,10 +773,11 @@ class SourceEngineeringLinePersistenceTests(unittest.TestCase):
                 self.assertEqual(hydrated[0].world_start, (0.0, 0.0))
                 self.assertEqual(hydrated[0].world_end, (1000.0, 0.0))
 
-                replay_base = (
+                replay_base = with_current_source(
                     self.connected_brace_base()
                     if role == "brace" and formal_connection
-                    else result()
+                    else result(),
+                    role,
                 )
                 replayed, report = replay_manual_overrides(replay_base, hydrated)
                 replayed_member = next(
@@ -786,13 +793,31 @@ class SourceEngineeringLinePersistenceTests(unittest.TestCase):
                 self.assertEqual(len(report.preserved), 1)
                 self.assertEqual(report.needs_review, ())
 
+    def test_saved_source_replays_only_when_every_handle_exists_in_current_drawing(self):
+        rebuilt, _member = self.rebuild(result(), "strut")
+        override = capture_manual_overrides(rebuilt)[0]
+        cases = {
+            "no drawing facts": result(),
+            "extra handle absent": with_current_source(result(), "strut"),
+        }
+        for label, current in cases.items():
+            saved = (override if label == "no drawing facts"
+                     else replace(override, source_handles=("A", "FFFF")))
+            with self.subTest(label=label):
+                replayed, report = replay_manual_overrides(current, (saved,))
+                self.assertEqual(replayed.struts, ())
+                self.assertEqual(len(report.needs_review), 1)
+        replayed, report = replay_manual_overrides(with_current_source(result(), "strut"), (override,))
+        self.assertEqual(len(replayed.struts), 1)
+        self.assertEqual(report.needs_review, ())
+
     def test_replay_ignores_saved_display_id_and_rebuilds_current_relations(self):
         rebuilt, _member = self.rebuild(result(), "strut")
         override = replace(
             capture_manual_overrides(rebuilt)[0],
             display_id="S99",
         )
-        replay_base = result(struts=(strut("S1", handles=("OTHER",)),))
+        replay_base = with_current_source(result(struts=(strut("S1", handles=("OTHER",)),)), "strut")
 
         replayed, report = replay_manual_overrides(replay_base, (override,))
 
@@ -842,7 +867,7 @@ class SourceEngineeringLinePersistenceTests(unittest.TestCase):
         self.assertEqual(len(disabled.disabled), 1)
 
         restored, report = replay_manual_overrides(
-            result(),
+            with_current_source(result(), "brace"),
             (hydrated.manual_override,),
         )
         self.assertEqual(len(restored.braces), 1)

@@ -599,6 +599,12 @@ def _contact_input_is_manual(member: Any, review: Any) -> bool:
     return displacement is not None and abs(displacement) > 1e-9
 
 
+# Identity of the CAD manual line candidate written by set_cad_engineering_line
+# (candidate_points) and the Waler repair path (waler_engineering_line_repair).
+CAD_MANUAL_LINE_ID = "cad_manual_line"
+CAD_MANUAL_LINE_SOURCE = "cad_temp"
+
+
 def capture_member_manual_override(
     result: DXFImportResult,
     member: Any,
@@ -672,9 +678,13 @@ def capture_member_manual_override(
         candidate_points.get(getattr(member, "selected_start_point_id", "")),
         candidate_points.get(getattr(member, "selected_end_point_id", "")),
     )
-    if geometry_source == "cad_manual" and selected_line is not None:
+    # Only a candidate line that is itself the CAD manual line carries the
+    # user's endpoints; the Review apply path selects CAD candidate points and
+    # leaves the previous (automatic) line candidate selected.
+    if (geometry_source == "cad_manual" and selected_line is not None
+            and (selected_line.id == CAD_MANUAL_LINE_ID or selected_line.source == CAD_MANUAL_LINE_SOURCE)):
         world_start, world_end = selected_line.world_start, selected_line.world_end
-    elif geometry_source == "manual_candidate_points" and all(selected_points):
+    elif geometry_source in {"cad_manual", "manual_candidate_points"} and all(selected_points):
         world_start, world_end = selected_points
     elif geometry_source:
         world_start, world_end = member.world_start or member.start, member.world_end or member.end
@@ -1055,6 +1065,23 @@ def _unique_member_for_override(
     return matches[0] if len(matches) == 1 else None
 
 
+def _saved_source_handles_present(result: DXFImportResult, source_handles: Sequence[str]) -> bool:
+    """A saved exact source replays only when every handle exists in the current drawing.
+
+    Existence must be proved by current drawing facts; a result without them
+    cannot prove it, so the saved decision stays for review.
+    """
+
+    present = {str(item.source_handle).strip().upper() for item in result.source_geometry}
+    present.update(str(item.handle).strip().upper() for item in result.entity_debug)
+    for collection in ("walers", "struts", "braces", "columns", "beams", "corner_braces"):
+        for member in getattr(result, collection, ()):
+            present.update(normalize_source_handles(getattr(member, "source_handles", ())))
+    for _role, member in result.source_member_catalogue:
+        present.update(normalize_source_handles(getattr(member, "source_handles", ())))
+    return set(normalize_source_handles(source_handles)) <= present
+
+
 def replay_manual_overrides(
     result: DXFImportResult,
     overrides: Sequence[SourceManualOverride],
@@ -1189,7 +1216,8 @@ def replay_manual_overrides(
             override.source_engineering_line_adopted is True
             and bool(str(current.source_fingerprint).strip())
         ):
-            if override.world_start is None or override.world_end is None:
+            if (override.world_start is None or override.world_end is None
+                    or not _saved_source_handles_present(current, override.source_handles)):
                 needs_review.append(label)
                 return
             try:

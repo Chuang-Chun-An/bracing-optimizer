@@ -37,12 +37,16 @@ KNOWN_FAILING_TESTS §1.2 列出的重開審查失敗中，有三個是程式錯
 - 人工工程線重播前，確認存檔來源的每個代碼都存在於目前圖面。
 - 擷取 CAD 人工工程線時，存使用者指定的端點。
 - 修改 `test_dxf_waler_loose_line_integration.test_saved_manual_authority_replays_exact_single_source_only` 的輸入建構方式：改經存檔讀取程式（`source_exclusion` 的 row 解析）產生人工修改，不再直接建構只有舊欄位的物件。原因是舊欄位只存在於舊存檔，讀檔時已依 `paused-dxf-review-source-relink`「Canonical row必須嚴格驗證並正規化legacy Waler」轉成新欄位；目前程式中沒有任何路徑會產生「只有舊欄位」的物件。所有 assertion 維持不變。
+- 修改 `test_dxf_waler_block_line_suppression.ExistingFirstFloorSourceRegressionTests.test_fourth_asset_without_waler_inserts_keeps_all_existing_results` 的檢查（使用者 2026-12-16 同意）：
+  - 原本要求「來源保護無法確認」時，結果與一般辨識完全相同；
+  - 改為「角撐以外完全相同，角撐全部以具名的來源權限不完整呈現」。
+  - 依據 `dxf-corner-brace-normalization-scope-proof`「Authority 未證明的影響範圍」（使用者 2026-12-11 決策）。真實存檔不會觸發這個狀態（findings.md E 補充）。
 - 從 KNOWN_FAILING_TESTS §1.2 移除修好的測試。
 
 ## Out of Scope
 
 - findings.md C：雙圍令配對遇到「不知道接哪支圍令的角撐」時被撤銷。使用者 2026-12-16 判定這條規則太嚴，但要修改 `dxf-double-waler-settings` 的既有規則，另開新案。
-- findings.md E：「來源保護無法確認」時 y29 角撐全部消失，兩份規格互相衝突，待決策。
+- findings.md E 的程式行為：維持 12-11 決策，不改程式，只改上述測試。
 - 不改 Solver、DXF、範例圖、保存格式欄位；檢查碼本來就不寫入存檔。
 
 ## Capabilities

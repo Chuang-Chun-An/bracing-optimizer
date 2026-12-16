@@ -427,6 +427,77 @@ class BodySelectionWorkflowCompatibilityTests(unittest.TestCase):
         self.assertEqual(resumed._corner_brace_cache_guard(resumed.world_result),
                          resumed.world_result._corner_brace_review_guard)
 
+    def test_paused_result_is_reused_by_resume_of_the_same_saved_state(self):
+        session, _roots = _workflow()
+        session.recognize(ROLES)
+        state = json.loads(json.dumps(session.serialize_review_state()))
+        cached = session.world_result
+        resumed = DXFReviewWorkflow(
+            session.importer, session.file_path, initial_state=deepcopy(state),
+            initial_world_result=cached, resume_review=True,
+        )
+        self.assertIs(resumed.world_result, cached)
+        # The reused result equals a fresh recognition of the same saved state.
+        fresh = DXFReviewWorkflow(
+            session.importer, session.file_path, initial_state=deepcopy(state), resume_review=True,
+        )
+        fresh.recognize(ROLES)
+        for name in ("walers", "struts", "corner_braces", "corner_brace_connections",
+                     "corner_brace_body_evidence", "messages", "source_elevation_bindings"):
+            self.assertEqual(getattr(cached, name), getattr(fresh.world_result, name), name)
+
+    def test_paused_result_is_dropped_when_saved_context_changes(self):
+        session, _roots = _workflow()
+        session.recognize(ROLES)
+        state = json.loads(json.dumps(session.serialize_review_state()))
+        cached = session.world_result
+        mutations = {
+            "elevation": lambda st: st["center_elevations"]["group_values_mm"].__setitem__("brace", 100),
+            "independent": lambda st: st["elevation_independent_subjects"]["subjects"].append("strut:99"),
+            "manual": lambda st: st["manual_overrides"].append({
+                "role": "strut", "source_handles": ["44"],
+                "has_material_spec": True, "material_spec": "H300",
+            }),
+        }
+        for label, mutate in mutations.items():
+            with self.subTest(label=label):
+                changed = deepcopy(state)
+                mutate(changed)
+                resumed = DXFReviewWorkflow(
+                    session.importer, session.file_path, initial_state=changed,
+                    initial_world_result=cached, resume_review=True,
+                )
+                self.assertIsNone(resumed.world_result)
+
+    def test_paused_result_is_dropped_when_only_design_assignments_change(self):
+        base, _roots = _workflow()
+        options = dict(support_design_enabled=True, support_design_version=1)
+        first = DXFReviewWorkflow(base.importer, base.file_path, **options)
+        first.recognize(ROLES)
+        zoned = json.loads(json.dumps(first.serialize_review_state()))
+        zoned["support_design_settings"]["zones"] = [{"id": "Z1", "name": "Z1", "form_id": None}]
+        session = DXFReviewWorkflow(base.importer, base.file_path, initial_state=zoned,
+                                    resume_review=True, **options)
+        session.recognize(ROLES)
+        state = json.loads(json.dumps(session.serialize_review_state()))
+        cached = session.world_result
+
+        def resume(saved):
+            return DXFReviewWorkflow(base.importer, base.file_path, initial_state=saved,
+                                     initial_world_result=cached, resume_review=True, **options)
+
+        self.assertIs(resume(deepcopy(state)).world_result, cached)
+        changed = deepcopy(state)
+        changed["support_design_settings"]["assignments"] = {"strut:44": "Z1"}
+        self.assertIsNone(resume(changed).world_result)
+
+    def test_serialization_keeps_the_live_result_object(self):
+        session, _roots = _workflow()
+        session.recognize(ROLES)
+        live = session.world_result
+        session.serialize_review_state()
+        self.assertIs(session.world_result, live)
+
     def test_disk_style_resume_rebuilds_runtime_facts_without_serializing_disposition(self):
         session, _roots = _workflow()
         session.recognize(ROLES)

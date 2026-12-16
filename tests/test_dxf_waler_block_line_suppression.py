@@ -562,7 +562,38 @@ class ExistingFirstFloorSourceRegressionTests(unittest.TestCase):
         ordinary = importer.convert(layer_roles=roles)
         protected = importer.convert(layer_roles=roles, source_protection=SourceProtection(unresolved=True))
         self.assertEqual(suppressed(ordinary), {})
-        self.assertEqual(ordinary, protected)
+        self.assertEqual(suppressed(protected), {})
+        # Unresolved protection never suppresses a LINE and leaves every
+        # non-CornerBrace result unchanged.  CornerBrace authority is
+        # incomplete for the whole Review when saved references cannot be
+        # resolved (dxf-corner-brace-normalization-scope-proof, 2026-12-11).
+        corner_derived = ("from_brace_to_waler_start_len", "from_brace_to_waler_end_len",
+                          "to_brace_to_waler_start_len", "to_brace_to_waler_end_len")
+
+        def without_corner_braces(result):
+            return replace(
+                result,
+                struts=tuple(replace(strut, **{name: 0.0 for name in corner_derived})
+                             for strut in result.struts),
+                entity_debug=tuple(item for item in result.entity_debug if item.role != "corner_brace"),
+                messages=tuple(item for item in result.messages if item.role != "corner_brace"),
+                source_member_catalogue=tuple(item for item in result.source_member_catalogue
+                                              if item[0] != "corner_brace"),
+                corner_braces=(), corner_brace_connections=(), corner_brace_body_evidence=(),
+                corner_brace_relationship_assessments=(),
+            )
+
+        self.assertTrue(ordinary.corner_braces)
+        self.assertEqual(without_corner_braces(ordinary), without_corner_braces(protected))
+        self.assertEqual((protected.corner_braces, protected.corner_brace_connections), ((), ()))
+        unresolved_codes = {"CORNER_BRACE_SOURCE_AUTHORITY_UNRESOLVED", "CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED"}
+        added = [message for message in protected.messages if message not in ordinary.messages]
+        self.assertTrue(added)
+        self.assertTrue(all(message.role == "corner_brace" and message.code in unresolved_codes
+                            for message in added))
+        named = {handle for message in added for handle in message.source_handles}
+        self.assertTrue({handle for corner in ordinary.corner_braces
+                         for handle in corner.source_handles} <= named)
 
 
 if __name__ == "__main__":

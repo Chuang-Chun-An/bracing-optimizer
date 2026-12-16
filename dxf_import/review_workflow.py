@@ -689,34 +689,53 @@ class DXFReviewWorkflow:
                 return None
         return result
 
-    def _corner_brace_cache_guard(self, result: DXFImportResult, *, _state=None) -> tuple:
+    def _corner_brace_cache_guard(self, result: DXFImportResult, *, _state=None, _saved_view=None) -> tuple:
         """Small immutable context digest, never a physical identity or proof.
 
         A matching token only permits reuse after the existing fingerprint,
         usages, exclusions and engineering-policy checks have also passed.
         It contains neither raw evidence nor a reusable owner mapping.
+
+        ``_saved_view`` computes the token exactly as a Resume of that saved
+        state reads its own context, so Pause and Resume stay symmetric.
         """
         import hashlib
         import json
         from .corner_brace_diagnostics import _CORNER_BRACE_DIAGNOSTIC_POLICY
         from .corner_brace_activation import _CORNER_BRACE_RECOGNITION_POLICY
-        state = (_state if _state is not None else getattr(self, 'member_elevations', None))
-        elevations = (state.to_data() if state is not None
-                      else MemberElevations(self.initial_state.get('center_elevations'),
-                          source_matches=self.initial_state_matches_source).to_data())
+        if _saved_view is not None:
+            from .design_zones import review_design_from_data
+            elevations = MemberElevations(_saved_view.get('center_elevations'), source_matches=True).to_data()
+            confirmations = review_confirmations_from_state(_saved_view)
+            design = (review_design_from_data(_saved_view['support_design_settings'])
+                      if 'support_design_settings' in _saved_view else self.support_design_state)
+            pending_exclusions = frozenset()
+            independent = (validate_independent_subjects(_saved_view['elevation_independent_subjects'])
+                           if 'elevation_independent_subjects' in _saved_view else frozenset())
+            initial = _saved_view
+        else:
+            state = (_state if _state is not None else getattr(self, 'member_elevations', None))
+            elevations = (state.to_data() if state is not None
+                          else MemberElevations(self.initial_state.get('center_elevations'),
+                              source_matches=self.initial_state_matches_source).to_data())
+            confirmations = self.review_confirmations
+            design = self.support_design_state
+            pending_exclusions = getattr(self, '_pending_source_exclusion_draft',
+                                         PendingSourceExclusionDraft(0, '', 0)).identities
+            independent = self._saved_elevation_independent_subjects
+            initial = self.initial_state
         pending = tuple(result.pending_manual_overrides)
         manual = capture_manual_overrides(result)
-        design = self.support_design_state
         payload = (_CORNER_BRACE_RECOGNITION_POLICY, _CORNER_BRACE_DIAGNOSTIC_POLICY, str(self.importer.source_fingerprint).strip().upper(),
             asdict(self.importer.tolerances), tuple(sorted(result.layer_classification.items())),
             tuple(asdict(s) for s in result.excluded_sources), elevations,
             tuple(asdict(o) for o in manual), tuple(asdict(o) for o in pending),
-            tuple(sorted(self.review_confirmations.items())),
-            asdict(design.settings) if design is not None else None,
-            tuple(sorted(getattr(self, '_pending_source_exclusion_draft', PendingSourceExclusionDraft(0, '', 0)).identities)),
-            tuple(sorted(self._saved_elevation_independent_subjects)),
-            tuple(self.initial_state.get('manual_overrides', ())),
-            tuple(self.initial_state.get('excluded_sources', ())),
+            tuple(sorted(confirmations.items())),
+            design.to_data() if design is not None else None,
+            tuple(sorted(pending_exclusions)),
+            tuple(sorted(independent)),
+            tuple(initial.get('manual_overrides', ())),
+            tuple(initial.get('excluded_sources', ())),
             result.source_elevation_bindings)
         digest = hashlib.sha256(json.dumps(payload, ensure_ascii=True, sort_keys=True,
             separators=(',', ':'), allow_nan=False).encode('utf8')).hexdigest()
@@ -3846,4 +3865,11 @@ class DXFReviewWorkflow:
             state["support_design_settings"] = design_state.to_data()
         else:
             state.pop("support_design_settings", None)
+        if self.world_result is not None and self.world_result._corner_brace_review_guard:
+            # Pause hands this result to Resume, which validates it against
+            # this saved state; record the token from the same saved view.
+            # The token is a private compare=False cache field: refresh it in
+            # place so serialization never replaces the live result object.
+            object.__setattr__(self.world_result, '_corner_brace_review_guard',
+                               self._corner_brace_cache_guard(self.world_result, _saved_view=state))
         return state
