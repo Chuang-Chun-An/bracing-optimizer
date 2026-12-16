@@ -7,6 +7,16 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-16-recover-elevation-blocked-block-struts" -->
+### 2026-12-16｜`recover-elevation-blocked-block-struts`
+
+- Archive：[openspec/changes/archive/2026-12-16-recover-elevation-blocked-block-struts](../openspec/changes/archive/2026-12-16-recover-elevation-blocked-block-struts)
+- 完成內容：未提供 proposal 摘要。
+- Capabilities：`member-elevation-connections`
+- 驗證：4/4 artifacts 完成；tasks 全部完成；全套 clean 驗證通過（eb2bdebc）
+- Specs：member-elevation-connections 已同步 3 條 MODIFIED requirements，validate --strict 通過
+<!-- codex-archive-log:entry-end key="2026-12-16-recover-elevation-blocked-block-struts" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-15-explain-missing-elevation-blocking" -->
 ### 2026-12-15｜`explain-missing-elevation-blocking`
 

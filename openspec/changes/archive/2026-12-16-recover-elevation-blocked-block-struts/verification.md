@@ -80,4 +80,5 @@
 
 ## 暫存檔
 
-- `tmp/recover-elevation-blocked-block-struts/`：探針、快照（`baseline/`、`after/`、`after2/`）、`head_src/`、`clean_eb2bdebc/`、審查原文。封存時依 AGENTS §10 整理。
+- `tmp/recover-elevation-blocked-block-struts/`：封存時（2026-12-16）依 AGENTS §10 整理，只保留 `review_1.md`、`review_2.md`、`snap_init.py`、`probe_fallback.py`、`verify_last.md`。其餘探針、快照（`baseline/`、`after/`、`after2/`）、`head_src/`、審查原文與驗證輸出共 1102 個檔案，壓縮於 `C:\archive\2026-12-16-recover-elevation-blocked-block-struts_tmp.zip`（已逐檔讀取驗證）。
+- `tmp/elevation_recovery_20261215/`：proposal 引用的現況證據，完整保留。
