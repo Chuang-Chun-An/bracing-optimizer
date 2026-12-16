@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from .waler_pair_models import WalerPairDefinition, WalerPairSettings, WalerSourceReference
-from .models import DXFImportResult, GeometryTolerances, Waler
+from .models import NOT_OPERATION_EVIDENCE, DXFImportResult, GeometryTolerances, Waler
 from .double_waler_models import DoubleWalerMember
 from .waler_identity import WalerSubjectKey
 from .geometry import Point
@@ -19,7 +19,8 @@ from .waler_pair_relationships import WalerPairRelationshipAssessment
 
 def _frozen(value: Any) -> Any:
     if is_dataclass(value):
-        return type(value).__qualname__, tuple((f.name, _frozen(getattr(value, f.name))) for f in fields(value))
+        return type(value).__qualname__, tuple((f.name, _frozen(getattr(value, f.name))) for f in fields(value)
+                                               if not f.metadata.get(NOT_OPERATION_EVIDENCE))
     if isinstance(value, Enum):
         return type(value).__qualname__, value.value
     if isinstance(value, Mapping):

@@ -34,6 +34,8 @@
 - [x] 4.5 修改 y29 `test_fourth_asset_without_waler_inserts_keeps_all_existing_results`：角撐以外完全相同；角撐全部以來源權限不完整呈現（proposal In Scope）
 - [x] 4.6 跨模型審查（AGENTS §7.4）：涵蓋 D1 檢查碼的保護強度，以及 4.4、4.5 的測試修改；紀錄存在 `tmp/fix-review-resume-preservation/review_N.md`
 
+- [x] 4.7 全套驗證發現：存檔就地更新檢查碼，使已開啟的雙圍令設定視窗基準失效。修正為檢查碼欄位不列入操作證據簽章（`NOT_OPERATION_EVIDENCE`），新增測試；`test_verify_tool` 已知失敗數同步為 2。跨模型審查見 `review_3.md`
+
 ## 5. 驗證
 
 - [x] 5.1 focused：本案修改與新增的測試模組，加上檢查碼、人工修改、序列化相關模組

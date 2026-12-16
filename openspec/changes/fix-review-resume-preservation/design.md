@@ -51,7 +51,9 @@
   - 沿用的成果與同一存檔重新辨識的結果相同（新增等價測試）。
   - 既有檢查碼測試全部通過。
 
-### D2：人工工程線重播前，存檔來源代碼必須全部存在
+#補充（全套驗證後）：就地更新的檢查碼欄位以 `NOT_OPERATION_EVIDENCE` metadata 標記，雙圍令操作證據簽章（`waler_pair_permission_context._frozen`）略過它。檢查碼是衍生快取，不是審查狀態；否則設定視窗開啟期間存檔，會讓設定基準誤判為已變更。
+
+## D2：人工工程線重播前，存檔來源代碼必須全部存在
 
 - 在 `replay_manual_overrides` 重播存檔的採用決策（`source_engineering_line_adopted is True`）時檢查：存檔的來源代碼必須全部出現在目前的來源事實中，否則列為 needs_review，不建立構件。沒有任何來源事實時同樣列為 needs_review（fail-closed，審查 1 發現 3）。來源事實包括：
   - `source_geometry`；

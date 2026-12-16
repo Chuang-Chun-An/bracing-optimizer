@@ -230,7 +230,8 @@ class KnownListTests(unittest.TestCase):
     def test_real_list_is_readable(self) -> None:
         known = load_known_list(REAL_KNOWN_LIST)
         failing = {k for k, v in known.failing.items() if v == VERDICT_FAILING}
-        self.assertEqual(len(failing), 8)  # §1.2 seven + §1.4 one
+        # §1.2 one + §1.4 one (fix-review-resume-preservation removed six §1.2 items)
+        self.assertEqual(len(failing), 2)
         self.assertEqual(len(known.flaky), 10)  # §1.3: 4 original + 6 added 2026-12-15 by user decision
         self.assertIn(
             "test_dxf_assets.DXFAssetTests.test_sample_dxf_sources_are_an_exact_readable_allowlist", failing

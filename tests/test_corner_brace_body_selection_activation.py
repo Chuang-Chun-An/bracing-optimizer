@@ -498,6 +498,19 @@ class BodySelectionWorkflowCompatibilityTests(unittest.TestCase):
         session.serialize_review_state()
         self.assertIs(session.world_result, live)
 
+    def test_serialization_does_not_invalidate_an_open_settings_baseline(self):
+        from dxf_import.pair_settings_transaction import settings_baseline
+        session, _roots = _workflow()
+        session.recognize(ROLES)
+        self.assertTrue(session.world_result._corner_brace_review_guard)
+        before = settings_baseline(session)
+        guard = session.world_result._corner_brace_review_guard
+        session.serialize_review_state()
+        # Saving between opening and committing a settings dialog must not
+        # read as a changed review state, even when the cache token refreshes.
+        self.assertNotEqual(session.world_result._corner_brace_review_guard, guard)
+        self.assertEqual(settings_baseline(session), before)
+
     def test_disk_style_resume_rebuilds_runtime_facts_without_serializing_disposition(self):
         session, _roots = _workflow()
         session.recognize(ROLES)

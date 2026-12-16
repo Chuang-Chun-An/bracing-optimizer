@@ -1342,6 +1342,11 @@ def _current_waler_contact_geometry_policy() -> tuple:
     return WALER_CONTACT_GEOMETRY_POLICY
 
 
+# Field metadata key: derived cache fields that are not owned review state and
+# must not change operation evidence signatures (see waler_pair_permission_context).
+NOT_OPERATION_EVIDENCE = "not_operation_evidence"
+
+
 @dataclass(frozen=True)
 class DXFImportResult:
     """Serializable result of recognition, validation and connection analysis."""
@@ -1390,8 +1395,10 @@ class DXFImportResult:
     elevation_context: Any = field(default=None, repr=False, compare=False)
     waler_contact_geometry_policy: tuple = field(default_factory=_current_waler_contact_geometry_policy, repr=False, compare=False)
     initial_design_geometry_policy: tuple = field(default=(), repr=False, compare=False)
-    # Derived cache compatibility only; explicitly absent from every serializer.
-    _corner_brace_review_guard: tuple = field(default=(), repr=False, compare=False)
+    # Derived cache compatibility only; explicitly absent from every serializer
+    # and from operation evidence (it is refreshed in place at serialization).
+    _corner_brace_review_guard: tuple = field(default=(), repr=False, compare=False,
+                                              metadata={NOT_OPERATION_EVIDENCE: True})
     # Current-operation recognition evidence for diagnostics, repair guidance
     # and display. It is deliberately absent from every persistence serializer.
     _corner_brace_admission_evidence: tuple[Any, ...] = field(
