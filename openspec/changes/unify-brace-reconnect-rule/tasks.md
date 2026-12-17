@@ -28,7 +28,7 @@
 - [x] 4.1 y29 回歸測試：移除 `Y29_KNOWN_RULE_DIFFERENCE`，改為 32 支斜撐辨識與重新連接的結果、代碼、加註完全相同；新增 B21 改到 100 mm 後接 W9／W13 的測試。此為修改既有 assertion，依 Level 2 請 Codex 審查（收緊，非放寬）。
 - [x] 4.2 範例圖前後比較（沿用 `tmp/fix-brace-initial-zone-and-elevation-messages/snap.py` 方式）：y29 只有 B21 重新連接後代碼由「兩端皆未」變為「僅一端」與其加註；Y05 第一層、Y05 第三層、Y1A、第四層完全相同。
 - [x] 4.3 boundary 驗證，結束碼 0。
-- [ ] 4.4 full --clean 驗證，結束碼 0（已登記偶發依工具判定）。
+- [x] 4.4 full --clean 驗證，結束碼 0（已登記偶發依工具判定）。
 - [x] 4.5 跨模型審查（Codex，read-only），紀錄 `tmp/unify-brace-reconnect-rule/review_N.md`。
 - [x] 4.6 `docs/DOMAIN.md`：上一案寫的「已知限制：辨識與重新連接的斜撐端點規則不同」改為已統一（人工端點斜撐除外）。
-- [ ] 4.7 `verification.md` 與 OpenSpec 實作驗證，無 CRITICAL。
+- [x] 4.7 `verification.md` 與 OpenSpec 實作驗證，無 CRITICAL。
