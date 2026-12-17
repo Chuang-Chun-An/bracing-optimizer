@@ -236,20 +236,15 @@ def resolve_brace_waler_connection(
     )
 
 
-def _uniquely_connected(endpoint: BraceEndpointResolution) -> bool:
-    return (endpoint.status in {"direct", "axis_extension"}
-            and bool(endpoint.waler_id) and not endpoint.competing_waler_ids)
-
-
 def _automatic_elevation_blocked_endpoints(
     brace: Brace,
     walers: Sequence[Waler],
     compatible: Callable[[Waler], bool],
     tolerances: GeometryTolerances,
 ) -> tuple[tuple[Literal["start", "end"], Waler], ...]:
-    """Automatic Braces: the same recognition rule their reconnection uses.
+    """The same recognition rule formal reconnection uses, for every Brace.
 
-    Change unify-brace-reconnect-rule (design D4).
+    Changes unify-brace-reconnect-rule and unify-manual-brace-reconnect-rule (D4).
     """
     from .brace_reconnect_terminals import formal_waler_envelope_facts, resolve_automatic_brace
 
@@ -284,21 +279,9 @@ def elevation_blocked_brace_endpoints(
     never feeds back into any connection decision.
     """
 
-    tolerances = tolerances or GeometryTolerances()
-    if brace.selection_source in {"auto", "unresolved"}:
-        return _automatic_elevation_blocked_endpoints(brace, walers, compatible, tolerances)
-    eligible = tuple(waler for waler in walers if compatible(waler))
-    formal = resolve_brace_waler_connection(brace, eligible, tolerances)
-    unfiltered = resolve_brace_waler_connection(brace, walers, tolerances)
-    by_id = {waler.id: waler for waler in walers}
-    blocked = []
-    for current, probe in ((formal.start, unfiltered.start), (formal.end, unfiltered.end)):
-        if _uniquely_connected(current) or not _uniquely_connected(probe):
-            continue
-        waler = by_id.get(probe.waler_id)
-        if waler is not None and not compatible(waler):
-            blocked.append((probe.endpoint_name, waler))
-    return tuple(blocked)
+    # Every Brace source uses the formal reconnection rule
+    # (unify-manual-brace-reconnect-rule design D4).
+    return _automatic_elevation_blocked_endpoints(brace, walers, compatible, tolerances or GeometryTolerances())
 
 
 __all__ = [

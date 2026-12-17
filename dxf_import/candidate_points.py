@@ -763,11 +763,14 @@ def _reconnect_automatic_brace(
     blocked: bool,
     messages: list[ValidationMessage],
 ) -> Brace:
-    """Formal reconnection of an automatic Brace through the recognition rules.
+    """Formal reconnection of a Brace through the recognition rules.
 
     Change unify-brace-reconnect-rule (design D1-D3): the endpoint decision
     is the recognition terminal core over rebuilt Waler envelopes; this only
-    maps its result onto the established fields, codes and texts.
+    maps its result onto the established fields, codes and texts.  Change
+    unify-manual-brace-reconnect-rule (D1, D2): every Brace source uses it;
+    manual endpoints are the Brace axis, and a failed manual Brace keeps its
+    manual source.  ("automatic" in these names means the recognition rule.)
     """
     from .brace_reconnect_terminals import resolve_automatic_brace
 
@@ -832,7 +835,9 @@ def _reconnect_automatic_brace(
         member, from_waler="", to_waler="",
         candidate_points=tuple(replace(point, recommended_for=()) for point in member.candidate_points),
         recommended_start_point_id="", recommended_end_point_id="", selected_start_point_id="",
-        selected_end_point_id="", selection_source="unresolved")
+        selected_end_point_id="",
+        selection_source=(member.selection_source if member.selection_source in {"cad_manual", "manual_candidate_points"}
+                          else "unresolved"))
 
 
 def connect_components_to_walers(
@@ -976,7 +981,7 @@ def connect_components_to_walers(
                 elif count == 1:
                     messages.append(ValidationMessage("error", "BRACE_ONE_END_NOT_CONNECTED", f"{member.id} 僅一端連接圍令。", "brace", member.source_handles))
             continue
-        if atomic_brace_connections and member.selection_source in {"auto", "unresolved"}:
+        if atomic_brace_connections:
             if automatic_facts is None:
                 from .brace_reconnect_terminals import formal_waler_envelope_facts
                 automatic_facts = formal_waler_envelope_facts(walers)
@@ -995,16 +1000,12 @@ def connect_components_to_walers(
             if endpoint.status == "direct" and endpoint.competing_waler_ids:
                 messages.append(
                     ValidationMessage(
-                        "error" if atomic_brace_connections else "warning",
+                        "warning",
                         "AMBIGUOUS_WALER_CONNECTION",
                         (
                             f"{member.id} {endpoint_label}同時接近 {endpoint.waler_id} 與 "
                             f"{'、'.join(endpoint.competing_waler_ids)}，"
-                            + (
-                                "無法唯一決定連接。"
-                                if atomic_brace_connections
-                                else f"採用距離較近的 {endpoint.waler_id}。"
-                            )
+                            f"採用距離較近的 {endpoint.waler_id}。"
                         ),
                         "brace",
                         tuple(
@@ -1060,73 +1061,8 @@ def connect_components_to_walers(
 
         report_endpoint(resolution.start)
         report_endpoint(resolution.end)
-        direct_ambiguity = any(
-            endpoint.status == "direct" and endpoint.competing_waler_ids
-            for endpoint in (resolution.start, resolution.end)
-        )
-        incomplete = any(
-            endpoint.status in {"missing", "ambiguous"}
-            for endpoint in (resolution.start, resolution.end)
-        )
-        if atomic_brace_connections and (
-            direct_ambiguity or incomplete or resolution.same_waler
-        ):
-            connected_braces.append(
-                replace(
-                    member,
-                    from_waler="",
-                    to_waler="",
-                    candidate_points=tuple(
-                        replace(point, recommended_for=())
-                        for point in member.candidate_points
-                    ),
-                    recommended_start_point_id="",
-                    recommended_end_point_id="",
-                    selected_start_point_id="",
-                    selected_end_point_id="",
-                    selection_source=(
-                        member.selection_source
-                        if member.selection_source in {"cad_manual", "manual_candidate_points"}
-                        else "unresolved"
-                    ),
-                )
-            )
-            if resolution.same_waler:
-                messages.append(
-                    ValidationMessage(
-                        "error",
-                        "BRACE_SAME_WALER_CONNECTION",
-                        f"{member.id} 兩端皆連接同一圍令，斜撐連接無效。",
-                        "brace",
-                        member.source_handles,
-                    )
-                )
-            elif (
-                incomplete
-                and not direct_ambiguity
-                and member.id not in blocked_connection_members
-            ):
-                count = bool(resolution.start.waler_id) + bool(
-                    resolution.end.waler_id
-                )
-                messages.append(
-                    ValidationMessage(
-                        "error",
-                        (
-                            "BRACE_NOT_CONNECTED"
-                            if count == 0
-                            else "BRACE_ONE_END_NOT_CONNECTED"
-                        ),
-                        (
-                            f"{member.id} 兩端皆未唯一連接圍令。"
-                            if count == 0
-                            else f"{member.id} 僅一端唯一連接圍令。"
-                        ),
-                        "brace",
-                        member.source_handles,
-                    )
-                )
-            continue
+        # Formal (atomic) reconnection never reaches this legacy branch; it
+        # only serves non-atomic callers (unify-manual-brace-reconnect-rule D1).
         from_waler = resolution.start.waler_id
         to_waler = resolution.end.waler_id
         start = resolution.start.adopted_point

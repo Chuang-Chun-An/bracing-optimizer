@@ -188,12 +188,15 @@ class ReconnectMappingTests(unittest.TestCase):
         _, _, messages = reconnect((member,), (self.LOW, self.HIGH), blocked_connection_members=frozenset({"B3"}))
         self.assertEqual([], summary(messages))
 
-    def test_manual_braces_and_non_atomic_callers_keep_the_current_rule(self):
-        for source in ("cad_manual", "manual_candidate_points"):
+    def test_manual_braces_use_the_same_rule_but_non_atomic_callers_keep_the_legacy_one(self):
+        # unify-manual-brace-reconnect-rule (user decision 2026-12-17): every
+        # Brace source uses the recognition rule in formal reconnection.
+        for source in ("cad_manual", "manual_candidate_points", "waler_contact_adjustment"):
             with self.subTest(source):
                 member = brace("B21", (3000.0, 5800.0), (3000.0, -120.0), selection_source=source)
                 _, [connected], _ = reconnect((member,), (self.LOW, self.HIGH))
-                self.assertEqual(("", ""), (connected.from_waler, connected.to_waler))
+                self.assertEqual(("W9", "W6"), (connected.from_waler, connected.to_waler))
+                self.assertEqual(((3000.0, 5800.0), (3000.0, 200.0)), (connected.world_start, connected.world_end))
                 self.assertEqual(source, connected.selection_source)
         member = brace("B21", (3000.0, 5800.0), (3000.0, -120.0), selection_source="auto")
         _, [connected], _ = connect_components_to_walers((), (member,), (self.LOW, self.HIGH), TOLERANCES)
@@ -222,11 +225,22 @@ class SharedRuleTests(unittest.TestCase):
         assessment = assess_elevation_connection("brace", self.B21, (self.LOW, self.HIGH), heights, ())
         self.assertEqual(("unique_complete", "pending"),
                          (assessment.cross_elevation_probe_status, assessment.presentation_category))
-        # A manual Brace keeps the current rule: its end is 320 mm from W6's contact line.
+        # unify-manual-brace-reconnect-rule: a manual Brace uses the same rule.
         manual = replace(self.B21, selection_source="cad_manual")
         heights = context(("brace", manual, 0), ("waler", self.HIGH, 100), ("waler", self.LOW, 100))
         assessment = assess_elevation_connection("brace", manual, (self.LOW, self.HIGH), heights, ())
-        self.assertNotEqual("unique_complete", assessment.cross_elevation_probe_status)
+        self.assertEqual("unique_complete", assessment.cross_elevation_probe_status)
+
+    def test_manual_brace_note_uses_the_same_rule(self):
+        from tests.test_dxf_elevation_relations import context
+        manual = replace(self.B21, selection_source="manual_candidate_points")
+        heights = context(("brace", manual, 0), ("waler", self.HIGH, 0), ("waler", self.LOW, 100))
+        _, [connected], messages = reconnect((manual,), (self.LOW, self.HIGH), elevation_context=heights)
+        self.assertEqual(("", "", "manual_candidate_points"),
+                         (connected.from_waler, connected.to_waler, connected.selection_source))
+        self.assertEqual([("error", "BRACE_ONE_END_NOT_CONNECTED",
+                           "B21 僅一端唯一連接圍令。（終點碰到 W6，但高程不同：斜撐 0.000 m、圍令 0.100 m）", ())],
+                         summary(messages))
 
     def test_elevation_probe_reports_over_distance(self):
         from dxf_import.elevation_connection_assessment import assess_elevation_connection
@@ -270,6 +284,100 @@ class RecognitionBoundaryTests(unittest.TestCase):
         [ambiguity] = result.ambiguities
         self.assertEqual("end", ambiguity.endpoint_name)
         self.assertEqual(["WS1", "WS2"], sorted(ambiguity.waler_ids))
+
+
+class ManualBraceReconnectTests(unittest.TestCase):
+    """unify-manual-brace-reconnect-rule task 1.1: manual endpoints are the Brace axis."""
+
+    LOW, HIGH = ResolveAutomaticBraceTests.LOW, ResolveAutomaticBraceTests.HIGH
+
+    def test_manual_points_250_to_600_mm_away_extend_along_the_axis(self):
+        member = brace("B1", (3000.0, 5400.0), (3000.0, 600.0), selection_source="manual_candidate_points")
+        _, [connected], messages = reconnect((member,), (self.LOW, self.HIGH))
+        self.assertEqual(("W9", "W6"), (connected.from_waler, connected.to_waler))
+        self.assertEqual(((3000.0, 5800.0), (3000.0, 200.0)), (connected.world_start, connected.world_end))
+        self.assertEqual(["BRACE_AXIS_EXTENDED_TO_WALER"] * 2, [m.code for m in messages])
+
+    def test_formal_end_is_the_axis_intersection_not_the_perpendicular_projection(self):
+        member = brace("B2", (0.0, 5800.0), (3000.0, 100.0), selection_source="cad_manual")
+        _, [connected], messages = reconnect((member,), (self.LOW, self.HIGH))
+        self.assertEqual(("W9", "W6"), (connected.from_waler, connected.to_waler))
+        x, y = connected.world_end
+        self.assertAlmostEqual(200.0, y)
+        self.assertAlmostEqual(5600.0 / 5700.0 * 3000.0, x)  # 2947.4, not the projected 3000.0
+        self.assertEqual([], summary(messages))
+
+    def test_provisional_contact_face_keeps_a_manual_brace_unconnected(self):
+        provisional = replace(self.LOW, contact_face_state="provisional")
+        for source in ("cad_manual", "manual_candidate_points"):
+            with self.subTest(source):
+                member = brace("B5", (3000.0, 5800.0), (3000.0, 200.0), selection_source=source)
+                _, [connected], _ = reconnect((member,), (provisional, self.HIGH))
+                self.assertEqual(("", "", source), (connected.from_waler, connected.to_waler, connected.selection_source))
+
+    def test_failed_contact_adjustment_brace_becomes_unresolved(self):
+        member = brace("B3", (3000.0, 5800.0), (3000.0, 3000.0), selection_source="waler_contact_adjustment")
+        _, [connected], messages = reconnect((member,), (self.LOW, self.HIGH))
+        self.assertEqual(("", "", "unresolved"), (connected.from_waler, connected.to_waler, connected.selection_source))
+        self.assertEqual(["BRACE_ONE_END_NOT_CONNECTED"], [m.code for m in messages])
+
+
+class ManualSelectionFlowTests(unittest.TestCase):
+    """Task 1.2: the full candidate-point selection flow uses the same rule."""
+
+    LOW, HIGH = ResolveAutomaticBraceTests.LOW, ResolveAutomaticBraceTests.HIGH
+
+    def apply(self, start, end):
+        from dxf_import.candidate_points import apply_candidate_point_selection
+        from dxf_import.models import CandidatePoint
+        from tests.test_brace_elevation_blocked_notes import result_with
+        points = (CandidatePoint("P1", start, start, "endpoint", "起點"),
+                  CandidatePoint("P2", end, end, "endpoint", "終點"))
+        member = replace(brace("B1", (3000.0, 5000.0), (3000.0, 1000.0), selection_source="auto"),
+                         candidate_points=points)
+        result = apply_candidate_point_selection(result_with((member,), (self.LOW, self.HIGH), None),
+                                                 "B1", "P1", "P2", TOLERANCES, allow_current_blockers=True)
+        [connected] = result.braces
+        return connected, result.messages
+
+    def test_points_on_the_contact_lines_connect_as_before(self):
+        connected, _ = self.apply((3000.0, 5800.0), (3000.0, 200.0))
+        self.assertEqual(("W9", "W6", "manual_candidate_points"),
+                         (connected.from_waler, connected.to_waler, connected.selection_source))
+        self.assertEqual(((3000.0, 5800.0), (3000.0, 200.0)), (connected.world_start, connected.world_end))
+
+    def test_points_short_of_the_walers_extend_along_the_axis(self):
+        connected, messages = self.apply((3000.0, 5400.0), (3000.0, 600.0))
+        self.assertEqual(("W9", "W6"), (connected.from_waler, connected.to_waler))
+        self.assertEqual(((3000.0, 5800.0), (3000.0, 200.0)), (connected.world_start, connected.world_end))
+        self.assertEqual(2, sum(m.code == "BRACE_AXIS_EXTENDED_TO_WALER" for m in messages))
+
+
+class PendingPairWarningTests(unittest.TestCase):
+    """Task 2.1: the pre-apply warning follows the same rule (Braces only)."""
+
+    LOW, HIGH = ResolveAutomaticBraceTests.LOW, ResolveAutomaticBraceTests.HIGH
+
+    def warnings(self, start, end, walers=None):
+        from dxf_import.models import CandidatePoint
+        from dxf_import.validation import validate_candidate_point_pair
+        points = (CandidatePoint("P1", start, start, "endpoint", "起點"),
+                  CandidatePoint("P2", end, end, "endpoint", "終點"))
+        member = replace(brace("B1", start, end), candidate_points=points)
+        messages = validate_candidate_point_pair(member, "P1", "P2", TOLERANCES, walers or (self.LOW, self.HIGH))
+        return [m.message for m in messages if m.code == "CANDIDATE_ENDPOINT_NOT_NEAR_WALER"]
+
+    def test_no_warning_when_the_rule_connects_beyond_250_mm(self):
+        self.assertEqual([], self.warnings((3000.0, 5400.0), (3000.0, -120.0)))  # extension; inside the body
+
+    def test_warning_kept_when_the_rule_cannot_connect(self):
+        self.assertEqual(["B1 終點距圍令內側線 2800.0 mm，套用後可能無法連接。"],
+                         self.warnings((3000.0, 5800.0), (3000.0, 3000.0)))
+
+    def test_warning_kept_for_a_provisional_contact_face(self):
+        provisional = replace(self.LOW, contact_face_state="provisional")
+        self.assertEqual(["B1 終點距圍令內側線 320.0 mm，套用後可能無法連接。"],
+                         self.warnings((3000.0, 5800.0), (3000.0, -120.0), (provisional, self.HIGH)))
 
 
 if __name__ == "__main__":

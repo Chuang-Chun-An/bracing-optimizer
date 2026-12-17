@@ -6,7 +6,6 @@ from dataclasses import replace
 from math import isfinite
 from typing import Sequence
 
-from .brace_waler_connection import resolve_brace_waler_connection
 from .models import (
     Brace,
     ElevationConnectionAssessment,
@@ -54,10 +53,10 @@ def _waler_levels(context, walers: Sequence[Waler]) -> dict[int, tuple[Waler, ..
 
 
 def _automatic_brace_probe(member: Brace, walers: Sequence[Waler], tolerances: GeometryTolerances) -> str:
-    """Automatic Braces: the same recognition rule their reconnection uses.
+    """The same recognition rule formal reconnection uses, for every Brace.
 
-    Change unify-brace-reconnect-rule (design D4); the over-distance probe
-    lifts only the axis-extension limit, as the manual-Brace probe does.
+    Changes unify-brace-reconnect-rule and unify-manual-brace-reconnect-rule
+    (D4); the over-distance probe lifts only the axis-extension limit.
     """
     from .brace_reconnect_terminals import formal_waler_envelope_facts, resolve_automatic_brace
 
@@ -76,35 +75,9 @@ def _automatic_brace_probe(member: Brace, walers: Sequence[Waler], tolerances: G
 
 
 def _brace_probe(member: Brace, walers: Sequence[Waler], tolerances: GeometryTolerances) -> str:
-    if member.selection_source in {"auto", "unresolved"}:
-        return _automatic_brace_probe(member, walers, tolerances)
-    resolution = resolve_brace_waler_connection(
-        member,
-        walers,
-        tolerances,
-        allow_reliable_recognition_axis=True,
-    )
-    endpoints = (resolution.start, resolution.end)
-    if any(endpoint.status == "ambiguous" or endpoint.competing_waler_ids for endpoint in endpoints):
-        return "ambiguous"
-    if resolution.same_waler:
-        return "same_waler"
-    if all(endpoint.status in {"direct", "axis_extension"} and endpoint.waler_id for endpoint in endpoints):
-        return "unique_complete"
-    extended = resolve_brace_waler_connection(
-        member,
-        walers,
-        replace(tolerances, maximum_brace_axis_extension_mm=float("inf")),
-        allow_reliable_recognition_axis=True,
-    )
-    extended_endpoints = (extended.start, extended.end)
-    if (
-        not extended.same_waler
-        and all(endpoint.status in {"direct", "axis_extension"} and endpoint.waler_id
-                for endpoint in extended_endpoints)
-    ):
-        return "over_distance"
-    return "none"
+    # Every Brace source uses the formal reconnection rule
+    # (unify-manual-brace-reconnect-rule design D4).
+    return _automatic_brace_probe(member, walers, tolerances)
 
 
 def _strut_probe(member: Strut, walers: Sequence[Waler], tolerances: GeometryTolerances) -> str:

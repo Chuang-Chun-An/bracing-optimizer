@@ -7,6 +7,10 @@ recognition.  Each formal Waler's physical envelope is rebuilt from its
 current contact line, width and recognised centre line; the endpoint rules
 themselves are the recognition core in ``waler_contact_face`` and are not
 duplicated here.
+
+Change unify-manual-brace-reconnect-rule (user decision 2026-12-17): every
+Brace source (manual endpoints included) uses the same rule; "automatic" in
+the names below means "the recognition rule", not the Brace source.
 """
 
 from __future__ import annotations
@@ -28,16 +32,11 @@ from .waler_contact_face import (
 )
 from .waler_identity import waler_reference_identity, waler_subject_identity
 
-AUTOMATIC_BRACE_SOURCES = frozenset({"auto", "unresolved"})
 _AXIS_CANDIDATE = "recognized_axis"
 # A contact line farther than this from "centre line ± width/2" was moved
 # after recognition (for example by an adopted width); its envelope is then
 # not rebuilt and the formal line alone is measured.
 FACE_CONSISTENCY_TOLERANCE_MM = 1.0
-
-
-def is_automatic_brace(brace: Brace) -> bool:
-    return brace.selection_source in AUTOMATIC_BRACE_SOURCES
 
 
 def _waler_line(waler: Waler) -> tuple[Point, Point]:
@@ -210,11 +209,9 @@ def resolve_automatic_brace(
 
 
 __all__ = [
-    "AUTOMATIC_BRACE_SOURCES",
     "AutomaticBraceAmbiguity",
     "AutomaticBraceEndpoint",
     "AutomaticBraceResolution",
     "formal_waler_envelope_facts",
-    "is_automatic_brace",
     "resolve_automatic_brace",
 ]

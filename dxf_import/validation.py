@@ -5,12 +5,14 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter, defaultdict
+from dataclasses import replace
 from typing import Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .elevation_context import ElevationContext
 
 from .geometry import (
+    Point,
     _angle_difference_deg,
     _distance,
     _length,
@@ -1729,6 +1731,29 @@ def candidate_point_by_id(
     )
 
 
+def _brace_endpoints_connectable(
+    member: Brace,
+    selected_line: tuple[Point, Point],
+    walers: Sequence[Waler],
+    tolerances: GeometryTolerances,
+) -> set[str]:
+    """Endpoints of a pending Brace pair that the formal rule would connect.
+
+    Change unify-manual-brace-reconnect-rule (design D3): the same recognition
+    rule as formal reconnection; an endpoint counts only when it relates
+    uniquely to a Waler whose contact face is formal.  ``walers`` are already
+    the same-elevation Walers.
+    """
+    from .brace_reconnect_terminals import formal_waler_envelope_facts, resolve_automatic_brace
+
+    walers = tuple(waler for waler in walers if waler.engineering_line_authority != "paired_axis")
+    probe = replace(member, start=selected_line[0], end=selected_line[1],
+                    world_start=selected_line[0], world_end=selected_line[1])
+    result = resolve_automatic_brace(probe, walers, formal_waler_envelope_facts(walers), tolerances)
+    formal = {waler.id for waler in walers if waler.contact_face_state == "formal"}
+    return {item.endpoint_name for item in result.endpoints if item.waler_id in formal}
+
+
 def validate_candidate_point_pair(
     member: Waler | Strut | Brace | AuxiliaryComponent,
     start_point_id: str,
@@ -1848,10 +1873,14 @@ def validate_candidate_point_pair(
                 )
             )
     if isinstance(member, (Strut, Brace)) and walers:
-        for endpoint_name, endpoint in (
-            ("起點", start_point.world_point),
-            ("終點", end_point.world_point),
+        connectable = (_brace_endpoints_connectable(member, selected_line, walers, tolerances)
+                       if isinstance(member, Brace) else set())
+        for name, endpoint_name, endpoint in (
+            ("start", "起點", start_point.world_point),
+            ("end", "終點", end_point.world_point),
         ):
+            if name in connectable:
+                continue
             nearest = min(
                 _segment_distance(
                     endpoint,
