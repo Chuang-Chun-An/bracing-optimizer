@@ -436,6 +436,12 @@ class InitialTwoGroupPlanningTests(unittest.TestCase):
         for source in ('cad_manual', 'manual_candidate_points'):
             manual = replace(result, braces=(replace(brace, selection_source=source),))
             self.assertNotIn(key, {(a.role, a.member_id) for a in self.plan(manual, values).assignments})
+        # Only a connection-failed Brace is initialized while unresolved.
+        others = replace(result, walers=(replace(result.walers[0], selection_source='unresolved'), *result.walers[1:]),
+                         struts=(replace(result.struts[0], selection_source='unresolved'), *result.struts[1:]))
+        members = {(a.role, a.member_id) for a in self.plan(others, values).assignments}
+        self.assertNotIn(('waler', 'waler:HW'), members)
+        self.assertNotIn(('strut', 'strut:HS1'), members)
         # An existing assignment is never rewritten.
         other = MemberDesignZone('DZ-USER', '使用者分區', -2000)
         existing = MemberDesignSettings(zones=(other,), assignments=(MemberAssignment('brace', 'brace:HB', 'DZ-USER'),))

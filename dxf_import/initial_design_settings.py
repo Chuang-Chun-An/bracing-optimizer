@@ -23,8 +23,9 @@ from .source_exclusion import canonical_source_identity
 # are initialized too.  Older cached Worlds are rebuilt, settings kept.
 INITIAL_DESIGN_POLICY = ('dxf_initial_design', 4, 0, 100)
 SECONDARY_WALER_ELEVATION_MM = 100
-# Non-manual selection sources that initialization may assign.
-_INITIALIZABLE_SELECTION_SOURCES = frozenset({'auto', 'unresolved'})
+# Non-manual selection sources that initialization may assign; only a
+# connection-failed Brace is ``unresolved`` yet still reliable source geometry.
+_INITIALIZABLE_SELECTION_SOURCES = {'brace': frozenset({'auto', 'unresolved'})}
 
 
 def initial_source_values(
@@ -113,7 +114,7 @@ def initialize_design_settings(
             continue
         # ``unresolved`` marks a recognised Brace whose formal connection
         # failed; it is still reliable source geometry, not manual input.
-        if getattr(member, 'selection_source', 'auto') not in _INITIALIZABLE_SELECTION_SOURCES:
+        if getattr(member, 'selection_source', 'auto') not in _INITIALIZABLE_SELECTION_SOURCES.get(role, {'auto'}):
             continue
         if ((role, key) not in formal_keys
                 and (not member.recognition_method or member.start == member.end

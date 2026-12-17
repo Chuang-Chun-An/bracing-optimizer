@@ -94,6 +94,14 @@ class ElevationNoteTests(unittest.TestCase):
         self.assertTrue(brace_messages(messages, ONE))
         self.assertFalse(any("高程不同" in m.message for m in messages), [m.message for m in messages])
 
+    def test_colliding_brace_handles_get_no_note(self):
+        twin = replace(ONE, id="B9", source_handles=BOTH.source_handles)
+        heights = context(("brace", BOTH, 0), ("waler", W1, 0), ("waler", W3, 100), ("waler", W5, 100))
+        _, _, messages = connect((BOTH, twin), (W1, W3, W5), heights)
+        owned = brace_messages(messages, BOTH)
+        self.assertEqual(2, len(owned))
+        self.assertFalse(any("高程不同" in m.message for m in owned), [m.message for m in owned])
+
     def test_same_elevation_competition_is_not_an_elevation_reason(self):
         heights = context(("brace", BOTH, 0), ("waler", W1, 0), ("waler", W3, 0), ("waler", W5, 0))
         _, braces, messages = connect((BOTH,), (W1, W3, W5), heights)
@@ -136,6 +144,24 @@ class RevalidationNoteTests(unittest.TestCase):
             self.assertEqual(self.notes(staged), [(
                 "BRACE_ONE_END_NOT_CONNECTED",
                 "斜撐僅一端唯一連接圍令，整支斜撐維持未解析。（終點碰到 W5，但高程不同：斜撐 0.000 m、圍令 0.100 m）")])
+            [kept] = [m for m in brace_messages(staged.messages, ONE) if m.code in UNCONNECTED]
+            self.assertEqual((kept.severity, kept.role, kept.source_handles, kept.member_ids),
+                             (reason.severity, reason.role, reason.source_handles, reason.member_ids))
+
+    def test_brace_without_elevation_keeps_one_note_before_missing_suffix(self):
+        from dxf_import.elevation_missing_diagnostics import MISSING_ELEVATION_SUFFIX
+        heights = context(("waler", W1, 0), ("waler", W3, 0), ("waler", W5, 100))
+        staged = revalidate_elevation_relations(result_with((ONE,), (W1, W3, W5), heights),
+                                                GeometryTolerances(), reconnect=True)
+        reason = replace(brace_messages(staged.messages, ONE)[0], code="BRACE_ONE_END_NOT_CONNECTED",
+                         message="斜撐僅一端唯一連接圍令，整支斜撐維持未解析。")
+        staged = replace(staged, messages=(*(m for m in staged.messages if not brace_messages((m,), ONE)), reason))
+        expected = ("斜撐僅一端唯一連接圍令，整支斜撐維持未解析。"
+                    "（起點碰到 W1、終點碰到 W5，但高程不同：斜撐 未設定、圍令 W1 0.000 m、W5 0.100 m）"
+                    + MISSING_ELEVATION_SUFFIX)
+        for _ in range(3):
+            staged = revalidate_elevation_relations(staged, GeometryTolerances())
+            self.assertEqual([m for _, m in self.notes(staged)], [expected])
 
     def test_moving_brace_to_the_waler_elevation_connects_without_note(self):
         # Every Waler at 100 mm and the Brace moved there: the ordinary rule connects it.

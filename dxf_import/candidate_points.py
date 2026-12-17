@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass, replace
 import math
+import re
 from typing import Any, Iterable, Literal, Mapping, Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -1074,6 +1075,8 @@ def connect_components_to_walers(
 
 BRACE_UNCONNECTED_CODES = frozenset({"BRACE_NOT_CONNECTED", "BRACE_ONE_END_NOT_CONNECTED"})
 _ENDPOINT_LABELS = {"start": "起點", "end": "終點"}
+# One note produced by ``brace_elevation_note``; used to rebuild it idempotently.
+_ELEVATION_NOTE_PATTERN = re.compile(r"（[^（）]*，但高程不同：[^（）]*）")
 
 
 def _elevation_text(context: ElevationContext, role: str, member: Any) -> str:
@@ -1113,26 +1116,37 @@ def annotate_brace_elevation_blocks(
     elevation_context: ElevationContext,
     tolerances: GeometryTolerances | None = None,
 ) -> list[ValidationMessage]:
-    """Append the elevation note to each Brace's own unconnected message.
+    """Rebuild the elevation note on each Brace's own unconnected message.
 
-    Code, severity, source handles and member ids never change; a message
-    that already carries the note is left as is.
+    Code, severity, source handles and member ids never change.  Any earlier
+    note (and the missing-elevation suffix, which ``explain_missing_elevations``
+    re-adds afterwards) is removed first, so repeated revalidation is
+    idempotent and the note always precedes the missing-elevation suffix.
+    Messages whose handles match more than one Brace are left untouched.
     """
+    from .elevation_missing_diagnostics import MISSING_ELEVATION_SUFFIX
+
     # Recognition-time messages carry sorted handles; match either order.
-    by_handles = {tuple(sorted(brace.source_handles)): brace for brace in braces if brace.source_handles}
+    owners: dict[tuple[str, ...], list[Brace]] = {}
+    for brace in braces:
+        if brace.source_handles:
+            owners.setdefault(tuple(sorted(brace.source_handles)), []).append(brace)
     notes: dict[tuple[str, ...], str] = {}
     annotated = []
     for message in messages:
-        brace = by_handles.get(tuple(sorted(message.source_handles)))
-        if message.role != "brace" or message.code not in BRACE_UNCONNECTED_CODES or brace is None:
+        key = tuple(sorted(message.source_handles))
+        candidates = owners.get(key, ())
+        if message.role != "brace" or message.code not in BRACE_UNCONNECTED_CODES or len(candidates) != 1:
             annotated.append(message)
             continue
-        key = tuple(brace.source_handles)
         if key not in notes:
-            notes[key] = brace_elevation_note(brace, walers, elevation_context, tolerances)
-        note = notes[key]
-        if note and not message.message.endswith(note):
-            message = replace(message, message=message.message + note)
+            notes[key] = brace_elevation_note(candidates[0], walers, elevation_context, tolerances)
+        text = message.message
+        if text.endswith(MISSING_ELEVATION_SUFFIX):
+            text = text[:-len(MISSING_ELEVATION_SUFFIX)]
+        text = _ELEVATION_NOTE_PATTERN.sub("", text) + notes[key]
+        if text != message.message:
+            message = replace(message, message=text)
         annotated.append(message)
     return annotated
 
