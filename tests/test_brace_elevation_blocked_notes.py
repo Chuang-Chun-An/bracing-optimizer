@@ -242,7 +242,10 @@ class Y29BraceElevationTests(unittest.TestCase):
         self.assertEqual(before.keys(), after.keys())
         notes = lambda outcome: {key: [note for _, note in value[2]] for key, value in outcome.items()}
         self.assertEqual(notes(before), notes(after))
-        self.assertEqual(23, sum(any(note for note in value) for value in notes(before).values()))
+        # 21, not 23: B28/B29 touch W15, whose contact face is provisional, so
+        # elevation is not the sole reason (unify-manual-brace-reconnect-rule
+        # review_1 finding 2; user decision 2026-12-17).
+        self.assertEqual(21, sum(any(note for note in value) for value in notes(before).values()))
         self.assertEqual(before, after)
         # At 0 mm only W6 shares B21's elevation; its end inside W6 connects.
         self.assertEqual(["BRACE_ONE_END_NOT_CONNECTED"], [c for c, _ in after[Y29_B21][2]])

@@ -242,6 +242,19 @@ class SharedRuleTests(unittest.TestCase):
                            "B21 僅一端唯一連接圍令。（終點碰到 W6，但高程不同：斜撐 0.000 m、圍令 0.100 m）", ())],
                          summary(messages))
 
+    def test_no_elevation_note_for_a_provisional_contact_face(self):
+        # Review 1 finding 2: a provisional Waler cannot be an endpoint at any
+        # elevation, so elevation is not named as the sole reason.
+        from tests.test_dxf_elevation_relations import context
+        provisional = replace(self.LOW, contact_face_state="provisional")
+        manual = replace(self.B21, selection_source="manual_candidate_points")
+        heights = context(("brace", manual, 0), ("waler", self.HIGH, 0), ("waler", provisional, 100))
+        _, [connected], messages = reconnect((manual,), (provisional, self.HIGH), elevation_context=heights)
+        self.assertEqual(("", "", "manual_candidate_points"),
+                         (connected.from_waler, connected.to_waler, connected.selection_source))
+        self.assertEqual([("error", "BRACE_ONE_END_NOT_CONNECTED", "B21 僅一端唯一連接圍令。", ())],
+                         summary(messages))
+
     def test_elevation_probe_reports_over_distance(self):
         from dxf_import.elevation_connection_assessment import assess_elevation_connection
         from tests.test_dxf_elevation_relations import context
@@ -378,6 +391,14 @@ class PendingPairWarningTests(unittest.TestCase):
         provisional = replace(self.LOW, contact_face_state="provisional")
         self.assertEqual(["B1 終點距圍令內側線 320.0 mm，套用後可能無法連接。"],
                          self.warnings((3000.0, 5800.0), (3000.0, -120.0), (provisional, self.HIGH)))
+
+    def test_warning_for_a_provisional_contact_face_within_250_mm(self):
+        # Review 1 finding 1: the formal rule cannot connect, so warn even
+        # though the endpoint is within the connection tolerance.
+        provisional = replace(self.LOW, contact_face_state="provisional")
+        self.assertEqual(["B1 終點距圍令內側線 100.0 mm，套用後可能無法連接。"],
+                         self.warnings((3000.0, 5800.0), (3000.0, 100.0), (provisional, self.HIGH)))
+        self.assertEqual([], self.warnings((3000.0, 5800.0), (3000.0, 100.0)))
 
 
 if __name__ == "__main__":

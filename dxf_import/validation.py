@@ -1889,7 +1889,10 @@ def validate_candidate_point_pair(
                 )
                 for waler in walers
             )
-            if nearest > tolerances.connection_tolerance_mm:
+            # A Brace endpoint the formal rule cannot connect is warned about
+            # regardless of distance, so the warning matches the formal result
+            # (provisional or competing Walers within the tolerance included).
+            if isinstance(member, Brace) or nearest > tolerances.connection_tolerance_mm:
                 messages.append(
                     ValidationMessage(
                         "warning",

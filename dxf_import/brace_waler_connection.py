@@ -259,7 +259,9 @@ def _automatic_elevation_blocked_endpoints(
         if formal.endpoint(name) is not None or probe is None:
             continue
         waler = by_id[probe.waler_id]
-        if not compatible(waler):
+        # A Waler whose contact face is not formal cannot be an endpoint at any
+        # elevation, so elevation is not the sole reason (review_1 finding 2).
+        if waler.contact_face_state == "formal" and not compatible(waler):
             blocked.append((name, waler))
     return tuple(blocked)
 
