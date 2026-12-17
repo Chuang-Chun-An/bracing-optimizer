@@ -6,7 +6,8 @@ from dataclasses import replace
 from typing import Mapping, Sequence
 
 from .candidate_points import (associate_components_to_struts, attach_corner_braces_to_struts,
-                               rebuild_candidate_points_for_components, connect_components_to_walers)
+                               rebuild_candidate_points_for_components, connect_components_to_walers,
+                               annotate_brace_elevation_blocks)
 from .models import (ColumnAssociationDecision, DXFImportResult, GeometryTolerances,
                      COMPONENT_ASSOCIATION_CODES, CONNECTION_VALIDATION_CODES, ValidationMessage)
 from .source_exclusion import canonical_source_identity
@@ -103,6 +104,10 @@ def revalidate_elevation_relations(
     if not reconnect:
         connection_messages = _retain_specific_connection_reasons(
             result, struts, braces, connection_messages)
+        # Retained recognition-time reasons get the same explain-only
+        # elevation note as regenerated ones (idempotent).
+        connection_messages = annotate_brace_elevation_blocks(
+            connection_messages, braces, result.walers, result.elevation_context, tolerances)
     stage = rebuild_double_support_projection(replace(result, struts=struts, braces=braces), tolerances)
     pairs = stage.double_support_candidates
     struts, columns, beams, associations, association_messages = associate_components_to_struts(

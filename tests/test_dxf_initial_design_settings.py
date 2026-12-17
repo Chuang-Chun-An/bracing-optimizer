@@ -419,6 +419,34 @@ class InitialTwoGroupPlanningTests(unittest.TestCase):
         manual = replace(result, struts=(replace(strut, selection_source='cad_manual'),))
         self.assertFalse(any(a.role == 'strut' for a in self.plan(manual, values).assignments))
 
+    def test_connection_failed_brace_joins_zero_zone_but_manual_brace_does_not(self):
+        from bracing_optimizer.domain.member_design import MemberAssignment, MemberDesignZone
+        result, values = self.mixed()
+        brace = result.braces[0]
+        key = ('brace', 'brace:HB')
+        unresolved = replace(result, braces=(replace(brace, selection_source='unresolved'),))
+        settings = self.plan(unresolved, values)
+        zero = next(z for z in settings.zones if z.elevation_mm == 0)
+        members = {(a.role, a.member_id): a.zone_id for a in settings.assignments}
+        self.assertEqual(members[key], zero.id)
+        brace_form = next(f for f in settings.forms if f.role == 'brace')
+        self.assertEqual(zero.form_ids['brace'], brace_form.id)
+        # Membership equals the ordinary auto-sourced Brace.
+        self.assertEqual(settings, self.plan(result, values))
+        for source in ('cad_manual', 'manual_candidate_points'):
+            manual = replace(result, braces=(replace(brace, selection_source=source),))
+            self.assertNotIn(key, {(a.role, a.member_id) for a in self.plan(manual, values).assignments})
+        # An existing assignment is never rewritten.
+        other = MemberDesignZone('DZ-USER', '使用者分區', -2000)
+        existing = MemberDesignSettings(zones=(other,), assignments=(MemberAssignment('brace', 'brace:HB', 'DZ-USER'),))
+        kept = self.plan(unresolved, values, existing)
+        self.assertEqual([(a.role, a.member_id, a.zone_id) for a in kept.assignments if (a.role, a.member_id) == key],
+                         [('brace', 'brace:HB', 'DZ-USER')])
+        # A source that is not new in this initialization (e.g. the user
+        # cleared its zone earlier) gains no membership.
+        stale = self.plan(unresolved, [v for v in values if v[0] != 'brace:HB'])
+        self.assertNotIn(key, {(a.role, a.member_id) for a in stale.assignments})
+
     def test_names_and_form_ids_avoid_reserved_and_existing_data(self):
         from bracing_optimizer.domain.member_design import MemberDesignZone, MemberForm
         result, values = self.mixed()

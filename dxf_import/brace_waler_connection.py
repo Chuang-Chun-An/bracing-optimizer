@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal, Sequence
+from typing import Callable, Literal, Sequence
 
 from .geometry import (
     Point,
@@ -236,8 +236,44 @@ def resolve_brace_waler_connection(
     )
 
 
+def _uniquely_connected(endpoint: BraceEndpointResolution) -> bool:
+    return (endpoint.status in {"direct", "axis_extension"}
+            and bool(endpoint.waler_id) and not endpoint.competing_waler_ids)
+
+
+def elevation_blocked_brace_endpoints(
+    brace: Brace,
+    walers: Sequence[Waler],
+    compatible: Callable[[Waler], bool],
+    tolerances: GeometryTolerances | None = None,
+) -> tuple[tuple[Literal["start", "end"], Waler], ...]:
+    """Explain-only: endpoints that miss a Waler solely because of elevation.
+
+    The formal connection is still resolved against same-elevation Walers
+    only.  This helper re-runs the identical geometry over all Walers and
+    reports an endpoint when it is not connected among the eligible Walers
+    but would connect uniquely to a Waler that ``compatible`` rejects.  It
+    never feeds back into any connection decision.
+    """
+
+    tolerances = tolerances or GeometryTolerances()
+    eligible = tuple(waler for waler in walers if compatible(waler))
+    formal = resolve_brace_waler_connection(brace, eligible, tolerances)
+    unfiltered = resolve_brace_waler_connection(brace, walers, tolerances)
+    by_id = {waler.id: waler for waler in walers}
+    blocked = []
+    for current, probe in ((formal.start, unfiltered.start), (formal.end, unfiltered.end)):
+        if _uniquely_connected(current) or not _uniquely_connected(probe):
+            continue
+        waler = by_id.get(probe.waler_id)
+        if waler is not None and not compatible(waler):
+            blocked.append((probe.endpoint_name, waler))
+    return tuple(blocked)
+
+
 __all__ = [
     "BraceConnectionResolution",
+    "elevation_blocked_brace_endpoints",
     "BraceEndpointResolution",
     "BraceWalerIntersection",
     "outward_waler_intersections",

@@ -19,9 +19,12 @@ from .source_exclusion import canonical_source_identity
 
 
 # Runtime cache policy: version 3 = two usage groups handed over before the
-# first pair projection; older cached Worlds are rebuilt, settings kept.
-INITIAL_DESIGN_POLICY = ('dxf_initial_design', 3, 0, 100)
+# first pair projection; version 4 = unresolved (connection-failed) Braces
+# are initialized too.  Older cached Worlds are rebuilt, settings kept.
+INITIAL_DESIGN_POLICY = ('dxf_initial_design', 4, 0, 100)
 SECONDARY_WALER_ELEVATION_MM = 100
+# Non-manual selection sources that initialization may assign.
+_INITIALIZABLE_SELECTION_SOURCES = frozenset({'auto', 'unresolved'})
 
 
 def initial_source_values(
@@ -108,7 +111,9 @@ def initialize_design_settings(
             continue
         if identities[(role, key)] != 1:
             continue
-        if getattr(member, 'selection_source', 'auto') != 'auto':
+        # ``unresolved`` marks a recognised Brace whose formal connection
+        # failed; it is still reliable source geometry, not manual input.
+        if getattr(member, 'selection_source', 'auto') not in _INITIALIZABLE_SELECTION_SOURCES:
             continue
         if ((role, key) not in formal_keys
                 and (not member.recognition_method or member.start == member.end

@@ -38,6 +38,12 @@ D3 比對 y29 辨識與重新連接結果，找出 1 支差異的原因
 - 訊息文字：在原訊息句尾（缺高程加註之前）附加「（起點碰到 W3、終點碰到 W5，但高程不同：斜撐 0.000 m、圍令 0.100 m）」。缺值寫「未設定」。代碼、severity、source_handles、member_ids 不變。
 - `_retain_specific_connection_reasons` 保留辨識當下訊息時，加註隨原訊息一起保留，不另生成。
 
+**實作調整（2026-12-17）**：辨識路徑的訊息在 `recognition.py` 產生時還沒有圍令顯示 ID（只有來源 handle），無法寫出「W3」。而使用者看到的斜撐連接訊息，辨識後一律再經過 `revalidate_elevation_relations`（未重新連接時走 committed 分支並保留辨識理由）。因此加註統一放在：
+- `brace_waler_connection.elevation_blocked_brace_endpoints`：純判斷，對全部圍令以同一 `resolve_brace_waler_connection` 與容差重跑，只回報「在同高程圍令中未相接、不分高程時唯一相接、且該圍令高程不相容」的端點；
+- `candidate_points.annotate_brace_elevation_blocks`：在 `connect_components_to_walers`（committed、atomic、一般三個分支）結尾，對該斜撐自己的 `BRACE_NOT_CONNECTED`／`BRACE_ONE_END_NOT_CONNECTED` 附加加註；
+- `elevation_relations.revalidate_elevation_relations`：保留辨識理由後再套一次同一函式（已有加註則不重複）。
+辨識與重新連接因此使用同一函式、同一幾何規則產生加註；`recognition.py` 不修改。
+
 為什麼不改成「不分高程判斷再套高程」：主規格要求先篩高程再判唯一性，避免上下層重疊圍令互相競爭（y29 第一、二層圍令在平面上重疊）。加註只是事後說明，不回饋到判斷。
 
 ## D3：兩條路徑不一致
@@ -46,6 +52,12 @@ y29 在 D1 修正後，辨識 26 支「一端」／6 支「兩端皆未」，正
 
 - 若差異來自兩者對同一幾何的判斷規則不同，且可在斜撐連接內統一：依 spec「辨識與重新連接一致」修正，以辨識路徑（正式 terminal evidence）為準。
 - 若差異來自其他流程（雙圍令、圍令包絡、DUPLICATED_COMPONENT 合併），暫停回報（proposal「尚未決定」）。
+
+**實測結果與決定（2026-12-17）**：差異只有 y29 B21（handle 16A016）。斜撐終點在辨識前後座標不變；兩層圍令在平面上重疊（W6 第一層 0 m、W13 第二層 0.1 m，中心線相差 100 mm，寬 400 mm）。
+- 辨識：排除不同高程的 W13 後，沿軸線在終點往回 257 mm 處穿過 W6 外側面 → 終點接 W6 → `BRACE_ONE_END_NOT_CONNECTED`。
+- 重新連接：`_direct_resolution` 只看終點到中心線距離（320 mm > `connection_tolerance_mm` 250），延伸只往外不往回 → `BRACE_NOT_CONNECTED`。
+- 屬「兩者對同一幾何的判斷規則不同」，但統一需要修改斜撐連接判斷本身，可能影響其他圖面連接結果。使用者決定：本案不改，另開新案「統一斜撐重新連接規則」，並表示兩邊規則應該一樣（工程上正確流程：斜撐 0 m 時終點接 W6；改到與 W13 同高程後接 W13）。
+- 本案保證兩條路徑的高程加註相同（y29 32 支逐支比對相同）。
 
 ## Architecture Alignment
 
