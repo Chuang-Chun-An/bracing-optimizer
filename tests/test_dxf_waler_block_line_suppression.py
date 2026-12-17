@@ -589,8 +589,19 @@ class ExistingFirstFloorSourceRegressionTests(unittest.TestCase):
         unresolved_codes = {"CORNER_BRACE_SOURCE_AUTHORITY_UNRESOLVED", "CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED"}
         added = [message for message in protected.messages if message not in ordinary.messages]
         self.assertTrue(added)
-        self.assertTrue(all(message.role == "corner_brace" and message.code in unresolved_codes
+        # skip-connector-lines-in-corner-brace-blocks: ordinary review retires
+        # connector-line stops inside fully connected blocks; with incomplete
+        # authority no block is connected, so exactly those original stops stay.
+        retired = [row.original_diagnostic for row in ordinary._corner_brace_body_dispositions
+                   if row.status == "block_non_corner_lines"]
+        self.assertTrue(retired)
+        self.assertFalse(any(row.status == "block_non_corner_lines"
+                             for row in protected._corner_brace_body_dispositions))
+        self.assertTrue(all(message.role == "corner_brace"
+                            and (message.code in unresolved_codes or message in retired)
                             for message in added))
+        self.assertEqual(sorted(map(repr, retired)),
+                         sorted(repr(message) for message in added if message.code not in unresolved_codes))
         named = {handle for message in added for handle in message.source_handles}
         self.assertTrue({handle for corner in ordinary.corner_braces
                          for handle in corner.source_handles} <= named)

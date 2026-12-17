@@ -1534,9 +1534,14 @@ def _corner_brace_body_candidate_views(
     return candidates
 
 
-def _corner_brace_block_lines_skipped_message(insert_handle: str, line_count: int) -> ValidationMessage:
-    """One non-blocking reminder per CornerBrace block whose connector lines were skipped."""
+def _corner_brace_block_lines_skipped_message(deferred, insert_handle: str, line_count: int) -> ValidationMessage:
+    """One non-blocking reminder per CornerBrace block whose connector lines were skipped.
 
+    ``deferred`` is the root's producer record, the reminder's subject.
+    """
+
+    if insert_handle not in deferred.group.handles:
+        raise AssertionError("Skipped-lines reminder belongs to another root")
     return ValidationMessage(
         "warning",
         "CORNER_BRACE_BLOCK_EXTRA_LINES_SKIPPED",
