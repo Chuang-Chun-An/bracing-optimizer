@@ -157,7 +157,25 @@ def stage_review_design(
     return state
 
 
+def _is_corner_brace_repair_key(key: str, role: str) -> bool:
+    """Format check only: the repair subject key `elevation_identity` emits.
+
+    The dict content is not parsed as authority; matching stays with
+    `elevation_identity` of the current repaired member.
+    """
+    if role != "corner_brace" or not key.startswith("["):
+        return False
+    try:
+        value = json.loads(key)
+    except ValueError:
+        return False
+    return (isinstance(value, list) and len(value) == 2 and value[0] == "corner_brace"
+            and isinstance(value[1], dict) and bool(value[1]))
+
+
 def _validate_source_role(key: str, role: str) -> None:
+    if _is_corner_brace_repair_key(key, role):
+        return
     try:
         namespace = json.loads(key)[0] if key.startswith("[") else key
         if not isinstance(namespace, str) or not namespace.startswith(role + ":") or namespace == role + ":":

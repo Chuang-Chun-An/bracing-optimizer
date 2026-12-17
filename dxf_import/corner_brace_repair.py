@@ -2060,6 +2060,34 @@ def _selected_relationship_connection(
     )
 
 
+def _bind_repaired_corner_brace_identity(
+    result: DXFImportResult,
+    existing: Any,
+    repaired: Any,
+) -> DXFImportResult:
+    """Record the explicit repair command's previous -> current identity.
+
+    `source_elevation_bindings` maps a previous settings identity to the
+    current formal owner; design-zone readers resolve the repaired member's
+    existing assignment through it. The binding is emitted only when unique
+    and conflict free, and is never persisted: Resume replay re-emits it.
+    """
+    from .member_elevations import elevation_identity
+
+    old_key = elevation_identity("corner_brace", existing)
+    new_key = elevation_identity("corner_brace", repaired)
+    if old_key is None or new_key is None or old_key == new_key:
+        return result
+    if (canonical_source_identity("corner_brace", existing.source_handles)
+            != canonical_source_identity("corner_brace", repaired.source_handles)):
+        return result
+    bindings = dict(result.source_elevation_bindings)
+    if old_key in bindings or new_key in bindings.values() or new_key in bindings:
+        return result
+    bindings[old_key] = new_key
+    return replace(result, source_elevation_bindings=tuple(sorted(bindings.items())))
+
+
 def apply_corner_brace_repair(
     result: DXFImportResult,
     item: ReviewItem,
@@ -2203,6 +2231,8 @@ def apply_corner_brace_repair(
         if old_key and new_key and old_key != new_key and not durable:
             owner = dict(context.source_bindings).get(old_key, old_key)
             staged = replace(staged, elevation_context=context.with_bindings(((new_key, owner),)))
+    if existing is not None:
+        staged = _bind_repaired_corner_brace_identity(staged, existing, repaired)
     staged = rebuild_candidate_points_for_components(
         staged,
         (member_id,),
