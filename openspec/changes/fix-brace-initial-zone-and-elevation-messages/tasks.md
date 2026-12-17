@@ -26,8 +26,8 @@
 ## 4. 驗證與文件
 
 - [x] 4.1 boundary 驗證，結束碼 0。
-- [ ] 4.2 full --clean 驗證，結束碼 0。
-- [ ] 4.3 跨模型審查（Codex，read-only），紀錄 `tmp/fix-brace-initial-zone-and-elevation-messages/review_N.md`。
-- [ ] 4.4 `verification.md`。
+- [x] 4.2 full --clean 驗證，結束碼 0。
+- [x] 4.3 跨模型審查（Codex，read-only），紀錄 `tmp/fix-brace-initial-zone-and-elevation-messages/review_N.md`。
+- [x] 4.4 `verification.md`。
 - [x] 4.5 `docs/DOMAIN.md` 高程與連接段落補上斜撐高程加註；若無對應段落，在 verification.md 註明。
-- [ ] 4.6 OpenSpec 實作驗證，無 CRITICAL。
+- [x] 4.6 OpenSpec 實作驗證，無 CRITICAL。
