@@ -505,7 +505,7 @@ class ReviewProjectionTests(unittest.TestCase):
         producer_codes = _producer_diagnostic_codes()
 
         self.assertEqual(producer_codes, DXF_REVIEW_DIAGNOSTIC_CODES)
-        self.assertEqual(len(DXF_REVIEW_DIAGNOSTIC_CODES), 107)
+        self.assertEqual(len(DXF_REVIEW_DIAGNOSTIC_CODES), 108)
         self.assertEqual(set().union(*categories), DXF_REVIEW_DIAGNOSTIC_CODES)
         for index, category in enumerate(categories):
             self.assertTrue(

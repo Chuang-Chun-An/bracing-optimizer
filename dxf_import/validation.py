@@ -134,6 +134,7 @@ FORMATTER_DESCRIPTION_CODES = frozenset(
         "BRACE_RIGID_TRANSLATION_UNRESOLVED",
         "CORNER_BRACE_BODY_UNRESOLVED",
         "CORNER_BRACE_ADMISSION_STOPPED",
+        "CORNER_BRACE_BLOCK_EXTRA_LINES_SKIPPED",
         "CORNER_BRACE_CONNECTION_INVALID",
         "CORNER_BRACE_RAIL_CANDIDATE_UNRESOLVED",
         "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
@@ -352,6 +353,7 @@ _PROBLEM_DISPLAY_TYPE_BY_CODE = {
             "BRACE_BODY_WIDTH_TOO_SMALL",
             "CORNER_BRACE_BODY_UNRESOLVED",
             "CORNER_BRACE_ADMISSION_STOPPED",
+            "CORNER_BRACE_BLOCK_EXTRA_LINES_SKIPPED",
             "CORNER_BRACE_RAIL_CANDIDATE_UNRESOLVED",
             "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
             "CORNER_BRACE_CONNECTION_INVALID",
@@ -756,6 +758,16 @@ def _format_corner_body_unresolved(message: object) -> str:
     return _with_location(f"角撐本體{count_text}無法唯一辨識。", message)
 
 
+def _format_corner_block_extra_lines(message: object) -> str:
+    original = str(getattr(message, "message", ""))
+    lines = re.search(r"lines=(\d+)", original)
+    count = f" {lines.group(1)} " if lines else ""
+    return _with_location(
+        f"角撐圖塊內有{count}條線找不到圍令，未辨識為角撐，已略過，不影響匯入。",
+        message,
+    )
+
+
 def _format_corner_rail_unresolved(message: object) -> str:
     original = str(getattr(message, "message", ""))
     widths_match = re.search(r"evaluated_widths_mm=\[([^\]]+)\]", original)
@@ -989,6 +1001,7 @@ _PROBLEM_DESCRIPTION_FORMATTERS = {
     "CORNER_BRACE_ADMISSION_STOPPED": _static_formatter(
         "角撐本體未通過前段准入；量測資料不可取得，請重新辨識或檢查來源。"
     ),
+    "CORNER_BRACE_BLOCK_EXTRA_LINES_SKIPPED": _format_corner_block_extra_lines,
     "CORNER_BRACE_CONNECTION_INVALID": _format_corner_connection_fallback,
     "CORNER_BRACE_RAIL_CANDIDATE_UNRESOLVED": _format_corner_rail_unresolved,
     "CORNER_BRACE_RELATIONSHIP_UNRESOLVED": _format_corner_relationship_unresolved,

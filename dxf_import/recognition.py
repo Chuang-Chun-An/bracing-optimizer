@@ -1534,6 +1534,18 @@ def _corner_brace_body_candidate_views(
     return candidates
 
 
+def _corner_brace_block_lines_skipped_message(insert_handle: str, line_count: int) -> ValidationMessage:
+    """One non-blocking reminder per CornerBrace block whose connector lines were skipped."""
+
+    return ValidationMessage(
+        "warning",
+        "CORNER_BRACE_BLOCK_EXTRA_LINES_SKIPPED",
+        f"CornerBrace block lines skipped; lines={line_count}",
+        "corner_brace",
+        (insert_handle,),
+    )
+
+
 def _corner_brace_admission_stop_message(admission, body=None) -> ValidationMessage:
     """Emit stable identity only; Review formats the typed runtime evidence."""
 

@@ -15,6 +15,44 @@ _CORNER_BRACE_RECOGNITION_POLICY = (
     'source-boundary-endpoint-uses-v1')
 
 
+def _block_stops_await_disposition(bundle, stopped_candidates):
+    """D1a: only single-INSERT roots with a zero-relationship stop defer."""
+    from .corner_brace_body_disposition import (
+        is_connector_line_stop, single_insert_source_handle)
+    if single_insert_source_handle(
+            (raw.source_handle, raw.leaf.instance_path if raw.leaf is not None else ())
+            for raw in bundle.raw) is None:
+        return False
+    return any(candidate.corner_brace_admission_evidence is not None
+               and is_connector_line_stop(candidate.corner_brace_admission_evidence)
+               for candidate in stopped_candidates)
+
+
+def _formally_connected(disposition, corners, connections, walers, struts):
+    """One formal hard-valid CornerBrace with one connection matching its relationship."""
+    matches = tuple(corner for corner in corners
+        if corner.body_geometry_evidence is not None
+        and corner.body_geometry_evidence.signature == disposition.body_signature
+        and corner.body_geometry_evidence.group_key == disposition.root_key
+        and corner.relationship_assessment is not None
+        and corner.relationship_assessment.hard_valid)
+    if len(matches) != 1 or len(disposition.admission.relationships) != 1:
+        return False
+    found = tuple(connection for connection in connections
+                  if connection.corner_brace_id == matches[0].id)
+    if len(found) != 1:
+        return False
+    connection, = found
+    waler, strut = walers.get(connection.waler_id), struts.get(connection.strut_id)
+    relationship, = disposition.admission.relationships
+    return not (waler is None or strut is None
+        or relationship.waler_contact_position is None
+        or tuple(sorted(strut.source_handles)) != relationship.strut_source_handles
+        or not any(tuple(sorted(waler.source_handles)) == contributor.source_handles
+            and waler.split_subject == contributor.subject
+            for contributor in relationship.waler_contact_position.contributors))
+
+
 class _CornerBraceCanonicalFailure(RuntimeError):
     """Abort staged adoption without invoking the legacy failed-pass cleanup."""
 
@@ -112,6 +150,9 @@ class _CornerBraceRecognitionOperation:
         self._template_disabled = set()
         self._full_geometry = {}
         self._forced_full_roots = set()
+        # Top-level sources whose CornerBrace models failed the one-model-per-
+        # source check in this attempt (typed, recorded by the producer).
+        self._source_model_conflicts = set()
         self._retry_inputs = {}
         self._retry_pending = False
         self._context_bound = contexts is not None
@@ -364,6 +405,7 @@ class _CornerBraceRecognitionOperation:
             evidence.clear_template()
         self._body_templates.clear()
         self._roots.clear()
+        self._source_model_conflicts.clear()
         self.owner._reset_staged_trace()
         self._retry_pending = True
 
@@ -753,32 +795,10 @@ class _CornerBraceRecognitionOperation:
         for disposition in result._corner_brace_body_dispositions:
             if disposition.status != 'finite_unit_winner' or len(disposition.unit_keys) != 1:
                 continue
-            route = self._roots[disposition.root_key]
-            if (route.operation is not self.owner.token or route.ownership_blocked
-                    or route.context is not route.deferred.context
-                    or route.bundle is not route.deferred.input_bundle):
+            if not self._live_route(disposition.root_key):
                 continue
-            matches = tuple(corner for corner in corners
-                if corner.body_geometry_evidence is not None
-                and corner.body_geometry_evidence.signature == disposition.body_signature
-                and corner.body_geometry_evidence.group_key == disposition.root_key
-                and corner.relationship_assessment is not None
-                and corner.relationship_assessment.hard_valid)
-            if len(matches) != 1 or len(disposition.admission.relationships) != 1:
-                continue
-            connections = tuple(connection for connection in result.corner_brace_connections
-                                if connection.corner_brace_id == matches[0].id)
-            if len(connections) != 1:
-                continue
-            connection, = connections
-            waler, strut = walers.get(connection.waler_id), struts.get(connection.strut_id)
-            relationship, = disposition.admission.relationships
-            if (waler is None or strut is None
-                    or relationship.waler_contact_position is None
-                    or tuple(sorted(strut.source_handles)) != relationship.strut_source_handles
-                    or not any(tuple(sorted(waler.source_handles)) == contributor.source_handles
-                        and waler.split_subject == contributor.subject
-                        for contributor in relationship.waler_contact_position.contributors)):
+            if not _formally_connected(disposition, corners,
+                                       result.corner_brace_connections, walers, struts):
                 continue
             successful.add(disposition.unit_keys[0])
         dispositions = []
@@ -798,7 +818,10 @@ class _CornerBraceRecognitionOperation:
             ))
         self._check_template_finalization({d.root_key for d in dispositions
             if d.status == 'successful_unit_winner'})
+        dispositions, skipped_lines = self._retire_block_connector_lines(
+            dispositions, corners, result.corner_brace_connections, walers, struts)
         from .corner_brace_body_disposition import corner_brace_blocking_admissions
+        from .recognition import _corner_brace_block_lines_skipped_message
         updated = replace(result, _corner_brace_body_dispositions=tuple(dispositions))
         blocking_admissions = set(corner_brace_blocking_admissions(updated))
         messages = []
@@ -806,7 +829,64 @@ class _CornerBraceRecognitionOperation:
             for candidate, message in route.pending_stop_messages:
                 if candidate.corner_brace_admission_evidence in blocking_admissions:
                     messages.append(message)
+            skipped = skipped_lines.get(route.root)
+            if skipped is not None:
+                handle, line_count = skipped
+                messages.append(_corner_brace_block_lines_skipped_message(handle, line_count))
         return replace(updated, messages=(*result.messages, *messages))
+
+    def _live_route(self, root_key):
+        route = self._roots.get(root_key)
+        return (route is not None and route.operation is self.owner.token
+                and not route.ownership_blocked
+                and route.context is route.deferred.context
+                and route.bundle is route.deferred.input_bundle)
+
+    def _retire_block_connector_lines(self, dispositions, corners, connections, walers, struts):
+        """D2: connector lines inside a fully successful single-INSERT root.
+
+        Only stops whose messages were deferred to this finalizer (D1a) can be
+        retired; the decision is typed and made before any message exists.
+        Every condition is checked per root, all or nothing.
+        """
+        from .corner_brace_body_disposition import (
+            BLOCK_NON_CORNER_LINES_STATUS, is_connector_line_stop,
+            single_insert_source_handle,
+        )
+        by_root = {}
+        for disposition in dispositions:
+            by_root.setdefault(disposition.root_key, []).append(disposition)
+        retired, skipped_lines = {}, {}
+        for route in self.admission_routes:
+            members = by_root.get(route.root, ())
+            deferred = {candidate.corner_brace_admission_evidence
+                        for candidate, _ in route.pending_stop_messages}
+            stops = [d for d in members if not d.admission.admitted]
+            admitted = [d for d in members if d.admission.admitted]
+            if (not stops or not admitted or not self._live_route(route.root)
+                    or any(d.status != 'original_path' or not d.blocking
+                           or not is_connector_line_stop(d.admission)
+                           or d.admission not in deferred
+                           or d.source_audit is None for d in stops)):
+                continue
+            handles = {single_insert_source_handle(
+                (ref.source_handle, ref.instance_path) for ref in d.source_audit.raw_source_refs)
+                for d in members if d.source_audit is not None}
+            if len(handles) != 1 or None in handles or handles & self._source_model_conflicts:
+                continue
+            if not all(_formally_connected(d, corners, connections, walers, struts)
+                       for d in admitted):
+                continue
+            corner_sources = {source for d in admitted
+                              for side in d.selected_source_ids for source in side}
+            stop_sources = {source for d in stops
+                            for side in d.selected_source_ids for source in side}
+            if not stop_sources or corner_sources & stop_sources:
+                continue
+            for d in stops:
+                retired[id(d)] = replace(d, status=BLOCK_NON_CORNER_LINES_STATUS, blocking=False)
+            skipped_lines[route.root] = (next(iter(handles)), len(stop_sources))
+        return [retired.get(id(d), d) for d in dispositions], skipped_lines
 
     def activate_deferred_roots(self, roles, tolerances, *, elevation_context=None):
         """Publish deferred roots from one complete current member-facts snapshot."""
@@ -934,6 +1014,10 @@ class _CornerBraceRecognitionOperation:
         sources = [_body_source_ids(body) for body in mapped]
         return all(not (first & second)
                    for index, first in enumerate(sources) for second in sources[index + 1:])
+
+    def record_source_model_conflict(self, source_handle):
+        """The importer rejected this source's CornerBrace models as several models."""
+        self._source_model_conflicts.add(source_handle)
 
     def independent_source_models(self, candidates, source_handle):
         """Validate current distinct units for the narrow source-model consumer."""
@@ -1348,14 +1432,20 @@ class _CornerBraceRecognitionOperation:
             )
         # The root-level ambiguity remains the single completion blocker;
         # each stopped Body is still retained below as structured evidence.
-        if not root_unresolved and not selected_unit_view:
+        # D1a: a single-INSERT root whose zero-relationship stops may be
+        # connector lines hands its stops to the result finalizer, which
+        # publishes every one that its typed disposition still blocks.
+        deferred_block_stops = (
+            not root_unresolved and not selected_unit_view
+            and _block_stops_await_disposition(deferred.input_bundle, stopped_candidates))
+        if not root_unresolved and not selected_unit_view and not deferred_block_stops:
             result_messages.extend(stop_messages)
         completed = route.with_computation(computation, admissions,
             unit_plan=unit_plan, body_ranking=body_ranking,
             ownership_blocked=ownership_unresolved)
         self.record(completed.with_candidate_views(views, stopped_candidates,
             tuple(zip(stopped_candidates, stop_messages))
-                if selected_unit_view and not root_unresolved else ()))
+                if (selected_unit_view or deferred_block_stops) and not root_unresolved else ()))
         return list(candidates), result_messages
 
     def deduplicate(self, candidates, tolerances, *, elevation_context=None, _events=None):

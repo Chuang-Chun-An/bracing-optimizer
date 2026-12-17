@@ -372,6 +372,14 @@ ownership、高程與 authority gates 才建立 formal CornerBrace；只有正�
 缺證來源仍用原選擇與 unresolved 語意；
 零／多 relationship 不參與排名，本流程不建立 relationship-selection winner。
 
+角撐圖塊內的連接材線（使用者 2026-12-17 決策）：同一頂層 INSERT root 內，所有 admitted
+Body 都已成為正式角撐、hard-valid 且各有唯一正式連接，root 沒有 Ownership 阻擋或其他
+仍阻擋的未准入處置，且停止的 Body 只因 `zero_finite_relationships` 停止、raw 來源線與
+角撐不重疊時，這些停止 Body 處置為非阻擋的 `block_non_corner_lines`：不產生
+`CORNER_BRACE_ADMISSION_STOPPED`，改由每個圖塊一則 warning 提醒略過幾條線。判定以 root
+為單位全有或全無，在訊息產生前由 typed disposition 決定；散線、composite root、
+其他停止原因或任一角撐失敗時維持原阻擋。
+
 ### 4.10 Brace 本體寬度與中心 authority
 
 任何由 MLINE、closed outline、parallel edges、rail pair 或 whole-root envelope 實測本體

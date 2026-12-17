@@ -6,7 +6,7 @@ They are never a saved target, a root authority, or a replacement admission.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Iterable
 
 from .models import ValidationMessage
 
@@ -116,6 +116,38 @@ class _CornerBraceBodyDisposition:
             object.__setattr__(self, "scores", tuple(self.scores))
 
 
+# The only stop reason a connector line inside a recognized CornerBrace
+# block may carry: it simply touches no Waler/Strut pair (user 2026-12-17).
+CONNECTOR_LINE_STOP_REASONS = ("zero_finite_relationships",)
+BLOCK_NON_CORNER_LINES_STATUS = "block_non_corner_lines"
+
+
+def is_connector_line_stop(admission: Any) -> bool:
+    """A stopped Body whose only rejection is the absence of any relationship."""
+
+    return (not admission.admitted
+            and tuple(admission.rejection_reasons) == CONNECTOR_LINE_STOP_REASONS)
+
+
+def single_insert_source_handle(
+    refs: Iterable[tuple[str, tuple[str, ...]]],
+) -> str | None:
+    """Return the one top-level INSERT handle owning every raw source, if any.
+
+    ``refs`` are ``(source_handle, instance_path)`` pairs. Loose lines (an
+    instance path of length <= 1) and roots spanning several top-level
+    entities return None.
+    """
+
+    handles = set()
+    for source_handle, instance_path in refs:
+        path = tuple(instance_path)
+        if len(path) <= 1 or path[0] != source_handle:
+            return None
+        handles.add(source_handle)
+    return next(iter(handles)) if len(handles) == 1 else None
+
+
 def _successful_stopped_alternative(
     disposition: _CornerBraceBodyDisposition,
     admission: _CornerBraceBodyAdmissionEvidence,
@@ -133,6 +165,23 @@ def _successful_stopped_alternative(
         and bool(disposition.proposed_signature)
         and bool(disposition.selection_proof_kinds)
         and all(disposition.selection_proof_kinds)
+        and isinstance(disposition.original_diagnostic, ValidationMessage)
+    )
+
+
+def _block_non_corner_lines_alternative(
+    disposition: _CornerBraceBodyDisposition,
+    admission: _CornerBraceBodyAdmissionEvidence,
+) -> bool:
+    """A connector line inside a fully successful single-INSERT root (D4)."""
+
+    return (
+        disposition.admission == admission
+        and disposition.root_key == admission.group_key
+        and disposition.body_signature == admission.body_signature
+        and disposition.status == BLOCK_NON_CORNER_LINES_STATUS
+        and not disposition.blocking
+        and is_connector_line_stop(admission)
         and isinstance(disposition.original_diagnostic, ValidationMessage)
     )
 
@@ -162,7 +211,8 @@ def corner_brace_blocking_admissions(
             matching
             and all(isinstance(item, _CornerBraceBodyDisposition) for item in matching)
             and all(item == matching[0] for item in matching)
-            and _successful_stopped_alternative(matching[0], admission)
+            and (_successful_stopped_alternative(matching[0], admission)
+                 or _block_non_corner_lines_alternative(matching[0], admission))
         ):
             continue
         blocking.append(admission)

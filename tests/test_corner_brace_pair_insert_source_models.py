@@ -23,6 +23,8 @@ from tests.test_corner_brace_body_selection_activation import _activated
 from tests.test_dxf_bim_block_recognition import LAYER_USE_TO_ROLE
 
 MULTIPLE = "MULTIPLE_MODELS_FROM_ONE_SOURCE"
+STOPPED = "CORNER_BRACE_ADMISSION_STOPPED"
+SKIPPED = "CORNER_BRACE_BLOCK_EXTRA_LINES_SKIPPED"
 _OPERATION = activation._CornerBraceRecognitionOperation
 
 # Brace rails as (first_start, first_end, second_start, second_end).
@@ -88,10 +90,23 @@ class SyntheticPairInsertTests(unittest.TestCase):
         self.assertFalse(any(message.code == MULTIPLE for message in after.messages))
         self.assertEqual(_EXPECTED_AXES, _axes(after))
         self.assertEqual(_axes(before), _axes(after))
+        # skip-connector-lines-in-corner-brace-blocks: while the source-model
+        # proof fails, the middle lines keep their original stops; once the
+        # joint result proves two models they become one non-blocking reminder.
+        connector_codes = {MULTIPLE, STOPPED, SKIPPED}
         self.assertEqual(
-            [message for message in before.messages if message.code != MULTIPLE],
-            list(after.messages),
+            [message for message in before.messages if message.code not in connector_codes],
+            [message for message in after.messages if message.code not in connector_codes],
         )
+        before_stops = [message for message in before.messages if message.code == STOPPED]
+        after_codes = [message.code for message in after.messages]
+        self.assertEqual(4 if extra_lines else 0, len(before_stops))
+        self.assertFalse(any(message.code == SKIPPED for message in before.messages))
+        self.assertNotIn(STOPPED, after_codes)
+        self.assertEqual(1 if extra_lines else 0, after_codes.count(SKIPPED))
+        retired = [row.original_diagnostic for row in after._corner_brace_body_dispositions
+                   if row.status == "block_non_corner_lines"]
+        self.assertEqual(sorted(map(repr, before_stops)), sorted(map(repr, retired)))
 
     def test_middle_lines_that_fail_admission_are_not_a_third_brace(self):
         self.assert_pair(_SEPARATE_PAIR, _MIDDLE_LINES)

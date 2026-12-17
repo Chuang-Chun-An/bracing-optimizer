@@ -55,17 +55,17 @@ finalize_result_body_dispositions（既有，正式連接已建立後執行）
 1. `d.status == 'original_path'`，`not d.admission.admitted`，`d.admission.rejection_reasons == ('zero_finite_relationships',)`。
 2. R 是單一頂層 INSERT root：root 的 source audit 中所有 raw 來源的 `source_handle` 相同，且該 handle 是 INSERT（`instance_path` 長度 > 1）。散線 root 不適用。composite root（`a+b+...`）不適用。
 3. R 至少有一個 admitted disposition；R 的每個 admitted disposition 都對應**唯一**一支正式角撐（`body_geometry_evidence.signature` 與 `group_key` 相符）、該角撐 `relationship_assessment.hard_valid`，且在 `result.corner_brace_connections` 有唯一連接。判斷方式沿用同函式內 `finite_unit_winner` 的成功檢查。
-4. R 沒有其他 `blocking=True` 且不屬條件 1 的 disposition（例如 `unresolved`、`pending`）。
+4. R 沒有其他 `blocking=True` 且不屬條件 1 的**未准入** disposition（例如 `unresolved`、`pending`），route 不是 Ownership 阻擋，該 INSERT 沒有被 importer 判為 `MULTIPLE_MODELS_FROM_ONE_SOURCE`（importer 產生此訊息時以 `record_source_model_conflict` typed 記錄到 operation；review_1 發現 1），且 d 的停止訊息確實是依 D1a 延後交給 finalize 的（已立即發布的停止不得改判）。admitted disposition 在 y29 也是 `original_path`／`blocking=True`，但 `corner_brace_blocking_admissions` 本來就不把 admitted 事實當阻擋；它們由條件 3 檢查。
 5. `set(d.selected_source_ids 攤平)` 與 R 所有 admitted disposition 的 `selected_source_ids` 攤平集合不相交。
 
-任一不成立：d 保持 `original_path`、`blocking=True`，停止訊息照舊發布。
+任一不成立：d 保持 `original_path`、`blocking=True`，停止訊息照舊發布。實作以 root 為單位全有或全無：只要 R 內任一停止本體不符條件 1 或 5，R 的所有停止都維持原阻擋（符合 spec「該 root 沒有其他仍阻擋的 disposition」）。
 
 ## D3：每圖塊一則提醒
 
 - 代碼：`CORNER_BRACE_BLOCK_EXTRA_LINES_SKIPPED`，severity `warning`，role `corner_brace`，source handles 為該 INSERT handle。
 - 原始文字（穩定身分）：`CornerBrace block lines skipped; lines=<N>`，N 為 R 內所有 `block_non_corner_lines` disposition 的 `selected_source_ids` 攤平後不重複數。
-- Review 白話描述（`validation.py` 的 formatter）：「角撐圖塊內有 N 條線找不到圍令，未辨識為角撐，已略過（不影響匯入）。」
-- 歸類：加入 `validation.py` 的格式化與來源類別清單（與 `CORNER_BRACE_ADMISSION_STOPPED` 同一組「來源幾何問題」）。
+- Review 白話描述（`validation.py` 的 formatter）：「角撐圖塊內有 N 條線找不到圍令，未辨識為角撐，已略過，不影響匯入。」
+- 歸類：加入 `validation.py` 的格式化與來源類別清單（與 `CORNER_BRACE_ADMISSION_STOPPED` 同一組「角撐辨識問題」）。
 - y29 每個 `JIB40-2`／`JIB40-4` 圖塊 N = 4。
 
 ## D4：其他讀取 blocking 的地方

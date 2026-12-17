@@ -2501,6 +2501,11 @@ class DXFImporter:
                     # A fabrication INSERT legitimately contains the left and
                     # right corner braces around one Strut.
                     continue
+                if role == "corner_brace" and _corner_brace_routes is not None:
+                    from .corner_brace_activation import _CornerBraceRecognitionOperation
+                    if type(_corner_brace_routes) is _CornerBraceRecognitionOperation:
+                        # Its connector lines must keep their original stops (D2).
+                        _corner_brace_routes.record_source_model_conflict(handle)
                 if (
                     role == "beam"
                     and count == 2
