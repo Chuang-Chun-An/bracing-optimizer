@@ -24,7 +24,7 @@
 
 - [x] 4.1 focused：`test_brace_reconnect_terminals`、`test_brace_elevation_blocked_notes`、`test_dxf_brace_waler_extension`、`test_dxf_review_workflow`、`test_dxf_review_items`、`test_dxf_source_engineering_line_repair`、`test_dxf_source_engineering_line_intent`、`test_dxf_waler_contact_adjustment`、`test_dxf_source_exclusion`、`test_dxf_review_recovery`、`test_dxf_elevation_pending_connections`、`test_dxf_elevation_relations`、`test_waler_connection_ambiguity_messages`、`test_dxf_member_elevations`，結束碼 0。失敗逐一判定是否屬使用者三個決定涵蓋的差異；不是者依 proposal 暫停回報。
 - [x] 4.2 範例圖前後比較（沿用 `tmp/unify-brace-reconnect-rule_20261217/snap.py`）：五張圖匯入與重新連接完全相同（範例圖沒有人工斜撐）。另以 probe 對 Y05 第一層、Y1A 的推薦候選點對走 `apply_candidate_point_selection`，結果與改前相同。
-- [ ] 4.3 boundary 與 full --clean 驗證，結束碼 0。
+- [x] 4.3 boundary 與 full --clean 驗證，結束碼 0。
 - [x] 4.4 跨模型審查（Codex，read-only），含所有修改既有 assertion 的判定（只能反映使用者三個決定）；紀錄 `tmp/unify-manual-brace-reconnect-rule/review_N.md`。
 - [x] 4.5 `docs/DOMAIN.md`：「人工端點斜撐仍只量到正式接觸線」改為所有斜撐統一（含人工點選延伸、軸線交點、接觸面未確定不可作端點）。
-- [ ] 4.6 `verification.md` 與 OpenSpec 實作驗證，無 CRITICAL。
+- [x] 4.6 `verification.md` 與 OpenSpec 實作驗證，無 CRITICAL。
