@@ -7,6 +7,16 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-17-fix-brace-initial-zone-and-elevation-messages" -->
+### 2026-12-17｜`fix-brace-initial-zone-and-elevation-messages`
+
+- Archive：[openspec/changes/archive/2026-12-17-fix-brace-initial-zone-and-elevation-messages](../openspec/changes/archive/2026-12-17-fix-brace-initial-zone-and-elevation-messages)
+- 完成內容：未提供 proposal 摘要。
+- Capabilities：`dxf-review-initial-design-settings`、`member-elevation-connections`
+- 驗證：tasks 全部完成；focused 456 passed、boundary 27/27；full --clean 唯一新失敗為已登記偶發 GUI 測試（單獨模組 5/5）；Codex 審查 3 輪
+- Specs：已同步 dxf-review-initial-design-settings、member-elevation-connections 主規格（ADDED 各 1）；openspec validate --specs 85/85
+<!-- codex-archive-log:entry-end key="2026-12-17-fix-brace-initial-zone-and-elevation-messages" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-17-skip-connector-lines-in-corner-brace-blocks" -->
 ### 2026-12-17｜`skip-connector-lines-in-corner-brace-blocks`
 

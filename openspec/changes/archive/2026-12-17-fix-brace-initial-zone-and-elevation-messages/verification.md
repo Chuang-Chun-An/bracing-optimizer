@@ -67,3 +67,8 @@ y29 仍無法匯入；剩下的阻擋錯誤包含 32 支斜撐不能相接（兩
 - 正確性：每個 Scenario 對應上表測試；y29 與其他四張範例圖比較符合預期。
 - 一致性：design D2 已補「實作調整」說明加註位置（不改 `recognition.py`）；D3 記載 B21 實測結果與使用者決定。無 CRITICAL。Codex 第 2 輪同樣以 openspec-verify-change 流程審查，`openspec validate --strict` valid。
 - 例外說明：task 4.2 要求 full 結束碼 0；第 2 次 full 唯一新失敗為已登記偶發 GUI 測試（見上），以驗證工具單獨執行該模組結束碼 0。
+
+## 暫存資料
+
+- 保留於 `tmp/fix-brace-initial-zone-and-elevation-messages/`：review_1–3（含原始輸出）、focused3／full2／full3 紀錄、`snap.py`、`run_snaps.sh`、`snap_before|snap_after/`、B21 探測（`probe_b21*.py`，新案調查引用）。
+- 其餘中間輸出（focused1／2、full1、probe_msgs、y29 快取 pkl、驗證工具 logs／results 等 667 檔）壓縮至 `C:\archive\2026-12-17-fix-brace-initial-zone-and-elevation-messages_tmp.zip`（已驗證可讀後刪除原檔）；`clean_*` 程式碼匯出可由 git 重建，已刪除。
