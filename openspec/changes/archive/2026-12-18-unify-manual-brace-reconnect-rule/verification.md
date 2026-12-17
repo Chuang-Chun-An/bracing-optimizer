@@ -18,7 +18,7 @@
 
 ## 範例圖比較
 
-快照：`tmp/unify-manual-brace-reconnect-rule_20261217/snap_before|snap_after|snap_after2/*.json`（before＝d957293f 乾淨匯出 `head_root/`，after＝5f8031b3，after2＝4f2fe9b0），腳本沿用 `tmp/unify-brace-reconnect-rule_20261217/snap.py`、`run_snaps.sh`。
+快照：`tmp/unify-manual-brace-reconnect-rule_20261217/snap_before|snap_after|snap_after2/*.json`（before＝d957293f 乾淨匯出 `head_root/`，封存時已刪除，可用 `git archive d957293f` 重建；after＝5f8031b3，after2＝4f2fe9b0），腳本沿用 `tmp/unify-brace-reconnect-rule_20261217/snap.py`、`run_snaps.sh`。
 
 | 範例圖 | 5f8031b3 | 4f2fe9b0 |
 |---|---|---|
@@ -80,3 +80,8 @@
 | OpenSpec | `openspec validate unify-manual-brace-reconnect-rule --strict` | valid |
 
 紀錄檔在 `tmp/unify-manual-brace-reconnect-rule_20261217/`（focused1–3、boundary、boundary2、full1、full2 `.log`）。
+
+## 暫存檔封存
+
+- 保留於 `tmp/unify-manual-brace-reconnect-rule_20261217/`：findings、probe 腳本與輸出、`snap_*`、`apply_*` 快照、focused／boundary／full 紀錄；`tmp/unify-manual-brace-reconnect-rule/`：review_1 三份紀錄與 `verify_last.*`。
+- `tools.verify` 原始 `logs/`、`results/`（656 個檔）壓縮至 `C:\archive\2026-12-18-unify-manual-brace-reconnect-rule_tmp.zip`，檔數核對一致後刪除原檔。

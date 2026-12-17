@@ -460,7 +460,7 @@ Waler／Strut／Brace／CornerBrace／Beam 的工程連接 SHALL 使用當前有
 
 Brace 正式連接 SHALL 照舊先篩除不同高程或缺高程的 Waler，再依原規則判斷唯一性、競爭與整支原子連接；本條 MUST NOT 改變任何連接結果、訊息代碼、嚴重度或阻擋條件。
 
-對每個未相接的 Brace 端點，系統 SHALL 另以全部 Waler、相同幾何規則與容差判斷該端點；若此時該端點會**唯一**接到某支 Waler，且該 Waler 是因高程（不同或任一方缺有效高程）被篩除，系統 SHALL 在該 Brace 的連接訊息中加註：端點名稱、該 Waler 顯示 ID，以及雙方高程（缺值顯示「未設定」）。不分高程時仍無圍令、仍有多支競爭，或該 Waler 與 Brace 同高程時，MUST NOT 加註高程原因。此處「相同幾何規則」指自動來源 Brace 使用與初次辨識相同的圍令外框端點規則（見 `brace-axis-waler-extension`「正式重新連接必須使用與辨識相同的圍令外框端點規則」）。
+對每個未相接的 Brace 端點，系統 SHALL 另以全部 Waler、相同幾何規則與容差判斷該端點；若此時該端點會**唯一**接到某支 Waler，且該 Waler 是因高程（不同或任一方缺有效高程）被篩除，系統 SHALL 在該 Brace 的連接訊息中加註：端點名稱、該 Waler 顯示 ID，以及雙方高程（缺值顯示「未設定」）。不分高程時仍無圍令、仍有多支競爭、該 Waler 與 Brace 同高程，或該 Waler 的接觸面未正式確定（`contact_face_state` 不是 `formal`，任何高程都不能作為端點）時，MUST NOT 加註高程原因。此處「相同幾何規則」指所有 Brace（含人工端點 Brace）使用與初次辨識相同的圍令外框端點規則（見 `brace-axis-waler-extension`「正式重新連接對所有斜撐使用與辨識相同的圍令外框端點規則」）。
 
 初次辨識與正式重新連接在相同高程狀態下，對同一 Brace SHALL 得到相同的連接結果、相同的訊息代碼與相同的高程加註。
 
@@ -485,3 +485,12 @@ Brace 正式連接 SHALL 照舊先篩除不同高程或缺高程的 Waler，再�
 #### Scenario: 辨識與重新連接一致
 - **WHEN** y29第一層辨識完成後，在高程未改變的情況下執行正式重新連接
 - **THEN** 每支 Brace 的連接結果、訊息代碼與高程加註 SHALL 與辨識當下相同，包含 B21（兩者皆為終點接 W6、起點因高程未接，代碼 `BRACE_ONE_END_NOT_CONNECTED`）
+
+#### Scenario: 人工端點斜撐的高程加註
+- **WHEN** 使用者人工選取的 Brace 終點只在不分高程時、依辨識規則（含外框量測或 <= 600 mm 軸向延伸）唯一接到不同高程的 Waler
+- **THEN** Brace 的未連接訊息 SHALL 加註終點碰到該 Waler 但高程不同
+- **AND** 該 Brace 的高程待補試算 SHALL 以同一規則判斷
+
+#### Scenario: 接觸面未確定的圍令不加註高程
+- **WHEN** Brace 起點只在不分高程時唯一碰到不同高程的 Waler，但該 Waler 的接觸面未正式確定（如 y29第一層 B28、B29 碰到的 W15）
+- **THEN** 訊息代碼與嚴重度不變，MUST NOT 加註「但高程不同」

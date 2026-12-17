@@ -7,6 +7,16 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-18-unify-manual-brace-reconnect-rule" -->
+### 2026-12-18｜`unify-manual-brace-reconnect-rule`
+
+- Archive：[openspec/changes/archive/2026-12-18-unify-manual-brace-reconnect-rule](../openspec/changes/archive/2026-12-18-unify-manual-brace-reconnect-rule)
+- 完成內容：人工端點斜撐（cad_manual、manual_candidate_points）的正式重新連接、高程加註、待補試算與套用前提醒，改用與辨識相同的圍令外框端點規則（可延伸 <= 600 mm、端點取軸線交點、接觸面未確定的圍令不可作端點）；高程加註排除接觸面未確定的圍令（y29 B28、B29 少了加註）。
+- Capabilities：`brace-axis-waler-extension`、`member-elevation-connections`
+- 驗證：全部文件與 10 項任務完成；full --clean（4f2fe9b0）exit 0，新失敗 0
+- Specs：已同步 brace-axis-waler-extension、member-elevation-connections 主規格，openspec validate --specs --strict 85/85 通過
+<!-- codex-archive-log:entry-end key="2026-12-18-unify-manual-brace-reconnect-rule" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-17-unify-brace-reconnect-rule" -->
 ### 2026-12-17｜`unify-brace-reconnect-rule`
 
