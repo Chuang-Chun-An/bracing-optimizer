@@ -48,3 +48,7 @@
 ## 文件
 
 - `docs/WORKFLOW.md`：在 CornerBrace repair 段落補上設計分區沿用與別名保存的說明。
+
+## 暫存資料封存
+
+- 封存日 2026-12-17：`tmp/` 中未被本文件或規劃文件引用的原始輸出（審查原始輸出與提示、verify logs／results、探針、測試原檔備份等）已壓縮到 `C:\archive\2026-12-17-corner-brace-repair-and-connector-lines_tmp.zip`（800 個檔案，已驗證完整）。本文件引用的報告與快照仍保留在 `tmp/`。

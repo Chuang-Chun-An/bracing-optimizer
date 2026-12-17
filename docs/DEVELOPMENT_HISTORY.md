@@ -7,6 +7,26 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-17-skip-connector-lines-in-corner-brace-blocks" -->
+### 2026-12-17｜`skip-connector-lines-in-corner-brace-blocks`
+
+- Archive：[openspec/changes/archive/2026-12-17-skip-connector-lines-in-corner-brace-blocks](../openspec/changes/archive/2026-12-17-skip-connector-lines-in-corner-brace-blocks)
+- 完成內容：未提供 proposal 摘要。
+- Capabilities：`dxf-corner-brace-body-group-selection`
+- 驗證：全部 artifact 與 tasks 完成；focused、boundary 通過；full --clean 無本案相關失敗（GUI 焦點偶發已列清單）；Codex 審查完成
+- Specs：已同步至主規格並通過 validation
+<!-- codex-archive-log:entry-end key="2026-12-17-skip-connector-lines-in-corner-brace-blocks" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-17-bind-design-zones-through-corner-brace-repair" -->
+### 2026-12-17｜`bind-design-zones-through-corner-brace-repair`
+
+- Archive：[openspec/changes/archive/2026-12-17-bind-design-zones-through-corner-brace-repair](../openspec/changes/archive/2026-12-17-bind-design-zones-through-corner-brace-repair)
+- 完成內容：未提供 proposal 摘要。
+- Capabilities：`support-design-zone-settings`
+- 驗證：全部 artifact 與 tasks 完成；focused、boundary 通過；full --clean 無本案相關失敗（GUI 焦點偶發已列清單）；Codex 審查完成
+- Specs：已同步至主規格並通過 validation
+<!-- codex-archive-log:entry-end key="2026-12-17-bind-design-zones-through-corner-brace-repair" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-16-relax-double-waler-pair-corner-brace-blocking" -->
 ### 2026-12-16｜`relax-double-waler-pair-corner-brace-blocking`
 
