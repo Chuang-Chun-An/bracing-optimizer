@@ -833,7 +833,7 @@ class _CornerBraceRecognitionOperation:
             if skipped is not None:
                 handle, line_count = skipped
                 messages.append(_corner_brace_block_lines_skipped_message(
-                    route.deferred, handle, line_count))
+                    route.deferred.group, handle, line_count))
         return replace(updated, messages=(*result.messages, *messages))
 
     def _live_route(self, root_key):

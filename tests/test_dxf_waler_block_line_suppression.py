@@ -602,7 +602,8 @@ class ExistingFirstFloorSourceRegressionTests(unittest.TestCase):
                             for message in added))
         self.assertEqual(sorted(map(repr, retired)),
                          sorted(repr(message) for message in added if message.code not in unresolved_codes))
-        named = {handle for message in added for handle in message.source_handles}
+        named = {handle for message in added if message.code in unresolved_codes
+                 for handle in message.source_handles}
         self.assertTrue({handle for corner in ordinary.corner_braces
                          for handle in corner.source_handles} <= named)
 
