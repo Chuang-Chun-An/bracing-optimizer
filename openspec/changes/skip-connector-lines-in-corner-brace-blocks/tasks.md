@@ -27,8 +27,8 @@
 ## 4. 驗證與文件
 
 - [x] 4.1 `python -m tools.verify --tier boundary --change skip-connector-lines-in-corner-brace-blocks`，結束碼 0。
-- [ ] 4.2 `python -m tools.verify --tier full --clean --change skip-connector-lines-in-corner-brace-blocks --workers 6`，結束碼 0。
+- [x] 4.2 `python -m tools.verify --tier full --clean --change skip-connector-lines-in-corner-brace-blocks --workers 6`，結束碼 0。
 - [x] 4.3 跨模型審查（Codex，read-only）：重點為 D2 條件是否可能放過真角撐、是否有事後刪訊息；紀錄 `tmp/skip-connector-lines-in-corner-brace-blocks/review_N.md`，逐條判定。
-- [ ] 4.4 撰寫 `verification.md`：scenario 對應測試、範例圖比較、已知限制。
+- [x] 4.4 撰寫 `verification.md`：scenario 對應測試、範例圖比較、已知限制。
 - [x] 4.5 `docs/DOMAIN.md` 若有角撐停止辨識的描述，補上本例外；沒有則在 verification.md 註明。
-- [ ] 4.6 OpenSpec 實作驗證（openspec-verify-change），無 CRITICAL。
+- [x] 4.6 OpenSpec 實作驗證（openspec-verify-change），無 CRITICAL。

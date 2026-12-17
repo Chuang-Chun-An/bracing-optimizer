@@ -26,9 +26,9 @@
 ## 4. 驗證與文件
 
 - [x] 4.1 `python -m tools.verify --tier boundary --change bind-design-zones-through-corner-brace-repair`，結束碼 0。
-- [ ] 4.2 `python -m tools.verify --tier full --clean --change bind-design-zones-through-corner-brace-repair --workers 6`，結束碼 0（已知失敗依 `docs/KNOWN_FAILING_TESTS.md`）。
+- [x] 4.2 `python -m tools.verify --tier full --clean --change bind-design-zones-through-corner-brace-repair --workers 6`，結束碼 0（已知失敗依 `docs/KNOWN_FAILING_TESTS.md`）。
 - [x] 4.3 跨模型審查（Codex，read-only），紀錄 `tmp/bind-design-zones-through-corner-brace-repair/review_N.md`，逐條判定。
 - [x] 4.3a 依 review_1 修正：再次修補時別名改指向新身分，不形成鏈結（含 importer 別名）；spec／design 改正「對應沿用既有高程來源綁定保存」；補測試（存檔別名與載入驗證、再次修補、Y05 重開後再修補 → 改指派同高程分區 → 存檔重開）。
-- [ ] 4.4 撰寫 `verification.md`：各 scenario 對應測試、範例圖比較、相容性說明、已知限制。
+- [x] 4.4 撰寫 `verification.md`：各 scenario 對應測試、範例圖比較、相容性說明、已知限制。
 - [x] 4.5 若長期文件描述了修補後分區行為，更新 `docs/WORKFLOW.md` 或 `docs/DOMAIN.md` 對應段落；沒有則在 verification.md 註明不需更新。
-- [ ] 4.6 OpenSpec 實作驗證（openspec-verify-change），無 CRITICAL。
+- [x] 4.6 OpenSpec 實作驗證（openspec-verify-change），無 CRITICAL。
