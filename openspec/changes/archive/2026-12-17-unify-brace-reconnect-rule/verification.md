@@ -63,3 +63,8 @@ task 1.2 的逐支比對（`probe_module.py`／`probe_module.out`）：y29 共 3
 | full --clean | `python -m tools.verify --tier full --clean --change unify-brace-reconnect-rule --workers 6` | 結束碼 0；在 HEAD 69d5c451 乾淨匯出執行；4766 個測試：4710 passed、54 skipped、2 failure（1 個已登記的已知失敗；1 個已登記偶發 `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_background_callbacks_respect_other_and_subsequently_changed_focus`，重跑通過）；新失敗 0、新跳過 0（`full1.log`） |
 
 紀錄檔在 `tmp/unify-brace-reconnect-rule_20261217/`。
+
+## 暫存資料封存
+
+- 報告類與本文件引用的檔案保留在 `tmp/unify-brace-reconnect-rule_20261217/`（findings、probe、snap 腳本與快照、focused3／boundary／full1 紀錄）與 `tmp/unify-brace-reconnect-rule/`（review_1）。
+- 其餘紀錄（早期 focused log、y29 測試 log、驗證工具 logs／results 等 662 檔）壓縮於 `C:\archive\2026-12-17-unify-brace-reconnect-rule_tmp.zip`，已驗證可完整讀取後刪除原檔。

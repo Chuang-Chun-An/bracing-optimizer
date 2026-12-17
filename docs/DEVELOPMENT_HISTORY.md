@@ -7,6 +7,16 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-17-unify-brace-reconnect-rule" -->
+### 2026-12-17｜`unify-brace-reconnect-rule`
+
+- Archive：[openspec/changes/archive/2026-12-17-unify-brace-reconnect-rule](../openspec/changes/archive/2026-12-17-unify-brace-reconnect-rule)
+- 完成內容：未提供 proposal 摘要。
+- Capabilities：`brace-axis-waler-extension`、`member-elevation-connections`
+- 驗證：artifacts 4/4 完成；tasks 14/14 完成；focused、boundary、full --clean 結束碼 0；Codex review_1 已處理
+- Specs：已同步：brace-axis-waler-extension（ADDED 1）、member-elevation-connections（MODIFIED 1）
+<!-- codex-archive-log:entry-end key="2026-12-17-unify-brace-reconnect-rule" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-17-fix-brace-initial-zone-and-elevation-messages" -->
 ### 2026-12-17｜`fix-brace-initial-zone-and-elevation-messages`
 
