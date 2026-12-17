@@ -68,6 +68,8 @@ connect_components_to_walers（正式重新連接，沒有 committed pair）
 - 一般圍令：`source_width_state == "unique"`、`source_width > 0`、恰有一條 `recognized_axis`、`engineering_line_authority == "automatic"` → 外框＝中心線向兩側平移寬度／2，`provisional_axis`＝中心線。
 - 其他（例如 y29 W15 只有 provisional 線、人工修補圍令）：以正式線作為唯一 `distance_segments`（與 `design_zones` 不可重建時相同），寬度 0。
 
+實作（`dxf_import/brace_reconnect_terminals.py`）：一般圍令的兩面取「正式接觸線」與「接觸線往中心線側平移寬度」，並先檢查接觸線確為中心線 ± 寬度／2 其中一面（容差 `FACE_CONSISTENCY_TOLERANCE_MM` = 1 mm）；不符（例如接觸線在辨識後被調整）即退回只量正式線。與「中心線 ± 寬度／2」在一致時等價。函式放在新模組，由 `candidate_points`、`brace_waler_connection`、`elevation_connection_assessment` 延遲 import。
+
 規劃時以 probe 驗證（`probe_rules.py`）：五張範例圖逐支比對，只有 y29 B21 不同，且新結果等於辨識（0 m 終點接 W6；100 m 接 W13／W9）。
 
 ### D3：結果與訊息對應

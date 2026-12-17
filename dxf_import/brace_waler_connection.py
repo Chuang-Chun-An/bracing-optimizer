@@ -241,6 +241,34 @@ def _uniquely_connected(endpoint: BraceEndpointResolution) -> bool:
             and bool(endpoint.waler_id) and not endpoint.competing_waler_ids)
 
 
+def _automatic_elevation_blocked_endpoints(
+    brace: Brace,
+    walers: Sequence[Waler],
+    compatible: Callable[[Waler], bool],
+    tolerances: GeometryTolerances,
+) -> tuple[tuple[Literal["start", "end"], Waler], ...]:
+    """Automatic Braces: the same recognition rule their reconnection uses.
+
+    Change unify-brace-reconnect-rule (design D4).
+    """
+    from .brace_reconnect_terminals import formal_waler_envelope_facts, resolve_automatic_brace
+
+    walers = tuple(waler for waler in walers if waler.engineering_line_authority != "paired_axis")
+    facts = formal_waler_envelope_facts(walers)
+    formal = resolve_automatic_brace(brace, walers, facts, tolerances, compatible)
+    unfiltered = resolve_automatic_brace(brace, walers, facts, tolerances)
+    by_id = {waler.id: waler for waler in walers}
+    blocked = []
+    for name in ("start", "end"):
+        probe = unfiltered.endpoint(name)
+        if formal.endpoint(name) is not None or probe is None:
+            continue
+        waler = by_id[probe.waler_id]
+        if not compatible(waler):
+            blocked.append((name, waler))
+    return tuple(blocked)
+
+
 def elevation_blocked_brace_endpoints(
     brace: Brace,
     walers: Sequence[Waler],
@@ -257,6 +285,8 @@ def elevation_blocked_brace_endpoints(
     """
 
     tolerances = tolerances or GeometryTolerances()
+    if brace.selection_source in {"auto", "unresolved"}:
+        return _automatic_elevation_blocked_endpoints(brace, walers, compatible, tolerances)
     eligible = tuple(waler for waler in walers if compatible(waler))
     formal = resolve_brace_waler_connection(brace, eligible, tolerances)
     unfiltered = resolve_brace_waler_connection(brace, walers, tolerances)

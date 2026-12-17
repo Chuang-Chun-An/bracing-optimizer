@@ -1,0 +1,276 @@
+"""Automatic Brace reconnection uses the recognition terminal rules.
+
+Change unify-brace-reconnect-rule (tasks 1.1, 2.2): Waler envelopes are
+rebuilt from formal data, and the recognition core decides the terminals.
+"""
+from __future__ import annotations
+
+from dataclasses import replace
+import unittest
+
+from dxf_import.brace_reconnect_terminals import formal_waler_envelope_facts, resolve_automatic_brace
+from dxf_import.candidate_points import connect_components_to_walers
+from dxf_import.double_waler_models import DoubleWalerMember
+from dxf_import.models import Brace, EngineeringLineCandidate, GeometryTolerances, Waler
+
+TOLERANCES = GeometryTolerances()
+WIDTH = 400.0
+
+
+def body_waler(identifier, y_centre, contact_side=1, *, x0=-2000.0, x1=12000.0, **changes):
+    """Horizontal Waler: centre line y_centre, contact face on ``contact_side``."""
+    contact = y_centre + contact_side * WIDTH / 2.0
+    waler = Waler(identifier, (x0, contact), (x1, contact), "W", (f"H{identifier}",), ("LINE",),
+                  "existing_centerline", False, WIDTH, 1.,
+                  line_candidates=(EngineeringLineCandidate(f"{identifier}-axis", "中心線", (x0, y_centre), (x1, y_centre),
+                                                            "recognized_axis"),
+                                   EngineeringLineCandidate(f"{identifier}-face", "接觸面", (x0, contact), (x1, contact),
+                                                            "recognized_boundary")))
+    return replace(waler, **changes) if changes else waler
+
+
+def brace(identifier, start, end, selection_source="unresolved"):
+    return Brace(identifier, start, end, "B", (f"H{identifier}",), ("LINE",),
+                 "existing_centerline", False, 0., "", "", 1., selection_source=selection_source)
+
+
+def face_levels(fact):
+    return sorted(round(face[0][1], 3) for face in fact.outer_faces)
+
+
+class FormalWalerEnvelopeTests(unittest.TestCase):
+    def test_y29_w6_like_waler_gets_both_faces(self):
+        # y29 W6: centre 312430, contact face 312630, width 400.
+        [fact] = formal_waler_envelope_facts((body_waler("W6", 312430.0),))
+        self.assertEqual([312230.0, 312630.0], face_levels(fact))
+        self.assertEqual(WIDTH, fact.source_width)
+        self.assertTrue(fact.has_physical_envelope)
+        self.assertAlmostEqual(312430.0, fact.provisional_axis[0][1])
+
+    def test_contact_face_on_the_other_side(self):
+        [fact] = formal_waler_envelope_facts((body_waler("W", 0.0, contact_side=-1),))
+        self.assertEqual([-200.0, 200.0], face_levels(fact))
+
+    def test_walers_that_cannot_be_rebuilt_use_the_formal_line_only(self):
+        base = body_waler("W", 0.0)
+        cases = {
+            "no centre line": replace(base, line_candidates=base.line_candidates[1:]),
+            "manual repair": replace(base, engineering_line_authority="manual_repair"),
+            "unknown width": replace(base, source_width=0.0, source_width_state=""),
+            "moved contact line": replace(base, start=(-2000.0, 260.0), end=(12000.0, 260.0),
+                                          world_start=(-2000.0, 260.0), world_end=(12000.0, 260.0)),
+        }
+        for label, waler in cases.items():
+            with self.subTest(label):
+                [fact] = formal_waler_envelope_facts((waler,))
+                self.assertEqual(0.0, fact.source_width)
+                self.assertFalse(fact.has_physical_envelope)
+                line = waler.world_start, waler.world_end
+                self.assertEqual((line,), fact.outer_faces)
+
+    def test_double_waler_keeps_its_recorded_faces(self):
+        faces = (((0.0, 0.0), (10000.0, 0.0)), ((0.0, 300.0), (10000.0, 300.0)))
+        metadata = DoubleWalerMember("a" * 64, ("HD",), 0, ((0.0, 150.0), (10000.0, 150.0)), faces, "waler")
+        waler = Waler("WD", (0.0, 300.0), (10000.0, 300.0), "W", ("HD",), ("LINE",),
+                      "existing_centerline", False, 300.0, 1., split_subject=metadata.subject,
+                      double_waler=metadata)
+        [fact] = formal_waler_envelope_facts((waler,))
+        self.assertEqual(faces, fact.outer_faces)
+        self.assertEqual(metadata.source_axis, fact.provisional_axis)
+
+
+class ResolveAutomaticBraceTests(unittest.TestCase):
+    # Lower Waler: centre 0, contact face y=200 (towards the upper Waler).
+    LOW = body_waler("W6", 0.0, contact_side=1)
+    # Upper Waler: centre 6000, contact face y=5800.
+    HIGH = body_waler("W9", 6000.0, contact_side=-1)
+
+    def resolve(self, member, walers=None, compatible=None):
+        walers = walers or (self.LOW, self.HIGH)
+        return resolve_automatic_brace(member, walers, formal_waler_envelope_facts(walers), TOLERANCES, compatible)
+
+    def test_end_inside_the_waler_body_connects_like_recognition(self):
+        # The end lies 80 mm from the far face and 320 mm from the contact face (y29 B21).
+        member = brace("B21", (3000.0, 5800.0), (3000.0, -120.0))
+        result = self.resolve(member)
+        self.assertTrue(result.is_resolved, result.reason_codes)
+        self.assertEqual(("W9", "W6"), (result.endpoint("start").waler_id, result.endpoint("end").waler_id))
+        self.assertEqual("direct", result.endpoint("end").relation_kind)
+        self.assertEqual(((3000.0, 5800.0), (3000.0, 200.0)), (result.start, result.end))
+
+    def test_reversed_brace_keeps_its_own_endpoint_names(self):
+        member = brace("B21", (3000.0, -120.0), (3000.0, 5800.0))
+        result = self.resolve(member)
+        self.assertEqual(("W6", "W9"), (result.endpoint("start").waler_id, result.endpoint("end").waler_id))
+        self.assertEqual(((3000.0, 200.0), (3000.0, 5800.0)), (result.start, result.end))
+
+    def test_unresolved_brace_extends_along_its_axis(self):
+        member = brace("B1", (3000.0, 5400.0), (3000.0, 600.0))
+        result = self.resolve(member)
+        self.assertTrue(result.is_resolved, result.reason_codes)
+        self.assertEqual({"axis_extension"}, {item.relation_kind for item in result.endpoints})
+        self.assertEqual(((3000.0, 5800.0), (3000.0, 200.0)), (result.start, result.end))
+
+    def test_other_elevation_waler_is_not_measured(self):
+        member = brace("B21", (3000.0, 5800.0), (3000.0, -120.0))
+        result = self.resolve(member, compatible=lambda waler: waler.id != "W6")
+        self.assertFalse(result.is_resolved)
+        self.assertIsNone(result.endpoint("end"))
+        self.assertEqual("W9", result.endpoint("start").waler_id)
+        self.assertIn("BRACE_ONE_END_NOT_CONNECTED", result.reason_codes)
+
+    def test_overlapping_walers_stay_ambiguous(self):
+        twin = body_waler("W7", 10.0, contact_side=1)
+        member = brace("B2", (3000.0, 5800.0), (3000.0, 150.0))
+        result = self.resolve(member, (self.LOW, twin, self.HIGH))
+        self.assertFalse(result.is_resolved)
+        [ambiguity] = result.ambiguities
+        self.assertEqual(("end", "direct"), (ambiguity.endpoint_name, ambiguity.relation_kind))
+        self.assertEqual({"W6", "W7"}, set(ambiguity.waler_ids))
+
+
+def reconnect(braces, walers, **options):
+    return connect_components_to_walers((), braces, walers, TOLERANCES, atomic_brace_connections=True, **options)
+
+
+def summary(messages):
+    return [(m.severity, m.code, m.message, m.member_ids) for m in messages]
+
+
+class ReconnectMappingTests(unittest.TestCase):
+    """Task 2.2: the verdict keeps the established fields, codes and texts."""
+
+    LOW, HIGH = ResolveAutomaticBraceTests.LOW, ResolveAutomaticBraceTests.HIGH
+
+    def test_end_inside_the_waler_body_reconnects(self):
+        member = brace("B21", (3000.0, 5800.0), (3000.0, -120.0))
+        _, [connected], messages = reconnect((member,), (self.LOW, self.HIGH))
+        self.assertEqual(("W9", "W6"), (connected.from_waler, connected.to_waler))
+        self.assertEqual(((3000.0, 5800.0), (3000.0, 200.0)), (connected.world_start, connected.world_end))
+        self.assertEqual((connected.start, connected.end), (connected.local_start, connected.local_end))
+        self.assertEqual("unresolved", connected.selection_source)
+        self.assertEqual([], summary(messages))
+
+    def test_axis_extension_keeps_the_info_message(self):
+        member = brace("B1", (3000.0, 5400.0), (3000.0, 600.0))
+        _, [connected], messages = reconnect((member,), (self.LOW, self.HIGH))
+        self.assertEqual(("W9", "W6"), (connected.from_waler, connected.to_waler))
+        self.assertEqual([
+            ("info", "BRACE_AXIS_EXTENDED_TO_WALER", "B1 起點沿斜撐軸線向外延伸 400.0 mm，連接圍令 W9。", ("B1", "W9")),
+            ("info", "BRACE_AXIS_EXTENDED_TO_WALER", "B1 終點沿斜撐軸線向外延伸 400.0 mm，連接圍令 W6。", ("B1", "W6")),
+        ], summary(messages))
+
+    def test_direct_competition_is_an_error_without_an_unconnected_message(self):
+        twin = body_waler("W7", 10.0, contact_side=1)
+        member = brace("B2", (3000.0, 5800.0), (3000.0, 150.0), selection_source="auto")
+        _, [connected], messages = reconnect((member,), (self.LOW, twin, self.HIGH))
+        self.assertEqual(("", "", "unresolved"), (connected.from_waler, connected.to_waler, connected.selection_source))
+        [message] = messages
+        self.assertEqual(("error", "AMBIGUOUS_WALER_CONNECTION"), (message.severity, message.code))
+        self.assertRegex(message.message, r"^B2 終點同時接近 W[67] 與 W[67]，無法唯一決定連接。$")
+        self.assertEqual({"B2", "W6", "W7"}, set(message.member_ids))
+        self.assertEqual({"HB2", "HW6", "HW7"}, set(message.source_handles))
+
+    def test_unconnected_codes_and_texts(self):
+        one = brace("B3", (3000.0, 5800.0), (3000.0, 3000.0))
+        none = brace("B4", (3000.0, 2500.0), (3500.0, 3500.0))
+        same = brace("B5", (1000.0, 100.0), (4000.0, 150.0))
+        _, braces, messages = reconnect((one, none, same), (self.LOW, self.HIGH))
+        self.assertEqual({("", "")}, {(b.from_waler, b.to_waler) for b in braces})
+        self.assertEqual([
+            ("error", "BRACE_ONE_END_NOT_CONNECTED", "B3 僅一端唯一連接圍令。", ()),
+            ("error", "BRACE_NOT_CONNECTED", "B4 兩端皆未唯一連接圍令。", ()),
+            ("error", "BRACE_SAME_WALER_CONNECTION", "B5 兩端皆連接同一圍令，斜撐連接無效。", ()),
+        ], summary(messages))
+
+    def test_blocked_member_gets_no_unconnected_message(self):
+        member = brace("B3", (3000.0, 5800.0), (3000.0, 3000.0))
+        _, _, messages = reconnect((member,), (self.LOW, self.HIGH), blocked_connection_members=frozenset({"B3"}))
+        self.assertEqual([], summary(messages))
+
+    def test_manual_braces_and_non_atomic_callers_keep_the_current_rule(self):
+        for source in ("cad_manual", "manual_candidate_points"):
+            with self.subTest(source):
+                member = brace("B21", (3000.0, 5800.0), (3000.0, -120.0), selection_source=source)
+                _, [connected], _ = reconnect((member,), (self.LOW, self.HIGH))
+                self.assertEqual(("", ""), (connected.from_waler, connected.to_waler))
+                self.assertEqual(source, connected.selection_source)
+        member = brace("B21", (3000.0, 5800.0), (3000.0, -120.0), selection_source="auto")
+        _, [connected], _ = connect_components_to_walers((), (member,), (self.LOW, self.HIGH), TOLERANCES)
+        self.assertEqual(("W9", ""), (connected.from_waler, connected.to_waler))
+
+
+class SharedRuleTests(unittest.TestCase):
+    """Tasks 3.1, 3.2: the elevation note and the elevation probe use the same rule."""
+
+    LOW, HIGH = ResolveAutomaticBraceTests.LOW, ResolveAutomaticBraceTests.HIGH
+    B21 = brace("B21", (3000.0, 5800.0), (3000.0, -120.0))
+
+    def test_note_names_the_end_inside_the_other_elevation_body(self):
+        from tests.test_dxf_elevation_relations import context
+        heights = context(("brace", self.B21, 0), ("waler", self.HIGH, 0), ("waler", self.LOW, 100))
+        _, [connected], messages = reconnect((self.B21,), (self.LOW, self.HIGH), elevation_context=heights)
+        self.assertEqual(("", ""), (connected.from_waler, connected.to_waler))
+        self.assertEqual([("error", "BRACE_ONE_END_NOT_CONNECTED",
+                           "B21 僅一端唯一連接圍令。（終點碰到 W6，但高程不同：斜撐 0.000 m、圍令 0.100 m）", ())],
+                         summary(messages))
+
+    def test_elevation_probe_finds_the_unique_other_elevation(self):
+        from dxf_import.elevation_connection_assessment import assess_elevation_connection
+        from tests.test_dxf_elevation_relations import context
+        heights = context(("brace", self.B21, 0), ("waler", self.HIGH, 100), ("waler", self.LOW, 100))
+        assessment = assess_elevation_connection("brace", self.B21, (self.LOW, self.HIGH), heights, ())
+        self.assertEqual(("unique_complete", "pending"),
+                         (assessment.cross_elevation_probe_status, assessment.presentation_category))
+        # A manual Brace keeps the current rule: its end is 320 mm from W6's contact line.
+        manual = replace(self.B21, selection_source="cad_manual")
+        heights = context(("brace", manual, 0), ("waler", self.HIGH, 100), ("waler", self.LOW, 100))
+        assessment = assess_elevation_connection("brace", manual, (self.LOW, self.HIGH), heights, ())
+        self.assertNotEqual("unique_complete", assessment.cross_elevation_probe_status)
+
+    def test_elevation_probe_reports_over_distance(self):
+        from dxf_import.elevation_connection_assessment import assess_elevation_connection
+        from tests.test_dxf_elevation_relations import context
+        short = brace("B5", (3000.0, 4800.0), (3000.0, 1200.0))
+        heights = context(("brace", short, 0), ("waler", self.HIGH, 100), ("waler", self.LOW, 100))
+        assessment = assess_elevation_connection("brace", short, (self.LOW, self.HIGH), heights, ())
+        self.assertEqual("over_distance", assessment.cross_elevation_probe_status)
+
+
+class RecognitionBoundaryTests(unittest.TestCase):
+    """Review 1: provisional contact faces and split-child identities."""
+
+    LOW, HIGH = ResolveAutomaticBraceTests.LOW, ResolveAutomaticBraceTests.HIGH
+    B21 = brace("B21", (3000.0, 5800.0), (3000.0, -120.0))
+
+    def test_provisional_contact_face_keeps_the_brace_unresolved(self):
+        provisional = replace(self.LOW, contact_face_state="provisional")
+        result = resolve_automatic_brace(self.B21, (provisional, self.HIGH),
+                                         formal_waler_envelope_facts((provisional, self.HIGH)), TOLERANCES)
+        self.assertFalse(result.is_resolved)
+        self.assertIn("WALER_CONTACT_FACE_UNRESOLVED", result.reason_codes)
+        _, [connected], _ = reconnect((self.B21,), (provisional, self.HIGH))
+        self.assertEqual(("", "", "unresolved"), (connected.from_waler, connected.to_waler, connected.selection_source))
+        from dxf_import.elevation_connection_assessment import assess_elevation_connection
+        from tests.test_dxf_elevation_relations import context
+        heights = context(("brace", self.B21, 0), ("waler", self.HIGH, 100), ("waler", provisional, 100))
+        assessment = assess_elevation_connection("brace", self.B21, (provisional, self.HIGH), heights, ())
+        self.assertNotEqual("unique_complete", assessment.cross_elevation_probe_status)
+
+    def test_competing_split_children_keep_their_own_ids(self):
+        from dxf_import.waler_identity import WalerSubjectKey
+        root = "waler:HS"
+        left = Waler("WS1", (0.0, 0.0), (3000.0, 0.0), "W", ("HS",), ("LINE",), "existing_centerline", False, 0., 1.,
+                     split_subject=WalerSubjectKey.fresh(root))
+        right = Waler("WS2", (3000.0, 0.0), (6000.0, 0.0), "W", ("HS",), ("LINE",), "existing_centerline", False, 0.,
+                      1., split_subject=WalerSubjectKey.fresh(root))
+        member = brace("B6", (3000.0, 5800.0), (3000.0, 100.0))
+        walers = (left, right, self.HIGH)
+        result = resolve_automatic_brace(member, walers, formal_waler_envelope_facts(walers), TOLERANCES)
+        [ambiguity] = result.ambiguities
+        self.assertEqual("end", ambiguity.endpoint_name)
+        self.assertEqual(["WS1", "WS2"], sorted(ambiguity.waler_ids))
+
+
+if __name__ == "__main__":
+    unittest.main()

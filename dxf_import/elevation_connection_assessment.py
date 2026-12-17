@@ -53,7 +53,31 @@ def _waler_levels(context, walers: Sequence[Waler]) -> dict[int, tuple[Waler, ..
     return {value: tuple(items) for value, items in grouped.items()}
 
 
+def _automatic_brace_probe(member: Brace, walers: Sequence[Waler], tolerances: GeometryTolerances) -> str:
+    """Automatic Braces: the same recognition rule their reconnection uses.
+
+    Change unify-brace-reconnect-rule (design D4); the over-distance probe
+    lifts only the axis-extension limit, as the manual-Brace probe does.
+    """
+    from .brace_reconnect_terminals import formal_waler_envelope_facts, resolve_automatic_brace
+
+    walers = tuple(waler for waler in walers if waler.engineering_line_authority != "paired_axis")
+    facts = formal_waler_envelope_facts(walers)
+    result = resolve_automatic_brace(member, walers, facts, tolerances)
+    if result.ambiguities:
+        return "ambiguous"
+    if "BRACE_SAME_WALER_CONNECTION" in result.reason_codes:
+        return "same_waler"
+    if result.is_resolved:
+        return "unique_complete"
+    extended = resolve_automatic_brace(
+        member, walers, facts, replace(tolerances, maximum_brace_axis_extension_mm=float("inf")))
+    return "over_distance" if extended.is_resolved else "none"
+
+
 def _brace_probe(member: Brace, walers: Sequence[Waler], tolerances: GeometryTolerances) -> str:
+    if member.selection_source in {"auto", "unresolved"}:
+        return _automatic_brace_probe(member, walers, tolerances)
     resolution = resolve_brace_waler_connection(
         member,
         walers,

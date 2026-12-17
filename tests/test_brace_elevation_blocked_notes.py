@@ -177,10 +177,27 @@ class RevalidationNoteTests(unittest.TestCase):
         self.assertFalse(any(m.code in UNCONNECTED or "高程不同" in m.message for m in after.messages))
 
 
-# design D3: recognition (axis crosses W6's face) and reconnection (end point
-# 320 mm from W6's centre line) use different endpoint rules for this Brace;
-# unifying them is a separate change (user decision 2026-12-17).
-Y29_KNOWN_RULE_DIFFERENCE = ("16A016",)
+# B21: its end lies inside W6's body, 80 mm from the far face and 320 mm
+# from the contact face.  Recognition and reconnection share one endpoint
+# rule (change unify-brace-reconnect-rule, user decision 2026-12-17).
+Y29_B21 = ("16A016",)
+
+
+class _LiftedBrace:
+    """The y29 elevations with one Brace moved to another elevation."""
+
+    def __init__(self, base, handles, value_mm):
+        self.base, self.handles, self.value_mm = base, handles, value_mm
+
+    def reading(self, role, member):
+        reading = self.base.reading(role, member)
+        if role == "brace" and tuple(member.source_handles) == self.handles:
+            return replace(reading, value_mm=self.value_mm, requires_review=False)
+        return reading
+
+    def compatible(self, first_role, first, second_role, second):
+        from dxf_import.elevation_context import same_member_elevation
+        return same_member_elevation(self.reading(first_role, first), self.reading(second_role, second))
 
 
 @unittest.skipUnless(Y29_FIRST_FLOOR_DXF_PATH.exists(), "y29 first-floor asset missing")
@@ -226,10 +243,25 @@ class Y29BraceElevationTests(unittest.TestCase):
         notes = lambda outcome: {key: [note for _, note in value[2]] for key, value in outcome.items()}
         self.assertEqual(notes(before), notes(after))
         self.assertEqual(23, sum(any(note for note in value) for value in notes(before).values()))
-        differing = sorted(key for key in before if before[key] != after[key])
-        self.assertEqual([Y29_KNOWN_RULE_DIFFERENCE], differing)
-        self.assertEqual(["BRACE_ONE_END_NOT_CONNECTED"], [c for c, _ in before[Y29_KNOWN_RULE_DIFFERENCE][2]])
-        self.assertEqual(["BRACE_NOT_CONNECTED"], [c for c, _ in after[Y29_KNOWN_RULE_DIFFERENCE][2]])
+        self.assertEqual(before, after)
+        # At 0 mm only W6 shares B21's elevation; its end inside W6 connects.
+        self.assertEqual(["BRACE_ONE_END_NOT_CONNECTED"], [c for c, _ in after[Y29_B21][2]])
+
+    def test_b21_moved_to_the_w13_elevation_connects_on_w13(self):
+        b21 = next(b for b in self.recognised.braces if tuple(b.source_handles) == Y29_B21)
+        walers = {w.id: w for w in self.recognised.walers}
+        context = self.recognised.elevation_context
+        self.assertEqual((0, 100, 100), tuple(context.reading("waler", walers[i]).value_mm for i in ("W6", "W13", "W9")))
+        lifted = _LiftedBrace(context, Y29_B21, 100)
+        _, [connected], messages = connect_components_to_walers(
+            (), (b21,), self.recognised.walers, GeometryTolerances(), atomic_brace_connections=True,
+            elevation_context=lifted)
+        self.assertEqual({"W13", "W9"}, {connected.from_waler, connected.to_waler})
+        on_w13 = connected.world_start if connected.from_waler == "W13" else connected.world_end
+        w13 = walers["W13"]
+        from dxf_import.geometry import _segment_distance
+        self.assertLess(_segment_distance(on_w13, w13.world_start, w13.world_end), 1e-6)
+        self.assertFalse([m for m in brace_messages(messages, b21) if m.severity in {"error", "critical"}])
 
 
 if __name__ == "__main__":
