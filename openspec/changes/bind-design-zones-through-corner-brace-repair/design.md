@@ -45,10 +45,13 @@ apply_corner_brace_repair（commit 與 Resume 重播共用）
   - 沒有現有對應的 owner 是 `new_key`；
   - `canonical_source_identity` 兩者相同（由 `existing.source_handles` 與 `repaired.source_handles` 計算）。
 - 不成立就不加，不拋錯（fail-closed：維持現況的「需處理」顯示）。
+- `old_key` 已是其他對應的 owner（同一支角撐再次修補；或 importer 別名指向它）時，先把所有 `X→old_key` 改成 `X→new_key`，再加入 `old_key→new_key`。old_key 就是被修補的那支實體構件，它的別名也是同一構件的別名，所以這是確定的搬移，不是猜測；這樣可以保持對應沒有鏈結（`MemberElevations` 載入時禁止鏈結，`review_design_key` 只解析一層）。（review_1 發現 1）
 
 方向說明：`source_elevation_bindings` 是「先前身分 → 目前擁有者」（`review_design_key` 以 `owner == identity and source in assigned` 讀取；`MemberElevations.reconcile` 依同方向搬移角撐記錄）。現有程式在同一函式內另有 `elevation_context.with_bindings(((new_key, owner),))`，那是 elevation context 層「目前 subject → 記錄持有者」的另一種語意，用於修補當下驗證幾何。本案不改那段。
 
-為什麼放在 `apply_corner_brace_repair`：commit（`review_workflow.py:3117`）與 Resume 重播（`source_exclusion.py:1642`）都呼叫它，對應自然在兩條路徑都產生，不需要第二套邏輯，也不需要存檔欄位。
+為什麼放在 `apply_corner_brace_repair`：commit（`review_workflow.py:3117`）與 Resume 重播（`source_exclusion.py:1642`）都呼叫它，對應自然在兩條路徑都產生，不需要第二套邏輯，也不需要新的存檔欄位。
+
+**保存（review_1 發現 2 後修正）**：對應進入 `source_elevation_bindings` 後，`MemberElevations.reconcile` 會把它收進 `source_bindings`，`to_data` 存成 `center_elevations.source_bindings`。這與 importer 合併身分的別名是同一個既有機制。第二版載入時，`validate_review_design_projection` 依存檔中的這些別名驗證高程記錄與分區設定是否一致；修補後的記錄 key 是修補身分，沒有別名就無法對到原歸屬，載入會被拒絕。所以對應必須保存。Resume 重播再產生同一筆，兩者一致。
 
 ## D2：讀取沿用既有 `review_design_key`
 
@@ -78,7 +81,7 @@ Resume 時，修補在 `source_exclusion` 重播階段套用，之後才由設�
 ## Architecture Alignment
 
 - 沿用既有 Architecture。所有改動在 `dxf_import`（DXF 匯入子系統）的 repair 與 design_zones 模組；不動 domain、algorithms、presentation。
-- Single source of truth：分區歸屬只存在 `MemberDesignSettings.assignments`；對應是由修補指令每次推導的事實，不存檔，避免兩份資料漂移。
+- Single source of truth：分區歸屬只存在 `MemberDesignSettings.assignments`；對應是由修補指令推導的身分別名，沿用既有高程來源綁定保存，Resume 重播時重新推導並與存檔一致。
 - 依賴方向不變：`corner_brace_repair` 已依賴 `member_elevations.elevation_identity` 與 `source_exclusion.canonical_source_identity`。
 
 ## Backward compatibility 與 persistence
@@ -91,4 +94,4 @@ Resume 時，修補在 `source_exclusion` 重播階段套用，之後才由設�
 
 - **B. 修補時把分區歸屬 key 改寫成修補身分**：設定與構件身分會在修補撤銷、重播失敗時不同步；撤銷修補時還要反向改寫設定。拒絕。
 - **C. 修補時清除分區**：使用者要重新指派，與使用者決定 1 相反。拒絕。
-- **把對應寫入存檔**：會多一份需要與修補記錄同步的資料。修補重播本來就能重新證明，拒絕。
+- **另開新的存檔欄位保存對應**：既有高程來源綁定已能保存別名，載入驗證也依賴它；另開欄位只會多一份要同步的資料。拒絕。（原本寫「不存檔」，review_1 發現 2 證明第二版載入驗證需要它，已修正。）

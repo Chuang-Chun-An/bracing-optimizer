@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 import json
 from pathlib import Path
 import unittest
+
+from bracing_optimizer.domain.member_design import MemberDesignZone, resolve_member_design
 
 from dxf_import.importer import DXFImporter, default_layer_mapping_for_file
 from dxf_import.layer_roles import USAGE_LABELS
@@ -29,8 +32,11 @@ def _state(workflow, member_id):
     world = workflow.world_result
     corner = next(value for value in world.corner_braces if value.id == member_id)
     entry = next((value for value in workflow.support_design_entries() if value.member_id == member_id), None)
+    design = (resolve_member_design(workflow.support_design_state.settings, "corner_brace", entry.key)
+              if entry is not None and entry.key else None)
     return {
         "repaired": corner.repair_provenance is not None,
+        "material": (design.form_id, design.material_spec) if design is not None else None,
         "review": workflow.elevation("corner_brace", member_id).value_mm,
         "world": world.elevation_context.reading("corner_brace", corner).value_mm,
         "zone": getattr(entry, "zone_id", None),
@@ -43,7 +49,7 @@ def _state(workflow, member_id):
 
 @unittest.skipUnless(Y05_L1_DXF_PATH.is_file(), "Y05 L1 sample DXF unavailable")
 class Y05RepairedCornerBraceDesignZoneRoundTripTests(unittest.TestCase):
-    def test_repaired_corner_brace_keeps_zone_after_save_and_resume(self):
+    def test_repaired_corner_brace_keeps_zone_after_save_resume_rerepair_and_reassign(self):
         workflow, mapping = _open()
         workflow.recognize(mapping)
         chosen = None
@@ -72,6 +78,38 @@ class Y05RepairedCornerBraceDesignZoneRoundTripTests(unittest.TestCase):
         self.assertEqual(_state(resumed, item.member_id), expected)
         self.assertNotIn(item.member_id,
                          [override.display_id for override in resumed.world_result.pending_manual_overrides])
+
+        # Repair the same member again on the resumed review: no alias chain,
+        # the original assignment still resolves it.
+        again = next(value for value in resumed.review_items
+                     if value.role == "corner_brace" and value.member_id == item.member_id)
+        second = resumed.plan_corner_brace_repair(again.key)
+        self.assertTrue(second.candidates)
+        resumed.commit_corner_brace_repair(second, second.candidates[-1].id)
+        bindings = dict(resumed.world_result.source_elevation_bindings)
+        self.assertFalse(set(bindings) & set(bindings.values()))
+        self.assertEqual(_state(resumed, item.member_id), expected)
+
+        # Reassign to another zone at the same height (a different height would
+        # legitimately disconnect it from its Waler/Strut), then save and resume.
+        settings = resumed.support_design_state.settings
+        entry = next(value for value in resumed.support_design_entries() if value.member_id == item.member_id)
+        source_zone = next(zone for zone in settings.zones if zone.id == entry.zone_id)
+        moved = MemberDesignZone("DZ-REPAIR-TEST", "DZ-REPAIR-TEST", source_zone.elevation_mm,
+                                 source_zone.form_ids)
+        settings = replace(settings, zones=(*settings.zones, moved), assignments=tuple(
+            replace(assignment, zone_id=moved.id)
+            if (assignment.role, assignment.member_id) == ("corner_brace", entry.key) else assignment
+            for assignment in settings.assignments))
+        resumed.set_support_design_settings(settings, expected_revision=resumed.revision,
+                                            source_fingerprint=resumed._current_source_fingerprint())
+        reassigned = dict(expected, zone=moved.id)
+        self.assertEqual(_state(resumed, item.member_id), reassigned)
+        saved = json.loads(json.dumps(resumed.serialize_review_state()))
+        reopened, _ = _open(initial_state=saved, resume_review=True)
+        if reopened.world_result is None:
+            reopened.recognize(mapping)
+        self.assertEqual(_state(reopened, item.member_id), reassigned)
 
 
 if __name__ == "__main__":

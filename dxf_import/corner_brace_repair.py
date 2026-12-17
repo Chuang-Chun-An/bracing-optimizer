@@ -2070,7 +2070,13 @@ def _bind_repaired_corner_brace_identity(
     `source_elevation_bindings` maps a previous settings identity to the
     current formal owner; design-zone readers resolve the repaired member's
     existing assignment through it. The binding is emitted only when unique
-    and conflict free, and is never persisted: Resume replay re-emits it.
+    and conflict free. Like every owner alias it is saved with the elevation
+    bindings (the saved settings projection is validated through them), and
+    Resume replay re-emits the same binding.
+
+    Repairing an already repaired member keeps the bindings chain free:
+    every alias of the previous owner now names the new owner (the same
+    physical member), never ``A -> B -> C``.
     """
     from .member_elevations import elevation_identity
 
@@ -2084,6 +2090,8 @@ def _bind_repaired_corner_brace_identity(
     bindings = dict(result.source_elevation_bindings)
     if old_key in bindings or new_key in bindings.values() or new_key in bindings:
         return result
+    bindings = {source: (new_key if owner == old_key else owner)
+                for source, owner in bindings.items()}
     bindings[old_key] = new_key
     return replace(result, source_elevation_bindings=tuple(sorted(bindings.items())))
 

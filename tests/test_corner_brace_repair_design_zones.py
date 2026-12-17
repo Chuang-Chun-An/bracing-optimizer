@@ -15,6 +15,8 @@ from dxf_import.member_elevations import elevation_identity
 from dxf_import.review_workflow import DXFReviewWorkflow
 from dxf_import.corner_brace_repair import apply_corner_brace_repair, plan_corner_brace_repair
 from dxf_import.design_zones import review_design_from_data
+from dxf_import.member_design_projection import validate_review_design_projection
+from dxf_import.member_elevations import MemberElevations
 from tests import test_dxf_corner_brace_repair as repair_fixtures
 
 
@@ -112,6 +114,55 @@ class RepairedCornerBraceDesignZoneTests(unittest.TestCase):
             source_fingerprint=workflow._current_source_fingerprint())
         self.assertTrue(mutation.changed)
         self.assertEqual(workflow.elevation("corner_brace", "CB71").value_mm, -4200)
+
+    def test_saved_state_keeps_binding_and_validates_projection(self):
+        workflow, settings, old_key = self._repaired()
+        _repaired, new_key = _repair_key(workflow.world_result)
+        saved = json.loads(json.dumps(workflow.serialize_review_state()))
+        owners = saved["center_elevations"]["source_bindings"]["owners"]
+        self.assertIn((old_key, new_key), [(item["identity"], item["owner_identity"]) for item in owners])
+        # The saved v2 projection is checked through the saved aliases: the
+        # repaired owner's value is only explained by the original assignment.
+        validate_review_design_projection(settings, saved["center_elevations"])
+        without = json.loads(json.dumps(saved["center_elevations"]))
+        without.pop("source_bindings")
+        with self.assertRaisesRegex(ValueError, "高程投影與分區"):
+            validate_review_design_projection(settings, without)
+
+    def test_repairing_again_moves_aliases_instead_of_chaining(self):
+        workflow, settings, old_key = self._repaired()
+        _first, first_key = _repair_key(workflow.world_result)
+        item = next(value for value in workflow.review_items
+                    if value.role == "corner_brace" and value.member_id == "CB71")
+        plan = workflow.plan_corner_brace_repair(item.key)
+        workflow.commit_corner_brace_repair(plan, plan.candidates[-1].id)
+        world = workflow.world_result
+        _second, second_key = _repair_key(world)
+        self.assertNotEqual(first_key, second_key)
+        bindings = dict(world.source_elevation_bindings)
+        self.assertFalse(set(bindings) & set(bindings.values()))
+        self.assertEqual(bindings[old_key], second_key)
+        self.assertEqual(bindings[first_key], second_key)
+        self.assertEqual(workflow.elevation("corner_brace", "CB71").value_mm, -3500)
+        entry = next(value for value in workflow.support_design_entries() if value.member_id == "CB71")
+        self.assertEqual((entry.key, entry.zone_id), (old_key, "Z"))
+        saved = json.loads(json.dumps(workflow.serialize_review_state()))
+        MemberElevations(saved["center_elevations"])  # chain-free aliases load
+        validate_review_design_projection(settings, saved["center_elevations"])
+
+    def test_importer_alias_of_the_repaired_owner_follows_it(self):
+        workflow, target = repair_fixtures.CornerBraceRepairWorkflowTests()._workflow()
+        world = workflow.world_result
+        existing = next(value for value in world.corner_braces if value.id == "CB71")
+        old_key = elevation_identity("corner_brace", existing)
+        plan = workflow.plan_corner_brace_repair(target.key)
+        workflow.commit_corner_brace_repair(plan, plan.candidates[0].id)
+        repaired, new_key = _repair_key(workflow.world_result)
+        staged = replace(workflow.world_result,
+                         source_elevation_bindings=(("corner_brace:ALIAS", old_key),))
+        bound = _bind_repaired_corner_brace_identity(staged, existing, repaired)
+        self.assertEqual(dict(bound.source_elevation_bindings),
+                         {"corner_brace:ALIAS": new_key, old_key: new_key})
 
     def test_conflicting_binding_is_not_created_or_rewritten(self):
         workflow, target = repair_fixtures.CornerBraceRepairWorkflowTests()._workflow()
