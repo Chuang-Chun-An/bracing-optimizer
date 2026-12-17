@@ -785,6 +785,11 @@ context 的直接 Importer caller 由 Importer-owned standalone operation 走同
 保存的角撐高程紀錄若目前無任何 subject（例如高程清除後無唯一 Body），保留原紀錄並列入
 缺高程複查，不視為兩構件身分碰撞而中止 Resume。
 
+設計分區第二版下，修補已辨識角撐時，修補指令產生「原身分 → 修補後身分」的高程來源綁定，
+修好的角撐經此沿用原分區歸屬（分區設定不改寫）；同一支角撐再次修補時，既有別名改指向
+最新身分，不形成鏈結。綁定沿用既有 `center_elevations.source_bindings` 保存，Resume
+重播修補時再產生同一筆。辨識失敗來源建立的新角撐不產生綁定，起始沒有分區。
+
 Body-selection 的 legacy target 只在同 root／scope／authority、body role、exact selected
 finite supports、完整 raw／atomic／leaf provenance 與明確 Waler／Strut target 都唯一一對一
 時續接。Physical equality 與 trace validity 分別驗證；computed IDs、fragment multiplicity
