@@ -32,5 +32,5 @@
 - [x] 5.1 focused：`test_brace_reconnect_terminals`、`test_brace_elevation_blocked_notes`、`test_dxf_review_items`、`test_dxf_review_workflow`、`test_dxf_elevation_relations`、`test_dxf_elevation_pending_connections`、`test_dxf_member_elevations`、`test_dxf_source_exclusion`、`test_dxf_review_recovery`、`test_waler_connection_ambiguity_messages`、`test_dxf_brace_waler_extension`、`test_dxf_waler_contact_face_recognition`、`test_dxf_review_design_zones`，結束碼 0。驗證：`python -m tools.verify --tier focused …`；另新增一個測試確認接觸面未確定的斜撐在設計分區的可指派狀態不變。
 - [x] 5.2 範例圖前後快照（沿用 `tmp/unify-brace-reconnect-rule_20261217/snap.py`）：只有 y29 B28、B29 加註改為兩個原因並列，`can_import` 不變，其他四張完全相同；Y05 第一層 B5、B6 點 W9 的 probe（`probe_detail.py`）顯示新提醒文字與新斜撐錯誤。任何其他差異依 proposal 暫停。
 - [x] 5.3 跨模型審查（Codex，read-only），含所有修改既有 assertion 的判定；紀錄 `tmp/explain-provisional-waler-brace-endpoints/review_N.md`。
-- [ ] 5.4 boundary 與 full --clean，結束碼 0。
-- [ ] 5.5 `docs/DOMAIN.md` 斜撐訊息段落補上接觸面未確定的說明；`verification.md` 與 `openspec validate --strict`。
+- [x] 5.4 boundary 與 full --clean，結束碼 0。
+- [x] 5.5 `docs/DOMAIN.md` 斜撐訊息段落補上接觸面未確定的說明；`verification.md` 與 `openspec validate --strict`。

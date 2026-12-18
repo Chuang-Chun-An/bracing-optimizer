@@ -36,6 +36,8 @@
 | `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_preview_click_sync_keeps_canvas_focus_and_does_not_loop` | 偶發 | 2026-12-16 `tools.verify` 全套平行執行（fix-review-resume-preservation，HEAD 2a73a198）時 `focus_get()` 為 None 而失敗，單獨重跑通過；同一 change 前一輪全套通過；屬於視窗焦點相關的 GUI 測試。使用者 2026-12-16 決定列為偶發 |
 | `test_dxf_recognition_progress_gui.RecognitionDialogTests.test_official_fixture_background_equals_synchronous` | 偶發 | 2026-12-16 `tools.verify` 全套平行執行（relax-double-waler-pair-corner-brace-blocking，HEAD 9ab6b7ce；該輪耗時約 3 小時，機器負載異常高）時背景辨識未在 120 秒內完成，單獨重跑通過，之後整個模組單獨執行 2 次皆通過；屬於計時相關的 GUI 測試。使用者 2026-12-16 決定列為偶發 |
 | `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_formal_mouse_selection_and_idle_preserve_original_keyboard_focus` | 偶發 | 2026-12-17 `tools.verify` 全套平行執行（skip-connector-lines-in-corner-brace-blocks，HEAD 410cf22b）時失敗，單獨重跑通過，之後整個類別單獨執行 3 次（12/12）皆通過；該案未修改 GUI，屬於視窗焦點相關的 GUI 測試。使用者 2026-12-17 決定列為偶發 |
+| `test_dxf_preview_elevation_gui.ElevationPreviewGuiTests.test_active_pick_candidates_temporary_line_and_escape_keep_original_contract` | 偶發 | 2026-12-18 `tools.verify` 全套平行執行（explain-provisional-waler-brace-endpoints，HEAD 57b1f6f0）時 Esc 後狀態仍為 `pick_start`（按鍵事件未送達），單獨重跑通過，之後整個類別單獨執行 3 次皆通過；該案未修改 GUI，屬於視窗焦點／按鍵相關的 GUI 測試。使用者 2026-12-18 決定列為偶發 |
+| `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_late_renders_consume_latest_formal_and_source_selection` | 偶發 | 2026-12-18 `tools.verify` 全套平行執行（explain-provisional-waler-brace-endpoints，HEAD 57b1f6f0）時 `focus_get()` 為另一個 Toplevel 而失敗，單獨重跑通過，之後整個類別單獨執行 3 次皆通過；該案未修改 GUI，屬於視窗焦點相關的 GUI 測試。使用者 2026-12-18 決定列為偶發 |
 
 ### 1.4 範例清單測試
 
