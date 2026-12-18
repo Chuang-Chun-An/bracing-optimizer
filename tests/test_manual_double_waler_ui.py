@@ -16,10 +16,6 @@ from tests.test_waler_group_projection import automatic_result
 from tests.test_dxf_manual_double_support import workflow
 
 
-# Uses the real Windows keyboard focus: tools.verify never runs two such modules at once.
-VERIFY_REQUIRES_FOREGROUND = True
-
-
 class ManualDoubleWalerUITests(unittest.TestCase):
     def setUp(self):
         self.root = tk.Tk();self.addCleanup(self.root.destroy)

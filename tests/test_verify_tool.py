@@ -8,7 +8,6 @@ to a temporary directory so injected failures never touch the real suite.
 from __future__ import annotations
 
 import json
-import re
 import subprocess
 import sys
 import tempfile
@@ -234,7 +233,7 @@ class KnownListTests(unittest.TestCase):
         # §1.4 one (§1.2 resolved by fix-review-resume-preservation and
         # relax-double-waler-pair-corner-brace-blocking)
         self.assertEqual(len(failing), 1)
-        self.assertEqual(len(known.flaky), 15)  # §1.3: 4 original + 6 added 2026-12-15 + 2 added 2026-12-16 + 1 added 2026-12-17 + 2 added 2026-12-18 by user decision
+        self.assertEqual(len(known.flaky), 13)  # §1.3: 4 original + 6 added 2026-12-15 + 2 added 2026-12-16 + 1 added 2026-12-17 by user decision
         self.assertIn(
             "test_dxf_assets.DXFAssetTests.test_sample_dxf_sources_are_an_exact_readable_allowlist", failing
         )
@@ -382,159 +381,6 @@ class SchedulingTests(_SandboxTest):
             summary = dict(status["summary"])
             summaries.append(json.dumps(summary, sort_keys=True))
         self.assertEqual(summaries[0], summaries[1])
-
-
-TIMED_MODULE = """
-{marker}
-import json, pathlib, time, unittest
-
-LOG = pathlib.Path(__file__).with_suffix(".times")
-
-class Timed(unittest.TestCase):
-    def test_timed(self):
-        started = time.time()
-        time.sleep(1.0)
-        LOG.write_text(json.dumps([started, time.time()]))
-"""
-
-# Overlap is proven by handshake, not by sleeping: a foreground module stays
-# "running" until it sees the regular module, which looks for a running one.
-HANDSHAKE_FOREGROUND_MODULE = """
-{marker}
-import json, pathlib, time, unittest
-
-HERE = pathlib.Path(__file__)
-RUNNING = HERE.with_suffix(".running")
-SEEN = HERE.with_name("regular.seen")
-
-class Foreground(unittest.TestCase):
-    def test_foreground(self):
-        started = time.time()
-        RUNNING.write_text("x")
-        deadline = time.monotonic() + 60
-        while not SEEN.exists() and time.monotonic() < deadline:
-            time.sleep(0.05)
-        HERE.with_suffix(".times").write_text(json.dumps([started, time.time()]))
-        RUNNING.unlink()
-"""
-
-HANDSHAKE_REGULAR_MODULE = """
-import pathlib, time, unittest
-
-HERE = pathlib.Path(__file__)
-
-class Regular(unittest.TestCase):
-    def test_regular(self):
-        deadline = time.monotonic() + 60
-        while not list(HERE.parent.glob("*.running")) and time.monotonic() < deadline:
-            time.sleep(0.05)
-        seen = bool(list(HERE.parent.glob("*.running")))
-        if seen:
-            HERE.with_name("regular.seen").write_text("x")
-        self.assertTrue(seen, "no foreground module was running beside this one")
-"""
-
-FOREGROUND_LINE = verify.FOREGROUND_MARKER + " = True"
-
-
-class ForegroundLaneTests(_SandboxTest):
-    """Spec: local-verification, 需要前景視窗的測試模組必須一次只跑一個."""
-
-    def _timed(self, name: str, foreground: bool) -> None:
-        self.box.module(name, TIMED_MODULE.format(marker=FOREGROUND_LINE if foreground else ""))
-
-    def _interval(self, name: str) -> tuple[float, float]:
-        started, ended = json.loads((self.box.tests / f"{name}.times").read_text())
-        return started, ended
-
-    @staticmethod
-    def _overlap(a: tuple[float, float], b: tuple[float, float]) -> bool:
-        return a[0] < b[1] and b[0] < a[1]
-
-    def test_marker_is_read_from_source_text(self) -> None:
-        self.box.module("test_fg", FOREGROUND_LINE + "\nraise ImportError('never imported')\n")
-        self.box.module("test_plain", "X = 1\n")
-        self.box.module("test_comment", "# " + FOREGROUND_LINE + "\nY = '" + FOREGROUND_LINE + "'\n")
-        self.box.module("test_false", verify.FOREGROUND_MARKER + " = False\n")
-        self.assertTrue(verify.requires_foreground(self.box.tests, "test_fg"))
-        self.assertTrue(verify.requires_foreground(self.box.tests, "test_fg.Some.test_method"))
-        self.assertFalse(verify.requires_foreground(self.box.tests, "test_plain"))
-        self.assertFalse(verify.requires_foreground(self.box.tests, "test_comment"))
-        self.assertFalse(verify.requires_foreground(self.box.tests, "test_false"))
-        self.assertFalse(verify.requires_foreground(self.box.tests, "test_missing"))
-
-    def test_foreground_modules_never_overlap_but_run_beside_regular_ones(self) -> None:
-        for name in ("test_fg_a", "test_fg_b"):
-            self.box.module(name, HANDSHAKE_FOREGROUND_MODULE.format(marker=FOREGROUND_LINE))
-        self.box.module("test_regular", HANDSHAKE_REGULAR_MODULE)
-        code, status = self.box.run(workers=3)
-        # test_regular passes only if it saw a foreground module running at the same time.
-        self.assertEqual(code, verify.EXIT_PASSED, status["summary"])
-        self.assertEqual(status["done_modules"], 3)
-        self.assertFalse(self._overlap(self._interval("test_fg_a"), self._interval("test_fg_b")))
-
-    def test_one_worker_runs_everything_one_at_a_time(self) -> None:
-        self._timed("test_fg_a", True)
-        self._timed("test_regular", False)
-        code, _status = self.box.run(workers=1)
-        self.assertEqual(code, verify.EXIT_PASSED)
-        self.assertFalse(self._overlap(self._interval("test_fg_a"), self._interval("test_regular")))
-
-    def test_foreground_only_run_goes_one_at_a_time(self) -> None:
-        self._timed("test_fg_a", True)
-        self._timed("test_fg_b", True)
-        code, _status = self.box.run(workers=4)
-        self.assertEqual(code, verify.EXIT_PASSED)
-        self.assertFalse(self._overlap(self._interval("test_fg_a"), self._interval("test_fg_b")))
-
-    def test_marker_does_not_change_classification(self) -> None:
-        self.box.known_list(
-            {"test_broken.Broken.test_broken": VERDICT_FAILING, "test_flaky.Flaky.test_flaky": VERDICT_FLAKY},
-            skips={"test_skips": 2},
-        )
-        summaries = []
-        # Each fake module starts with a blank line; the marker takes its place so
-        # traceback line numbers in the summary stay identical.
-        for marker in ("", FOREGROUND_LINE):
-            (self.box.tests / "test_flaky.ran").unlink(missing_ok=True)
-            self.box.module("test_broken", marker + FAILING_MODULE)
-            self.box.module("test_new", marker + FAILING_MODULE.replace("Broken", "Fresh"))
-            self.box.module("test_skips", marker + SKIPPING_MODULE)
-            self.box.module("test_flaky", marker + FLAKY_MODULE)
-            self.box.module("test_ok", PASSING_MODULE)
-            code, status = self.box.run(workers=3)
-            self.assertEqual(code, verify.EXIT_NEW_PROBLEMS)
-            self.assertEqual(status["summary"]["flaky_passed_on_rerun"], ["test_flaky.Flaky.test_flaky"])
-            summaries.append(json.dumps(status["summary"], sort_keys=True))
-        self.assertEqual(summaries[0], summaries[1])
-
-
-_FOCUS_CALL_RE = re.compile(r"(?<!def )\b(?:focus_get|focus_force|focus_displayof)\(")
-
-
-def modules_missing_foreground_marker(tests_dir: Path, exclude: str = "") -> list[str]:
-    """test_*.py modules that call a focus API directly (definitions of fakes don't count) without the marker."""
-    return [
-        path.stem
-        for path in sorted(tests_dir.glob("test_*.py"))
-        if path.name != exclude
-        and _FOCUS_CALL_RE.search(path.read_text(encoding="utf-8", errors="replace"))
-        and not verify.requires_foreground(tests_dir, path.stem)
-    ]
-
-
-class ForegroundMarkerCoverageTests(_SandboxTest):
-    """Spec: local-verification, 漏標記."""
-
-    def test_focus_using_modules_declare_the_marker(self) -> None:
-        missing = modules_missing_foreground_marker(ROOT / "tests", exclude=Path(__file__).name)
-        self.assertEqual(missing, [], "以下模組直接呼叫焦點操作，必須宣告 " + verify.FOREGROUND_MARKER + " = True")
-
-    def test_unmarked_focus_call_is_listed(self) -> None:
-        self.box.module("test_unmarked", "def check(widget):\n    return widget.focus_get()\n")
-        self.box.module("test_marked", FOREGROUND_LINE + "\ndef check(widget):\n    widget.focus_force()\n")
-        self.box.module("test_fake_only", "class Fake:\n    def focus_get(self):\n        return None\n")
-        self.assertEqual(modules_missing_foreground_marker(self.box.tests), ["test_unmarked"])
 
 
 class CliTests(_SandboxTest):

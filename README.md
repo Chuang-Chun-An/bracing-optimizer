@@ -416,7 +416,6 @@ python -m tools.verify --status --change <change 名稱>                       #
 - **偶發失敗**：清單上「判定」為 `偶發` 的測試，平行執行失敗後會自動單獨重跑。清單外的失敗即使重跑通過，仍算新失敗。
 - **狀態與結果**：寫在 `tmp/<change 名稱>/verify_last.json` 與 `verify_last.md`；未指定 `--change` 時寫在 `tmp/adhoc/`。
 - **`--clean`**：只測已提交的內容，不改變 git 狀態。比對用的已知失敗清單仍取自目前的工作目錄。
-- **需要前景視窗的測試**：依賴真實鍵盤焦點的測試模組，要在頂層加 `VERIFY_REQUIRES_FOREGROUND = True`。這類模組同一時間只會跑一個，其他模組照常平行。直接呼叫 `focus_get(`、`focus_force(` 或 `focus_displayof(` 卻沒加宣告的模組，會讓 `test_verify_tool` 失敗。
 
 ### 11.2 Solver 變更
 

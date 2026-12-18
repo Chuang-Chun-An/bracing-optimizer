@@ -32,8 +32,8 @@
 - 模組頂層一行 `VERIFY_REQUIRES_FOREGROUND = True`（具名常數，不是魔術字）。
 - `tools/verify.py` 以正規表示式 `^VERIFY_REQUIRES_FOREGROUND\s*=\s*True\b`（多行模式）讀原始碼。不匯入模組，因為匯入會載入 Tk，而且在主程序內做這件事會拖慢工具。
 - focused 範圍指定的是 `模組.類別.方法` 時，用模組部分找檔案。
-- **單一事實來源**：模組自己的宣告。為了避免「會查焦點但忘了標」，`tests/test_verify_tool.py` 新增一個測試，掃描 `tests/test_*.py`，找出直接呼叫 `focus_get(`／`focus_force(`／`focus_displayof(` 但沒有宣告的模組；`def focus_get(` 這類假物件方法定義不算呼叫。偵測規則只用來提醒漏標，不是排程依據，所以兩者不會形成兩個事實。
-- 已知限制（寫入 verification）：經由共用 helper 間接查焦點的模組不會被自動偵測，只能靠作者自行標記；宣告文字若出現在三引號多行字串開頭會被誤認為宣告，後果只是多序列化一個模組。
+- **單一事實來源**：模組自己的宣告。為了避免「會查焦點但忘了標」，`tests/test_verify_tool.py` 新增一個測試，掃描 `tests/test_*.py`，找出直接呼叫 `focus_get(`／`focus_force(`／`focus_displayof(` 但沒有宣告的模組。偵測規則只用來提醒漏標，不是排程依據，所以兩者不會形成兩個事實。
+- 經由共用 helper 間接查焦點的模組不會被自動偵測，只能靠作者自行標記；這是已知限制，寫入 verification。
 
 ## D2：排程
 

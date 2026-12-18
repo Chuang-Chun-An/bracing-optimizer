@@ -71,8 +71,6 @@ TOOL_ROOT = Path(__file__).resolve().parent.parent
 WORKER_PATH = Path(__file__).resolve().parent / "verify_worker.py"
 DURATIONS_FILE_NAME = "verify_module_durations.json"
 
-FOREGROUND_MARKER = "VERIFY_REQUIRES_FOREGROUND"
-_FOREGROUND_MARKER_RE = re.compile(rf"^{FOREGROUND_MARKER}\s*=\s*True\b", re.MULTILINE)
 _CLASS_FIXTURE_RE = re.compile(r"^(?:setUpClass|tearDownClass|setUpModule|tearDownModule) \((.+)\)$")
 
 
@@ -435,19 +433,6 @@ def _save_durations(status_dir: Path, outcomes: list[ModuleOutcome]) -> None:
     write_json_atomic(status_dir.parent / DURATIONS_FILE_NAME, durations)
 
 
-def requires_foreground(tests_dir: Path, module: str) -> bool:
-    """True when the module's source declares it needs the Windows foreground window.
-
-    Read as text, never imported: importing would load Tk in the tool process.
-    """
-    path = tests_dir / f"{module.split('.', 1)[0]}.py"
-    try:
-        source = path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return False
-    return _FOREGROUND_MARKER_RE.search(source) is not None
-
-
 def order_modules(modules: list[str], tests_dir: Path, durations: dict[str, float]) -> list[str]:
     """Longest first: recorded duration when known, otherwise file size."""
 
@@ -521,19 +506,8 @@ def run_verification(options: VerifyOptions, echo: Callable[[str], None] = _echo
             status.mutate(done)
             return outcome
 
-        foreground = [m for m in ordered if requires_foreground(options.tests_dir, m)]
-        regular = [m for m in ordered if m not in foreground]
-        if not foreground:
-            lanes = [(options.workers, regular)]
-        elif not regular or options.workers < 2:
-            lanes = [(1, ordered)]  # foreground modules never overlap
-        else:
-            # Foreground modules take one worker slot and run one after another.
-            lanes = [(options.workers - 1, regular), (1, foreground)]
-        pools = [concurrent.futures.ThreadPoolExecutor(max_workers=size) for size, _ in lanes]
-        try:
-            futures = [pool.submit(run_one, m) for pool, (_, mods) in zip(pools, lanes) for m in mods]
-            for future in concurrent.futures.as_completed(futures):
+        with concurrent.futures.ThreadPoolExecutor(max_workers=options.workers) as pool:
+            for future in concurrent.futures.as_completed([pool.submit(run_one, m) for m in ordered]):
                 outcome = future.result()
                 outcomes.append(outcome)
                 flag = "模組錯誤" if outcome.error else ""
@@ -542,9 +516,6 @@ def run_verification(options: VerifyOptions, echo: Callable[[str], None] = _echo
                     f"[verify] {len(outcomes)}/{len(ordered)} {outcome.module} "
                     f"{outcome.duration:.0f}s 失敗 {failed} {flag}".rstrip()
                 )
-        finally:
-            for pool in pools:
-                pool.shutdown(wait=True)
 
         failed_ids = [t["id"] for o in outcomes for t in o.tests if t["outcome"] in FAILED_OUTCOMES]
         rerun_results: dict[str, bool] = {}

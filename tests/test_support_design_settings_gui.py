@@ -11,10 +11,6 @@ from bracing_optimizer.presentation.dialogs.support_design_settings_dialog impor
 )
 
 
-# Uses the real Windows keyboard focus: tools.verify never runs two such modules at once.
-VERIFY_REQUIRES_FOREGROUND = True
-
-
 class SupportDesignDialogTests(unittest.TestCase):
     def setUp(self):
         try:

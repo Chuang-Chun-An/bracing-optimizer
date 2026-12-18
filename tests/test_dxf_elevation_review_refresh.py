@@ -14,10 +14,6 @@ from dxf_import.review_workflow import DXFReviewWorkflow
 from tests.sample_dxf_assets import Y1A_DXF_PATH
 
 
-# Uses the real Windows keyboard focus: tools.verify never runs two such modules at once.
-VERIFY_REQUIRES_FOREGROUND = True
-
-
 @unittest.skipUnless(Y1A_DXF_PATH.is_file(), "Y1A DXF test asset unavailable")
 class ElevationReviewRefreshGuiTests(unittest.TestCase):
     @classmethod

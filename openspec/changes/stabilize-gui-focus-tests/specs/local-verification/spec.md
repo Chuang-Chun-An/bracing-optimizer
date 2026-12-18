@@ -14,7 +14,7 @@
 
 此宣告 MUST NOT 改變失敗與跳過的分類、偶發重跑方式、狀態檔內容格式或結束碼規則。
 
-測試原始碼中直接呼叫 `focus_get(`、`focus_force(` 或 `focus_displayof(` 的 `tests/test_*.py` 模組 SHALL 帶有此宣告（假物件的方法定義，例如 `def focus_get(`，不算呼叫）；驗證工具自身的測試 SHALL 檢查這件事，漏標時該測試失敗並列出模組名稱。
+測試原始碼中直接呼叫 `focus_get(`、`focus_force(` 或 `focus_displayof(` 的 `tests/test_*.py` 模組 SHALL 帶有此宣告；驗證工具自身的測試 SHALL 檢查這件事，漏標時該測試失敗並列出模組名稱。
 
 以下屬於 Implementation Detail：前景模組彼此的執行順序、它們佔用哪一個 worker 名額、宣告的文字比對方式。
 
