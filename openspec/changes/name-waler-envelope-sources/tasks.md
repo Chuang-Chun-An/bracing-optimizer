@@ -13,5 +13,5 @@
 ## 2. 驗證與收尾
 
 - [x] 2.1 focused：新測試模組、`test_dxf_waler_contact_face_recognition`、`test_dxf_waler_block_line_suppression`、`test_dxf_waler_topology_recovery`、`test_dxf_review_items`、`test_dxf_review_workflow`、`test_dxf_input`、`test_dxf_waler_engineering_line_repair`、`test_dxf_source_exclusion`；boundary。
-- [ ] 2.2 commit 後 `full --clean`。
-- [ ] 2.3 `openspec validate name-waler-envelope-sources --strict`；寫 `verification.md`。
+- [x] 2.2 commit 後 `full --clean`。
+- [x] 2.3 `openspec validate name-waler-envelope-sources --strict`；寫 `verification.md`。
