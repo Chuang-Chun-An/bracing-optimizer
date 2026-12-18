@@ -41,11 +41,9 @@
 | `test_support_jack_settings_gui.SupportJackSettingsGuiTests.test_keyboard_can_choose_quantity_and_tab_only_visits_visible_controls` | 偶發 | 2026-12-18 `tools.verify` 全套平行執行（stabilize-gui-focus-tests，HEAD a054bc02，該案後來撤回）時 `focus_get()` 為 None 而失敗，單獨重跑通過；屬於視窗焦點相關的 GUI 測試。使用者 2026-12-18 決定列為偶發 |
 | `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_background_location_keeps_role_elevation_and_formal_data_unchanged` | 偶發 | 2026-12-18 `tools.verify` 全套平行執行（plain-ambiguous-waler-envelope-message，HEAD 40ac85b1）時 `focus_get()` 為 None 而失敗，單獨重跑通過；該案只改圍令說明文字，屬於視窗焦點相關的 GUI 測試。使用者 2026-12-18 決定列為偶發 |
 
-### 1.4 範例清單測試
+### 1.4 範例清單測試（已解決）
 
-| 測試 | 判定 | 原因摘要 |
-|---|---|---|
-| `test_dxf_assets.DXFAssetTests.test_sample_dxf_sources_are_an_exact_readable_allowlist` | 失敗 | 已提交的 `assets/sample_dxf/第四層支撐平面圖.dxf` 不在發行素材清單；使用者 2026-12-14 決定暫列已知、之後再決定其去留。另外，本機未追蹤的 `.bak` 檔也會讓本機工作目錄失敗 |
+- `test_dxf_assets.DXFAssetTests.test_sample_dxf_sources_are_an_exact_readable_allowlist`：使用者 2026-12-18 決定 `第四層支撐平面圖.dxf` 不列入範例圖，已從 `assets/sample_dxf/` 移除（副本保存在 `C:\archive\removed_sample_dxf_20261218\`）。本機未追蹤的 `.bak` 檔仍會讓本機工作目錄失敗。
 
 ## 2. 因資產移除而跳過的測試
 
