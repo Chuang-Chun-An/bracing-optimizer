@@ -7,6 +7,16 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-18-plain-ambiguous-waler-envelope-message" -->
+### 2026-12-18｜`plain-ambiguous-waler-envelope-message`
+
+- Archive：[openspec/changes/archive/2026-12-18-plain-ambiguous-waler-envelope-message](../openspec/changes/archive/2026-12-18-plain-ambiguous-waler-envelope-message)
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
+- Capabilities：`dxf-review-engineering-data-presentation`
+- 驗證：tasks 全部完成；focused、boundary 通過；full --clean 唯一新失敗為焦點偶發，使用者決定列為偶發
+- Specs：已同步 dxf-review-engineering-data-presentation（新增 1 條 Requirement），validate --specs --strict 85/85
+<!-- codex-archive-log:entry-end key="2026-12-18-plain-ambiguous-waler-envelope-message" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-18-explain-provisional-waler-brace-endpoints" -->
 ### 2026-12-18｜`explain-provisional-waler-brace-endpoints`
 
@@ -31,7 +41,7 @@
 ### 2026-12-17｜`unify-brace-reconnect-rule`
 
 - Archive：[openspec/changes/archive/2026-12-17-unify-brace-reconnect-rule](../openspec/changes/archive/2026-12-17-unify-brace-reconnect-rule)
-- 完成內容：未提供 proposal 摘要。
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
 - Capabilities：`brace-axis-waler-extension`、`member-elevation-connections`
 - 驗證：artifacts 4/4 完成；tasks 14/14 完成；focused、boundary、full --clean 結束碼 0；Codex review_1 已處理
 - Specs：已同步：brace-axis-waler-extension（ADDED 1）、member-elevation-connections（MODIFIED 1）
@@ -41,7 +51,7 @@
 ### 2026-12-17｜`fix-brace-initial-zone-and-elevation-messages`
 
 - Archive：[openspec/changes/archive/2026-12-17-fix-brace-initial-zone-and-elevation-messages](../openspec/changes/archive/2026-12-17-fix-brace-initial-zone-and-elevation-messages)
-- 完成內容：未提供 proposal 摘要。
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
 - Capabilities：`dxf-review-initial-design-settings`、`member-elevation-connections`
 - 驗證：tasks 全部完成；focused 456 passed、boundary 27/27；full --clean 唯一新失敗為已登記偶發 GUI 測試（單獨模組 5/5）；Codex 審查 3 輪
 - Specs：已同步 dxf-review-initial-design-settings、member-elevation-connections 主規格（ADDED 各 1）；openspec validate --specs 85/85
@@ -51,7 +61,7 @@
 ### 2026-12-17｜`skip-connector-lines-in-corner-brace-blocks`
 
 - Archive：[openspec/changes/archive/2026-12-17-skip-connector-lines-in-corner-brace-blocks](../openspec/changes/archive/2026-12-17-skip-connector-lines-in-corner-brace-blocks)
-- 完成內容：未提供 proposal 摘要。
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
 - Capabilities：`dxf-corner-brace-body-group-selection`
 - 驗證：全部 artifact 與 tasks 完成；focused、boundary 通過；full --clean 無本案相關失敗（GUI 焦點偶發已列清單）；Codex 審查完成
 - Specs：已同步至主規格並通過 validation
@@ -61,7 +71,7 @@
 ### 2026-12-17｜`bind-design-zones-through-corner-brace-repair`
 
 - Archive：[openspec/changes/archive/2026-12-17-bind-design-zones-through-corner-brace-repair](../openspec/changes/archive/2026-12-17-bind-design-zones-through-corner-brace-repair)
-- 完成內容：未提供 proposal 摘要。
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
 - Capabilities：`support-design-zone-settings`
 - 驗證：全部 artifact 與 tasks 完成；focused、boundary 通過；full --clean 無本案相關失敗（GUI 焦點偶發已列清單）；Codex 審查完成
 - Specs：已同步至主規格並通過 validation
@@ -71,7 +81,7 @@
 ### 2026-12-16｜`relax-double-waler-pair-corner-brace-blocking`
 
 - Archive：[openspec/changes/archive/2026-12-16-relax-double-waler-pair-corner-brace-blocking](../openspec/changes/archive/2026-12-16-relax-double-waler-pair-corner-brace-blocking)
-- 完成內容：未提供 proposal 摘要。
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
 - Capabilities：`dxf-double-waler-settings`、`dxf-review-engineering-data-presentation`
 - 驗證：全部工作完成；full --clean 通過（新偶發經使用者 2026-12-16 決定列入 KNOWN_FAILING §1.3）
 - Specs：已同步主規格（openspec archive，validate --specs --strict 85 項通過）
@@ -81,7 +91,7 @@
 ### 2026-12-16｜`fix-review-resume-preservation`
 
 - Archive：[openspec/changes/archive/2026-12-16-fix-review-resume-preservation](../openspec/changes/archive/2026-12-16-fix-review-resume-preservation)
-- 完成內容：未提供 proposal 摘要。
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
 - Capabilities：`paused-dxf-review-source-relink`
 - 驗證：全部工作完成；full --clean 通過（新偶發經使用者 2026-12-16 決定列入 KNOWN_FAILING §1.3）
 - Specs：已同步主規格（openspec archive，validate --specs --strict 85 項通過）
@@ -91,7 +101,7 @@
 ### 2026-12-16｜`recover-elevation-blocked-block-struts`
 
 - Archive：[openspec/changes/archive/2026-12-16-recover-elevation-blocked-block-struts](../openspec/changes/archive/2026-12-16-recover-elevation-blocked-block-struts)
-- 完成內容：未提供 proposal 摘要。
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
 - Capabilities：`member-elevation-connections`
 - 驗證：4/4 artifacts 完成；tasks 全部完成；全套 clean 驗證通過（eb2bdebc）
 - Specs：member-elevation-connections 已同步 3 條 MODIFIED requirements，validate --strict 通過
@@ -101,7 +111,7 @@
 ### 2026-12-15｜`explain-missing-elevation-blocking`
 
 - Archive：[openspec/changes/archive/2026-12-15-explain-missing-elevation-blocking](../openspec/changes/archive/2026-12-15-explain-missing-elevation-blocking)
-- 完成內容：未提供 proposal 摘要。
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
 - Capabilities：`member-elevation-connections`
 - 驗證：全部 artifact 完成，tasks 15/15；全套 clean 驗收通過（新失敗 0）
 - Specs：member-elevation-connections 新增 2 條 Requirement，已同步主規格
@@ -111,7 +121,7 @@
 ### 2026-12-15｜`speed-up-corner-brace-hot-paths`
 
 - Archive：[openspec/changes/archive/2026-12-15-speed-up-corner-brace-hot-paths](../openspec/changes/archive/2026-12-15-speed-up-corner-brace-hot-paths)
-- 完成內容：未提供 proposal 摘要。
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
 - Capabilities：`dxf-corner-brace-canonical-finite-support-core`
 - 驗證：artifacts 4/4 done；tasks 全部完成；全套 clean 驗收經使用者決定新增 1 個偶發後重新判定通過
 - Specs：R11 已同步至 dxf-corner-brace-canonical-finite-support-core 主規格
@@ -121,7 +131,7 @@
 ### 2026-12-15｜`add-local-verification-entrypoint`
 
 - Archive：[openspec/changes/archive/2026-12-15-add-local-verification-entrypoint](../openspec/changes/archive/2026-12-15-add-local-verification-entrypoint)
-- 完成內容：未提供 proposal 摘要。
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
 - Capabilities：`local-verification`、`regression-test-baseline`
 - 驗證：artifacts 4/4 完成；tasks 17/17 完成；全套驗收以新清單判定通過（verification.md）
 - Specs：已同步：新增 local-verification 主規格；regression-test-baseline 新增 1 條 Requirement；兩份主規格 strict validation 通過
@@ -141,7 +151,7 @@
 ### 2026-12-10｜`classify-default-elevation-connections-as-pending`
 
 - Archive：[openspec/changes/archive/2026-12-10-classify-default-elevation-connections-as-pending](../openspec/changes/archive/2026-12-10-classify-default-elevation-connections-as-pending)
-- 完成內容：未提供 proposal 摘要。
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
 - Capabilities：`brace-axis-waler-extension`、`dxf-elevation-pending-connections`、`dxf-review-engineering-data-presentation`、`support-design-zone-settings`
 - 驗證：Artifacts complete; tasks 25/25 complete; focused regression tests 7 passed; strict OpenSpec validation passed
 - Specs：Synced 4 delta specs to main specs; post-sync comparison complete; 83 main specs strict validation passed
