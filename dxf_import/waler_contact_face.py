@@ -275,6 +275,9 @@ class BraceTerminalVerdict:
     terminal_points: tuple[tuple[str, Point], ...] = ()
     reason_codes: tuple[str, ...] = ()
     terminal_subjects: tuple[tuple[str, WalerSubjectKey | None], ...] = ()
+    # Terminals (core axis order) whose unique Waler has no formal contact
+    # face; runtime-only (explain-provisional-waler-brace-endpoints D5).
+    contact_unresolved_terminals: tuple[str, ...] = ()
 
     @property
     def is_resolved(self) -> bool:
@@ -1926,6 +1929,13 @@ def build_brace_terminal_verdicts_from_contact_lines(
 
         terminal_points: list[tuple[str, Point]] = []
         terminal_sources: list[tuple[str, tuple[str, ...], str]] = []
+        # Recorded whatever the other reasons are, so the Brace's own message
+        # counts only formal ends (explain-provisional-waler-brace-endpoints D5).
+        contact_unresolved = [
+            item.terminal_name for item in ordered_evidence
+            if resolutions.get(_evidence_waler_identity(item)) is None
+            or not _finite_segment(resolutions[_evidence_waler_identity(item)])
+        ]
         if not reasons:
             for item in ordered_evidence:
                 waler_identity = _evidence_waler_identity(item)
@@ -1977,6 +1987,7 @@ def build_brace_terminal_verdicts_from_contact_lines(
                 reason_codes=tuple(sorted(reasons)),
                 terminal_subjects=(tuple((item.terminal_name, item.waler_subject) for item in ordered_evidence)
                                    if resolved else ()),
+                contact_unresolved_terminals=tuple(contact_unresolved),
             )
         )
     return tuple(verdicts)

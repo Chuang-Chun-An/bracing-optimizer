@@ -60,7 +60,7 @@ from .models import (
 )
 from .brace_waler_connection import (
     BraceEndpointResolution,
-    elevation_blocked_brace_endpoints,
+    brace_endpoint_blockers,
     outward_waler_intersections,
     resolve_brace_waler_connection,
 )
@@ -819,7 +819,9 @@ def _reconnect_automatic_brace(
                                           f"{member.id} 兩端皆連接同一圍令，斜撐連接無效。", "brace",
                                           member.source_handles))
     elif not any(item.relation_kind == "direct" for item in result.ambiguities) and not blocked:
-        count = len(result.endpoints)
+        # Only endpoints on a formal contact face count: a non-formal face
+        # can never end a Brace (explain-provisional-waler-brace-endpoints D2).
+        count = sum(by_id[item.waler_id].contact_face_state == "formal" for item in result.endpoints)
         if count < 2:
             messages.append(ValidationMessage(
                 "error", "BRACE_NOT_CONNECTED" if count == 0 else "BRACE_ONE_END_NOT_CONNECTED",
@@ -1096,15 +1098,16 @@ def connect_components_to_walers(
                 messages.append(ValidationMessage("error", "BRACE_NOT_CONNECTED", f"{member.id} 兩端皆未連接圍令。", "brace", member.source_handles))
             elif count == 1:
                 messages.append(ValidationMessage("error", "BRACE_ONE_END_NOT_CONNECTED", f"{member.id} 僅一端連接圍令。", "brace", member.source_handles))
-    if elevation_context is not None:
-        messages = annotate_brace_elevation_blocks(messages, braces, walers, elevation_context, tolerances)
+    # Annotated with or without elevation data: a non-formal contact face
+    # is explained either way (explain-provisional-waler-brace-endpoints D3).
+    messages = annotate_brace_elevation_blocks(messages, braces, walers, elevation_context, tolerances)
     return tuple(connected_struts), tuple(connected_braces), tuple(messages)
 
 
 BRACE_UNCONNECTED_CODES = frozenset({"BRACE_NOT_CONNECTED", "BRACE_ONE_END_NOT_CONNECTED"})
 _ENDPOINT_LABELS = {"start": "起點", "end": "終點"}
-# One note produced by ``brace_elevation_note``; used to rebuild it idempotently.
-_ELEVATION_NOTE_PATTERN = re.compile(r"（[^（）]*，但高程不同：[^（）]*）")
+# One note produced by ``brace_connection_note``; used to rebuild it idempotently.
+_CONNECTION_NOTE_PATTERN = re.compile(r"（[^（）]*碰到 [^（）]*，但[^（）]*(?:高程不同：|接觸面未確定)[^（）]*）$")
 
 
 def _elevation_text(context: ElevationContext, role: str, member: Any) -> str:
@@ -1114,37 +1117,62 @@ def _elevation_text(context: ElevationContext, role: str, member: Any) -> str:
     return f"{reading.value_mm / 1000:.3f} m"
 
 
-def brace_elevation_note(
-    brace: Brace,
-    walers: Sequence[Waler],
-    elevation_context: ElevationContext,
-    tolerances: GeometryTolerances | None = None,
-) -> str:
-    """Explain-only suffix naming endpoints blocked solely by elevation."""
-    blocked = elevation_blocked_brace_endpoints(
-        brace, walers,
-        lambda waler: elevation_context.compatible("brace", brace, "waler", waler),
-        tolerances,
-    )
-    if not blocked:
-        return ""
-    touches = "、".join(f"{_ENDPOINT_LABELS[name]}碰到 {waler.id}" for name, waler in blocked)
-    levels = {waler.id: _elevation_text(elevation_context, "waler", waler) for _, waler in blocked}
+def _touches(blockers: Sequence[Any]) -> str:
+    return "、".join(f"{_ENDPOINT_LABELS[item.endpoint_name]}碰到 {item.waler.id}" for item in blockers)
+
+
+def _contact_text(blockers: Sequence[Any]) -> str:
+    ids = list(dict.fromkeys(item.waler.id for item in blockers))
+    return f" {ids[0]} 接觸面未確定" if len(ids) == 1 else "接觸面未確定"
+
+
+def _elevation_difference(blockers: Sequence[Any], brace: Brace, context: ElevationContext) -> str:
+    levels = {item.waler.id: _elevation_text(context, "waler", item.waler) for item in blockers}
     if len(set(levels.values())) == 1:
         waler_text = f"圍令 {next(iter(levels.values()))}"
     else:
         waler_text = "圍令 " + "、".join(f"{identifier} {text}" for identifier, text in levels.items())
-    return f"（{touches}，但高程不同：斜撐 {_elevation_text(elevation_context, 'brace', brace)}、{waler_text}）"
+    return f"高程不同：斜撐 {_elevation_text(context, 'brace', brace)}、{waler_text}"
+
+
+def brace_connection_note(
+    brace: Brace,
+    walers: Sequence[Waler],
+    elevation_context: ElevationContext | None = None,
+    tolerances: GeometryTolerances | None = None,
+) -> str:
+    """Explain-only suffix naming endpoints that touch a Waler but cannot end there.
+
+    Change explain-provisional-waler-brace-endpoints D3: endpoints blocked
+    only by elevation, only by a non-formal contact face, or by both are
+    grouped; the groups are joined with "；" inside one parenthesis.
+    Without ``elevation_context`` every Waler counts as same elevation.
+    """
+    compatible = (None if elevation_context is None
+                  else (lambda waler: elevation_context.compatible("brace", brace, "waler", waler)))
+    blockers = brace_endpoint_blockers(brace, walers, compatible, tolerances)
+    elevation = [item for item in blockers if item.elevation_blocked and not item.contact_unresolved]
+    contact = [item for item in blockers if item.contact_unresolved and not item.elevation_blocked]
+    both = [item for item in blockers if item.elevation_blocked and item.contact_unresolved]
+    parts = []
+    if elevation:
+        parts.append(f"{_touches(elevation)}，但{_elevation_difference(elevation, brace, elevation_context)}")
+    if contact:
+        parts.append(f"{_touches(contact)}，但{_contact_text(contact)}")
+    if both:
+        parts.append(f"{_touches(both)}，但{_elevation_difference(both, brace, elevation_context)}，"
+                     f"且{_contact_text(both)}")
+    return f"（{'；'.join(parts)}）" if parts else ""
 
 
 def annotate_brace_elevation_blocks(
     messages: Sequence[ValidationMessage],
     braces: Sequence[Brace],
     walers: Sequence[Waler],
-    elevation_context: ElevationContext,
+    elevation_context: ElevationContext | None = None,
     tolerances: GeometryTolerances | None = None,
 ) -> list[ValidationMessage]:
-    """Rebuild the elevation note on each Brace's own unconnected message.
+    """Rebuild the connection note on each Brace's own unconnected message.
 
     Code, severity, source handles and member ids never change.  Any earlier
     note (and the missing-elevation suffix, which ``explain_missing_elevations``
@@ -1167,12 +1195,13 @@ def annotate_brace_elevation_blocks(
         if message.role != "brace" or message.code not in BRACE_UNCONNECTED_CODES or len(candidates) != 1:
             annotated.append(message)
             continue
+        brace = candidates[0]
         if key not in notes:
-            notes[key] = brace_elevation_note(candidates[0], walers, elevation_context, tolerances)
+            notes[key] = brace_connection_note(brace, walers, elevation_context, tolerances)
         text = message.message
         if text.endswith(MISSING_ELEVATION_SUFFIX):
             text = text[:-len(MISSING_ELEVATION_SUFFIX)]
-        text = _ELEVATION_NOTE_PATTERN.sub("", text) + notes[key]
+        text = _CONNECTION_NOTE_PATTERN.sub("", text) + notes[key]
         if text != message.message:
             message = replace(message, message=text)
         annotated.append(message)

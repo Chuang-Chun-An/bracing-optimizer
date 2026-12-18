@@ -2302,6 +2302,31 @@ def _normalized_source_identity(handles: Sequence[str]) -> tuple[str, ...]:
     )
 
 
+_BRACE_OWN_UNCONNECTED_CODES = frozenset({
+    "BRACE_NOT_CONNECTED", "BRACE_ONE_END_NOT_CONNECTED", "BRACE_SAME_WALER_CONNECTION"})
+
+
+def _brace_message_codes(verdict: BraceTerminalVerdict) -> tuple[str, ...]:
+    """Reason codes that become the Brace's own messages.
+
+    A terminal on a non-formal contact face is counted as unconnected, as
+    formal reconnection does (explain-provisional-waler-brace-endpoints D2,
+    D5): fewer than two formal ends gives NOT / ONE_END instead of a
+    finalize failure.
+    """
+    codes = verdict.reason_codes
+    if (not verdict.contact_unresolved_terminals or "BRACE_SAME_WALER_CONNECTION" in codes
+            or any(code.startswith("AMBIGUOUS_") for code in codes)):
+        return codes
+    # Without competition every terminal has at most one relation.
+    unique = (0 if "BRACE_NOT_CONNECTED" in codes
+              else 1 if "BRACE_ONE_END_NOT_CONNECTED" in codes else 2)
+    formal = unique - len(verdict.contact_unresolved_terminals)
+    unconnected = "BRACE_NOT_CONNECTED" if formal <= 0 else "BRACE_ONE_END_NOT_CONNECTED"
+    kept = (code for code in codes if code not in {*_BRACE_OWN_UNCONNECTED_CODES, "WALER_CONTACT_FINALIZE_FAILED"})
+    return tuple(sorted({*kept, unconnected}))
+
+
 def _apply_terminal_resolutions(
     candidates_by_role: dict[str, list[_Candidate]],
     resolutions: Sequence[WalerContactResolution],
@@ -2438,7 +2463,7 @@ def _apply_terminal_resolutions(
             continue
         if not verdict.is_resolved:
             candidate.waler_terminal_blocked = True
-            for code in verdict.reason_codes:
+            for code in _brace_message_codes(verdict):
                 message = {
                     "BRACE_NOT_CONNECTED": "斜撐兩端皆未唯一連接圍令。",
                     "BRACE_ONE_END_NOT_CONNECTED": "斜撐僅一端唯一連接圍令，整支斜撐維持未解析。",

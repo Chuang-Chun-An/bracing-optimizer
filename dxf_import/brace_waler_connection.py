@@ -236,34 +236,67 @@ def resolve_brace_waler_connection(
     )
 
 
-def _automatic_elevation_blocked_endpoints(
+@dataclass(frozen=True)
+class BraceEndpointBlocker:
+    """Why one Brace endpoint touches a Waler yet is not a formal endpoint.
+
+    Explain-only (change explain-provisional-waler-brace-endpoints D1):
+    ``elevation_blocked`` means the Waler was filtered out by elevation;
+    ``contact_unresolved`` means the Waler's contact face is not formal, so it
+    cannot end a Brace at any elevation.
+    """
+
+    endpoint_name: Literal["start", "end"]
+    waler: Waler
+    elevation_blocked: bool
+    contact_unresolved: bool
+
+
+def brace_endpoint_blockers(
     brace: Brace,
     walers: Sequence[Waler],
-    compatible: Callable[[Waler], bool],
-    tolerances: GeometryTolerances,
-) -> tuple[tuple[Literal["start", "end"], Waler], ...]:
-    """The same recognition rule formal reconnection uses, for every Brace.
+    compatible: Callable[[Waler], bool] | None = None,
+    tolerances: GeometryTolerances | None = None,
+) -> tuple[BraceEndpointBlocker, ...]:
+    """Endpoints that uniquely touch a Waler which cannot end this Brace.
 
-    Changes unify-brace-reconnect-rule and unify-manual-brace-reconnect-rule (D4).
+    Uses only the recognition rule ``resolve_automatic_brace`` (every Brace
+    source; unify-manual-brace-reconnect-rule D4), once over same-elevation
+    Walers and once over all Walers:
+
+    * the same-elevation endpoint's Waler has a non-formal contact face →
+      contact unresolved;
+    * no same-elevation endpoint, but over all Walers the endpoint uniquely
+      touches a Waler that ``compatible`` rejects → elevation blocked (and
+      contact unresolved when that Waler's face is not formal either).
+
+    It never feeds back into any connection decision.
     """
     from .brace_reconnect_terminals import formal_waler_envelope_facts, resolve_automatic_brace
 
+    tolerances = tolerances or GeometryTolerances()
+    accept = compatible or (lambda _waler: True)
     walers = tuple(waler for waler in walers if waler.engineering_line_authority != "paired_axis")
     facts = formal_waler_envelope_facts(walers)
-    formal = resolve_automatic_brace(brace, walers, facts, tolerances, compatible)
-    unfiltered = resolve_automatic_brace(brace, walers, facts, tolerances)
+    same_level = resolve_automatic_brace(brace, walers, facts, tolerances, accept)
+    unfiltered = (same_level if compatible is None
+                  else resolve_automatic_brace(brace, walers, facts, tolerances))
     by_id = {waler.id: waler for waler in walers}
-    blocked = []
+    blockers = []
     for name in ("start", "end"):
+        endpoint = same_level.endpoint(name)
+        if endpoint is not None:
+            waler = by_id[endpoint.waler_id]
+            if waler.contact_face_state != "formal":
+                blockers.append(BraceEndpointBlocker(name, waler, False, True))
+            continue
         probe = unfiltered.endpoint(name)
-        if formal.endpoint(name) is not None or probe is None:
+        if probe is None:
             continue
         waler = by_id[probe.waler_id]
-        # A Waler whose contact face is not formal cannot be an endpoint at any
-        # elevation, so elevation is not the sole reason (review_1 finding 2).
-        if waler.contact_face_state == "formal" and not compatible(waler):
-            blocked.append((name, waler))
-    return tuple(blocked)
+        if not accept(waler):
+            blockers.append(BraceEndpointBlocker(name, waler, True, waler.contact_face_state != "formal"))
+    return tuple(blockers)
 
 
 def elevation_blocked_brace_endpoints(
@@ -277,17 +310,22 @@ def elevation_blocked_brace_endpoints(
     The formal connection is still resolved against same-elevation Walers
     only.  This helper re-runs the identical geometry over all Walers and
     reports an endpoint when it is not connected among the eligible Walers
-    but would connect uniquely to a Waler that ``compatible`` rejects.  It
-    never feeds back into any connection decision.
+    but would connect uniquely to a Waler that ``compatible`` rejects.  A
+    Waler whose contact face is not formal cannot be an endpoint at any
+    elevation, so elevation is then not the sole reason (review_1 finding 2
+    of unify-manual-brace-reconnect-rule).  It never feeds back into any
+    connection decision.
     """
 
-    # Every Brace source uses the formal reconnection rule
-    # (unify-manual-brace-reconnect-rule design D4).
-    return _automatic_elevation_blocked_endpoints(brace, walers, compatible, tolerances or GeometryTolerances())
+    return tuple((item.endpoint_name, item.waler)
+                 for item in brace_endpoint_blockers(brace, walers, compatible, tolerances)
+                 if item.elevation_blocked and not item.contact_unresolved)
 
 
 __all__ = [
     "BraceConnectionResolution",
+    "BraceEndpointBlocker",
+    "brace_endpoint_blockers",
     "elevation_blocked_brace_endpoints",
     "BraceEndpointResolution",
     "BraceWalerIntersection",

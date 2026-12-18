@@ -56,6 +56,9 @@ _OWNERS = {
     "_characterize_waler_candidate_envelope": ("group", "candidate"),
     "associate_beam": ("component",),
     "connect_components_to_walers": ("member",),
+    # Rebuilds the explain-only note on one Brace's own message; the Brace is
+    # the producer-owned subject (explain-provisional-waler-brace-endpoints).
+    "annotate_brace_elevation_blocks": ("brace",),
     "evaluate_corner_brace_connections": ("corner",),
     "activate_deferred_roots": ("deferred",),
     # The per-root activation was extracted for template trial/fallback. Its

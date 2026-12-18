@@ -1731,18 +1731,20 @@ def candidate_point_by_id(
     )
 
 
-def _brace_endpoints_connectable(
+def _brace_endpoint_states(
     member: Brace,
     selected_line: tuple[Point, Point],
     walers: Sequence[Waler],
     tolerances: GeometryTolerances,
-) -> set[str]:
-    """Endpoints of a pending Brace pair that the formal rule would connect.
+) -> dict[str, tuple[str, tuple[str, ...]]]:
+    """Per-endpoint formal-rule state of a pending Brace pair.
 
     Change unify-manual-brace-reconnect-rule (design D3): the same recognition
-    rule as formal reconnection; an endpoint counts only when it relates
-    uniquely to a Waler whose contact face is formal.  ``walers`` are already
-    the same-elevation Walers.
+    rule as formal reconnection; ``walers`` are already the same-elevation
+    Walers.  Change explain-provisional-waler-brace-endpoints (D4): each
+    endpoint maps to ``("connectable", (waler,))``, ``("contact_unresolved",
+    (waler,))`` when its unique Waler has no formal contact face, or
+    ``("competing", walers)``; an endpoint without any relation is absent.
     """
     from .brace_reconnect_terminals import formal_waler_envelope_facts, resolve_automatic_brace
 
@@ -1751,7 +1753,12 @@ def _brace_endpoints_connectable(
                     world_start=selected_line[0], world_end=selected_line[1])
     result = resolve_automatic_brace(probe, walers, formal_waler_envelope_facts(walers), tolerances)
     formal = {waler.id for waler in walers if waler.contact_face_state == "formal"}
-    return {item.endpoint_name for item in result.endpoints if item.waler_id in formal}
+    states: dict[str, tuple[str, tuple[str, ...]]] = {
+        item.endpoint_name: ("competing", item.waler_ids) for item in result.ambiguities}
+    for item in result.endpoints:
+        states[item.endpoint_name] = (
+            "connectable" if item.waler_id in formal else "contact_unresolved", (item.waler_id,))
+    return states
 
 
 def validate_candidate_point_pair(
@@ -1873,13 +1880,26 @@ def validate_candidate_point_pair(
                 )
             )
     if isinstance(member, (Strut, Brace)) and walers:
-        connectable = (_brace_endpoints_connectable(member, selected_line, walers, tolerances)
-                       if isinstance(member, Brace) else set())
+        states = (_brace_endpoint_states(member, selected_line, walers, tolerances)
+                  if isinstance(member, Brace) else {})
         for name, endpoint_name, endpoint in (
             ("start", "起點", start_point.world_point),
             ("end", "終點", end_point.world_point),
         ):
-            if name in connectable:
+            state, waler_ids = states.get(name, ("", ()))
+            if state == "connectable":
+                continue
+            if state == "contact_unresolved":
+                messages.append(ValidationMessage(
+                    "warning", "CANDIDATE_ENDPOINT_NOT_NEAR_WALER",
+                    f"{member.id} {endpoint_name}碰到 {waler_ids[0]}，但 {waler_ids[0]} 接觸面未確定，套用後無法連接。",
+                    role, member.source_handles))
+                continue
+            if state == "competing":
+                messages.append(ValidationMessage(
+                    "warning", "CANDIDATE_ENDPOINT_NOT_NEAR_WALER",
+                    f"{member.id} {endpoint_name}同時接近 {'、'.join(waler_ids)}，無法唯一決定，套用後無法連接。",
+                    role, member.source_handles))
                 continue
             nearest = min(
                 _segment_distance(

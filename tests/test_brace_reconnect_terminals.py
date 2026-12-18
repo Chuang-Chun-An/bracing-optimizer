@@ -242,9 +242,11 @@ class SharedRuleTests(unittest.TestCase):
                            "B21 僅一端唯一連接圍令。（終點碰到 W6，但高程不同：斜撐 0.000 m、圍令 0.100 m）", ())],
                          summary(messages))
 
-    def test_no_elevation_note_for_a_provisional_contact_face(self):
-        # Review 1 finding 2: a provisional Waler cannot be an endpoint at any
-        # elevation, so elevation is not named as the sole reason.
+    def test_elevation_and_contact_face_notes_for_a_provisional_contact_face(self):
+        # Review 1 finding 2 of unify-manual-brace-reconnect-rule: a provisional
+        # Waler cannot be an endpoint at any elevation, so elevation is not the
+        # sole reason.  explain-provisional-waler-brace-endpoints (user decision
+        # 2026-12-18): both reasons are named.
         from tests.test_dxf_elevation_relations import context
         provisional = replace(self.LOW, contact_face_state="provisional")
         manual = replace(self.B21, selection_source="manual_candidate_points")
@@ -252,7 +254,9 @@ class SharedRuleTests(unittest.TestCase):
         _, [connected], messages = reconnect((manual,), (provisional, self.HIGH), elevation_context=heights)
         self.assertEqual(("", "", "manual_candidate_points"),
                          (connected.from_waler, connected.to_waler, connected.selection_source))
-        self.assertEqual([("error", "BRACE_ONE_END_NOT_CONNECTED", "B21 僅一端唯一連接圍令。", ())],
+        self.assertEqual([("error", "BRACE_ONE_END_NOT_CONNECTED",
+                           "B21 僅一端唯一連接圍令。（終點碰到 W6，但高程不同：斜撐 0.000 m、圍令 0.100 m，"
+                           "且 W6 接觸面未確定）", ())],
                          summary(messages))
 
     def test_elevation_probe_reports_over_distance(self):
@@ -389,16 +393,171 @@ class PendingPairWarningTests(unittest.TestCase):
 
     def test_warning_kept_for_a_provisional_contact_face(self):
         provisional = replace(self.LOW, contact_face_state="provisional")
-        self.assertEqual(["B1 終點距圍令內側線 320.0 mm，套用後可能無法連接。"],
+        # explain-provisional-waler-brace-endpoints D4: the reason is named.
+        self.assertEqual(["B1 終點碰到 W6，但 W6 接觸面未確定，套用後無法連接。"],
                          self.warnings((3000.0, 5800.0), (3000.0, -120.0), (provisional, self.HIGH)))
 
     def test_warning_for_a_provisional_contact_face_within_250_mm(self):
         # Review 1 finding 1: the formal rule cannot connect, so warn even
         # though the endpoint is within the connection tolerance.
         provisional = replace(self.LOW, contact_face_state="provisional")
-        self.assertEqual(["B1 終點距圍令內側線 100.0 mm，套用後可能無法連接。"],
+        # explain-provisional-waler-brace-endpoints D4: the reason is named.
+        self.assertEqual(["B1 終點碰到 W6，但 W6 接觸面未確定，套用後無法連接。"],
                          self.warnings((3000.0, 5800.0), (3000.0, 100.0), (provisional, self.HIGH)))
         self.assertEqual([], self.warnings((3000.0, 5800.0), (3000.0, 100.0)))
+
+    def test_warning_names_competing_walers(self):
+        twin = body_waler("W7", 10.0, contact_side=1)
+        [message] = self.warnings((3000.0, 5800.0), (3000.0, 150.0), (self.LOW, twin, self.HIGH))
+        self.assertRegex(message, r"^B1 終點同時接近 W[67]、W[67]，無法唯一決定，套用後無法連接。$")
+
+    def test_warning_for_the_y05_b5_pick(self):
+        # Y05 first floor B5 picking W1 -> W9 (W9 provisional, same elevation).
+        provisional = replace(self.LOW, id="W9", contact_face_state="provisional")
+        high = replace(self.HIGH, id="W1")
+        member_messages = self.warnings((3000.0, 5800.0), (3000.0, 200.0), (provisional, high))
+        self.assertEqual(["B1 終點碰到 W9，但 W9 接觸面未確定，套用後無法連接。"], member_messages)
+        self.assertNotIn("0.0 mm", member_messages[0])
+
+
+class ProvisionalContactFaceExplanationTests(unittest.TestCase):
+    """explain-provisional-waler-brace-endpoints tasks 1.1-3.1."""
+
+    LOW, HIGH = ResolveAutomaticBraceTests.LOW, ResolveAutomaticBraceTests.HIGH
+    B21 = brace("B21", (3000.0, 5800.0), (3000.0, -120.0))
+
+    def blockers(self, member, walers, heights=None):
+        from dxf_import.brace_waler_connection import brace_endpoint_blockers
+        compatible = (None if heights is None
+                      else (lambda waler: heights.compatible("brace", member, "waler", waler)))
+        return [(item.endpoint_name, item.waler.id, item.elevation_blocked, item.contact_unresolved)
+                for item in brace_endpoint_blockers(member, walers, compatible, TOLERANCES)]
+
+    def test_endpoint_blockers_cover_the_four_cases(self):
+        from tests.test_dxf_elevation_relations import context
+        provisional = replace(self.LOW, contact_face_state="provisional")
+        other = context(("brace", self.B21, 0), ("waler", self.HIGH, 0), ("waler", self.LOW, 100))
+        self.assertEqual([("end", "W6", True, False)], self.blockers(self.B21, (self.LOW, self.HIGH), other))
+        same = context(("brace", self.B21, 0), ("waler", self.HIGH, 0), ("waler", provisional, 0))
+        self.assertEqual([("end", "W6", False, True)], self.blockers(self.B21, (provisional, self.HIGH), same))
+        self.assertEqual([("end", "W6", False, True)], self.blockers(self.B21, (provisional, self.HIGH)))
+        both = context(("brace", self.B21, 0), ("waler", self.HIGH, 0), ("waler", provisional, 100))
+        self.assertEqual([("end", "W6", True, True)], self.blockers(self.B21, (provisional, self.HIGH), both))
+        twin = replace(body_waler("W7", 10.0, contact_side=1), contact_face_state="provisional")
+        competing = brace("B2", (3000.0, 5800.0), (3000.0, 150.0))
+        heights = context(("brace", competing, 0), ("waler", self.HIGH, 0), ("waler", self.LOW, 100),
+                          ("waler", twin, 100))
+        self.assertEqual([], self.blockers(competing, (self.LOW, twin, self.HIGH), heights))
+        from dxf_import.brace_waler_connection import elevation_blocked_brace_endpoints
+        self.assertEqual((), elevation_blocked_brace_endpoints(
+            self.B21, (provisional, self.HIGH), lambda waler: waler.id != "W6", TOLERANCES))
+
+    def test_one_provisional_end_reconnects_as_one_end_with_a_note(self):
+        provisional = replace(self.LOW, id="W9", contact_face_state="provisional")
+        high = replace(self.HIGH, id="W1")
+        for source in ("unresolved", "manual_candidate_points"):
+            with self.subTest(source):
+                member = brace("B5", (3000.0, 5800.0), (3000.0, 200.0), selection_source=source)
+                _, [connected], messages = reconnect((member,), (provisional, high))
+                self.assertEqual(("", "", source),
+                                 (connected.from_waler, connected.to_waler, connected.selection_source))
+                self.assertEqual([("error", "BRACE_ONE_END_NOT_CONNECTED",
+                                   "B5 僅一端唯一連接圍令。（終點碰到 W9，但 W9 接觸面未確定）", ())],
+                                 summary(messages))
+
+    def test_two_provisional_ends_reconnect_as_not_connected(self):
+        low = replace(self.LOW, contact_face_state="provisional")
+        high = replace(self.HIGH, id="W10", contact_face_state="provisional")
+        member = brace("B6", (3000.0, 5800.0), (3000.0, 200.0))
+        _, _, messages = reconnect((member,), (low, high))
+        self.assertEqual([("error", "BRACE_NOT_CONNECTED",
+                           "B6 兩端皆未唯一連接圍令。（起點碰到 W10、終點碰到 W6，但接觸面未確定）", ())],
+                         summary(messages))
+
+    def test_note_is_idempotent(self):
+        from dxf_import.candidate_points import annotate_brace_elevation_blocks
+        from tests.test_dxf_elevation_relations import context
+        provisional = replace(self.LOW, contact_face_state="provisional")
+        heights = context(("brace", self.B21, 0), ("waler", self.HIGH, 0), ("waler", provisional, 100))
+        _, _, messages = reconnect((self.B21,), (provisional, self.HIGH), elevation_context=heights)
+        again = annotate_brace_elevation_blocks(messages, (self.B21,), (provisional, self.HIGH), heights, TOLERANCES)
+        self.assertEqual(summary(messages), summary(again))
+        plain = annotate_brace_elevation_blocks(again, (self.B21,), (provisional, self.HIGH), None, TOLERANCES)
+        self.assertEqual(["B21 僅一端唯一連接圍令。（終點碰到 W6，但 W6 接觸面未確定）"], [m.message for m in plain])
+
+    def test_retained_messages_are_annotated_without_elevation_data(self):
+        from dxf_import.elevation_relations import revalidate_elevation_relations
+        from dxf_import.models import ValidationMessage
+        from tests.test_brace_elevation_blocked_notes import result_with
+        provisional = replace(self.LOW, contact_face_state="provisional")
+        recognised = ValidationMessage("error", "BRACE_ONE_END_NOT_CONNECTED", "斜撐僅一端唯一連接圍令，整支斜撐維持未解析。",
+                                       "brace", ("HB21",))
+        result = revalidate_elevation_relations(
+            result_with((self.B21,), (provisional, self.HIGH), None, (recognised,)), TOLERANCES)
+        self.assertIn("斜撐僅一端唯一連接圍令，整支斜撐維持未解析。（終點碰到 W6，但 W6 接觸面未確定）",
+                      [m.message for m in result.messages])
+
+    def test_design_zone_eligibility_is_unchanged_by_the_new_message(self):
+        from bracing_optimizer.domain.member_design import (MemberAssignment, MemberDesignSettings,
+                                                            MemberDesignZone, ZoneForms)
+        from dxf_import.design_zones import ReviewDesignState, member_design_entries
+        from dxf_import.member_elevations import elevation_identity
+        from dxf_import.validation import build_problem_records, build_review_items
+        from tests.test_brace_elevation_blocked_notes import result_with
+        from tests.test_dxf_elevation_relations import context
+        provisional = replace(self.LOW, id="W9", contact_face_state="provisional")
+        high = replace(self.HIGH, id="W1")
+        member = brace("B5", (3000.0, 5800.0), (3000.0, 200.0), selection_source="manual_candidate_points")
+        walers = (provisional, high)
+        _, _, messages = reconnect((member,), walers)
+        self.assertEqual(["BRACE_ONE_END_NOT_CONNECTED"], [m.code for m in messages])
+        key = elevation_identity("brace", member)
+        state = ReviewDesignState(MemberDesignSettings(
+            forms=(), zones=(MemberDesignZone("Z", "Z", 0, ZoneForms()),),
+            assignments=(MemberAssignment("brace", key, "Z"),)))
+        heights = context(("brace", member, 0), ("waler", provisional, 0), ("waler", high, 0))
+
+        def eligibility(extra):
+            result = result_with((member,), walers, heights, tuple(extra))
+            items = build_review_items(result, build_problem_records(result, TOLERANCES))
+            [brace_item] = [item for item in items if item.role == "brace"]
+            [entry] = [entry for entry in member_design_entries(result, items, state, tolerances=TOLERANCES)
+                       if entry.role == "brace"]
+            return brace_item.elevation_connection_assessment.design_zone_eligible, entry.eligible
+
+        self.assertEqual(eligibility(()), eligibility(messages))
+
+    def recognition_codes(self, member, walers):
+        """The recognition verdict over the same envelopes, mapped as recognition does."""
+        from dxf_import.recognition import _brace_message_codes
+        from dxf_import.waler_contact_face import (CanonicalWalerContactLine, MemberGeometryFacts,
+                                                   build_brace_terminal_verdicts_from_contact_lines,
+                                                   build_member_terminal_evidence)
+        facts = formal_waler_envelope_facts(walers)
+        geometry = MemberGeometryFacts("brace", member.source_handles, (member.start, member.end),
+                                       allow_axis_extension=True)
+        topology = build_member_terminal_evidence((geometry,), facts, TOLERANCES)
+        lines = tuple(CanonicalWalerContactLine(w.source_handles, (w.start, w.end), w.split_subject, w.double_waler)
+                      for w in walers if w.contact_face_state == "formal")
+        [verdict] = build_brace_terminal_verdicts_from_contact_lines((geometry,), topology, lines, TOLERANCES)
+        return verdict, [code for code in _brace_message_codes(verdict)
+                         if code.startswith("BRACE_") or code == "WALER_CONTACT_FINALIZE_FAILED"]
+
+    def test_recognition_gives_the_same_code_as_reconnection(self):
+        member = brace("B5", (3000.0, 5800.0), (3000.0, 200.0))
+        one = (replace(self.LOW, contact_face_state="provisional"), self.HIGH)
+        two = (one[0], replace(self.HIGH, contact_face_state="provisional"))
+        cases = [(member, one, "BRACE_ONE_END_NOT_CONNECTED", 1), (member, two, "BRACE_NOT_CONNECTED", 2),
+                 # review_1 finding 1: one end on a provisional face, the other
+                 # without any relation -> no formal end in both paths.
+                 (brace("B7", (3000.0, 3000.0), (3000.0, 200.0)), one, "BRACE_NOT_CONNECTED", 1)]
+        for member, walers, expected, unresolved in cases:
+            with self.subTest(member=member.id, expected=expected):
+                verdict, codes = self.recognition_codes(member, walers)
+                self.assertEqual(unresolved, len(verdict.contact_unresolved_terminals))
+                self.assertEqual([expected], codes)
+                _, _, messages = reconnect((member,), walers)
+                self.assertEqual([expected], [m.code for m in messages])
 
 
 if __name__ == "__main__":

@@ -73,6 +73,10 @@ def revalidate_elevation_relations(
     result = refresh_double_waler_contacts(result, tolerances, reconnect=reconnect)
     if result.elevation_context is None:
         from .candidate_points import rebuild_component_associations
+        # Without elevation data a non-formal contact face is still explained
+        # on retained Brace messages (explain-provisional-waler-brace-endpoints D3).
+        result = replace(result, messages=tuple(annotate_brace_elevation_blocks(
+            result.messages, result.braces, result.walers, None, tolerances)))
         return rebuild_component_associations(result, tolerances, column_decisions=column_decisions)
     committed = None if reconnect else {
         member.id: (member.from_waler, member.to_waler) for member in (*result.struts, *result.braces)
