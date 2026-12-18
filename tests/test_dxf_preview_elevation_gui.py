@@ -16,6 +16,10 @@ from dxf_import.preview_visibility import ElevationFilter
 from tests import test_dxf_elevation_sources as source_fixtures
 
 
+# Uses the real Windows keyboard focus: tools.verify never runs two such modules at once.
+VERIFY_REQUIRES_FOREGROUND = True
+
+
 class ElevationPreviewGuiTests(unittest.TestCase):
     def setUp(self):
         try:

@@ -11,6 +11,10 @@ from tests.test_engineering_input_change_impact import project
 from tests.test_engineering_result_changes import results
 
 
+# Uses the real Windows keyboard focus: tools.verify never runs two such modules at once.
+VERIFY_REQUIRES_FOREGROUND = True
+
+
 class EngineeringMemberDraftGuiTests(unittest.TestCase):
     def setUp(self):
         try:

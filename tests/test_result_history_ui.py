@@ -17,6 +17,10 @@ from tests.elevation_fixtures import same_plane_project
 from main import SupportInputApp
 
 
+# Uses the real Windows keyboard focus: tools.verify never runs two such modules at once.
+VERIFY_REQUIRES_FOREGROUND = True
+
+
 class ResultHistoryUITests(unittest.TestCase):
     def setUp(self):
         gc.collect()

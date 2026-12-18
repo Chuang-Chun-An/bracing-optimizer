@@ -8,6 +8,10 @@ from dxf_import.preview import RenderScheduler
 from test_dxf_preview_pan import make_dialog
 
 
+# Uses the real Windows keyboard focus: tools.verify never runs two such modules at once.
+VERIFY_REQUIRES_FOREGROUND = True
+
+
 class NativePanTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

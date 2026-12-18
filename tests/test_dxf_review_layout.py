@@ -36,6 +36,10 @@ from dxf_import.review_workflow import PendingSourceExclusionDraft
 from dxf_import.preview import RenderDirty
 
 
+# Uses the real Windows keyboard focus: tools.verify never runs two such modules at once.
+VERIFY_REQUIRES_FOREGROUND = True
+
+
 class _Variable:
     def __init__(self, value=None):
         self.value = value
