@@ -2053,13 +2053,17 @@ def _characterize_waler_candidate_envelope(
             )
         ]
     if len(outcome.facts) != 1:
+        handles = tuple(sorted(group.handles))
+        # The handles are projected to "W15（16A349）" by the Review description
+        # projection once a formal Waler owns the source.
         return [
             ValidationMessage(
                 "error",
                 "WALER_ENVELOPE_AMBIGUOUS",
-                "同一來源可分離出多個完整圍令構件，但無法在既有單一來源模型中唯一提交。",
+                f"圍令來源 {'、'.join(handles)} 可拆出多支完整圍令，"
+                "目前無法確定要採用哪一支；請檢查來源圖元。",
                 "waler",
-                tuple(sorted(group.handles)),
+                handles,
             )
         ]
 
