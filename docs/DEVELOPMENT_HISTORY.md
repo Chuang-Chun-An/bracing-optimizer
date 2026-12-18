@@ -7,6 +7,16 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-18-explain-provisional-waler-brace-endpoints" -->
+### 2026-12-18｜`explain-provisional-waler-brace-endpoints`
+
+- Archive：[openspec/changes/archive/2026-12-18-explain-provisional-waler-brace-endpoints](../openspec/changes/archive/2026-12-18-explain-provisional-waler-brace-endpoints)
+- 完成內容：斜撐端點碰到接觸面未確定的圍令時，斜撐自己報未連接（只算正式接觸面的端點，辨識與重新連接一致）並加註原因；高程也不同時兩個原因並列；套用前提醒依原因區分（接觸面未確定、競爭、距離）。範例圖只有 y29 B28、B29 加註改變。
+- Capabilities：`brace-axis-waler-extension`、`member-elevation-connections`
+- 驗證：4/4 artifacts、10/10 tasks 完成；focused、boundary 通過；full --clean 新失敗 2 個 GUI 焦點測試列為偶發（使用者決定）
+- Specs：已同步 brace-axis-waler-extension、member-elevation-connections 主規格；openspec validate --specs --strict 85/85
+<!-- codex-archive-log:entry-end key="2026-12-18-explain-provisional-waler-brace-endpoints" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-18-unify-manual-brace-reconnect-rule" -->
 ### 2026-12-18｜`unify-manual-brace-reconnect-rule`
 

@@ -84,3 +84,7 @@ Y05 第一層 B5 人工點 W1→W9（`probe_detail_after.out`）：
 - `test_dxf_preview_elevation_gui.ElevationPreviewGuiTests.test_active_pick_candidates_temporary_line_and_escape_keep_original_contract`：Esc 後 `selection_state.mode` 仍為 `pick_start`（按鍵事件未送達）。
 - `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_late_renders_consume_latest_formal_and_source_selection`：`focus_get()` 是另一個 Toplevel 而非 Treeview。
 - 兩者在全套平行執行時失敗、工具單獨重跑通過；之後兩個測試類別一起單獨執行 3 次皆 21/21 通過。本案未修改 GUI 程式。使用者 2026-12-18 決定列為偶發，已加入 `docs/KNOWN_FAILING_TESTS.md`。
+
+## 暫存檔封存
+
+封存時保留 `tmp/explain-provisional-waler-brace-endpoints/review_1.md`、`review_2.md`，以及 `tmp/explain-provisional-waler-brace-endpoints_20261218/` 的 `findings.md`、`probe_detail_after.out`、`probe_impact.out`、`snap_after/`、`snap_after2/`。其餘 677 個檔案（verify 紀錄與結果、Codex 原始輸出與 diff、probe 腳本與輸出）已壓縮到 `C:\archive\2026-12-18-explain-provisional-waler-brace-endpoints_tmp.zip`（testzip 通過），原檔已刪除。修改前快照仍在 `tmp/unify-manual-brace-reconnect-rule_20261217/snap_after2/`（前案封存保留）。
