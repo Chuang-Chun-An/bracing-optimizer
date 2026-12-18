@@ -233,7 +233,7 @@ class KnownListTests(unittest.TestCase):
         # §1.4 one (§1.2 resolved by fix-review-resume-preservation and
         # relax-double-waler-pair-corner-brace-blocking)
         self.assertEqual(len(failing), 1)
-        self.assertEqual(len(known.flaky), 13)  # §1.3: 4 original + 6 added 2026-12-15 + 2 added 2026-12-16 + 1 added 2026-12-17 by user decision
+        self.assertEqual(len(known.flaky), 15)  # §1.3: 4 original + 6 added 2026-12-15 + 2 added 2026-12-16 + 1 added 2026-12-17 + 2 added 2026-12-18 by user decision
         self.assertIn(
             "test_dxf_assets.DXFAssetTests.test_sample_dxf_sources_are_an_exact_readable_allowlist", failing
         )
