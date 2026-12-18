@@ -38,6 +38,7 @@
 | `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_formal_mouse_selection_and_idle_preserve_original_keyboard_focus` | 偶發 | 2026-12-17 `tools.verify` 全套平行執行（skip-connector-lines-in-corner-brace-blocks，HEAD 410cf22b）時失敗，單獨重跑通過，之後整個類別單獨執行 3 次（12/12）皆通過；該案未修改 GUI，屬於視窗焦點相關的 GUI 測試。使用者 2026-12-17 決定列為偶發 |
 | `test_dxf_preview_elevation_gui.ElevationPreviewGuiTests.test_active_pick_candidates_temporary_line_and_escape_keep_original_contract` | 偶發 | 2026-12-18 `tools.verify` 全套平行執行（explain-provisional-waler-brace-endpoints，HEAD 57b1f6f0）時 Esc 後狀態仍為 `pick_start`（按鍵事件未送達），單獨重跑通過，之後整個類別單獨執行 3 次皆通過；該案未修改 GUI，屬於視窗焦點／按鍵相關的 GUI 測試。使用者 2026-12-18 決定列為偶發 |
 | `test_dxf_review_layout.DxfMemberSelectionFocusGuiTests.test_late_renders_consume_latest_formal_and_source_selection` | 偶發 | 2026-12-18 `tools.verify` 全套平行執行（explain-provisional-waler-brace-endpoints，HEAD 57b1f6f0）時 `focus_get()` 為另一個 Toplevel 而失敗，單獨重跑通過，之後整個類別單獨執行 3 次皆通過；該案未修改 GUI，屬於視窗焦點相關的 GUI 測試。使用者 2026-12-18 決定列為偶發 |
+| `test_support_jack_settings_gui.SupportJackSettingsGuiTests.test_keyboard_can_choose_quantity_and_tab_only_visits_visible_controls` | 偶發 | 2026-12-18 `tools.verify` 全套平行執行（stabilize-gui-focus-tests，HEAD a054bc02，該案後來撤回）時 `focus_get()` 為 None 而失敗，單獨重跑通過；屬於視窗焦點相關的 GUI 測試。使用者 2026-12-18 決定列為偶發 |
 
 ### 1.4 範例清單測試
 
