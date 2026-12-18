@@ -14,5 +14,5 @@
 ## 2. 驗證與收尾
 
 - [x] 2.1 focused：新測試所在模組、`test_dxf_review_items`、`test_dxf_review_workflow`、`test_dxf_input`、`test_dxf_waler_engineering_line_repair`；boundary。
-- [ ] 2.2 commit 後 `full --clean`。
-- [ ] 2.3 `openspec validate plain-ambiguous-waler-envelope-message --strict`；寫 `verification.md`。
+- [x] 2.2 commit 後 `full --clean`。
+- [x] 2.3 `openspec validate plain-ambiguous-waler-envelope-message --strict`；寫 `verification.md`。
