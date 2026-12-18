@@ -2039,6 +2039,10 @@ def _characterize_waler_candidate_envelope(
         candidate.waler_source_width_state,
         candidate.source_width,
     ) = _waler_source_width_assessment(outcome.facts, tolerances)
+    handles = tuple(sorted(group.handles))
+    # "圍令來源 <handles> <reason>": the Review description projection shows each
+    # handle as "W15（16A349）" once a formal Waler owns the source.
+    source_subject = f"圍令來源 {'、'.join(handles)} "
     if outcome.status in {
         WalerEnvelopeStatus.UNRESOLVED,
         WalerEnvelopeStatus.AMBIGUOUS,
@@ -2047,21 +2051,17 @@ def _characterize_waler_candidate_envelope(
             ValidationMessage(
                 "error",
                 outcome.code,
-                outcome.message,
+                source_subject + outcome.message,
                 "waler",
-                tuple(sorted(group.handles)),
+                handles,
             )
         ]
     if len(outcome.facts) != 1:
-        handles = tuple(sorted(group.handles))
-        # The handles are projected to "W15（16A349）" by the Review description
-        # projection once a formal Waler owns the source.
         return [
             ValidationMessage(
                 "error",
                 "WALER_ENVELOPE_AMBIGUOUS",
-                f"圍令來源 {'、'.join(handles)} 可拆出多支完整圍令，"
-                "目前無法確定要採用哪一支；請檢查來源圖元。",
+                source_subject + "可拆出多支完整圍令，目前無法確定要採用哪一支；請檢查來源圖元。",
                 "waler",
                 handles,
             )

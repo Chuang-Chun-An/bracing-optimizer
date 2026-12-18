@@ -79,6 +79,10 @@ class WalerEnvelopeFacts:
         return len(self.outer_faces) == 2 and self.source_width > 0.0
 
 
+# Envelope reasons carry no subject: recognition prefixes "圍令來源 <handles>".
+WALER_ENVELOPE_UNRESOLVED_REASON = "無法組出唯一完整的圍令外框；請檢查來源圖元。"
+
+
 @dataclass(frozen=True)
 class WalerEnvelopeOutcome:
     status: WalerEnvelopeStatus
@@ -671,7 +675,7 @@ def _qualified_exterior_fact(
         return WalerEnvelopeOutcome(
             WalerEnvelopeStatus.UNRESOLVED,
             code="WALER_ENVELOPE_UNRESOLVED",
-            message="來源無法建立唯一且完整的圍令外框。",
+            message=WALER_ENVELOPE_UNRESOLVED_REASON,
         )
     lower, upper, axis, width = _canonical_pair(faces[0], faces[1])
     return WalerEnvelopeOutcome(
@@ -834,7 +838,7 @@ def extract_waler_envelope_facts(
                     WalerEnvelopeStatus.AMBIGUOUS,
                     recovered_facts,
                     "WALER_ENVELOPE_AMBIGUOUS",
-                    "有限缺口復原同時支持多個完整圍令外框。",
+                    "補上外框小缺口後有多種完整外框，無法確定要採用哪一種；請檢查來源圖元。",
                 )
             return WalerEnvelopeOutcome(
                 WalerEnvelopeStatus.RECOGNIZED,
@@ -853,7 +857,7 @@ def extract_waler_envelope_facts(
         return WalerEnvelopeOutcome(
             WalerEnvelopeStatus.UNRESOLVED,
             code="WALER_ENVELOPE_UNRESOLVED",
-            message="來源幾何未能證明唯一完整的圍令外框。",
+            message=WALER_ENVELOPE_UNRESOLVED_REASON,
         )
     retained, ambiguous = _select_component_hypotheses(hypotheses, tolerances)
     if ambiguous:
@@ -861,7 +865,7 @@ def extract_waler_envelope_facts(
             WalerEnvelopeStatus.AMBIGUOUS,
             tuple(item.fact for item in retained),
             "WALER_ENVELOPE_AMBIGUOUS",
-            "來源幾何同時支持多個互相重疊的完整圍令外框。",
+            "可組出多個互相重疊的完整外框，無法確定要採用哪一個；請檢查來源圖元。",
         )
     return WalerEnvelopeOutcome(
         WalerEnvelopeStatus.RECOGNIZED,
