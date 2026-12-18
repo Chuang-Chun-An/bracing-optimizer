@@ -32,3 +32,8 @@
 ## 跨模型審查
 
 未進行：只改一則訊息文字，加上一個新測試模組，不涉及 AGENTS §7.2 Level 2 的情形。
+
+## 暫存資料
+
+- 保留：`tmp/plain-ambiguous-waler-envelope-message/full_1.md`（全套結果）、`y29_after.json`（y29 快照）。
+- 其餘 660 個檔案（探查腳本、測試結果與 log）已壓縮至 `C:\archive\2026-12-18-plain-ambiguous-waler-envelope-message_tmp.zip`（testzip 通過），原檔已刪除。
