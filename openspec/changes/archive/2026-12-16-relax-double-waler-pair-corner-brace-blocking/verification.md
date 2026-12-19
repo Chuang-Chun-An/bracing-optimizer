@@ -22,7 +22,7 @@
 | 項目 | 結果 | 證據 |
 |---|---|---|
 | 修改前目標測試 | `test_waler_group_projection…test_other_rows_and_auxiliary_values_are_unchanged_by_manual_group` 失敗 | `target_before.txt` |
-| 範例圖快照（Y05 第一層、Y05 第三層、Y1A、第四層、y29 第一層） | 修改前後完全相同，含存檔內容 | `baseline/`、`after/`（sha256 相同） |
+| 範例圖快照（Y05 第一層、Y05 第三層、Y1A、第四層、y29 第一層） | 修改前後完全相同，含存檔內容 | `baseline/`、`after/`（sha256 相同；2026-12-19 移到 `C:\archive\2026-12-16-relax-double-waler-pair-corner-brace-blocking_snapshots.zip`） |
 | 範例圖匯入資格與配對評估 | 五張圖的 can_import、配對數、blocked、revoke、impacts、blocking_error_count 修改前後完全相同 | `snap_gate.py` 輸出（審查 1 原文亦獨立重現） |
 | 牙齒檢查 | 改寫與新增的測試在修改前程式下全部失敗（14 failures、6 errors） | `teeth.txt` |
 | focused（32 模組） | 通過：361 passed；目標測試由已知失敗轉為通過 | `focused2.txt` |
@@ -49,3 +49,5 @@ Codex（gpt-5.6-sol，read-only）2 輪，見 `review_1.md`、`review_2.md`：
 ## 暫存檔封存
 
 `tmp/relax-double-waler-pair-corner-brace-blocking/` 只保留報告與本紀錄引用的檔案；其餘 3370 個檔案（乾淨匯出、verify 紀錄、探針、diff）已壓縮到 `C:\archive\2026-12-16-relax-double-waler-pair-corner-brace-blocking_tmp.zip`，並已驗證可完整讀取。
+
+2026-12-19 使用者決定：修改前後快照 `baseline/`、`after/`（共 20 個檔案，約 200 MB）移出 `tmp/relax-double-waler-pair-corner-brace-blocking/`，壓縮到 `C:\archive\2026-12-16-relax-double-waler-pair-corner-brace-blocking_snapshots.zip`，已逐檔比對 sha256 確認與原檔相同。
