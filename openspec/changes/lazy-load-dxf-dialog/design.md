@@ -17,7 +17,7 @@
 
 **Goals:** 套件入口不再主動載入實作模組；公開名稱、取得的物件、`__all__` 不變。
 
-**Non-Goals:** 不改任何實作模組、不處理 `dialog.py` ↔ `cad_builder.py` 的模組層級循環、不移除存檔程式對 DXF 的依賴。
+**Non-Goals:** 不改任何實作模組、不處理 `dialog.py` ↔ `cad_builder.py` 的互相依賴、不移除存檔程式對 DXF 的依賴。
 
 ## 決策對照
 
@@ -39,11 +39,13 @@
 
 ### D2 調整既有測試檢查（AGENTS §7.2 Level 2）
 
-- `test_package_init_is_an_import_only_public_api`：由「不得有任何類別或函式定義」改為「不得有類別定義；函式定義只允許 `__getattr__`、`__dir__`」。其他任何函式名稱仍會失敗。這是把唯一必要的例外寫成明確清單，不是放寬成「允許函式」。
+- `test_package_init_is_an_import_only_public_api`：由「不得有任何類別或函式定義」改為「不得有類別或 async 函式定義；同步函式恰好是一個 `__getattr__` 與一個 `__dir__`」。其他函式、缺少其中一個或重複定義都會失敗。這是把唯一必要的例外寫成精確清單，不是放寬成「允許函式」（審查 1 發現 1 後收緊）。
 - 同步保留 `test_package_root_exports_only_the_stable_public_api`（`__all__` 與物件同一性）與 `test_package_root_does_not_export_private_helpers` 原檢查不動；它們會經過 `__getattr__`，正好驗證 D1。
 - 新增測試（同一檔案）：
   - 在子程序（`sys.executable -c`，`cwd` 為專案根）分別只匯入 `dxf_import.models`、`dxf_import.review_workflow`、存檔程式用的 5 個 DXF 模組，斷言 `tkinter`、`dxf_import.dialog` 都不在 `sys.modules`。用子程序是因為測試程序本身可能早已載入 Tkinter。
   - 子程序只執行 `import dxf_import`，斷言四個擁有模組都未載入。
+  - 子程序執行 `from dxf_import import DXFImportDialog`，斷言取得同一物件、`__all__` 與原本順序相同、`dir()` 除已載入的 DXF 子模組外恰好是公開名稱（審查 1 發現 3 後新增）。
+- 套件入口以私有別名 `_import_module` 使用 `importlib`，不讓 `importlib` 成為套件屬性（審查 1 發現 2）。
 - 修改既有 assertion 屬 Level 2：實作後請 Codex 審查，紀錄在 `tmp/lazy-load-dxf-dialog/review_1.md`。
 
 ### D3 架構文件補記
@@ -51,7 +53,7 @@
 - §5「DXF Public API」：補一句「套件入口以延後載入提供公開名稱，匯入任何 DXF 子模組不會因套件入口而載入 Dialog／Tkinter」。
 - §5「Accepted Dependency Exceptions」新增兩項：
   - `project_persistence` 開檔檢查時在函式內延後匯入 `dxf_import` 的 `design_zones`、`double_waler_persistence`、`member_design_projection`、`member_elevations`、`waler_split_persistence`，用來驗證 `dxf_import_state`。
-  - `cad_builder` 匯入 `dxf_import.models.GeometryTolerances`；`dxf_import.dialog` 也匯入 `cad_builder`，形成模組層級的雙向依賴，目前接受。
+  - `cad_builder` 在模組層級匯入 `dxf_import.models.GeometryTolerances`；`dxf_import.dialog` 在方法內延後匯入 `cad_builder`，兩者互相依賴但不形成模組載入時的循環，目前接受。
 - 文件只在實作與測試通過後更新（長期文件描述已成立的事實）。
 
 ## Architecture Alignment

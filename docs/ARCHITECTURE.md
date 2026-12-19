@@ -457,6 +457,8 @@ flowchart TD
 
 `dxf_import` package root 只提供 Dialog／Outcome、Import Result／Error、Coordinate System／Geometry Tolerances、headless import／layer reading，以及 source fingerprint／review-state matching。Recognition、candidate point、controller、preview 與 Review operations 屬於 package internal API。
 
+package root 以 PEP 562 延後載入公開名稱：第一次讀取名稱時才載入其 owner module。因此匯入任何 DXF 子模組（例如 `models`、`review_workflow`）不會經由 package root 載入 Dialog 或 Tkinter；`tests/test_dxf_module_boundaries.py` 以獨立程序檢查。
+
 ### Accepted Dependency Exceptions
 
 - Solver-specific Dialog 與 formatter 仍讀取少數 Algorithms constants、diagnostics 與顯示用 helper。
@@ -464,6 +466,8 @@ flowchart TD
 - 部分 Infrastructure adapter 使用 Application DTO 或 mapper。
 - Main 可以直接呼叫 terminal Excel／DXF export adapter。
 - DXF Dialog 在子系統內直接建立 `DXFImporter` 與 `DXFReviewWorkflow`。
+- `project_persistence` 開檔檢查 `dxf_import_state` 時，在函式內延後匯入 `dxf_import` 的 `design_zones`、`double_waler_persistence`、`member_design_projection`、`member_elevations`、`waler_split_persistence`。
+- `cad_builder` 匯入 `dxf_import.models.GeometryTolerances`；`dxf_import.dialog` 也在方法內延後匯入 `cad_builder`，兩者互相依賴（不形成模組載入時的循環）。
 
 這些例外不代表可以任意新增跨層依賴。
 
