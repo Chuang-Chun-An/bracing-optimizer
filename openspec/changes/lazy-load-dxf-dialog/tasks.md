@@ -16,5 +16,5 @@
 
 - [x] 2.1 focused：`test_dxf_module_boundaries`、`test_dxf_boundary_source_scope`、`test_dxf_review_items`、`test_dxf_review_workflow`、`test_dxf_input`、`test_project_persistence`；boundary。
 - [x] 2.2 跨模型審查（Codex，Level 2：既有測試檢查調整），紀錄於 `tmp/lazy-load-dxf-dialog/review_1.md`，逐條判定。
-- [ ] 2.3 commit 後 `full --clean`；比較全套耗時與前次（34 分鐘）作參考，不作驗收條件。
-- [ ] 2.4 `openspec validate lazy-load-dxf-dialog --strict`；寫 `verification.md`。
+- [x] 2.3 commit 後 `full --clean`；比較全套耗時與前次（34 分鐘）作參考，不作驗收條件。
+- [x] 2.4 `openspec validate lazy-load-dxf-dialog --strict`；寫 `verification.md`。
