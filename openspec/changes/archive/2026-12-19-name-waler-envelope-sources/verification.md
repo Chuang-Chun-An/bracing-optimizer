@@ -48,3 +48,7 @@
 ## 跨模型審查
 
 未進行：只改訊息文字，加上一個新測試模組，不涉及 AGENTS §7.2 Level 2 的情形。
+
+## 暫存資料
+
+`tmp/name-waler-envelope-sources/` 只保留 `full_1.md`；其餘 665 個檔案（快照、測試輸出、logs、results）壓縮到 `C:\archive\2026-12-19-name-waler-envelope-sources_tmp.zip`，已驗證完整。

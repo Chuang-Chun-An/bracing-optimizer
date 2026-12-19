@@ -7,6 +7,16 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-19-name-waler-envelope-sources" -->
+### 2026-12-19｜`name-waler-envelope-sources`
+
+- Archive：[openspec/changes/archive/2026-12-19-name-waler-envelope-sources](../openspec/changes/archive/2026-12-19-name-waler-envelope-sources)
+- 完成內容：圍令外框分析產生的其他錯誤（補缺口後多種外框、互相重疊的外框、組不出完整外框）也改為「圍令來源 <handle> <白話原因>；請檢查來源圖元。」，審查清單會顯示成「W15（16A349）」這種可定位的代號；錯誤代碼、嚴重度與是否擋住匯入不變。
+- Capabilities：`dxf-review-engineering-data-presentation`
+- 驗證：tasks 全部完成；focused、boundary 通過；full --clean 0 新失敗，1 模組在高負載下逾時、單獨重跑 9/9 通過
+- Specs：已同步 dxf-review-engineering-data-presentation（MODIFIED 1 項）
+<!-- codex-archive-log:entry-end key="2026-12-19-name-waler-envelope-sources" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-18-plain-ambiguous-waler-envelope-message" -->
 ### 2026-12-18｜`plain-ambiguous-waler-envelope-message`
 
