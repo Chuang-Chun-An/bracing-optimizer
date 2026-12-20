@@ -7,6 +7,16 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-20-lazy-load-dxf-dialog" -->
+### 2026-12-20｜`lazy-load-dxf-dialog`
+
+- Archive：[openspec/changes/archive/2026-12-20-lazy-load-dxf-dialog](../openspec/changes/archive/2026-12-20-lazy-load-dxf-dialog)
+- 完成內容：`dxf_import` 套件入口改為延後載入公開名稱，只使用 DXF 資料結構、審查流程或存檔檢查時不再載入 Tkinter 與 DXF 視窗程式（匯入資料結構 2.36 秒 → 0.17 秒）；公開 API 不變。架構文件補記存檔程式與 cad_builder 對 DXF 子系統的既有依賴。
+- Capabilities：`dxf-import-package-boundary`
+- 驗證：tasks 全部完成；focused、boundary 通過；full --clean exit 0（新失敗 0，6 個已知偶發重跑通過）；Codex 審查 4 點全部成立並修正
+- Specs：新增 main spec dxf-import-package-boundary（2 項 Requirement）
+<!-- codex-archive-log:entry-end key="2026-12-20-lazy-load-dxf-dialog" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-19-name-waler-envelope-sources" -->
 ### 2026-12-19｜`name-waler-envelope-sources`
 

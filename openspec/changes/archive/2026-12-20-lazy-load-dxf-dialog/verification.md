@@ -37,3 +37,7 @@ Codex 審查 1（Level 2：調整既有測試檢查）提出 4 點，各附證�
 
 - 6 個偶發測試這輪第一次失敗。前一天沒有人使用電腦時，同樣的全套一個都沒失敗，這輪則在晚上執行。本案只改 DXF 套件入口的載入方式，不碰任何畫面或焦點邏輯，這 6 個都已在已知偶發清單中，重跑後也都通過。不能排除測試啟動變快，改變了 GUI 測試同時執行的時序，但沒有證據顯示兩者有關。
 - 沒有實際執行打包。改為靠靜態檢查確認：`main.py` 直接匯入四個擁有模組之中的三個，第四個（`importer`）由 `dialog.py` 匯入。
+
+## 暫存資料
+
+`tmp/lazy-load-dxf-dialog/` 只保留 `review_1.md`、`review_1_raw.md`、`focused2.out`、`boundary2.out`、`full_1.out`、`verify_last.md`；其餘 658 個檔案（第一輪 focused／boundary、diff、logs、results）壓縮到 `C:\archive\2026-12-20-lazy-load-dxf-dialog_tmp.zip`，已驗證完整。
