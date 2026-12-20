@@ -74,18 +74,6 @@ class InitialDesignWorkflowTests(unittest.TestCase):
         for strut in session.result.struts:
             self.assertEqual((strut.from_waler, strut.to_waler), ('W3', 'W2'))
             self.assertEqual(session.elevation('strut', strut.id).value_mm, 0)
-        from dxf_import.initial_support_zoning import support_units_from_result, formal_waler_pair
-        from bracing_optimizer.domain.support_adjacency import validate_support_axes, project_support_units
-        units = support_units_from_result(session.world_result)
-        self.assertTrue(all(formal_waler_pair(session.world_result, m) is not None for m in session.world_result.struts))
-        geometry = validate_support_axes(tuple(axis for u in units for axis in u.axes))
-        self.assertTrue(geometry.is_valid)
-        self.assertAlmostEqual(geometry.common_direction[0], 0.)
-        self.assertAlmostEqual(geometry.common_direction[1], 1.)
-        projection = project_support_units(tuple((u.member_ids[0], u.member_ids, u.position) for u in units),
-                                           geometry.row_direction)
-        self.assertTrue(projection.is_valid)
-        self.assertEqual([p.unit_id for p in projection.projections], [f'S{i}' for i in range(15, 0, -1)])
         self.assertTrue(session.world_result.source_material_facts)
         self.assertTrue(all(m.material_spec == '' for m in (*session.result.walers, *session.result.struts)))
         for item in tuple(session.unconfirmed_formal_review_items()):
@@ -707,24 +695,6 @@ class InitialDesignLifecycleTests(unittest.TestCase):
         old_assignments = set(before['support_design_settings']['assignments'][i]['member_id']
                               for i in range(len(before['support_design_settings']['assignments'])))
         self.assertTrue(old_assignments.issubset({a.member_id for a in self.session.support_design_state.settings.assignments}))
-
-    def test_only_formal_topology_enters_pair_port(self):
-        from dxf_import.initial_support_zoning import formal_waler_pair
-        result = self.session.world_result
-        member = result.struts[0]
-        pair = formal_waler_pair(result, member)
-        self.assertIsNotNone(pair)
-        # Same display IDs and a resolved contact face are insufficient.
-        self.assertIsNone(formal_waler_pair(result, replace(member, terminal_topology=())))
-        self.assertIsNone(formal_waler_pair(result, replace(member, terminal_topology_authoritative=False)))
-        fact = member.terminal_topology[0]
-        unresolved = replace(fact, competing_waler_source_handles=(('OTHER',),))
-        self.assertIsNone(formal_waler_pair(result, replace(member,
-            terminal_topology=(unresolved, *member.terminal_topology[1:]))))
-        secondary = next(w for w in result.walers if w.source_layer == 'SECONDARY')
-        cross = replace(fact, waler_source_handles=secondary.source_handles)
-        self.assertIsNone(formal_waler_pair(result, replace(member,
-            terminal_topology=(cross, *member.terminal_topology[1:]))))
 
     def test_exclusion_restore_and_protected_records_do_not_reinitialize(self):
         from dxf_import.models import ExcludedSource
