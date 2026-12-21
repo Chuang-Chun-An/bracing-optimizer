@@ -752,6 +752,38 @@ def _format_corner_body_unresolved(message: object) -> str:
     return _with_location(f"角撐本體{count_text}無法唯一辨識。", message)
 
 
+_CORNER_SOURCE_HIDDEN_TEXT = {
+    "layer_frozen": "角撐來源所在的圖層已凍結，因此未辨識；請在 CAD 解凍圖層後重新匯入。",
+    "entity_invisible": "角撐來源含有設為隱藏的圖元，因此未辨識；請在 CAD 取消隱藏後重新匯入。",
+    "mixed_layer_off": (
+        "角撐來源有一部分位於關閉的圖層，因此未辨識；"
+        "請在 CAD 將相關圖層全部打開後重新匯入。"
+    ),
+}
+# Style and partition differences never block a source on their own.
+_CORNER_SOURCE_HIDDEN_ONLY_REASONS = frozenset(
+    {"visibility_unresolved", "distinct_scope_partitions", "style_unresolved"}
+)
+
+
+def _format_hidden_corner_source(message: object) -> str | None:
+    """Explain a source rejected only because the drawing hides it."""
+
+    match = re.search(
+        r"reason=([a-z_,]+); hidden=([a-z_,]+)$", str(getattr(message, "message", ""))
+    )
+    if match is None:
+        return None
+    reasons, causes = (group.split(",") for group in match.groups())
+    if not _CORNER_SOURCE_HIDDEN_ONLY_REASONS.issuperset(reasons) or any(
+        cause not in _CORNER_SOURCE_HIDDEN_TEXT for cause in causes
+    ):
+        return None
+    return _with_location(
+        "".join(_CORNER_SOURCE_HIDDEN_TEXT[cause] for cause in causes), message
+    )
+
+
 def _format_corner_block_extra_lines(message: object) -> str:
     original = str(getattr(message, "message", ""))
     lines = re.search(r"lines=(\d+)", original)
@@ -1050,6 +1082,10 @@ def _project_problem_description(
                 format_corner_brace_admission_evidence(evidence),
                 message,
             )
+    if code == "CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED":
+        hidden_text = _format_hidden_corner_source(message)
+        if hidden_text is not None:
+            return hidden_text
     if code in PRESERVE_MESSAGE_CODES:
         return str(getattr(message, "message", ""))
     if result is not None and tolerances is not None:

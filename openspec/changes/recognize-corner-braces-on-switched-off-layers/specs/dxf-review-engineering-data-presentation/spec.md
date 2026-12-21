@@ -16,7 +16,7 @@
 | 2 | 圖元或上層圖塊設為隱藏 | `角撐來源含有設為隱藏的圖元，因此未辨識；請在 CAD 取消隱藏後重新匯入。` |
 | 3 | 同一來源部分在關閉的圖層 | `角撐來源有一部分位於關閉的圖層，因此未辨識；請在 CAD 將相關圖層全部打開後重新匯入。` |
 
-同一來源同時符合多種情況時，SHALL 依上表順序全部列出，MUST NOT 只顯示其中一種。隱藏原因無法判定，或錯誤另有非隱藏的阻擋原因時，SHALL 維持既有通用說明。線型不同，或因部分隱藏而產生的來源分區不同，不算另有阻擋原因。
+同一來源同時符合多種情況時，SHALL 依上表順序全部列出，MUST NOT 只顯示其中一種。隱藏原因無法判定，或錯誤另有非隱藏的阻擋原因時，SHALL 維持既有通用說明。線型不同，或因部分隱藏而產生的來源分區不同，不算另有阻擋原因。來源另有高程未設定或人工資料保護時也不算，因為它們不會造成此錯誤，並由各自的診斷呈現。
 
 此說明 MUST NOT 顯示英文原因代碼，也 MUST NOT 改變錯誤的 code、severity、role、source handles、member IDs 或是否阻擋匯入。此 Requirement 是 Presentation 行為，不新增 Engineering Hard Constraint、Solver Preference 或 Temporary Solver Heuristic。
 

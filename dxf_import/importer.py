@@ -2249,22 +2249,33 @@ class DXFImporter:
         layer = usage = role = None
         style: tuple[tuple[str, str | float | int], ...] = ()
         visible = None
+        hidden_reasons: tuple[str, ...] = ()
         pushed = 0
         if resolver is not None:
             try:
                 parent_visible = True
+                layer_records = []
                 for parent in raw_parents:
                     properties = resolver.resolve_all(parent)
                     layer_record = self.document.layers.get(properties.layer)
+                    layer_records.append(layer_record)
                     parent_visible &= properties.is_visible and not layer_record.is_off() and not layer_record.is_frozen()
                     resolver.push_state(properties)
                     pushed += 1
                 properties = resolver.resolve_all(original)
                 layer = str(properties.layer)
-                self.document.layers.get(layer)  # Renderer defaults cannot prove a missing layer.
+                # Renderer defaults cannot prove a missing layer.
+                layer_records.append(self.document.layers.get(layer))
                 usage = usages.get(layer) if usages is not None else None
                 role = engineering_role(usage) if usage is not None else None
                 visible = bool(parent_visible and properties.is_visible)
+                if not visible:
+                    hidden_reasons = tuple(reason for reason, hidden in (
+                        ("layer_off", any(record.is_off() for record in layer_records)),
+                        ("layer_frozen", any(record.is_frozen() for record in layer_records)),
+                        ("entity_invisible", any(
+                            item.dxf.get("invisible", 0) for item in (*raw_parents, original))),
+                    ) if hidden)
                 style = (
                     ("color", properties.color), ("linetype", properties.linetype_name),
                     ("pattern", repr(tuple(properties.linetype_pattern))),
@@ -2312,7 +2323,7 @@ class DXFImporter:
             root_key=group.key, leaf_handle=leaf_handle, instance_path=tuple(path),
             effective_layer=layer, usage=usage, role=role, style=style, visible=visible,
             transform=transform, world_z=world_z, proofs=tuple(sorted(proofs)),
-            issues=tuple(sorted(issues)),
+            issues=tuple(sorted(issues)), hidden_reasons=hidden_reasons,
         )
 
     @staticmethod

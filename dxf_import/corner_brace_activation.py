@@ -278,7 +278,7 @@ class _CornerBraceRecognitionOperation:
         dispatch retirement. No public new/old switch is introduced.
         """
         from . import recognition as rec
-        from .corner_brace_scope import _assess_corner_brace_scope
+        from .corner_brace_scope import _assess_corner_brace_scope, _corner_brace_hidden_causes
         base_proof = _assess_corner_brace_scope(group.key, tuple(sorted(group.handles)),
                                           tuple(p.scope_evidence for p in group.primitives), self.contexts)
         if group.scope_evidence != base_proof:
@@ -304,8 +304,11 @@ class _CornerBraceRecognitionOperation:
         if bundle is None:
             self.record(_CornerBraceRootRoute(group.key, proof, context,
                 self.owner.token if self.active else None, 'Importer staged source', 'unresolved', tuple(reasons)))
+            hidden = (_corner_brace_hidden_causes(tuple(p.scope_evidence for p in group.primitives))
+                      if 'visibility_unresolved' in reasons else ())
             return [], [rec.ValidationMessage('error', 'CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED',
-                'CornerBrace source geometry could not be proved; reason=' + ','.join(reasons),
+                'CornerBrace source geometry could not be proved; reason=' + ','.join(reasons)
+                + ('; hidden=' + ','.join(hidden) if hidden else ''),
                 'corner_brace', tuple(sorted(group.handles)))]
         candidates, messages = self._defer_source_geometry(group, tolerances, bundle, context,
             external_occluding_lines=external_occluding_lines, block_source=_block_source)

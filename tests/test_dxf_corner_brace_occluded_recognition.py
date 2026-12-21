@@ -1,4 +1,5 @@
 from tests.dxf_waler_fixtures import add_waler_face
+import json
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -547,9 +548,11 @@ class Y29CornerBraceDuplicateWalerRegressionTests(unittest.TestCase):
             if layer in cls.importer.layer_names
         }
         cls.layer_off = cls.importer.convert(layer_roles=cls.layer_roles)
-        # Hidden sources are never adopted, so the relationship cases need the
-        # layer visible.  This only touches the in-memory document.
+        # These switches only touch the in-memory document.
         layer.on()
+        layer.freeze()
+        cls.layer_frozen = cls.importer.convert(layer_roles=cls.layer_roles)
+        layer.thaw()
         cls.both_active = cls.importer.convert(layer_roles=cls.layer_roles)
         cls.without_w7 = cls.importer.convert(
             layer_roles=cls.layer_roles,
@@ -575,11 +578,36 @@ class Y29CornerBraceDuplicateWalerRegressionTests(unittest.TestCase):
             _corner_brace_admission_evidence=(),
         )
 
-    def test_corner_braces_on_a_hidden_layer_are_reported_not_adopted(self):
-        self.assertEqual(self.layer_off.corner_braces, ())
+    def test_corner_braces_on_a_switched_off_layer_match_the_visible_layer(self):
+        self.assertEqual(len(self.layer_off.corner_braces), 52)
+        # assertTrue: a failing diff of these large records takes minutes.
+        self.assertTrue(self.layer_off.messages == self.both_active.messages)
+        self.assertTrue(
+            self.layer_off.corner_brace_connections
+            == self.both_active.corner_brace_connections
+        )
+        # Source identities still record that the lines are not visible.  That
+        # recorded fact is the only difference in the complete result.
+        hidden, shown = (
+            json.dumps(result.to_debug_dict(), sort_keys=True, default=repr)
+            for result in (self.layer_off, self.both_active)
+        )
+        hidden_fact = "'corner_brace', 'corner_brace', False, ("
+        self.assertNotIn(hidden_fact, shown)
+        self.assertIn(hidden_fact, hidden)
+        self.assertTrue(
+            hidden.replace(hidden_fact, hidden_fact.replace("False", "True")) == shown
+        )
+        self.assertNotIn(
+            "CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED",
+            {message.code for message in self.layer_off.messages},
+        )
+
+    def test_corner_braces_on_a_frozen_layer_are_reported_not_adopted(self):
+        self.assertEqual(self.layer_frozen.corner_braces, ())
         unresolved = [
             message
-            for message in self.layer_off.messages
+            for message in self.layer_frozen.messages
             if message.code == "CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED"
         ]
         self.assertEqual(len(unresolved), 82)
@@ -590,7 +618,19 @@ class Y29CornerBraceDuplicateWalerRegressionTests(unittest.TestCase):
                 for message in unresolved
             )
         )
-        self.assertFalse(self.layer_off.can_import)
+        self.assertFalse(self.layer_frozen.can_import)
+        records = [
+            record
+            for record in build_problem_records(self.layer_frozen)
+            if record.code == "CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED"
+        ]
+        self.assertEqual(len(records), 82)
+        for record in records:
+            self.assertEqual(
+                record.description,
+                "角撐來源所在的圖層已凍結，因此未辨識；請在 CAD 解凍圖層後重新匯入"
+                f"（來源 {record.source_handles[0]}）。",
+            )
 
     @staticmethod
     def _source_4c_members(result):

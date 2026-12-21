@@ -53,6 +53,8 @@ class _CornerBraceLeafScope:
     # (fact name, exact existing producer/source reference), not inferred values.
     proofs: tuple[tuple[str, str], ...] = ()
     issues: tuple[str, ...] = ()
+    # Why ``visible`` is False: layer_off, layer_frozen, entity_invisible.
+    hidden_reasons: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         _check_immutable(self)
@@ -142,6 +144,33 @@ def _resolved_scope_style(leaf: _CornerBraceLeafScope) -> bool:
             and all(type(v) in (int, float) and math.isfinite(v) and v > 0 for v in pattern))
 
 
+def _hidden_only_by_layer_off(leaf: _CornerBraceLeafScope) -> bool:
+    return leaf.visible is False and leaf.hidden_reasons == ("layer_off",)
+
+
+def _mixes_visible_and_layer_off(leaves) -> bool:
+    known = tuple(leaf for leaf in leaves if leaf is not None)
+    return (any(leaf.visible is True for leaf in known)
+            and any("layer_off" in leaf.hidden_reasons for leaf in known))
+
+
+def _corner_brace_hidden_causes(leaves) -> tuple[str, ...]:
+    """Named causes that keep a source unresolved, in display order.
+
+    A source whose leaves are all hidden only by a switched-off layer has none:
+    like every other member role, the user's layer assignment decides its use.
+    """
+    known = tuple(leaf for leaf in leaves if leaf is not None)
+    if any("visibility_unresolved" in leaf.issues
+           or (leaf.visible is not True and not leaf.hidden_reasons) for leaf in known):
+        return ()  # Another unproved visibility fact also blocks this source.
+    reasons = {reason for leaf in known for reason in leaf.hidden_reasons}
+    causes = [reason for reason in ("layer_frozen", "entity_invisible") if reason in reasons]
+    if _mixes_visible_and_layer_off(leaves):
+        causes.append("mixed_layer_off")
+    return tuple(causes)
+
+
 def _assess_corner_brace_scope(
     root_key: str,
     source_handles: tuple[str, ...],
@@ -208,6 +237,8 @@ def _assess_corner_brace_scope(
     proofs.update(context.proofs)
     if not leaves:
         geometry_reasons.add("leaf_path_unproved")
+    if _mixes_visible_and_layer_off(leaves):
+        geometry_reasons.add("visibility_unresolved")
     for leaf in leaves:
         if leaf is None:
             geometry_reasons.add("leaf_path_unproved")
@@ -225,7 +256,7 @@ def _assess_corner_brace_scope(
         # This compatibility flag is not a source-geometry failure.
         if dict(leaf.style).get('pattern') != '()':
             compatibility_reasons.add('style_unresolved')
-        if leaf.visible is not True:
+        if leaf.visible is not True and not _hidden_only_by_layer_off(leaf):
             geometry_reasons.add("visibility_unresolved")
         if (len(leaf.transform) != 16 or not leaf.world_z
                 or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (*leaf.transform, *leaf.world_z))
@@ -416,6 +447,8 @@ def _assess_assembly_scope(root_key, source_handles, leaves, context):
         computation_partitions.setdefault(computation_key, set()).add('/'.join(leaf.instance_path))
     if len(computation_partitions) != 1:
         geometry.add('distinct_scope_partitions')
+    if _mixes_visible_and_layer_off(leaves):
+        geometry.add('visibility_unresolved')
     reasons = geometry | adoption | elevation
     for decision in decisions:
         reasons.update(decision.reasons)

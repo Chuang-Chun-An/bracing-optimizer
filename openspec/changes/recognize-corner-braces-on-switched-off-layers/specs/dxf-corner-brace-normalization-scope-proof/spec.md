@@ -48,7 +48,7 @@ Metadata SHALL 不改 layer 分類、增刪實體、重繪或改 geometry；不�
 
 #### Scenario: 整個來源在關閉的圖層
 - **WHEN** 被指定為角撐的圖層為關閉，來源的全部 leaf 都只因此隱藏，其餘來源條件與圖層開啟時相同
-- **THEN** 辨識出的角撐、連接與診斷 SHALL 與圖層開啟時相同
+- **THEN** 辨識出的角撐、連接與診斷 SHALL 與圖層開啟時相同；唯一允許的差異是內部來源證據與識別碼記錄的「不可見」
 - **AND** MUST NOT 因圖層關閉產生 `CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED`
 - **AND** leaf 證據 SHALL 仍記錄為不可見，且原因為圖層關閉
 

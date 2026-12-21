@@ -273,6 +273,11 @@ CornerBrace 完整辨識路徑的本體寬度由已選定兩條 physical rail tr
 Solver 材料規則、scoring 或候選偏好。既有 CornerBrace 寬度 hard gate 不變；一般 Brace
 仍依下一節的獨立規則，Strut、Waler、Column 與 Beam 不受本政策影響。
 
+圖面隱藏狀態（使用者 2026-12-21 決策，DXF recognition policy）：角撐來源的全部線都只因
+圖層關閉（off）而隱藏，且該圖層已被指定為角撐時，照常辨識，結果與圖層開啟時相同。圖層凍結、
+圖元或上層圖塊設為隱藏、無法解析，或同一來源同時有開啟與關閉的線時，整個來源維持未解並
+阻擋匯入，不只採用看得見的部分。來源證據仍記錄為不可見。
+
 Canonical normalization 只在既有 root 內、已證明相同 role／用途、layer／visibility、
 leaf instance／transform、elevation owner／status、authority／activity 及當次 operation
 boundary 的 scope 進行。先以原 binary64 值的 exact supporting line 與 closed finite
