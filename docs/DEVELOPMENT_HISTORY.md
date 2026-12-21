@@ -7,6 +7,16 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-21-clean-unused-code-and-skipped-tests" -->
+### 2026-12-21｜`clean-unused-code-and-skipped-tests`
+
+- Archive：[openspec/changes/archive/2026-12-21-clean-unused-code-and-skipped-tests](../openspec/changes/archive/2026-12-21-clean-unused-code-and-skipped-tests)
+- 完成內容：刪除 14 個沒人用的 DXF 函式／類別與舊 raw_sources 分支（約 580 行），相關測試改接正式流程；長期跳過的 54 個測試恢復 48 個、刪除 5 個、1 個因太慢維持跳過。四份範例圖辨識結果不變。
+- Capabilities：無 spec-level capability
+- 驗證：18/18 tasks complete；full --clean 通過（HEAD 2cd476f6，passed 4735、skipped 1、新失敗 0）；四份範例圖快照逐位元相同；Codex 審查 3 次
+- Specs：skip_specs：無規格變更
+<!-- codex-archive-log:entry-end key="2026-12-21-clean-unused-code-and-skipped-tests" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-21-remove-retired-corner-brace-recognizer" -->
 ### 2026-12-21｜`remove-retired-corner-brace-recognizer`
 

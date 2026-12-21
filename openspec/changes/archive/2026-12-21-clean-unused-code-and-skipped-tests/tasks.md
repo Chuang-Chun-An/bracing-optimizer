@@ -34,5 +34,5 @@
 
 - [x] 4.1 更新 `docs/KNOWN_FAILING_TESTS.md` 的跳過表與說明。驗證：清單與實際跳過數一致，仍可由 `tools.verify` 讀取。
 - [x] 4.2 執行受影響模組的 focused 測試與 boundary 測試。驗證：結束碼皆為 0。
-- [ ] 4.3 提交後執行全套 `--clean` 驗證。驗證：結束碼為 0，沒有新失敗；記錄跳過數與總時間。
-- [ ] 4.4 對照 proposal、design、tasks 完成 OpenSpec 驗證，寫入 `verification.md`。驗證：`openspec validate --strict` 通過，沒有超出範圍的修改。
+- [x] 4.3 提交後執行全套 `--clean` 驗證。驗證：結束碼為 0，沒有新失敗；記錄跳過數與總時間。
+- [x] 4.4 對照 proposal、design、tasks 完成 OpenSpec 驗證，寫入 `verification.md`。驗證：`openspec validate --strict` 通過，沒有超出範圍的修改。
