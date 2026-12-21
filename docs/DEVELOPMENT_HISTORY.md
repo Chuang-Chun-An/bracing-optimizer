@@ -7,6 +7,16 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-21-remove-retired-corner-brace-recognizer" -->
+### 2026-12-21｜`remove-retired-corner-brace-recognizer`
+
+- Archive：[openspec/changes/archive/2026-12-21-remove-retired-corner-brace-recognizer](../openspec/changes/archive/2026-12-21-remove-retired-corner-brace-recognizer)
+- 完成內容：刪除正式流程早已不呼叫的舊角撐辨識程式（6 個函式）與只測它的測試；以舊程式產生資料的測試改用現行統一核心，退役測試改為檢查名稱不存在，並移除兩個只由舊程式產生的診斷代碼。範例圖辨識結果刪除前後完全相同。
+- Capabilities：`dxf-corner-brace-canonical-finite-support-core`、`dxf-corner-brace-normalization-scope-proof`
+- 驗證：15/15 tasks 完成；full --clean 通過（passed 4686、新失敗 0）
+- Specs：已同步：dxf-corner-brace-canonical-finite-support-core R8/R9、dxf-corner-brace-normalization-scope-proof R6
+<!-- codex-archive-log:entry-end key="2026-12-21-remove-retired-corner-brace-recognizer" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-20-lazy-load-dxf-dialog" -->
 ### 2026-12-20｜`lazy-load-dxf-dialog`
 

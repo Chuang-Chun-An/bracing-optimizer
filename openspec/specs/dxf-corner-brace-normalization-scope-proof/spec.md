@@ -207,8 +207,8 @@ Core correctness、coverage／selected ID、finite Terminal／Ownership、foreig
 - **THEN** SHALL 使用同一工程判定規則，不因保護紀錄多寡改本體／Terminal／Ownership 答案
 
 #### Scenario: Fallback沒有core呼叫
-- **WHEN** 所有正式入口的舊 recognizer／近端板／legacy refinement 被設為呼叫即失敗
-- **THEN** 正常、protected、composite 及 direct Importer 回歸 SHALL 仍通過；不得靠重新命名或私下複製算法規避
+- **WHEN** 檢查正式程式碼並執行所有正式入口回歸
+- **THEN** 舊 recognizer／近端板／legacy refinement SHALL 已不存在於正式程式碼、也不被任何模組匯出；正常、protected、composite 及 direct Importer 回歸 SHALL 仍通過；不得靠重新命名或私下複製算法規避
 
 #### Scenario: Canonical正確性失敗不偽裝fallback
 - **WHEN** 統一核心或必要證據發生非預期錯誤

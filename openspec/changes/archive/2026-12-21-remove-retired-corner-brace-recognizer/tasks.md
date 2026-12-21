@@ -27,5 +27,5 @@
 
 - [x] 3.1 focused（低負載）：所有改到的測試模組，以及 `test_corner_brace_canonical_core`、`test_corner_brace_canonical_terminal`、`test_corner_brace_canonical_diagnostics`、`test_corner_brace_visible_body_admission`、`test_corner_brace_active_body_view`；boundary。
 - [x] 3.2 跨模型審查（Codex，Level 2：刪除與修改既有測試），紀錄於 `tmp/remove-retired-corner-brace-recognizer/review_1.md`，逐條判定。
-- [ ] 3.3 commit 後 `full --clean`（使用者用電腦時用低負載）。
-- [ ] 3.4 `openspec validate remove-retired-corner-brace-recognizer --strict`；寫 `verification.md`，附刪除對照表摘要。
+- [x] 3.3 commit 後 `full --clean`（使用者用電腦時用低負載）。
+- [x] 3.4 `openspec validate remove-retired-corner-brace-recognizer --strict`；寫 `verification.md`，附刪除對照表摘要。

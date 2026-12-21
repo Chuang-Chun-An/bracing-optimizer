@@ -279,8 +279,8 @@ Source geometry／catalogue、binary64 provenance、其他角色及正式 payloa
 - **THEN** SHALL 使用同一核心與相同工程規則，不以 caller／保存歷史選擇舊本體或端部算法
 
 #### Scenario: Proved與fallback均仍legacy
-- **WHEN** 對正式舊 recognizer、近端板、legacy refinement 做呼叫即失敗的故障注入並執行全入口矩陣
-- **THEN** SHALL 不發生任何舊算法呼叫；原合法來源、人工重播與錯誤保護仍須通過，不得只改名複製舊算法
+- **WHEN** 檢查正式程式碼並執行全入口矩陣
+- **THEN** 舊 recognizer（`_corner_brace_candidates_from_group`）、近端板 builder（`build_corner_brace_body_hypotheses`、`_terminal_plates`）與 legacy axis refinement（`_refine_corner_brace_axis_intersections_legacy` 及只供它使用的 helper）SHALL 不存在於正式程式碼，也 MUST NOT 被任何模組匯出；原合法來源、人工重播與錯誤保護仍須通過，不得只改名複製舊算法
 
 #### Scenario: Core異常與legacy隔離
 - **WHEN** 遇到來源具名缺項或非預期核心錯誤
@@ -296,7 +296,7 @@ Source geometry／catalogue、binary64 provenance、其他角色及正式 payloa
 
 ### Requirement: R9 核心與既有來源遷移必須逐項驗收
 
-驗收 SHALL 固定當前實際程式／DXF／環境，保存逐 root／constituent／實際有限來源、完整 World／Review／state／completion／確認及所有正式入口 baseline。歷史 legacy／canonical references SHALL 保留作只讀對照，不作產品 fallback、固定 root 數或強制工程結果的證明；禁止為湊歷史數字偽造 scope。
+驗收 SHALL 固定當前實際程式／DXF／環境，保存逐 root／constituent／實際有限來源、完整 World／Review／state／completion／確認及所有正式入口 baseline。歷史 canonical references SHALL 保留作只讀對照；舊 recognizer 已自程式移除，歷史 legacy 對照只保留在已封存的驗收證據中，不再以可執行程式保存。上述對照均不作產品 fallback、固定 root 數或強制工程結果的證明；禁止為湊歷史數字偽造 scope。
 
 原 canonical 已支援來源 SHALL 逐 selected supports、width／midline、admission、finite Terminal／Ownership、工程選項／candidate points／catalogue、formal／relationships、diagnostics 及人工設定核對。原 legacy 來源 SHALL 全部有統一核心的逐項遷移結果與原來源證明，包含目前可取得的六組 composite 索引；不能只比正式支數、刪私有／debug 整段、排序全部輸出或放寬 assertion／golden。
 
@@ -335,7 +335,7 @@ Body／Terminal 等舊派生解釋可在同一已成立的有限支持規則下�
 - **THEN** SHALL 列具體矛盾停止 review，不放寬 ε、刪候選或用 cache 補驗收。
 
 #### Scenario: 三路counterfactual不變更scope
-- **WHEN** 以 legacy、exact／tolerant 的歷史控制或隔離試算對照統一核心
+- **WHEN** 以已封存的 legacy 證據、exact／tolerant 的歷史控制或隔離試算對照統一核心
 - **THEN** SHALL 保存完整 supports／tracks／pairs／Body／Terminal／Ownership／formal／relationships／diagnostics／catalogue／provenance；控制不得授予 live authority 或保留產品舊入口。
 
 #### Scenario: 近似正規化後完整新集合
