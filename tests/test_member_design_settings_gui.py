@@ -1,3 +1,4 @@
+from dataclasses import replace
 import tkinter as tk
 import unittest
 from unittest.mock import Mock
@@ -5,6 +6,7 @@ from unittest.mock import Mock
 from bracing_optimizer.domain.member_design import (
     BeamDesignSetting, MemberAssignment, MemberDesignSettings, MemberDesignZone, MemberForm, ZoneForms,
 )
+from bracing_optimizer.domain.support_design import settings_from_data
 from bracing_optimizer.presentation.dialogs.support_design_settings_dialog import (
     DesignDialogBeam, DesignDialogContext, DesignDialogMember, SupportDesignSettingsDialog,
 )
@@ -39,9 +41,94 @@ class MemberDesignDialogTests(unittest.TestCase):
         context = DesignDialogContext(self.settings, members, {'strut': ('H400x350',), 'waler': ('RC',)}, '目前工程',
             beams=(DesignDialogBeam('AUX1', 'BM1', ('S1／A／0.000 m',)), DesignDialogBeam('AUX2', 'BM2')))
         self.submit = Mock(return_value=False)
+        self.context = context
         self.editor = SupportDesignSettingsDialog(self.root, context, self.submit)
         self.editor.window.withdraw()
         self.root.update()
+
+    def open_with_preview(self):
+        """Reopen with a preview that records every settings value it is given."""
+        self.editor.close()
+        self.previews, self.shown_while_computing = [], []
+
+        def preview(settings):
+            self.previews.append(settings)
+            self.shown_while_computing.append(self.editor.beam_relations.get())
+            if self.preview_error is not None:
+                raise self.preview_error
+            zones = {(a.role, a.member_id): a.zone_id for a in settings.assignments}
+            heights = {beam.member_id: beam.elevation_mm for beam in settings.beam_settings}
+            return {key: (f"{key}｜S1 {zones.get(('strut', 'S1'))}｜{heights.get(key)}",)
+                    for key in ('AUX1', 'AUX2')}
+        self.preview_error = None
+        self.editor = SupportDesignSettingsDialog(
+            self.root, replace(self.context, beam_relations_preview=preview), self.submit)
+        self.editor.window.withdraw()
+        self.root.update()
+        return self.editor
+
+    def show_page(self, page):
+        self.editor.notebook.select(page)
+        self.root.update()
+
+    def test_relation_preview_waits_for_the_beam_page_and_uses_the_latest_draft(self):
+        editor = self.open_with_preview()
+        self.assertEqual(self.previews, [])
+        editor.right_list.selection_set('strut:S1')
+        editor.move_left()
+        self.assertEqual(editor.left_list.get_children(), ('strut:S1', 'strut:S2'))
+        editor.left_list.selection_set('strut:S1', 'strut:S2')
+        editor.move_right()
+        self.assertEqual(editor.right_list.get_children(), ('strut:S1', 'strut:S2'))
+        editor.right_list.selection_set('strut:S1')
+        editor.move_left()
+        editor.zone_name.set('新名稱')
+        editor.zone_elevation.set('1.250')
+        self.assertTrue(editor.sync_fields())
+        self.show_page(editor.form_page)
+        editor.form_material.set('H400x350')
+        self.assertTrue(editor.sync_fields())
+        self.assertEqual(self.previews, [])
+
+        self.show_page(editor.beam_page)
+        current = settings_from_data(editor._raw_settings())
+        self.assertEqual(self.previews, [current])
+        self.assertEqual((current.zones[0].name, current.zones[0].elevation_mm), ('新名稱', 1250))
+        self.assertEqual(self.shown_while_computing, ['正在更新關聯…'])
+        self.assertEqual(editor.beam_relations.get(), 'AUX1｜S1 None｜0')
+        self.assertFalse(self.errors)
+
+    def test_relation_preview_is_reused_until_the_draft_changes(self):
+        editor = self.open_with_preview()
+        self.show_page(editor.beam_page)
+        self.show_page(editor.zone_page)
+        self.show_page(editor.beam_page)
+        editor.beam_list.selection_set('AUX2')
+        self.root.update()
+        self.assertEqual(editor.beam_relations.get(), 'AUX2｜S1 A｜None')
+        self.assertEqual(len(self.previews), 1)
+        editor.beam_elevation.set('-3.500')
+        self.assertTrue(editor.sync_fields())
+        self.assertEqual(len(self.previews), 2)
+        self.assertEqual(editor.beam_relations.get(), 'AUX2｜S1 A｜-3500')
+        self.assertFalse(self.errors)
+
+    def test_failed_relation_preview_keeps_the_draft_and_retries(self):
+        editor = self.open_with_preview()
+        editor.right_list.selection_set('strut:S1')
+        editor.move_left()
+        self.preview_error = ValueError('關聯計算失敗')
+        self.show_page(editor.beam_page)
+        self.assertEqual(editor.notebook.select(), str(editor.zone_page))
+        self.assertIn('關聯計算失敗', self.editor.error_var.get())
+        self.assertEqual(editor.beam_relations.get(), '關聯無法更新，請查看錯誤訊息。')
+        self.assertNotIn('strut:S1', editor.assignments)
+        self.preview_error = None
+        self.show_page(editor.beam_page)
+        self.assertEqual(len(self.previews), 2)
+        self.assertEqual(editor.beam_relations.get(), 'AUX1｜S1 None｜0')
+        self.assertEqual(editor.error_var.get(), '')
+        self.assertFalse(self.errors)
 
     def test_three_tabs_four_role_slots_and_beams_never_enter_zone_lists(self):
         editor = self.editor

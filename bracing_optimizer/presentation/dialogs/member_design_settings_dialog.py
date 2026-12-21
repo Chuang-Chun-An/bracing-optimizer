@@ -361,10 +361,18 @@ class MemberDesignSettingsDialog(SupportDesignSettingsDialog):
         self.beam_form_combo.current(self._beam_form_ids.index(selected) if selected in self._beam_form_ids else 0)
         if self.current_beam is not None:
             self.beam_list.selection_set(self.current_beam)
-        if self.context.beam_relations_preview is not None:
+        # The preview recomputes every connection in the drawing, so run it only
+        # while its text is on screen; selecting the page syncs and lands here.
+        if self.context.beam_relations_preview is not None and self.notebook.select() == str(self.beam_page):
             settings = settings_from_data(self._raw_settings())
             if settings != getattr(self, '_beam_preview_settings', None):
-                self._beam_preview_relations = self.context.beam_relations_preview(settings)
+                self.beam_relations.set('正在更新關聯…')
+                self.beam_page.update_idletasks()
+                try:
+                    self._beam_preview_relations = self.context.beam_relations_preview(settings)
+                except Exception:
+                    self.beam_relations.set('關聯無法更新，請查看錯誤訊息。')
+                    raise
                 self._beam_preview_settings = settings
             self.beam_relations.set('\n'.join(self._beam_preview_relations.get(self.current_beam, ())) or '目前沒有有效或可定位的關聯。')
 
