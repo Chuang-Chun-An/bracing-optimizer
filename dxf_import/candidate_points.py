@@ -2435,48 +2435,6 @@ def add_cad_candidate_points(
     return updated, selected_ids[0], selected_ids[1]
 
 
-def select_engineering_line(
-    result: DXFImportResult,
-    member_id: str,
-    candidate_id: str,
-    tolerances: GeometryTolerances | None = None,
-) -> DXFImportResult:
-    """Compatibility adapter: convert a legacy line choice into two point choices."""
-
-    target = next(
-        (member for member in _result_members(result) if member.id == member_id),
-        None,
-    )
-    if target is None:
-        raise DXFImportError(f"找不到工程構件：{member_id}")
-    candidate = next(
-        (item for item in target.line_candidates if item.id == candidate_id),
-        None,
-    )
-    if candidate is None:
-        raise DXFImportError(f"{member_id} 沒有候選線段：{candidate_id}")
-    updated, start_id, end_id = add_cad_candidate_points(
-        result,
-        member_id,
-        candidate.world_start,
-        candidate.world_end,
-        tolerances,
-    )
-    updated = apply_candidate_point_selection(
-        updated,
-        member_id,
-        start_id,
-        end_id,
-        tolerances,
-        selection_source="manual_candidate_points",
-    )
-    return _replace_result_member(
-        updated,
-        member_id,
-        lambda member: replace(member, selected_candidate_id=candidate_id),
-    )
-
-
 def set_cad_engineering_line(
     result: DXFImportResult,
     member_id: str,

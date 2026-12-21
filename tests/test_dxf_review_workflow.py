@@ -707,10 +707,6 @@ class DxfReviewWorkflowTests(unittest.TestCase):
         )
         self.assertNotIn("brace_waler_connections", state)
 
-    @unittest.skipUnless(
-        Y29_DXF_PATH.is_file(),
-        "Y29 DXF test asset unavailable",
-    )
     def test_y29_b15_exclusion_restore_invalidates_formal_pair_and_confirmation(self):
         source = Y29_DXF_PATH
         importer = DXFImporter(source).read()
@@ -1656,10 +1652,6 @@ class DxfReviewWorkflowTests(unittest.TestCase):
             DxfWorkflowStatus.COMPLETED,
         )
 
-    @unittest.skipUnless(
-        Y29_DXF_PATH.is_file(),
-        "Y29 DXF test asset unavailable",
-    )
     def test_y29_overlap_truth_rebuilds_across_exclusion_restore_and_resume(self):
         source = Y29_DXF_PATH
         importer = DXFImporter(source).read()

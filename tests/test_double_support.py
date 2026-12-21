@@ -54,7 +54,6 @@ from dxf_import.validation import build_problem_records, build_review_items
 from tests.sample_dxf_assets import Y29_DXF_PATH
 
 
-PROJECT_ROOT = Y29_DXF_PATH.parent
 
 
 def support_plan(
@@ -1386,12 +1385,8 @@ class DoubleSupportDXFTests(unittest.TestCase):
         self.assertEqual(rows[1]["ToBraceToWalerStartLen"], 100)
         self.assertEqual(rows[1]["ToBraceToWalerEndLen"], 200)
 
-    @unittest.skipUnless(
-        (PROJECT_ROOT / "Y29_test.dxf").exists(),
-        "Y29_test.dxf regression fixture is not available",
-    )
     def test_y29_c25_ambiguous_column_baseline(self):
-        importer = DXFImporter(PROJECT_ROOT / "Y29_test.dxf").read()
+        importer = DXFImporter(Y29_DXF_PATH).read()
         layer_roles = {
             layer: DXFImportDialog.USE_TO_ROLE[Y29_LAYER_MAPPING.get(layer, "忽略")]
             for layer in importer.layer_names
@@ -1428,12 +1423,8 @@ class DoubleSupportDXFTests(unittest.TestCase):
             for message in result.messages
         ))
 
-    @unittest.skipUnless(
-        (PROJECT_ROOT / "Y29_test.dxf").exists(),
-        "Y29_test.dxf regression fixture is not available",
-    )
     def test_y29_c25_manual_single_overrides_nearest_and_restores(self):
-        importer = DXFImporter(PROJECT_ROOT / "Y29_test.dxf").read()
+        importer = DXFImporter(Y29_DXF_PATH).read()
         layer_roles = {
             layer: DXFImportDialog.USE_TO_ROLE[Y29_LAYER_MAPPING.get(layer, "忽略")]
             for layer in importer.layer_names
@@ -1476,12 +1467,8 @@ class DoubleSupportDXFTests(unittest.TestCase):
             for item in withdrawn.messages
         ))
 
-    @unittest.skipUnless(
-        (PROJECT_ROOT / "Y29_test.dxf").exists(),
-        "Y29_test.dxf regression fixture is not available",
-    )
     def test_y29_c25_manual_double_has_independent_stations_without_shared_layout(self):
-        importer = DXFImporter(PROJECT_ROOT / "Y29_test.dxf").read()
+        importer = DXFImporter(Y29_DXF_PATH).read()
         layer_roles = {
             layer: DXFImportDialog.USE_TO_ROLE[Y29_LAYER_MAPPING.get(layer, "忽略")]
             for layer in importer.layer_names
@@ -1544,12 +1531,8 @@ class DoubleSupportDXFTests(unittest.TestCase):
         self.assertEqual(manual.double_support_candidates, (pending,))
         self.assertFalse(any(row["SharedLayoutGroup"] for row in manual.to_project_rows()["struts"]))
 
-    @unittest.skipUnless(
-        (PROJECT_ROOT / "Y29_test.dxf").exists(),
-        "Y29_test.dxf regression fixture is not available",
-    )
     def test_y29_c25_invalid_manual_decision_requires_review_without_stale_station(self):
-        importer = DXFImporter(PROJECT_ROOT / "Y29_test.dxf").read()
+        importer = DXFImporter(Y29_DXF_PATH).read()
         layer_roles = {
             layer: DXFImportDialog.USE_TO_ROLE[Y29_LAYER_MAPPING.get(layer, "忽略")]
             for layer in importer.layer_names
@@ -1574,18 +1557,14 @@ class DoubleSupportDXFTests(unittest.TestCase):
         self.assertTrue(any(item.code == "COLUMN_ASSOCIATION_REQUIRES_REVIEW" for item in rebuilt.messages))
         self.assertFalse(any(item.code == "COLUMN_ASSOCIATION_MANUALLY_RESOLVED" for item in rebuilt.messages))
 
-    @unittest.skipUnless(
-        (PROJECT_ROOT / "Y29_test.dxf").exists(),
-        "Y29_test.dxf regression fixture is not available",
-    )
     def test_y29_c25_workflow_commit_and_withdraw_warning_lifecycle(self):
-        importer = DXFImporter(PROJECT_ROOT / "Y29_test.dxf").read()
+        importer = DXFImporter(Y29_DXF_PATH).read()
         layer_roles = {
             layer: DXFImportDialog.USE_TO_ROLE[Y29_LAYER_MAPPING.get(layer, "忽略")]
             for layer in importer.layer_names
         }
         original = importer.convert(layer_roles=layer_roles)
-        workflow = DXFReviewWorkflow(importer, PROJECT_ROOT / "Y29_test.dxf", initial_world_result=original)
+        workflow = DXFReviewWorkflow(importer, Y29_DXF_PATH, initial_world_result=original)
         baseline = workflow.completion_status()
         plan = workflow.plan_column_association_repair("C25")
         self.assertEqual(plan.status, "unresolved")
@@ -1624,18 +1603,14 @@ class DoubleSupportDXFTests(unittest.TestCase):
             ["S20"],
         )
 
-    @unittest.skipUnless(
-        (PROJECT_ROOT / "Y29_test.dxf").exists(),
-        "Y29_test.dxf regression fixture is not available",
-    )
     def test_y29_c25_saved_decision_replays_and_invalid_geometry_requires_review(self):
-        importer = DXFImporter(PROJECT_ROOT / "Y29_test.dxf").read()
+        importer = DXFImporter(Y29_DXF_PATH).read()
         layer_roles = {
             layer: DXFImportDialog.USE_TO_ROLE[Y29_LAYER_MAPPING.get(layer, "忽略")]
             for layer in importer.layer_names
         }
         original = importer.convert(layer_roles=layer_roles)
-        workflow = DXFReviewWorkflow(importer, PROJECT_ROOT / "Y29_test.dxf", initial_world_result=original)
+        workflow = DXFReviewWorkflow(importer, Y29_DXF_PATH, initial_world_result=original)
         workflow.commit_column_association_repair(
             workflow.plan_column_association_repair("C25"), ("S35",)
         )
@@ -1644,7 +1619,7 @@ class DoubleSupportDXFTests(unittest.TestCase):
         self.assertEqual(len(state["column_association_decisions"]), 1)
 
         resumed = DXFReviewWorkflow(
-            importer, PROJECT_ROOT / "Y29_test.dxf",
+            importer, Y29_DXF_PATH,
             initial_state=state, resume_review=True, initial_world_result=original,
         )
         self.assertEqual(resumed.plan_column_association_repair("C25").status, "repaired")
@@ -1662,7 +1637,7 @@ class DoubleSupportDXFTests(unittest.TestCase):
         )
         reversed_result = replace(original, struts=reversed_struts)
         reversed_workflow = DXFReviewWorkflow(
-            importer, PROJECT_ROOT / "Y29_test.dxf",
+            importer, Y29_DXF_PATH,
             initial_state=state, resume_review=True, initial_world_result=reversed_result,
         )
         old_station = next(
@@ -1689,7 +1664,7 @@ class DoubleSupportDXFTests(unittest.TestCase):
             for strut in original.struts
         )
         invalid = DXFReviewWorkflow(
-            importer, PROJECT_ROOT / "Y29_test.dxf",
+            importer, Y29_DXF_PATH,
             initial_state=state, resume_review=True,
             initial_world_result=replace(original, struts=displaced_struts),
         )
@@ -1701,18 +1676,14 @@ class DoubleSupportDXFTests(unittest.TestCase):
         self.assertTrue(any(item.code == "COLUMN_ASSOCIATION_REQUIRES_REVIEW" for item in invalid.world_result.messages))
         self.assertFalse(any(item.code == "COLUMN_ASSOCIATION_MANUALLY_RESOLVED" for item in invalid.world_result.messages))
 
-    @unittest.skipUnless(
-        (PROJECT_ROOT / "Y29_test.dxf").exists(),
-        "Y29_test.dxf regression fixture is not available",
-    )
     def test_y29_c25_source_exclusion_disables_and_restore_revalidates_decision(self):
-        importer = DXFImporter(PROJECT_ROOT / "Y29_test.dxf").read()
+        importer = DXFImporter(Y29_DXF_PATH).read()
         layer_roles = {
             layer: DXFImportDialog.USE_TO_ROLE[Y29_LAYER_MAPPING.get(layer, "忽略")]
             for layer in importer.layer_names
         }
         original = importer.convert(layer_roles=layer_roles)
-        workflow = DXFReviewWorkflow(importer, PROJECT_ROOT / "Y29_test.dxf", initial_world_result=original)
+        workflow = DXFReviewWorkflow(importer, Y29_DXF_PATH, initial_world_result=original)
         workflow.commit_column_association_repair(
             workflow.plan_column_association_repair("C25"), ("S35",)
         )
@@ -1735,18 +1706,14 @@ class DoubleSupportDXFTests(unittest.TestCase):
             for item in restore_plan.world_result.messages
         ))
 
-    @unittest.skipUnless(
-        (PROJECT_ROOT / "Y29_test.dxf").exists(),
-        "Y29_test.dxf regression fixture is not available",
-    )
     def test_y29_c25_manual_decision_survives_unrelated_double_support_change(self):
-        importer = DXFImporter(PROJECT_ROOT / "Y29_test.dxf").read()
+        importer = DXFImporter(Y29_DXF_PATH).read()
         layer_roles = {
             layer: DXFImportDialog.USE_TO_ROLE[Y29_LAYER_MAPPING.get(layer, "忽略")]
             for layer in importer.layer_names
         }
         original = importer.convert(layer_roles=layer_roles)
-        workflow = DXFReviewWorkflow(importer, PROJECT_ROOT / "Y29_test.dxf", initial_world_result=original)
+        workflow = DXFReviewWorkflow(importer, Y29_DXF_PATH, initial_world_result=original)
         workflow.commit_column_association_repair(
             workflow.plan_column_association_repair("C25"), ("S35",)
         )
@@ -1768,12 +1735,8 @@ class DoubleSupportDXFTests(unittest.TestCase):
         )
         self.assertEqual(workflow.plan_column_association_repair("C25").status, "repaired")
 
-    @unittest.skipUnless(
-        (PROJECT_ROOT / "Y29_test.dxf").exists(),
-        "Y29_test.dxf regression fixture is not available",
-    )
     def test_y29_unambiguous_shared_columns_constrain_both_accepted_lanes(self):
-        importer = DXFImporter(PROJECT_ROOT / "Y29_test.dxf").read()
+        importer = DXFImporter(Y29_DXF_PATH).read()
         layer_roles = {
             layer: DXFImportDialog.USE_TO_ROLE[
                 Y29_LAYER_MAPPING.get(layer, "忽略")

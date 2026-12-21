@@ -62,7 +62,6 @@ from dxf_import.source_exclusion import (
 from dxf_import.validation import (
     build_problem_records,
     build_review_items,
-    build_validation_overview,
 )
 from dxf_import.waler_contact_adjustment import apply_waler_contact_adjustment
 from dxf_import.waler_engineering_line_repair import formalize_waler_engineering_line
@@ -234,7 +233,6 @@ class SourceExclusionTests(unittest.TestCase):
             {message.code for message in workflow.world_result.messages},
         )
 
-    @unittest.skipUnless(Y29_DXF_PATH.is_file(), "Y29 DXF test asset unavailable")
     def test_manual_waler_formalization_is_inactive_while_excluded_and_revalidated_on_restore(self):
         importer = DXFImporter(Y29_DXF_PATH).read()
         roles = {
@@ -506,8 +504,6 @@ class SourceExclusionTests(unittest.TestCase):
                 for message in excluded.messages
             )
         )
-        overview = build_validation_overview(excluded)
-        self.assertTrue(any("支撐來源已全部排除" in item.text for item in overview))
 
     def test_unresolved_exclusion_removes_only_its_active_problems(self):
         baseline = self.convert()

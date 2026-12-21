@@ -166,16 +166,6 @@ def measure_loose_line_pair(
                                 start_delta, end_delta, abs(d0), abs(d1), variation, width)
 
 
-def eligible_loose_line_pairs(
-    sources: Sequence[LooseLineSource],
-    tolerances: GeometryTolerances | None = None,
-) -> tuple[LoosePairMeasurement, ...]:
-    """Enumerate pairwise-qualified candidates; never cluster by transitivity."""
-    return tuple(measurement for index, first in enumerate(sources)
-                 for second in sources[index + 1:]
-                 if (measurement := measure_loose_line_pair(first, second, tolerances)).accepted)
-
-
 def supporting_line_is_eligible(
     source: LooseLineSource,
     pair: LoosePairMeasurement,
@@ -347,11 +337,6 @@ class NormalizedMatchingOutcome:
     detail_ownership: tuple[tuple[str, tuple[str, ...]], ...]
     remaining_principal_lines: frozenset[Segment]
     competition_facts: tuple[tuple[str, ...], ...]
-
-
-def matching_outcomes_are_equivalent(outcomes: Sequence[NormalizedMatchingOutcome]) -> bool:
-    """Compare all engineering facts, never only cardinality or outer rails."""
-    return bool(outcomes) and all(outcome == outcomes[0] for outcome in outcomes[1:])
 
 
 @dataclass(frozen=True)

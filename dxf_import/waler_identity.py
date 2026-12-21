@@ -51,13 +51,6 @@ class WalerSubjectKey:
         return cls(value[0], value[2])
 
 
-def waler_root_identity(member: Any) -> str:
-    # Local import keeps this data module independent of the models importing it.
-    from .source_exclusion import canonical_source_identity
-
-    return canonical_source_identity("waler", member.source_handles)
-
-
 def waler_subject_identity(member: Any) -> str:
     return waler_reference_identity(member.source_handles, getattr(member, "split_subject", None))
 

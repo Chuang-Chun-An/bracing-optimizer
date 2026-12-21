@@ -29,6 +29,7 @@ from dxf_import.recognition import (
     _Primitive,
     _route_bim_joist_block,
 )
+from bracing_optimizer.domain.auxiliary_constraints import joist_column_midpoint_is_eligible
 from dxf_import.validation import build_review_items
 from dxf_import.joist_recognition import (
     JOIST_COLUMN_TERMINAL_WINDOW_MM,
@@ -41,7 +42,6 @@ from dxf_import.joist_recognition import (
     JoistPrimitive,
     JoistRecognitionInput,
     JoistRecognitionStatus,
-    column_midpoint_is_eligible,
     pair_spacing_is_eligible,
     recognize_bim_joist,
 )
@@ -159,12 +159,12 @@ class JoistEngineeringBoundaryTests(unittest.TestCase):
         for column_station in (407.0, 409.0, 411.0):
             with self.subTest(column_station=column_station):
                 self.assertTrue(
-                    column_midpoint_is_eligible(150.0, 668.0, column_station)
+                    joist_column_midpoint_is_eligible(150.0, 668.0, column_station)
                 )
         for column_station in (406.999, 411.001):
             with self.subTest(column_station=column_station):
                 self.assertFalse(
-                    column_midpoint_is_eligible(150.0, 668.0, column_station)
+                    joist_column_midpoint_is_eligible(150.0, 668.0, column_station)
                 )
 
 
@@ -1301,10 +1301,6 @@ class Y05BIMJoistCharacterizationTests(unittest.TestCase):
         )
 
 
-@unittest.skipUnless(
-    Y1A_DXF_PATH.is_file() and Y29_DXF_PATH.is_file(),
-    "Y1A/Y29 DXF fixtures unavailable",
-)
 class LegacyBeamAssetRegressionTests(unittest.TestCase):
     def test_y1a_and_y29_beam_geometry_and_associations_stay_on_legacy_routes(self):
         cases = (

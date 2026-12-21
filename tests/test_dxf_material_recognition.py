@@ -6,11 +6,11 @@ import unittest
 from dxf_import.material_recognition import (
     recognize_material_spec_from_width,
     recognize_result_material_specs,
-    restore_manual_material_specs_from_debug,
     section_plan_width_mm,
     set_member_material_spec,
 )
 from dxf_import.models import DXFImportResult, Strut, Waler
+from dxf_import.source_exclusion import manual_overrides_from_review_state, replay_manual_overrides
 
 
 MATERIAL_SPECS = (
@@ -115,20 +115,20 @@ class DxfMaterialRecognitionTests(unittest.TestCase):
             replace(_result(), walers=(replace(_result().walers[0], id="W9"),)),
             MATERIAL_SPECS,
         )
-        restored = restore_manual_material_specs_from_debug(
+        restored, _report = replay_manual_overrides(
             rebuilt,
-            manual.to_debug_dict(),
-            MATERIAL_SPECS,
+            manual_overrides_from_review_state(manual.to_debug_dict()),
+            material_specs=MATERIAL_SPECS,
         )
         self.assertEqual(restored.walers[0].id, "W9")
         self.assertEqual(restored.walers[0].material_spec, "H350x350")
         self.assertEqual(restored.walers[0].material_spec_source, "manual")
 
         cleared = set_member_material_spec(recognized, "W1", "")
-        restored_clear = restore_manual_material_specs_from_debug(
+        restored_clear, _report = replay_manual_overrides(
             recognized,
-            cleared.to_debug_dict(),
-            MATERIAL_SPECS,
+            manual_overrides_from_review_state(cleared.to_debug_dict()),
+            material_specs=MATERIAL_SPECS,
         )
         self.assertEqual(restored_clear.walers[0].material_spec, "")
         self.assertEqual(restored_clear.walers[0].material_spec_source, "manual")

@@ -22,11 +22,11 @@ from dxf_import.importer import (
     import_dxf,
 )
 from dxf_import.material_recognition import (
-    restore_manual_material_specs_from_debug,
     set_member_material_spec,
 )
 from dxf_import.models import DXFImportError, ExcludedSource, GeometryTolerances
 from dxf_import.review_workflow import DXFReviewWorkflow
+from dxf_import.source_exclusion import manual_overrides_from_review_state, replay_manual_overrides
 from dxf_import.validation import build_problem_records, build_review_items
 from tests.sample_dxf_assets import Y05_DXF_PATH
 
@@ -672,11 +672,12 @@ class HatchWalerImporterAdapterTests(unittest.TestCase):
                 material_specs=material_specs,
             )
 
-        restored = restore_manual_material_specs_from_debug(
+        restored, report = replay_manual_overrides(
             rebuilt,
-            manual.to_debug_dict(),
-            material_specs,
+            manual_overrides_from_review_state(manual.to_debug_dict()),
+            material_specs=material_specs,
         )
+        self.assertEqual((len(report.preserved), report.needs_review), (1, ()))
 
         self.assertEqual(base.walers[0].source_handles, (hatch.dxf.handle,))
         self.assertEqual(base.walers[0].material_spec, "RC")

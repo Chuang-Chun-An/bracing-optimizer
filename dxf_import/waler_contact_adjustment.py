@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from enum import Enum
 import math
-from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from .candidate_points import (
@@ -1808,79 +1807,6 @@ def apply_waler_contact_adjustment(
         waler_subject=(waler.split_subject if waler.double_waler is not None else None))
 
 
-def restore_waler_contact_review_from_debug(
-    result: DXFImportResult,
-    debug_state: Mapping[str, Any] | None,
-    tolerances: GeometryTolerances | None = None,
-) -> DXFImportResult:
-    """Restore adopted review values only when the saved state is for this DXF."""
-
-    if not isinstance(debug_state, Mapping):
-        return result
-    saved_source = str(debug_state.get("source_path", "") or "")
-    try:
-        same_source = Path(saved_source).resolve() == Path(result.source_path).resolve()
-    except (OSError, ValueError):
-        same_source = saved_source == result.source_path
-    if not same_source:
-        return result
-    raw_reviews = debug_state.get("waler_contact_reviews", ())
-    if not isinstance(raw_reviews, Sequence) or isinstance(raw_reviews, (str, bytes)):
-        return result
-    current = result
-    for raw in raw_reviews:
-        if not isinstance(raw, Mapping):
-            continue
-        waler_id = str(raw.get("waler_id", "") or "")
-        review = next(
-            (item for item in current.waler_contact_reviews if item.waler_id == waler_id),
-            None,
-        )
-        if review is None:
-            continue
-        baseline_start = raw.get("baseline_contact_start")
-        baseline_end = raw.get("baseline_contact_end")
-        try:
-            saved_line = (
-                (float(baseline_start[0]), float(baseline_start[1])),
-                (float(baseline_end[0]), float(baseline_end[1])),
-            )
-        except (TypeError, ValueError, IndexError):
-            continue
-        if not _same_directed_line(
-            saved_line,
-            (review.baseline_contact_start, review.baseline_contact_end),
-            1e-6,
-        ):
-            continue
-        values = {
-            "original_backfill_mm": raw.get("original_backfill_mm"),
-            "adopted_backfill_mm": raw.get("adopted_backfill_mm"),
-            "original_waler_width_mm": raw.get("original_waler_width_mm"),
-            "adopted_waler_width_mm": raw.get("adopted_waler_width_mm"),
-        }
-        if any(value is None for value in values.values()):
-            restored_review = replace(review, **values)
-            current = replace(
-                current,
-                waler_contact_reviews=tuple(
-                    restored_review if item.waler_id == waler_id else item
-                    for item in current.waler_contact_reviews
-                ),
-            )
-            continue
-        try:
-            current = apply_waler_contact_adjustment(
-                current,
-                waler_id,
-                tolerances=tolerances,
-                **values,
-            )
-        except DXFImportError:
-            continue
-    return current
-
-
 def format_adjustment_plan(plan: WalerContactAdjustmentPlan) -> str:
     """Return compact engineer-facing Preview details."""
 
@@ -1970,7 +1896,6 @@ __all__ = [
     "format_adjustment_plan",
     "initialize_waler_contact_review",
     "plan_waler_contact_adjustment",
-    "restore_waler_contact_review_from_debug",
     "solve_brace_rigid_translation",
     "support_side_normal",
 ]

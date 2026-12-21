@@ -534,16 +534,22 @@ class Y1ACornerBraceRegressionTests(unittest.TestCase):
         )
 
 
-@unittest.skipUnless(Y29_DXF_PATH.is_file(), "Y29 DXF fixture unavailable")
 class Y29CornerBraceDuplicateWalerRegressionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.importer = DXFImporter(Y29_DXF_PATH).read()
+        layer = cls.importer._document.layers.get("角撐")
+        if not layer.is_off():
+            raise AssertionError("The Y29 drawing is expected to ship with 角撐 off")
         cls.layer_roles = {
             layer: LAYER_USE_TO_ROLE[use]
             for layer, use in Y29_LAYER_MAPPING.items()
             if layer in cls.importer.layer_names
         }
+        cls.layer_off = cls.importer.convert(layer_roles=cls.layer_roles)
+        # Hidden sources are never adopted, so the relationship cases need the
+        # layer visible.  This only touches the in-memory document.
+        layer.on()
         cls.both_active = cls.importer.convert(layer_roles=cls.layer_roles)
         cls.without_w7 = cls.importer.convert(
             layer_roles=cls.layer_roles,
@@ -553,6 +559,38 @@ class Y29CornerBraceDuplicateWalerRegressionTests(unittest.TestCase):
             layer_roles=cls.layer_roles,
             excluded_sources=(ExcludedSource("waler", ("260",)),),
         )
+
+        # Results saved before the body-admission gate carry several hard-valid
+        # relationships and no typed admission evidence.  They keep the explicit
+        # relationship selection; new recognitions no longer create it.
+        cls.saved_choice = replace(
+            cls.both_active,
+            corner_brace_relationship_assessments=(
+                *cls.both_active.corner_brace_relationship_assessments,
+                *(
+                    cls._source_4c_members(result)[0].relationship_assessment
+                    for result in (cls.without_w7, cls.without_w8)
+                ),
+            ),
+            _corner_brace_admission_evidence=(),
+        )
+
+    def test_corner_braces_on_a_hidden_layer_are_reported_not_adopted(self):
+        self.assertEqual(self.layer_off.corner_braces, ())
+        unresolved = [
+            message
+            for message in self.layer_off.messages
+            if message.code == "CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED"
+        ]
+        self.assertEqual(len(unresolved), 82)
+        self.assertTrue(
+            all(
+                message.severity == "error"
+                and "reason=visibility_unresolved" in message.message
+                for message in unresolved
+            )
+        )
+        self.assertFalse(self.layer_off.can_import)
 
     @staticmethod
     def _source_4c_members(result):
@@ -577,12 +615,16 @@ class Y29CornerBraceDuplicateWalerRegressionTests(unittest.TestCase):
         problems = [
             message
             for message in self.both_active.messages
-            if message.code == "CORNER_BRACE_RELATIONSHIP_UNRESOLVED"
-            and "4C" in message.source_handles
+            if "4C" in message.source_handles
         ]
 
-        self.assertEqual(len(problems), 1)
-        self.assertIn("hard_valid_count=2", problems[0].message)
+        self.assertEqual(
+            [problem.code for problem in problems],
+            ["CORNER_BRACE_BODY_UNRESOLVED"],
+        )
+        self.assertEqual(problems[0].severity, "error")
+        self.assertIn("body_hypothesis_count=1", problems[0].message)
+        self.assertIn("reason=multiple_finite_relationships", problems[0].message)
         review_items = [
             item
             for item in build_review_items(
@@ -595,7 +637,7 @@ class Y29CornerBraceDuplicateWalerRegressionTests(unittest.TestCase):
         self.assertEqual(review_items[0].status, "unresolved")
         self.assertTrue(
             any(
-                problem.code == "CORNER_BRACE_RELATIONSHIP_UNRESOLVED"
+                problem.code == "CORNER_BRACE_BODY_UNRESOLVED"
                 for problem in review_items[0].problems
             )
         )
@@ -614,21 +656,35 @@ class Y29CornerBraceDuplicateWalerRegressionTests(unittest.TestCase):
                 build_problem_records(self.both_active),
             ),
         )
-        self.assertEqual(repair_plan.selection_mode, "body_relationship_selection")
-        self.assertEqual(len(repair_plan.candidates), 2)
+        # Both competing Walers stay listed as evidence, but neither is offered
+        # as an Apply candidate (dxf-corner-brace-repair-tool, 前段准入停止).
+        self.assertNotEqual(repair_plan.selection_mode, "body_relationship_selection")
+        self.assertEqual(repair_plan.candidates, ())
+        self.assertTrue(
+            any(
+                "[25E]" in text and "[260]" in text and "未預選" in text
+                for text in repair_plan.diagnostics
+            )
+        )
+        stopped = [
+            evidence
+            for evidence in self.both_active._corner_brace_admission_evidence
+            if "4C" in evidence.source_handles
+        ]
+        self.assertEqual(len(stopped), 1)
         self.assertEqual(
-            {
-                candidate.relationship_assessment.waler_source_handles
-                for candidate in repair_plan.candidates
-            },
+            stopped[0].rejection_reasons, ("multiple_finite_relationships",)
+        )
+        self.assertEqual(
+            {value.waler_source_handles for value in stopped[0].relationships},
             {("25E",), ("260",)},
         )
         self.assertFalse(self.both_active.can_import)
 
     def test_relationship_selection_apply_uses_only_selected_waler_identity(self):
         items = build_review_items(
-            self.both_active,
-            build_problem_records(self.both_active),
+            self.saved_choice,
+            build_problem_records(self.saved_choice),
         )
         item = next(
             value
@@ -636,16 +692,25 @@ class Y29CornerBraceDuplicateWalerRegressionTests(unittest.TestCase):
             if value.role == "corner_brace" and "4C" in value.source_handles
         )
         plan = plan_corner_brace_repair(
-            self.both_active,
+            self.saved_choice,
             item,
             base_revision=0,
             review_items=items,
         )
-        original_count = len(self.both_active.corner_braces)
+        self.assertEqual(plan.selection_mode, "body_relationship_selection")
+        self.assertEqual(len(plan.candidates), 2)
+        self.assertEqual(
+            {
+                candidate.relationship_assessment.waler_source_handles
+                for candidate in plan.candidates
+            },
+            {("25E",), ("260",)},
+        )
+        original_count = len(self.saved_choice.corner_braces)
         for candidate in plan.candidates:
             with self.subTest(waler=candidate.target_waler_id):
                 updated, member_id = apply_corner_brace_repair(
-                    self.both_active,
+                    self.saved_choice,
                     item,
                     plan,
                     candidate.id,
@@ -678,12 +743,12 @@ class Y29CornerBraceDuplicateWalerRegressionTests(unittest.TestCase):
                     len(updated.corner_braces),
                     original_count + 1,
                 )
-        self.assertEqual(len(self.both_active.corner_braces), original_count)
+        self.assertEqual(len(self.saved_choice.corner_braces), original_count)
 
     def test_relationship_selection_replays_only_the_saved_body_and_relationship(self):
         items = build_review_items(
-            self.both_active,
-            build_problem_records(self.both_active),
+            self.saved_choice,
+            build_problem_records(self.saved_choice),
         )
         item = next(
             value
@@ -691,14 +756,14 @@ class Y29CornerBraceDuplicateWalerRegressionTests(unittest.TestCase):
             if value.role == "corner_brace" and "4C" in value.source_handles
         )
         plan = plan_corner_brace_repair(
-            self.both_active,
+            self.saved_choice,
             item,
             base_revision=0,
             review_items=items,
         )
         selected = plan.candidates[0]
         updated, member_id = apply_corner_brace_repair(
-            self.both_active,
+            self.saved_choice,
             item,
             plan,
             selected.id,
@@ -706,7 +771,27 @@ class Y29CornerBraceDuplicateWalerRegressionTests(unittest.TestCase):
         )
         overrides = capture_manual_overrides(updated)
 
-        replayed, report = replay_manual_overrides(self.both_active, overrides)
+        # Replay succeeds only while the saved relationship is the sole current
+        # one (spec scenario 舊payload在current facts唯一時安全重播).
+        def with_only(waler_handles):
+            return replace(
+                self.saved_choice,
+                corner_brace_relationship_assessments=tuple(
+                    value
+                    for value in self.saved_choice.corner_brace_relationship_assessments
+                    if value.body_signature != selected.body_signature
+                    or value.waler_source_handles == waler_handles
+                ),
+            )
+
+        chosen = selected.relationship_assessment.waler_source_handles
+        sole = with_only(chosen)
+        self.assertEqual(
+            len(self.saved_choice.corner_brace_relationship_assessments)
+            - len(sole.corner_brace_relationship_assessments),
+            1,
+        )
+        replayed, report = replay_manual_overrides(sole, overrides)
 
         self.assertEqual(report.needs_review, ())
         self.assertEqual(report.disabled, ())
@@ -744,13 +829,23 @@ class Y29CornerBraceDuplicateWalerRegressionTests(unittest.TestCase):
             else value
             for value in overrides
         )
-        rejected, rejected_report = replay_manual_overrides(
-            self.both_active,
-            changed_overrides,
-        )
-        self.assertEqual(rejected.corner_braces, self.both_active.corner_braces)
+        rejected, rejected_report = replay_manual_overrides(sole, changed_overrides)
+        self.assertEqual(rejected.corner_braces, sole.corner_braces)
         self.assertTrue(rejected_report.needs_review)
         self.assertEqual(rejected_report.preserved, ())
+
+        # The other relationship is never substituted for the saved one.
+        [other] = {("25E",), ("260",)} - {chosen}
+        swapped, swapped_report = replay_manual_overrides(with_only(other), overrides)
+        self.assertEqual(swapped.corner_braces, self.saved_choice.corner_braces)
+        self.assertTrue(swapped_report.needs_review)
+        self.assertEqual(swapped_report.preserved, ())
+
+        # A saved winner never bypasses the current unique-relationship gate.
+        current, current_report = replay_manual_overrides(self.both_active, overrides)
+        self.assertEqual(current.corner_braces, self.both_active.corner_braces)
+        self.assertTrue(current_report.needs_review)
+        self.assertEqual(current_report.preserved, ())
 
     def test_expected_slenderness_population_remains_52_of_52(self):
         self.assertEqual(len(self.both_active.corner_braces), 52)
@@ -765,13 +860,19 @@ class Y29CornerBraceDuplicateWalerRegressionTests(unittest.TestCase):
     def test_relationship_selection_rejects_tampered_preview_atomically(self):
         class _Importer:
             tolerances = GeometryTolerances()
-            source_fingerprint = self.both_active.source_fingerprint
-            layer_names = self.both_active.layer_names
+            source_fingerprint = self.saved_choice.source_fingerprint
+            layer_names = self.saved_choice.layer_names
 
+        # A cached result is reusable only with the workflow's own guard token.
+        guard = DXFReviewWorkflow(
+            _Importer(), self.saved_choice.source_path
+        )._corner_brace_cache_guard(self.saved_choice)
         workflow = DXFReviewWorkflow(
             _Importer(),
-            self.both_active.source_path,
-            initial_world_result=self.both_active,
+            self.saved_choice.source_path,
+            initial_world_result=replace(
+                self.saved_choice, _corner_brace_review_guard=guard
+            ),
         )
         item = next(
             value
@@ -796,6 +897,8 @@ class Y29CornerBraceDuplicateWalerRegressionTests(unittest.TestCase):
         self.assertIs(workflow.world_result, baseline.world_result)
         self.assertIs(workflow.result, baseline.result)
         self.assertEqual(workflow.revision, baseline.revision)
+        # The untouched preview is adoptable, so only the tampering was rejected.
+        self.assertTrue(workflow.commit_corner_brace_repair(plan, selected.id).changed)
 
     def test_excluding_w7_reruns_and_completes_against_w8(self):
         members = self._source_4c_members(self.without_w7)

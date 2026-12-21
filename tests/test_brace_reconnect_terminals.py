@@ -448,9 +448,6 @@ class ProvisionalContactFaceExplanationTests(unittest.TestCase):
         heights = context(("brace", competing, 0), ("waler", self.HIGH, 0), ("waler", self.LOW, 100),
                           ("waler", twin, 100))
         self.assertEqual([], self.blockers(competing, (self.LOW, twin, self.HIGH), heights))
-        from dxf_import.brace_waler_connection import elevation_blocked_brace_endpoints
-        self.assertEqual((), elevation_blocked_brace_endpoints(
-            self.B21, (provisional, self.HIGH), lambda waler: waler.id != "W6", TOLERANCES))
 
     def test_one_provisional_end_reconnects_as_one_end_with_a_note(self):
         provisional = replace(self.LOW, id="W9", contact_face_state="provisional")

@@ -28,7 +28,6 @@ from bracing_optimizer.domain.auxiliary_constraints import (
     DEFAULT_AUXILIARY_GEOMETRY_POLICY,
     joist_endpoint_face_contact,
     joist_pair_spacing_is_eligible,
-    joist_column_midpoint_is_eligible,
     qualify_joist_pair_columns,
 )
 
@@ -171,14 +170,6 @@ class _TerminalBandEndpoint:
 
 def pair_spacing_is_eligible(actual_spacing: float) -> bool:
     return joist_pair_spacing_is_eligible(actual_spacing)
-
-
-def column_midpoint_is_eligible(
-    first_station: float,
-    second_station: float,
-    column_station: float,
-) -> bool:
-    return joist_column_midpoint_is_eligible(first_station, second_station, column_station)
 
 
 def _canonical_direction(segment: tuple[Point, Point]) -> Point | None:
@@ -990,7 +981,6 @@ __all__ = [
     "JoistRecognitionInput",
     "JoistRecognitionOutcome",
     "JoistRecognitionStatus",
-    "column_midpoint_is_eligible",
     "pair_spacing_is_eligible",
     "recognize_bim_joist",
 ]

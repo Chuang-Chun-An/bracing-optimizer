@@ -283,20 +283,6 @@ class CoordinateSystem:
         return point
 
 
-def parse_coordinate_origin(origin_x: str, origin_y: str) -> tuple[float, float]:
-    """Validate coordinate-entry text using the user-facing error contract."""
-
-    if not str(origin_x).strip() or not str(origin_y).strip():
-        raise DXFImportError("請輸入原點座標")
-    try:
-        x_value, y_value = float(origin_x), float(origin_y)
-    except (TypeError, ValueError) as exc:
-        raise DXFImportError("原點座標格式錯誤") from exc
-    if not math.isfinite(x_value) or not math.isfinite(y_value):
-        raise DXFImportError("原點座標格式錯誤")
-    return x_value, y_value
-
-
 def coordinate_system_from_candidate(candidate: CandidatePoint) -> CoordinateSystem:
     """Use one explicitly selected DXF point as the exact local origin."""
 
@@ -1122,12 +1108,6 @@ class SelectionState:
     pick_baseline_start_point_id: str = ""
     pick_baseline_end_point_id: str = ""
     revision: int = 0
-
-
-@dataclass(frozen=True)
-class ValidationOverviewItem:
-    level: str
-    text: str
 
 
 @dataclass(frozen=True)

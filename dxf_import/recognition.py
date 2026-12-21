@@ -191,35 +191,6 @@ class _Candidate:
 
 
 @dataclass(frozen=True)
-class _CornerBraceRailHypothesis:
-    """Measured rail-pair evidence before it becomes a formal candidate."""
-
-    first_index: int
-    second_index: int
-    first: tuple[Point, Point]
-    second: tuple[Point, Point]
-    separation: float
-    projection_overlap_ratio: float
-    length_ratio: float
-    start_plate: tuple[int, tuple[Point, Point], float] | None = None
-    end_plate: tuple[int, tuple[Point, Point], float] | None = None
-    score: float = 0.0
-    occlusion_evidence: tuple[tuple[Point, Point], ...] = ()
-    rejection_reasons: tuple[str, ...] = ()
-
-    @property
-    def selected_rail_lines(self) -> tuple[tuple[Point, Point], ...]:
-        return tuple(
-            sorted(
-                (
-                    _ordered_line(*self.first),
-                    _ordered_line(*self.second),
-                )
-            )
-        )
-
-
-@dataclass(frozen=True)
 class _BlockMemberRouteResult:
     """Importer-facing result for one eligible root INSERT source scope."""
 
@@ -723,19 +694,6 @@ def _outline_long_boundary_lines(
     return tuple(candidates)
 
 
-def rectangle_centerline(
-    points: Sequence[Point], tolerance: float = 1e-6
-) -> tuple[Point, Point] | None:
-    """Compatibility helper for callers that only need the centreline."""
-
-    settings = GeometryTolerances(
-        endpoint_tolerance_mm=max(tolerance, 1e-9),
-        minimum_component_length_mm=0.0,
-    )
-    result = outline_centerline(points, settings)
-    return None if result is None else (result[0], result[1])
-
-
 def _column_section_candidate_from_group(
     group: _GeometryGroup,
     tolerances: GeometryTolerances,
@@ -914,20 +872,6 @@ def _column_section_candidate_from_group(
     )
 
 
-def _corner_brace_rail_separation(
-    first: tuple[Point, Point],
-    second: tuple[Point, Point],
-) -> float:
-    """Return the symmetric perpendicular distance between supporting lines.
-
-    CornerBrace material width is a line-to-line measurement.  Finite rail
-    overhangs therefore must not increase the value as they do in the generic
-    segment-separation helper.
-    """
-
-    return _supporting_line_separation(first, second)
-
-
 @dataclass(frozen=True)
 class _CornerBracePhysicalTarget:
     """Consumer identity only; this record grants no recognition authority.
@@ -998,7 +942,6 @@ class _CornerBraceBodyProvenanceView:
     context: Any
     body: CornerBraceBodyGeometryEvidence
     relationships: tuple[CornerBraceBodyRelationshipAssessment, ...]
-    raw_sources: tuple[CornerBraceSourceSegment, ...] = ()
     body_role: str = "corner_brace_body"
 
     def finite_source_witnesses(self, line):
@@ -1248,8 +1191,7 @@ def _corner_brace_body_provenance_valid(view: _CornerBraceBodyProvenanceView, *,
     bundle, computation, context, body = view.bundle, view.computation, view.context, view.body
     if (type(bundle) not in (_SupportBundle, _TolerantSupportBundle) or type(computation) not in (_CanonicalOwnership, _CanonicalFiniteBodies)
             or not isinstance(context, _CornerBraceOperationScope)
-            or not isinstance(body, CornerBraceBodyGeometryEvidence)
-            or type(view.raw_sources) is not tuple):
+            or not isinstance(body, CornerBraceBodyGeometryEvidence)):
         return False
     tolerant = type(bundle) is _TolerantSupportBundle
     scope_valid = ((bundle.proof.operation is view.operation
@@ -1262,7 +1204,7 @@ def _corner_brace_body_provenance_valid(view: _CornerBraceBodyProvenanceView, *,
             or computation.geometry.root_key != bundle.root_key
             or body.source_handles != bundle.source_handles
             or computation.geometry.source_handles != bundle.source_handles
-            or (not view.raw_sources and not any(body is item for item in computation.bodies))
+            or not any(body is item for item in computation.bodies)
             or len({raw.id for raw in bundle.raw}) != len(bundle.raw)
             or any(not _finite_input(raw.line) or raw.leaf is None for raw in bundle.raw)):
         return False
@@ -1280,17 +1222,6 @@ def _corner_brace_body_provenance_valid(view: _CornerBraceBodyProvenanceView, *,
     if sorted(selected, key=lambda f: f.id) != sorted(body.fragments, key=lambda f: f.id):
         return False
     selected_sources = {source.id: source for source in computation.sources}
-    if view.raw_sources:
-        # Legacy bodies refer to the unchanged raw source producer's table.
-        # It is explicitly supplied, not reconstructed from IDs or coordinates.
-        selected_sources = {s.id: s for s in view.raw_sources}
-        raw = {r.id: r for r in bundle.raw}
-        if len(selected_sources) != len(view.raw_sources) or set(selected_sources) != set(raw):
-            return False
-        if any(not _finite_input(s.line) or s.source_handle != raw[i].source_handle
-               or _exact_interval(s.line) != _exact_interval(raw[i].line)
-               for i, s in selected_sources.items()):
-            return False
     for fragment in selected:
         if (fragment.id not in selected_sources or fragment.line != selected_sources[fragment.id].line
                 or fragment.source_handle != selected_sources[fragment.id].source_handle):
@@ -1301,14 +1232,13 @@ def _corner_brace_body_provenance_valid(view: _CornerBraceBodyProvenanceView, *,
 def _corner_brace_body_provenance_view(
     bundle, computation, context, body: CornerBraceBodyGeometryEvidence,
     relationships: tuple[CornerBraceBodyRelationshipAssessment, ...], *,
-    operation: object, source_fingerprint: str, _raw_sources: tuple[CornerBraceSourceSegment, ...] = (),
-    _root_check=None,
+    operation: object, source_fingerprint: str, _root_check=None,
 ) -> _CornerBraceBodyProvenanceView | None:
     """Recognition-side pure projection; no repair import or formal caller."""
     if type(relationships) is not tuple:
         return None
     view = _CornerBraceBodyProvenanceView(operation, source_fingerprint, bundle,
-        computation, context, body, relationships, _raw_sources)
+        computation, context, body, relationships)
     return view if _corner_brace_body_provenance_valid(view, _root_check=_root_check) else None
 
 
@@ -2823,99 +2753,6 @@ def _build_waler_span_context(
             ),
         )
     )
-
-
-def _finalize_contextual_strut_waler_spans(
-    candidates_by_role: dict[str, list[_Candidate]],
-    tolerances: GeometryTolerances,
-) -> list[ValidationMessage]:
-    """Move contextual Strut endpoints onto the selected canonical Waler faces.
-
-    Recognition selects immutable Waler source identities.  This later stage
-    resolves those same identities after canonical Waler contact finalization has
-    chosen the engineering contact face; it never substitutes another Waler.
-    """
-
-    walers_by_identity = {
-        tuple(
-            sorted(
-                str(handle).strip().upper()
-                for handle in candidate.handles
-                if str(handle).strip()
-            )
-        ): candidate
-        for candidate in candidates_by_role.get("waler", ())
-    }
-    retained: list[_Candidate] = []
-    messages: list[ValidationMessage] = []
-    for candidate in candidates_by_role.get("strut", ()):
-        selected = candidate.selected_waler_source_handles
-        if not selected:
-            retained.append(candidate)
-            continue
-        axis = candidate.recognized_axis or (candidate.start, candidate.end)
-        finalized_points: list[Point] = []
-        finalization_failed = len(selected) != 2
-        for identity in selected:
-            normalized_identity = tuple(
-                sorted(
-                    str(handle).strip().upper()
-                    for handle in identity
-                    if str(handle).strip()
-                )
-            )
-            waler = walers_by_identity.get(normalized_identity)
-            if waler is None:
-                finalization_failed = True
-                continue
-            intersection = _line_segment_intersection_point(
-                axis,
-                (waler.start, waler.end),
-                tolerances.endpoint_tolerance_mm,
-            )
-            if intersection is None:
-                finalization_failed = True
-                continue
-            finalized_points.append(intersection)
-        if (
-            finalization_failed
-            or len(finalized_points) != 2
-            or _distance(*finalized_points)
-            < tolerances.minimum_component_length_mm
-        ):
-            related_handles = {
-                str(handle).strip().upper()
-                for handle in candidate.handles
-                if str(handle).strip()
-            }
-            contextual_handles = tuple(
-                dict.fromkeys(
-                    handle for identity in selected for handle in identity
-                )
-            )
-            messages.append(
-                ValidationMessage(
-                    "error",
-                    "BIM_BLOCK_WALER_FINALIZE_FAILED",
-                    "BIM 支撐已選定的圍令在接觸面定案後無法維持有效交點，"
-                    "因此未建立正式支撐。"
-                    + (
-                        f"（候選圍令來源：{', '.join(contextual_handles)}）"
-                        if contextual_handles
-                        else ""
-                    ),
-                    "strut",
-                    tuple(sorted(related_handles)),
-                )
-            )
-            continue
-        final_axis = _ordered_line(*finalized_points)
-        candidate.start, candidate.end = final_axis
-        candidate.recognized_axis = final_axis
-        candidate.waler_intersections = final_axis
-        retained.append(candidate)
-    candidates_by_role["strut"] = retained
-    return messages
 
 
 def _refine_corner_brace_axis_intersections(

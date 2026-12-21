@@ -45,32 +45,17 @@
 
 - `test_dxf_assets.DXFAssetTests.test_sample_dxf_sources_are_an_exact_readable_allowlist`：使用者 2026-12-18 決定 `第四層支撐平面圖.dxf` 不列入範例圖，已從 `assets/sample_dxf/` 移除（副本保存在 `C:\archive\removed_sample_dxf_20261218\`）。本機未追蹤的 `.bak` 檔仍會讓本機工作目錄失敗。
 
-## 2. 因資產移除而跳過的測試
+## 2. 因資產移除而跳過的測試（已全部解決）
 
-`Y29_test.dxf` 已依使用者 2026-12-14 決定移出正式素材（`release-package-assets` 改為四份）。仍引用它的測試會以「Y29 資產不存在」為由跳過，共 43 個（2026-12-14 以 `-v` 實測）：
-
-| 模組 | 跳過數 |
-|---|---:|
-| `test_dxf_waler_contact_face_recognition` | 16 |
-| `test_double_support` | 9 |
-| `test_dxf_corner_brace_occluded_recognition` | 7 |
-| `test_dxf_waler_topology_recovery` | 3 |
-| `test_dxf_bim_block_recognition` | 2 |
-| `test_dxf_input` | 2 |
-| `test_dxf_review_workflow` | 2 |
-| `test_dxf_bim_joist_recognition` | 1 |
-| `test_dxf_source_exclusion` | 1 |
-
-`test_dxf_waler_contact_face_recognition` 的 16 個中，15 個是 `Y29WalerOverlapRegressionTests`，1 個是需要 Y05／Y29／Y1A 三份素材的 `WalerWidthFixtureCharacterizationTests`（原本列為「其他（多資產 fixture）」，2026-12-15 以實際執行結果確認歸屬）。
-
-部分規格仍以 `Y29_test.dxf` 作為回歸 fixture，例如 `brace-axis-waler-extension` 的「Y29 重疊 Waler 端點必須維持未解析」。資產移除後，這些條款目前無法用真實圖檔驗證。是否改用其他圖檔驗證，留待後續決定。
+`Y29_test.dxf` 於 2026-12-14 移出正式素材後，43 個測試因找不到檔案而跳過。`clean-unused-code-and-skipped-tests` 案（使用者 2026-12-21 核准）改讀內容相同的專案圖 `assets/project_cases/Y29車站第一層支撐/source/source.dxf`，43 個測試全部恢復執行；`Y29_test.dxf` 沒有加回範例圖。規格中提到的 `Y29_test.dxf` 回歸條款，也因此恢復真實圖檔驗證。
 
 ## 3. 其他既有的跳過
 
-以下 11 個跳過與 `Y29_test.dxf` 移除無關，在 2026-12-14 乾淨取出目錄全套執行時觀察到，原因都早於本清單建立。尚未指定負責的後續案。
-
 | 模組 | 跳過數 | 原因 |
 |---|---:|---|
-| `test_corner_brace_canonical_diagnostics` | 5 | `FullCanonicalDiagnosticOracleTests` 以 `@unittest.skip` 停用：已由 Y05 正式 76-root 基準取代（自 `d460ce38`） |
-| `test_dxf_source_exclusion_fixture_regression` | 5 | 讀 repository 根目錄未追蹤的 `project_cases/`；乾淨取出目錄沒有它（已追蹤的副本在 `assets/project_cases/`）。Y29 類別另需 `Y29_test.dxf` |
-| `test_dxf_saveas_minimal_repro` | 1 | 缺少完整匯出 DXF fixture |
+| `test_dxf_source_exclusion_fixture_regression` | 1 | `test_paired_joist_exclusion_matches_full_validation_oracle` 單獨執行超過 13 分鐘仍未完成，原因尚未調查；使用者 2026-12-21 核准的案內只恢復其餘 4 個 |
+
+原本的 11 個跳過，其餘 10 個由 `clean-unused-code-and-skipped-tests` 案解決：
+- `test_dxf_source_exclusion_fixture_regression` 的 4 個：改讀已追蹤的 `assets/project_cases/`，恢復執行。
+- `test_corner_brace_canonical_diagnostics` 的 5 個（`FullCanonicalDiagnosticOracleTests`）：已由 Y05 正式 76-root 基準取代，使用者核准刪除。
+- `test_dxf_saveas_minimal_repro` 的 1 個：正式匯出改為從乾淨文件開始，原比較已不成立；正式匯出由 `test_dxf_export_validation` 檢查。

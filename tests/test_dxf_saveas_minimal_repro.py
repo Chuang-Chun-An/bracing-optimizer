@@ -16,7 +16,6 @@ from tests.sample_dxf_assets import Y1A_DXF_PATH
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DXF = Y1A_DXF_PATH
-FULL_EXPORT_DXF = ROOT / "source_配置標註.dxf"
 JACK_ASSET_DXF = ROOT / "assets" / "dxf" / "jack_symbol.dxf"
 ARTIFACT_DIR = ROOT / "tmp" / "dxf_minimal_repro"
 
@@ -493,7 +492,6 @@ def _write_report(cases: list[dict[str, Any]]) -> None:
     lines.extend(_markdown_table(["Layer", "Handles"], duplicate_rows))
 
     fingerprints = [_issue_fingerprint(case) for case in cases]
-    saveas_matches_complete = fingerprints[1] == fingerprints[4]
     dimension_added_no_issue = fingerprints[2] == fingerprints[1]
     block_added_no_issue = fingerprints[3] == fingerprints[1]
     lines.extend(
@@ -501,10 +499,9 @@ def _write_report(cases: list[dict[str, Any]]) -> None:
             "",
             "## 判斷",
             "",
-            f"- 單純 saveas 與完整匯出的 Audit 問題完全相同：`{saveas_matches_complete}`",
             f"- 加入 Dimension 後沒有新增 Audit 問題：`{dimension_added_no_issue}`",
             f"- 加入 Block 後沒有新增 Audit 問題：`{block_added_no_issue}`",
-            "- 若上述三項皆為 True，最小重現已證明問題由 ezdxf 對這份來源檔重新儲存所觸發，不是 Dimension、Block 或完整匯出迴圈額外造成。",
+            "- 若上述兩項皆為 True，最小重現已證明問題由 ezdxf 對這份來源檔重新儲存所觸發，不是 Dimension 或 Block 額外造成。",
             "",
         ]
     )
@@ -528,11 +525,9 @@ class DXFSaveasMinimalReproTests(unittest.TestCase):
                 hashlib.sha256(SOURCE_DXF.read_bytes()).hexdigest(),
             )
 
-    @unittest.skipUnless(
-        FULL_EXPORT_DXF.is_file(),
-        f"Missing fixture: {FULL_EXPORT_DXF}",
-    )
-    def test_compare_source_saveas_dimension_block_and_full_export(self):
+    # The complete export starts from a clean document instead of resaving the
+    # source; test_dxf_export_validation requires its audit to be empty.
+    def test_compare_source_saveas_dimension_and_block(self):
         ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
 
         document = ezdxf.readfile(SOURCE_DXF)
@@ -551,7 +546,6 @@ class DXFSaveasMinimalReproTests(unittest.TestCase):
             _snapshot("02_immediate_saveas", RESAVED_DXF, source_layer_by_handle),
             _snapshot("03_add_one_dimension", DIMENSION_DXF, source_layer_by_handle),
             _snapshot("04_add_jack_block", BLOCK_DXF, source_layer_by_handle),
-            _snapshot("05_full_export", FULL_EXPORT_DXF, source_layer_by_handle),
         ]
         _write_report(cases)
 
@@ -559,13 +553,11 @@ class DXFSaveasMinimalReproTests(unittest.TestCase):
         saveas_issues = _issue_fingerprint(cases[1])
         dimension_issues = _issue_fingerprint(cases[2])
         block_issues = _issue_fingerprint(cases[3])
-        full_export_issues = _issue_fingerprint(cases[4])
 
         self.assertEqual(set(), original_issues)
         self.assertTrue(saveas_issues)
         self.assertEqual(saveas_issues, dimension_issues)
         self.assertEqual(saveas_issues, block_issues)
-        self.assertEqual(saveas_issues, full_export_issues)
         self.assertEqual(
             {AuditError.INVALID_OWNER_HANDLE.value},
             {issue[0] for issue in saveas_issues},

@@ -299,34 +299,10 @@ def brace_endpoint_blockers(
     return tuple(blockers)
 
 
-def elevation_blocked_brace_endpoints(
-    brace: Brace,
-    walers: Sequence[Waler],
-    compatible: Callable[[Waler], bool],
-    tolerances: GeometryTolerances | None = None,
-) -> tuple[tuple[Literal["start", "end"], Waler], ...]:
-    """Explain-only: endpoints that miss a Waler solely because of elevation.
-
-    The formal connection is still resolved against same-elevation Walers
-    only.  This helper re-runs the identical geometry over all Walers and
-    reports an endpoint when it is not connected among the eligible Walers
-    but would connect uniquely to a Waler that ``compatible`` rejects.  A
-    Waler whose contact face is not formal cannot be an endpoint at any
-    elevation, so elevation is then not the sole reason (review_1 finding 2
-    of unify-manual-brace-reconnect-rule).  It never feeds back into any
-    connection decision.
-    """
-
-    return tuple((item.endpoint_name, item.waler)
-                 for item in brace_endpoint_blockers(brace, walers, compatible, tolerances)
-                 if item.elevation_blocked and not item.contact_unresolved)
-
-
 __all__ = [
     "BraceConnectionResolution",
     "BraceEndpointBlocker",
     "brace_endpoint_blockers",
-    "elevation_blocked_brace_endpoints",
     "BraceEndpointResolution",
     "BraceWalerIntersection",
     "outward_waler_intersections",

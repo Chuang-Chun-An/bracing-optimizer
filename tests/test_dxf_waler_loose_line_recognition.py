@@ -9,9 +9,9 @@ from dxf_import.models import GeometryTolerances
 from dxf_import.material_recognition import recognize_material_spec_from_width
 from dxf_import.waler_loose_line_recognition import (
     DEFAULT_WALER_LOOSE_LINE_POLICY, LooseLineSource,
-    eligible_loose_line_pairs, measure_loose_line_pair,
+    measure_loose_line_pair,
     supporting_line_is_eligible, waler_loose_policy_signature,
-    match_symmetry_support, NormalizedMatchingOutcome, matching_outcomes_are_equivalent,
+    match_symmetry_support, NormalizedMatchingOutcome,
     recognize_loose_walers,
 )
 
@@ -101,12 +101,14 @@ class LooseLineQualificationTests(unittest.TestCase):
                         {"usage": "strut"}, {"scope": "another_assembly"},
                         {"root_type": "INSERT"}, {"allowed_with": frozenset()}):
             with self.subTest(changes=changes):
-                self.assertEqual(eligible_loose_line_pairs((first, source("B", 350, **changes))), ())
+                measured = measure_loose_line_pair(first, source("B", 350, **changes))
+                self.assertEqual((measured.accepted, measured.reason), (False, "source_integration"))
 
     def test_pairwise_checks_do_not_use_chain_alignment(self):
         lines = (source("A", 0), source("B", 300, 4, 20004), source("C", 450, 8, 20008))
-        pairs = eligible_loose_line_pairs(lines)
-        self.assertEqual({(pair.first.key, pair.second.key) for pair in pairs}, {("A", "B")})
+        accepted = {(first.key, second.key) for first, second in itertools.combinations(lines, 2)
+                    if measure_loose_line_pair(first, second).accepted}
+        self.assertEqual(accepted, {("A", "B")})
 
     def test_full_span_support_versus_local_detail(self):
         pair = measure_loose_line_pair(source("A", -175), source("B", 175))
@@ -205,13 +207,13 @@ class LooseLineSymmetryMatchingTests(unittest.TestCase):
         rails = (source("LOW", -175).line, source("HIGH", 175).line)
         baseline = NormalizedMatchingOutcome(frozenset(rails), rails, (("W", ("A", "B")),),
                                              (), frozenset(), ())
-        self.assertTrue(matching_outcomes_are_equivalent((baseline, baseline)))
+        self.assertEqual(baseline, replace(baseline))
         alternatives = (replace(baseline, major_ownership=(("W", ("A",)),)),
                         replace(baseline, detail_ownership=(("W", ("DETAIL",)),)),
                         replace(baseline, remaining_principal_lines=frozenset((source("OTHER", 100).line,))),
                         replace(baseline, competition_facts=(("W", "OTHER"),)))
         for alternate in alternatives:
-            self.assertFalse(matching_outcomes_are_equivalent((baseline, alternate)))
+            self.assertNotEqual(baseline, alternate)
 
 
 class LooseLineSelectionTests(unittest.TestCase):

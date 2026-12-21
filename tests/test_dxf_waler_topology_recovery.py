@@ -4,8 +4,11 @@ from dataclasses import FrozenInstanceError
 from pathlib import Path
 import math
 import json
+import tempfile
 import unittest
 from unittest.mock import patch
+
+import ezdxf
 
 import dxf_import
 import dxf_import.importer as importer_module
@@ -465,17 +468,21 @@ class WalerTopologyRecoveryUniquenessTests(unittest.TestCase):
         )
 
 
-@unittest.skipUnless(
-    Y29_FIRST_FLOOR_DXF_PATH.is_file() and Y29_DXF_PATH.is_file(),
-    "Y29 DXF fixtures unavailable",
-)
 class Y29FirstFloorTopologyRecoveryRegressionTests(unittest.TestCase):
     TARGETS = {
         "W3": ("19C7DB",),
         "W4": ("16A3E5", "19C45E", "19C493", "19C619"),
         "W6": ("16A3E7", "16AA74", "19C33B", "19C33C"),
-        "W7": ("16AA71", "16AA72", "16AA73", "19C33A"),
     }
+    # The drawing revision of 2026-12-10 no longer contains the W7 LINEs
+    # 16AA71, 16AA72, 16AA73 and 19C33A.  Their exact WCS endpoints are kept
+    # here, in that order, so both gaps and the slope drift stay covered.
+    W7_LINES = (
+        ((1409951.999998327, 348780.0), (1409951.990218294, 348379.9804918792)),
+        ((1409951.990218294, 348379.9804918792), (1353451.990218294, 348379.9804918794)),
+        ((1353451.990218294, 348379.9804918794), (1353451.999998327, 348780.0)),
+        ((1409951.999998327, 348778.5), (1353451.999998091, 348779.9910477113)),
+    )
 
     @classmethod
     def setUpClass(cls):
@@ -494,6 +501,22 @@ class Y29FirstFloorTopologyRecoveryRegressionTests(unittest.TestCase):
             if layer in cls.test_importer.layer_names
         }
         cls.y29_test = cls.test_importer.convert(layer_roles=test_roles)
+
+        document = ezdxf.new("R2010")
+        for layer in ("WALER", "STRUT"):
+            document.layers.add(layer)
+        cls.w7_handles = tuple(
+            document.modelspace().add_line(
+                start, end, dxfattribs={"layer": "WALER"}
+            ).dxf.handle
+            for start, end in cls.W7_LINES
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "w7.dxf"
+            document.saveas(path)
+            cls.w7 = DXFImporter(path).read().convert(
+                layer_roles={"WALER": "waler", "STRUT": "strut"}
+            )
 
     @classmethod
     def source_segments(cls, handles):
@@ -526,10 +549,7 @@ class Y29FirstFloorTopologyRecoveryRegressionTests(unittest.TestCase):
         )
         first_identities = {tuple(waler.source_handles) for waler in self.first.walers}
         test_identities = {tuple(waler.source_handles) for waler in self.y29_test.walers}
-        self.assertTrue({self.TARGETS[key] for key in ("W3", "W4", "W6")}.issubset(first_identities))
-        self.assertNotIn(self.TARGETS["W7"], first_identities)
-        self.assertTrue(any(message.code == "WALER_LOOSE_TOPOLOGY_GATE_FAILED"
-                            and message.source_handles == self.TARGETS["W7"] for message in self.first.messages))
+        self.assertTrue(set(self.TARGETS.values()).issubset(first_identities))
         self.assertTrue(set(self.TARGETS.values()).isdisjoint(test_identities))
 
     def test_w3_gap_is_polyline_corner_and_recovers_in_production(self):
@@ -578,7 +598,6 @@ class Y29FirstFloorTopologyRecoveryRegressionTests(unittest.TestCase):
         expected = {
             "W4": (0.021249935962, 0.021249935962),
             "W6": (0.019508120720,),
-            "W7": (0.008952288717, 1.5),
         }
         for label, distances in expected.items():
             with self.subTest(label=label):
@@ -599,18 +618,6 @@ class Y29FirstFloorTopologyRecoveryRegressionTests(unittest.TestCase):
                 self.assertEqual(len(actual), len(distances))
                 for measured, target in zip(actual, sorted(distances)):
                     self.assertAlmostEqual(measured, target, places=9)
-                if label == "W7":
-                    self.assertFalse(any(item.source_handles == handles for item in self.first.walers))
-                    debug = next(item for item in self.first.entity_debug if item.handle == "16AA72")
-                    evidence = json.loads(debug.detail)
-                    pair = next(pair for pair in evidence["measurements"]
-                                if {pair["first"]["handles"][0], pair["second"]["handles"][0]} == {"16AA72", "19C33A"})
-                    self.assertFalse(pair["accepted"])
-                    self.assertEqual(pair["reason"], "spacing_variation")
-                    self.assertAlmostEqual(pair["spacing_variation_mm"], 1.4910475919173791)
-                    self.assertLess(pair["start_difference_mm"], 5)
-                    self.assertLess(pair["end_difference_mm"], 5)
-                    continue
                 waler = next(
                     item for item in self.first.walers
                     if item.source_handles == handles
@@ -628,6 +635,33 @@ class Y29FirstFloorTopologyRecoveryRegressionTests(unittest.TestCase):
                 self.assertIn("maximum matching=1", detail.message)
                 self.assertFalse(any(message.code == "WALER_TOPOLOGY_RECOVERED" and message.source_handles == handles
                                      for message in self.first.messages))
+
+    def test_w7_gaps_recover_but_spacing_variation_blocks_the_line_route(self):
+        recovery = recover_waler_source_topology(self.W7_LINES)
+        self.assertIs(recovery.status, WalerTopologyRecoveryStatus.RECOGNIZED)
+        actual = sorted(
+            closure.distance_mm
+            for closure in recovery.interpretations[0].virtual_closures
+        )
+        self.assertEqual(len(actual), 2)
+        for measured, target in zip(actual, (0.008952288717, 1.5)):
+            self.assertAlmostEqual(measured, target, places=9)
+
+        handles = tuple(sorted(self.w7_handles))
+        self.assertFalse(any(set(item.source_handles) & set(handles) for item in self.w7.walers))
+        self.assertTrue(any(message.code == "WALER_LOOSE_TOPOLOGY_GATE_FAILED"
+                            and tuple(sorted(message.source_handles)) == handles
+                            for message in self.w7.messages))
+        lower, upper = self.w7_handles[1], self.w7_handles[3]
+        debug = next(item for item in self.w7.entity_debug if item.handle == lower)
+        evidence = json.loads(debug.detail)
+        pair = next(pair for pair in evidence["measurements"]
+                    if {pair["first"]["handles"][0], pair["second"]["handles"][0]} == {lower, upper})
+        self.assertFalse(pair["accepted"])
+        self.assertEqual(pair["reason"], "spacing_variation")
+        self.assertAlmostEqual(pair["spacing_variation_mm"], 1.4910475919173791)
+        self.assertLess(pair["start_difference_mm"], 5)
+        self.assertLess(pair["end_difference_mm"], 5)
 
 
 if __name__ == "__main__":

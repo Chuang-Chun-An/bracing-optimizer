@@ -16,7 +16,6 @@ from dxf_import.candidate_points import (
     add_cad_candidate_points,
     apply_candidate_point_selection,
     associate_components_to_struts,
-    select_engineering_line,
     set_cad_engineering_line,
 )
 from dxf_import.controllers import SelectionController
@@ -57,7 +56,6 @@ from dxf_import.models import (
     apply_coordinate_system,
     coordinate_system_from_candidate,
     normalize_project_coordinate,
-    parse_coordinate_origin,
 )
 from dxf_import.preview import (
     CandidateTreeAdapter,
@@ -70,11 +68,10 @@ from dxf_import.preview import (
 from dxf_import.recognition import (
     _Candidate,
     _refine_corner_brace_axis_intersections,
-    rectangle_centerline,
+    outline_centerline,
 )
 from dxf_import.validation import (
     build_problem_records,
-    build_validation_overview,
     validate_candidate_point_pair,
 )
 from window_layout import fit_window_geometry_to_work_areas
@@ -185,7 +182,6 @@ class DXFInputRecognitionTests(unittest.TestCase):
     def tearDown(self):
         self.temp_dir.cleanup()
 
-    @unittest.skipUnless(Y29_DXF_PATH.is_file(), "Y29 DXF test asset unavailable")
     def test_y29_w14_candidate_line_can_be_adopted_as_formal_contact_face(self):
         importer = DXFImporter(Y29_DXF_PATH).read()
         roles = {
@@ -260,7 +256,6 @@ class DXFInputRecognitionTests(unittest.TestCase):
         )
         self.assertFalse(staged.can_import)
 
-    @unittest.skipUnless(Y29_DXF_PATH.is_file(), "Y29 DXF test asset unavailable")
     def test_y29_w14_cad_line_uses_same_formalization_contract(self):
         importer = DXFImporter(Y29_DXF_PATH).read()
         roles = {
@@ -1027,6 +1022,23 @@ class DXFInputRecognitionTests(unittest.TestCase):
         self.assertEqual({handle for message in result.messages if message.code == "WALER_LOOSE_UNPAIRED_SOURCE"
                           for handle in message.source_handles}, {first.dxf.handle, second.dxf.handle})
 
+    @staticmethod
+    def choose_line_endpoints(result, member_id, candidate_id):
+        """Adopt both endpoints of one displayed candidate line, as the review page does."""
+        member = next(
+            member
+            for member in (*result.walers, *result.struts, *result.beams)
+            if member.id == member_id
+        )
+        line = next(item for item in member.line_candidates if item.id == candidate_id)
+        updated, start_id, end_id = add_cad_candidate_points(
+            result, member_id, line.world_start, line.world_end
+        )
+        return apply_candidate_point_selection(
+            updated, member_id, start_id, end_id,
+            selection_source="manual_candidate_points",
+        )
+
     def test_manual_waler_candidate_replaces_result_and_solver_row(self):
         doc = self.new_doc()
         model = doc.modelspace()
@@ -1048,10 +1060,13 @@ class DXFInputRecognitionTests(unittest.TestCase):
         self.assertEqual(lower.selected_candidate_id, "line_1")
         source_before = result.source_geometry
 
-        corrected = select_engineering_line(result, lower.id, "line_2")
+        corrected = self.choose_line_endpoints(result, lower.id, "line_2")
         corrected_lower = next(member for member in corrected.walers if member.id == lower.id)
         self.assertEqual(corrected_lower.selection_source, "manual_candidate_points")
-        self.assertEqual(corrected_lower.selected_candidate_id, "line_2")
+        self.assertEqual(
+            {corrected_lower.world_start, corrected_lower.world_end},
+            {lower.line_candidates[1].world_start, lower.line_candidates[1].world_end},
+        )
         self.assertEqual(corrected_lower.start[1], -20.0)
         self.assertEqual(corrected.source_geometry, source_before)
         solver_row = next(
@@ -1082,7 +1097,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
         )
         self.assertGreaterEqual(len(local_result.struts[0].line_candidates), 3)
 
-        corrected = select_engineering_line(local_result, "S1", "line_2")
+        corrected = self.choose_line_endpoints(local_result, "S1", "line_2")
         member = corrected.struts[0]
         self.assertEqual(member.selection_source, "manual_candidate_points")
         self.assertTrue(member.from_waler and member.to_waler)
@@ -1471,7 +1486,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
             {"C1", "BM1"},
         )
         self.assertEqual(first_strut_row["FromBraceToWalerStartLen"], 250.0)
-        corrected = select_engineering_line(result, "BM1", "line_2")
+        corrected = self.choose_line_endpoints(result, "BM1", "line_2")
         corrected_strut_row = next(
             row
             for row in corrected.to_project_rows()["struts"]
@@ -2250,19 +2265,13 @@ class DXFInputRecognitionTests(unittest.TestCase):
         self.assertEqual(normalize_project_coordinate(-10.49), -10)
         self.assertEqual(normalize_project_coordinate(-10.5), -11)
 
-    def test_coordinate_origin_validation_messages(self):
-        with self.assertRaisesRegex(DXFImportError, "請輸入原點座標"):
-            parse_coordinate_origin("", "20")
-        with self.assertRaisesRegex(DXFImportError, "原點座標格式錯誤"):
-            parse_coordinate_origin("not-a-number", "20")
-        with self.assertRaisesRegex(DXFImportError, "原點座標格式錯誤"):
-            parse_coordinate_origin("NaN", "20")
-        self.assertEqual(parse_coordinate_origin("338238.287", "-725295.570"), (338238.287, -725295.57))
-
-    def test_rectangle_centerline_supports_rotation(self):
-        centerline = rectangle_centerline([(0, 0), (10, 10), (8, 12), (-2, 2)])
+    def test_outline_centerline_supports_rotation(self):
+        centerline = outline_centerline(
+            [(0, 0), (10, 10), (8, 12), (-2, 2)],
+            GeometryTolerances(endpoint_tolerance_mm=1e-6, minimum_component_length_mm=0.0),
+        )
         self.assertIsNotNone(centerline)
-        start, end = centerline
+        start, end = centerline[:2]
         self.assertAlmostEqual(start[0], -1)
         self.assertAlmostEqual(start[1], 1)
         self.assertAlmostEqual(end[0], 9)
