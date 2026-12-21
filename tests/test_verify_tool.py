@@ -243,7 +243,7 @@ class KnownListTests(unittest.TestCase):
             "test_dxf_input.DXFInputRecognitionTests.test_corner_brace_pair_uses_original_axis_member_intersections",
             known.failing,
         )
-        self.assertEqual(sum(known.skips.values()), 43 + 11)  # §2 and §3 totals
+        self.assertEqual(sum(known.skips.values()), 1)  # §3 total; §2 is fully resolved
 
     def test_resolved_bullets_are_ignored(self) -> None:
         known = parse_known_list(_known_list_text({"test_a.B.test_c": VERDICT_FAILING}))
