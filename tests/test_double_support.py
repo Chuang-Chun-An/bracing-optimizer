@@ -54,6 +54,12 @@ from dxf_import.validation import build_problem_records, build_review_items
 from tests.sample_dxf_assets import Y29_DXF_PATH
 
 
+def reusable_result(importer, result, **workflow_options):
+    """A cached result with corner braces is reused only with the workflow's own token."""
+    guard = DXFReviewWorkflow(
+        importer, Y29_DXF_PATH, **workflow_options
+    )._corner_brace_cache_guard(result)
+    return replace(result, _corner_brace_review_guard=guard)
 
 
 def support_plan(
@@ -1564,7 +1570,9 @@ class DoubleSupportDXFTests(unittest.TestCase):
             for layer in importer.layer_names
         }
         original = importer.convert(layer_roles=layer_roles)
-        workflow = DXFReviewWorkflow(importer, Y29_DXF_PATH, initial_world_result=original)
+        workflow = DXFReviewWorkflow(
+            importer, Y29_DXF_PATH, initial_world_result=reusable_result(importer, original)
+        )
         baseline = workflow.completion_status()
         plan = workflow.plan_column_association_repair("C25")
         self.assertEqual(plan.status, "unresolved")
@@ -1610,7 +1618,9 @@ class DoubleSupportDXFTests(unittest.TestCase):
             for layer in importer.layer_names
         }
         original = importer.convert(layer_roles=layer_roles)
-        workflow = DXFReviewWorkflow(importer, Y29_DXF_PATH, initial_world_result=original)
+        workflow = DXFReviewWorkflow(
+            importer, Y29_DXF_PATH, initial_world_result=reusable_result(importer, original)
+        )
         workflow.commit_column_association_repair(
             workflow.plan_column_association_repair("C25"), ("S35",)
         )
@@ -1620,7 +1630,10 @@ class DoubleSupportDXFTests(unittest.TestCase):
 
         resumed = DXFReviewWorkflow(
             importer, Y29_DXF_PATH,
-            initial_state=state, resume_review=True, initial_world_result=original,
+            initial_state=state, resume_review=True,
+            initial_world_result=reusable_result(
+                importer, original, initial_state=state, resume_review=True,
+            ),
         )
         self.assertEqual(resumed.plan_column_association_repair("C25").status, "repaired")
         self.assertEqual(
@@ -1638,7 +1651,10 @@ class DoubleSupportDXFTests(unittest.TestCase):
         reversed_result = replace(original, struts=reversed_struts)
         reversed_workflow = DXFReviewWorkflow(
             importer, Y29_DXF_PATH,
-            initial_state=state, resume_review=True, initial_world_result=reversed_result,
+            initial_state=state, resume_review=True,
+            initial_world_result=reusable_result(
+                importer, reversed_result, initial_state=state, resume_review=True,
+            ),
         )
         old_station = next(
             item.station for item in resumed.world_result.component_associations
@@ -1666,7 +1682,9 @@ class DoubleSupportDXFTests(unittest.TestCase):
         invalid = DXFReviewWorkflow(
             importer, Y29_DXF_PATH,
             initial_state=state, resume_review=True,
-            initial_world_result=replace(original, struts=displaced_struts),
+            initial_world_result=reusable_result(
+                importer, replace(original, struts=displaced_struts), initial_state=state, resume_review=True,
+            ),
         )
         self.assertEqual(invalid.plan_column_association_repair("C25").status, "requires_review")
         self.assertFalse(any(
@@ -1683,7 +1701,9 @@ class DoubleSupportDXFTests(unittest.TestCase):
             for layer in importer.layer_names
         }
         original = importer.convert(layer_roles=layer_roles)
-        workflow = DXFReviewWorkflow(importer, Y29_DXF_PATH, initial_world_result=original)
+        workflow = DXFReviewWorkflow(
+            importer, Y29_DXF_PATH, initial_world_result=reusable_result(importer, original)
+        )
         workflow.commit_column_association_repair(
             workflow.plan_column_association_repair("C25"), ("S35",)
         )
@@ -1713,7 +1733,9 @@ class DoubleSupportDXFTests(unittest.TestCase):
             for layer in importer.layer_names
         }
         original = importer.convert(layer_roles=layer_roles)
-        workflow = DXFReviewWorkflow(importer, Y29_DXF_PATH, initial_world_result=original)
+        workflow = DXFReviewWorkflow(
+            importer, Y29_DXF_PATH, initial_world_result=reusable_result(importer, original)
+        )
         workflow.commit_column_association_repair(
             workflow.plan_column_association_repair("C25"), ("S35",)
         )
