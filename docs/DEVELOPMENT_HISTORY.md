@@ -7,6 +7,16 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-22-defer-beam-relation-preview-until-beam-page" -->
+### 2026-12-22｜`defer-beam-relation-preview-until-beam-page`
+
+- Archive：[openspec/changes/archive/2026-12-22-defer-beam-relation-preview-until-beam-page](../openspec/changes/archive/2026-12-22-defer-beam-relation-preview-until-beam-page)
+- 完成內容：設計分區與型式視窗改成切到托梁頁才重算托梁關聯，在分區頁移動構件或開啟視窗不再重算整張圖的連接（Y29 每次約 2.4～5 秒降到 0.02 秒以內），關聯結果不變。
+- Capabilities：`auxiliary-design-members`
+- 驗證：6/6 tasks complete；full --clean 通過（HEAD 499b4d36，passed 4751、skipped 1、新失敗 0）；Y29 新舊比較關聯文字與草稿相同
+- Specs：已同步 auxiliary-design-members（托梁必須獨立設定並顯示跨區關聯）；86 份主規格驗證通過
+<!-- codex-archive-log:entry-end key="2026-12-22-defer-beam-relation-preview-until-beam-page" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-21-clean-unused-code-and-skipped-tests" -->
 ### 2026-12-21｜`clean-unused-code-and-skipped-tests`
 

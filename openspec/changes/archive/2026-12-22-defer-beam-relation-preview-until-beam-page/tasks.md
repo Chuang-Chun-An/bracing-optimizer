@@ -14,5 +14,5 @@
 
 - [x] 2.1 用 Y29 專案圖的實際審查流程，比較修改前後的托梁關聯文字，並量測移動一次的時間。驗證：關聯文字完全相同；分區頁移動不再包含連接重算。
 - [x] 2.2 執行設計分區視窗、DXF 審查與主視窗設定相關的 focused 測試，以及 boundary 測試。驗證：結束碼皆為 0。
-- [ ] 2.3 提交後執行全套 `--clean` 驗證。驗證：結束碼為 0，沒有新失敗。
-- [ ] 2.4 對照 proposal、design、spec、tasks 完成 OpenSpec 驗證，寫入 `verification.md`。驗證：`openspec validate --strict` 通過，沒有超出範圍的修改。
+- [x] 2.3 提交後執行全套 `--clean` 驗證。驗證：結束碼為 0，沒有新失敗。
+- [x] 2.4 對照 proposal、design、spec、tasks 完成 OpenSpec 驗證，寫入 `verification.md`。驗證：`openspec validate --strict` 通過，沒有超出範圍的修改。
