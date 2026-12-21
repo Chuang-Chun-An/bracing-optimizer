@@ -94,7 +94,6 @@ PRESERVE_MESSAGE_CODES = frozenset(
         "COLUMN_ASSOCIATION_REQUIRES_REVIEW",
         "COLUMN_NOT_ASSOCIATED",
         "COMPONENT_TOO_SHORT",
-        "CORNER_BRACE_CONNECTION_POINT_FAILED",
         "CORNER_BRACE_DERIVED_FIELD_CONFLICT",
         "CORNER_BRACE_INTERSECTION_AMBIGUOUS",
         "CORNER_BRACE_INTERSECTION_FAILED",
@@ -138,7 +137,6 @@ FORMATTER_DESCRIPTION_CODES = frozenset(
         "CORNER_BRACE_ADMISSION_STOPPED",
         "CORNER_BRACE_BLOCK_EXTRA_LINES_SKIPPED",
         "CORNER_BRACE_CONNECTION_INVALID",
-        "CORNER_BRACE_RAIL_CANDIDATE_UNRESOLVED",
         "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
         "HATCH_WALER_AMBIGUOUS_BOUNDARY",
         "HATCH_WALER_BOUNDARY_INVALID",
@@ -356,10 +354,8 @@ _PROBLEM_DISPLAY_TYPE_BY_CODE = {
             "CORNER_BRACE_BODY_UNRESOLVED",
             "CORNER_BRACE_ADMISSION_STOPPED",
             "CORNER_BRACE_BLOCK_EXTRA_LINES_SKIPPED",
-            "CORNER_BRACE_RAIL_CANDIDATE_UNRESOLVED",
             "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
             "CORNER_BRACE_CONNECTION_INVALID",
-            "CORNER_BRACE_CONNECTION_POINT_FAILED",
             "CORNER_BRACE_DERIVED_FIELD_CONFLICT",
             "CORNER_BRACE_INTERSECTION_AMBIGUOUS",
             "CORNER_BRACE_INTERSECTION_FAILED",
@@ -431,7 +427,6 @@ _RECOGNITION_CODES = {
     "BEAM_CENTERLINE_FAILED",
     "BEAM_RECOGNITION_FAILED",
     "CORNER_BRACE_CENTERLINE_FAILED",
-    "CORNER_BRACE_RAIL_CANDIDATE_UNRESOLVED",
     "CORNER_BRACE_RECOGNITION_FAILED",
     "AMBIGUOUS_CENTERLINE",
     "AMBIGUOUS_INNER_LINE",
@@ -478,7 +473,6 @@ _RELATIONSHIP_CODES = {
     "BRACE_STATION_INVALID",
     "COLUMN_NOT_ASSOCIATED",
     "CORNER_BRACE_CONNECTION_INVALID",
-    "CORNER_BRACE_CONNECTION_POINT_FAILED",
     "CORNER_BRACE_DERIVED_FIELD_CONFLICT",
     "CORNER_BRACE_INTERSECTION_AMBIGUOUS",
     "CORNER_BRACE_INTERSECTION_FAILED",
@@ -770,21 +764,6 @@ def _format_corner_block_extra_lines(message: object) -> str:
     )
 
 
-def _format_corner_rail_unresolved(message: object) -> str:
-    original = str(getattr(message, "message", ""))
-    widths_match = re.search(r"evaluated_widths_mm=\[([^\]]+)\]", original)
-    widths = widths_match.group(1).strip() if widths_match else ""
-    measurement = (
-        f"已檢查寬度：{widths} mm。"
-        if widths and widths.casefold() != "none"
-        else ""
-    )
-    return _with_location(
-        "角撐本體已辨識，但圍令與支撐關係無法唯一確認。" + measurement,
-        message,
-    )
-
-
 def _format_corner_relationship_unresolved(message: object) -> str:
     original = str(getattr(message, "message", ""))
     assessed = re.search(r"assessment_count=(\d+)", original)
@@ -1005,7 +984,6 @@ _PROBLEM_DESCRIPTION_FORMATTERS = {
     ),
     "CORNER_BRACE_BLOCK_EXTRA_LINES_SKIPPED": _format_corner_block_extra_lines,
     "CORNER_BRACE_CONNECTION_INVALID": _format_corner_connection_fallback,
-    "CORNER_BRACE_RAIL_CANDIDATE_UNRESOLVED": _format_corner_rail_unresolved,
     "CORNER_BRACE_RELATIONSHIP_UNRESOLVED": _format_corner_relationship_unresolved,
     "HATCH_WALER_AMBIGUOUS_BOUNDARY": _static_formatter(
         "填充圍令有多個可能外框，無法唯一確認圍令邊界。"
