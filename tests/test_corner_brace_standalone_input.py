@@ -59,9 +59,7 @@ class StandaloneInputTests(unittest.TestCase):
             group = self.group(workflow.importer, root, roles, routes)
             self.assertTrue(group.scope_evidence.geometry_proved)
             self.assertFalse(group.scope_evidence.proved)
-            with patch('dxf_import.recognition._corner_brace_candidates_from_group',
-                       side_effect=AssertionError('old recognizer forbidden')):
-                routes._stage_source_candidates(group, T)
+            routes._stage_source_candidates(group, T)
             self.assertEqual(1, len(routes.canonical[0].deferred.geometry.bodies))
         self.assertEqual((record,), context.records)
         self.assertEqual('requires_review', record.status)
@@ -87,12 +85,9 @@ class StandaloneInputTests(unittest.TestCase):
         workflow, _, roles = fixtures.importer_fixture()
         importer = workflow.importer
         with importer._corner_brace_standalone_operation(roles) as routes, \
-             patch.object(routes, 'candidates', routes._stage_source_candidates), \
-             patch('dxf_import.recognition._corner_brace_candidates_from_group',
-                   side_effect=AssertionError('old recognizer forbidden')) as legacy:
+             patch.object(routes, 'candidates', routes._stage_source_candidates):
             result = importer.convert(layer_roles=roles, _corner_brace_scope_context=routes.contexts,
                                        _corner_brace_trace_sink=routes.owner, _corner_brace_routes=routes)
-            self.assertEqual(0, legacy.call_count)
             self.assertEqual(1, len(routes.canonical))
             self.assertTrue(result.corner_brace_body_evidence)
         self.assertIsNone(workflow.world_result)

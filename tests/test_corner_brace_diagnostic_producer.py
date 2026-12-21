@@ -10,10 +10,11 @@ from dxf_import.corner_brace_diagnostics import (
 )
 from dxf_import.models import GeometryTolerances
 from dxf_import.recognition import (
-    _Candidate, _GeometryGroup, _Primitive, _corner_brace_candidates_from_group,
+    _Candidate, _GeometryGroup, _Primitive,
     _deduplicate_candidates, _refine_corner_brace_axis_intersections,
 )
 from tests.corner_brace_operation_provenance import traced_world
+from tests.test_dxf_corner_brace_occluded_recognition import _canonical_candidates
 
 T = GeometryTolerances()
 
@@ -24,7 +25,7 @@ def unresolved():
     group = _GeometryGroup('corner_brace:SYN', 'corner_brace', 'S-BEAM',
         [_Primitive(list(line), False, 'LINE', 'SYN') for line in lines],
         {'SYN'}, {'LINE'}, [], 'SYN', 'INSERT')
-    candidates, messages = _corner_brace_candidates_from_group(group, T)
+    candidates, messages = _canonical_candidates(group, T)
     assert len(candidates) > 1 and all(_unresolved_body(c) for c in candidates)
     assert [m.code for m in messages] == ['CORNER_BRACE_BODY_UNRESOLVED']
     return tuple(candidates), tuple(messages)
@@ -45,7 +46,7 @@ def formal_components():
         group = _GeometryGroup('corner_brace:' + handle, 'corner_brace', 'S-BEAM',
             [_Primitive([(0., y), (1500., y)], False, 'LINE', handle) for y in (0., 300.)],
             {handle}, {'LINE'}, [], handle, 'INSERT')
-        candidates, messages = _corner_brace_candidates_from_group(group, T)
+        candidates, messages = _canonical_candidates(group, T)
         assert not messages and len(candidates) == 1
         corners.extend(candidates)
     def axis(x, handle):
@@ -60,39 +61,6 @@ def formal_components():
 
 
 class LegacyWarningProducerTests(unittest.TestCase):
-    def test_proved_unresolved_consolidation_keeps_legacy_pool_mutation_but_emits_no_formal_warning(self):
-        values, body_messages = unresolved()
-        before_bodies = tuple(c.corner_brace_body_evidence for c in values)
-        events = []
-        kept, messages = _deduplicate_candidates(deepcopy(values), 'corner_brace', T, _corner_events=events)
-        self.assertLess(len(kept), len(values))  # Legacy consolidation remains.
-        self.assertEqual([], messages)
-        self.assertTrue(events)
-        self.assertTrue(all(not e.user_warning for e in events))
-        self.assertTrue(all(e.kind == 'unresolved_candidate_consolidation' for e in events))
-        self.assertEqual(max(c.source_width for c in values), max(c.source_width for c in kept))
-        self.assertTrue(all('DUPLICATED_COMPONENT' in c.warnings for c in kept))
-        self.assertEqual(before_bodies, tuple(c.corner_brace_body_evidence for c in values))
-        self.assertEqual('CORNER_BRACE_BODY_UNRESOLVED', body_messages[0].code)
-        self.assertEqual(('SYN',), body_messages[0].source_handles)
-
-    def test_missing_or_contradictory_structured_proof_retains_original_warning(self):
-        values, _ = unresolved()
-        a, b = values[:2]
-        cases = (replace(b, corner_brace_end_plate_ownership=None),
-                 replace(b, corner_brace_group_key='corner_brace:OTHER'),
-                 replace(b, corner_brace_body_resolution='unique'),
-                 replace(b, handles={'OTHER'}),
-                 replace(b, corner_brace_body_evidence=replace(b.corner_brace_body_evidence,
-                     fragments=(replace(b.corner_brace_body_evidence.fragments[0], id='missing'),))))
-        for other in cases:
-            with self.subTest(other=other.corner_brace_group_key):
-                events = []
-                _, messages = _deduplicate_candidates(deepcopy((a, other)), 'corner_brace', T, _corner_events=events)
-                self.assertEqual(['DUPLICATED_COMPONENT'], [m.code for m in messages])
-                self.assertTrue(events[0].user_warning)
-                self.assertEqual('not_proved_to_be_unresolved_candidate_consolidation', events[0].reason)
-
     def test_unique_adoptable_components_and_other_roles_keep_existing_duplicate_semantics(self):
         a, b = formal_components()
         for role in ('corner_brace', 'strut', 'waler', 'brace', 'column', 'beam'):
@@ -234,13 +202,8 @@ class CanonicalCandidateIsolationTests(unittest.TestCase):
                 observed.append(observer_event)
             return kept, messages
 
-        guards = ('dxf_import.recognition._corner_brace_candidates_from_group',
-            'dxf_import.corner_brace_recognition.build_corner_brace_body_hypotheses',
-            'dxf_import.corner_brace_recognition._terminal_plates')
         from contextlib import ExitStack
         with ExitStack() as stack:
-            spies = [stack.enter_context(patch(name,
-                side_effect=AssertionError('retired corner-brace recognizer called'))) for name in guards]
             stack.enter_context(patch.object(_CornerBraceRecognitionOperation,
                 'deduplicate', new=with_observer_event))
             mapping = {'S-BEAM': 'corner_brace', 'W': 'waler', 'S': 'strut'}
@@ -259,7 +222,6 @@ class CanonicalCandidateIsolationTests(unittest.TestCase):
         for field in ('corner_braces', 'corner_brace_body_evidence', 'corner_brace_relationship_assessments',
                       'source_geometry', 'messages'):
             self.assertEqual(getattr(first, field), getattr(second, field))
-        self.assertEqual([0, 0, 0], [spy.call_count for spy in spies])
         self.assertNotIn('_CornerBraceConsolidationEvent', json.dumps(first.to_debug_dict()))
         self.assertNotIn('_corner_events', first.to_debug_dict())
 

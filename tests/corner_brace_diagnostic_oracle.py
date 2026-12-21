@@ -123,13 +123,12 @@ def run_canonical_diagnostic_oracle():
                if layer in importer.layer_names}
     workflow = DXFReviewWorkflow(importer, path, support_design_enabled=True, support_design_version=2)
     root_rows, events, canonical_candidates, body_names, registered_bodies = [], [], set(), {}, []
-    original_root = recognition._corner_brace_candidates_from_group
     original_dedup = recognition._deduplicate_candidates
     original_refine = recognition._refine_corner_brace_axis_intersections
 
     def root(group, tolerances, **kwargs):
         if group.layer != 'S-BEAM':
-            return original_root(group, tolerances, **kwargs)
+            raise AssertionError(('Oracle covers only the S-BEAM corner roots', group.key, group.layer))
         expected = expected_roots[group.key]
         source_rows = recognition._corner_brace_source_rows(group)
         raw = tuple(row[0] for row in source_rows)
@@ -173,10 +172,9 @@ def run_canonical_diagnostic_oracle():
         actual_proof = ownership_projection(computation.assessment, provenance[group.key], computation=computation)
         expected_proof = ownership_expected_projection(expected_ownership[group.key], provenance[group.key])
         assert actual_proof == expected_proof, ('Ownership proof changed', group.key)
-        with patch.object(recognition, '_corner_brace_source_rows', return_value=tuple((s,) for s in computation.sources)), \
-             patch.object(recognition, 'build_corner_brace_body_hypotheses', return_value=computation.bodies), \
-             patch.object(recognition, 'classify_corner_brace_end_plates', return_value=computation.assessment):
-            candidates, messages = original_root(group, tolerances, **kwargs)
+        # Formal candidate adapter over this root's canonical sources and Ownership.
+        candidates, messages = recognition._corner_brace_candidates_from_evidence(
+            group, list(computation.sources), computation.assessment, **kwargs)
         for candidate in candidates:
             canonical_candidates.add(id(candidate))
             body = candidate.corner_brace_body_evidence
@@ -221,11 +219,6 @@ def run_canonical_diagnostic_oracle():
 
     with ExitStack() as stack:
         stack.enter_context(_oracle_candidate_dispatch(root, deduplicate=dedup))
-        # The retired oracle is defined only in recognition; Importer no longer
-        # re-exports it after the formal F 6.1 dispatch retirement.
-        stack.enter_context(patch.object(
-            recognition, '_corner_brace_candidates_from_group', root,
-        ))
         # Only the Importer's consumer is substituted. The product observer's
         # recognition._deduplicate_candidates remains the real generic producer,
         # so copied candidates never recurse through the fixture dispatch.

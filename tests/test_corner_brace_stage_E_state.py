@@ -19,7 +19,6 @@ class RealElevationCorpusTests(unittest.TestCase):
         from tests.corner_brace_elevation_fixtures import real_Y1A_transition
         evidence = real_Y1A_transition()
         self.assertEqual(52, evidence['subjects'])
-        self.assertEqual((0, 0, 0), evidence['retired_calls'])
         self.assertTrue(evidence['expired_operation_rejected'])
 
     def test_Y1A_exclusion_and_restore_need_new_operation_and_never_revive_excluded_owner(self):

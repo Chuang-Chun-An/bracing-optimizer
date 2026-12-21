@@ -91,13 +91,6 @@ class CompleteTracePositiveTests(unittest.TestCase):
     def test_single_raw_fragment_per_selected_rail(self):
         self.check("continuous")
 
-    def test_legacy_raw_body_uses_the_unchanged_raw_source_table(self):
-        old, new = self.check("continuous")
-        self.assertTrue(old.raw_sources)
-        self.assertFalse(new.raw_sources)
-        self.assertEqual({r.id for r in old.bundle.raw}, {s.id for s in old.raw_sources})
-        self.assertEqual({s.id for s in old.raw_sources}, {f.id for f in old.body.fragments})
-
     def test_duplicate_trace_is_retained_without_an_extra_geometry_vote(self):
         old, new = self.check("duplicate")
         self.assertEqual(2, len(old.bundle.raw))
@@ -147,11 +140,6 @@ class CompleteTraceNegativeTests(unittest.TestCase):
 
     def test_missing_selected_ID_mapping(self):
         self.reject(view=replace(self.view, computation=replace(self.view.computation, sources=())))
-
-    def test_legacy_raw_namespace_requires_the_actual_source_table(self):
-        view = self.kwargs["_saved_views"][0]
-        self.reject(kwargs={"_saved_views": (replace(view, raw_sources=()),)})
-        self.reject(kwargs={"_saved_views": (replace(view, raw_sources=view.raw_sources[:-1]),)})
 
     def test_another_root_or_another_operation(self):
         self.reject(view=replace(self.view, bundle=replace(self.view.bundle, root_key="corner_brace:OTHER")))

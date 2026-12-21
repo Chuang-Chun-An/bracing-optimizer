@@ -48,7 +48,6 @@ def _physical(value):
 
 _OWNERS = {
     "_deduplicate_candidates": ("candidate", "duplicate"),
-    "_corner_brace_candidates_from_group": ("group",),
     "_corner_brace_candidates_from_evidence": ("group",),
     "_corner_brace_admission_stop_message": ("admission", "body"),
     "_corner_brace_block_lines_skipped_message": ("group",),

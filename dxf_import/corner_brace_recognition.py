@@ -455,121 +455,6 @@ def build_corner_brace_rail_tracks(
     return tuple(sorted(tracks.values(), key=lambda item: item.id))
 
 
-def _terminal_plates(
-    first: CornerBraceRailTrackEvidence,
-    second: CornerBraceRailTrackEvidence,
-    sources: Sequence[CornerBraceSourceSegment],
-    tolerances: GeometryTolerances,
-) -> tuple[tuple[Point, Point], ...]:
-    selected = {
-        fragment.id for track in (first, second) for fragment in track.fragments
-    }
-    matches: list[tuple[Point, Point]] = []
-    for source in sources:
-        if source.id in selected:
-            continue
-        if _angle_difference_deg(source.line, first.supporting_line) <= 45.0:
-            continue
-        endpoints = (first.supporting_line[0], first.supporting_line[1])
-        other_endpoints = (second.supporting_line[0], second.supporting_line[1])
-        if any(
-            max(
-                min(_distance(source.line[0], a), _distance(source.line[1], a)),
-                min(_distance(source.line[0], b), _distance(source.line[1], b)),
-            )
-            <= tolerances.endpoint_tolerance_mm
-            for a, b in zip(endpoints, other_endpoints)
-        ):
-            matches.append(_ordered_line(*source.line))
-    return tuple(sorted(set(matches)))
-
-
-def build_corner_brace_body_hypotheses(
-    group_key: str,
-    source_handles: Sequence[str],
-    sources: Sequence[CornerBraceSourceSegment],
-    tolerances: GeometryTolerances,
-) -> tuple[CornerBraceBodyGeometryEvidence, ...]:
-    """Build geometry-only two-track body hypotheses without relationship facts."""
-
-    tracks = build_corner_brace_rail_tracks(sources, tolerances)
-    bodies: dict[str, CornerBraceBodyGeometryEvidence] = {}
-    for first_index, first in enumerate(tracks):
-        for second in tracks[first_index + 1 :]:
-            if {item.id for item in first.fragments} & {item.id for item in second.fragments}:
-                continue
-            if (
-                _angle_difference_deg(first.supporting_line, second.supporting_line)
-                > tolerances.parallel_angle_tolerance_deg + 1e-9
-            ):
-                continue
-            first_offset = sum(first.normal_offsets_mm) / len(first.normal_offsets_mm)
-            second_offset = sum(second.normal_offsets_mm) / len(second.normal_offsets_mm)
-            separation = abs(second_offset - first_offset)
-            if not (
-                tolerances.minimum_corner_brace_rail_separation_mm < separation
-                <= tolerances.maximum_corner_brace_rail_separation_mm
-            ):
-                continue
-            direction = first.canonical_direction
-            normal = first.canonical_normal
-            intervals = (*first.merged_intervals, *second.merged_intervals)
-            start = min(value[0] for value in intervals)
-            end = max(value[1] for value in intervals)
-            mid_offset = (first_offset + second_offset) / 2.0
-            midline = _ordered_line(
-                (
-                    direction[0] * start + normal[0] * mid_offset,
-                    direction[1] * start + normal[1] * mid_offset,
-                ),
-                (
-                    direction[0] * end + normal[0] * mid_offset,
-                    direction[1] * end + normal[1] * mid_offset,
-                ),
-            )
-            ordered_tracks = tuple(
-                sorted((first, second), key=lambda item: sum(item.normal_offsets_mm) / len(item.normal_offsets_mm))
-            )
-            signature = _stable_hash(
-                {
-                    "group": group_key,
-                    "tracks": [item.id for item in ordered_tracks],
-                    "separation": _q(separation),
-                }
-            )
-            fragments = tuple(
-                sorted(
-                    (
-                        fragment
-                        for track in ordered_tracks
-                        for fragment in track.fragments
-                    ),
-                    key=lambda item: item.id,
-                )
-            )
-            bodies[signature] = CornerBraceBodyGeometryEvidence(
-                signature=signature,
-                group_key=group_key,
-                source_handles=tuple(sorted(set(source_handles))),
-                fragments=fragments,
-                rail_tracks=(ordered_tracks[0], ordered_tracks[1]),
-                selected_track_ids=(ordered_tracks[0].id, ordered_tracks[1].id),
-                supporting_line_ids=(ordered_tracks[0].id, ordered_tracks[1].id),
-                canonical_direction=direction,
-                canonical_normal=normal,
-                midline=midline,
-                rail_separation_mm=separation,
-                merged_source_intervals=(
-                    ordered_tracks[0].merged_intervals,
-                    ordered_tracks[1].merged_intervals,
-                ),
-                terminal_plate_evidence=_terminal_plates(
-                    ordered_tracks[0], ordered_tracks[1], sources, tolerances
-                ),
-            )
-    return tuple(sorted(bodies.values(), key=lambda item: item.signature))
-
-
 def select_corner_brace_body_outcome(
     bodies: Sequence[CornerBraceBodyGeometryEvidence],
 ) -> tuple[tuple[CornerBraceBodyGeometryEvidence, ...], bool]:
@@ -1660,7 +1545,6 @@ def _canonical_finite_ownership_projected(geometry, supports, tolerances, *, bun
 __all__ = [
     "CornerBraceSourceSegment",
     "assess_corner_brace_relationship",
-    "build_corner_brace_body_hypotheses",
     "build_corner_brace_rail_tracks",
     "canonical_direction",
     "canonical_normal",

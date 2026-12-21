@@ -379,9 +379,7 @@ class WorkflowScopeTests(unittest.TestCase):
         before = dict(other.__dict__)
         with patch.object(other,"_corner_brace_scope_context",side_effect=RuntimeError("metadata")), \
                 patch.object(_CornerBraceRecognitionOperation, 'candidates',
-                             _CornerBraceRecognitionOperation._stage_source_candidates), \
-                patch('dxf_import.recognition._corner_brace_candidates_from_group',
-                      side_effect=AssertionError('metadata failure cannot retry old recognizer')):
+                             _CornerBraceRecognitionOperation._stage_source_candidates):
             staged, _ = other._recognize_staged((), layer_roles=roles)
         self.assertEqual(before, other.__dict__)
         self.assertIsNone(other.world_result)
@@ -567,9 +565,7 @@ class ScopeEligibilityTests(unittest.TestCase):
                         source_fingerprint=workflow.importer.source_fingerprint) as owner, \
                     _CornerBraceRecognitionOperation(owner,context) as operation, \
                     patch.object(core,"_build_canonical_geometry",
-                                 wraps=core._build_canonical_geometry) as build, \
-                    patch.object(recognition,"_corner_brace_candidates_from_group",
-                                 side_effect=AssertionError("retired recognizer forbidden")) as retired:
+                                 wraps=core._build_canonical_geometry) as build:
                 result=workflow.importer.convert(
                     layer_roles=roles,
                     _corner_brace_scope_context=context,
@@ -580,7 +576,6 @@ class ScopeEligibilityTests(unittest.TestCase):
                 self.assertEqual("canonical",route.route)
                 self.assertEqual(1,route.canonical_calls)
                 self.assertGreaterEqual(build.call_count,1)
-                retired.assert_not_called()
                 self.assertEqual(expected_messages,tuple(
                     message.code for message in result.messages
                     if message.code=="CORNER_BRACE_SOURCE_AUTHORITY_UNRESOLVED"

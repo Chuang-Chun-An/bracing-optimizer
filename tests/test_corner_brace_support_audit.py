@@ -289,9 +289,7 @@ class SupportEvidenceConsumerIntegrationTests(unittest.TestCase):
         with _CornerBraceReplayOperation(source_fingerprint='F') as owner:
             operation = _CornerBraceRecognitionOperation(owner, contexts)
             with self.assertRaisesRegex(_CornerBraceCanonicalFailure, 'certificate audit'), \
-                    patch.object(audit, '_audit_tolerant_support', return_value=False), \
-                    patch('dxf_import.recognition._corner_brace_candidates_from_group',
-                          side_effect=AssertionError('legacy retry forbidden')):
+                    patch.object(audit, '_audit_tolerant_support', return_value=False):
                 with operation:
                     operation.candidates(group, GeometryTolerances())
             self.assertFalse(operation._support_evidence)

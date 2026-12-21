@@ -93,12 +93,9 @@ class CornerBraceElevationRestoreTests(unittest.TestCase):
             routes.append(route); return record(operation, route)
         with patch.object(_CornerBraceReplayOperation, '__enter__', entered), \
              patch.object(_CornerBraceRecognitionOperation, 'record', recorded), \
-             patch.object(core, '_build_canonical_geometry', wraps=core._build_canonical_geometry) as build, \
-             patch.object(recognition, '_corner_brace_candidates_from_group',
-                          side_effect=AssertionError('retired recognizer forbidden')) as retired:
+             patch.object(core, '_build_canonical_geometry', wraps=core._build_canonical_geometry) as build:
             self.exclude(session); self.restore(session)
         self.assertEqual(1, build.call_count)
-        retired.assert_not_called()
         self.assertEqual(2, len(tokens)); self.assertIsNot(tokens[0], tokens[1])
         self.assertTrue(routes)
         excluded, *restored = routes
@@ -201,11 +198,8 @@ class CornerBraceElevationRestoreTests(unittest.TestCase):
                 observed.append(result.source_elevation_bindings)
                 return result
 
-            with patch.object(elevation, '_produce_corner_brace_elevation_bindings', produce), \
-                 patch.object(recognition, '_corner_brace_candidates_from_group',
-                              side_effect=AssertionError('retired recognizer forbidden')) as retired:
+            with patch.object(elevation, '_produce_corner_brace_elevation_bindings', produce):
                 self.restore(session)
-            retired.assert_not_called()
             self.assertTrue(observed)
             self.assertTrue(all(bindings == () for bindings in observed))
             self.assertEqual((), session.world_result.source_elevation_bindings)

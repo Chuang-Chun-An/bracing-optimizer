@@ -248,7 +248,7 @@ Recognition core 不依賴 Dialog、Preview 或 Review Workflow。
 採用仍受 authority／admission gates 限制）；無法證明者以具名原因 unresolved
 （`CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED`）；authority 證據不完整時保留 Body 並加
 `CORNER_BRACE_SOURCE_AUTHORITY_UNRESOLVED` 阻擋。舊 recognizer、protected rescue 與 legacy
-refinement 不在正式 call graph，只作測試 oracle；排除來源由 Importer exclusion owner 記錄，
+refinement 已自程式移除，歷史對照只留在封存驗收證據；排除來源由 Importer exclusion owner 記錄，
 不經辨識。無 Workflow routes 的 direct `convert()` 由 Importer-owned standalone operation 執行同一核心。
 `corner_brace_visible_support.py`／`corner_brace_recognition.py`、recognition adapter
 與 private `corner_brace_tolerant_support.py` adapter 由同 scope 的 exact finite support

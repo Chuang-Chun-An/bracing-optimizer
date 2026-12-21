@@ -285,7 +285,6 @@ class TemplateProtectionLifecycleTests(unittest.TestCase):
                            tuple((x.waler_id,x.strut_id) for x in world.corner_brace_connections
                                  if x.corner_brace_id==c.id)) for c in world.corner_braces)
         with patch.object(Operation,'candidates',Operation._stage_source_candidates), \
-                patch.object(rec,'_corner_brace_candidates_from_group',side_effect=AssertionError('old recognizer')), \
                 patch.object(Operation,'finalize_result_body_dispositions',observe):
             session,roles=workflow_with_two_instances()
             session.recognize(roles)

@@ -92,13 +92,6 @@ class RootProvenanceReuseTests(unittest.TestCase):
                 self.assertFalse(rec._corner_brace_body_provenance_valid(view, _root_check=check))
                 self.assertEqual(2, kernel.call_count)
 
-    def test_legacy_raw_source_table_is_still_validated_per_body(self):
-        _, view = traced_world(operation=object(), legacy=True)
-        changed = replace(view, raw_sources=(replace(view.raw_sources[0], source_handle='OTHER'), *view.raw_sources[1:]))
-        with rec._corner_brace_root_provenance_checks(operation=view.operation) as check:
-            self.assertTrue(rec._corner_brace_body_provenance_valid(view, _root_check=check))
-            self.assertFalse(rec._corner_brace_body_provenance_valid(changed, _root_check=check))
-
     def test_foreign_operation_never_hits_and_dependency_change_revalidates(self):
         _, view = traced_world(operation=object())
         original = rec._corner_brace_root_provenance_valid

@@ -1,19 +1,21 @@
-"""F 6.1: the old CornerBrace recognizer is outside every formal call graph.
+"""F 6.1: the old CornerBrace recognizer has been removed from the code base.
 
-The old functions stay defined only as historical test oracles. Production code
-(dxf_import, bracing_optimizer, tools, main.py) must not call them, and every
-formal entry must succeed while each of them is patched to fail.
+Its functions no longer exist anywhere in production code (dxf_import,
+bracing_optimizer, tools, main.py). Historical legacy comparisons survive only
+as archived verification evidence, not as executable code. Every formal entry
+still runs the full lifecycle on the unified finite-support core.
 """
 from __future__ import annotations
 
 import ast
-from contextlib import ExitStack
 import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
+import dxf_import.corner_brace_recognition as corner_brace_recognition
+import dxf_import.recognition as recognition
 from dxf_import.importer import DXFImporter, import_dxf
 from dxf_import.models import ExcludedSource
 from dxf_import.review_workflow import DXFReviewWorkflow
@@ -21,19 +23,14 @@ from tests.test_corner_brace_source_formats import ROLES
 from tests.test_corner_brace_synthetic_lifecycle import CASES, _corner_answer, _write_source
 
 ROOT = Path(__file__).resolve().parents[1]
-RETIRED = frozenset({
+REMOVED_NAMES = frozenset({
     '_corner_brace_candidates_from_group',
     '_refine_corner_brace_axis_intersections_legacy',
+    '_corner_brace_center_axis',
+    '_rail_pair_midline',
     'build_corner_brace_body_hypotheses',
     '_terminal_plates',
 })
-RETIRED_TARGETS = (
-    'dxf_import.recognition._corner_brace_candidates_from_group',
-    'dxf_import.recognition._refine_corner_brace_axis_intersections_legacy',
-    'dxf_import.recognition.build_corner_brace_body_hypotheses',
-    'dxf_import.corner_brace_recognition.build_corner_brace_body_hypotheses',
-    'dxf_import.corner_brace_recognition._terminal_plates',
-)
 
 
 def _production_files():
@@ -42,49 +39,49 @@ def _production_files():
     yield ROOT / 'main.py'
 
 
-def _retired_references():
-    """(file, line, name, enclosing function) for every retired-name reference."""
+def _removed_name_occurrences():
+    """(file, line, name) for every definition, import, reference or string of a removed name."""
     found = []
     for path in _production_files():
         tree = ast.parse(path.read_text(encoding='utf-8'))
-        parents = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
         for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom):
-                names = [alias.name for alias in node.names if alias.name in RETIRED]
-            elif isinstance(node, (ast.Name, ast.Attribute)):
-                name = node.id if isinstance(node, ast.Name) else node.attr
-                names = [name] if name in RETIRED else []
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                names = [node.name]
+            elif isinstance(node, (ast.Import, ast.ImportFrom)):
+                names = [part for alias in node.names
+                         for part in (alias.name.rpartition('.')[2], alias.asname) if part]
+            elif isinstance(node, ast.Name):
+                names = [node.id]
+            elif isinstance(node, ast.Attribute):
+                names = [node.attr]
+            elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+                # Catches __all__ entries and getattr/patch-style string access.
+                names = [node.value]
             else:
                 continue
             for name in names:
-                owner = parents.get(node)
-                while owner is not None and not isinstance(owner, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    owner = parents.get(owner)
-                found.append((path.relative_to(ROOT).as_posix(), node.lineno, name,
-                              owner.name if owner is not None else None))
+                if name in REMOVED_NAMES:
+                    found.append((path.relative_to(ROOT).as_posix(), node.lineno, name))
     return found
 
 
-class StaticRetirementTests(unittest.TestCase):
-    def test_no_production_function_references_a_retired_algorithm(self):
-        # Retired functions may call one another (dead historical oracle);
-        # nothing else may reference them. Module-level re-exports are listed
-        # explicitly so a new caller cannot hide behind an import.
-        allowed_module_exports = {
-            ('dxf_import/recognition.py', 'build_corner_brace_body_hypotheses'),
-            ('dxf_import/corner_brace_recognition.py', 'build_corner_brace_body_hypotheses'),
-        }
-        offending = [ref for ref in _retired_references()
-                     if not (ref[3] in RETIRED
-                             or (ref[3] is None and (ref[0], ref[2]) in allowed_module_exports))]
-        self.assertEqual([], offending)
+class StaticRemovalTests(unittest.TestCase):
+    def test_production_code_has_no_trace_of_a_removed_algorithm(self):
+        self.assertEqual([], _removed_name_occurrences())
 
 
-class FaultInjectionRetirementTests(unittest.TestCase):
-    def test_every_formal_entry_succeeds_with_each_retired_algorithm_failing(self):
-        with tempfile.TemporaryDirectory() as folder, ExitStack() as stack:
-            spies = [stack.enter_context(patch(target, side_effect=AssertionError('retired: ' + target)))
-                     for target in RETIRED_TARGETS]
+class RuntimeRemovalTests(unittest.TestCase):
+    def test_recognition_modules_do_not_expose_a_removed_algorithm(self):
+        for module in (recognition, corner_brace_recognition):
+            for name in sorted(REMOVED_NAMES):
+                with self.subTest(module=module.__name__, name=name):
+                    self.assertFalse(hasattr(module, name))
+        self.assertNotIn('build_corner_brace_body_hypotheses', corner_brace_recognition.__all__)
+
+
+class FormalEntryLifecycleTests(unittest.TestCase):
+    def test_every_formal_entry_completes_the_lifecycle_on_the_unified_core(self):
+        with tempfile.TemporaryDirectory() as folder:
             for case in CASES:
                 with self.subTest(case=case):
                     path = _write_source(Path(folder), *case)
@@ -115,7 +112,6 @@ class FaultInjectionRetirementTests(unittest.TestCase):
                     restored = fresh.plan_source_exclusion_change(())
                     fresh.commit_source_exclusion_plan(restored)
                     self.assertEqual(expected, _corner_answer(fresh))
-            self.assertEqual([0] * len(spies), [spy.call_count for spy in spies])
 
 
 class DirectEntryContractTests(unittest.TestCase):

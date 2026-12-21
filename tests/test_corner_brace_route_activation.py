@@ -68,13 +68,10 @@ class CanonicalRootRouteTests(unittest.TestCase):
                 group.primitives[0].points = list(line)
                 with _CornerBraceReplayOperation(source_fingerprint='F'*64) as owner, \
                      _CornerBraceRecognitionOperation(owner, contexts) as operation, \
-                     patch.object(core, '_build_canonical_geometry', side_effect=AssertionError('core forbidden')) as build, \
-                     patch.object(recognition, '_corner_brace_candidates_from_group',
-                                  side_effect=AssertionError('retired recognizer forbidden')) as retired:
+                     patch.object(core, '_build_canonical_geometry', side_effect=AssertionError('core forbidden')) as build:
                     _candidates, messages = operation.candidates(group, T)
                     route = operation._roots[group.key]
                     self.assertEqual(0, build.call_count)
-                    self.assertEqual(0, retired.call_count)
                     self.assertEqual('unresolved', route.route)
                     self.assertEqual(0, route.canonical_calls)
                     self.assertEqual(('unsupported_finite_input',), route.reasons)
@@ -128,9 +125,7 @@ class CanonicalRootRouteTests(unittest.TestCase):
                 group, contexts = group_context(**change)
                 with _CornerBraceReplayOperation(source_fingerprint='F' * 64) as owner, \
                      _CornerBraceRecognitionOperation(owner, contexts) as operation, \
-                     patch.object(core, '_build_canonical_geometry', wraps=core._build_canonical_geometry) as build, \
-                     patch.object(recognition, '_corner_brace_candidates_from_group',
-                                  side_effect=AssertionError('retired recognizer forbidden')) as retired:
+                     patch.object(core, '_build_canonical_geometry', wraps=core._build_canonical_geometry) as build:
                     candidates, messages = operation.candidates(group, T)
                     route = operation._roots[group.key]
                     self.assertEqual(expected_route, route.route)
@@ -138,7 +133,6 @@ class CanonicalRootRouteTests(unittest.TestCase):
                                      route.canonical_calls)
                     self.assertEqual(1 if expected_route == 'canonical' else 0,
                                      build.call_count)
-                    self.assertEqual(0, retired.call_count)
                     self.assertEqual((), tuple(candidates))
                     self.assertEqual(expected_messages, tuple(message.code for message in messages))
                     if expected_route == 'canonical':
@@ -158,12 +152,9 @@ class CanonicalRootRouteTests(unittest.TestCase):
             pass
         for supplied_owner, supplied_context in ((None, contexts), (owner, contexts)):
             with _CornerBraceRecognitionOperation(supplied_owner, supplied_context) as operation, \
-                 patch.object(core, '_build_canonical_geometry', side_effect=AssertionError('core forbidden')) as build, \
-                 patch.object(recognition, '_corner_brace_candidates_from_group',
-                              side_effect=AssertionError('retired recognizer forbidden')) as retired:
+                 patch.object(core, '_build_canonical_geometry', side_effect=AssertionError('core forbidden')) as build:
                 _candidates, messages = operation.candidates(group, T)
                 self.assertEqual(0, build.call_count)
-                self.assertEqual(0, retired.call_count)
                 route = operation._roots[group.key]
                 self.assertEqual('unresolved', route.route)
                 self.assertEqual(('missing_operation_context',), route.reasons)
@@ -179,16 +170,13 @@ class CanonicalRootRouteTests(unittest.TestCase):
             )
             with _CornerBraceReplayOperation(source_fingerprint='F' * 64) as current, \
                  _CornerBraceRecognitionOperation(current, supplied_context) as operation, \
-                 patch.object(core, '_build_canonical_geometry', side_effect=AssertionError('core forbidden')) as build, \
-                 patch.object(recognition, '_corner_brace_candidates_from_group',
-                              side_effect=AssertionError('retired recognizer forbidden')) as retired:
+                 patch.object(core, '_build_canonical_geometry', side_effect=AssertionError('core forbidden')) as build:
                 _candidates, messages = operation.candidates(group, T)
                 route = operation._roots[group.key]
                 self.assertEqual('unresolved', route.route)
                 self.assertIn('missing_operation_context', route.reasons)
                 self.assertEqual(0, route.canonical_calls)
                 self.assertEqual(0, build.call_count)
-                self.assertEqual(0, retired.call_count)
                 self.assertEqual(['CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED'],
                                  [message.code for message in messages])
                 self.assertFalse(operation.canonical)
@@ -199,12 +187,9 @@ class CanonicalRootRouteTests(unittest.TestCase):
             with self.subTest(reason=reason), _CornerBraceReplayOperation(source_fingerprint='F' * 64) as owner, \
                  _CornerBraceRecognitionOperation(owner, contexts) as operation, \
                  patch.object(recognition, '_corner_brace_geometry_support_from_group', return_value=(None, (reason,))), \
-                 patch.object(core, '_build_canonical_geometry', side_effect=AssertionError('core forbidden')) as build, \
-                 patch.object(recognition, '_corner_brace_candidates_from_group',
-                              side_effect=AssertionError('retired recognizer forbidden')) as retired:
+                 patch.object(core, '_build_canonical_geometry', side_effect=AssertionError('core forbidden')) as build:
                 _candidates, messages = operation.candidates(group, T)
                 self.assertEqual(0, build.call_count)
-                self.assertEqual(0, retired.call_count)
                 route = operation._roots[group.key]
                 self.assertEqual('unresolved', route.route)
                 self.assertEqual((reason,), route.reasons)
@@ -216,11 +201,8 @@ class CanonicalRootRouteTests(unittest.TestCase):
         with _CornerBraceReplayOperation(source_fingerprint='F' * 64) as owner:
             with self.assertRaisesRegex(RuntimeError, 'core failure'):
                 with _CornerBraceRecognitionOperation(owner, contexts) as operation, \
-                     patch.object(core, '_build_canonical_geometry', side_effect=RuntimeError('core failure')), \
-                     patch.object(recognition, '_corner_brace_candidates_from_group',
-                                  side_effect=AssertionError('retired recognizer forbidden')) as retired:
+                     patch.object(core, '_build_canonical_geometry', side_effect=RuntimeError('core failure')):
                     operation.candidates(group, T)
-            self.assertEqual(0, retired.call_count)
             self.assertEqual({}, operation._roots)
 
     def test_selected_measurement_handles_staged_copy_and_restores_root_evidence_on_failure(self):
@@ -331,15 +313,12 @@ class WorkflowActivationTransactionTests(unittest.TestCase):
             captured.append(route)
             return original(operation, route)
         with patch.object(_CornerBraceRecognitionOperation, 'record', record), \
-             patch.object(core, '_build_canonical_geometry', wraps=core._build_canonical_geometry) as build, \
-             patch.object(recognition, '_corner_brace_candidates_from_group',
-                          side_effect=AssertionError('retired recognizer forbidden')) as retired:
+             patch.object(core, '_build_canonical_geometry', wraps=core._build_canonical_geometry) as build:
             session._recognize_staged((ExcludedSource('corner_brace', (root.dxf.handle,)),), layer_roles=roles)
             excluded, = captured
             self.assertEqual('legacy', excluded.route)
             self.assertIn('excluded_source_owner', excluded.reasons)
             self.assertEqual(0, build.call_count)
-            self.assertEqual(0, retired.call_count)
             captured.clear()
             session._recognize_staged((), layer_roles=roles)
             self.assertTrue(captured)

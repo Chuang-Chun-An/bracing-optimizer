@@ -77,10 +77,6 @@ def real_Y1A_transition(*, excluded_sources=(), _test_tokens=None):
         borrowed.append((output, tuple(records), kwargs))
         return _produce_corner_brace_elevation_bindings(current, records, **kwargs)
     with ExitStack() as stack:
-        spies = [stack.enter_context(patch(p, side_effect=AssertionError('retired corner-brace recognizer called'))) for p in (
-            'dxf_import.recognition._corner_brace_candidates_from_group',
-            'dxf_import.corner_brace_recognition.build_corner_brace_body_hypotheses',
-            'dxf_import.corner_brace_recognition._terminal_plates')]
         stack.enter_context(patch('dxf_import.corner_brace_elevation._produce_corner_brace_elevation_bindings', observe))
         result, _ = workflow._recognize_staged(excluded_sources, layer_roles=saved['layer_classification'])
     assert len(rows)+len(excluded_rows) == 52 and saved == original
@@ -89,6 +85,6 @@ def real_Y1A_transition(*, excluded_sources=(), _test_tokens=None):
         clean = replace(output, source_elevation_bindings=result.source_elevation_bindings)
         rejected = _produce_corner_brace_elevation_bindings(clean, records, **kwargs)
         assert rejected.source_elevation_bindings == clean.source_elevation_bindings
-    return dict(rows=rows, excluded_rows=excluded_rows,subjects=52, retired_calls=tuple(s.call_count for s in spies),
+    return dict(rows=rows, excluded_rows=excluded_rows,subjects=52,
         saved_payload_unchanged=True, expired_operation_rejected=True, formal_route='canonical',
         projection='isolated consumer physical identity using actual Importer trace')

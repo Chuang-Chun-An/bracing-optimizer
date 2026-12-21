@@ -11,9 +11,7 @@ class CornerBraceUnresolvedReasonTests(unittest.TestCase):
     def recognize(self, kind):
         workflow, root, _group, _scopes = source_fixture(kind)
         with patch.object(_CornerBraceRecognitionOperation, 'candidates',
-                _CornerBraceRecognitionOperation._stage_source_candidates), patch(
-                'dxf_import.recognition._corner_brace_candidates_from_group',
-                side_effect=AssertionError('Old recognizer must not supply this diagnostic')):
+                _CornerBraceRecognitionOperation._stage_source_candidates):
             workflow.recognize(ROLES)
         message, = tuple(m for m in workflow.world_result.messages if m.role == 'corner_brace')
         self.assertEqual('CORNER_BRACE_BODY_UNRESOLVED', message.code)

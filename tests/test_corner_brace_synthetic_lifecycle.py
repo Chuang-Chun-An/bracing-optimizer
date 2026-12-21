@@ -71,8 +71,6 @@ class SyntheticSourceClassLifecycleTests(unittest.TestCase):
     def test_every_source_class_is_identical_after_cached_and_disk_resume(self):
         with tempfile.TemporaryDirectory() as folder, ExitStack() as stack:
             stack.enter_context(patch.object(Operation, 'candidates', Operation._stage_source_candidates))
-            stack.enter_context(patch('dxf_import.recognition._corner_brace_candidates_from_group',
-                                      side_effect=AssertionError('old recognizer')))
             for case in CASES:
                 with self.subTest(case=case):
                     path = _write_source(Path(folder), *case)

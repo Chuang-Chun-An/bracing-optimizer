@@ -292,8 +292,6 @@ class LateBodySelectionActivationTests(unittest.TestCase):
             ({"authority": "unknown"}, True, False),
         ):
             with self.subTest(changes=changes), \
-                 patch.object(recognition, '_corner_brace_candidates_from_group',
-                              side_effect=AssertionError('retired recognizer forbidden')) as retired, \
                  _activated(context_changes=changes) as (
                 operation, _roles, _messages, group,
             ):
@@ -316,7 +314,6 @@ class LateBodySelectionActivationTests(unittest.TestCase):
                 self.assertEqual(independent_source_models,
                     operation.independent_source_models(
                         _roles["corner_brace"], next(iter(group.handles))))
-                retired.assert_not_called()
 
     def test_real_shared_plate_ownership_remains_blocking_after_finite_gates(self):
         from tests.test_corner_brace_active_body_view import _shared_plate_fixture
@@ -419,10 +416,7 @@ class BodySelectionWorkflowCompatibilityTests(unittest.TestCase):
             resume_review=True,
         )
         self.assertIsNone(resumed.world_result)
-        with patch.object(recognition, '_corner_brace_candidates_from_group',
-                          side_effect=AssertionError('retired recognizer forbidden')) as retired:
-            resumed.recognize(ROLES)
-        retired.assert_not_called()
+        resumed.recognize(ROLES)
         self.assert_protected_resume(before, state, resumed, session.completion_status())
         self.assertEqual(resumed._corner_brace_cache_guard(resumed.world_result),
                          resumed.world_result._corner_brace_review_guard)
@@ -527,10 +521,7 @@ class BodySelectionWorkflowCompatibilityTests(unittest.TestCase):
             session.importer, session.file_path, initial_state=state, resume_review=True,
         )
         self.assertIsNone(resumed.world_result)
-        with patch.object(recognition, '_corner_brace_candidates_from_group',
-                          side_effect=AssertionError('retired recognizer forbidden')) as retired:
-            resumed.recognize(ROLES)
-        retired.assert_not_called()
+        resumed.recognize(ROLES)
         self.assert_protected_resume(before, state, resumed, session.completion_status())
         self.assertEqual(before._corner_brace_body_dispositions,
                          resumed.world_result._corner_brace_body_dispositions)

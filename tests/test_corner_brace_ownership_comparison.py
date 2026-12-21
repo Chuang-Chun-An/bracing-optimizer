@@ -49,14 +49,6 @@ class WorkflowPhysicalOwnershipComparisonTests(unittest.TestCase):
         from dxf_import.corner_brace_activation import _CornerBraceRecognitionOperation as Operation
         with ExitStack() as stack:
             stack.enter_context(patch.object(Operation, 'candidates', Operation._stage_source_candidates))
-            for target in (
-                'dxf_import.recognition._corner_brace_candidates_from_group',
-                'dxf_import.recognition.build_corner_brace_body_hypotheses',
-                'dxf_import.recognition.classify_corner_brace_end_plates',
-                'dxf_import.recognition._refine_corner_brace_axis_intersections_legacy',
-                'dxf_import.corner_brace_recognition._terminal_plates',
-            ):
-                stack.enter_context(patch(target, side_effect=AssertionError('Old algorithm called: ' + target)))
             fresh = self.fixture.workflow()
             state = fresh.serialize_review_state(layer_roles=self.fixture.roles)
             resumed = self.fixture.workflow(json.loads(json.dumps(state)))

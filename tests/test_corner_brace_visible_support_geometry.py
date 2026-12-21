@@ -5,7 +5,6 @@ import gc
 import math
 from pathlib import Path
 import struct
-from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import weakref
@@ -16,10 +15,9 @@ from dxf_import.corner_brace_recognition import CornerBraceSourceSegment
 from dxf_import.corner_brace_visible_support import _RawFragment, _union_supports
 from dxf_import.elevation_context import ElevationContext
 from dxf_import.importer import DXFImporter
-from dxf_import.models import GeometryTolerances
 from dxf_import.recognition import (
     _Primitive, _GeometryGroup, _corner_brace_source_rows,
-    _corner_brace_visible_support_from_group, _corner_brace_candidates_from_group,
+    _corner_brace_visible_support_from_group,
 )
 from dxf_import.review_workflow import DXFReviewWorkflow
 
@@ -218,16 +216,6 @@ class CoreScopeAndLegacyTests(unittest.TestCase):
         self.assertEqual((((0.,0.),(600.,-0.)),((0.,0.),(0.,300.)),((0.,300.),(600.,-0.))),tuple(row[0].line for row in rows))
         self.assertEqual(((600.,-0.),(0.,0.)),rows[0][-1])
         self.assertEqual('8000000000000000',struct.pack('>d',rows[0][-1][0][1]).hex())
-
-    def test_formal_candidate_route_does_not_call_canonical_input_builder(self):
-        group,_=scoped_group((((0.,0.),(600.,0.)),))
-        with (patch('dxf_import.recognition._corner_brace_visible_support_from_group',side_effect=AssertionError('activated')) as canonical,
-             patch('dxf_import.recognition.build_corner_brace_body_hypotheses',return_value=()),
-             patch('dxf_import.recognition.classify_corner_brace_end_plates',return_value=SimpleNamespace(retained_bodies=())),
-             patch('dxf_import.recognition.select_corner_brace_body_outcome',return_value=((),False))):
-            _corner_brace_candidates_from_group(group,GeometryTolerances())
-        canonical.assert_not_called()
-
 
 if __name__=='__main__':
     unittest.main()

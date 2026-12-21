@@ -165,15 +165,13 @@ class ReplayTraceHandoffTests(unittest.TestCase):
         workflow, root, roles = importer_fixture()
         importer = workflow.importer
         context = workflow._corner_brace_scope_context(roles, ElevationContext(fresh=True), (), ())
-        with patch("dxf_import.recognition._corner_brace_candidates_from_group",
-                   side_effect=AssertionError("old recognizer")) as legacy:
-            before = importer.convert(layer_roles=roles)
-            with _CornerBraceReplayOperation(source_fingerprint="F" * 64) as operation:
-                with _CornerBraceRecognitionOperation(operation, context) as routes:
-                    after = importer.convert(layer_roles=roles, _corner_brace_scope_context=routes.contexts,
-                                             _corner_brace_trace_sink=operation, _corner_brace_routes=routes)
-                view, = operation.snapshot()
-                self.assertTrue(_corner_brace_replay_trace_valid(view, operation=operation), view.issues)
+        before = importer.convert(layer_roles=roles)
+        with _CornerBraceReplayOperation(source_fingerprint="F" * 64) as operation:
+            with _CornerBraceRecognitionOperation(operation, context) as routes:
+                after = importer.convert(layer_roles=roles, _corner_brace_scope_context=routes.contexts,
+                                         _corner_brace_trace_sink=operation, _corner_brace_routes=routes)
+            view, = operation.snapshot()
+            self.assertTrue(_corner_brace_replay_trace_valid(view, operation=operation), view.issues)
         self.assertTrue(after.corner_brace_body_evidence)
         # Unified-core fragments use core ids; each must still be exactly one
         # traced source line of the same handle (no new or moved geometry).
@@ -189,7 +187,6 @@ class ReplayTraceHandoffTests(unittest.TestCase):
             return tuple(struct.pack(">d", value) for source in result.source_geometry
                          for point in source.points for value in point)
         self.assertEqual(source_bits(before), source_bits(after))
-        self.assertEqual(0, legacy.call_count)
         self.assertFalse(any("trace" in f.name or "bundle" in f.name or "token" in f.name for f in fields(after)))
 
     def test_excluded_source_is_observed_before_filtering_but_not_revived(self):
@@ -290,13 +287,8 @@ class ReplayTraceHandoffTests(unittest.TestCase):
                 with ExitStack() as stack:
                     stack.enter_context(patch.object(_CornerBraceReplayOperation, "snapshot", snapshot))
                     # F 6.1 / D1: protected sources compute geometry with the unified
-                    # core; adoption stays protected. The old recognizer never runs.
-                    spies = [stack.enter_context(patch(path, side_effect=AssertionError("old recognizer")))
-                             for path in ("dxf_import.recognition._corner_brace_candidates_from_group",
-                                          "dxf_import.recognition.build_corner_brace_body_hypotheses",
-                                          "dxf_import.corner_brace_recognition._terminal_plates")]
+                    # core; adoption stays protected.
                     workflow._recognize_staged((), (override,), layer_roles=roles, elevation_state=state)
-                    self.assertEqual([0, 0, 0], [spy.call_count for spy in spies])
                 view, valid = observed[0]
                 self.assertTrue(valid, view.issues)
                 self.assertEqual("protected", view.context.authority)
@@ -351,17 +343,17 @@ class ReplayTraceConsumerTests(unittest.TestCase):
                        corner_brace_relationship_assessments=(*result.corner_brace_relationship_assessments, *relationships))
 
     def replay_fixture(self, operation, *, secondary=False, collect=True):
-        from dxf_import.corner_brace_recognition import build_corner_brace_body_hypotheses, assess_corner_brace_relationship
+        from dxf_import.corner_brace_recognition import assess_corner_brace_relationship
         from dxf_import.corner_brace_repair import plan_corner_brace_repair, apply_corner_brace_repair
         from dxf_import.models import SourceGeometry, ValidationMessage, GeometryTolerances
-        from dxf_import.recognition import _corner_brace_source_rows
+        from dxf_import.recognition import _corner_brace_finite_core_from_group, _corner_brace_source_rows
         from dxf_import.source_exclusion import capture_manual_overrides
         from dxf_import.validation import build_problem_records, build_review_items
         from tests.test_dxf_corner_brace_repair import _result
 
         # Two real finite relationships make selection an explicit manual act.
-        # Use the unchanged legacy producer and actual relationship predicate;
-        # this fixture never builds canonical geometry or invents hard_valid.
+        # Use the production finite core and actual relationship predicate;
+        # this fixture never invents hard_valid.
         lines = (((-150., 850.), (850., -150.)), ((150., 1150.), (1150., 150.)))
         if secondary:
             lines = tuple(tuple((x, y + 3000.) for x, y in line) for line in lines)
@@ -370,7 +362,9 @@ class ReplayTraceConsumerTests(unittest.TestCase):
             lines = (*lines, ((-140., 3840.), (-130., 3830.)))
         group, contexts = scoped_group(lines)
         sources = tuple(row[0] for row in _corner_brace_source_rows(group))
-        bodies = build_corner_brace_body_hypotheses(group.key, tuple(sorted(group.handles)), sources, GeometryTolerances())
+        payload, reasons = _corner_brace_finite_core_from_group(group, contexts, GeometryTolerances())
+        self.assertEqual((), tuple(reasons))
+        bodies = payload[1].bodies
         self.assertEqual(1, len(bodies))
         body, = bodies
         base, _ = _result(target_kind="unresolved", include_primary=False)
@@ -618,6 +612,9 @@ class ReplaySubjectIsolationTests(ReplayTraceConsumerTests):
             _, current, _, _, _ = self.replay_fixture(operation, secondary=True)
             view, = operation.snapshot()
             body, = current.corner_brace_body_evidence
+            # Canonical bodies list fragments in track order; present the same
+            # membership in another order so validity must not depend on order.
+            body = replace(body, fragments=tuple(reversed(body.fragments)))
             raw_order = tuple((r.id, r.order, r.binary64) for r in view.raw)
             self.assertNotEqual(body.fragments, tuple(f for t in body.rail_tracks for f in t.fragments))
             self.assertTrue(_corner_brace_replay_body_trace_valid(view, body, operation=operation))

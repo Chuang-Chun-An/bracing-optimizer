@@ -19,7 +19,7 @@ from dxf_import.corner_brace_recognition import (
 from dxf_import.recognition import _corner_brace_candidates_from_evidence
 from tests.test_corner_brace_body_group_selection import _fixture, _rectangle, TOLERANCES
 from tests.test_corner_brace_visible_support_geometry import scoped_group
-from tests.test_dxf_corner_brace_end_plate_ownership import plate_fixture
+from tests.test_dxf_corner_brace_end_plate_ownership import plate_lines
 
 
 def _alternative_fixture():
@@ -123,8 +123,7 @@ class CanonicalActiveBodyViewTests(unittest.TestCase):
                          active.assessment.outlines)
 
     def test_singleton_terminal_ambiguity_keeps_its_actual_unproved_status(self):
-        sources, _bodies, _host = plate_fixture()
-        lines = (*tuple(source.line for source in sources), ((-200.0, -25.0), (-200.0, 325.0)))
+        lines = (*plate_lines(), ((-200.0, -25.0), (-200.0, 325.0)))
         members = (((0.0, -1000.0), (0.0, 2000.0)), ((1000.0, -1000.0), (1000.0, 2000.0)))
         geometry, bundle, _context, admissions = _fixture(lines, (members,))
         admitted = {item.body_signature for item in admissions if item.admitted}

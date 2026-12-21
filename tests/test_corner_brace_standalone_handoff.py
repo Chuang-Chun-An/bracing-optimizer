@@ -42,11 +42,6 @@ def connected_fixture():
 def source_only(stack):
     stack.enter_context(patch.object(_CornerBraceRecognitionOperation, 'candidates',
                                     _CornerBraceRecognitionOperation._stage_source_candidates))
-    for name in ('dxf_import.recognition._corner_brace_candidates_from_group',
-                 'dxf_import.recognition.build_corner_brace_body_hypotheses',
-                 'dxf_import.recognition._refine_corner_brace_axis_intersections_legacy',
-                 'dxf_import.corner_brace_recognition._terminal_plates'):
-        stack.enter_context(patch(name, side_effect=AssertionError('old algorithm forbidden')))
 
 
 class StandaloneHandoffTests(unittest.TestCase):

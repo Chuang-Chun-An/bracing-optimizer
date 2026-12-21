@@ -2,13 +2,10 @@
 
 from dxf_import.importer import DXFImporter, default_layer_mapping_for_file
 from dxf_import.recognition import _GeometryGroup
-from dxf_import.corner_brace_recognition import CornerBraceSourceSegment, build_corner_brace_body_hypotheses
-from dxf_import.corner_brace_end_plate_ownership import EndPlateOwnershipAssessment, classify_corner_brace_end_plates
+from dxf_import.corner_brace_end_plate_ownership import EndPlateOwnershipAssessment
 from dxf_import.models import GeometryTolerances
 from dxf_import.corner_brace_recognition import select_corner_brace_body_outcome
-from pathlib import Path
 from dataclasses import asdict
-import json
 
 
 def sample_corner_groups(importer: DXFImporter) -> tuple[_GeometryGroup, ...]:
@@ -21,15 +18,6 @@ def sample_corner_groups(importer: DXFImporter) -> tuple[_GeometryGroup, ...]:
             GeometryTolerances(),
         )
     )
-
-
-def assess_sample_group(group: _GeometryGroup) -> EndPlateOwnershipAssessment:
-    sources = tuple(
-        CornerBraceSourceSegment(f"{p.source_handle}:{i}:{j}", p.source_handle, tuple(sorted(line)))
-        for i, p in enumerate(group.primitives) for j, line in enumerate(p.segments())
-    )
-    bodies = build_corner_brace_body_hypotheses(group.key, tuple(group.handles), sources, GeometryTolerances())
-    return classify_corner_brace_end_plates(group.key, tuple(group.handles), sources, bodies)
 
 
 def source_inventory(group: _GeometryGroup, evidence: EndPlateOwnershipAssessment) -> dict:
@@ -74,16 +62,3 @@ def source_inventory(group: _GeometryGroup, evidence: EndPlateOwnershipAssessmen
             for r in evidence.subsidiary_assessments
         ],
     }
-
-
-def write_sample_inventory(destination: Path) -> None:
-    """Deliver all five existing samples; no copied/modified DXF assets."""
-    from tests.sample_dxf_assets import SAMPLE_DXF_PATHS
-    data = {}
-    for path in SAMPLE_DXF_PATHS:
-        importer = DXFImporter(path).read()
-        records = [source_inventory(g, assess_sample_group(g)) for g in sample_corner_groups(importer)]
-        data[path.name] = records
-        print(path.name, 'sources=',len(records), 'suppressed=',sum(len(r['suppressed_body_signatures']) for r in records), flush=True)
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')

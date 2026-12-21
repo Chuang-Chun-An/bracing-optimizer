@@ -124,9 +124,7 @@ class ActualAssemblyInputTests(unittest.TestCase):
                    '14DA': (12, 0, 0), 'FC2': (2, 0, 0), 'FC3': (2, 0, 0), '1F7B': (2, 0, 0)}
         seen, traces = set(), []
         with _CornerBraceReplayOperation(source_fingerprint=workflow.importer.source_fingerprint) as owner, \
-                _CornerBraceRecognitionOperation(owner, scopes) as operation, \
-                patch('dxf_import.recognition._corner_brace_candidates_from_group',
-                      side_effect=AssertionError('old recognizer forbidden')):
+                _CornerBraceRecognitionOperation(owner, scopes) as operation:
             for group in assemblies:
                 with self.subTest(root=group.key):
                     leaves = tuple(p.scope_evidence for p in group.primitives)

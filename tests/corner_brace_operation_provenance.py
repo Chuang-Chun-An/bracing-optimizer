@@ -7,9 +7,8 @@ from dataclasses import replace
 
 from dxf_import.models import SourceGeometry, CornerBraceBodyRelationshipAssessment, GeometryTolerances
 from dxf_import.recognition import (
-    _corner_brace_finite_core_from_group, _corner_brace_body_provenance_view, _corner_brace_source_rows,
+    _corner_brace_finite_core_from_group, _corner_brace_body_provenance_view,
 )
-from dxf_import.corner_brace_recognition import build_corner_brace_body_hypotheses
 from tests.test_corner_brace_visible_support_geometry import scoped_group
 from tests.test_dxf_corner_brace_repair import _result
 from tests.corner_brace_review_fixtures import load_fixture
@@ -36,7 +35,7 @@ def expression(kind):
     return RAILS
 
 
-def traced_world(kind="continuous", *, operation, label="different-computation-label", legacy=False):
+def traced_world(kind="continuous", *, operation, label="different-computation-label"):
     lines = expression(kind)
     group, contexts = scoped_group(lines)
     # Explicit synthetic fixture input: retain the actual producer's leaf path,
@@ -59,9 +58,7 @@ def traced_world(kind="continuous", *, operation, label="different-computation-l
     if reasons or payload is None:
         raise AssertionError((reasons, "fixture must use the actual proved bundle constructor"))
     bundle, computation = payload
-    raw_sources = tuple(row[0] for row in _corner_brace_source_rows(group)) if legacy else ()
-    bodies = (build_corner_brace_body_hypotheses(group.key, ("T1",), raw_sources, GeometryTolerances())
-              if legacy else computation.bodies)
+    bodies = computation.bodies
     # Pick by the explicit expected selected finite geometry, never by ID or
     # index. This selection is fixture setup, not resolver matching logic.
     selected = tuple(b for b in bodies if
@@ -70,8 +67,7 @@ def traced_world(kind="continuous", *, operation, label="different-computation-l
         raise AssertionError("Fixture lacks its unique expected rail pair")
     original = selected[0]
     body = replace(original, signature=label)
-    if not legacy:
-        computation = replace(computation, bodies=tuple(body if b is original else b for b in computation.bodies))
+    computation = replace(computation, bodies=tuple(body if b is original else b for b in computation.bodies))
     base, _ = _result(target_kind="unresolved", include_primary=False)
     manual = manual_override_from_mapping(load_fixture("B1-minimal-fixture-payload.json.gz")["override"]).corner_brace_repair
     # Explicit relationship selection is input to this consumer unit fixture.
@@ -84,7 +80,7 @@ def traced_world(kind="continuous", *, operation, label="different-computation-l
         False, "S-BEAM", raw.entity_type) for raw in bundle.raw),
         corner_brace_body_evidence=(body,), corner_brace_relationship_assessments=(relationship,))
     view = _corner_brace_body_provenance_view(bundle, computation, context, body, (relationship,),
-        operation=operation, source_fingerprint=world.source_fingerprint, _raw_sources=raw_sources)
+        operation=operation, source_fingerprint=world.source_fingerprint)
     if view is None:
         raise AssertionError("Production provenance projection rejected complete fixture")
     return world, view
@@ -93,6 +89,6 @@ def traced_world(kind="continuous", *, operation, label="different-computation-l
 def traced_pair(kind="continuous"):
     manual = manual_override_from_mapping(load_fixture("B1-minimal-fixture-payload.json.gz")["override"]).corner_brace_repair
     operation = object()
-    old, old_view = traced_world(operation=operation, label=manual.body_signature, legacy=True)
+    old, old_view = traced_world(operation=operation, label=manual.body_signature)
     current, view = traced_world(kind, operation=operation)
     return old, current, manual, dict(_saved_views=(old_view,), _current_views=(view,), _operation=operation)

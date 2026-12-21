@@ -61,9 +61,7 @@ class CanonicalSourceModelTests(unittest.TestCase):
             self.assertTrue(operation.independent_source_models(candidates, handle))
 
     def test_actual_protected_deferred_route_uses_core_without_adoption_authority(self):
-        with patch.object(recognition, '_corner_brace_candidates_from_group',
-                          side_effect=AssertionError('retired recognizer forbidden')) as retired, \
-             _activated(Y1A_FINITE_SUPPORTS,
+        with _activated(Y1A_FINITE_SUPPORTS,
                 waler_lines=(Y1A_MEMBERS[0],), strut_lines=(Y1A_MEMBERS[1],),
                 context_changes={'authority': 'protected', 'target_owners': ('saved-body-owner',)}) as (
                     operation, roles, _messages, group):
@@ -81,7 +79,6 @@ class CanonicalSourceModelTests(unittest.TestCase):
             self.assertFalse(operation.independent_source_models(
                 roles['corner_brace'], next(iter(group.handles))))
             self.assertIs(route, operation._roots[group.key])
-            retired.assert_not_called()
 
     def test_current_scope_owner_units_and_ownership_cannot_be_bypassed(self):
         with self.activation() as (operation, roles, _messages, group):

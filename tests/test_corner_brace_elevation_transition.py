@@ -103,7 +103,9 @@ class CornerBraceElevationTransitionTests(unittest.TestCase):
         record2 = replace(record, identity=elevation_identity('corner_brace', old2))
         old_view = kwargs['_saved_views'][0]
         view2 = replace(old_view, body=old2.body_geometry_evidence,
-            relationships=(replace(old_view.relationships[0], body_signature='second-old'),))
+            relationships=(replace(old_view.relationships[0], body_signature='second-old'),),
+            computation=replace(old_view.computation, bodies=tuple(
+                old2.body_geometry_evidence if b is old_view.body else b for b in old_view.computation.bodies)))
         result = self.produce(replace(saved, corner_braces=(*saved.corner_braces, old2)), current,
             (record, record2), {**kwargs, '_saved_views': (old_view, view2)})
         self.assertNotIn(record.identity, dict(result.source_elevation_bindings))

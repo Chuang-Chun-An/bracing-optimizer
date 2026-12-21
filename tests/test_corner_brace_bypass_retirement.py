@@ -57,8 +57,6 @@ class StagedBypassRetirementTests(unittest.TestCase):
 
         with ExitStack() as stack:
             source_only(stack)
-            stack.enter_context(patch('dxf_import.recognition.classify_corner_brace_end_plates',
-                                      side_effect=AssertionError('old algorithm forbidden')))
             stack.enter_context(patch.object(Operation, '__init__', init))
             stack.enter_context(patch('dxf_import.recognition._deduplicate_candidates', dedup))
             stack.enter_context(patch('dxf_import.importer._deduplicate_candidates', dedup))

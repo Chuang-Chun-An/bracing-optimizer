@@ -43,7 +43,9 @@
 
 ### D3 改寫 5 個新流程沒測到的行為
 
-`tests/test_dxf_corner_brace_occluded_recognition.py` 中下列測試改用 `_corner_brace_finite_core_from_group` 建立 canonical computation，需要正式候選時再用 `_corner_brace_candidates_from_evidence`。原本的幾何輸入與預期結論保留：
+`tests/test_dxf_corner_brace_occluded_recognition.py` 中下列測試改用 canonical computation 建立候選，需要正式候選時再用 `_corner_brace_candidates_from_evidence`。原本的幾何輸入與預期結論保留。
+
+實作採用 D4 的「依測試目的選最小正式函式」：這些測試的輸入是沒有 DXF scope 證據的合成 group，因此 helper `_canonical_candidates` 直接走 `_supports_for_lines` → `_build_canonical_geometry` → `_canonical_finite_ownership`，而不經需要 operation scope context 的 `_corner_brace_finite_core_from_group`；後者的 scope／bundle 組合由 route activation、replay 與 provenance 測試覆蓋。（實作期間依 review_1 第 3 點更新本段。）
 
 - `test_selected_rails_drive_center_axis_and_public_line_evidence`：改為驗證 selected-body measurement projection（`_canonical_body_measurement_projection`），不再測 `_corner_brace_center_axis`。
 - `test_mitered_closed_body_accepts_unequal_rails_without_fallback`

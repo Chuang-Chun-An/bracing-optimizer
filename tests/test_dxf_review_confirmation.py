@@ -126,8 +126,7 @@ class _Button:
 
 class ReviewConfirmationTests(unittest.TestCase):
     def corner_siblings(self):
-        from tests.test_dxf_corner_brace_occluded_recognition import _group_from_segments
-        from dxf_import.recognition import _corner_brace_candidates_from_group
+        from tests.test_dxf_corner_brace_occluded_recognition import _canonical_candidates, _group_from_segments
         corners = []
         segments = []
         for index, y in enumerate((0., 1000.)):
@@ -135,7 +134,7 @@ class ReviewConfirmationTests(unittest.TestCase):
             points = ((0., y), (length, y), (length, y+300.), (0., y+300.))
             segments.extend(zip(points, points[1:]+points[:1]))
         group = _group_from_segments(tuple(segments))
-        candidates, _ = _corner_brace_candidates_from_group(group, GeometryTolerances())
+        candidates, _ = _canonical_candidates(group, GeometryTolerances())
         self.assertEqual(len(candidates), 2)
         for index, candidate in enumerate(candidates):
             values = _base_member_values(f'CB{index+1}', 'H1')

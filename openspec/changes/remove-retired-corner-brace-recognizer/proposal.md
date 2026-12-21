@@ -59,10 +59,11 @@
 
 - 新流程的任何程式與規則。
 - 只有測試會用到的 `_raw_sources` 參數等其他已不使用的程式碼：結構檢查時另外找到約 28 個沒人用的函式，不在本案處理。
-- 其他規格的「不得改走舊辨識器」條文。
+- 其他規格的「不得改走舊辨識器」條文（這些禁止仍然成立，不需改）。
 - Solver、存檔格式、DXF、golden。
 
 ## 受影響的 capability
 
 - `dxf-corner-brace-canonical-finite-support-core`（修改 R8、R9）。
+- `dxf-corner-brace-normalization-scope-proof`（修改 R6 的 Scenario「Fallback沒有core呼叫」：原本要求把舊辨識器設為呼叫即失敗，舊程式刪除後無法執行，改為與 R8 相同的「名稱不存在」。實作期間由跨模型審查發現後補入）。
 - 長期文件：`docs/ARCHITECTURE.md` 若有提到舊辨識器作為測試對照，同步改寫。
