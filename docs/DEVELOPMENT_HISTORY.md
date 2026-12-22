@@ -7,6 +7,16 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-22-join-late-recognized-members-to-design-zone" -->
+### 2026-12-22｜`join-late-recognized-members-to-design-zone`
+
+- Archive：[openspec/changes/archive/2026-12-22-join-late-recognized-members-to-design-zone](../openspec/changes/archive/2026-12-22-join-late-recognized-members-to-design-zone)
+- 完成內容：排除來源或修改分區後才辨識出的構件（如 Y29 排除重疊圍令後出現的 30 支角撐），若同類構件都在同一個分區且該分區已有此類形式，會自動加入該分區；先前已出現或被使用者移出分區的構件、還原的來源與人工構件不受影響。
+- Capabilities：`dxf-review-initial-design-settings`
+- 驗證：tasks 全部完成；focused、boundary、full --clean 結束碼 0（4780 通過、新失敗 0）；openspec validate --strict 通過
+- Specs：已同步 dxf-review-initial-design-settings（新增 1 項、修改 1 項）
+<!-- codex-archive-log:entry-end key="2026-12-22-join-late-recognized-members-to-design-zone" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-22-recognize-corner-braces-on-switched-off-layers" -->
 ### 2026-12-22｜`recognize-corner-braces-on-switched-off-layers`
 

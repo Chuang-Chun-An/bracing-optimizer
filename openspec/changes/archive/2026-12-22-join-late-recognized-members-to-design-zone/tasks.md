@@ -25,5 +25,5 @@
 - [x] 3.1 比對四張範例圖快照，量測 Y29 排除的秒數。驗證：快照逐位元相同；記錄秒數變化。
 - [x] 3.2 Codex 只讀審查程式與測試。驗證：逐條判定，記錄於 `tmp/join-late-recognized-members-to-design-zone/review_1.md`。
 - [x] 3.3 執行受影響模組的 focused 測試與 boundary 測試。驗證：結束碼皆為 0。
-- [ ] 3.4 提交後執行全套 `--clean` 驗證。驗證：結束碼為 0，沒有新失敗。
-- [ ] 3.5 對照 proposal、design、spec、tasks 完成 OpenSpec 驗證，寫入 `verification.md`。驗證：`openspec validate --strict` 通過，沒有超出範圍的修改。
+- [x] 3.4 提交後執行全套 `--clean` 驗證。驗證：結束碼為 0，沒有新失敗。
+- [x] 3.5 對照 proposal、design、spec、tasks 完成 OpenSpec 驗證，寫入 `verification.md`。驗證：`openspec validate --strict` 通過，沒有超出範圍的修改。
