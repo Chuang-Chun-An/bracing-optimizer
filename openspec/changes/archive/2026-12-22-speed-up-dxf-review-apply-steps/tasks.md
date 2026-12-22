@@ -29,5 +29,5 @@
 - [x] 4.1 用 Y29 模擬流程比較修改前後：每個步驟的狀態、問題清單、訊息相同（排除後的材料標記與訊息順序依 D3 改為重新辨識的結果），並記錄排除、LISP 補線、改高程、開啟雙路視窗、暫停重開的秒數。驗證：沒有預期外的差異。
 - [x] 4.2 執行 DXF 審查、來源排除、暫停重開、雙路與雙圍令、初始設計設定相關的 focused 測試，以及 boundary 測試。驗證：結束碼皆為 0。
 - [x] 4.3 若有修改既有測試的斷言，請 Codex 審查並逐條判定。驗證：審查紀錄寫入 `tmp/speed-up-dxf-review-apply-steps/review_N.md`，沒有放寬檢查。
-- [ ] 4.4 提交後執行全套 `--clean` 驗證。驗證：結束碼為 0，沒有新失敗。
-- [ ] 4.5 對照 proposal、design、spec、tasks 完成 OpenSpec 驗證，寫入 `verification.md`。驗證：`openspec validate --strict` 通過，沒有超出範圍的修改。
+- [x] 4.4 提交後執行全套 `--clean` 驗證。驗證：結束碼為 0，沒有新失敗。
+- [x] 4.5 對照 proposal、design、spec、tasks 完成 OpenSpec 驗證，寫入 `verification.md`。驗證：`openspec validate --strict` 通過，沒有超出範圍的修改。

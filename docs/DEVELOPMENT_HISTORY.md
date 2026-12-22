@@ -7,6 +7,16 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-22-speed-up-dxf-review-apply-steps" -->
+### 2026-12-22｜`speed-up-dxf-review-apply-steps`
+
+- Archive：[openspec/changes/archive/2026-12-22-speed-up-dxf-review-apply-steps](../openspec/changes/archive/2026-12-22-speed-up-dxf-review-apply-steps)
+- 完成內容：加快 Y29 操作中三個慢步驟，結果不變：問題清單建立時角撐連接檢查每次只算一次（排除與 LISP 預覽約快 2～3 倍）；雙路支撐視窗的設定摘要改用等價的快速算法（開啟 47.8→7.2 秒）；排除、還原或改高程後的成果帶上版本標記，暫停後重開可沿用（92→2.5 秒）。同時修正排除採用後略過整理步驟、材料來源標記變空的舊問題。
+- Capabilities：`dxf-source-exclusion-workflow`、`paused-dxf-review-source-relink`
+- 驗證：13/13 tasks complete；full --clean 通過（HEAD e47e169d，4762 passed，新失敗 0）；Y29 新舊逐步比較只有材料標記差異
+- Specs：已同步 dxf-source-exclusion-workflow、paused-dxf-review-source-relink
+<!-- codex-archive-log:entry-end key="2026-12-22-speed-up-dxf-review-apply-steps" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-22-defer-beam-relation-preview-until-beam-page" -->
 ### 2026-12-22｜`defer-beam-relation-preview-until-beam-page`
 
