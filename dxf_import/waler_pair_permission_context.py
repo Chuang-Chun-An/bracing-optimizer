@@ -36,8 +36,75 @@ def _frozen(value: Any) -> Any:
     raise ValueError(f"Unsupported operation evidence: {type(value).__name__}")
 
 
+def _tuple_text(parts: list[str]) -> str:
+    """``repr`` of a tuple whose items have the given reprs."""
+    return '(' + ', '.join(parts) + (',)' if len(parts) == 1 else ')')
+
+
+# Per dataclass type: (qualname, evidence field names). Names only, never values.
+_EVIDENCE_FIELDS: dict[type, tuple[str, tuple[str, ...]] | None] = {}
+
+
+def _evidence_fields(kind: type) -> tuple[str, tuple[str, ...]] | None:
+    try:
+        return _EVIDENCE_FIELDS[kind]
+    except KeyError:
+        pass
+    names = None
+    if is_dataclass(kind):
+        names = kind.__qualname__, tuple(f.name for f in fields(kind)
+                                         if not f.metadata.get(NOT_OPERATION_EVIDENCE))
+    _EVIDENCE_FIELDS[kind] = names
+    return names
+
+
+def _evidence_text(value: Any) -> str:
+    """Return exactly ``repr(_frozen(value))`` in one pass.
+
+    Each subtree is rendered once, and Mapping/set items sort by their own
+    rendered text, which is the ``repr`` ``_frozen`` sorts by.  The full
+    content is still read on every call; nothing is cached but field names.
+    """
+    kind = type(value)
+    if kind is str or kind is int or kind is bool or value is None:
+        return repr(value)
+    if kind is float:
+        if not math.isfinite(value):
+            raise ValueError("Nonfinite operation evidence")
+        return repr(value)
+    if kind is tuple or kind is list:
+        return _tuple_text([_evidence_text(item) for item in value])
+    names = _evidence_fields(kind)
+    if names is not None:
+        qualname, field_names = names
+        return _tuple_text([repr(qualname), _tuple_text([
+            _tuple_text([repr(name), _evidence_text(getattr(value, name))]) for name in field_names])])
+    # Everything else follows ``_frozen``'s order exactly.
+    if is_dataclass(value):
+        return _tuple_text([repr(type(value).__qualname__), _tuple_text([
+            _tuple_text([repr(f.name), _evidence_text(getattr(value, f.name))]) for f in fields(value)
+            if not f.metadata.get(NOT_OPERATION_EVIDENCE)])])
+    if isinstance(value, Enum):
+        # ``_frozen`` keeps an Enum's raw value (not normalized), so repr it as is.
+        return _tuple_text([repr(type(value).__qualname__), repr(value.value)])
+    if isinstance(value, Mapping):
+        return _tuple_text(sorted(_tuple_text([_evidence_text(k), _evidence_text(v)])
+                                  for k, v in value.items()))
+    if isinstance(value, (tuple, list)):
+        return _tuple_text([_evidence_text(item) for item in value])
+    if isinstance(value, (set, frozenset)):
+        return _tuple_text(sorted(_evidence_text(item) for item in value))
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("Nonfinite operation evidence")
+    if isinstance(value, (str, int, float, bool)):
+        return repr(value)
+    raise ValueError(f"Unsupported operation evidence: {type(value).__name__}")
+
+
 def evidence_signature(value: object) -> str:
-    return hashlib.sha256(repr(_frozen(value)).encode('utf-8')).hexdigest()
+    # Same digest as hashing ``repr(_frozen(value))``; ``_frozen`` stays the
+    # reference definition the equivalence tests compare against.
+    return hashlib.sha256(_evidence_text(value).encode('utf-8')).hexdigest()
 
 
 @dataclass(frozen=True)

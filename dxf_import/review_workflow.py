@@ -226,6 +226,7 @@ class SourceExclusionPlan:
     pending_generation: int | None = None
     pending_source_identities: tuple[str, ...] = ()
     pending_plan_token: int | None = None
+    elevation_independent_subjects: frozenset[str] | None = None
 
 
 @dataclass(frozen=True)
@@ -1610,6 +1611,11 @@ class DXFReviewWorkflow:
         staged = project_waler_lifecycle(self, staged, elevations=state)
         if _body_disposition_inputs(staged) != disposition_inputs:
             raise DXFImportError('角撐本體處置後的正式關係已變更，辨識結果未提交。')
+        if self._uses_member_design():
+            # Every full recognition (first pass, exclusion/restore, elevation
+            # rebuild) follows the current initialization policy (D4).
+            from .initial_design_settings import INITIAL_DESIGN_POLICY
+            staged = replace(staged, initial_design_geometry_policy=INITIAL_DESIGN_POLICY)
         staged = replace(staged, _corner_brace_review_guard=self._corner_brace_cache_guard(staged, _state=state))
         return staged, replay_report
 
@@ -1771,9 +1777,6 @@ class DXFReviewWorkflow:
             raise
         if self._uses_member_design() and getattr(self, '_initial_design_values', ()):
             self._seed_initial_design_settings(staged)
-        if self._uses_member_design():
-            from .initial_design_settings import INITIAL_DESIGN_POLICY
-            staged = replace(staged, initial_design_geometry_policy=INITIAL_DESIGN_POLICY)
         staged_elevations = self._elevation_state()
         staged_elevations.reconcile(staged, rebuilt=True)
         if self.world_result is None and not self.initial_state:
@@ -3500,19 +3503,13 @@ class DXFReviewWorkflow:
             self.world_result
         ):
             raise DXFImportError("暫存檢核未完整保留原始 DXF 來源幾何。")
-        staged_result = apply_coordinate_system(
-            staged_world,
-            self.result.coordinate_system,
-        )
-        records = build_problem_records(staged_result, self.importer.tolerances)
-        review_items = build_review_items(staged_result, records)
-        confirmations = valid_review_confirmations(
-            staged_result,
-            review_items,
-            self.review_confirmations,
-        )
-        candidate_store = CandidatePointStore(self.candidate_point_store.tolerance)
-        candidate_store.rebuild(self._result_members_for_store(staged_result))
+        prepared = self._prepared_exclusion_derived_state(normalized, staged_world)
+        staged_world = prepared.world_result
+        staged_result = prepared.result
+        records = prepared.problem_records
+        review_items = prepared.review_items
+        confirmations = prepared.review_confirmations
+        candidate_store = prepared.candidate_point_store
         effects = self._source_exclusion_effects(
             excluded_sources=normalized,
             staged_result=staged_result,
@@ -3531,7 +3528,34 @@ class DXFReviewWorkflow:
             manual_replay=replay_report,
             effects=effects,
             source_fingerprint=self._current_source_fingerprint(),
+            elevation_independent_subjects=prepared._saved_elevation_independent_subjects,
         )
+
+    def _prepared_exclusion_derived_state(
+        self,
+        excluded_sources: tuple[ExcludedSource, ...],
+        staged_world: DXFImportResult,
+    ) -> DXFReviewWorkflow:
+        """Run the same derived rebuild a full recognition commit runs (D3).
+
+        It works on a private copy, so the staged exclusion equals what
+        re-recognizing the saved state produces and a failure leaves the
+        live Workflow untouched.
+        """
+        prepared = copy.copy(self)
+        staged_elevations = self._elevation_state()
+        staged_elevations.reconcile(staged_world, rebuilt=True)
+        prepared.excluded_sources = excluded_sources
+        prepared.world_result = staged_world
+        prepared.waler_splits = staged_world.waler_splits
+        prepared.member_elevations = staged_elevations
+        prepared.review_confirmations = dict(self.review_confirmations)
+        prepared.candidate_point_store = CandidatePointStore(self.candidate_point_store.tolerance)
+        prepared._rebuild_derived_state()
+        if (prepared.result is None
+                or prepared.result.coordinate_system != self.result.coordinate_system):
+            raise DXFImportError("暫存檢核的座標系統不一致，請重新預覽。")
+        return prepared
 
     def plan_pending_source_exclusions(self) -> SourceExclusionPlan:
         draft = self.pending_source_exclusion_draft
@@ -3657,6 +3681,7 @@ class DXFReviewWorkflow:
             self._pending_source_exclusion_draft,
             self.member_elevations,
             self.waler_splits,
+            self._saved_elevation_independent_subjects,
         )
         try:
             self._adopt_source_exclusion_plan(plan)
@@ -3681,6 +3706,7 @@ class DXFReviewWorkflow:
                 self._pending_source_exclusion_draft,
                 self.member_elevations,
                 self.waler_splits,
+                self._saved_elevation_independent_subjects,
             ) = previous
             raise
         return mutation
@@ -3705,6 +3731,8 @@ class DXFReviewWorkflow:
         self.candidate_point_store = plan.candidate_point_store
         self.revision = plan.effects.committed_revision
         self.member_elevations = staged_elevations
+        if plan.elevation_independent_subjects is not None:
+            self._saved_elevation_independent_subjects = plan.elevation_independent_subjects
 
     @staticmethod
     def review_item_identity(item: ReviewItem) -> str:

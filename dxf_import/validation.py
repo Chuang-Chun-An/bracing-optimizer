@@ -6,7 +6,7 @@ import math
 import re
 from collections import Counter, defaultdict
 from dataclasses import replace
-from typing import Sequence, TYPE_CHECKING
+from typing import Callable, Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .elevation_context import ElevationContext
@@ -1061,6 +1061,7 @@ def _project_problem_description(
     message: object,
     result: DXFImportResult | None = None,
     tolerances: GeometryTolerances | None = None,
+    corner_brace_evaluations: Callable[[], tuple[object, ...]] | None = None,
 ) -> str:
     code = str(getattr(message, "code", ""))
     if code == "CORNER_BRACE_ADMISSION_STOPPED" and result is not None:
@@ -1118,13 +1119,17 @@ def _project_problem_description(
             if projection is not None:
                 return _format_overlap_projection(message, projection)
         elif code == "CORNER_BRACE_CONNECTION_INVALID":
-            from .waler_contact_adjustment import evaluate_corner_brace_connections
+            if corner_brace_evaluations is None:
+                from .waler_contact_adjustment import evaluate_corner_brace_connections
 
+                evaluations = evaluate_corner_brace_connections(result, tolerances)
+            else:
+                # The caller shares one evaluation of this same result and
+                # tolerances across its messages (it never mutates result).
+                evaluations = corner_brace_evaluations()
             matches = tuple(
                 evaluation
-                for evaluation in evaluate_corner_brace_connections(
-                    result, tolerances
-                )
+                for evaluation in evaluations
                 if evaluation.message == message
             )
             if len(matches) == 1:
@@ -1185,6 +1190,18 @@ def build_problem_records(
             if str(handle):
                 owners_by_handle[str(handle)].add(member.id)
 
+    corner_brace_evaluation_cache: list[tuple[object, ...]] = []
+
+    def corner_brace_evaluations() -> tuple[object, ...]:
+        # One whole-drawing evaluation per call, computed on first need only.
+        if not corner_brace_evaluation_cache:
+            from .waler_contact_adjustment import evaluate_corner_brace_connections
+
+            corner_brace_evaluation_cache.append(
+                tuple(evaluate_corner_brace_connections(result, tolerances))
+            )
+        return corner_brace_evaluation_cache[0]
+
     records = []
     for message in result.messages:
         handles = tuple(dict.fromkeys(str(item) for item in message.source_handles if str(item)))
@@ -1234,7 +1251,9 @@ def build_problem_records(
                 message.code,
                 component or "—",
                 _format_problem_description(
-                    _project_problem_description(message, result, tolerances),
+                    _project_problem_description(
+                        message, result, tolerances, corner_brace_evaluations,
+                    ),
                     message,
                     owners_by_handle,
                 ),
