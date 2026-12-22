@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import copy
+import gc
 import json
 import math
 import os
 import re
 import time
+from uuid import uuid4
 from dataclasses import dataclass, replace
+from functools import wraps
 from pathlib import Path
+from queue import Empty, Queue
+from threading import Thread
 from typing import Any, Mapping, Sequence
 
 from bracing_optimizer.domain.support_required_joints import empty_required_joint_data
@@ -23,6 +28,8 @@ from bracing_optimizer.presentation.field_labels import (
 )
 
 from .controllers import SelectionController
+from .recognition_progress import RecognitionProgress
+from .recognition_progress_view import progress_text
 from .preview_visibility import (
     ElevationFilter, ElevationProjection, build_elevation_projection,
 )
@@ -81,6 +88,11 @@ from .waler_contact_adjustment import (
 )
 from .waler_engineering_line_repair import (
     is_waler_engineering_line_repair_eligible,
+)
+from .source_engineering_line_repair import (
+    SOURCE_ENGINEERING_LINE_ROLES,
+    SourceEngineeringLineRepairTarget,
+    build_source_engineering_line_target,
 )
 from .source_exclusion import (
     normalize_source_handles,
@@ -161,6 +173,23 @@ class WalerFormalizationSession:
         tuple[str, float, float],
         tuple[str, float, float],
     ] | None = None
+    cad_request_adoption_id: str = ""
+
+
+@dataclass(frozen=True)
+class SourceEngineeringLineCadDraft:
+    target: SourceEngineeringLineRepairTarget
+    request: Any
+    event_id: str
+    world_start: Point
+    world_end: Point
+
+    @property
+    def adoption_id(self) -> str:
+        return (
+            f"{self.request.session_nonce}:{self.request.request_id}:"
+            f"{self.request.generation}:{self.event_id}"
+        )
 
 
 @dataclass(frozen=True)
@@ -288,6 +317,28 @@ def confirm_review_recovery(
     )
 
 
+def _idle_review_action(method):
+    """Defend command callbacks as well as disabled widgets during recognition."""
+    @wraps(method)
+    def guarded(self, *args, **kwargs):
+        if self._recognition_blocked():
+            return None
+        return method(self, *args, **kwargs)
+    return guarded
+
+
+def _recognize_in_background(workflow, layer_roles, outbox, run_id) -> None:
+    """Worker owns no Tk widget, variable, timer or Dialog reference."""
+    try:
+        mutation = workflow.recognize(
+            layer_roles, progress_callback=lambda event: outbox.put((run_id, "progress", event))
+        )
+    except BaseException as exc:
+        outbox.put((run_id, "error", exc))
+    else:
+        outbox.put((run_id, "success", mutation))
+
+
 class DXFImportDialog:
     """Engineer-oriented import summary, issue list, location and preview UI."""
 
@@ -348,10 +399,11 @@ class DXFImportDialog:
         "success": "#2e7d32",
         "info": "#1565c0",
         "warning": "#9a6700",
+        "pending": "#75657f",
         "error": "#c62828",
         "critical": "#8e0000",
     }
-    LEVEL_ICONS = {"success": "✓", "info": "ℹ", "warning": "⚠", "error": "✗", "critical": "✗"}
+    LEVEL_ICONS = {"success": "✓", "info": "ℹ", "warning": "⚠", "pending": "◐", "error": "✗", "critical": "✗"}
 
     @property
     def selected_member_id(self) -> str:
@@ -467,6 +519,7 @@ class DXFImportDialog:
         file_path: str | Path,
         initial_state: Mapping[str, Any] | None = None,
         cad_event_watcher: Any = None,
+        cad_repair_request_store: Any = None,
         material_specs: Sequence[Mapping[str, Any]] = (),
         restore_saved_layer_classification: bool | None = None,
         resume_review: bool = False,
@@ -476,20 +529,30 @@ class DXFImportDialog:
         support_design_version: int = 1,
         reserved_form_ids: Sequence[str] = (),
         reserved_zone_names: Sequence[str] = (),
+        existing_project_rows: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
     ):
         import tkinter as tk
         from tkinter import scrolledtext, ttk
 
         from bracing_optimizer.infrastructure.cad_builder import (
+            CadRepairRequestStore,
             DEFAULT_TEMP_PATH,
             TempEventWatcher,
         )
 
         self.tk = tk
         self.ttk = ttk
+        self._recognition_running = False
+        self._recognition_projecting = False
+        self._recognition_run_id = 0
+        self._recognition_poll_id = None
+        self._recognition_controls = []
+        self._recognition_bindings = []
+        self._recognition_protocols = []
         self.file_path = Path(file_path)
         self.default_layer_mapping = default_layer_mapping_for_file(self.file_path)
         self.initial_state = dict(initial_state or {})
+        self.existing_project_rows = copy.deepcopy(existing_project_rows or {})
         self.restore_saved_layer_classification = (
             self._saved_classification_matches_file(
                 self.file_path,
@@ -505,6 +568,13 @@ class DXFImportDialog:
         self.cad_event_watcher = cad_event_watcher or TempEventWatcher(
             DEFAULT_TEMP_PATH
         )
+        self.cad_repair_request_store = cad_repair_request_store or CadRepairRequestStore()
+        self.cad_repair_session_nonce = uuid4().hex
+        self.cad_repair_generation = 0
+        self.active_source_cad_target: SourceEngineeringLineRepairTarget | None = None
+        self.active_source_cad_request: Any = None
+        self.source_engineering_line_cad_draft: SourceEngineeringLineCadDraft | None = None
+        self.waler_cad_request_adoptions: dict[str, tuple[Any, str]] = {}
         self.importer = DXFImporter(file_path).read()
         self.resume_review = bool(resume_review)
         self.allow_pause = bool(allow_pause)
@@ -532,6 +602,10 @@ class DXFImportDialog:
         self.review_state: dict[str, Any] = {}
         self.waler_adjustment_preview_plan: WalerContactAdjustmentPlan | None = None
         self._waler_adjustment_overlay_items: list[int] = []
+        self.waler_contact_window: Any = None
+        self.waler_contact_preview_window: Any = None
+        self._waler_contact_target_id = ""
+        self._waler_contact_target_signature: tuple[Any, ...] | None = None
         self.corner_brace_repair_plan: CornerBraceRepairPlan | None = None
         self.corner_brace_repair_candidate_id = ""
         self.corner_brace_repair_window: Any = None
@@ -550,7 +624,6 @@ class DXFImportDialog:
         self.waler_formalization_end_var: Any = None
         self.waler_formalization_status_var: Any = None
         self.waler_formalization_point_buttons: list[Any] = []
-        self._contact_panel_waler_id = ""
         self.problem_record_by_iid: dict[str, ProblemRecord] = {}
         self.selected_problem: ProblemRecord | None = None
         self.review_item_by_key: dict[str, ReviewItem] = {}
@@ -739,8 +812,13 @@ class DXFImportDialog:
         self.status_label = ttk.Label(
             footer_actions,
             textvariable=self.status_var,
+            wraplength=420,
+            justify="left",
         )
         self.status_label.pack(side="left", fill="x", expand=True)
+        self.recognition_progressbar = ttk.Progressbar(
+            footer_actions, mode="indeterminate", length=90,
+        )
         pause_text = "暫停並返回主畫面" if self.allow_pause else "取消"
         pause_command = self._pause if self.allow_pause else self._cancel
         self.pause_button = ttk.Button(
@@ -776,6 +854,12 @@ class DXFImportDialog:
 
         self._interrupt_preview_pan()
         self._review_snapshot: DXFReviewSnapshot = self.review_workflow.snapshot
+        # A committed workflow transaction may replace the canonical store.
+        # Drawing and picking must resolve points from that same current store.
+        self.candidate_point_store = self.review_workflow.candidate_point_store
+        controller = getattr(self, "selection_controller", None)
+        if controller is not None:
+            controller.candidate_store = self.candidate_point_store
         self._invalidate_error_source_hit_index()
         self._refresh_pending_source_exclusion_controls()
         self._sync_preview_elevation_state()
@@ -943,6 +1027,7 @@ class DXFImportDialog:
             self._set_widget_tooltip(self.support_design_settings_button,
                                     "此專案使用舊版設定模式；請建立新專案使用設計分區與型式。")
 
+    @_idle_review_action
     def _open_support_design_settings(self):
         from bracing_optimizer.presentation.dialogs.support_design_settings_dialog import (
             DesignDialogContext, DesignDialogMember, SupportDesignSettingsDialog,
@@ -1038,6 +1123,7 @@ class DXFImportDialog:
         except self.tk.TclError:
             pass
 
+    @_idle_review_action
     def _open_layer_settings(self) -> None:
         if self._focus_existing_settings_window("layer_settings_window"):
             return
@@ -1115,6 +1201,7 @@ class DXFImportDialog:
             command=self._apply_layer_settings_dialog,
         ).pack(side="right")
 
+    @_idle_review_action
     def _commit_layer_settings(self, selected_uses: Mapping[str, str]) -> bool:
         """Commit all temporary layer rows and start one recognition pass."""
 
@@ -1139,6 +1226,7 @@ class DXFImportDialog:
         self._convert_preview()
         return True
 
+    @_idle_review_action
     def _apply_layer_settings_dialog(self) -> None:
         from tkinter import messagebox
 
@@ -1196,7 +1284,7 @@ class DXFImportDialog:
             command=self.member_tree.yview,
         )
         self.member_tree.configure(yscrollcommand=member_scroll.set)
-        for level in ("info", "warning", "error", "critical"):
+        for level in ("info", "warning", "pending", "error", "critical"):
             self.member_tree.tag_configure(
                 level,
                 foreground=self.LEVEL_COLORS[level],
@@ -1341,7 +1429,6 @@ class DXFImportDialog:
         )
         self.engineering_empty_label.grid(row=0, column=0, sticky="w")
         self._build_phase3_material_editor(engineering_frame)
-        self._build_phase3_waler_contact_editor(engineering_frame)
 
         self._build_phase3_issue_section(self.review_detail_content)
         self._build_phase3_modification_tools(self.review_detail_content)
@@ -1406,15 +1493,15 @@ class DXFImportDialog:
             parent,
             text="圍令接觸位置調整",
         )
-        self.waler_contact_frame.grid(
-            row=2, column=0, sticky="ew", padx=8, pady=(8, 6)
-        )
+        self.waler_contact_frame.pack(fill="both", expand=True, padx=10, pady=10)
         self.waler_contact_title_var = self.tk.StringVar(value="")
         self.waler_contact_displacement_var = self.tk.StringVar(
             value="接觸位置調整：—"
         )
         self.waler_contact_impact_var = self.tk.StringVar(value="影響：—")
         self.waler_contact_status_var = self.tk.StringVar(value="")
+        self.waler_contact_adopted_warning_var = self.tk.StringVar(value="")
+        self.waler_contact_design_warning_var = self.tk.StringVar(value="")
         self.waler_contact_value_vars = {
             "original_backfill_mm": self.tk.StringVar(value=""),
             "adopted_backfill_mm": self.tk.StringVar(value=""),
@@ -1447,21 +1534,35 @@ class DXFImportDialog:
                 )
                 entry.grid(row=row, column=column, sticky="ew", padx=4, pady=2)
                 entry.bind("<KeyRelease>", self._on_waler_contact_value_changed)
+        self.ttk.Label(
+            self.waler_contact_frame,
+            textvariable=self.waler_contact_adopted_warning_var,
+            foreground="#a66b00",
+            wraplength=500,
+            justify="left",
+        ).grid(row=4, column=0, columnspan=3, sticky="w", padx=6, pady=(5, 1))
+        self.ttk.Label(
+            self.waler_contact_frame,
+            textvariable=self.waler_contact_design_warning_var,
+            foreground="#a66b00",
+            wraplength=500,
+            justify="left",
+        ).grid(row=5, column=0, columnspan=3, sticky="w", padx=6, pady=(1, 5))
         self.ttk.Separator(self.waler_contact_frame).grid(
-            row=4, column=0, columnspan=3, sticky="ew", padx=6, pady=5
+            row=6, column=0, columnspan=3, sticky="ew", padx=6, pady=5
         )
         self.ttk.Label(
             self.waler_contact_frame,
             textvariable=self.waler_contact_displacement_var,
-        ).grid(row=5, column=0, columnspan=3, sticky="w", padx=6, pady=2)
+        ).grid(row=7, column=0, columnspan=3, sticky="w", padx=6, pady=2)
         self.ttk.Label(
             self.waler_contact_frame,
             textvariable=self.waler_contact_impact_var,
             wraplength=400,
             justify="left",
-        ).grid(row=6, column=0, columnspan=3, sticky="w", padx=6, pady=2)
+        ).grid(row=8, column=0, columnspan=3, sticky="w", padx=6, pady=2)
         action = self.ttk.Frame(self.waler_contact_frame)
-        action.grid(row=7, column=0, columnspan=3, sticky="ew", padx=6, pady=4)
+        action.grid(row=9, column=0, columnspan=3, sticky="ew", padx=6, pady=4)
         self.ttk.Button(
             action,
             text="預覽影響",
@@ -1474,16 +1575,20 @@ class DXFImportDialog:
             state="disabled",
         )
         self.waler_contact_apply_button.pack(side="right")
+        self.ttk.Button(
+            action,
+            text="取消",
+            command=self._close_waler_contact_adjustment,
+        ).pack(side="right", padx=(0, 6))
         self.ttk.Label(
             self.waler_contact_frame,
             textvariable=self.waler_contact_status_var,
             foreground="#9a6700",
             wraplength=400,
             justify="left",
-        ).grid(row=8, column=0, columnspan=3, sticky="w", padx=6, pady=(0, 5))
+        ).grid(row=10, column=0, columnspan=3, sticky="w", padx=6, pady=(0, 5))
         self.waler_contact_frame.columnconfigure(1, weight=1)
         self.waler_contact_frame.columnconfigure(2, weight=1)
-        self.waler_contact_frame.grid_remove()
 
     def _build_phase3_issue_section(self, parent: Any) -> None:
         self.review_issue_frame = self.ttk.LabelFrame(
@@ -1615,18 +1720,27 @@ class DXFImportDialog:
             state="disabled",
         )
         self.waler_formalization_button.pack(side="left", padx=(10, 0))
+        self.waler_contact_adjustment_button = self.ttk.Button(
+            self.geometry_tools_frame,
+            text="圍令接觸位置調整",
+            command=self._open_waler_contact_adjustment,
+            state="disabled",
+        )
+        self.waler_contact_adjustment_button.pack(side="left", padx=(10, 0))
 
         self.waler_split_tools = self.ttk.Frame(self.modification_tools_frame)
-        self.waler_split_tools.grid(row=4, column=0, sticky="ew", padx=7, pady=4)
+        self.waler_split_tools.grid(row=5, column=0, sticky="ew", padx=7, pady=4)
+        self.waler_split_tools.columnconfigure(1, weight=1)
         self.waler_split_button = self.ttk.Button(self.waler_split_tools, text="切割圍令",
             command=self._open_waler_split, state="disabled")
-        self.waler_split_button.pack(side="left")
+        self.waler_split_button.grid(row=0, column=0, sticky="w")
         self.waler_split_cancel_button = self.ttk.Button(self.waler_split_tools, text="取消切割（最後一次）",
             command=self._cancel_last_waler_split, state="disabled")
-        self.waler_split_cancel_button.pack(side="left", padx=8)
+        self.waler_split_cancel_button.grid(row=0, column=1, sticky="w", padx=8)
         self.waler_split_reason_var = self.tk.StringVar()
         self.ttk.Label(self.waler_split_tools, textvariable=self.waler_split_reason_var,
-                       wraplength=440, justify="left").pack(side="left", fill="x", expand=True)
+                       wraplength=440, justify="left").grid(
+                           row=1, column=0, columnspan=2, sticky="ew", pady=(3, 0))
 
         self.source_tools_frame = self.ttk.Frame(self.modification_tools_frame)
         self.source_tools_frame.grid(
@@ -1721,6 +1835,18 @@ class DXFImportDialog:
         self.cad_temp_status_label.grid(
             row=4, column=0, sticky="ew", padx=7, pady=(0, 6)
         )
+        self.waler_contact_adjustment_reason_var = self.tk.StringVar(value="")
+        self.waler_contact_adjustment_reason_label = self.ttk.Label(
+            self.modification_tools_frame,
+            textvariable=self.waler_contact_adjustment_reason_var,
+            foreground="#795548",
+            wraplength=700,
+            justify="left",
+        )
+        self.waler_contact_adjustment_reason_label.grid(
+            row=6, column=0, sticky="ew", padx=7, pady=(0, 6)
+        )
+        self.waler_contact_adjustment_reason_label.grid_remove()
 
     def _build_phase3_candidate_section(self, parent: Any) -> None:
         self.candidate_frame = self.ttk.LabelFrame(parent, text="候選點")
@@ -1860,6 +1986,8 @@ class DXFImportDialog:
         self._draw_preview()
 
     def _open_preview_window(self) -> None:
+        if getattr(self, "_recognition_running", False):
+            return
         if self.preview_window is not None:
             try:
                 if self.preview_window.winfo_exists():
@@ -2220,6 +2348,7 @@ class DXFImportDialog:
             return ()
         return tuple(self.candidate_point_store.component_points(waler_id))
 
+    @_idle_review_action
     def _open_coordinate_settings(self) -> None:
         if self._focus_existing_settings_window("coordinate_settings_window"):
             return
@@ -2399,6 +2528,7 @@ class DXFImportDialog:
         )
         self._preview_coordinate_candidate(candidate)
 
+    @_idle_review_action
     def _apply_coordinate_settings_dialog(self) -> None:
         from tkinter import messagebox
 
@@ -2601,12 +2731,135 @@ class DXFImportDialog:
         self.status_var.set("已恢復尚未完成的 DXF 檢核。")
 
     def _convert_preview(self) -> None:
+        self._perform_conversion()
+
+    def _recognition_blocked(self) -> bool:
+        if not getattr(self, "_recognition_running", False):
+            return False
+        self.status_var.set(
+            progress_text(self._recognition_event, time.monotonic() - self._recognition_started)
+            + "｜請等待目前辨識完成"
+        )
+        return True
+
+    def _set_recognition_controls(self, running: bool) -> None:
+        """Freeze all open Review controls, including preview and child editors."""
+        if not running:
+            for widget, state in self._recognition_controls:
+                try:
+                    widget.configure(state=state)
+                except self.tk.TclError:
+                    pass
+            self._recognition_controls = []
+            return
+        tag = f"RecognitionBusy{id(self)}"
+        self._recognition_busy_tag = tag
+        self._recognition_close_command = self.window.register(self._recognition_blocked)
+        self.window.bind_class(tag, "<ButtonPress>", lambda _event: "break")
+        self.window.bind_class(tag, "<KeyPress>", lambda _event: "break")
+        self.window.bind_class(tag, "<<TreeviewSelect>>", lambda _event: "break")
+        self.window.bind_class(tag, "<<ComboboxSelected>>", lambda _event: "break")
+        pending = [self.window]
+        while pending:
+            widget = pending.pop()
+            pending.extend(widget.winfo_children())
+            if widget.winfo_class() == "Toplevel":
+                self._recognition_protocols.append((widget, widget.protocol("WM_DELETE_WINDOW")))
+                widget.protocol("WM_DELETE_WINDOW", self._recognition_close_command)
+            self._recognition_bindings.append((widget, widget.bindtags()))
+            widget.bindtags((tag, *widget.bindtags()))
+            if widget.winfo_class() in {
+                "TButton", "TCheckbutton", "TRadiobutton", "TCombobox", "TEntry",
+                "TSpinbox", "TScale", "Button", "Checkbutton", "Radiobutton",
+                "Entry", "Spinbox", "Text", "Listbox",
+            }:
+                self._recognition_controls.append((widget, widget.cget("state")))
+                widget.configure(state="disabled")
+
+    def _finish_recognition(self) -> None:
+        self._recognition_running = False
+        if self._recognition_poll_id is not None:
+            self.window.after_cancel(self._recognition_poll_id)
+            self._recognition_poll_id = None
+        self._set_recognition_controls(False)
+        for widget, tags in self._recognition_bindings:
+            try:
+                widget.bindtags(tags)
+            except self.tk.TclError:
+                pass
+        self._recognition_bindings = []
+        for widget, command in self._recognition_protocols:
+            try:
+                widget.protocol("WM_DELETE_WINDOW", command)
+            except self.tk.TclError:
+                pass
+        self._recognition_protocols = []
+        self.window.deletecommand(self._recognition_close_command)
+        tag = getattr(self, "_recognition_busy_tag", None)
+        if tag is not None:
+            self.window.unbind_class(tag, "<ButtonPress>")
+            self.window.unbind_class(tag, "<KeyPress>")
+            self.window.unbind_class(tag, "<<TreeviewSelect>>")
+            self.window.unbind_class(tag, "<<ComboboxSelected>>")
+        self.recognition_progressbar.stop()
+        self.recognition_progressbar.pack_forget()
+        self.window.configure(cursor="")
+        self.layer_settings_button.configure(text="圖層 ✓")
+
+    def _poll_recognition(self, run_id: int) -> None:
+        if not self._recognition_running or run_id != self._recognition_run_id:
+            return
+        self._recognition_poll_id = None
+        if not self.window.winfo_exists():
+            self._recognition_running = False
+            return
+        while True:
+            try:
+                event_run, kind, payload = self._recognition_queue.get_nowait()
+            except Empty:
+                break
+            if event_run != run_id or self._recognition_terminal:
+                continue
+            if kind == "progress":
+                self._recognition_event = payload
+            elif kind in {"success", "error"}:
+                self._recognition_terminal = True
+                if kind == "success":
+                    self._recognition_event = RecognitionProgress("review")
+                    self.status_var.set(progress_text(
+                        self._recognition_event, time.monotonic() - self._recognition_started))
+                self._recognition_poll_id = self.window.after_idle(
+                    lambda: self._complete_recognition(run_id, kind, payload))
+                return
+        self.status_var.set(progress_text(
+            self._recognition_event, time.monotonic() - self._recognition_started))
+        self._recognition_poll_id = self.window.after(50, self._poll_recognition, run_id)
+
+    def _perform_conversion(self) -> None:
+        if getattr(self, "_recognition_running", False):
+            return
+        # Capture all Tk variables before entering the worker.
+        try:
+            layer_roles = self._current_layer_roles()
+        except Exception as exc:
+            self._show_recognition_error(exc)
+            return
         self._clear_waler_adjustment_preview()
         self.selection_state = SelectionState()
         self.selection_controller.state = self.selection_state
         self.preview_view_bounds = None
         self.preview_fit_all = True
-        self.status_var.set("DXF 正在辨識，請稍候……")
+        self._recognition_run_id += 1
+        run_id = self._recognition_run_id
+        self._recognition_queue = Queue()
+        self._recognition_terminal = False
+        self._recognition_event = RecognitionProgress("prepare")
+        self._recognition_started = time.monotonic()
+        self._recognition_running = True
+        self._set_recognition_controls(True)
+        self.status_var.set(progress_text(self._recognition_event, 0))
+        self.recognition_progressbar.pack(side="left", padx=6)
+        self.recognition_progressbar.start(15)
         layer_button = getattr(
             self,
             "layer_settings_button",
@@ -2620,7 +2873,21 @@ class DXFImportDialog:
             self.window.update_idletasks()
         except self.tk.TclError:
             pass
-        self.window.after_idle(self._perform_conversion)
+        # Dispose unreachable earlier Tk sessions on their owning thread before
+        # allocation-heavy recognition can trigger cyclic GC in the worker.
+        gc.collect()
+        self._recognition_worker = Thread(
+            target=_recognize_in_background,
+            args=(self.review_workflow, layer_roles, self._recognition_queue, run_id),
+            daemon=True,
+        )
+        try:
+            self._recognition_worker.start()
+        except Exception as exc:
+            self._recognition_terminal = True
+            self._complete_recognition(run_id, "error", exc)
+            return
+        self._recognition_poll_id = self.window.after(50, self._poll_recognition, run_id)
 
     def _current_layer_roles(self) -> dict[str, str]:
         layer_roles: dict[str, str] = {}
@@ -2634,44 +2901,52 @@ class DXFImportDialog:
             layer_roles[layer] = role
         return layer_roles
 
-    def _perform_conversion(self) -> None:
-        from tkinter import messagebox
-
+    def _complete_recognition(self, run_id: int, kind: str, payload: Any) -> None:
+        if run_id != self._recognition_run_id or not self._recognition_running:
+            return
+        self._recognition_poll_id = None
+        if not self.window.winfo_exists():
+            self._recognition_running = False
+            return
+        error = payload if kind == "error" else None
         try:
-            mutation = self.review_workflow.recognize(
-                self._current_layer_roles()
-            )
-            self._sync_review_workflow_state()
-            self._refresh_result_views()
-            self._show_workflow_confirmation_invalidations(mutation)
+            self._set_recognition_controls(False)
+            if error is None:
+                self._recognition_projecting = True
+                self._sync_review_workflow_state()
+                self._refresh_result_views()
         except Exception as exc:
-            if isinstance(exc, DXFImportError):
-                error_text = str(exc)
-            else:
-                error_text = f"辨識發生未預期錯誤：{type(exc).__name__}: {exc}"
-            self._sync_review_workflow_state()
-            if self.result is not None:
-                for layer, variable in self.layer_use_vars.items():
-                    variable.set(self.ROLE_TO_USE.get(self.review_workflow.layer_roles.get(layer, "ignore"), "忽略"))
-            self.status_var.set(error_text)
-            self.apply_button.configure(state="disabled", text="不可匯入")
-            messagebox.showerror("DXF 轉換失敗", error_text, parent=self.window)
+            error = exc
         finally:
+            self._recognition_projecting = False
             try:
-                self.window.configure(cursor="")
-                layer_button = getattr(
-                    self,
-                    "layer_settings_button",
-                    getattr(self, "recognize_button", None),
-                )
-                if layer_button is not None:
-                    layer_button.configure(state="normal", text="圖層 ✓")
+                self._finish_recognition()
             except self.tk.TclError:
                 pass
+        if error is not None:
+            self._show_recognition_error(error)
+        else:
+            self._show_workflow_confirmation_invalidations(payload)
+            if self.preview_window is None:
+                self.window.after_idle(self._open_preview_window)
+
+    def _show_recognition_error(self, exc: BaseException) -> None:
+        from tkinter import messagebox
+
+        error_text = str(exc) if isinstance(exc, DXFImportError) else (
+            f"辨識發生未預期錯誤：{type(exc).__name__}: {exc}")
+        self._sync_review_workflow_state()
+        if self.result is not None:
+            for layer, variable in self.layer_use_vars.items():
+                variable.set(self.ROLE_TO_USE.get(self.review_workflow.layer_roles.get(layer, "ignore"), "忽略"))
+        self.status_var.set(error_text)
+        self.apply_button.configure(state="disabled", text="不可匯入")
+        messagebox.showerror("DXF 轉換失敗", error_text, parent=self.window)
 
     def _reset_coordinate_settings(self) -> None:
         self._set_origin_from_world_point(None)
 
+    @_idle_review_action
     def _set_origin_from_world_point(self, point: Point | None) -> None:
         mutation = self.review_workflow.set_coordinate_origin(point)
         self.coordinate_mode_var.set("local" if point is not None else "world")
@@ -2688,6 +2963,7 @@ class DXFImportDialog:
             (coordinate_system.origin_x, coordinate_system.origin_y)
         )
 
+    @_idle_review_action
     def _apply_coordinate_settings(
         self,
         show_error: bool = True,
@@ -2766,6 +3042,9 @@ class DXFImportDialog:
 
     def _refresh_debug_payload(self) -> bool:
         """Render developer JSON for one stable committed workflow revision."""
+        if (getattr(self, "_recognition_running", False)
+                and not getattr(self, "_recognition_projecting", False)):
+            return False
 
         try:
             for _attempt in range(3):
@@ -2963,6 +3242,7 @@ class DXFImportDialog:
         if record is not None:
             self._focus_problem_record(record)
 
+    @_idle_review_action
     def _cancel_legacy_double_support_from_problem(self) -> None:
         decisions = self.review_workflow.legacy_double_support_decisions_for_problem(self.selected_problem)
         if len(decisions) != 1:
@@ -3015,6 +3295,7 @@ class DXFImportDialog:
         action = "仍要完成匯入" if warning else "完成匯入"
         return f"{action}（{mode_label}）"
 
+    @_idle_review_action
     def _on_import_mode_changed(self) -> None:
         """Refresh the global action label when the batch import mode changes."""
 
@@ -3022,6 +3303,8 @@ class DXFImportDialog:
         self._sync_review_workflow_state()
         if self.result is not None:
             self._update_import_controls()
+            if getattr(self, 'engineering_data_rows_frame', None) is not None:
+                self._update_engineering_data_panel(self._selected_member())
 
     def _update_import_controls(self) -> None:
         if self.result is None:
@@ -3105,7 +3388,10 @@ class DXFImportDialog:
     def _selected_column_repair_subject_id(self) -> str:
         """Return the selected formal Column id without evaluating eligibility."""
 
-        item = self._selected_review_item()
+        try:
+            item = self._selected_review_item()
+        except AttributeError:
+            item = None
         if (
             item is None
             or item.status != "recognized"
@@ -3203,6 +3489,13 @@ class DXFImportDialog:
                 "目前圍令起終點無法對應點位清單，請重新整理或修正 DXF Review 資料。"
             )
         cad_pair = self._waler_cad_pair(member_id)
+        cad_pair_identity = self._waler_cad_pair_identity(cad_pair)
+        adoption = getattr(self, "waler_cad_request_adoptions", {}).get(member_id)
+        adoption_id = (
+            adoption[1]
+            if adoption is not None and adoption[0] == cad_pair_identity
+            else ""
+        )
         return WalerFormalizationSession(
             member_id=member_id,
             opened_revision=int(getattr(self.review_workflow, "revision", 0)),
@@ -3213,7 +3506,8 @@ class DXFImportDialog:
             selected_end_point_id=member.selected_end_point_id,
             cad_start_point_id=cad_pair[0].id if cad_pair else "",
             cad_end_point_id=cad_pair[1].id if cad_pair else "",
-            cad_pair_identity=self._waler_cad_pair_identity(cad_pair),
+            cad_pair_identity=cad_pair_identity,
+            cad_request_adoption_id=adoption_id,
         )
 
     @staticmethod
@@ -3366,6 +3660,7 @@ class DXFImportDialog:
         ).pack(side="right")
         self._update_waler_formalization_source_state()
 
+    @_idle_review_action
     def _adopt_waler_formalization(self) -> None:
         from tkinter import messagebox
 
@@ -3454,14 +3749,23 @@ class DXFImportDialog:
         ):
             return
         try:
+            request_kwargs = (
+                {"request_adoption_id": session.cad_request_adoption_id}
+                if source == WALER_FORMALIZATION_SOURCE_CAD
+                and session.cad_request_adoption_id
+                else {}
+            )
             plan = self.review_workflow.plan_waler_engineering_line_repair(
                 session.member_id,
                 start_point_id,
                 end_point_id,
                 input_kind,
                 selected_candidate_id=selected_candidate_id,
+                **request_kwargs,
             )
-            mutation = self.review_workflow.commit_waler_engineering_line_repair(plan)
+            mutation = self.review_workflow.commit_waler_engineering_line_repair(
+                plan, **request_kwargs,
+            )
             self._sync_review_workflow_state()
         except DXFImportError as exc:
             self.waler_formalization_status_var.set(str(exc))
@@ -3484,6 +3788,7 @@ class DXFImportDialog:
         self.selection_controller.synchronize_formal_member()
         self._show_workflow_confirmation_invalidations(mutation)
 
+    @_idle_review_action
     def _open_waler_split(self) -> None:
         from tkinter import messagebox
         from .waler_split_dialog import WalerSplitDialog
@@ -3503,6 +3808,7 @@ class DXFImportDialog:
             return
         self.waler_split_editor = WalerSplitDialog(self, item.member_id, baseline)
 
+    @_idle_review_action
     def _cancel_last_waler_split(self) -> None:
         from tkinter import messagebox
         try:
@@ -3652,6 +3958,7 @@ class DXFImportDialog:
             except self.tk.TclError:
                 pass
 
+    @_idle_review_action
     def _open_column_association_repair(self) -> None:
         from tkinter import messagebox
 
@@ -3761,6 +4068,7 @@ class DXFImportDialog:
             withdraw_button.configure(state="disabled")
         self.ttk.Button(actions, text="取消", command=self._close_column_association_repair).pack(side="right")
 
+    @_idle_review_action
     def _open_corner_brace_repair_preview(self) -> None:
         """Plan first; only hard-eligible candidates enter the modal preview."""
 
@@ -4132,6 +4440,7 @@ class DXFImportDialog:
             return
         self._draw_corner_brace_repair_overlay(candidate)
 
+    @_idle_review_action
     def _apply_corner_brace_repair(self) -> None:
         from tkinter import messagebox
 
@@ -4180,6 +4489,7 @@ class DXFImportDialog:
     def _confirmed_item_snapshot(self) -> dict[str, str]:
         return self.review_workflow.confirmed_snapshot()
 
+    @_idle_review_action
     def _confirm_selected_review_item(self) -> None:
         item = self._selected_review_item()
         if self.result is None or item is None or not review_item_can_be_confirmed(item):
@@ -4314,6 +4624,7 @@ class DXFImportDialog:
         )
         return "\n".join(lines)
 
+    @_idle_review_action
     def _commit_source_exclusion_stage(
         self,
         stage: SourceExclusionPlan,
@@ -4410,6 +4721,7 @@ class DXFImportDialog:
             )
         return dirty
 
+    @_idle_review_action
     def _on_source_exclusion_action(self) -> None:
         from tkinter import messagebox
 
@@ -4620,6 +4932,7 @@ class DXFImportDialog:
         if identity:
             self._cancel_pending_source(identity)
 
+    @_idle_review_action
     def _cancel_pending_source(self, identity: str) -> None:
         old_handles = set(self._pending_source_handles())
         try:
@@ -4637,6 +4950,7 @@ class DXFImportDialog:
         self._refresh_pending_source_visuals(old_handles)
         self._update_source_exclusion_action_state(self._selected_review_item())
 
+    @_idle_review_action
     def _discard_pending_source_exclusions(self) -> None:
         old_handles = set(self._pending_source_handles())
         self.review_workflow.discard_pending_source_exclusions()
@@ -4645,6 +4959,7 @@ class DXFImportDialog:
         self._update_selected_member_panel(rebuild_candidates=False)
         self.source_exclusion_status_var.set("已捨棄所有待排除來源。")
 
+    @_idle_review_action
     def _apply_pending_source_exclusions(self) -> None:
         from tkinter import messagebox
 
@@ -4962,8 +5277,8 @@ class DXFImportDialog:
                 for index, item in enumerate(review_items):
                     iid = f"review_{role}_{index}"
                     tags = (
-                        (item.highest_severity,)
-                        if item.highest_severity != "success"
+                        (item.presentation_category,)
+                        if item.presentation_category != "success"
                         else ()
                     )
                     self.member_tree.insert(
@@ -5022,8 +5337,8 @@ class DXFImportDialog:
         if item.status == "excluded":
             return f"✕ {item.display_id}"
         icon = (
-            cls.LEVEL_ICONS.get(item.highest_severity, "")
-            if item.highest_severity != "success"
+            cls.LEVEL_ICONS.get(item.presentation_category, "")
+            if item.presentation_category != "success"
             else ""
         )
         manual = (
@@ -5245,10 +5560,12 @@ class DXFImportDialog:
         if state is not None and workflow._uses_member_design() and member is not None:
             from bracing_optimizer.domain.member_design import resolve_member_design
             from .member_elevations import elevation_identity
+            from .member_design_projection import review_design_key
             role, _ = self._member_role(member)
             if role == 'column':
                 return None
-            key = elevation_identity(role, member)
+            key = review_design_key(state.settings, role, elevation_identity(role, member),
+                                    getattr(getattr(workflow, 'world_result', None), 'source_elevation_bindings', ()))
             return resolve_member_design(state.settings, role, key) if key else None
         if state is None or not isinstance(member, Strut):
             return None
@@ -5292,6 +5609,11 @@ class DXFImportDialog:
                 ),
             }
         elif isinstance(member, Waler):
+            from .waler_pair_view import member_pair_fields
+            current_result = getattr(self, 'result', None)
+            if current_result is not None:
+                row.update(member_pair_fields(current_result, member.id,
+                    getattr(self, 'existing_project_rows', None) if getattr(self, 'import_mode', 'replace') == 'append' else None))
             connected = build_waler_connected_member_summary(
                 getattr(self, "result", None),
                 member.id,
@@ -5330,8 +5652,14 @@ class DXFImportDialog:
             if source is not None:
                 spec, provenance, width = source
                 provenance_label = {'auto_hatch': 'HATCH 外框', 'auto_width': '圖面寬度', 'manual': '人工指定'}.get(provenance, provenance or '—')
-                rows.extend((('圖面材料判讀', spec or '—'), ('圖面判讀來源', provenance_label),
-                             ('圖面寬度（mm）', self._engineering_width_display(width))))
+                rows.extend((('圖面材料判讀', spec or '—'), ('圖面判讀來源', provenance_label)))
+                if not isinstance(member, Waler):
+                    rows.append(('圖面寬度（mm）', self._engineering_width_display(width)))
+        if isinstance(member, Waler):
+            rows.append((
+                "圖面寬度（mm）",
+                self._engineering_width_display(self._reliable_waler_source_width(member)),
+            ))
         if design is not None and isinstance(member, Strut):
             from bracing_optimizer.domain.section_width import compare_support_width
             comparison = compare_support_width(member.source_width, design.material_spec)
@@ -5341,6 +5669,17 @@ class DXFImportDialog:
                 ("寬度比較", (f"寬度不一致：程式辨識 {comparison.source_width:g} mm；"
                     f"設計 {comparison.design_width:g} mm；差異 {comparison.absolute_difference:g} mm") if comparison.status == "mismatch" else
                  ("一致" if comparison.status == "match" else "無法比較")),
+            ))
+        elif design is not None and isinstance(member, Waler):
+            from bracing_optimizer.domain.section_width import compare_support_width
+            comparison = compare_support_width(
+                self._reliable_waler_source_width(member),
+                design.material_spec,
+            )
+            rows.extend((
+                ("圍令型式", design.form_id or "未選型式"),
+                ("設計寬度（mm）", self._engineering_width_display(comparison.design_width)),
+                ("寬度比較", self._width_comparison_display(comparison, "設計型式")),
             ))
         elif design is not None:
             from bracing_optimizer.domain.member_design import MATERIAL_USAGE_BY_ROLE
@@ -5378,6 +5717,28 @@ class DXFImportDialog:
         if not math.isfinite(width) or width <= 0.0:
             return "—"
         return f"{width:.3f}"
+
+    @staticmethod
+    def _reliable_waler_source_width(member: Waler | None) -> float | None:
+        if member is None or member.source_width_state != "unique":
+            return None
+        try:
+            width = float(member.source_width)
+        except (TypeError, ValueError, OverflowError):
+            return None
+        return width if math.isfinite(width) and width > 0.0 else None
+
+    @staticmethod
+    def _width_comparison_display(comparison: Any, comparison_label: str) -> str:
+        if comparison.status == "not_comparable":
+            return "無法比較"
+        if comparison.status == "match":
+            return "一致"
+        return (
+            f"寬度不一致：圖面 {comparison.source_width:g} mm；"
+            f"{comparison_label} {comparison.design_width:g} mm；"
+            f"差異 {comparison.absolute_difference:g} mm"
+        )
 
     def _update_engineering_data_panel(
         self,
@@ -5430,6 +5791,7 @@ class DXFImportDialog:
                 foreground="#a66b00" if label == "寬度比較" and value.startswith("寬度不一致") else "",
             ).grid(row=index, column=1, pady=2, sticky="nw")
 
+    @_idle_review_action
     def _commit_review_member_elevation(self, _event=None):
         if self.review_workflow._uses_member_design():
             raise DXFImportError('中心高程請透過設計分區與型式設定。')
@@ -5595,7 +5957,11 @@ class DXFImportDialog:
         has_candidates = bool(
             (formal or repair_eligible) and getattr(member, "candidate_points", ())
         )
-        cad_supported = isinstance(member, (Waler, Strut, Brace))
+        source_cad_target, _source_cad_reason = self._selected_source_engineering_line_target()
+        cad_supported = source_cad_target is not None
+        if getattr(self, "active_source_cad_target", None) is not None:
+            if self.active_source_cad_target != source_cad_target:
+                self._revoke_source_engineering_line_cad_request()
         source_supported = bool(
             item is not None and item.role and item.source_handles
         )
@@ -5620,12 +5986,20 @@ class DXFImportDialog:
         self.corner_brace_repair_button.pack_forget()
         self.column_association_repair_button.pack_forget()
         self.waler_formalization_button.pack_forget()
+        self.waler_contact_adjustment_button.pack_forget()
         if has_candidates:
             self.endpoint_tools_frame.pack(side="left")
-        if cad_supported:
+        cad_visible = cad_supported or bool(item is not None and item.role == "waler")
+        if cad_visible:
+            self.cad_engineering_line_button.configure(
+                state="normal" if cad_supported else "disabled"
+            )
             self.cad_engineering_line_button.pack(side="left", padx=(10, 0))
             self.cad_temp_status_label.grid()
+            if not cad_supported and item is not None and item.role == "waler":
+                self.cad_temp_status_var.set(_waler_cad_reason)
         else:
+            self.cad_engineering_line_button.configure(state="normal")
             self.cad_temp_status_label.grid_remove()
         if repair_supported:
             self.corner_brace_repair_button.configure(state="normal")
@@ -5646,12 +6020,33 @@ class DXFImportDialog:
             self.waler_formalization_button.pack(side="left", padx=(10, 0))
         else:
             self.waler_formalization_button.configure(state="disabled")
+        waler_contact_visible = bool(item is not None and item.role == "waler")
+        waler_contact_target_id = ""
+        waler_contact_reason = ""
+        if waler_contact_visible:
+            waler_contact_target_id, waler_contact_reason = (
+                self._selected_waler_contact_adjustment_target()
+            )
+            self.waler_contact_adjustment_button.configure(
+                state="normal" if waler_contact_target_id else "disabled"
+            )
+            self.waler_contact_adjustment_button.pack(side="left", padx=(10, 0))
+            self.waler_contact_adjustment_reason_var.set(waler_contact_reason)
+            if waler_contact_reason:
+                self.waler_contact_adjustment_reason_label.grid()
+            else:
+                self.waler_contact_adjustment_reason_label.grid_remove()
+        else:
+            self.waler_contact_adjustment_button.configure(state="disabled")
+            self.waler_contact_adjustment_reason_var.set("")
+            self.waler_contact_adjustment_reason_label.grid_remove()
         if (
             has_candidates
-            or cad_supported
+            or cad_visible
             or repair_supported
             or column_repair_available
             or waler_formalization_available
+            or waler_contact_visible
         ):
             self.geometry_tools_frame.grid()
         else:
@@ -5668,6 +6063,7 @@ class DXFImportDialog:
             or repair_supported
             or column_repair_available
             or waler_formalization_available
+            or waler_contact_visible
             or source_supported
             or has_pending_sources
         ):
@@ -5899,7 +6295,6 @@ class DXFImportDialog:
                 self._update_engineering_data_panel(None)
             self.candidate_detail_var.set("候選點：—")
             self._update_material_spec_panel(None)
-            self._update_waler_contact_panel(None)
             if rebuild_candidates:
                 self._rebuild_candidate_tree()
             self._update_candidate_section_visibility(review_item, None)
@@ -5913,7 +6308,6 @@ class DXFImportDialog:
         self._update_recognition_data_panel(review_item, member)
         self._update_engineering_data_panel(member)
         self._update_material_spec_panel(member)
-        self._update_waler_contact_panel(member)
         if rebuild_candidates:
             self._rebuild_candidate_tree()
         else:
@@ -6092,6 +6486,7 @@ class DXFImportDialog:
                 f"圖面寬度 {member.source_width:g} mm 無法唯一對應材料規格，請人工選擇。"
             )
 
+    @_idle_review_action
     def _on_material_spec_selected(self, _event: Any = None) -> None:
         member = self._selected_member()
         if not isinstance(member, (Waler, Strut)) or self.world_result is None:
@@ -6111,55 +6506,173 @@ class DXFImportDialog:
         )
         self._show_workflow_confirmation_invalidations(mutation)
 
-    def _update_waler_contact_panel(
-        self,
-        member: Waler | Strut | Brace | AuxiliaryComponent | None,
-    ) -> None:
-        if not hasattr(self, "waler_contact_frame"):
-            return
-        if not isinstance(member, Waler) or self.world_result is None:
-            self.waler_contact_frame.grid_remove()
-            self._contact_panel_waler_id = ""
-            self._clear_waler_adjustment_preview()
-            return
-        self.waler_contact_frame.grid()
-        self.waler_contact_title_var.set(f"{member.id}｜接觸位置調整")
-        if self._contact_panel_waler_id == member.id:
-            return
-        review = next(
-            (
-                item
-                for item in self.world_result.waler_contact_reviews
-                if item.waler_id == member.id
-            ),
-            None,
+    @staticmethod
+    def _waler_contact_signature(member: Waler, review: Any) -> tuple[Any, ...]:
+        return (
+            member.id,
+            tuple(member.source_handles),
+            tuple(review.baseline_contact_start),
+            tuple(review.baseline_contact_end),
         )
-        self._contact_panel_waler_id = member.id
-        self._clear_waler_adjustment_preview()
-        if review is None:
-            self.waler_contact_status_var.set("缺少圍令接觸位置檢核資料。")
+
+    def _selected_waler_contact_adjustment_target(self) -> tuple[str, str]:
+        item = self._selected_review_item()
+        if item is None:
+            return "", "請先選取正式圍令。"
+        if item.role != "waler":
+            return "", "只有正式圍令可調整接觸位置。"
+        if item.status != "recognized" or not item.member_id:
+            return "", "此圍令尚未形成正式工程構件。"
+        world = getattr(self.review_workflow, "world_result", None)
+        if world is None:
+            return "", "請先完成 DXF 辨識。"
+        members = [member for member in world.walers if member.id == item.member_id]
+        if len(members) != 1 or not members[0].has_formal_contact_face:
+            return "", "此圍令尚未具有正式接觸面。"
+        reviews = [
+            review
+            for review in world.waler_contact_reviews
+            if review.waler_id == item.member_id
+        ]
+        if len(reviews) != 1:
+            return "", "缺少唯一的圍令接觸位置檢核資料。"
+        return item.member_id, ""
+
+    def _current_waler_contact_target(self) -> tuple[Waler, Any]:
+        target_id = self._waler_contact_target_id
+        world = getattr(self.review_workflow, "world_result", None)
+        if not target_id or world is None:
+            raise DXFImportError("圍令接觸位置調整目標已失效，請關閉工具後重新開啟。")
+        members = [member for member in world.walers if member.id == target_id]
+        reviews = [
+            review for review in world.waler_contact_reviews
+            if review.waler_id == target_id
+        ]
+        if (
+            len(members) != 1
+            or len(reviews) != 1
+            or not members[0].has_formal_contact_face
+            or self._waler_contact_signature(members[0], reviews[0])
+            != self._waler_contact_target_signature
+        ):
+            raise DXFImportError("原調整目標已刪除、變更或不再是正式圍令，請重新開啟工具。")
+        return members[0], reviews[0]
+
+    @_idle_review_action
+    def _open_waler_contact_adjustment(self) -> None:
+        target_id, reason = self._selected_waler_contact_adjustment_target()
+        if not target_id:
+            if hasattr(self, "waler_contact_adjustment_reason_var"):
+                self.waler_contact_adjustment_reason_var.set(reason)
             return
+        current_window = getattr(self, "waler_contact_window", None)
+        if current_window is not None and self._waler_contact_target_id == target_id:
+            try:
+                current_window.deiconify()
+                current_window.lift()
+                current_window.focus_force()
+                return
+            except self.tk.TclError:
+                self.waler_contact_window = None
+        if current_window is not None:
+            self._close_waler_contact_adjustment()
+
+        world = self.review_workflow.world_result
+        member = next(item for item in world.walers if item.id == target_id)
+        review = next(item for item in world.waler_contact_reviews if item.waler_id == target_id)
+        self._waler_contact_target_id = target_id
+        self._waler_contact_target_signature = self._waler_contact_signature(member, review)
+        self.waler_contact_window = self.tk.Toplevel(self.window)
+        self.waler_contact_window.title(f"{target_id}｜圍令接觸位置調整")
+        self.waler_contact_window.geometry("580x460")
+        self.waler_contact_window.transient(self.window)
+        self.waler_contact_window.protocol(
+            "WM_DELETE_WINDOW", self._close_waler_contact_adjustment
+        )
+        self._build_phase3_waler_contact_editor(self.waler_contact_window)
+        self._load_waler_contact_values(member, review)
+
+    def _load_waler_contact_values(self, member: Waler, review: Any) -> None:
+        self.waler_contact_title_var.set(
+            f"固定目標：{member.id}（主畫面切換選取不會改變此目標）"
+        )
         for key, variable in self.waler_contact_value_vars.items():
             variable.set(self._dimension_text(getattr(review, key)))
         if review.support_normal_world is None:
-            self.waler_contact_status_var.set(
-                "無可靠支撐側證據；可預覽問題，但不能套用。"
-            )
+            status = "無可靠支撐側證據；可預覽問題，但不能套用。"
         elif review.backfill_recognition_method:
-            self.waler_contact_status_var.set(
+            status = (
                 "背填圖面值已由連續壁內側線至圍令外側線量得"
                 f"（圖元代碼：{review.continuous_wall_source_handle}）。"
             )
         else:
-            self.waler_contact_status_var.set(
-                "未找到可唯一量測的連續壁內側線／圍令外側線，請人工輸入背填厚度。"
-            )
+            status = "未找到可唯一量測的連續壁內側線／圍令外側線，請人工輸入背填厚度。"
+        self.waler_contact_status_var.set(status)
+        self._refresh_waler_contact_width_warnings(member)
+
+    def _close_waler_contact_adjustment(self) -> None:
+        window = getattr(self, "waler_contact_window", None)
+        self._clear_waler_adjustment_preview()
+        self.waler_contact_window = None
+        self._waler_contact_target_id = ""
+        self._waler_contact_target_signature = None
+        if window is not None:
+            try:
+                window.destroy()
+            except self.tk.TclError:
+                pass
+
+    @staticmethod
+    def _waler_width_warning_text(comparison: Any, target_label: str) -> str:
+        if comparison.status == "not_comparable":
+            return f"圖面 vs. {target_label}：無法比較"
+        if comparison.status == "match":
+            return ""
+        return (
+            f"⚠ 圖面 vs. {target_label}：圖面 {comparison.source_width:g} mm；"
+            f"{target_label} {comparison.design_width:g} mm；"
+            f"差異 {comparison.absolute_difference:g} mm"
+        )
+
+    def _refresh_waler_contact_width_warnings(self, member: Waler | None = None) -> None:
+        if not hasattr(self, "waler_contact_adopted_warning_var"):
+            return
+        from bracing_optimizer.domain.section_width import (
+            compare_support_width,
+            compare_widths,
+        )
+
+        if member is None:
+            try:
+                member, _review = self._current_waler_contact_target()
+            except DXFImportError:
+                member = None
+        source_width = self._reliable_waler_source_width(member)
+        adopted = (
+            self.waler_contact_value_vars["adopted_waler_width_mm"].get().strip()
+            if member is not None
+            else None
+        )
+        design = self._support_design_for_member(member) if member is not None else None
+        adopted_comparison = compare_widths(source_width, adopted)
+        design_comparison = compare_support_width(
+            source_width,
+            design.material_spec if design is not None else "",
+        )
+        self.waler_contact_adopted_warning_var.set(
+            self._waler_width_warning_text(adopted_comparison, "採用")
+        )
+        self.waler_contact_design_warning_var.set(
+            self._waler_width_warning_text(design_comparison, "設計型式")
+        )
 
     def _on_waler_contact_value_changed(self, _event: Any = None) -> None:
         self._clear_waler_adjustment_preview()
+        self._refresh_waler_contact_width_warnings()
         self.waler_contact_status_var.set("數值已變更，請重新預覽。")
 
     def _clear_waler_adjustment_preview(self) -> None:
+        self._close_waler_contact_preview()
         self.waler_adjustment_preview_plan = None
         if hasattr(self, "waler_contact_apply_button"):
             self.waler_contact_apply_button.configure(state="disabled")
@@ -6191,10 +6704,8 @@ class DXFImportDialog:
     def _preview_waler_contact_adjustment(self) -> None:
         from tkinter import messagebox
 
-        member = self._selected_member()
-        if not isinstance(member, Waler) or self.world_result is None:
-            return
         try:
+            member, _review = self._current_waler_contact_target()
             plan = self.review_workflow.preview_waler_contact_adjustment(
                 member.id,
                 **self._waler_contact_dimensions(),
@@ -6202,7 +6713,11 @@ class DXFImportDialog:
         except DXFImportError as exc:
             self._clear_waler_adjustment_preview()
             self.waler_contact_status_var.set(str(exc))
-            messagebox.showerror("圍令接觸位置調整", str(exc), parent=self.window)
+            messagebox.showerror(
+                "圍令接觸位置調整",
+                str(exc),
+                parent=self.waler_contact_window or self.window,
+            )
             return
         self.waler_adjustment_preview_plan = plan
         self.waler_contact_displacement_var.set(
@@ -6246,26 +6761,42 @@ class DXFImportDialog:
     ) -> None:
         from tkinter import scrolledtext
 
+        self._close_waler_contact_preview()
         preview = self.tk.Toplevel(self.window)
+        self.waler_contact_preview_window = preview
         preview.title(f"{plan.waler_id} 接觸位置調整預覽")
         preview.geometry("760x620")
+        preview.transient(self.waler_contact_window or self.window)
+        preview.protocol("WM_DELETE_WINDOW", self._close_waler_contact_preview)
         text_widget = scrolledtext.ScrolledText(
             preview, wrap="word", font=("Microsoft JhengHei", 10)
         )
         text_widget.pack(fill="both", expand=True, padx=8, pady=8)
         text_widget.insert("1.0", format_adjustment_plan(plan))
         text_widget.configure(state="disabled")
-        self.ttk.Button(preview, text="關閉", command=preview.destroy).pack(
+        self.ttk.Button(
+            preview,
+            text="關閉",
+            command=self._close_waler_contact_preview,
+        ).pack(
             pady=(0, 8)
         )
 
+    def _close_waler_contact_preview(self) -> None:
+        preview = getattr(self, "waler_contact_preview_window", None)
+        self.waler_contact_preview_window = None
+        if preview is not None:
+            try:
+                preview.destroy()
+            except self.tk.TclError:
+                pass
+
+    @_idle_review_action
     def _apply_waler_contact_adjustment(self) -> None:
         from tkinter import messagebox
 
-        member = self._selected_member()
-        if not isinstance(member, Waler) or self.world_result is None:
-            return
         try:
+            member, _review = self._current_waler_contact_target()
             mutation = self.review_workflow.apply_waler_contact_adjustment(
                 member.id,
                 **self._waler_contact_dimensions(),
@@ -6273,14 +6804,22 @@ class DXFImportDialog:
         except DXFImportError as exc:
             self.waler_contact_status_var.set(str(exc))
             self.waler_contact_apply_button.configure(state="disabled")
-            messagebox.showerror("圍令接觸位置調整", str(exc), parent=self.window)
+            messagebox.showerror(
+                "圍令接觸位置調整",
+                str(exc),
+                parent=self.waler_contact_window or self.window,
+            )
             return
         self._clear_waler_adjustment_preview()
-        self._contact_panel_waler_id = ""
         self._sync_review_workflow_state()
         self._refresh_result_views()
         self.selection_controller.synchronize_formal_member()
         self._show_workflow_confirmation_invalidations(mutation)
+        try:
+            member, review = self._current_waler_contact_target()
+            self._load_waler_contact_values(member, review)
+        except DXFImportError:
+            pass
         self.waler_contact_status_var.set("已一次套用全部連動幾何與衍生資料。")
 
     def _update_candidate_detail_panel(self) -> None:
@@ -6591,6 +7130,7 @@ class DXFImportDialog:
             "已恢復系統推薦至待套用值；仍需按「套用選取點」。"
         )
 
+    @_idle_review_action
     def _apply_candidate_changes(self) -> None:
         from tkinter import messagebox
 
@@ -6666,99 +7206,259 @@ class DXFImportDialog:
             f"已套用 {member.id}，並重建連接、衍生資料及求解器輸入。"
         )
 
+    def _ensure_cad_repair_runtime(self) -> None:
+        from bracing_optimizer.infrastructure.cad_builder import CadRepairRequestStore
+
+        if not hasattr(self, "cad_repair_request_store"):
+            self.cad_repair_request_store = CadRepairRequestStore()
+        if not hasattr(self, "cad_repair_session_nonce"):
+            self.cad_repair_session_nonce = uuid4().hex
+        if not hasattr(self, "cad_repair_generation"):
+            self.cad_repair_generation = 0
+        if not hasattr(self, "active_source_cad_target"):
+            self.active_source_cad_target = None
+        if not hasattr(self, "active_source_cad_request"):
+            self.active_source_cad_request = None
+        if not hasattr(self, "source_engineering_line_cad_draft"):
+            self.source_engineering_line_cad_draft = None
+        if not hasattr(self, "waler_cad_request_adoptions"):
+            self.waler_cad_request_adoptions = {}
+
+    def _selected_source_engineering_line_target(
+        self,
+    ) -> tuple[SourceEngineeringLineRepairTarget | None, str]:
+        world = getattr(self, "world_result", None)
+        try:
+            item = self._selected_review_item()
+        except AttributeError:
+            item = None
+        if world is None or item is None or item.role not in SOURCE_ENGINEERING_LINE_ROLES:
+            return None, "請先選取 Waler、Strut、Brace 或其待修來源。"
+        if item.status == "excluded":
+            return None, "此來源已排除，請先按復原，才能從 CAD 指定工程線。"
+        handles = normalize_source_handles(item.source_handles)
+        if not handles:
+            return None, "來源修補需要明確的 exact source identity。"
+        member = None
+        if item.member_id:
+            collection = getattr(
+                world,
+                {"waler": "walers", "strut": "struts", "brace": "braces"}[item.role],
+            )
+            matches = tuple(candidate for candidate in collection if candidate.id == item.member_id)
+            if len(matches) != 1:
+                return None, "目前 ReviewItem 已無唯一對應構件，請重新選取。"
+            member = matches[0]
+        elif item.status != "unresolved":
+            return None, "此 ReviewItem 不是可修補的正式構件或待修來源。"
+        try:
+            return build_source_engineering_line_target(
+                world,
+                item.role,
+                handles,
+                base_revision=self.review_workflow.revision,
+                member_id=(member.id if member is not None else ""),
+                waler_subject=(
+                    member.split_subject
+                    if isinstance(member, Waler) and member.split_subject is not None
+                    else None
+                ),
+            ), ""
+        except (DXFImportError, ValueError) as exc:
+            return None, str(exc)
+
+    def _selected_waler_cad_target(self):
+        """Compatibility view for callers that still ask for a Waler target."""
+
+        target, reason = self._selected_source_engineering_line_target()
+        return (target, reason) if target is None or target.role == "waler" else (None, reason)
+
+    def _revoke_source_engineering_line_cad_request(self) -> None:
+        self._ensure_cad_repair_runtime()
+        request = self.active_source_cad_request
+        try:
+            self.cad_repair_request_store.clear(request)
+        except OSError:
+            pass
+        self.active_source_cad_target = None
+        self.active_source_cad_request = None
+        self.source_engineering_line_cad_draft = None
+
+    def _revoke_waler_cad_request(self) -> None:
+        self._revoke_source_engineering_line_cad_request()
+
+    def _start_source_engineering_line_cad_request(
+        self,
+        target: SourceEngineeringLineRepairTarget,
+    ) -> None:
+        from bracing_optimizer.infrastructure.cad_builder import (
+            CAD_REPAIR_PROTOCOL_VERSION,
+            DXF_SOURCE_ENGINEERING_LINE_REPAIR_PURPOSE,
+            CadRepairRequestEnvelope,
+        )
+
+        self._revoke_source_engineering_line_cad_request()
+        self.cad_repair_generation += 1
+        request = CadRepairRequestEnvelope(
+            protocol_version=CAD_REPAIR_PROTOCOL_VERSION,
+            purpose=DXF_SOURCE_ENGINEERING_LINE_REPAIR_PURPOSE,
+            session_nonce=self.cad_repair_session_nonce,
+            request_id=uuid4().hex,
+            generation=self.cad_repair_generation,
+            expected_type=target.role,
+            source_fingerprint=target.source_fingerprint,
+            base_revision=target.base_revision,
+            source_signature=target.occupancy_signature,
+        )
+        self.cad_repair_request_store.write(request)
+        self.active_source_cad_target = target
+        self.active_source_cad_request = request
+        label = target.member_id or target.root_identity
+        command = {"waler": "ADDWALER", "strut": "ADDSTRUT", "brace": "ADDBRACE"}[target.role]
+        self.cad_temp_status_var.set(
+            f"已建立 {label} 的一次性 CAD request；請在 CAD 執行 {command}，"
+            "完成後再按一次「從 CAD 指定工程線」。"
+        )
+
+    @_idle_review_action
+    def _adopt_source_engineering_line_cad_draft(self) -> None:
+        from tkinter import messagebox
+
+        draft = self.source_engineering_line_cad_draft
+        if draft is None:
+            return
+        if not messagebox.askyesno(
+            "採用 CAD 工程線",
+            "確定採用這條 CAD 工程線，並重新計算相關連接與目前錯誤嗎？",
+            parent=self.window,
+        ):
+            self.cad_temp_status_var.set("CAD 線已讀取但尚未採用；再次按按鈕可重新確認。")
+            return
+        try:
+            plan = self.review_workflow.plan_source_engineering_line_repair(
+                draft.target,
+                draft.world_start,
+                draft.world_end,
+                request_adoption_id=draft.adoption_id,
+            )
+            mutation = self.review_workflow.commit_source_engineering_line_repair(
+                plan, request_adoption_id=draft.adoption_id,
+            )
+            self._sync_review_workflow_state()
+        except DXFImportError as exc:
+            self.source_engineering_line_cad_draft = None
+            self.cad_temp_status_var.set(str(exc))
+            messagebox.showerror("CAD 工程線採用失敗", str(exc), parent=self.window)
+            return
+        self._revoke_source_engineering_line_cad_request()
+        self.selection_state = replace(
+            self.selection_state,
+            selected_component_id=plan.member_id,
+        )
+        self._refresh_result_views(
+            preview_dirty=(RenderDirty.FULL_SCENE | RenderDirty.TREE_SELECTION),
+            rebuild_candidate_tree=True,
+        )
+        self._show_workflow_confirmation_invalidations(mutation)
+        self.cad_temp_status_var.set(
+            f"已套用 {plan.member_id}；相關連接與目前錯誤已重新計算。"
+        )
+
+    def _read_source_engineering_line_cad_event(
+        self,
+        target: SourceEngineeringLineRepairTarget,
+    ) -> None:
+        from bracing_optimizer.infrastructure.cad_builder import (
+            DXF_SOURCE_ENGINEERING_LINE_REPAIR_PURPOSE,
+            parse_cad_repair_event,
+        )
+
+        self._ensure_cad_repair_runtime()
+        draft = self.source_engineering_line_cad_draft
+        if draft is not None:
+            if draft.target == target:
+                self._adopt_source_engineering_line_cad_draft()
+                return
+            self._revoke_source_engineering_line_cad_request()
+        if self.active_source_cad_target != target or self.active_source_cad_request is None:
+            self._start_source_engineering_line_cad_request(target)
+            return
+        event = self.cad_event_watcher.check_new_event()
+        if event is None:
+            command = {"waler": "ADDWALER", "strut": "ADDSTRUT", "brace": "ADDBRACE"}[target.role]
+            self.cad_temp_status_var.set(
+                f"CAD request 尚未收到工程線；請在 CAD 執行 {command} 後再讀取。"
+            )
+            return
+        try:
+            parsed = parse_cad_repair_event(event, self.active_source_cad_request)
+        except ValueError:
+            if str(event.get("purpose", "")).strip().lower() == DXF_SOURCE_ENGINEERING_LINE_REPAIR_PURPOSE:
+                self.cad_event_watcher.acknowledge(event)
+            raise
+        current_target, reason = self._selected_source_engineering_line_target()
+        if current_target != target:
+            self._revoke_source_engineering_line_cad_request()
+            raise DXFImportError(reason or "修補目標已變更，請重新指定 CAD 工程線。")
+        self.source_engineering_line_cad_draft = SourceEngineeringLineCadDraft(
+            target, parsed.request, parsed.event_id,
+            parsed.world_start, parsed.world_end,
+        )
+        self.cad_event_watcher.acknowledge(event)
+        self.cad_repair_request_store.clear(parsed.request)
+        self.active_source_cad_request = None
+        self._adopt_source_engineering_line_cad_draft()
+
+    def _read_waler_cad_engineering_line(self, target) -> None:
+        self._read_source_engineering_line_cad_event(target)
+
     def _read_cad_engineering_line(self) -> None:
         from tkinter import messagebox
 
         member = self._selected_member()
-        if member is None or self.world_result is None:
+        if self.world_result is None:
             self.cad_temp_status_var.set("請先完成辨識並選取要修正的構件。")
             return
-        role, _role_label = self._member_role(member)
-        supported_roles = {
-            "waler": {"waler", "walers"},
-            "strut": {"strut", "struts", "support", "supports"},
-            "brace": {"brace", "braces"},
-        }
-        if role not in supported_roles:
-            self.cad_temp_status_var.set(
-                "目前 CAD 暫存工程線僅支援圍令、支撐與斜撐。"
-            )
+        source_target, source_reason = self._selected_source_engineering_line_target()
+        active_target = getattr(self, "active_source_cad_target", None)
+        if active_target is not None and active_target != source_target:
+            self._revoke_source_engineering_line_cad_request()
+        if source_target is not None:
+            try:
+                self._read_source_engineering_line_cad_event(source_target)
+            except (DXFImportError, KeyError, TypeError, ValueError, OSError) as exc:
+                self.cad_temp_status_var.set(str(exc))
+                messagebox.showerror("CAD 工程線讀取失敗", str(exc), parent=self.window)
             return
         try:
-            event = self.cad_event_watcher.check_new_event()
-            if event is None:
-                self.cad_temp_status_var.set("目前沒有待讀取的 CAD 暫存工程線。")
-                return
+            item = self._selected_review_item()
+        except AttributeError:
+            item = None
+        if item is not None and item.role in SOURCE_ENGINEERING_LINE_ROLES:
+            self.cad_temp_status_var.set(source_reason)
+            return
+        event = self.cad_event_watcher.check_new_event()
+        if event is not None:
             operation = str(event.get("operation", "") or "").strip().lower()
+            event_type = str(event.get("type", "") or "").strip().lower()
             if operation == "update":
-                command_name = {
+                command = {
                     "waler": "UPDWALER",
-                    "walers": "UPDWALER",
                     "strut": "UPDSTRUT",
-                    "struts": "UPDSTRUT",
                     "support": "UPDSTRUT",
-                    "supports": "UPDSTRUT",
                     "brace": "UPDBRACE",
-                    "braces": "UPDBRACE",
-                }.get(str(event.get("type", "") or "").strip().lower(), "CAD update")
+                }.get(event_type, "CAD update")
                 self.cad_temp_status_var.set(
-                    f"{command_name} 事件已保留；"
-                    "請關閉 DXF 匯入視窗後由主畫面套用。"
+                    f"{command} 事件已保留，請回主畫面套用。"
                 )
                 return
             if operation == "cancel":
                 self.cad_temp_status_var.set(
-                    "SUPCLEAR 事件已保留；請關閉 DXF 匯入視窗後由主畫面清除。"
+                    "SUPCLEAR 事件已保留，請回主畫面套用。"
                 )
                 return
-            event_type = str(event.get("type", "")).strip().lower()
-            if event_type not in supported_roles[role]:
-                raise DXFImportError(
-                    f"CAD 事件類型 {event_type or '—'} 與選取構件 {member.id} 不相符。"
-                )
-            data = event.get("data")
-            if not isinstance(data, Mapping):
-                raise DXFImportError("CAD 暫存事件缺少工程線座標資料。")
-            start = float(data["StartX"]), float(data["StartY"])
-            end = float(data["EndX"]), float(data["EndY"])
-            start_id, end_id, mutation = (
-                self.review_workflow.add_cad_candidate_line(
-                    member.id,
-                    start,
-                    end,
-                )
-            )
-            self._sync_review_workflow_state()
-            self.cad_event_watcher.acknowledge(event)
-        except (DXFImportError, KeyError, TypeError, ValueError, OSError) as exc:
-            self.cad_temp_status_var.set(str(exc))
-            messagebox.showerror("CAD 工程線讀取失敗", str(exc), parent=self.window)
-            return
-        self.cad_temp_status_var.set(
-            (
-                f"已讀取 {member.id} 的 CAD 指定工程線；"
-                "請開啟修改工具的「圍令正式化」，選擇「已讀取的 CAD 線」後採用。"
-                if isinstance(member, Waler)
-                and is_waler_engineering_line_repair_eligible(member)
-                else f"已讀取 {member.id} 的 CAD 指定工程線；請確認後按「套用選取點」。"
-            )
-        )
-        self._refresh_result_views(
-            preview_dirty=(
-                RenderDirty.CANDIDATE_LAYER
-                | RenderDirty.CANDIDATE_SELECTION
-                | RenderDirty.TEMP_LINE
-                | RenderDirty.DETAIL_PANEL
-                | RenderDirty.TREE_SELECTION
-            ),
-            rebuild_candidate_tree=True,
-        )
-        self.selection_controller.set_pending_pair(
-            start_id,
-            end_id,
-            "cad_manual",
-        )
-        self._show_workflow_confirmation_invalidations(mutation)
+        self.cad_temp_status_var.set("請先從 Review 清單選取 Waler、Strut、Brace 或其待修來源。")
+        return
 
     def _on_candidate_hover(self, event: Any) -> None:
         if getattr(getattr(self, "_pan_gesture", None), "active", False):
@@ -7604,6 +8304,11 @@ class DXFImportDialog:
 
     def _on_review_pan_destroy(self, event: Any) -> None:
         if event.widget is self.window:
+            if getattr(self, "_recognition_running", False):
+                try:
+                    self._finish_recognition()
+                except self.tk.TclError:
+                    pass
             self._interrupt_preview_pan()
             self._pan_mask_coverage = None
             self._close_column_association_repair()
@@ -7628,6 +8333,9 @@ class DXFImportDialog:
         self.window.after_idle(finish_if_outside)
 
     def _flush_render_updates(self, dirty: RenderDirty) -> None:
+        if (getattr(self, "_recognition_running", False)
+                and not getattr(self, "_recognition_projecting", False)):
+            return
         visibility = getattr(self, "_preview_visibility_pending", None)
         render_generation = getattr(self, "_preview_render_generation", 0)
         detail_refreshed = getattr(self, "_selection_detail_refreshed", None)
@@ -8315,17 +9023,16 @@ class DXFImportDialog:
             )
 
     def _member_issue_levels(self) -> dict[str, str]:
-        severity_rank = {"warning": 1, "error": 2, "critical": 3}
+        severity_rank = {"warning": 1, "pending": 2, "error": 3, "critical": 4}
         member_levels: dict[str, str] = {}
-        for record in self.problem_records:
-            if record.severity not in severity_rank:
+        for item in getattr(self, "review_items", ()):
+            if item.status != "recognized" or not item.member_id:
                 continue
-            for member_id in record.member_ids:
-                if severity_rank[record.severity] > severity_rank.get(
-                    member_levels.get(member_id, ""),
-                    0,
-                ):
-                    member_levels[member_id] = record.severity
+            level = item.presentation_category
+            if level in severity_rank and severity_rank[level] > severity_rank.get(
+                member_levels.get(item.member_id, ""), 0
+            ):
+                member_levels[item.member_id] = level
         return member_levels
 
     def _unresolved_source_issue_levels(self) -> dict[str, str]:
@@ -8387,6 +9094,8 @@ class DXFImportDialog:
                     fill=(
                         "#d32f2f"
                         if level in ERROR_SEVERITIES
+                        else self.LEVEL_COLORS["pending"]
+                        if level == "pending"
                         else "#f9a825"
                     ),
                     width=7,
@@ -9334,6 +10043,7 @@ class DXFImportDialog:
         self._sync_review_workflow_state()
         return state
 
+    @_idle_review_action
     def _apply(self) -> None:
         from tkinter import messagebox
 
@@ -9392,6 +10102,7 @@ class DXFImportDialog:
         self._close_waler_formalization()
         self.window.destroy()
 
+    @_idle_review_action
     def _pause(self) -> None:
         """Return to Main without validation or ProjectDataModel mutation."""
 
@@ -9407,9 +10118,11 @@ class DXFImportDialog:
         self.review_state = self._build_review_state()
         self.dialog_action = "pause"
         self._save_ui_state()
+        self._revoke_source_engineering_line_cad_request()
         self._close_waler_formalization()
         self.window.destroy()
 
+    @_idle_review_action
     def _close_dialog(self) -> None:
         from tkinter import messagebox
 
@@ -9431,9 +10144,11 @@ class DXFImportDialog:
         else:
             self._cancel()
 
+    @_idle_review_action
     def _cancel(self) -> None:
         self.dialog_action = "cancel"
         self.review_state = {}
         self._save_ui_state()
+        self._revoke_source_engineering_line_cad_request()
         self._close_waler_formalization()
         self.window.destroy()

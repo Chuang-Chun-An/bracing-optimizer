@@ -1,0 +1,12 @@
+test_all_body_and_admission_facts_survive_complete_body_selection (tests.test_corner_brace_canonical_diagnostics.CurrentY05ThirdFloorDiagnosticBaselineTests.test_all_body_and_admission_facts_survive_complete_body_selection) ... ok
+test_new_16_formals_match_frozen_prospective_engineering_rows (tests.test_corner_brace_canonical_diagnostics.CurrentY05ThirdFloorDiagnosticBaselineTests.test_new_16_formals_match_frozen_prospective_engineering_rows) ... ok
+test_official_source_and_engineering_counts (tests.test_corner_brace_canonical_diagnostics.CurrentY05ThirdFloorDiagnosticBaselineTests.test_official_source_and_engineering_counts) ... ok
+test_old_60_formals_keep_every_engineering_field_and_explicit_display_mapping (tests.test_corner_brace_canonical_diagnostics.CurrentY05ThirdFloorDiagnosticBaselineTests.test_old_60_formals_keep_every_engineering_field_and_explicit_display_mapping) ... ok
+test_ownership_preserves_sources_contours_and_original_proof_status (tests.test_corner_brace_canonical_diagnostics.CurrentY05ThirdFloorDiagnosticBaselineTests.test_ownership_preserves_sources_contours_and_original_proof_status) ... ok
+test_relationships_and_contacts_preserve_60_and_add_only_approved_16 (tests.test_corner_brace_canonical_diagnostics.CurrentY05ThirdFloorDiagnosticBaselineTests.test_relationships_and_contacts_preserve_60_and_add_only_approved_16) ... ok
+test_successful_units_do_not_block_but_all_387_stopped_admissions_remain (tests.test_corner_brace_canonical_diagnostics.CurrentY05ThirdFloorDiagnosticBaselineTests.test_successful_units_do_not_block_but_all_387_stopped_admissions_remain) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.141s
+
+OK

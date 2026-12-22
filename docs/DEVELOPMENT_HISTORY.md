@@ -7,6 +7,436 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-22-join-late-recognized-members-to-design-zone" -->
+### 2026-12-22｜`join-late-recognized-members-to-design-zone`
+
+- Archive：[openspec/changes/archive/2026-12-22-join-late-recognized-members-to-design-zone](../openspec/changes/archive/2026-12-22-join-late-recognized-members-to-design-zone)
+- 完成內容：排除來源或修改分區後才辨識出的構件（如 Y29 排除重疊圍令後出現的 30 支角撐），若同類構件都在同一個分區且該分區已有此類形式，會自動加入該分區；先前已出現或被使用者移出分區的構件、還原的來源與人工構件不受影響。
+- Capabilities：`dxf-review-initial-design-settings`
+- 驗證：tasks 全部完成；focused、boundary、full --clean 結束碼 0（4780 通過、新失敗 0）；openspec validate --strict 通過
+- Specs：已同步 dxf-review-initial-design-settings（新增 1 項、修改 1 項）
+<!-- codex-archive-log:entry-end key="2026-12-22-join-late-recognized-members-to-design-zone" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-22-recognize-corner-braces-on-switched-off-layers" -->
+### 2026-12-22｜`recognize-corner-braces-on-switched-off-layers`
+
+- Archive：[openspec/changes/archive/2026-12-22-recognize-corner-braces-on-switched-off-layers](../openspec/changes/archive/2026-12-22-recognize-corner-braces-on-switched-off-layers)
+- 完成內容：被指定為角撐的圖層在 CAD 關閉時，角撐照常辨識，結果與圖層打開相同（Y29 專案圖角撐 0→52 支、「無法完成檢核」錯誤 82→0 則）；圖層凍結、圖元單獨隱藏、同一來源部分關閉仍拒絕，並以白話寫出原因與處理方式。四張範例圖結果不變。
+- Capabilities：`dxf-corner-brace-normalization-scope-proof`、`dxf-review-engineering-data-presentation`
+- 驗證：10/10 tasks complete；full --clean 通過（HEAD e47e169d 含本案，4762 passed，新失敗 0）；四張範例圖快照逐位元相同
+- Specs：已同步 dxf-corner-brace-normalization-scope-proof、dxf-review-engineering-data-presentation
+<!-- codex-archive-log:entry-end key="2026-12-22-recognize-corner-braces-on-switched-off-layers" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-22-speed-up-dxf-review-apply-steps" -->
+### 2026-12-22｜`speed-up-dxf-review-apply-steps`
+
+- Archive：[openspec/changes/archive/2026-12-22-speed-up-dxf-review-apply-steps](../openspec/changes/archive/2026-12-22-speed-up-dxf-review-apply-steps)
+- 完成內容：加快 Y29 操作中三個慢步驟，結果不變：問題清單建立時角撐連接檢查每次只算一次（排除與 LISP 預覽約快 2～3 倍）；雙路支撐視窗的設定摘要改用等價的快速算法（開啟 47.8→7.2 秒）；排除、還原或改高程後的成果帶上版本標記，暫停後重開可沿用（92→2.5 秒）。同時修正排除採用後略過整理步驟、材料來源標記變空的舊問題。
+- Capabilities：`dxf-source-exclusion-workflow`、`paused-dxf-review-source-relink`
+- 驗證：13/13 tasks complete；full --clean 通過（HEAD e47e169d，4762 passed，新失敗 0）；Y29 新舊逐步比較只有材料標記差異
+- Specs：已同步 dxf-source-exclusion-workflow、paused-dxf-review-source-relink
+<!-- codex-archive-log:entry-end key="2026-12-22-speed-up-dxf-review-apply-steps" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-22-defer-beam-relation-preview-until-beam-page" -->
+### 2026-12-22｜`defer-beam-relation-preview-until-beam-page`
+
+- Archive：[openspec/changes/archive/2026-12-22-defer-beam-relation-preview-until-beam-page](../openspec/changes/archive/2026-12-22-defer-beam-relation-preview-until-beam-page)
+- 完成內容：設計分區與型式視窗改成切到托梁頁才重算托梁關聯，在分區頁移動構件或開啟視窗不再重算整張圖的連接（Y29 每次約 2.4～5 秒降到 0.02 秒以內），關聯結果不變。
+- Capabilities：`auxiliary-design-members`
+- 驗證：6/6 tasks complete；full --clean 通過（HEAD 499b4d36，passed 4751、skipped 1、新失敗 0）；Y29 新舊比較關聯文字與草稿相同
+- Specs：已同步 auxiliary-design-members（托梁必須獨立設定並顯示跨區關聯）；86 份主規格驗證通過
+<!-- codex-archive-log:entry-end key="2026-12-22-defer-beam-relation-preview-until-beam-page" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-21-clean-unused-code-and-skipped-tests" -->
+### 2026-12-21｜`clean-unused-code-and-skipped-tests`
+
+- Archive：[openspec/changes/archive/2026-12-21-clean-unused-code-and-skipped-tests](../openspec/changes/archive/2026-12-21-clean-unused-code-and-skipped-tests)
+- 完成內容：刪除 14 個沒人用的 DXF 函式／類別與舊 raw_sources 分支（約 580 行），相關測試改接正式流程；長期跳過的 54 個測試恢復 48 個、刪除 5 個、1 個因太慢維持跳過。四份範例圖辨識結果不變。
+- Capabilities：無 spec-level capability
+- 驗證：18/18 tasks complete；full --clean 通過（HEAD 2cd476f6，passed 4735、skipped 1、新失敗 0）；四份範例圖快照逐位元相同；Codex 審查 3 次
+- Specs：skip_specs：無規格變更
+<!-- codex-archive-log:entry-end key="2026-12-21-clean-unused-code-and-skipped-tests" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-21-remove-retired-corner-brace-recognizer" -->
+### 2026-12-21｜`remove-retired-corner-brace-recognizer`
+
+- Archive：[openspec/changes/archive/2026-12-21-remove-retired-corner-brace-recognizer](../openspec/changes/archive/2026-12-21-remove-retired-corner-brace-recognizer)
+- 完成內容：刪除正式流程早已不呼叫的舊角撐辨識程式（6 個函式）與只測它的測試；以舊程式產生資料的測試改用現行統一核心，退役測試改為檢查名稱不存在，並移除兩個只由舊程式產生的診斷代碼。範例圖辨識結果刪除前後完全相同。
+- Capabilities：`dxf-corner-brace-canonical-finite-support-core`、`dxf-corner-brace-normalization-scope-proof`
+- 驗證：15/15 tasks 完成；full --clean 通過（passed 4686、新失敗 0）
+- Specs：已同步：dxf-corner-brace-canonical-finite-support-core R8/R9、dxf-corner-brace-normalization-scope-proof R6
+<!-- codex-archive-log:entry-end key="2026-12-21-remove-retired-corner-brace-recognizer" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-20-lazy-load-dxf-dialog" -->
+### 2026-12-20｜`lazy-load-dxf-dialog`
+
+- Archive：[openspec/changes/archive/2026-12-20-lazy-load-dxf-dialog](../openspec/changes/archive/2026-12-20-lazy-load-dxf-dialog)
+- 完成內容：`dxf_import` 套件入口改為延後載入公開名稱，只使用 DXF 資料結構、審查流程或存檔檢查時不再載入 Tkinter 與 DXF 視窗程式（匯入資料結構 2.36 秒 → 0.17 秒）；公開 API 不變。架構文件補記存檔程式與 cad_builder 對 DXF 子系統的既有依賴。
+- Capabilities：`dxf-import-package-boundary`
+- 驗證：tasks 全部完成；focused、boundary 通過；full --clean exit 0（新失敗 0，6 個已知偶發重跑通過）；Codex 審查 4 點全部成立並修正
+- Specs：新增 main spec dxf-import-package-boundary（2 項 Requirement）
+<!-- codex-archive-log:entry-end key="2026-12-20-lazy-load-dxf-dialog" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-19-name-waler-envelope-sources" -->
+### 2026-12-19｜`name-waler-envelope-sources`
+
+- Archive：[openspec/changes/archive/2026-12-19-name-waler-envelope-sources](../openspec/changes/archive/2026-12-19-name-waler-envelope-sources)
+- 完成內容：圍令外框分析產生的其他錯誤（補缺口後多種外框、互相重疊的外框、組不出完整外框）也改為「圍令來源 <handle> <白話原因>；請檢查來源圖元。」，審查清單會顯示成「W15（16A349）」這種可定位的代號；錯誤代碼、嚴重度與是否擋住匯入不變。
+- Capabilities：`dxf-review-engineering-data-presentation`
+- 驗證：tasks 全部完成；focused、boundary 通過；full --clean 0 新失敗，1 模組在高負載下逾時、單獨重跑 9/9 通過
+- Specs：已同步 dxf-review-engineering-data-presentation（MODIFIED 1 項）
+<!-- codex-archive-log:entry-end key="2026-12-19-name-waler-envelope-sources" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-18-plain-ambiguous-waler-envelope-message" -->
+### 2026-12-18｜`plain-ambiguous-waler-envelope-message`
+
+- Archive：[openspec/changes/archive/2026-12-18-plain-ambiguous-waler-envelope-message](../openspec/changes/archive/2026-12-18-plain-ambiguous-waler-envelope-message)
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
+- Capabilities：`dxf-review-engineering-data-presentation`
+- 驗證：tasks 全部完成；focused、boundary 通過；full --clean 唯一新失敗為焦點偶發，使用者決定列為偶發
+- Specs：已同步 dxf-review-engineering-data-presentation（新增 1 條 Requirement），validate --specs --strict 85/85
+<!-- codex-archive-log:entry-end key="2026-12-18-plain-ambiguous-waler-envelope-message" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-18-explain-provisional-waler-brace-endpoints" -->
+### 2026-12-18｜`explain-provisional-waler-brace-endpoints`
+
+- Archive：[openspec/changes/archive/2026-12-18-explain-provisional-waler-brace-endpoints](../openspec/changes/archive/2026-12-18-explain-provisional-waler-brace-endpoints)
+- 完成內容：斜撐端點碰到接觸面未確定的圍令時，斜撐自己報未連接（只算正式接觸面的端點，辨識與重新連接一致）並加註原因；高程也不同時兩個原因並列；套用前提醒依原因區分（接觸面未確定、競爭、距離）。範例圖只有 y29 B28、B29 加註改變。
+- Capabilities：`brace-axis-waler-extension`、`member-elevation-connections`
+- 驗證：4/4 artifacts、10/10 tasks 完成；focused、boundary 通過；full --clean 新失敗 2 個 GUI 焦點測試列為偶發（使用者決定）
+- Specs：已同步 brace-axis-waler-extension、member-elevation-connections 主規格；openspec validate --specs --strict 85/85
+<!-- codex-archive-log:entry-end key="2026-12-18-explain-provisional-waler-brace-endpoints" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-18-unify-manual-brace-reconnect-rule" -->
+### 2026-12-18｜`unify-manual-brace-reconnect-rule`
+
+- Archive：[openspec/changes/archive/2026-12-18-unify-manual-brace-reconnect-rule](../openspec/changes/archive/2026-12-18-unify-manual-brace-reconnect-rule)
+- 完成內容：人工端點斜撐（cad_manual、manual_candidate_points）的正式重新連接、高程加註、待補試算與套用前提醒，改用與辨識相同的圍令外框端點規則（可延伸 <= 600 mm、端點取軸線交點、接觸面未確定的圍令不可作端點）；高程加註排除接觸面未確定的圍令（y29 B28、B29 少了加註）。
+- Capabilities：`brace-axis-waler-extension`、`member-elevation-connections`
+- 驗證：全部文件與 10 項任務完成；full --clean（4f2fe9b0）exit 0，新失敗 0
+- Specs：已同步 brace-axis-waler-extension、member-elevation-connections 主規格，openspec validate --specs --strict 85/85 通過
+<!-- codex-archive-log:entry-end key="2026-12-18-unify-manual-brace-reconnect-rule" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-17-unify-brace-reconnect-rule" -->
+### 2026-12-17｜`unify-brace-reconnect-rule`
+
+- Archive：[openspec/changes/archive/2026-12-17-unify-brace-reconnect-rule](../openspec/changes/archive/2026-12-17-unify-brace-reconnect-rule)
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
+- Capabilities：`brace-axis-waler-extension`、`member-elevation-connections`
+- 驗證：artifacts 4/4 完成；tasks 14/14 完成；focused、boundary、full --clean 結束碼 0；Codex review_1 已處理
+- Specs：已同步：brace-axis-waler-extension（ADDED 1）、member-elevation-connections（MODIFIED 1）
+<!-- codex-archive-log:entry-end key="2026-12-17-unify-brace-reconnect-rule" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-17-fix-brace-initial-zone-and-elevation-messages" -->
+### 2026-12-17｜`fix-brace-initial-zone-and-elevation-messages`
+
+- Archive：[openspec/changes/archive/2026-12-17-fix-brace-initial-zone-and-elevation-messages](../openspec/changes/archive/2026-12-17-fix-brace-initial-zone-and-elevation-messages)
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
+- Capabilities：`dxf-review-initial-design-settings`、`member-elevation-connections`
+- 驗證：tasks 全部完成；focused 456 passed、boundary 27/27；full --clean 唯一新失敗為已登記偶發 GUI 測試（單獨模組 5/5）；Codex 審查 3 輪
+- Specs：已同步 dxf-review-initial-design-settings、member-elevation-connections 主規格（ADDED 各 1）；openspec validate --specs 85/85
+<!-- codex-archive-log:entry-end key="2026-12-17-fix-brace-initial-zone-and-elevation-messages" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-17-skip-connector-lines-in-corner-brace-blocks" -->
+### 2026-12-17｜`skip-connector-lines-in-corner-brace-blocks`
+
+- Archive：[openspec/changes/archive/2026-12-17-skip-connector-lines-in-corner-brace-blocks](../openspec/changes/archive/2026-12-17-skip-connector-lines-in-corner-brace-blocks)
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
+- Capabilities：`dxf-corner-brace-body-group-selection`
+- 驗證：全部 artifact 與 tasks 完成；focused、boundary 通過；full --clean 無本案相關失敗（GUI 焦點偶發已列清單）；Codex 審查完成
+- Specs：已同步至主規格並通過 validation
+<!-- codex-archive-log:entry-end key="2026-12-17-skip-connector-lines-in-corner-brace-blocks" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-17-bind-design-zones-through-corner-brace-repair" -->
+### 2026-12-17｜`bind-design-zones-through-corner-brace-repair`
+
+- Archive：[openspec/changes/archive/2026-12-17-bind-design-zones-through-corner-brace-repair](../openspec/changes/archive/2026-12-17-bind-design-zones-through-corner-brace-repair)
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
+- Capabilities：`support-design-zone-settings`
+- 驗證：全部 artifact 與 tasks 完成；focused、boundary 通過；full --clean 無本案相關失敗（GUI 焦點偶發已列清單）；Codex 審查完成
+- Specs：已同步至主規格並通過 validation
+<!-- codex-archive-log:entry-end key="2026-12-17-bind-design-zones-through-corner-brace-repair" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-16-relax-double-waler-pair-corner-brace-blocking" -->
+### 2026-12-16｜`relax-double-waler-pair-corner-brace-blocking`
+
+- Archive：[openspec/changes/archive/2026-12-16-relax-double-waler-pair-corner-brace-blocking](../openspec/changes/archive/2026-12-16-relax-double-waler-pair-corner-brace-blocking)
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
+- Capabilities：`dxf-double-waler-settings`、`dxf-review-engineering-data-presentation`
+- 驗證：全部工作完成；full --clean 通過（新偶發經使用者 2026-12-16 決定列入 KNOWN_FAILING §1.3）
+- Specs：已同步主規格（openspec archive，validate --specs --strict 85 項通過）
+<!-- codex-archive-log:entry-end key="2026-12-16-relax-double-waler-pair-corner-brace-blocking" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-16-fix-review-resume-preservation" -->
+### 2026-12-16｜`fix-review-resume-preservation`
+
+- Archive：[openspec/changes/archive/2026-12-16-fix-review-resume-preservation](../openspec/changes/archive/2026-12-16-fix-review-resume-preservation)
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
+- Capabilities：`paused-dxf-review-source-relink`
+- 驗證：全部工作完成；full --clean 通過（新偶發經使用者 2026-12-16 決定列入 KNOWN_FAILING §1.3）
+- Specs：已同步主規格（openspec archive，validate --specs --strict 85 項通過）
+<!-- codex-archive-log:entry-end key="2026-12-16-fix-review-resume-preservation" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-16-recover-elevation-blocked-block-struts" -->
+### 2026-12-16｜`recover-elevation-blocked-block-struts`
+
+- Archive：[openspec/changes/archive/2026-12-16-recover-elevation-blocked-block-struts](../openspec/changes/archive/2026-12-16-recover-elevation-blocked-block-struts)
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
+- Capabilities：`member-elevation-connections`
+- 驗證：4/4 artifacts 完成；tasks 全部完成；全套 clean 驗證通過（eb2bdebc）
+- Specs：member-elevation-connections 已同步 3 條 MODIFIED requirements，validate --strict 通過
+<!-- codex-archive-log:entry-end key="2026-12-16-recover-elevation-blocked-block-struts" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-15-explain-missing-elevation-blocking" -->
+### 2026-12-15｜`explain-missing-elevation-blocking`
+
+- Archive：[openspec/changes/archive/2026-12-15-explain-missing-elevation-blocking](../openspec/changes/archive/2026-12-15-explain-missing-elevation-blocking)
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
+- Capabilities：`member-elevation-connections`
+- 驗證：全部 artifact 完成，tasks 15/15；全套 clean 驗收通過（新失敗 0）
+- Specs：member-elevation-connections 新增 2 條 Requirement，已同步主規格
+<!-- codex-archive-log:entry-end key="2026-12-15-explain-missing-elevation-blocking" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-15-speed-up-corner-brace-hot-paths" -->
+### 2026-12-15｜`speed-up-corner-brace-hot-paths`
+
+- Archive：[openspec/changes/archive/2026-12-15-speed-up-corner-brace-hot-paths](../openspec/changes/archive/2026-12-15-speed-up-corner-brace-hot-paths)
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
+- Capabilities：`dxf-corner-brace-canonical-finite-support-core`
+- 驗證：artifacts 4/4 done；tasks 全部完成；全套 clean 驗收經使用者決定新增 1 個偶發後重新判定通過
+- Specs：R11 已同步至 dxf-corner-brace-canonical-finite-support-core 主規格
+<!-- codex-archive-log:entry-end key="2026-12-15-speed-up-corner-brace-hot-paths" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-15-add-local-verification-entrypoint" -->
+### 2026-12-15｜`add-local-verification-entrypoint`
+
+- Archive：[openspec/changes/archive/2026-12-15-add-local-verification-entrypoint](../openspec/changes/archive/2026-12-15-add-local-verification-entrypoint)
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
+- Capabilities：`local-verification`、`regression-test-baseline`
+- 驗證：artifacts 4/4 完成；tasks 17/17 完成；全套驗收以新清單判定通過（verification.md）
+- Specs：已同步：新增 local-verification 主規格；regression-test-baseline 新增 1 條 Requirement；兩份主規格 strict validation 通過
+<!-- codex-archive-log:entry-end key="2026-12-15-add-local-verification-entrypoint" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-10-add-cad-waler-source-repair" -->
+### 2026-12-10｜`add-cad-waler-source-repair`
+
+- Archive：[openspec/changes/archive/2026-12-10-add-cad-waler-source-repair](../openspec/changes/archive/2026-12-10-add-cad-waler-source-repair)
+- 完成內容：擴充 Waler 工程線修補目標，納入 active、未排除、完整且零 durable Waler subject 佔用的 unresolved root source。；以 source occupancy resolver 取代「目前沒有 visible Waler」的簡化判斷；hidden、split、orphan、manual、requires-review 與衝突 subject 都會阻止 source-create。；將 CAD bridge 擴充為 request-envelope handshake；repair event 必須能證明它屬於目前 APP session 的目前 generation。
+- Capabilities：`dxf-waler-engineering-line-repair`、`paused-dxf-review-source-relink`
+- 驗證：Artifacts 4/4 done; tasks 40/40 complete; openspec validate --strict passed; openspec validate --specs passed
+- Specs：Synced dxf-waler-engineering-line-repair and paused-dxf-review-source-relink; post-sync requirement comparison passed
+<!-- codex-archive-log:entry-end key="2026-12-10-add-cad-waler-source-repair" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-10-classify-default-elevation-connections-as-pending" -->
+### 2026-12-10｜`classify-default-elevation-connections-as-pending`
+
+- Archive：[openspec/changes/archive/2026-12-10-classify-default-elevation-connections-as-pending](../openspec/changes/archive/2026-12-10-classify-default-elevation-connections-as-pending)
+- 完成內容：圍令來源可分離出多個完整圍令外框（y29 第一層 W15，來源 16A349）時，錯誤說明改為白話並寫出來源，審查清單顯示為「圍令來源 W15（16A349） 可拆出多支完整圍令…」；代碼、嚴重度與阻擋不變。
+- Capabilities：`brace-axis-waler-extension`、`dxf-elevation-pending-connections`、`dxf-review-engineering-data-presentation`、`support-design-zone-settings`
+- 驗證：Artifacts complete; tasks 25/25 complete; focused regression tests 7 passed; strict OpenSpec validation passed
+- Specs：Synced 4 delta specs to main specs; post-sync comparison complete; 83 main specs strict validation passed
+<!-- codex-archive-log:entry-end key="2026-12-10-classify-default-elevation-connections-as-pending" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-08-simplify-corner-brace-activation-lifecycle" -->
+### 2026-12-08｜`simplify-corner-brace-activation-lifecycle`
+
+- Archive：[openspec/changes/archive/2026-12-08-simplify-corner-brace-activation-lifecycle](../openspec/changes/archive/2026-12-08-simplify-corner-brace-activation-lifecycle)
+- 完成內容：退役 `_CornerBraceRecognitionOperation.candidates()` 的私有 `_roles` 提前計算分支及 `shadow_admissions()`；保留 protected legacy deferred 與晚期 activation。；移除無 reader 的 `_CornerBraceRootRoute.legacy_bodies`，不連帶清除其他仍用於診斷或測試觀測的欄位。；在現有 activation 模組內集中少量狀態轉換入口；不新增通用 state-machine 框架、不改 exact route type、不搬 registry 責任。
+- Capabilities：無 spec-level capability
+- 驗證：Artifacts complete; 13/13 tasks complete; implementation verification with restrictions retained. 48 related modules: 755 cases, 731 passed, 5 failed cases, 7 error cases, 12 skipped; all 12 nonpassing cases reproduced at the same point with pre-change source, no observed new regression. Four formal corpora exact World/Review equivalence; Y05 76 formal/264 Bodies retained. Archive-time change strict passed. No full-repository green claim; performance inconclusive and separate double-Waler cost retained.
+- Specs：skip_specs: true; no delta specs; no sync required; main specs unchanged; archive-time strict main-spec validation 82/82 passed.
+<!-- codex-archive-log:entry-end key="2026-12-08-simplify-corner-brace-activation-lifecycle" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-07-skip-corner-brace-template-outline-reanalysis" -->
+### 2026-12-07｜`skip-corner-brace-template-outline-reanalysis`
+
+- Archive：[openspec/changes/archive/2026-12-07-skip-corner-brace-template-outline-reanalysis](../openspec/changes/archive/2026-12-07-skip-corner-brace-template-outline-reanalysis)
+- 完成內容：**2026-12-06 核准範圍修訂**：本 change 僅納入供模板使用的完整清冊／可靠本體／獨立性／誤差資格、多組模板及其必要 consumer 接線；移出一般 principal 分組缺口修補，不改一般分組或本體選擇行為。；建立者可以保存已由純本體證據可靠辨認、但當地連接失敗的組；不能從失敗或同分候選猜一支本體。；合格後續實例只省略重型端部分析；Terminal cuts、carrier witness、工程線選項／候選點及來源清冊保持。
+- Capabilities：`dxf-corner-brace-block-body-template`、`dxf-corner-brace-body-group-selection`、`dxf-corner-brace-canonical-finite-support-core`、`dxf-corner-brace-end-plate-ownership`、`dxf-corner-brace-normalization-scope-proof`、`dxf-corner-brace-visible-finite-support`
+- 驗證：27/27 tasks完成；change strict通過；既有安全/交易/boundary 68/68通過；原suite 4438項：4351 passed、23 failures、13 errors、51 skipped，剩35案例為B32/C3，未稱全綠；Y05 76 formal/264 Bodies保持；效能inconclusive，另有已確認且未修復的雙圍令簽章效能成本
+- Specs：6份main specs已同步：新增T8 1項、修改26項；27項逐筆符合delta、全部原有scenarios與未涉及requirements保留；main specs strict 82/82通過
+<!-- codex-archive-log:entry-end key="2026-12-07-skip-corner-brace-template-outline-reanalysis" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-05-preserve-double-waler-identity-through-connection-errors" -->
+### 2026-12-05｜`preserve-double-waler-identity-through-connection-errors`
+
+- Archive：[openspec/changes/archive/2026-12-05-preserve-double-waler-identity-through-connection-errors](../openspec/changes/archive/2026-12-05-preserve-double-waler-identity-through-connection-errors)
+- 完成內容：對完整原同源 auto assembly，分開判斷「雙圍令身分／原組工程線 proof」與「目前連接及禁止點是否完整」。；只屬於有連接側的 CornerBrace／支撐／斜撐 blocker，不得單靠共同 root handle 撤回無連接側的原組工程線。；將直接連接 blocker 投影至有連接的 Waler 為 error，並將同一 blocker 以伙伴連動原因投影至另一支 Waler。
+- Capabilities：`dxf-double-waler-settings`、`dxf-review-engineering-data-presentation`
+- 驗證：Artifacts complete; tasks 24/24. Archive-time strict change validation passed; implementation test evidence retained in verification.md. Known unrelated parser failure retained: tests.test_double_waler_sources.DoubleWalerSourceTests.test_both_child_manual_inputs_capture_and_replay_without_root_collision; no full-repository green claim.
+- Specs：Both delta capabilities synced to main specs: 1 modified and 2 added requirements. All delta requirements re-compared, prior scenarios and unrelated requirements preserved; openspec validate --specs passed 82/82.
+<!-- codex-archive-log:entry-end key="2026-12-05-preserve-double-waler-identity-through-connection-errors" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-05-add-dxf-recognition-progress-feedback" -->
+### 2026-12-05｜`add-dxf-recognition-progress-feedback`
+
+- Archive：[openspec/changes/archive/2026-12-05-add-dxf-recognition-progress-feedback](../openspec/changes/archive/2026-12-05-add-dxf-recognition-progress-feedback)
+- 完成內容：新增 10 個固定、可理解的辨識粗階段：準備來源與圖層、辨識圍令、辨識支撐、辨識斜撐、辨識角撐、辨識中間柱、辨識托梁、建立工程關聯、驗證辨識結果、建立檢核畫面。；DXF Review 左下方狀態區在執行期間顯示目前 `n/10` 階段、階段名稱、適用時的圖層名稱及已耗時。；使用不定進度提示；`n/10` 明確代表流程位置，不代表已花費或剩餘時間比例。
+- Capabilities：`dxf-recognition-progress-feedback`
+- 驗證：4/4 artifacts done; 16/16 tasks complete; implementation verification report checked; strict change validation passed
+- Specs：Synced dxf-recognition-progress-feedback: 5 requirements, 13 scenarios; exact comparison passed; main specs validation 82 passed, 0 failed
+<!-- codex-archive-log:entry-end key="2026-12-05-add-dxf-recognition-progress-feedback" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-05-reuse-corner-brace-block-body-templates" -->
+### 2026-12-05｜`reuse-corner-brace-block-body-templates`
+
+- Archive：[openspec/changes/archive/2026-12-05-reuse-corner-brace-block-body-templates](../openspec/changes/archive/2026-12-05-reuse-corner-brace-block-body-templates)
+- 完成內容：新增狹義、operation-local 的 Block 本體模板路徑，第一版僅支援完整可證來源的頂層、單一已證明單位、無 clipping／nested INSERT、單位正縮放與標準 XY 平面的平移／旋轉。；新增同 root 的不可變支持證據檢核結果重用；保留 consumer 當下的 authority／context 及逐 Body 有限來源檢查。；**行為變更**：合格模板實例使用第一支的本體幾何，不要求與其自行重選完全相同，也不再產生每個舊候選。Formal 結果數、工程關係與真正阻擋仍須逐筆驗收。
+- Capabilities：`dxf-corner-brace-block-body-template`、`dxf-corner-brace-body-group-selection`、`dxf-corner-brace-canonical-finite-support-core`、`dxf-corner-brace-normalization-scope-proof`、`dxf-corner-brace-visible-finite-support`
+- 驗證：All 4 artifacts and 29/29 tasks complete; implementation verification and change strict passed. Y05 formal 76 and relationship identities preserved; 8 prototypes, 67 template hits, 1 full fallback; T7 geometry budgets passed. Formal GUI suite 4355: 4270 passed, 23 failed cases, 11 error cases, 51 skipped; raw blocks B38/C2/D1, outstanding new product regressions 0. Remaining existing and environment cases retained; two test-only observer migrations separately verified. Five matched normal-wall pairs: median 99.485826 to 74.884979 seconds, reduction 24.600847 seconds (24.7%). Separate root-reuse/template attribution remains single-observer evidence; historical B1/B2 performance inconclusive remains; no fixed 70-second promise.
+- Specs：Synced 5 capabilities: 7 requirements added, 16 modified, 120 delta scenarios; all 23 blocks exact, 14 unaffected requirements and all old scenarios/Purpose preserved. Main specs strict 81/81 and change strict passed. See evidence/archive-sync/sync-report.md.
+<!-- codex-archive-log:entry-end key="2026-12-05-reuse-corner-brace-block-body-templates" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-03-select-complete-corner-brace-body-per-source-group" -->
+### 2026-12-03｜`select-complete-corner-brace-body-per-source-group`
+
+- Archive：[openspec/changes/archive/2026-12-03-select-complete-corner-brace-body-per-source-group](../openspec/changes/archive/2026-12-03-select-complete-corner-brace-body-per-source-group)
+- 完成內容：新增 operation-local 分組、完整度排序及 active／落選處置證據，保留原 root owner。；**行為相容性變更**：已證明單位內不再要求所有替代幾何都先被證偽；以完整度選唯一最佳本體，並讓其落選假設退出獨立競爭。；端板附屬證明仍使用既有幾何規則；另行選擇落選者不會被標為已證明附屬。跨組 active 本體的真實衝突仍阻擋。
+- Capabilities：`dxf-corner-brace-body-group-selection`、`dxf-corner-brace-canonical-finite-support-core`、`dxf-corner-brace-end-plate-ownership`、`dxf-corner-brace-occluded-rail-recognition`、`dxf-corner-brace-visible-finite-support`
+- 驗證：Artifacts 4/4 and tasks 30/30 complete; verified with warnings, CRITICAL 0. Y05 formal 76 with original 60 and all 602 Body/admission facts retained. Formal GUI suite 4302: 4217 passed, 24 failure methods, 10 error methods, 51 skipped; 41 blocks A0/B38/C2/D1, no confirmed B2 regression. Final metadata delta supplemented by focused/boundary/Replay and full Y05 comparison; suite snapshot limitation and protected Resume review requirement retained. Full wall-time performance inconclusive; no speedup claim.
+- Specs：Synced 5 capabilities: 5 requirements added, 8 modified, 114 delta scenarios; all 13 blocks exact, 27 unaffected requirements and all old scenarios/Purpose preserved. Main specs strict 80/80 and change strict passed. See evidence/archive-sync/sync-report.md.
+<!-- codex-archive-log:entry-end key="2026-12-03-select-complete-corner-brace-body-per-source-group" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-01-require-unassign-before-zone-reassignment" -->
+### 2026-12-01｜`require-unassign-before-zone-reassignment`
+
+- Archive：[openspec/changes/archive/2026-12-01-require-unassign-before-zone-reassignment](../openspec/changes/archive/2026-12-01-require-unassign-before-zone-reassignment)
+- 完成內容：**BREAKING**：移除從其他分區直接加入目前分區的操作；既有一步改派改為先退出、再加入。；左側可加入清單只顯示目前未分區且具加入資格的同類構件，不顯示其他分區構件。；向右搬移只接受搬移當下仍未分區的明確選取構件；過期或偽造的別區選取不得覆寫原歸屬。
+- Capabilities：`support-design-zone-settings`
+- 驗證：All 4 artifacts complete; all 9 tasks complete; focused GUI tests 27/27 passed; non-GUI regression 9/9 passed; strict change validation passed
+- Specs：Synced support-design-zone-settings delta to main spec; openspec validate --specs passed 79/79
+<!-- codex-archive-log:entry-end key="2026-12-01-require-unassign-before-zone-reassignment" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-01-gate-corner-brace-by-visible-body-length" -->
+### 2026-12-01｜`gate-corner-brace-by-visible-body-length`
+
+- Archive：[openspec/changes/archive/2026-12-01-gate-corner-brace-by-visible-body-length](../openspec/changes/archive/2026-12-01-gate-corner-brace-by-visible-body-length)
+- 完成內容：**BREAKING recognition policy**：以「任一側可見聯集長度 `> 0.5 × (D - 600 mm)`」取代automatic eligibility中的雙側coverage、逐gap occluder及complete／occluded分類。；**BREAKING processing order**：在Terminal／Contour／Ownership前，對每個provisional Body完成唯一有限關係、extension、slenderness與visible-length admission；前段失敗Body不得進入這些下游工作。；**BREAKING repair availability**：新前段的多關係停止不建立或預選`body_relationship_selection`候選；Review可顯示競爭來源，使用者須修補／排除來源，之後由目前active facts完整重算。既有已保存repair payload仍須保持可讀並依相容性安全重播。
+- Capabilities：`dxf-corner-brace-end-plate-ownership`、`dxf-corner-brace-occluded-rail-recognition`、`dxf-corner-brace-repair-tool`、`dxf-corner-brace-visible-finite-support`、`dxf-review-engineering-data-presentation`
+- 驗證：35/35 tasks、所有artifacts完成；direct regression 249 passed、1既存非本change failure、7舊Y29 fixture skips；change strict validation通過
+- Specs：5份delta specs已語意同步，保留後續tolerant R2契約；main specs 79/79通過
+<!-- codex-archive-log:entry-end key="2026-12-01-gate-corner-brace-by-visible-body-length" -->
+
+<!-- codex-archive-log:entry-start key="2026-12-01-preserve-valid-corner-brace-railtrack-subwindows" -->
+### 2026-12-01｜`preserve-valid-corner-brace-railtrack-subwindows`
+
+- Archive：[openspec/changes/archive/2026-12-01-preserve-valid-corner-brace-railtrack-subwindows](../openspec/changes/archive/2026-12-01-preserve-valid-corner-brace-railtrack-subwindows)
+- 完成內容：RailTrack window 先以同一 direction frame 的全部有限端點驗證方向與 `25.0 mm` normal spread，再在 valid windows 中判定 set maximality。；無效超集合不得 suppress 其中合法的 singleton 或子視窗；合法非等價視窗仍須完整保留。；Track identity、內容及 ordering 仍由既有 deterministic geometry／source facts建立，輸入順序與線段正反向不得影響結果。
+- Capabilities：`dxf-corner-brace-canonical-finite-support-core`
+- 驗證：26/26 tasks complete; formal GUI validation passed for 41/41 prior Tcl/Tk cases and 216/228 B1 direct tests with 12 skips; no B1 regression; remaining failures classified as 31 existing/independent non-B1 and 2 environment/sample-asset methods; full wall-time performance remains inconclusive
+- Specs：R3 finite-window requirement synced to main spec with 10 scenarios; openspec validate --specs passed 79/79; B2 and H350 formalization excluded
+<!-- codex-archive-log:entry-end key="2026-12-01-preserve-valid-corner-brace-railtrack-subwindows" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-28-allow-tolerant-corner-brace-visible-support-equivalence" -->
+### 2026-11-28｜`allow-tolerant-corner-brace-visible-support-equivalence`
+
+- Archive：[openspec/changes/archive/2026-11-28-allow-tolerant-corner-brace-visible-support-equivalence](../openspec/changes/archive/2026-11-28-allow-tolerant-corner-brace-visible-support-equivalence)
+- 完成內容：**BREAKING recognition representation／diagnostics**：新增極小誤差有限支持等價，依合併後supports完整重算automatic結果；允許舊automatic候選及衍生證據重組，不刪原始source或人工record、不無證據搬移authority。；將直接代表證據送到 seed、tracks、body、terminal／ownership、工程線／點 catalogue 及人工 mapping consumers，而非只在 sidecar 保存 raw。；以 R1–R4 驗 76 Block roots，狹義吸收已證明的 resolved style partitions；不全域移除 style guard。6 composites 僅只讀盤點共同 owner 事實。
+- Capabilities：`dxf-corner-brace-canonical-finite-support-core`、`dxf-corner-brace-normalization-scope-proof`、`dxf-corner-brace-occluded-rail-recognition`、`dxf-corner-brace-visible-finite-support`
+- 驗證：Artifacts 4/4 done; tasks 31/31 complete; implementation verification reports 344 passed, 0 failures/errors/skips; change strict validation passed.
+- Specs：Synced 4 capabilities: 14 requirements modified, 2 renamed, 1 added; 15 synced blocks exactly matched; main specs validation 79/79 passed.
+<!-- codex-archive-log:entry-end key="2026-11-28-allow-tolerant-corner-brace-visible-support-equivalence" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-28-extend-cad-source-repair-to-strut-brace" -->
+### 2026-11-28｜`extend-cad-source-repair-to-strut-brace`
+
+- Archive：[openspec/changes/archive/2026-11-28-extend-cad-source-repair-to-strut-brace](../openspec/changes/archive/2026-11-28-extend-cad-source-repair-to-strut-brace)
+- 完成內容：新增 Waler／Strut／Brace 共用的 source engineering-line repair target、occupancy、plan與commit contract。；exact source 沒有 owner 時 staged 建立一支構件；唯一 exact owner 時更新該構件；多重、跨角色或部分占用時拒絕。；source-create 不依原始 DXF entity type、source catalogue member、elevation、width或material完整度決定能否建立。
+- Capabilities：`dxf-source-engineering-line-repair`、`paused-dxf-review-source-relink`
+- 驗證：artifacts done; tasks 51/51; strict validation passed; implementation verification passed
+- Specs：delta specs synced to main specs and openspec validate --specs --strict passed
+<!-- codex-archive-log:entry-end key="2026-11-28-extend-cad-source-repair-to-strut-brace" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-28-preserve-corner-brace-waler-contact-position" -->
+### 2026-11-28｜`preserve-corner-brace-waler-contact-position`
+
+- Archive：[openspec/changes/archive/2026-11-28-preserve-corner-brace-waler-contact-position](../openspec/changes/archive/2026-11-28-preserve-corner-brace-waler-contact-position)
+- 完成內容：CornerBrace finite relationship 先依既有幾何與 scope 建立 Waler 接觸，再把同一有限工程位置的重疊證據分組。；在不同 Waler 接觸位置中，只允許角撐 Waler 端唯一最近的位置進入 relationship；等距多解保持 unresolved。；Admission evidence 保存接觸位置 identity、有限交點、所有貢獻 Waler subjects／source handles及 deterministic ordering。
+- Capabilities：`dxf-corner-brace-occluded-rail-recognition`
+- 驗證：Artifacts 4/4 done; tasks 27/27 complete; change strict validation passed.
+- Specs：Synced 1 MODIFIED requirement to dxf-corner-brace-occluded-rail-recognition; 34/34 scenarios exactly matched; main specs validation 78/78 passed.
+<!-- codex-archive-log:entry-end key="2026-11-28-preserve-corner-brace-waler-contact-position" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-28-move-waler-contact-adjustment-to-repair-tool" -->
+### 2026-11-28｜`move-waler-contact-adjustment-to-repair-tool`
+
+- Archive：[openspec/changes/archive/2026-11-28-move-waler-contact-adjustment-to-repair-tool](../openspec/changes/archive/2026-11-28-move-waler-contact-adjustment-to-repair-tool)
+- 完成內容：一般工程資料保留圍令唯讀圖面寬度，移除該區的可編輯背填／寬度面板。；將既有圍令接觸位置調整放入 DXF Review「修改工具」，保留背填厚度與圍令寬度的圖面值／採用值、預覽影響及套用。；在工程資料顯示「圖面寬度 vs. 設計型式寬度」比較。
+- Capabilities：`dxf-review-engineering-data-presentation`、`dxf-waler-contact-adjustment`、`support-design-zone-settings`
+- 驗證：All artifacts complete; 16/16 tasks complete; strict validation and implementation verification passed; 243 DXF Review regression tests passed with 8 skipped for unavailable Tcl/Tk.
+- Specs：Synced 3 main specs: 4 requirements added and 1 modified; openspec validate --specs passed 78/78.
+<!-- codex-archive-log:entry-end key="2026-11-28-move-waler-contact-adjustment-to-repair-tool" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-26-add-manual-double-waler-settings" -->
+### 2026-11-26｜`add-manual-double-waler-settings`
+
+- Archive：[openspec/changes/archive/2026-11-26-add-manual-double-waler-settings](../openspec/changes/archive/2026-11-26-add-manual-double-waler-settings)
+- 完成內容：圍令人工新增（含安全但目前不具共同計算資格的設定意圖）、一致占用投影、移除人工設定、排除自動設定、以人工方式重建。；搜尋小視窗、四欄清單、預設收合詳細資訊及清楚的失效原因。；兩頁草稿、來源安全保存／恢復及失效設定的可檢視／可移除行為。
+- Capabilities：`double-waler-shared-layout`、`dxf-double-waler-settings`、`dxf-review-engineering-data-presentation`
+- 驗證：All artifacts complete; all 26 tasks complete; implementation verification report recorded; strict change validation passed
+- Specs：Synced 3 delta specs; all 10 delta requirements matched main specs; openspec validate --specs passed 78/78
+<!-- codex-archive-log:entry-end key="2026-11-26-add-manual-double-waler-settings" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-26-fix-waler-split-corner-brace-transfer-identity" -->
+### 2026-11-26｜`fix-waler-split-corner-brace-transfer-identity`
+
+- Archive：[openspec/changes/archive/2026-11-26-fix-waler-split-corner-brace-transfer-identity](../openspec/changes/archive/2026-11-26-fix-waler-split-corner-brace-transfer-identity)
+- 完成內容：角撐切割保護事實與 staged 關係核對 SHALL 使用能區分同來源內不同 CornerBrace relation 的完整 relation preservation evidence 進行 exact matching。；同一 source handle 對應多支角撐時，系統 SHALL 對每筆 committed relation 找到其唯一、語意等價的 staged relation，而不是把同來源的 sibling 全部視為同一候選。；核對 SHALL 同時保護原 CornerBrace、Strut terminal、目標 Waler child、接點、固定長度與孔位 station 等既有工程事實。
+- Capabilities：`dxf-waler-splitting`
+- 驗證：All artifacts complete; all 12 tasks complete; focused and regression tests passed; strict change validation passed
+- Specs：Synced dxf-waler-splitting delta to main specs; openspec validate --specs passed 77/77
+<!-- codex-archive-log:entry-end key="2026-11-26-fix-waler-split-corner-brace-transfer-identity" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-23-normalize-corner-brace-visible-finite-support" -->
+### 2026-11-23｜`normalize-corner-brace-visible-finite-support`
+
+- Archive：[openspec/changes/archive/2026-11-23-normalize-corner-brace-visible-finite-support](../openspec/changes/archive/2026-11-23-normalize-corner-brace-visible-finite-support)
+- 完成內容：定義exact／reverse duplicate、covered、相交及首尾相接共線閉區間的同scope正規化。；定義兩層資料：canonical computation geometry與不可刪減的原fragment provenance。；**BREAKING** 改100 mm seed、width／offset weighting與hidden terminal endpoint語意；不放寬既有body／relationship gates。
+- Capabilities：`dxf-corner-brace-occluded-rail-recognition`、`dxf-corner-brace-visible-finite-support`
+- 驗證：Implemented and verified through archived child changes; parent tasks were not directly executed. Original 0/38 checkboxes preserved; 38/38 inherited dispositions (33 original-contract, 5 approved-qualified), no remaining product gap. Not a new Apply or rerun of product tests. Three child archives verified; prior 993 passes and GUI limits retained: 9 Tcl method skips, 1 class setup skip, 2 methods not executed. Performance measurement and review completed; accepted with documented runtime cost. Y29 +1.11s, Y1A +1.88s, both Y05 near flat; no universal speedup. Y29_test excluded.
+- Specs：Main-spec synchronization already completed through archived child changes; parent delta synchronization intentionally skipped. Main specs strict 77/77 and all hashes unchanged; 9 requirements and 44 original scenario names retained. Original parent deltas byte-exact.
+<!-- codex-archive-log:entry-end key="2026-11-23-normalize-corner-brace-visible-finite-support" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-23-integrate-corner-brace-visible-support-review-compatibility" -->
+### 2026-11-23｜`integrate-corner-brace-visible-support-review-compatibility`
+
+- Archive：[openspec/changes/archive/2026-11-23-integrate-corner-brace-visible-support-review-compatibility](../openspec/changes/archive/2026-11-23-integrate-corner-brace-visible-support-review-compatibility)
+- 完成內容：**BREAKING recognition representation／diagnostics**：合法 canonical scope 採 visible finite support；fallback 僅收斂已證明的候選 consolidation warning，不改其原幾何或 body evidence。變更須逐工程 subject 與 provenance 驗收，不能把 canonical 的允許差異擴及 fallback。；將穩定 physical target 與一次性 legacy mapping 接入既有 consumers，無唯一證明時保留原人工及高程、阻止該 subject automatic 採用並要求 review。；拒絕缺政策／當前 context proof 的舊 derived cache，沿既有隔離 rebuild/replay 恢復，不清除原 state、不繞過 fingerprint。
+- Capabilities：`dxf-corner-brace-canonical-finite-support-core`、`dxf-corner-brace-normalization-scope-proof`、`dxf-corner-brace-occluded-rail-recognition`、`dxf-corner-brace-visible-finite-support`
+- 驗證：27/27 tasks complete; accepted final implementation verification; prior final regression 993 pass, 0 failure, 0 error; four controls full payload exact. Product tests not rerun during archive. Performance measurement and review completed; accepted with documented runtime cost. Y29 +1.11s, Y1A +1.88s; Y05 first/third layers near flat; no universal speedup claim. GUI limits: 9 Tcl method skips, 1 class setup skip, 2 methods not executed; actual GUI not fully verified. Y29_test explicitly retired/excluded. Current Y29 SHA256 1298b84c619a50ea55468754bd4d568c7112a08d52887975a33ea1c06d014e63. Historical failures and all samples retained.
+- Specs：Synced 4 main specs: 8 added requirements, 3 modified requirements, 64 delta scenarios; unrelated requirements/scenarios retained. Pre-archive strict: change 1/1 and main specs 77/77 passed. Original 12 artifact bytes preserved; archive integrity report in tmp/corner_brace_change3_archive_20261123/report.md.
+<!-- codex-archive-log:entry-end key="2026-11-23-integrate-corner-brace-visible-support-review-compatibility" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-19-build-corner-brace-canonical-finite-support-core" -->
+### 2026-11-19｜`build-corner-brace-canonical-finite-support-core`
+
+- Archive：[openspec/changes/archive/2026-11-19-build-corner-brace-canonical-finite-support-core](../openspec/changes/archive/2026-11-19-build-corner-brace-canonical-finite-support-core)
+- 完成內容：新增CornerBrace限定、root/operation-local immutable support/provenance bundle與pure建構入口。；新core實作exact duplicate／reverse／covered／overlap／exact adjacent union，保留任何正gap與原來源範圍。；新core實作已核准的continuous seed、selected-only body frame、unique finite-length weighting、finite terminal／ownership adapter；既有resolver與工程規則不重寫。
+- Capabilities：`dxf-corner-brace-canonical-finite-support-core`
+- 驗證：Implementation verification PASS; 26/26 tasks complete; 22 boundary tests passed; 474 remaining regression tests without failure/error; 6 retained Tcl environment skip records; five DXFs exact equivalent; formal canonical runtime calls=0. Tests not rerun during archive.
+- Specs：Synced dxf-corner-brace-canonical-finite-support-core: 9 requirements, 31 scenarios; main specs strict validation 76 passed, 0 failed; change strict validation passed; formal recognition remains legacy.
+<!-- codex-archive-log:entry-end key="2026-11-19-build-corner-brace-canonical-finite-support-core" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-19-prepare-corner-brace-normalization-scope-proof" -->
+### 2026-11-19｜`prepare-corner-brace-normalization-scope-proof`
+
+- Archive：[openspec/changes/archive/2026-11-19-prepare-corner-brace-normalization-scope-proof](../openspec/changes/archive/2026-11-19-prepare-corner-brace-normalization-scope-proof)
+- 完成內容：新增operation-local scope metadata producer→carrier→eligibility result的內部契約。；保存layer/usage/role、BYLAYER/BYBLOCK style/visibility、leaf instance／transform／有效Z、高程owner/status/proof、active/excluded owner及auto-only/protected/unknown authority。；定義metadata不足、矛盾、跨scope與人工保護的整root fallback；同一資料只重排entities不改proof結論。
+- Capabilities：`dxf-corner-brace-normalization-scope-proof`
+- 驗證：Artifacts 4/4 and tasks 21/21 complete; implementation verification and change strict validation passed; prior regression 469 and final focused 104 had 0 failures/errors, with the same 4 Tk skips; product tests not rerun during archive
+- Specs：Synced 6 added requirements / 22 scenarios; exact blocks and Purpose verified; target strict validation and all 75 main specs passed
+<!-- codex-archive-log:entry-end key="2026-11-19-prepare-corner-brace-normalization-scope-proof" -->
+
+<!-- codex-archive-log:entry-start key="2026-11-17-optimize-corner-brace-end-plate-evidence-reuse" -->
+### 2026-11-17｜`optimize-corner-brace-end-plate-evidence-reuse`
+
+- Archive：[openspec/changes/archive/2026-11-17-optimize-corner-brace-end-plate-evidence-reuse](../openspec/changes/archive/2026-11-17-optimize-corner-brace-end-plate-evidence-reuse)
+- 完成內容：白箱證明所有 `finite_junctions` caller、實際輸入、數值相依與 return contract。；僅規劃 root-local finite-junction memo 與傳遞依賴的最少介面調整；保留未提供依賴時的原始呼叫。；同 root 的四類原呼叫路徑都可使用同一 memo；這不代表重用其他 predicate 的結果。
+- Capabilities：`dxf-corner-brace-end-plate-ownership`
+- 驗證：16/16 tasks; implementation verification passed; strict change validation passed
+- Specs：Synced 7 added requirements; 4 original requirements preserved; target strict validation passed; all 74 main specs passed
+<!-- codex-archive-log:entry-end key="2026-11-17-optimize-corner-brace-end-plate-evidence-reuse" -->
+
 <!-- codex-archive-log:entry-start key="2026-11-16-fix-diagnostic-inventory-export-classification" -->
 ### 2026-11-16｜`fix-diagnostic-inventory-export-classification`
 

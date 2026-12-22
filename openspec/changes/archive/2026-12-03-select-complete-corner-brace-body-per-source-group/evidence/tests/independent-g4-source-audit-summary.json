@@ -1,0 +1,158 @@
+{
+  "captured_utc": "2026-12-03T12:38:17.212234+00:00",
+  "command": "C:\\Users\\ChunAn\\support_distribution_uv\\.venv\\Scripts\\python.exe openspec/changes/select-complete-corner-brace-body-per-source-group/evidence/run_unittest_verification.py independent-g4-source-audit tests.test_corner_brace_source_audit tests.test_corner_brace_body_disposition tests.test_corner_brace_body_selection_activation tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_dispositions_are_immutable_call_local_and_absent_from_outputs",
+  "python": "C:\\Users\\ChunAn\\support_distribution_uv\\.venv\\Scripts\\python.exe",
+  "python_version": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "gui": {
+    "root_created_updated_destroyed": true,
+    "tcl": "8.6.13",
+    "tk": "8.6.13",
+    "windowing_system": "win32"
+  },
+  "environment": {
+    "TCL_LIBRARY": "C:\\Program Files\\Git\\mingw64\\lib\\tcl8.6",
+    "TK_LIBRARY": "C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tk8.6",
+    "VIRTUAL_ENV": null,
+    "PYTHONPATH": null,
+    "DISPLAY": null,
+    "SESSIONNAME": "Console"
+  },
+  "revision": "03df9a6bb3a0c48a5c7776c634d78e699e1acc91",
+  "tests_run": 31,
+  "result_counts": {
+    "passed": 31
+  },
+  "counting_note": "Subtest failure blocks share their parent case; setup/teardown error holders are explicit blocks and need not add to testsRun.",
+  "failure_blocks": 0,
+  "error_blocks": 0,
+  "skipped": 0,
+  "successful": true,
+  "elapsed_seconds": 7.851975700003095,
+  "cases": [
+    {
+      "test": "tests.test_corner_brace_source_audit.RuntimeCornerBraceSourceAuditTests.test_actual_workflow_exit_keeps_shared_audit_and_original_selected_ids",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_source_audit.RuntimeCornerBraceSourceAuditTests.test_audit_metadata_does_not_change_equality_blocking_cache_or_serializers",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_source_audit.RuntimeCornerBraceSourceAuditTests.test_cross_unit_selected_sides_and_unassigned_sources_remain_distinct",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_source_audit.RuntimeCornerBraceSourceAuditTests.test_exact_duplicate_covered_sources_and_nested_lineage_are_frozen",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_source_audit.RuntimeCornerBraceSourceAuditTests.test_projector_is_detached_and_has_no_live_source_unit_objects",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_source_audit.RuntimeCornerBraceSourceAuditTests.test_tolerant_aliases_include_contributors_outside_representative_atoms",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_disposition.BlockingAdmissionProjectionTests.test_conflicting_rows_conservatively_block_but_exact_duplicate_does_not",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_disposition.BlockingAdmissionProjectionTests.test_full_admission_equality_keeps_distinct_facts_with_one_signature",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_disposition.BlockingAdmissionProjectionTests.test_incomplete_or_mismatched_success_record_cannot_retire_stop",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_disposition.BlockingAdmissionProjectionTests.test_missing_disposition_preserves_original_stopped_order",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_disposition.BlockingAdmissionProjectionTests.test_only_explicit_final_success_retires_its_own_stop",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_disposition.BlockingAdmissionProjectionTests.test_pending_failed_unknown_tie_and_cross_unit_stops_stay_blocking",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_disposition.BlockingAdmissionProjectionTests.test_review_formats_only_blocking_facts_even_with_same_root_handles",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_disposition.RuntimeDispositionContractTests.test_collector_does_not_silently_discard_untyped_disposition",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_disposition.RuntimeDispositionContractTests.test_collector_keeps_formal_evidence_order_and_conflicting_full_records",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_disposition.RuntimeDispositionContractTests.test_explicit_debug_projection_preserves_detached_original_error_payload",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_disposition.RuntimeDispositionContractTests.test_frozen_record_and_result_runtime_fields_do_not_enter_serializers",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_selection_activation.BodySelectionWorkflowCompatibilityTests.test_changed_fingerprint_requires_recovery_without_guessing_saved_manual_target",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_selection_activation.BodySelectionWorkflowCompatibilityTests.test_current_context_policy_guard_can_reuse_the_same_result",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_selection_activation.BodySelectionWorkflowCompatibilityTests.test_disk_style_resume_rebuilds_runtime_facts_without_serializing_disposition",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_selection_activation.BodySelectionWorkflowCompatibilityTests.test_late_workflow_failure_cannot_adopt_a_successful_disposition",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_selection_activation.BodySelectionWorkflowCompatibilityTests.test_old_policy_guard_is_rejected_and_protected_rebuild_preserves_saved_truth",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_selection_activation.LateBodySelectionActivationTests.test_actual_double_tie_keeps_ambiguity_and_never_finalizes_a_winner",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_selection_activation.LateBodySelectionActivationTests.test_actual_late_connection_failure_keeps_original_stops_blocking",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_selection_activation.LateBodySelectionActivationTests.test_current_relationship_failure_does_not_try_the_ranked_runner_up",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_selection_activation.LateBodySelectionActivationTests.test_finite_success_is_provisional_until_actual_workflow_connection",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_selection_activation.LateBodySelectionActivationTests.test_no_admitted_body_preserves_original_route_and_completion_blocker",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_selection_activation.LateBodySelectionActivationTests.test_other_root_failure_is_not_hidden_by_a_successful_root",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_selection_activation.LateBodySelectionActivationTests.test_protected_excluded_and_unknown_elevation_do_not_get_new_unit_authority",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_body_selection_activation.LateBodySelectionActivationTests.test_real_shared_plate_ownership_remains_blocking_after_finite_gates",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_dispositions_are_immutable_call_local_and_absent_from_outputs",
+      "result": "passed"
+    }
+  ]
+}

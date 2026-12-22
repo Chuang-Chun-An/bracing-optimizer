@@ -17,6 +17,22 @@ def manual_project():
 
 
 class WalerConnectionFactsTests(unittest.TestCase):
+    def test_inactive_alternative_fields_are_not_extra_pending_attachments(self):
+        data = manual_project()
+        source = AuxiliarySourceFact('corner_brace:C1', 'corner_brace', -12000,
+            ((5000., 0.), (6000., 1000.)), kind='corner')
+        active = ConstraintContribution('dxf', source.key, status='active', values=(1000.,))
+        diagnostic = replace(active, status='inactive', values=())
+        data.engineering_constraint_sources = EngineeringConstraintSources((source,), (
+            ConstraintFieldFact('strut', 'S1', 'FromBraceToWalerEndLen', 0., (active,)),
+            ConstraintFieldFact('strut', 'S1', 'FromBraceToWalerStartLen', 0., (diagnostic,)),
+            ConstraintFieldFact('strut', 'S1', 'ToBraceToWalerStartLen', 0., (diagnostic,)),
+            ConstraintFieldFact('strut', 'S1', 'ToBraceToWalerEndLen', 0., (diagnostic,))))
+        facts = build_waler_connection_facts(data)
+        self.assertEqual(len([r for r in facts['W1'].references if r.role == 'corner_brace']), 1)
+        self.assertFalse(facts['W1'].pending)
+        self.assertFalse(any(r.role == 'corner_brace' for r in facts['W2'].references))
+
     def test_manual_project_uses_current_formal_references_without_dxf_or_forbidden_points(self):
         data = manual_project()
         facts = build_waler_connection_facts(data)

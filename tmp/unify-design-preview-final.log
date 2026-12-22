@@ -1,7 +1,0 @@
-test_actual_dxf_zone_and_beam_values_refresh_preview_and_resume (tests.test_member_design_preview_gui.MemberDesignPreviewTests.test_actual_dxf_zone_and_beam_values_refresh_preview_and_resume) ... ok
-test_y1a_real_source_outlines_labels_hits_and_unset_values (tests.test_member_design_preview_gui.MemberDesignPreviewTests.test_y1a_real_source_outlines_labels_hits_and_unset_values) ... ok
-
-----------------------------------------------------------------------
-Ran 2 tests in 144.756s
-
-OK

@@ -1,0 +1,20 @@
+{
+  "changeName": "select-complete-corner-brace-body-per-source-group",
+  "context": "專案背景：\n這是一個地下開挖支撐與圍令最佳化的 Python 桌面應用程式，\n用於支撐配置、圍令配置、材料配置、DXF 幾何匯入與 Solver 最佳化。\n\n開發方式：\n- 一律遵守專案根目錄的 AGENTS.md。\n- 本專案是既有 brownfield application，不是 greenfield project。\n- 在提出結構性調整前，必須先閱讀相關現有程式碼。\n- 不進行與本次 change 無關的 cleanup、refactoring 或重新命名。\n- 不得因為發現既有 technical debt，就自動把它加入本次 change。\n- 未經使用者明確要求，不執行 Git state-changing operations。\n- 未經明確要求，不修改本次 change scope 之外的文件。\n- 若實作過程發現 Spec、Design 與現有程式存在矛盾，必須停止並回報，\n  不得自行修改需求以配合現有 code。\n\n長期專案文件：\n- docs/ARCHITECTURE.md\n  定義 layer responsibility、dependency direction、state ownership、\n  已接受的 architecture exception 與 technical debt。\n\n- docs/DOMAIN.md\n  定義正式工程概念、Engineering Hard Constraint、Solver Preference、\n  Temporary Solver Heuristic、Implementation Detail 與 known domain gaps。\n\n- docs/SOLVER.md\n  定義目前 Support Solver、Waler Solver、search、scoring、diagnostics、\n  tuning parameter 與已知 Solver limitations。\n\n- docs/WORKFLOW.md\n  定義 runtime state、commit / rollback、result lifecycle、\n  manual editing、dirty state、save/load 與 confirmed product gaps。\n\n長期文件與 OpenSpec 的關係：\n- 長期文件描述目前系統已成立的 long-term truth。\n- OpenSpec change 描述本次預計如何改變既有系統。\n- Change 的 Design 必須符合現有 Architecture，\n  除非該 change 明確提出 architecture change。\n- Change 完成並驗證後，只有當 long-term truth 確實改變時，\n  才更新對應的 ARCHITECTURE.md、DOMAIN.md、SOLVER.md 或 WORKFLOW.md。\n- 不得在 implementation 尚未完成前，就把長期文件寫成「新行為已經成立」。\n\nArchitecture Layers：\n- Presentation：\n  負責 UI、使用者互動與顯示。\n  不應自行推導工程規則或 Solver adjacency。\n\n- Application：\n  負責 use-case orchestration、\n  Project → Solver contract、\n  workflow coordination 與 transaction boundary。\n\n- Domain：\n  負責工程世界本身、正式工程概念與 pure engineering rules。\n  不依賴 GUI、檔案格式或 Solver implementation。\n\n- Algorithms：\n  負責 optimization、search、scoring 與 calculation core。\n  不應自行解讀 Project UI rows、files 或 Presentation state。\n\n- Infrastructure：\n  負責 persistence、DXF、Excel、CAD、filesystem 與 external adapters。\n\n工程規則分類：\n所有 requirement 或 design decision 應盡量區分：\n- Engineering Hard Constraint\n- Solver Preference\n- Temporary Solver Heuristic\n- Implementation Detail\n\n不得在沒有明確需求決策時，\n將 Solver Preference 或 Heuristic 升級成 Engineering Hard Constraint。\n\nSDD 原則：\n- Requirement 說明系統應做什麼。\n- Design 說明在現有 Architecture 中如何實現。\n- Tasks 說明實作順序與驗證方式。\n- Implementation 不得重新定義 Requirement。\n- Test 應驗證正式 Spec 與 Design contract，而不是只驗證目前 code behavior。\n- Accepted technical debt 不是自動待辦清單。\n",
+  "operationGuidance": [
+    "只有在 implementation verification 通過後才 archive。",
+    "Archive 前確認所有 tasks 已完成或有明確核准的例外。",
+    "Archive 前必須先將 change 的 delta specs 同步至 main specs，並完成 main specs validation；除非使用者明確要求略過同步。",
+    "Archive 前確認 main specs 與 implemented behavior 一致。",
+    "若 long-term Architecture、Domain、Solver 或 Workflow truth 已改變， 必須確認對應長期文件已更新。",
+    "Codex archive workflow 成功移動 change 後，必須使用專案 development-history updater 更新 `docs/DEVELOPMENT_HISTORY.md`，並回報 updated、already-recorded 或待補寫。",
+    "開發歷程更新失敗不得回滾已完成的 archive；必須保留 archive 路徑、錯誤原因與可重跑補寫方式。",
+    "此自動更新只由 Codex archive workflow 保證；不得宣稱直接執行原生 `openspec archive`、Git 或外部平台操作也會自動更新。",
+    "不得將 unresolved known failure 當成成功完成並 archive。",
+    "不得因 archive 而刪除仍具有 long-term reference value 的文件。"
+  ],
+  "root": {
+    "path": "C:\\Users\\ChunAn\\support_distribution_uv",
+    "source": "nearest"
+  }
+}

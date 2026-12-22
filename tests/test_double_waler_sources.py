@@ -8,10 +8,9 @@ from dxf_import.importer import DXFImporter
 from dxf_import.models import GeometryTolerances
 from dxf_import.recognition import _Candidate, _GeometryGroup, _Primitive
 from dxf_import.waler_identity import waler_subject_identity
-from dxf_import.material_recognition import restore_manual_material_specs_from_debug
 from dxf_import.member_elevations import ElevationRecord, MemberElevations
-from dxf_import.source_exclusion import (capture_manual_overrides, manual_override_from_mapping,
-    replay_manual_overrides, resolve_pending_manual_input, shared_handle_conflicts)
+from dxf_import.source_exclusion import (capture_manual_overrides, manual_override_from_mapping, manual_override_to_mapping,
+    manual_overrides_from_review_state, replay_manual_overrides, resolve_pending_manual_input, shared_handle_conflicts)
 from dxf_import.validation import build_review_items
 from tests.test_double_support import dxf_result
 from tests.sample_dxf_assets import Y05_THIRD_FLOOR_DXF_PATH
@@ -96,7 +95,8 @@ class DoubleWalerSourceTests(unittest.TestCase):
         raw = {"source_path": "drawing.dxf", "converted": {"walers": [asdict(member) for member in members]}}
         current = replace(dxf_result((), (), ()), walers=(replace(members[1], id="W100", material_spec="", material_spec_source=""),
                                                          replace(members[0], id="W200", material_spec="", material_spec_source="")))
-        restored = restore_manual_material_specs_from_debug(current, raw, ())
+        restored, report = replay_manual_overrides(current, manual_overrides_from_review_state(raw))
+        self.assertEqual((len(report.preserved), report.needs_review), (2, ()))
         self.assertEqual([(member.id, member.material_spec) for member in restored.walers],
                          [("W100", "TYPE-B"), ("W200", "TYPE-A")])
         self.assertEqual([member.material_spec for member in current.walers], ["", ""])
@@ -107,8 +107,9 @@ class DoubleWalerSourceTests(unittest.TestCase):
         raw_member = asdict(replace(members[0], material_spec="PARENT", material_spec_source="manual"))
         raw_member.pop("split_subject")
         current = replace(dxf_result((), (), ()), walers=members)
-        restored = restore_manual_material_specs_from_debug(current,
-            {"source_path": "drawing.dxf", "converted": {"walers": [raw_member]}}, ())
+        restored, report = replay_manual_overrides(current, manual_overrides_from_review_state(
+            {"source_path": "drawing.dxf", "converted": {"walers": [raw_member]}}))
+        self.assertEqual((report.preserved, len(report.needs_review)), ((), 1))
         self.assertEqual([member.material_spec for member in restored.walers], ["", ""])
 
     def test_both_child_manual_inputs_capture_and_replay_without_root_collision(self):
@@ -119,7 +120,9 @@ class DoubleWalerSourceTests(unittest.TestCase):
         overrides = capture_manual_overrides(original)
         self.assertEqual(len(overrides), 2)
         self.assertEqual(len({override.subject_identity for override in overrides}), 2)
-        self.assertEqual(tuple(manual_override_from_mapping(asdict(override)) for override in overrides), overrides)
+        # Round-trip through the formal save serializer, not raw asdict().
+        self.assertEqual(tuple(manual_override_from_mapping(manual_override_to_mapping(override))
+                               for override in overrides), overrides)
         current = replace(original, walers=tuple(replace(member, id=f"W{100-i}", material_spec="", material_spec_source="")
                                                  for i, member in enumerate(reversed(members))))
         restored, report = replay_manual_overrides(current, overrides)

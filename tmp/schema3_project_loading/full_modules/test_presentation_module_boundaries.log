@@ -1,8 +1,0 @@
-test_main_no_longer_defines_moved_classes (test_presentation_module_boundaries.PresentationModuleBoundaryTests.test_main_no_longer_defines_moved_classes) ... ok
-test_main_reexports_moved_classes_for_compatibility (test_presentation_module_boundaries.PresentationModuleBoundaryTests.test_main_reexports_moved_classes_for_compatibility) ... ok
-test_moved_presentation_modules_do_not_import_main (test_presentation_module_boundaries.PresentationModuleBoundaryTests.test_moved_presentation_modules_do_not_import_main) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 1.897s
-
-OK

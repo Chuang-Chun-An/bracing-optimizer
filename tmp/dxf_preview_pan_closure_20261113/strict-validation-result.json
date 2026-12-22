@@ -1,7 +1,0 @@
-{
-  "command": "openspec validate optimize-dxf-preview-pan --type change --strict --no-interactive",
-  "date": "2026-11-13",
-  "exit_code": 0,
-  "result": "valid",
-  "does_not_imply_implementation_complete": true
-}

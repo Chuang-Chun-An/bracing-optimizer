@@ -1,0 +1,14 @@
+{
+  "command": [
+    "C:\\Users\\ChunAn\\support_distribution_uv\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-m",
+    "unittest",
+    "tests.test_corner_brace_body_group_selection",
+    "-v"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 6.51191340002697,
+  "tests": 12,
+  "stage": "B only; source-unit proof, no completeness ranking or production activation"
+}

@@ -2,20 +2,24 @@
 
 ## 閱讀導航
 
-### 必讀
+### P0 現在必讀
 
+- 「雙圍令關聯錯誤須投影至兩支成員」：區分直接錯誤、伙伴連動錯誤與仍保留的雙圍令身分；先讀正常 Y05 與 W7 受控錯誤情境。
 - 「診斷說明必須保留判讀所需資訊」與「顯示補強不得改變診斷 identity 與 ownership」：定義診斷顯示的資訊下限與安全邊界。
 - 「所有診斷入口必須使用一致的中文語意」：定義清單、明細、警告與總覽的共同顯示語意。
 
-### 條件式閱讀
+### P1 實作前／條件式閱讀
 
+- 修改圍令工程資料時，閱讀「圍令工程資料必須保留唯讀圖面寬度」「圍令幾何修改控制必須與工程資料分離」，維持唯讀與修改工具的責任分離。
+- 修改雙圍令權限或關係時，閱讀 `dxf-double-waler-settings`「完整原同源雙圍令不得因連接側問題失去身分與工程線」及「配對衍生權限須綁定完整來源及目前操作」。
 - 修改診斷幾何投影時，閱讀「顯示重算必須重用既有 helper 且只產生投影」。
-- 修改 Corner Brace 診斷時，閱讀「角撐診斷必須區分可採取不同動作的原因」。
+- 修改 Corner Brace 診斷時，閱讀「角撐診斷必須區分可採取不同動作的原因」及「角撐前段停止必須顯示原因與量測」。
 - 修改診斷 catalog 時，閱讀「診斷 catalog 必須維持既有 90-code 完整性」。
 - 修改右側工程資料時，閱讀「斜撐與角撐寬度顯示」、「圍令工程資料須顯示直接連接構件」及其資料 contract。
+- 修改圍令外框錯誤（`WALER_ENVELOPE_AMBIGUOUS`、`WALER_ENVELOPE_UNRESOLVED`）文字時，閱讀「圍令來源可拆成多支完整圍令時說明須指出來源」。
 - 修正斷點顯示時，現在必讀「匯入支撐的空白斷點須使用中文摘要」；實作前閱讀 `support-required-joints/spec.md` 的「主畫面每支支撐可設定三組斷點」。其他診斷與構件顯示規則需要時再讀，可先跳過。
 
-### 可先跳過
+### P2 需要時再讀／可先跳過
 
 - 不處理診斷時，可先跳過診斷 formatter、量測單位與 catalog requirements。
 - 不修改右側工程資料時，可先跳過寬度及圍令直接連接 requirements。
@@ -606,3 +610,306 @@ DXF Review 的「全部問題清單」與選取項目的「問題／處理建議
 - **WHEN** 執行 diagnostic catalog completeness 檢查
 - **THEN** `CORNER_BRACE_CONNECTION_INVALID` SHALL 維持既有 preserve 分類
 - **AND** 系統 MUST NOT 只靠解析 message 來建立五類 formatter
+
+### Requirement: 圍令工程資料須顯示當前設定的群組與配對狀態
+
+DXF Review 工程資料的「雙圍令群組」SHALL 使用目前已提交 Review 設定及本次 Project 轉換共用的唯讀群組投影，不直接把單支預設空白當成結果。已設定自動或人工組的兩個可唯一解析成員 SHALL 顯示相同非空組號；同一 Review snapshot 的組號 SHALL 與實際匯入 rows 一致。既有 ID mapping／保留名稱情境 SHALL 使用相同轉換 context，不另由 UI 編組或解析 assembly 字串。
+
+工程資料 SHALL 另顯示配對來源（自動／人工）、伙伴及目前狀態，區分「已設定」「待 Main 驗證／目前失效」與「未配對／自動已排除」。規格不一致造成待驗證時 SHALL 仍顯示已設定組號，不以驗證失敗清除設定。來源無法唯一解析或衝突而不可安全投影者 SHALL 明示待處理且不猜組號；自動排除、人工移除且沒有其他設定的構件 SHALL 顯示無群組，不沿用舊值。
+
+狀態文字 SHALL 至少區分「已設定」「已設定但共同配置待驗證」「目前失效」「來源待確認」「未配對」「自動已排除」。active 與完整兩端綁定的 invalid_but_bound SHALL 均有群組；首次已含高程／長差／方向等 C 問題不隱藏意圖。unresolved_reference（含只剩一端）、changed-content requires_review 或 quarantine SHALL 不占用、不猜 G；配對設定／occupancy／origin 皆由同一 projection 取得，不從 authority 字串推論。
+
+G 號 SHALL 僅為當前 snapshot 分配，排序變更可重排，不作永久 identity。移除人工設定後仍有 auto exclusion，SHALL 明示「自動配對目前已排除，可人工新增同組重建」。顯示設定群組 MUST NOT 暗示已具正式共同計算資格，亦不得為顯示而授予 own face／axis。
+
+外層設定未套用時，主 Review 面板 SHALL 維持已提交值；套用成功後重新選取／刷新 SHALL 使用新投影。顯示、切換選取及詳細資訊 SHALL 不修改工程線、連接、材料、確認、revision、dirty 或 Project；MUST NOT 因繪製畫面執行 Solver、重新辨識或私自清除失效設定。
+
+#### Scenario: 辨識已配對而規格尚未填寫
+
+- **WHEN** 目前自動組包含 W9/W10，兩支來源可唯一解析且仍保留配對
+- **THEN** 選任一支 SHALL 顯示相同非空雙圍令組號、來源自動與伙伴，不因單支 row 預設空字串顯示「—」
+
+#### Scenario: 人工配對轉交 Project
+
+- **WHEN** 人工設定兩支既有圍令並成功套用，再由同一 snapshot 正式匯入
+- **THEN** 面板 SHALL 顯示來源人工，兩支組號與匯入 `SharedLayoutGroup` 一致，其他 rows 不被改組
+
+#### Scenario: 草稿與提交顯示分離
+
+- **WHEN** 草稿排除原配對但尚未套用，之後取消或成功套用
+- **THEN** 套用前與取消後面板 SHALL 維持原組；成功套用後 SHALL 顯示無群組及自動已排除狀態，不殘留舊組號
+
+#### Scenario: 材料不同不隱藏已設定組
+
+- **WHEN** 已設定組因材料不同而目前不具共同求解資格
+- **THEN** 面板 SHALL 保留組號、來源及伙伴，明示待驗證原因，不暗示已可求解
+
+#### Scenario: 座標切換與重新編號不誤綁
+
+- **WHEN** 來源身分不變但切換座標或重建後顯示 ID 改變
+- **THEN** SHALL 從目前來源 mapping 重新投影伙伴與群組，不以顯示 ID 或 Treeview 順序搬移關係
+
+#### Scenario: 新增較早排序組只重排 G
+
+- **WHEN** 已有人工 A/B，再新增排序較前的 C/D，令原 G1 重排為 G2
+- **THEN** 原人工意圖、占用、伙伴及排除決策 SHALL 仍綁 A/B 的 source pair，面板與同 snapshot 匯入 rows 顯示同一新組號，不把設定搬給 C/D
+
+#### Scenario: 高程或方向不合但來源完整
+
+- **WHEN** 人工設定來源與安全條件成立，但首次或後續有高程／方向／長差 C 問題
+- **THEN** SHALL 顯示相同非空組號、設定存在及共同配置待驗證原因；其他原匯入及計算 gate 不變
+
+#### Scenario: 來源不完整不顯示假伙伴
+
+- **WHEN** 保存紀錄只有一端可解析、兩端均缺失、changed-content 尚待確認或 block quarantine
+- **THEN** SHALL 顯示來源待確認／資料問題與保存來源定位，不猜組號、伙伴或目前占用
+
+### Requirement: 圍令工程資料必須保留唯讀圖面寬度
+
+當使用者在 DXF Review 選取正式 Waler 時，右側「工程資料」區 SHALL 顯示唯讀「圖面寬度（mm）」。若目前 Waler 具有有限且大於 `0` 的可靠來源寬度，系統 MUST 顯示該既有值；若寬度缺失、非有限、`<= 0` 或來源狀態不是可靠唯一值，系統 SHALL 顯示「—」，MUST NOT 顯示 `0`、猜測材料寬度或從鄰近 Waler 繼承。
+
+若目前設計分區與型式可解析出圍令設計寬度，工程資料 SHALL 依 `support-design-zone-settings` 的共同比較規則另列設計寬度及比較結果。圖面寬度與設計寬度 MUST 保持分開呈現，顯示不得回寫來源 member、設計設定或 Project row。
+
+#### Scenario: 顯示可靠圍令圖面寬度
+- **WHEN** 使用者選取來源寬度為 `350.0 mm` 且來源狀態可靠唯一的正式 Waler
+- **THEN** 工程資料 SHALL 顯示唯讀「圖面寬度（mm）：350.000」
+
+#### Scenario: 未知圍令圖面寬度不補造
+- **WHEN** 正式 Waler 的來源寬度缺失、非有限、`<= 0` 或具有多解
+- **THEN** 工程資料 SHALL 顯示「圖面寬度（mm）：—」
+- **AND** MUST NOT 從採用寬度、設計材料、鄰近圍令或預設值補造圖面寬度
+
+#### Scenario: 選取其他構件維持既有資料
+- **WHEN** 使用者選取非 Waler 構件
+- **THEN** 本 Requirement SHALL NOT 新增圍令圖面寬度列或改變該構件既有工程資料
+
+### Requirement: 圍令幾何修改控制必須與工程資料分離
+
+DXF Review 的一般「工程資料」區 SHALL 只呈現圍令資料與比較結果，MUST NOT 放置背填厚度／圍令寬度的採用值輸入、預覽影響或套用控制。這些會改變正式幾何的控制 MUST 只由「修改工具」中的圍令接觸位置調整提供。
+
+工程資料刷新、切換選取與顯示寬度比較 MUST NOT 修改 Waler contact decision、正式幾何、confirmation、revision、dirty state 或 Project。修改工具的 draft、preview 與 apply lifecycle SHALL 依 `dxf-waler-contact-adjustment` capability；工程資料不得保存第二份草稿或尺寸 truth。
+
+#### Scenario: 查看工程資料不建立修補草稿
+- **WHEN** 使用者選取正式 Waler、查看工程資料並切換到其他構件，未開啟修改工具
+- **THEN** 系統 SHALL 只更新唯讀顯示
+- **AND** MUST NOT 建立、重設或提交背填／寬度 decision
+
+#### Scenario: 可編輯尺寸只在修改工具出現
+- **WHEN** 使用者需要修改圍令背填厚度或採用寬度
+- **THEN** 系統 SHALL 從修改工具開啟專用調整介面
+- **AND** 工程資料區 SHALL 繼續保持唯讀且不重複顯示可編輯控制
+
+### Requirement: 角撐前段停止必須顯示原因與量測
+
+DXF Review全部問題清單、選取subject問題明細及CornerBrace修補入口 SHALL以一致繁體中文區分：找不到合格finite Waler／Strut relationship、存在多組relationships、expected slenderness不足、任一端connection extension超過`600 mm`及visible-length不足。Visible-length不足時，顯示 MUST包含`D`、threshold、左側visible union與右側visible union，長度使用`mm`並維持既有顯示精度。多關係時 SHALL在structured identities可取得時列出候選Waler／Strut正式ID或source handle，但不得推薦或預選winner。
+
+顯示 MUST只格式化recognition保存的structured admission／stop evidence。Presentation不得重新列舉rails、計算interval union、建立finite intersections、改判verdict、解析message取得工程數值，或因顯示候選而改變diagnostic owner、`source_handles`、`member_ids`、severity、ordering及blocking truth。Structured值缺失時 SHALL顯示保守中文說明，不得補零或猜測。
+
+#### Scenario: 可見長度不足顯示完整量測
+- **GIVEN** `D=4600 mm`、threshold=`2000 mm`、左側=`1850 mm`、右側=`1720 mm`
+- **WHEN** 系統顯示該blocking diagnostic
+- **THEN** 說明 SHALL明示「可見長度不足」及四項帶`mm`量測
+- **AND** SHALL提示使用者檢查角撐線或使用修補工具
+
+#### Scenario: 多組關係顯示候選但不推薦
+- **WHEN** stop evidence包含兩組不同active Waler／Strut identities
+- **THEN** 說明 SHALL明示「存在多組關係」並列出可定位候選
+- **AND** MUST NOT使用「建議採用」「目前採用」或預選標記
+
+#### Scenario: 零組關係與可見長度不足不得混淆
+- **WHEN** Body沒有合格finite relationship，因而無法計算可靠`D`與threshold
+- **THEN** 說明 SHALL顯示「找不到合格關係」
+- **AND** MUST NOT顯示為visible-length不足或虛構四項量測
+
+#### Scenario: 顯示不改變診斷identity
+- **WHEN** 前段停止說明加入reason、candidate identities及量測
+- **THEN** 原diagnostic code、severity、role、owner、`source_handles`、`member_ids`、順序及Review completion blocker SHALL維持不變
+
+#### Scenario: Structured量測缺失時保守顯示
+- **WHEN** 舊result或legacy fallback只有可證實stop category而缺少某項量測
+- **THEN** 系統 SHALL顯示可證實原因並將缺少量測標為不可取得
+- **AND** MUST NOT從畫面geometry、鄰近構件或message文字近似重算
+
+#### Scenario: 清單與明細使用同一投影
+- **WHEN** 同一stop diagnostic同時出現在全部問題清單、subject明細與修補入口
+- **THEN** 三處 SHALL使用相同reason、候選identity與量測來源
+- **AND** 版面縮短不得改變工程語意或隱藏多關係事實
+
+### Requirement: 雙圍令關聯錯誤須投影至兩支成員
+
+當已辨識雙圍令中一支具有直接支撐或斜撐 blocking error，且該 error 使整組目前不可完成或不可共同計算時，DXF Review SHALL 將直接受影響的 Waler 顯示為 error，並將其伙伴顯示為 partner-propagated error。兩支在清單、問題詳細資訊與工程預覽中均 SHALL 使用既有 error 紅色與優先序。
+
+未解角撐關係不參與雙圍令配對評估，MUST NOT 讓兩支圍令顯示直接或伙伴連動 error；該角撐 SHALL 只在自身顯示錯誤。直接 blocking error MUST 可追溯至目前仍有效的構件及其正式或未解關係；成功單位的落選調查、舊快照錯誤或依當前政策未執行的端部分析，MUST NOT 單獨觸發紅字連動。若來源證據無法唯一歸屬 child subject，系統 SHALL 如實顯示範圍待釐清及既有阻擋，MUST NOT 猜成 W7-only direct error 或宣稱 W8 無連接。
+
+直接 error SHALL 說明該 Waler 的哪一類關係尚未完成；伙伴連動 error SHALL 明示問題源自哪一支伙伴，並明示本支是否仍無直接連接。Presentation MUST NOT 解析中文訊息、共同 source handle、顏色或顯示 ID 自行猜測關係；兩種 error 必須來自同一份結構化、可追溯且以目前 pair／subjects 為範圍的影響投影。
+
+紅色表示目前工程資料尚未完成，不等於雙圍令身分失敗。若 pair 身分與原組工程線 proof 仍成立，Review MUST 保留「已辨識為雙圍令」事實，且伙伴連動 error MUST NOT 被描述為伙伴自己的支撐、斜撐或工程線失效。
+
+若目前沒有相關 blocker，兩支 SHALL 保留既有 info／success 與其他實際問題的正常優先序，不得因歷史 Y05 症狀、本體候選數或其他來源的全案錯誤而固定顯示紅字。正常 pair 的說明 SHALL 表達「已辨識為雙圍令」，不得把成功的辨識 info 格式化為檢核失敗。紅字 impacts 只呈現同一工程 blocker 的受影響構件；實際完成／計算 gate MUST 仍可證明被該 blocker 阻擋，不得用顏色取代 gate，亦不得將兩支的顯示影響重複計為兩個來源錯誤。
+
+#### Scenario: 正常 Y05 保留正常狀態
+
+- **WHEN** 正常 Y05 第三層角撐已完整正式化、沒有與 W7／W8 相關的 blocker，兩支工程線有效
+- **THEN** W7／W8 SHALL 保留正常雙圍令 info／success 顯示及成功語意，不新增本 change 的直接或伙伴 error
+- **AND** 系統 SHALL 保留其他構件原有問題，不把全案仍不可匯入當成 W7／W8 必須紅字的理由
+
+#### Scenario: W7 直接錯誤與 W8 伙伴連動錯誤
+
+- **WHEN** 受控錯誤案例有目前有效且可追溯至 W7 child subject 的支撐或斜撐 relationship error，目前完整證據排除 W8 的直接或 pending 關係，且兩支仍為已證明的原同源 pair
+- **THEN** W7 SHALL 以直接原因顯示紅字，W8 SHALL 以「伙伴 W7 尚有支撐辨識問題」（斜撐時為「斜撐辨識問題」）顯示紅字
+- **AND** W8 的詳細資訊 SHALL 明示本支未發現直接連接，不得顯示 W8 自己有支撐、斜撐問題或沒有合法工程線
+
+#### Scenario: 未解角撐只在自身顯示錯誤
+
+- **WHEN** 雙圍令 W7／W8 附近有未解角撐，不論目標未知、只有共同 root，或候選包含任一支
+- **THEN** 該角撐 SHALL 顯示自身錯誤；W7／W8 MUST NOT 因該角撐顯示直接或伙伴連動紅字，雙圍令狀態 SHALL 維持原樣
+
+#### Scenario: 錯誤修正後兩支一起恢復
+
+- **WHEN** 直接關係 blocker 已由目前來源正式解決，且 pair 沒有其他 error／critical
+- **THEN** Review SHALL 從目前事實重建兩支狀態，移除直接及伙伴連動 error，恢復既有雙圍令 info／success 顯示
+
+#### Scenario: 真正影響兩支時不得只標伙伴連動
+
+- **WHEN** 兩支各自都有正式或 subject-level pending 關係，或 pending 候選確實同時包含兩支
+- **THEN** 系統 SHALL 依每支自己的直接證據顯示 error，不得把其中一支降成只有伙伴連動，也不得宣稱任一支為已證明的無連接側
+
+#### Scenario: 非配對 Waler 不受傳播
+
+- **WHEN** W7 的直接關係 error 存在，但 W9 不是 W7 目前完整綁定的雙圍令伙伴
+- **THEN** W9 MUST NOT 因鄰近、同 handle 字串、舊伙伴或曾經配對而收到 W7 的 propagated error
+
+#### Scenario: 落選調查不讓正常 pair 變紅
+
+- **WHEN** 角撐單位已成功，只有其落選假設保留停止原因供調查，且目前沒有其他相關 blocker
+- **THEN** Review MUST NOT 由該落選原因新增 W7 direct error 或 W8 partner error，SHALL 保留既有非阻擋調查紀錄
+
+#### Scenario: 只有共同 root 的未解問題不得猜配
+
+- **WHEN** 有效支撐或斜撐關係問題仍阻擋，但只能定位 W7／W8 共用 root，無法確認它只屬於 W7
+- **THEN** Review SHALL 表達關係範圍待釐清並保留既有阻擋，MUST NOT 顯示「W8 未發現直接連接」作為零連接證明，也不得產生虛構的 W7-only 直接原因
+
+### Requirement: Pending 必須由 typed assessment 投影，不得擴充底層 severity
+
+DXF Review SHALL 根據 typed assessment 在 Review projection 中顯示灰紫色 `elevation_connection_pending` category。系統 MUST NOT 以新增 `ValidationMessage.severity`、中文訊息比對或顏色反推工程狀態的方式實作 pending。
+
+Canonical completion blocker SHALL 保持有效，因此 pending member 仍不得完成匯入。
+
+#### Scenario: 只有高程待調整
+
+- **WHEN** typed assessment 的 cross-elevation probe 為唯一完整合法關係
+- **AND** member 沒有其他 error 或 critical
+- **THEN** Review SHALL 顯示灰紫色 pending
+- **AND** completion gate SHALL 維持 blocking
+
+#### Scenario: Pending assessment 不改問題計數
+
+- **WHEN** canonical validation 仍含目前正式連接的 blocking error
+- **AND** Review projection 將其呈現為 pending
+- **THEN** 既有問題計數、confirmation、排序與 completion contract SHALL 保持不變
+
+### Requirement: Error 與 critical 必須優先於 pending
+
+Review presentation 的顯示優先序 SHALL 為 `critical > error > pending > warning > info > success`。任何非高程原因的 error 或 critical MUST 覆蓋 pending。
+
+#### Scenario: Member 同時具有高程候選與 Waler 歧義
+
+- **WHEN** member 的 probe 看似有另一高程候選
+- **AND** 同時存在 Waler ambiguity error
+- **THEN** Review SHALL 顯示 error
+- **AND** MUST NOT 顯示 pending
+
+#### Scenario: Member 只有缺端 error
+
+- **WHEN** member 在所有既有高程都沒有完整兩端關係
+- **THEN** Review SHALL 顯示 error
+- **AND** MUST NOT 顯示 pending
+
+### Requirement: 既有 info、warning、error 與 critical 顯示不得改變
+
+本變更 SHALL 保留既有 `info` 藍色、warning 黃色、error 紅色與 critical 顯示行為，並維持既有 focus overlay 與 disabled／excluded 樣式優先規則。
+
+#### Scenario: 雙圍令 info
+
+- **WHEN** Waler 具有 `DOUBLE_WALER_RECOGNIZED` info
+- **AND** 沒有較高優先級的狀態
+- **THEN** Review SHALL 繼續顯示既有藍色 info
+- **AND** MUST NOT 改成 pending
+
+#### Scenario: Brace axis extension info
+
+- **WHEN** Brace 具有 `BRACE_AXIS_EXTENDED_TO_WALER` info 且正式連接成立
+- **THEN** Review SHALL 維持既有 info 顯示
+- **AND** MUST NOT 因本變更改變其 severity
+
+### Requirement: 圍令來源可拆成多支完整圍令時說明須指出來源
+
+由圍令外框分析產生的 `WALER_ENVELOPE_AMBIGUOUS` 與 `WALER_ENVELOPE_UNRESOLVED` 錯誤，說明 SHALL 寫出產生錯誤的來源，以白話說明原因，並以「請檢查來源圖元」結尾。原始文字 SHALL 為 `圍令來源 <handles> <原因>`，其中 `<handles>` 是該訊息 `source_handles` 依原順序以 `、` 連接，`<原因>` 依情況為：
+
+| 情況 | `<原因>` |
+|---|---|
+| 同一來源可分離出多個完整圍令外框 | `可拆出多支完整圍令，目前無法確定要採用哪一支；請檢查來源圖元。` |
+| 補外框小缺口有多種完整外框 | `補上外框小缺口後有多種完整外框，無法確定要採用哪一種；請檢查來源圖元。` |
+| 可組出多個互相重疊的完整外框 | `可組出多個互相重疊的完整外框，無法確定要採用哪一個；請檢查來源圖元。` |
+| 組不出唯一完整外框 | `無法組出唯一完整的圍令外框；請檢查來源圖元。` |
+
+DXF Review 顯示時 SHALL 依既有「問題說明須使用可在清單定位的代號」規則，把有正式 owner 的 handle 顯示為 `正式 ID（handle）`；沒有正式 owner 時 SHALL 保留 handle。
+
+此變更 MUST NOT 改變這些錯誤的 code、severity、role、source handles、member IDs、是否阻擋匯入，或任何辨識結果。HATCH 填充圍令的錯誤不在此 Requirement。
+
+此 Requirement 是 Presentation-facing 文字，不新增 Engineering Hard Constraint、Solver Preference 或 Temporary Solver Heuristic。
+
+#### Scenario: Y29 第一層 W15
+
+- **WHEN** 以 y29 第一層的預設圖層對照辨識，來源 `16A349` 產生「可分離出多個完整圍令外框」錯誤，且它是正式圍令 W15 的唯一來源
+- **THEN** 問題清單中該錯誤的說明 SHALL 為 `圍令來源 W15（16A349） 可拆出多支完整圍令，目前無法確定要採用哪一支；請檢查來源圖元。`
+- **AND** 「構件」欄 SHALL 仍為 `W15`，code 與 severity SHALL 不變
+
+#### Scenario: 互相重疊的完整外框
+
+- **WHEN** 一個圍令來源可組出多個互相重疊的完整外框
+- **THEN** 錯誤 SHALL 為 `WALER_ENVELOPE_AMBIGUOUS`，說明為 `圍令來源 <handles> 可組出多個互相重疊的完整外框，無法確定要採用哪一個；請檢查來源圖元。`
+
+#### Scenario: 組不出完整外框
+
+- **WHEN** 一個圍令來源組不出唯一完整的外框
+- **THEN** 錯誤 SHALL 為 `WALER_ENVELOPE_UNRESOLVED`，說明為 `圍令來源 <handles> 無法組出唯一完整的圍令外框；請檢查來源圖元。`
+
+#### Scenario: 來源沒有正式圍令
+
+- **WHEN** 產生上述錯誤的來源目前沒有正式圍令擁有它
+- **THEN** 說明 SHALL 保留來源 handle，不得虛構正式 ID
+
+### Requirement: 角撐來源因圖面隱藏而無法辨識時須說明原因
+
+`CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED` 錯誤的原因是來源在圖面中被隱藏時，DXF Review 的說明 SHALL 以白話寫出隱藏原因與處理方式，並保留既有的來源定位。各原因的說明 SHALL 為：
+
+| 順序 | 情況 | 說明 |
+|---|---|---|
+| 1 | 圖層凍結 | `角撐來源所在的圖層已凍結，因此未辨識；請在 CAD 解凍圖層後重新匯入。` |
+| 2 | 圖元或上層圖塊設為隱藏 | `角撐來源含有設為隱藏的圖元，因此未辨識；請在 CAD 取消隱藏後重新匯入。` |
+| 3 | 同一來源部分在關閉的圖層 | `角撐來源有一部分位於關閉的圖層，因此未辨識；請在 CAD 將相關圖層全部打開後重新匯入。` |
+
+同一來源同時符合多種情況時，SHALL 依上表順序全部列出，MUST NOT 只顯示其中一種。隱藏原因無法判定，或錯誤另有非隱藏的阻擋原因時，SHALL 維持既有通用說明。線型不同，或因部分隱藏而產生的來源分區不同，不算另有阻擋原因。來源另有高程未設定或人工資料保護時也不算，因為它們不會造成此錯誤，並由各自的診斷呈現。
+
+此說明 MUST NOT 顯示英文原因代碼，也 MUST NOT 改變錯誤的 code、severity、role、source handles、member IDs 或是否阻擋匯入。此 Requirement 是 Presentation 行為，不新增 Engineering Hard Constraint、Solver Preference 或 Temporary Solver Heuristic。
+
+#### Scenario: 圖層凍結
+
+- **WHEN** 來源 `4C` 因所在圖層凍結而無法辨識
+- **THEN** 問題清單與選取項目明細 SHALL 都顯示 `角撐來源所在的圖層已凍結，因此未辨識；請在 CAD 解凍圖層後重新匯入（來源 4C）。`
+- **AND** 錯誤 SHALL 仍為 error 並阻擋匯入
+
+#### Scenario: 同時凍結與設為隱藏
+
+- **WHEN** 同一來源含有凍結圖層上的線與設為隱藏的線
+- **THEN** 說明 SHALL 先寫凍結、再寫設為隱藏
+
+#### Scenario: 圖塊內用途不一致
+
+- **WHEN** 錯誤原因是圖塊內含有非角撐用途的圖元，而不是隱藏
+- **THEN** 說明 SHALL 維持既有通用說明，MUST NOT 提到圖層凍結、關閉或隱藏
+
+#### Scenario: 隱藏之外還有其他原因
+
+- **WHEN** 來源同時有隱藏原因與圖塊內用途不一致
+- **THEN** 說明 SHALL 維持既有通用說明，避免使用者以為打開圖層就能解決

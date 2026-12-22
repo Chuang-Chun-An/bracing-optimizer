@@ -11,3 +11,6 @@ wheels/
 
 # Runtime user Projects are created by the application, never tracked fixtures.
 /project_cases/
+
+# Local investigation / evidence workspace. Never tracked; keep conclusions in openspec/ or docs/.
+/tmp/

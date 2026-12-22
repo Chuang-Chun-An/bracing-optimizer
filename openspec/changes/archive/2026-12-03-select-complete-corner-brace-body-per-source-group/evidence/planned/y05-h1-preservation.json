@@ -1,0 +1,86 @@
+{
+  "h1_roots": 8,
+  "all_pass": true,
+  "rows": [
+    {
+      "root": "corner_brace:15A5",
+      "restored_track_ids": [
+        "70982184522A3FD81B7253D8DB2A3D9613870B8E42284F8F201FD7F723342878"
+      ],
+      "restored_tracks_present": true,
+      "outer_cross_bodies_present": true,
+      "all_projected_body_facts_preserved": true,
+      "no_admission_fact_changed": true
+    },
+    {
+      "root": "corner_brace:181D",
+      "restored_track_ids": [
+        "70982184522A3FD81B7253D8DB2A3D9613870B8E42284F8F201FD7F723342878"
+      ],
+      "restored_tracks_present": true,
+      "outer_cross_bodies_present": true,
+      "all_projected_body_facts_preserved": true,
+      "no_admission_fact_changed": true
+    },
+    {
+      "root": "corner_brace:18AD",
+      "restored_track_ids": [
+        "61F4B8A97DBD2EA324B33E4576C100AE0FDE95CCDE7A110C201E04F56750D5F6"
+      ],
+      "restored_tracks_present": true,
+      "outer_cross_bodies_present": true,
+      "all_projected_body_facts_preserved": true,
+      "no_admission_fact_changed": true
+    },
+    {
+      "root": "corner_brace:18AF",
+      "restored_track_ids": [
+        "0E5F11A0B9B76D9C7B2B82F565100D4EC145759C3E6A7143CAE9024BEED341DF"
+      ],
+      "restored_tracks_present": true,
+      "outer_cross_bodies_present": true,
+      "all_projected_body_facts_preserved": true,
+      "no_admission_fact_changed": true
+    },
+    {
+      "root": "corner_brace:18B1",
+      "restored_track_ids": [
+        "0E5F11A0B9B76D9C7B2B82F565100D4EC145759C3E6A7143CAE9024BEED341DF"
+      ],
+      "restored_tracks_present": true,
+      "outer_cross_bodies_present": true,
+      "all_projected_body_facts_preserved": true,
+      "no_admission_fact_changed": true
+    },
+    {
+      "root": "corner_brace:19D1",
+      "restored_track_ids": [
+        "B732D35B8E0E4C56A8A78E1FA6041D23F7EB2FBCCBBB8AEDBAB477E286E5F244"
+      ],
+      "restored_tracks_present": true,
+      "outer_cross_bodies_present": true,
+      "all_projected_body_facts_preserved": true,
+      "no_admission_fact_changed": true
+    },
+    {
+      "root": "corner_brace:19D5",
+      "restored_track_ids": [
+        "A80A9AA7B3196C3BECAA9E432995960D34FD135B137662C3C211BDC41115ED8B"
+      ],
+      "restored_tracks_present": true,
+      "outer_cross_bodies_present": true,
+      "all_projected_body_facts_preserved": true,
+      "no_admission_fact_changed": true
+    },
+    {
+      "root": "corner_brace:19D7",
+      "restored_track_ids": [
+        "833F28E386E7E1582ED622104B8E0A807D76A78D28CD9177EA7DB627AB2250DE"
+      ],
+      "restored_tracks_present": true,
+      "outer_cross_bodies_present": true,
+      "all_projected_body_facts_preserved": true,
+      "no_admission_fact_changed": true
+    }
+  ]
+}

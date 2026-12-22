@@ -1,0 +1,387 @@
+{
+  "source_sha256": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec",
+  "trace_sha256": "e569bdd003bbe62a5f1262d25db1b3c22487f282a09a9d72531fa61989069aba",
+  "scope": {
+    "H300": 60,
+    "H350": 16
+  },
+  "stage_order": [
+    "H300 identity",
+    "H300 stop gate",
+    "H350 outer Body"
+  ],
+  "h300_stop_gate_passed": true,
+  "h300_assertions": {
+    "source_key_expands_to_two_walers": 60,
+    "unique_exact_finite_waler": 60,
+    "unique_exact_finite_strut": 60,
+    "same_durable_subject_collapses": 0,
+    "primary_classification": "R5_consumer_identity_key_too_coarse",
+    "secondary_characteristic": "R3_double_waler_parent_child_projection"
+  },
+  "h350_classifications": {
+    "H1_expected_350_body_not_formed": 8,
+    "H2_admission_stop": 0,
+    "H3_retained_but_not_selected": 7,
+    "H4_formalization_changed": 0,
+    "H5_expected_350_body_formal": 1,
+    "H6_insufficient": 0
+  },
+  "h350_pair_trace": {
+    "roots": 16,
+    "tracks": 341,
+    "pairs": 3476,
+    "read_only_hash_preserved": true
+  },
+  "h1_assertions": {
+    "both_outer_sources_present_in_geometry": 8,
+    "one_outer_source_missing_all_tracks": 8,
+    "all_maximal_windows_rejected_after_subwindows_removed": 8
+  },
+  "h3_assertions": {
+    "expected_body_admitted_and_ownership_retained": 7,
+    "selected_non_outer_body_count_per_root": 2,
+    "each_expected_representation_conflicts_with_both_selected": 7
+  },
+  "wrong_formal_objects_traced_to_non_outer_pairs": 21,
+  "visible_gate_primary_failures_for_expected_76": 0,
+  "production_tests_specs_docs_dxf_modified_by_this_investigation": false,
+  "workspace_note": "Repository already contained many user/current-session changes. This investigation wrote only this tmp output directory and read the current DXF/code.",
+  "git_status_observed_at_end": [
+    " M \"assets/sample_dxf/Y05\\347\\254\\254\\344\\270\\211\\345\\261\\244\\346\\224\\257\\346\\222\\220\\345\\271\\263\\351\\235\\242\\345\\234\\226.dxf\"",
+    " D assets/sample_dxf/Y29_test.dxf",
+    " M \"assets/sample_dxf/y29\\347\\254\\254\\344\\270\\200\\345\\261\\244.dxf\"",
+    " M bracing_optimizer/infrastructure/cad_builder.py",
+    " M bracing_optimizer/presentation/field_labels.py",
+    " M cad_builder.lsp",
+    " M docs/ARCHITECTURE.md",
+    " M docs/DEVELOPMENT_HISTORY.md",
+    " M docs/DOMAIN.md",
+    " M docs/WORKFLOW.md",
+    " M dxf_import/candidate_points.py",
+    " M dxf_import/corner_brace_end_plate_geometry.py",
+    " M dxf_import/corner_brace_end_plate_ownership.py",
+    " M dxf_import/corner_brace_recognition.py",
+    " M dxf_import/corner_brace_repair.py",
+    " M dxf_import/dialog.py",
+    " M dxf_import/double_support_settings.py",
+    " M dxf_import/double_waler_contact_refresh.py",
+    " M dxf_import/double_waler_contacts.py",
+    " M dxf_import/double_waler_persistence.py",
+    " M dxf_import/importer.py",
+    " M dxf_import/member_elevations.py",
+    " M dxf_import/models.py",
+    " M dxf_import/recognition.py",
+    " M dxf_import/review_recovery_planner.py",
+    " M dxf_import/review_workflow.py",
+    " M dxf_import/source_exclusion.py",
+    " M dxf_import/validation.py",
+    " M dxf_import/waler_engineering_line_repair.py",
+    " M dxf_import/waler_split.py",
+    " M dxf_import/waler_split_relations.py",
+    " M main.py",
+    " M openspec/specs/double-waler-shared-layout/spec.md",
+    " M openspec/specs/dxf-corner-brace-end-plate-ownership/spec.md",
+    " M openspec/specs/dxf-corner-brace-occluded-rail-recognition/spec.md",
+    " M openspec/specs/dxf-review-engineering-data-presentation/spec.md",
+    " M openspec/specs/dxf-waler-splitting/spec.md",
+    " M tests/test_double_waler_settings_ui.py",
+    " M tests/test_dxf_corner_brace_end_plate_ownership.py",
+    " M tests/test_dxf_input.py",
+    " M tests/test_dxf_module_boundaries.py",
+    " M tests/test_dxf_preview_elevation_filter.py",
+    " M tests/test_dxf_preview_visibility.py",
+    " M tests/test_dxf_review_items.py",
+    " M tests/test_dxf_source_exclusion.py",
+    " M tests/test_dxf_source_exclusion_fixture_regression.py",
+    " M tests/test_member_design_preview_gui.py",
+    " D tmp/tmpejvmfhej/review.dxf",
+    "?? .archify/architecture-a2-component-20261025-193631/source-snapshot/",
+    "?? .archify/architecture-bracing-optimizer-20261014-161831/source-snapshot/",
+    "?? .archify/architecture-system-overview-20261025-102121/source-snapshot/",
+    "?? .archify/workflow-dxf-review-20261016-225131/source-snapshot/",
+    "?? .archify/workflow-source-elevation-20261019-145210/source-snapshot/",
+    "?? \"assets/sample_dxf/Y05\\347\\254\\254\\344\\270\\211\\345\\261\\244\\346\\224\\257\\346\\222\\220\\345\\271\\263\\351\\235\\242\\345\\234\\226.dxf.bak\"",
+    "?? \"assets/sample_dxf/y29\\347\\254\\254\\344\\270\\200\\345\\261\\244.dxf.bak\"",
+    "?? \"assets/sample_dxf/\\347\\254\\254\\345\\233\\233\\345\\261\\244\\346\\224\\257\\346\\222\\220\\345\\271\\263\\351\\235\\242\\345\\234\\226.dxf\"",
+    "?? dxf_import/corner_brace_activation.py",
+    "?? dxf_import/corner_brace_admission_projection.py",
+    "?? dxf_import/corner_brace_diagnostics.py",
+    "?? dxf_import/corner_brace_elevation.py",
+    "?? dxf_import/corner_brace_projection_reuse.py",
+    "?? dxf_import/corner_brace_replay_trace.py",
+    "?? dxf_import/corner_brace_scope.py",
+    "?? dxf_import/corner_brace_tolerant_support.py",
+    "?? dxf_import/corner_brace_visible_support.py",
+    "?? dxf_import/pair_settings_transaction.py",
+    "?? dxf_import/project_row_context.py",
+    "?? dxf_import/waler_group_projection.py",
+    "?? dxf_import/waler_pair_engineering.py",
+    "?? dxf_import/waler_pair_lifecycle.py",
+    "?? dxf_import/waler_pair_models.py",
+    "?? dxf_import/waler_pair_permission_context.py",
+    "?? dxf_import/waler_pair_projection.py",
+    "?? dxf_import/waler_pair_view.py",
+    "?? dxf_import/waler_settings_page.py",
+    "?? dxf_import/waler_source_repair.py",
+    "?? openspec/changes/add-cad-waler-source-repair/",
+    "?? openspec/changes/allow-tolerant-corner-brace-visible-support-equivalence/",
+    "?? openspec/changes/archive/2026-11-17-optimize-corner-brace-end-plate-evidence-reuse/",
+    "?? openspec/changes/archive/2026-11-19-build-corner-brace-canonical-finite-support-core/",
+    "?? openspec/changes/archive/2026-11-19-prepare-corner-brace-normalization-scope-proof/",
+    "?? openspec/changes/archive/2026-11-23-integrate-corner-brace-visible-support-review-compatibility/",
+    "?? openspec/changes/archive/2026-11-23-normalize-corner-brace-visible-finite-support/",
+    "?? openspec/changes/archive/2026-11-26-add-manual-double-waler-settings/",
+    "?? openspec/changes/archive/2026-11-26-fix-waler-split-corner-brace-transfer-identity/",
+    "?? openspec/changes/gate-corner-brace-by-visible-body-length/",
+    "?? openspec/specs/dxf-corner-brace-canonical-finite-support-core/",
+    "?? openspec/specs/dxf-corner-brace-normalization-scope-proof/",
+    "?? openspec/specs/dxf-corner-brace-visible-finite-support/",
+    "?? openspec/specs/dxf-double-waler-settings/",
+    "?? tests/corner_brace_diagnostic_comparison.py",
+    "?? tests/corner_brace_diagnostic_oracle.py",
+    "?? tests/corner_brace_elevation_fixtures.py",
+    "?? tests/corner_brace_operation_provenance.py",
+    "?? tests/corner_brace_physical_proof.py",
+    "?? tests/corner_brace_review_fixtures.py",
+    "?? tests/corner_brace_workflow_ownership_comparison.py",
+    "?? tests/fixtures/corner_brace_review_compatibility/",
+    "?? tests/fixtures/corner_brace_visible_support/",
+    "?? tests/test_cad_repair_envelope.py",
+    "?? tests/test_corner_brace_canonical_core.py",
+    "?? tests/test_corner_brace_canonical_diagnostics.py",
+    "?? tests/test_corner_brace_canonical_terminal.py",
+    "?? tests/test_corner_brace_diagnostic_comparison.py",
+    "?? tests/test_corner_brace_diagnostic_observation.py",
+    "?? tests/test_corner_brace_diagnostic_producer.py",
+    "?? tests/test_corner_brace_elevation_restore.py",
+    "?? tests/test_corner_brace_elevation_transition.py",
+    "?? tests/test_corner_brace_junction_reuse.py",
+    "?? tests/test_corner_brace_normalization_scope.py",
+    "?? tests/test_corner_brace_operation_provenance.py",
+    "?? tests/test_corner_brace_oracle_route_isolation.py",
+    "?? tests/test_corner_brace_ownership_comparison.py",
+    "?? tests/test_corner_brace_physical_proof.py",
+    "?? tests/test_corner_brace_projection_reuse.py",
+    "?? tests/test_corner_brace_provenance_reuse.py",
+    "?? tests/test_corner_brace_replay_trace.py",
+    "?? tests/test_corner_brace_review_compatibility.py",
+    "?? tests/test_corner_brace_route_activation.py",
+    "?? tests/test_corner_brace_stage_E_state.py",
+    "?? tests/test_corner_brace_template_replay.py",
+    "?? tests/test_corner_brace_tolerant_activation.py",
+    "?? tests/test_corner_brace_tolerant_gate1.py",
+    "?? tests/test_corner_brace_tolerant_support.py",
+    "?? tests/test_corner_brace_visible_body_admission.py",
+    "?? tests/test_corner_brace_visible_support_geometry.py",
+    "?? tests/test_dxf_boundary_source_scope.py",
+    "?? tests/test_dxf_waler_source_repair.py",
+    "?? tests/test_dxf_waler_source_repair_ui.py",
+    "?? tests/test_dxf_waler_split_corner_relations.py",
+    "?? tests/test_manual_double_waler_ui.py",
+    "?? tests/test_waler_group_projection.py",
+    "?? tests/test_waler_pair_models.py",
+    "?? tests/test_waler_pair_permissions.py",
+    "?? tests/test_waler_pair_persistence.py",
+    "?? tests/test_waler_pair_projection.py",
+    "?? tests/test_waler_pair_view.py",
+    "?? tests/test_waler_pair_workflow.py",
+    "?? tmp/change3-accepted-cost-apply-context.json",
+    "?? tmp/corner_brace_boundary_acceptance_20261119/",
+    "?? tmp/corner_brace_canonical_core_apply_20261119/",
+    "?? tmp/corner_brace_canonical_core_archive_20261119/",
+    "?? tmp/corner_brace_canonical_core_planning_20261119/",
+    "?? tmp/corner_brace_canonical_core_resume_20261119/",
+    "?? tmp/corner_brace_change3_accepted_cost_final_20261123/",
+    "?? tmp/corner_brace_change3_archive_20261123/",
+    "?? tmp/corner_brace_change3_final_acceptance_20261121/",
+    "?? tmp/corner_brace_change3_performance_attribution_20261122/",
+    "?? tmp/corner_brace_change3_performance_round2_20261123/",
+    "?? tmp/corner_brace_change3_performance_round3_20261123/",
+    "?? tmp/corner_brace_change3_performance_round4_20261123/",
+    "?? tmp/corner_brace_change3_performance_round5_20261123/",
+    "?? tmp/corner_brace_change3_prerequisite_review_20261120/",
+    "?? tmp/corner_brace_change3_restore_acceptance_20261121/",
+    "?? tmp/corner_brace_contour_investigation/",
+    "?? tmp/corner_brace_decision_card1_20261126/",
+    "?? tmp/corner_brace_parent_closure_20261123/",
+    "?? tmp/corner_brace_pre_recognition_segment_dedup/",
+    "?? tmp/corner_brace_ranking_review_20261119/",
+    "?? tmp/corner_brace_review_compatibility_apply_20261120/",
+    "?? tmp/corner_brace_route_activation_20261120/",
+    "?? tmp/corner_brace_scope_proof_apply_20261119/",
+    "?? tmp/corner_brace_scope_proof_archive_20261119/",
+    "?? tmp/corner_brace_scope_proof_planning_20261119/",
+    "?? tmp/corner_brace_single_pipeline_20261125/",
+    "?? tmp/corner_brace_stage_D_proof_namespace_review_20261119/",
+    "?? tmp/corner_brace_stage_E_current_input_20261120/",
+    "?? tmp/corner_brace_stage_E_diagnostic_order_review_20261120/",
+    "?? tmp/corner_brace_stage_E_elevation_owner_20261120/",
+    "?? tmp/corner_brace_stage_E_elevation_resume_20261120/",
+    "?? tmp/corner_brace_stage_E_fixed_snapshot_20261120/",
+    "?? tmp/corner_brace_stage_E_operation_provenance_20261120/",
+    "?? tmp/corner_brace_stage_E_replay_input_review_20261120/",
+    "?? tmp/corner_brace_stage_E_resolver_trace_review_20261120/",
+    "?? tmp/corner_brace_stage_E_subject_replay_20261120/",
+    "?? tmp/corner_brace_stage_E_template_replay_20261120/",
+    "?? tmp/corner_brace_stage_E_trace_handoff_20261120/",
+    "?? tmp/corner_brace_stage_F_diagnostics_20261120/",
+    "?? tmp/corner_brace_tolerant_apply_20261124/",
+    "?? tmp/corner_brace_tolerant_gate1_20261124/",
+    "?? tmp/corner_brace_tolerant_gate2_20261124/",
+    "?? tmp/corner_brace_tolerant_stage_f_20261124/",
+    "?? tmp/corner_brace_visible_geometry_semantics/",
+    "?? tmp/corner_brace_visible_support_d3_selected_frame_20261119/",
+    "?? tmp/corner_brace_visible_support_integration_planning_20261119/",
+    "?? tmp/corner_brace_visible_support_investigation/",
+    "?? tmp/corner_brace_visible_support_phase5_planning_20261119/",
+    "?? tmp/corner_brace_visible_support_planning_focus_20261119/",
+    "?? tmp/dxf_recognition_dataflow_audit/",
+    "?? tmp/dxf_recognition_rebaseline/",
+    "?? tmp/dxf_recognition_timing/",
+    "?? tmp/investigate_y1a_w2_split.py",
+    "?? tmp/trace_y1a_w2_split.py",
+    "?? tmp/waler_pair_task3_baseline/",
+    "?? tmp/waler_pair_task4_baseline/",
+    "?? tmp/waler_pair_task5_baseline/",
+    "?? tmp/waler_pair_task6_baseline/",
+    "?? tmp/waler_pair_task7_baseline/",
+    "?? tmp/y05-76-correctness-investigation-v2/",
+    "?? tmp/y05-76-correctness-investigation/",
+    "?? tmp/y05-corner-brace-root-cause-20261127/",
+    "?? tmp/y05_l3_18B0_semantic_followup_20261125/",
+    "?? tmp/y05_l3_18B0_structure_20261125/",
+    "?? tmp/y05_l3_attribution_20261125/",
+    "?? tmp/y05_l3_investigation_20261123/",
+    "?? tmp/y05_l3_single_formal_case_20261125/",
+    "?? tmp/y05_scope_semantics_20261123/",
+    "?? tmp/y05_tiny_overlap_20261123/",
+    "?? tmp/y1a_w2_split_investigation/",
+    "?? tmp/y29-formal-CB1-terminal-body-length.png",
+    "?? tmp/y29-root-16A269-local-geometry.png",
+    "?? tmp/y29_corner_brace_length_probe_20261126.py",
+    "?? tmp/y29_formal_fixture_probe_20261126.py"
+  ],
+  "outputs": {
+    "analyze_h3_selection.py": {
+      "sha256": "ab91960eb938b1255083da5c41e41b8c0aa9ef51af74188799acb04797570acd",
+      "bytes": 5045
+    },
+    "build_root_cause_outputs.py": {
+      "sha256": "87872bbcb180ca28f6d482c4569abfdc1ff2d3392e2a81cdab035d49b4db6601",
+      "bytes": 44473
+    },
+    "capture_h350_pairs.py": {
+      "sha256": "cbdd8d86044832ae5c0310d6446e5e77c6be56e3c53ddc04bb31650707cf5f99",
+      "bytes": 4211
+    },
+    "diagnose_h1_windows.py": {
+      "sha256": "2cc9b391af2f28f34c4e9b32c7e8b0b79ab5c11764c27bd52b86808df1a824b5",
+      "bytes": 6160
+    },
+    "enrich_h350_pairs.py": {
+      "sha256": "0eb02911bc8946c7b9a77eaa6c148858a6cb225101df9f5200f42dacd791f4c0",
+      "bytes": 7660
+    },
+    "finalize_integrity.py": {
+      "sha256": "dfb36c954e10eb9b8e638b34534d29851a45538ab99dfb212b04f5f8bd8f5e45",
+      "bytes": 2902
+    },
+    "regenerate_overview.py": {
+      "sha256": "3be6be4154a67f4a3dcac7c52f3205422eef5a4b5f4e02fd250394800322fd8c",
+      "bytes": 2332
+    },
+    "y05-correctness-next-changes.md": {
+      "sha256": "c6e28e5871b98677527edace764fedbd24d663f8fedac655520b53d079dbfa69",
+      "bytes": 3058
+    },
+    "y05-h300-identity-flow.json": {
+      "sha256": "31fa0ba96ae0b102b036c2c733b428e7d57458c49d0a3ac31c2b06885adf0745",
+      "bytes": 745611
+    },
+    "y05-h300-identity-groups.csv": {
+      "sha256": "0f23c8bf43e5282520b2a8cb248269c3ea0fc6c976d2a8ea39ab7b90a5ebc190",
+      "bytes": 1615
+    },
+    "y05-h300-identity-ledger.csv": {
+      "sha256": "1f9700ad82f44fd68679eeecfca20bd383af7d0a6624ab93aab8e5170e9b0eab",
+      "bytes": 79049
+    },
+    "y05-h300-isolated-normalization.json": {
+      "sha256": "1c933659f6aecf11111826551e853b554505d5e28f4bf72e9f675aeaeba5e8c3",
+      "bytes": 1640
+    },
+    "y05-h300-relationship-identity-report.md": {
+      "sha256": "1c16d7ddb4edb7333061c3e2ed04c18bb5a76d66e245e5d2ceccfcedda043d90",
+      "bytes": 2817
+    },
+    "y05-h350-329-case.png": {
+      "sha256": "6c93ffacafcec70bb8b545f38f052c8509a9266704a1c274d38e737f726df2be",
+      "bytes": 75742
+    },
+    "y05-h350-375-case.png": {
+      "sha256": "94d4c7ddc9ad9d3a1f263048f58ab37338ad0dac0260843577382e3c07b05f79",
+      "bytes": 84765
+    },
+    "y05-h350-385-case.png": {
+      "sha256": "54fe45ea803ae0e0f1245135a22f00b4636fc5e2e59c1f8238346095bd2af7bb",
+      "bytes": 66005
+    },
+    "y05-h350-body-candidates.json": {
+      "sha256": "ecd795e94183620166dd8ddc78d6cd21b3eb474bdd1af1b4839ce4b77572a2b5",
+      "bytes": 3677633
+    },
+    "y05-h350-expected-pair-attempts.csv": {
+      "sha256": "4a5370df1668905e5fd7a50398212636fa941f90a5e2c95343b5b90df31a83c0",
+      "bytes": 9095
+    },
+    "y05-h350-expected-pair-summary.csv": {
+      "sha256": "907365d8936f99627830883e82af410cf636a11f6e190a467210889faab65648",
+      "bytes": 8001
+    },
+    "y05-h350-h1-case.png": {
+      "sha256": "dcd45f1db5b0b700e6e67d890ca8eb74fc6d89171efdb78a4cc081b605ea30b7",
+      "bytes": 64779
+    },
+    "y05-h350-h1-window-diagnostics.json": {
+      "sha256": "e5cbea22641c1d785fca5c79a699b3615dbd11cee58e7af69663f24e2036d0d6",
+      "bytes": 29077
+    },
+    "y05-h350-h3-case.png": {
+      "sha256": "d7253eac060e88620f9fb7c5532ef2bb7febdf85cbe729bd3ab6a34ca86a3e35",
+      "bytes": 75810
+    },
+    "y05-h350-outer-body-report.md": {
+      "sha256": "32b3f9369a2e38fe189985df968da02b6d920f4a6420ba739957208fc7cb2f50",
+      "bytes": 4049
+    },
+    "y05-h350-overview.png": {
+      "sha256": "d9c53a7972ee3397464f1c64b8e8e547f54cd8614b5018f9dc3af6905ee8f6c4",
+      "bytes": 83087
+    },
+    "y05-h350-pair-trace.json": {
+      "sha256": "1d8f655accbf0a39f745de829cfd551b3df311a7efc91730c775d2ee9e807c4a",
+      "bytes": 13548843
+    },
+    "y05-h350-position-ledger.csv": {
+      "sha256": "6cb0562688c79c2c7dc56209923cf9f65e2b3a7fa23d74aff577d55038722a0e",
+      "bytes": 36256
+    },
+    "y05-h350-selection-conflicts.csv": {
+      "sha256": "31f6523ff0b32963b3f6b61ab693820b5ec6888a161cea9e2ef19814b2e4f03e",
+      "bytes": 1667
+    },
+    "y05-h350-selection-conflicts.json": {
+      "sha256": "a493f6d4bcad91e8401cb9003e258333f79e08418ab3081042c4bb6641f6ee37",
+      "bytes": 25122
+    },
+    "y05-h350-wrong-pair-ledger.csv": {
+      "sha256": "4e12f6b4f95e8cf643008c34f6339423e79862ae8f7ecc8254999c65e4c9967c",
+      "bytes": 15886
+    },
+    "y05-visible-gate-after-root-causes.csv": {
+      "sha256": "96e1f7b4f899f589d7540f284279fec9f2aa136f381cb153aa405c3d612feda7",
+      "bytes": 14636
+    }
+  }
+}

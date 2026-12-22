@@ -1,0 +1,509 @@
+{
+  "method": "same process/source/code; full-time ABBA; separate observed before/after; identical derived-cache clear plus read/setup/serialization outside timer",
+  "before": "same current admission and final output, plus a discarded complete-provisional-Body Ownership pass representing work avoided by the early stop",
+  "after": "current production route with admission before Ownership",
+  "environment": {
+    "python": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "logical_cpus": 8,
+    "executable": "C:\\Users\\ChunAn\\support_distribution_uv\\.venv\\Scripts\\python.exe"
+  },
+  "fixtures": [
+    {
+      "fixture": "Y05-third-floor",
+      "path": "assets\\sample_dxf\\Y05第三層支撐平面圖.dxf",
+      "sha256": "4a0352691987370d8d7136f24c0abb4478cca776a8dca0cd145eb2ca842439d9",
+      "order": [
+        "before",
+        "after",
+        "after",
+        "before"
+      ],
+      "samples": {
+        "before": [
+          155.9001086000353,
+          161.91905369999586
+        ],
+        "after": [
+          100.40982659999281,
+          102.96402299997862
+        ]
+      },
+      "median_seconds": {
+        "before": 158.90958115001558,
+        "after": 101.68692479998572
+      },
+      "range_seconds": {
+        "before": 6.018945099960547,
+        "after": 2.5541963999858126
+      },
+      "improvement_seconds": 57.222656350029865,
+      "improvement_fraction": 0.36009569678501574,
+      "physical_results_equal": true,
+      "formal_counts": [
+        22
+      ],
+      "structured_counts": [
+        430
+      ],
+      "runs": [
+        {
+          "variant": "before",
+          "observed": false,
+          "wall_seconds": 155.9001086000353,
+          "cpu_seconds": 153.296875,
+          "formal": 22,
+          "structured_bodies": 430,
+          "admission_evidence": 428,
+          "physical_result_sha256": "9e8243d105cf2fd60694b846edbe00943bce3a6af6dddad83f7a4f687b589740",
+          "route_evidence": {
+            "routes": {},
+            "roots": 0,
+            "admissions": 0,
+            "stopped": 0
+          },
+          "cleared_caches": [
+            "dxf_import.corner_brace_end_plate_ownership._classify_cached"
+          ],
+          "stages": {}
+        },
+        {
+          "variant": "after",
+          "observed": false,
+          "wall_seconds": 100.40982659999281,
+          "cpu_seconds": 98.921875,
+          "formal": 22,
+          "structured_bodies": 430,
+          "admission_evidence": 428,
+          "physical_result_sha256": "9e8243d105cf2fd60694b846edbe00943bce3a6af6dddad83f7a4f687b589740",
+          "route_evidence": {
+            "routes": {},
+            "roots": 0,
+            "admissions": 0,
+            "stopped": 0
+          },
+          "cleared_caches": [
+            "dxf_import.corner_brace_end_plate_ownership._classify_cached"
+          ],
+          "stages": {}
+        },
+        {
+          "variant": "after",
+          "observed": false,
+          "wall_seconds": 102.96402299997862,
+          "cpu_seconds": 101.15625,
+          "formal": 22,
+          "structured_bodies": 430,
+          "admission_evidence": 428,
+          "physical_result_sha256": "9e8243d105cf2fd60694b846edbe00943bce3a6af6dddad83f7a4f687b589740",
+          "route_evidence": {
+            "routes": {},
+            "roots": 0,
+            "admissions": 0,
+            "stopped": 0
+          },
+          "cleared_caches": [
+            "dxf_import.corner_brace_end_plate_ownership._classify_cached"
+          ],
+          "stages": {}
+        },
+        {
+          "variant": "before",
+          "observed": false,
+          "wall_seconds": 161.91905369999586,
+          "cpu_seconds": 158.65625,
+          "formal": 22,
+          "structured_bodies": 430,
+          "admission_evidence": 428,
+          "physical_result_sha256": "9e8243d105cf2fd60694b846edbe00943bce3a6af6dddad83f7a4f687b589740",
+          "route_evidence": {
+            "routes": {},
+            "roots": 0,
+            "admissions": 0,
+            "stopped": 0
+          },
+          "cleared_caches": [
+            "dxf_import.corner_brace_end_plate_ownership._classify_cached"
+          ],
+          "stages": {}
+        },
+        {
+          "variant": "before",
+          "observed": true,
+          "wall_seconds": 158.9144470000174,
+          "cpu_seconds": 156.15625,
+          "formal": 22,
+          "structured_bodies": 430,
+          "admission_evidence": 428,
+          "physical_result_sha256": "9e8243d105cf2fd60694b846edbe00943bce3a6af6dddad83f7a4f687b589740",
+          "route_evidence": {
+            "routes": {
+              "canonical": 143,
+              "legacy": 6
+            },
+            "roots": 149,
+            "admissions": 509,
+            "stopped": 342
+          },
+          "cleared_caches": [
+            "dxf_import.corner_brace_end_plate_ownership._classify_cached"
+          ],
+          "stages": {
+            "provenance_materialization": {
+              "calls": 299,
+              "seconds": 3.0090649002231658
+            },
+            "contour_graph": {
+              "calls": 154,
+              "seconds": 35.107782599749044,
+              "vertices": 4183,
+              "edges": 5710,
+              "contours": 57186
+            },
+            "terminal_anchoring": {
+              "calls": 225,
+              "seconds": 41.13955619937042,
+              "outlines": 10483
+            },
+            "body_support_comparisons": {
+              "calls": 679,
+              "seconds": 0.7046975992852822
+            },
+            "ownership_comparisons": {
+              "calls": 225,
+              "seconds": 1.9820729006896727
+            },
+            "candidate_geometry": {
+              "calls": 143,
+              "seconds": 2.9967435004073195,
+              "tracks": 1375,
+              "pairs": 9843,
+              "bodies": 509
+            },
+            "admission_probe": {
+              "calls": 143,
+              "seconds": 0.36565650010015815,
+              "bodies": 509,
+              "admitted": 167,
+              "stopped": 342
+            },
+            "ownership_total": {
+              "calls": 143,
+              "seconds": 95.84393159981119
+            },
+            "relationship_diagnostics": {
+              "calls": 1,
+              "seconds": 0.003029499959666282
+            }
+          }
+        },
+        {
+          "variant": "after",
+          "observed": true,
+          "wall_seconds": 101.21862060000421,
+          "cpu_seconds": 99.3125,
+          "formal": 22,
+          "structured_bodies": 430,
+          "admission_evidence": 428,
+          "physical_result_sha256": "9e8243d105cf2fd60694b846edbe00943bce3a6af6dddad83f7a4f687b589740",
+          "route_evidence": {
+            "routes": {
+              "canonical": 143,
+              "legacy": 6
+            },
+            "roots": 149,
+            "admissions": 509,
+            "stopped": 342
+          },
+          "cleared_caches": [
+            "dxf_import.corner_brace_end_plate_ownership._classify_cached"
+          ],
+          "stages": {
+            "provenance_materialization": {
+              "calls": 299,
+              "seconds": 2.554404800059274
+            },
+            "contour_graph": {
+              "calls": 78,
+              "seconds": 17.38915930024814,
+              "vertices": 2119,
+              "edges": 2886,
+              "contours": 28610
+            },
+            "terminal_anchoring": {
+              "calls": 149,
+              "seconds": 13.131237399938982,
+              "outlines": 4651
+            },
+            "body_support_comparisons": {
+              "calls": 170,
+              "seconds": 0.2105258997180499
+            },
+            "ownership_comparisons": {
+              "calls": 149,
+              "seconds": 0.2819212002796121
+            },
+            "candidate_geometry": {
+              "calls": 143,
+              "seconds": 2.556953299732413,
+              "tracks": 1375,
+              "pairs": 9843,
+              "bodies": 509
+            },
+            "admission_probe": {
+              "calls": 143,
+              "seconds": 0.3462178999907337,
+              "bodies": 509,
+              "admitted": 167,
+              "stopped": 342
+            },
+            "ownership_total": {
+              "calls": 143,
+              "seconds": 39.17683520022547
+            },
+            "relationship_diagnostics": {
+              "calls": 1,
+              "seconds": 0.0032202000147663057
+            }
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "Y29-approved-52",
+      "path": "assets\\sample_dxf\\Y1A擋土支撐簡化版.dxf",
+      "sha256": "c3352e9e830d49c699ad17c8faaca7b8b3f95e098b2850f8e2804e458e35e315",
+      "order": [
+        "before",
+        "after",
+        "after",
+        "before"
+      ],
+      "samples": {
+        "before": [
+          6.170050100015942,
+          5.868779100012034
+        ],
+        "after": [
+          6.532021799997892,
+          6.468319099978544
+        ]
+      },
+      "median_seconds": {
+        "before": 6.019414600013988,
+        "after": 6.500170449988218
+      },
+      "range_seconds": {
+        "before": 0.30127100000390783,
+        "after": 0.06370270001934841
+      },
+      "improvement_seconds": -0.48075584997422993,
+      "improvement_fraction": -0.07986754226451069,
+      "physical_results_equal": true,
+      "formal_counts": [
+        52
+      ],
+      "structured_counts": [
+        52
+      ],
+      "runs": [
+        {
+          "variant": "before",
+          "observed": false,
+          "wall_seconds": 6.170050100015942,
+          "cpu_seconds": 6.125,
+          "formal": 52,
+          "structured_bodies": 52,
+          "admission_evidence": 52,
+          "physical_result_sha256": "cd0d36e794a3dcc1a2affebf18e2954dccb3b625bfb42bbfa3ed5b2f5aab095f",
+          "route_evidence": {
+            "routes": {},
+            "roots": 0,
+            "admissions": 0,
+            "stopped": 0
+          },
+          "cleared_caches": [
+            "dxf_import.corner_brace_end_plate_ownership._classify_cached"
+          ],
+          "stages": {}
+        },
+        {
+          "variant": "after",
+          "observed": false,
+          "wall_seconds": 6.532021799997892,
+          "cpu_seconds": 6.453125,
+          "formal": 52,
+          "structured_bodies": 52,
+          "admission_evidence": 52,
+          "physical_result_sha256": "cd0d36e794a3dcc1a2affebf18e2954dccb3b625bfb42bbfa3ed5b2f5aab095f",
+          "route_evidence": {
+            "routes": {},
+            "roots": 0,
+            "admissions": 0,
+            "stopped": 0
+          },
+          "cleared_caches": [
+            "dxf_import.corner_brace_end_plate_ownership._classify_cached"
+          ],
+          "stages": {}
+        },
+        {
+          "variant": "after",
+          "observed": false,
+          "wall_seconds": 6.468319099978544,
+          "cpu_seconds": 6.296875,
+          "formal": 52,
+          "structured_bodies": 52,
+          "admission_evidence": 52,
+          "physical_result_sha256": "cd0d36e794a3dcc1a2affebf18e2954dccb3b625bfb42bbfa3ed5b2f5aab095f",
+          "route_evidence": {
+            "routes": {},
+            "roots": 0,
+            "admissions": 0,
+            "stopped": 0
+          },
+          "cleared_caches": [
+            "dxf_import.corner_brace_end_plate_ownership._classify_cached"
+          ],
+          "stages": {}
+        },
+        {
+          "variant": "before",
+          "observed": false,
+          "wall_seconds": 5.868779100012034,
+          "cpu_seconds": 5.84375,
+          "formal": 52,
+          "structured_bodies": 52,
+          "admission_evidence": 52,
+          "physical_result_sha256": "cd0d36e794a3dcc1a2affebf18e2954dccb3b625bfb42bbfa3ed5b2f5aab095f",
+          "route_evidence": {
+            "routes": {},
+            "roots": 0,
+            "admissions": 0,
+            "stopped": 0
+          },
+          "cleared_caches": [
+            "dxf_import.corner_brace_end_plate_ownership._classify_cached"
+          ],
+          "stages": {}
+        },
+        {
+          "variant": "before",
+          "observed": true,
+          "wall_seconds": 5.913771199993789,
+          "cpu_seconds": 5.796875,
+          "formal": 52,
+          "structured_bodies": 52,
+          "admission_evidence": 52,
+          "physical_result_sha256": "cd0d36e794a3dcc1a2affebf18e2954dccb3b625bfb42bbfa3ed5b2f5aab095f",
+          "route_evidence": {
+            "routes": {
+              "legacy-admission": 26
+            },
+            "roots": 26,
+            "admissions": 156,
+            "stopped": 0
+          },
+          "cleared_caches": [
+            "dxf_import.corner_brace_end_plate_ownership._classify_cached"
+          ],
+          "stages": {
+            "provenance_materialization": {
+              "calls": 26,
+              "seconds": 0.15762759983772412
+            },
+            "admission_probe": {
+              "calls": 26,
+              "seconds": 0.11899409996112809,
+              "bodies": 156,
+              "admitted": 156,
+              "stopped": 0
+            },
+            "contour_graph": {
+              "calls": 26,
+              "seconds": 0.13930269982665777,
+              "vertices": 728,
+              "edges": 676,
+              "contours": 0
+            },
+            "terminal_anchoring": {
+              "calls": 26,
+              "seconds": 0.0005421999958343804,
+              "outlines": 0
+            },
+            "body_support_comparisons": {
+              "calls": 156,
+              "seconds": 0.09830509981838986
+            },
+            "ownership_comparisons": {
+              "calls": 26,
+              "seconds": 0.00012320018140599132
+            },
+            "relationship_diagnostics": {
+              "calls": 1,
+              "seconds": 0.0030088999774307013
+            }
+          }
+        },
+        {
+          "variant": "after",
+          "observed": true,
+          "wall_seconds": 6.175899100024253,
+          "cpu_seconds": 6.078125,
+          "formal": 52,
+          "structured_bodies": 52,
+          "admission_evidence": 52,
+          "physical_result_sha256": "cd0d36e794a3dcc1a2affebf18e2954dccb3b625bfb42bbfa3ed5b2f5aab095f",
+          "route_evidence": {
+            "routes": {
+              "legacy-admission": 26
+            },
+            "roots": 26,
+            "admissions": 156,
+            "stopped": 0
+          },
+          "cleared_caches": [
+            "dxf_import.corner_brace_end_plate_ownership._classify_cached"
+          ],
+          "stages": {
+            "provenance_materialization": {
+              "calls": 26,
+              "seconds": 0.17271429998800159
+            },
+            "admission_probe": {
+              "calls": 26,
+              "seconds": 0.12367409997386858,
+              "bodies": 156,
+              "admitted": 156,
+              "stopped": 0
+            },
+            "contour_graph": {
+              "calls": 26,
+              "seconds": 0.14399860001867637,
+              "vertices": 728,
+              "edges": 676,
+              "contours": 0
+            },
+            "terminal_anchoring": {
+              "calls": 26,
+              "seconds": 0.0005789999268017709,
+              "outlines": 0
+            },
+            "body_support_comparisons": {
+              "calls": 156,
+              "seconds": 0.1022406998090446
+            },
+            "ownership_comparisons": {
+              "calls": 26,
+              "seconds": 0.00011660007294267416
+            },
+            "relationship_diagnostics": {
+              "calls": 1,
+              "seconds": 0.001799600024241954
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

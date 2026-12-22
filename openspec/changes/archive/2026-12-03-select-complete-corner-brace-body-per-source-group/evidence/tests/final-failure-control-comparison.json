@@ -1,0 +1,403 @@
+{
+  "control_methods": 14,
+  "control_failure_blocks": 15,
+  "control_error_blocks": 6,
+  "compared_blocks": 21,
+  "complete_traceback_exact_blocks": 19,
+  "nonexact_blocks": 2,
+  "real_gui": {
+    "root_created_updated_destroyed": true,
+    "tcl": "8.6.13",
+    "tk": "8.6.13",
+    "windowing_system": "win32"
+  },
+  "source_unchanged_during_control": true,
+  "gui_source_before_current_sha256": {
+    "main.py": {
+      "before": "78df18aae012a35ee471eecef68c6deaf1a96db59459ca91d5f505cd0da0030c",
+      "current": "78df18aae012a35ee471eecef68c6deaf1a96db59459ca91d5f505cd0da0030c"
+    },
+    "tests/test_support_jack_settings_gui.py": {
+      "before": "75de6a4146023f8e1c5274c50fdafc1b57cf988f10e966c6eead824e3ae0595f",
+      "current": "75de6a4146023f8e1c5274c50fdafc1b57cf988f10e966c6eead824e3ae0595f"
+    },
+    "tests/test_engineering_input_change_impact.py": {
+      "before": "75af0d564b1c68ca9714fd43aa317c16cbb9e7f2aec0ddc4f5b84b989b382466",
+      "current": "75af0d564b1c68ca9714fd43aa317c16cbb9e7f2aec0ddc4f5b84b989b382466"
+    },
+    "tests/test_engineering_result_changes.py": {
+      "before": "ec781d44c19f8818de394eddfe4b775220d82b615bdad53a495d9cf0ab8ff935",
+      "current": "ec781d44c19f8818de394eddfe4b775220d82b615bdad53a495d9cf0ab8ff935"
+    }
+  },
+  "existing_asset_backups_sha256": {
+    "assets/sample_dxf/Y05第三層支撐平面圖.dxf.bak": {
+      "before": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec",
+      "current": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec"
+    },
+    "assets/sample_dxf/y29第一層.dxf.bak": {
+      "before": "1298b84c619a50ea55468754bd4d568c7112a08d52887975a33ea1c06d014e63",
+      "current": "1298b84c619a50ea55468754bd4d568c7112a08d52887975a33ea1c06d014e63"
+    }
+  },
+  "comparisons": [
+    {
+      "test": "test_corner_brace_normalization_scope.WorkflowScopeTests.test_staged_convert_forwards_context_and_helper_failure_preserves_payload",
+      "subtest": "",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "tests/test_corner_brace_normalization_scope.py",
+        "line": 342,
+        "function": "test_staged_convert_forwards_context_and_helper_failure_preserves_payload"
+      },
+      "control_first_point": {
+        "file": "tests/test_corner_brace_normalization_scope.py",
+        "line": 342,
+        "function": "test_staged_convert_forwards_context_and_helper_failure_preserves_payload"
+      },
+      "body_selection_calls": 1,
+      "classification": "B"
+    },
+    {
+      "test": "test_corner_brace_tolerant_activation.TolerantActivationTests.test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner",
+      "subtest": "test_corner_brace_tolerant_activation.TolerantActivationTests.test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner (stage='dxf_import.corner_brace_recognition._canonical_terminal_cuts')",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "tests/test_corner_brace_tolerant_activation.py",
+        "line": 166,
+        "function": "test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner"
+      },
+      "control_first_point": {
+        "file": "tests/test_corner_brace_tolerant_activation.py",
+        "line": 166,
+        "function": "test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner"
+      },
+      "body_selection_calls": 1,
+      "classification": "B"
+    },
+    {
+      "test": "test_corner_brace_tolerant_activation.TolerantActivationTests.test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner",
+      "subtest": "",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "tests/test_corner_brace_tolerant_activation.py",
+        "line": 170,
+        "function": "test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner"
+      },
+      "control_first_point": {
+        "file": "tests/test_corner_brace_tolerant_activation.py",
+        "line": 170,
+        "function": "test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner"
+      },
+      "body_selection_calls": 1,
+      "classification": "B"
+    },
+    {
+      "test": "test_corner_brace_tolerant_activation.TolerantActivationTests.test_existing_long_carrier_does_not_authorize_short_sources_across_their_gap",
+      "subtest": "",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "dxf_import/corner_brace_activation.py",
+        "line": 86,
+        "function": "__exit__"
+      },
+      "control_first_point": {
+        "file": "dxf_import/corner_brace_activation.py",
+        "line": 86,
+        "function": "__exit__"
+      },
+      "body_selection_calls": 0,
+      "classification": "B"
+    },
+    {
+      "test": "test_corner_brace_tolerant_activation.TolerantActivationTests.test_registered_terminal_cut_trace_does_not_search_for_a_near_carrier",
+      "subtest": "",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "dxf_import/corner_brace_activation.py",
+        "line": 86,
+        "function": "__exit__"
+      },
+      "control_first_point": {
+        "file": "dxf_import/corner_brace_activation.py",
+        "line": 86,
+        "function": "__exit__"
+      },
+      "body_selection_calls": 0,
+      "classification": "B"
+    },
+    {
+      "test": "test_corner_brace_tolerant_activation.TolerantActivationTests.test_resolved_styles_activate_once_with_original_decision_and_all_raw_witnesses",
+      "subtest": "",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "dxf_import/corner_brace_activation.py",
+        "line": 86,
+        "function": "__exit__"
+      },
+      "control_first_point": {
+        "file": "dxf_import/corner_brace_activation.py",
+        "line": 86,
+        "function": "__exit__"
+      },
+      "body_selection_calls": 0,
+      "classification": "B"
+    },
+    {
+      "test": "test_corner_brace_tolerant_activation.TolerantActivationTests.test_tampered_projection_context_token_or_fingerprint_cannot_supply_provenance",
+      "subtest": "",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "dxf_import/corner_brace_activation.py",
+        "line": 86,
+        "function": "__exit__"
+      },
+      "control_first_point": {
+        "file": "dxf_import/corner_brace_activation.py",
+        "line": 86,
+        "function": "__exit__"
+      },
+      "body_selection_calls": 0,
+      "classification": "B"
+    },
+    {
+      "test": "test_dxf_assets.DXFAssetTests.test_sample_dxf_sources_are_an_exact_readable_allowlist",
+      "subtest": "",
+      "full_traceback_exact": false,
+      "full_suite_first_point": {
+        "file": "tests/test_dxf_assets.py",
+        "line": 57,
+        "function": "test_sample_dxf_sources_are_an_exact_readable_allowlist"
+      },
+      "control_first_point": {
+        "file": "tests/test_dxf_assets.py",
+        "line": 57,
+        "function": "test_sample_dxf_sources_are_an_exact_readable_allowlist"
+      },
+      "body_selection_calls": 0,
+      "classification": "C"
+    },
+    {
+      "test": "test_dxf_input.DXFInputRecognitionTests.test_layer_defaults_are_scoped_by_project_code_and_saved_selection_wins",
+      "subtest": "",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "tests/test_dxf_input.py",
+        "line": 361,
+        "function": "test_layer_defaults_are_scoped_by_project_code_and_saved_selection_wins"
+      },
+      "control_first_point": {
+        "file": "tests/test_dxf_input.py",
+        "line": 361,
+        "function": "test_layer_defaults_are_scoped_by_project_code_and_saved_selection_wins"
+      },
+      "body_selection_calls": 0,
+      "classification": "B"
+    },
+    {
+      "test": "test_dxf_input.DXFLayerPreselectionTests.test_explicit_saved_and_case_settings_stop_before_inference",
+      "subtest": "test_dxf_input.DXFLayerPreselectionTests.test_explicit_saved_and_case_settings_stop_before_inference (saved={}, mapping={'ES-LH350x350': '支撐', 'ES-C300x90': '托梁', 'ES-(大斜撐)_支撐': '斜撐', '第一層圍令': '圍令（第一層）', 'ES_角撐': '角撐', 'ES_角撐400': '角撐', '第二層圍令': '圍令（第二層）', 'ES-托梁': '托梁', 'ES-圍令背填': '連續壁', 'ES-DW': '輔助線'})",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "tests/test_dxf_input.py",
+        "line": 103,
+        "function": "test_explicit_saved_and_case_settings_stop_before_inference"
+      },
+      "control_first_point": {
+        "file": "tests/test_dxf_input.py",
+        "line": 103,
+        "function": "test_explicit_saved_and_case_settings_stop_before_inference"
+      },
+      "body_selection_calls": 0,
+      "classification": "B"
+    },
+    {
+      "test": "test_dxf_waler_block_line_suppression.ExistingFirstFloorSourceRegressionTests.test_fourth_asset_without_waler_inserts_keeps_all_existing_results",
+      "subtest": "",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "dxf_import/importer.py",
+        "line": 480,
+        "function": "_convert_with_replay_trace"
+      },
+      "control_first_point": {
+        "file": "dxf_import/importer.py",
+        "line": 480,
+        "function": "_convert_with_replay_trace"
+      },
+      "body_selection_calls": 0,
+      "classification": "C"
+    },
+    {
+      "test": "test_initial_single_support_y1a.InitialSingleSupportY1ATests.test_reviewed_y1a_display_order_is_left_to_right_but_solver_order_is_preserved",
+      "subtest": "",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "dxf_import/models.py",
+        "line": 1546,
+        "function": "to_project_rows"
+      },
+      "control_first_point": {
+        "file": "dxf_import/models.py",
+        "line": 1546,
+        "function": "to_project_rows"
+      },
+      "body_selection_calls": 26,
+      "classification": "B"
+    },
+    {
+      "test": "test_initial_single_support_y1a.InitialSingleSupportY1ATests.test_y1a_first_s1_and_reopened_s2_never_call_zone_solver_or_modify_source",
+      "subtest": "",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "tests/test_initial_single_support_y1a.py",
+        "line": 77,
+        "function": "test_y1a_first_s1_and_reopened_s2_never_call_zone_solver_or_modify_source"
+      },
+      "control_first_point": {
+        "file": "tests/test_initial_single_support_y1a.py",
+        "line": 77,
+        "function": "test_y1a_first_s1_and_reopened_s2_never_call_zone_solver_or_modify_source"
+      },
+      "body_selection_calls": 26,
+      "classification": "B"
+    },
+    {
+      "test": "test_support_jack_settings_gui.SupportJackSettingsGuiTests.test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable",
+      "subtest": "",
+      "full_traceback_exact": false,
+      "full_suite_first_point": {
+        "file": "tests/test_support_jack_settings_gui.py",
+        "line": 154,
+        "function": "test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable"
+      },
+      "control_first_point": {
+        "file": "tests/test_support_jack_settings_gui.py",
+        "line": 166,
+        "function": "test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable"
+      },
+      "body_selection_calls": 0,
+      "classification": "B"
+    },
+    {
+      "test": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state",
+      "subtest": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state (invalid='True')",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "tests/test_waler_forbidden_points.py",
+        "line": 264,
+        "function": "test_invalid_producer_adoption_preserves_all_committed_state"
+      },
+      "control_first_point": {
+        "file": "tests/test_waler_forbidden_points.py",
+        "line": 264,
+        "function": "test_invalid_producer_adoption_preserves_all_committed_state"
+      },
+      "body_selection_calls": 0,
+      "classification": "B"
+    },
+    {
+      "test": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state",
+      "subtest": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state (invalid='False')",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "tests/test_waler_forbidden_points.py",
+        "line": 264,
+        "function": "test_invalid_producer_adoption_preserves_all_committed_state"
+      },
+      "control_first_point": {
+        "file": "tests/test_waler_forbidden_points.py",
+        "line": 264,
+        "function": "test_invalid_producer_adoption_preserves_all_committed_state"
+      },
+      "body_selection_calls": 0,
+      "classification": "B"
+    },
+    {
+      "test": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state",
+      "subtest": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state (invalid=\"'5700.4'\")",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "tests/test_waler_forbidden_points.py",
+        "line": 264,
+        "function": "test_invalid_producer_adoption_preserves_all_committed_state"
+      },
+      "control_first_point": {
+        "file": "tests/test_waler_forbidden_points.py",
+        "line": 264,
+        "function": "test_invalid_producer_adoption_preserves_all_committed_state"
+      },
+      "body_selection_calls": 0,
+      "classification": "B"
+    },
+    {
+      "test": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state",
+      "subtest": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state (invalid='None')",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "tests/test_waler_forbidden_points.py",
+        "line": 264,
+        "function": "test_invalid_producer_adoption_preserves_all_committed_state"
+      },
+      "control_first_point": {
+        "file": "tests/test_waler_forbidden_points.py",
+        "line": 264,
+        "function": "test_invalid_producer_adoption_preserves_all_committed_state"
+      },
+      "body_selection_calls": 0,
+      "classification": "B"
+    },
+    {
+      "test": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state",
+      "subtest": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state (invalid='nan')",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "tests/test_waler_forbidden_points.py",
+        "line": 264,
+        "function": "test_invalid_producer_adoption_preserves_all_committed_state"
+      },
+      "control_first_point": {
+        "file": "tests/test_waler_forbidden_points.py",
+        "line": 264,
+        "function": "test_invalid_producer_adoption_preserves_all_committed_state"
+      },
+      "body_selection_calls": 0,
+      "classification": "B"
+    },
+    {
+      "test": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state",
+      "subtest": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state (invalid='inf')",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "tests/test_waler_forbidden_points.py",
+        "line": 264,
+        "function": "test_invalid_producer_adoption_preserves_all_committed_state"
+      },
+      "control_first_point": {
+        "file": "tests/test_waler_forbidden_points.py",
+        "line": 264,
+        "function": "test_invalid_producer_adoption_preserves_all_committed_state"
+      },
+      "body_selection_calls": 0,
+      "classification": "B"
+    },
+    {
+      "test": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state",
+      "subtest": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state (invalid='-inf')",
+      "full_traceback_exact": true,
+      "full_suite_first_point": {
+        "file": "tests/test_waler_forbidden_points.py",
+        "line": 264,
+        "function": "test_invalid_producer_adoption_preserves_all_committed_state"
+      },
+      "control_first_point": {
+        "file": "tests/test_waler_forbidden_points.py",
+        "line": 264,
+        "function": "test_invalid_producer_adoption_preserves_all_committed_state"
+      },
+      "body_selection_calls": 0,
+      "classification": "B"
+    }
+  ],
+  "does_not_rewrite_formal_suite_results": true
+}

@@ -1,0 +1,71 @@
+{
+  "change": "preserve-valid-corner-brace-railtrack-subwindows",
+  "environment": {
+    "python_executable": "C:\\Users\\ChunAn\\support_distribution_uv\\.venv\\Scripts\\python.exe",
+    "python_version": "3.12.6",
+    "os": "Windows 11 10.0.26300",
+    "tcl_patchlevel": "8.6.13",
+    "tk_patchlevel": "8.6.13",
+    "windowing_system": "win32",
+    "root_create_update_destroy": true,
+    "tcl_library": "C:\\Program Files\\Git\\mingw64\\lib\\tcl8.6",
+    "tk_library": "C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tk8.6",
+    "environment_scope": "current test process only",
+    "git_revision": "03df9a6bb3a0c48a5c7776c634d78e699e1acc91"
+  },
+  "prior_tcl_blocks": {
+    "total": 41,
+    "entered_test_body": 41,
+    "passed": 41,
+    "failed": 0,
+    "errors": 0
+  },
+  "b1_direct": {
+    "total": 228,
+    "passed": 216,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 12,
+    "duration_seconds": 335.118
+  },
+  "full_suite": {
+    "command": ".venv\\Scripts\\python.exe -m unittest discover -s tests -v",
+    "total_test_methods": 4233,
+    "passed_test_methods": 4149,
+    "failed_test_methods": 23,
+    "error_test_methods": 10,
+    "skipped_test_methods": 51,
+    "raw_failure_entries": 30,
+    "raw_error_entries": 10,
+    "raw_failure_error_entries": 40,
+    "duration_seconds": 2688.253,
+    "note": "unittest printed 30 failure entries because repeated subtests belong to 23 unique failing test methods"
+  },
+  "triage": {
+    "A_b1_regression": 0,
+    "B_preexisting_or_independent_non_b1_unique_methods": 31,
+    "C_environment_failure_unique_methods": 2,
+    "D_expected_contract_change_failure_unique_methods": 0,
+    "prior_full_run_matching_entries": 36,
+    "newly_exposed_entries": 4,
+    "newly_exposed_reproduced_with_pre_b1_builder": 3,
+    "newly_exposed_independent_gui_layout_case": 1
+  },
+  "accepted_y05_baseline": {
+    "source_sha256": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec",
+    "h1_roots_restored": "8/8",
+    "h1_tracks_within_25_mm": true,
+    "h300_formal_corner_braces": 60,
+    "formal_corner_braces_exact": true
+  },
+  "performance": {
+    "full_wall_time_conclusion": "inconclusive",
+    "claims_acceleration": false,
+    "claims_definite_regression": false
+  },
+  "b1_regression_found": false,
+  "openspec_strict_validation": true,
+  "archive_review_ready": true,
+  "archived": false,
+  "synced": false
+}

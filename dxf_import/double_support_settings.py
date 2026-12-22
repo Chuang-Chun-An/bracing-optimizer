@@ -61,32 +61,10 @@ class DoubleSupportSettingsEditor:
         self.remove_button = ttk.Button(toolbar, text="移除人工配對", command=self.remove, state="disabled")
         self.remove_button.pack(side="left", padx=6)
         ttk.Button(toolbar, text="詳細資訊", command=self.toggle_detail).pack(side="left")
-        self.waler_summary = tk.StringVar()
-        ttk.Label(self.waler_tab, textvariable=self.waler_summary).pack(fill="x", padx=12, pady=6)
-        waler_body = ttk.Frame(self.waler_tab)
-        waler_body.pack(fill="both", expand=True, padx=12)
-        waler_body.rowconfigure(0, weight=1)
-        waler_body.columnconfigure(0, weight=1)
-        self.waler_tree = ttk.Treeview(waler_body, columns=("first", "second", "origin", "status"),
-            show="headings", selectmode="browse", height=10, style="DoubleSupport.Treeview")
-        for name, label, width in (("first", "第一圍令", 14), ("second", "第二圍令", 14),
-                                    ("origin", "來源", 16), ("status", "狀態", 40)):
-            self.waler_tree.heading(name, text=label)
-            self.waler_tree.column(name, width=width * unit, minwidth=8 * unit, stretch=True, anchor="w")
-        self.waler_tree.grid(row=0, column=0, sticky="nsew")
-        waler_scroll = ttk.Scrollbar(waler_body, orient="vertical", command=self.waler_tree.yview)
-        waler_scroll.grid(row=0, column=1, sticky="ns")
-        waler_horizontal = ttk.Scrollbar(waler_body, orient="horizontal", command=self.waler_tree.xview)
-        waler_horizontal.grid(row=1, column=0, sticky="ew")
-        self.waler_tree.configure(yscrollcommand=waler_scroll.set, xscrollcommand=waler_horizontal.set)
-        self.waler_detail_var = tk.StringVar(value="選取一組查看雙圍令來源與驗證狀態。")
-        self.waler_detail = ttk.Label(self.waler_tab, textvariable=self.waler_detail_var, wraplength=640, justify="left")
-        self.waler_tree.bind("<<TreeviewSelect>>", self.selected_waler)
-        self.unpair_waler_button = ttk.Button(self.waler_tab, text="解除配對", command=self.unpair_waler, state="disabled")
-        waler_body.pack_forget()
-        self.unpair_waler_button.pack(side="bottom", anchor="w", padx=12, pady=6)
-        self.waler_detail.pack(side="bottom", fill="x", padx=12, pady=6)
-        waler_body.pack(fill="both", expand=True, padx=12)
+        from .waler_settings_page import WalerSettingsPage
+        self.waler_page = WalerSettingsPage(self, unit)
+        self.waler_tree = self.waler_page.tree
+        self.unpair_waler_button = self.waler_page.remove_button
         footer = ttk.Frame(self.window)
         self.notebook.pack_forget()
         footer.pack(side="bottom", fill="x", padx=12, pady=(0, 12))
@@ -94,13 +72,14 @@ class DoubleSupportSettingsEditor:
         ttk.Button(footer, text="取消", command=self.close).pack(side="right", padx=(6, 0))
         ttk.Button(footer, text="套用", command=self.apply).pack(side="right")
         self.window.bind("<Configure>", self.resize)
+        self.support_needs_refresh = False
+        self.notebook.bind('<<NotebookTabChanged>>', self.tab_changed)
         self.refresh()
         self.window.focus_set()
 
     def resize(self, event: Any) -> None:
         if event.widget == self.window:
             self.detail.configure(wraplength=max(300, event.width - 32))
-            self.waler_detail.configure(wraplength=max(300, event.width - 32))
 
     def close_child(self) -> None:
         if self.child is not None:
@@ -119,7 +98,17 @@ class DoubleSupportSettingsEditor:
     def warn(self, error: Exception) -> None:
         self.dialog._show_double_support_settings_error(error, parent=self.window)
 
+    def tab_changed(self, _event: Any = None) -> None:
+        if self.notebook.select() == str(self.waler_tab):
+            self.refresh_walers()
+        elif self.support_needs_refresh:
+            self.refresh()
+
     def refresh(self) -> None:
+        if self.notebook.select() == str(self.waler_tab):
+            self.support_needs_refresh = True
+            self.refresh_walers()
+            return
         try:
             settings = self.workflow.double_support_draft_settings(self.draft)
         except DXFImportError as exc:
@@ -143,39 +132,17 @@ class DoubleSupportSettingsEditor:
         valid = sum(item.valid for item in settings)
         self.summary.set(f"已設定 {len(settings)} 組 · 有效 {valid} 組 · 失效 {len(settings)-valid} 組。變更於套用後生效。")
         self.selected()
+        self.support_needs_refresh = False
         self.refresh_walers()
 
     def refresh_walers(self) -> None:
-        settings = self.workflow.double_waler_draft_settings(self.draft)
-        selection = self.waler_tree.selection()
-        selected = str(selection[0]) if selection else None
-        self.waler_tree.delete(*self.waler_tree.get_children())
-        self.waler_rows = {item.assembly_key: item for item in settings}
-        for item in settings:
-            pending = item.assembly_key in self.draft.unpair_double_walers
-            self.waler_tree.insert("", "end", iid=item.assembly_key, values=(item.first_waler_id,
-                item.second_waler_id, item.source, "待套用：解除配對" if pending else item.status))
-        if selected in self.waler_rows:
-            self.waler_tree.selection_set(selected)
-        self.waler_summary.set(f"辨識 {len(settings)} 組雙圍令；各支規格仍可分別設定，於主畫面驗證。")
-        self.selected_waler()
+        self.waler_page.refresh()
 
     def selected_waler(self, _event: Any = None) -> None:
-        selection = self.waler_tree.selection()
-        item = self.waler_rows.get(str(selection[0])) if selection else None
-        self.unpair_waler_button.configure(state="normal" if item and not item.suppressed else "disabled")
-        self.waler_detail_var.set("\n".join((item.source, item.status, *item.reasons)) if item else
-                                  "選取一組查看雙圍令來源與驗證狀態。")
+        self.waler_page.selected()
 
     def unpair_waler(self) -> None:
-        selection = self.waler_tree.selection()
-        if not selection:
-            return
-        try:
-            self.draft = self.workflow.unpair_double_waler_in_draft(self.draft, str(selection[0]))
-            self.refresh()
-        except DXFImportError as exc:
-            self.warn(exc)
+        self.waler_page.remove()
 
     def selected_row(self) -> DoubleSupportSetting | None:
         selection = self.tree.selection()

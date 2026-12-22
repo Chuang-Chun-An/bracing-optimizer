@@ -1,0 +1,11 @@
+{
+  "comparison_reference": "openspec\\changes\\normalize-corner-brace-visible-finite-support\\evidence\\blocking-review\\before-manifest.json",
+  "monitored_existing_files": 2534,
+  "existing_changed": [],
+  "unexpected_added": [],
+  "allowed_new_files_prefix": "openspec/changes/normalize-corner-brace-visible-finite-support/",
+  "production_tests_main_specs_docs_DXF_history_unchanged": true,
+  "preexisting_worktree_changes_not_reverted": true,
+  "real_saved_project_files_checked": 7,
+  "real_saved_project_changes": []
+}

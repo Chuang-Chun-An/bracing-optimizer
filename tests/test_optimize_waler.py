@@ -429,7 +429,8 @@ class OptimizeWalerTests(unittest.TestCase):
         ) in cases:
             with self.subTest(case=case_name, waler_id=waler_id):
                 project_path = (
-                    project_root / "project_cases" / case_name / "project.json"
+                    # Tracked release copies; the repo-root project_cases/ is local-only.
+                    project_root / "assets" / "project_cases" / case_name / "project.json"
                 )
                 payload = json.loads(project_path.read_text(encoding="utf-8"))
                 project_data = ProjectDataModel.from_case_data(

@@ -1,0 +1,498 @@
+{
+  "measurements": [
+    {
+      "cpu_seconds": 71.0625,
+      "derived_stages": {
+        "note": "pair/body is the canonical core remainder after the nested RailTrack builder; selected measurement is observed directly.",
+        "pair_and_body_seconds": 2.397989600067376,
+        "pair_gates_and_body_materialization_seconds": 0.8844375003973255,
+        "selected_body_measurement_seconds": 1.5135520996700507
+      },
+      "formal_hash": "88ba859898654bced73df6ecc014f6aea87fee48d4a4301e69a2250160a33d76",
+      "iteration": 0,
+      "measured": true,
+      "mode": "before",
+      "relationship_hash": "6617f9a44c63d14d43bb4e45b292d7351114ba96e75fb573dd63da7c31666885",
+      "source_sha256": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec",
+      "stages": {
+        "canonical_core": {
+          "bodies": 509,
+          "calls": 76,
+          "pairs": 9776,
+          "seconds": 3.0611030000582105,
+          "tracks": 1241
+        },
+        "railtrack": {
+          "calls": 76,
+          "seconds": 0.6631133999908343,
+          "tracks": 1241
+        },
+        "selected_body_measurement": {
+          "calls": 1544,
+          "seconds": 1.5135520996700507
+        }
+      },
+      "wall_seconds": 71.62225000000035,
+      "world_counts": {
+        "admissions": 509,
+        "contact_positions": 60,
+        "formal_corner_braces": 60,
+        "relationships": 60,
+        "structured_bodies": 509
+      }
+    },
+    {
+      "cpu_seconds": 70.109375,
+      "derived_stages": {
+        "note": "pair/body is the canonical core remainder after the nested RailTrack builder; selected measurement is observed directly.",
+        "pair_and_body_seconds": 2.56337629990594,
+        "pair_gates_and_body_materialization_seconds": 0.8854046993656084,
+        "selected_body_measurement_seconds": 1.6779716005403316
+      },
+      "formal_hash": "88ba859898654bced73df6ecc014f6aea87fee48d4a4301e69a2250160a33d76",
+      "iteration": 0,
+      "measured": true,
+      "mode": "after",
+      "relationship_hash": "6617f9a44c63d14d43bb4e45b292d7351114ba96e75fb573dd63da7c31666885",
+      "source_sha256": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec",
+      "stages": {
+        "canonical_core": {
+          "bodies": 602,
+          "calls": 76,
+          "pairs": 10118,
+          "seconds": 3.1036133999296,
+          "tracks": 1257
+        },
+        "railtrack": {
+          "calls": 76,
+          "seconds": 0.5402371000236599,
+          "tracks": 1257
+        },
+        "selected_body_measurement": {
+          "calls": 1708,
+          "seconds": 1.6779716005403316
+        }
+      },
+      "wall_seconds": 70.51498149998952,
+      "world_counts": {
+        "admissions": 602,
+        "contact_positions": 60,
+        "formal_corner_braces": 60,
+        "relationships": 60,
+        "structured_bodies": 602
+      }
+    },
+    {
+      "cpu_seconds": 70.59375,
+      "derived_stages": {
+        "note": "pair/body is the canonical core remainder after the nested RailTrack builder; selected measurement is observed directly.",
+        "pair_and_body_seconds": 2.660748199923546,
+        "pair_gates_and_body_materialization_seconds": 0.9088862004573457,
+        "selected_body_measurement_seconds": 1.7518619994662004
+      },
+      "formal_hash": "88ba859898654bced73df6ecc014f6aea87fee48d4a4301e69a2250160a33d76",
+      "iteration": 1,
+      "measured": true,
+      "mode": "after",
+      "relationship_hash": "6617f9a44c63d14d43bb4e45b292d7351114ba96e75fb573dd63da7c31666885",
+      "source_sha256": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec",
+      "stages": {
+        "canonical_core": {
+          "bodies": 602,
+          "calls": 76,
+          "pairs": 10118,
+          "seconds": 3.2074500999588054,
+          "tracks": 1257
+        },
+        "railtrack": {
+          "calls": 76,
+          "seconds": 0.5467019000352593,
+          "tracks": 1257
+        },
+        "selected_body_measurement": {
+          "calls": 1708,
+          "seconds": 1.7518619994662004
+        }
+      },
+      "wall_seconds": 71.09502829999838,
+      "world_counts": {
+        "admissions": 602,
+        "contact_positions": 60,
+        "formal_corner_braces": 60,
+        "relationships": 60,
+        "structured_bodies": 602
+      }
+    },
+    {
+      "cpu_seconds": 68.234375,
+      "derived_stages": {
+        "note": "pair/body is the canonical core remainder after the nested RailTrack builder; selected measurement is observed directly.",
+        "pair_and_body_seconds": 2.362410199988517,
+        "pair_gates_and_body_materialization_seconds": 0.8565506001614267,
+        "selected_body_measurement_seconds": 1.5058595998270903
+      },
+      "formal_hash": "88ba859898654bced73df6ecc014f6aea87fee48d4a4301e69a2250160a33d76",
+      "iteration": 1,
+      "measured": true,
+      "mode": "before",
+      "relationship_hash": "6617f9a44c63d14d43bb4e45b292d7351114ba96e75fb573dd63da7c31666885",
+      "source_sha256": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec",
+      "stages": {
+        "canonical_core": {
+          "bodies": 509,
+          "calls": 76,
+          "pairs": 9776,
+          "seconds": 2.9942359999840846,
+          "tracks": 1241
+        },
+        "railtrack": {
+          "calls": 76,
+          "seconds": 0.6318257999955676,
+          "tracks": 1241
+        },
+        "selected_body_measurement": {
+          "calls": 1544,
+          "seconds": 1.5058595998270903
+        }
+      },
+      "wall_seconds": 69.09168670000508,
+      "world_counts": {
+        "admissions": 509,
+        "contact_positions": 60,
+        "formal_corner_braces": 60,
+        "relationships": 60,
+        "structured_bodies": 509
+      }
+    },
+    {
+      "cpu_seconds": 115.453125,
+      "derived_stages": {
+        "note": "pair/body is the canonical core remainder after the nested RailTrack builder; selected measurement is observed directly.",
+        "pair_and_body_seconds": 2.9379335996927693,
+        "pair_gates_and_body_materialization_seconds": 1.0445449991384521,
+        "selected_body_measurement_seconds": 1.8933886005543172
+      },
+      "formal_hash": "88ba859898654bced73df6ecc014f6aea87fee48d4a4301e69a2250160a33d76",
+      "iteration": 2,
+      "measured": true,
+      "mode": "before",
+      "relationship_hash": "6617f9a44c63d14d43bb4e45b292d7351114ba96e75fb573dd63da7c31666885",
+      "source_sha256": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec",
+      "stages": {
+        "canonical_core": {
+          "bodies": 509,
+          "calls": 76,
+          "pairs": 9776,
+          "seconds": 3.6291187996394,
+          "tracks": 1241
+        },
+        "railtrack": {
+          "calls": 76,
+          "seconds": 0.6911851999466307,
+          "tracks": 1241
+        },
+        "selected_body_measurement": {
+          "calls": 1544,
+          "seconds": 1.8933886005543172
+        }
+      },
+      "wall_seconds": 119.49562380003044,
+      "world_counts": {
+        "admissions": 509,
+        "contact_positions": 60,
+        "formal_corner_braces": 60,
+        "relationships": 60,
+        "structured_bodies": 509
+      }
+    },
+    {
+      "cpu_seconds": 75.203125,
+      "derived_stages": {
+        "note": "pair/body is the canonical core remainder after the nested RailTrack builder; selected measurement is observed directly.",
+        "pair_and_body_seconds": 1.928196300403215,
+        "pair_gates_and_body_materialization_seconds": 0.6805812004604377,
+        "selected_body_measurement_seconds": 1.2476150999427773
+      },
+      "formal_hash": "88ba859898654bced73df6ecc014f6aea87fee48d4a4301e69a2250160a33d76",
+      "iteration": 2,
+      "measured": true,
+      "mode": "after",
+      "relationship_hash": "6617f9a44c63d14d43bb4e45b292d7351114ba96e75fb573dd63da7c31666885",
+      "source_sha256": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec",
+      "stages": {
+        "canonical_core": {
+          "bodies": 602,
+          "calls": 76,
+          "pairs": 10118,
+          "seconds": 2.3443408000748605,
+          "tracks": 1257
+        },
+        "railtrack": {
+          "calls": 76,
+          "seconds": 0.41614449967164546,
+          "tracks": 1257
+        },
+        "selected_body_measurement": {
+          "calls": 1708,
+          "seconds": 1.2476150999427773
+        }
+      },
+      "wall_seconds": 77.37912779999897,
+      "world_counts": {
+        "admissions": 602,
+        "contact_positions": 60,
+        "formal_corner_braces": 60,
+        "relationships": 60,
+        "structured_bodies": 602
+      }
+    },
+    {
+      "cpu_seconds": 124.140625,
+      "derived_stages": {
+        "note": "pair/body is the canonical core remainder after the nested RailTrack builder; selected measurement is observed directly.",
+        "pair_and_body_seconds": 4.7481498997076415,
+        "pair_gates_and_body_materialization_seconds": 1.641113499936182,
+        "selected_body_measurement_seconds": 3.1070363997714594
+      },
+      "formal_hash": "88ba859898654bced73df6ecc014f6aea87fee48d4a4301e69a2250160a33d76",
+      "iteration": 3,
+      "measured": true,
+      "mode": "after",
+      "relationship_hash": "6617f9a44c63d14d43bb4e45b292d7351114ba96e75fb573dd63da7c31666885",
+      "source_sha256": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec",
+      "stages": {
+        "canonical_core": {
+          "bodies": 602,
+          "calls": 76,
+          "pairs": 10118,
+          "seconds": 5.766155599616468,
+          "tracks": 1257
+        },
+        "railtrack": {
+          "calls": 76,
+          "seconds": 1.0180056999088265,
+          "tracks": 1257
+        },
+        "selected_body_measurement": {
+          "calls": 1708,
+          "seconds": 3.1070363997714594
+        }
+      },
+      "wall_seconds": 138.59424559999024,
+      "world_counts": {
+        "admissions": 602,
+        "contact_positions": 60,
+        "formal_corner_braces": 60,
+        "relationships": 60,
+        "structured_bodies": 602
+      }
+    },
+    {
+      "cpu_seconds": 66.15625,
+      "derived_stages": {
+        "note": "pair/body is the canonical core remainder after the nested RailTrack builder; selected measurement is observed directly.",
+        "pair_and_body_seconds": 2.695178599737119,
+        "pair_gates_and_body_materialization_seconds": 0.9629125996725634,
+        "selected_body_measurement_seconds": 1.7322660000645556
+      },
+      "formal_hash": "88ba859898654bced73df6ecc014f6aea87fee48d4a4301e69a2250160a33d76",
+      "iteration": 3,
+      "measured": true,
+      "mode": "before",
+      "relationship_hash": "6617f9a44c63d14d43bb4e45b292d7351114ba96e75fb573dd63da7c31666885",
+      "source_sha256": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec",
+      "stages": {
+        "canonical_core": {
+          "bodies": 509,
+          "calls": 76,
+          "pairs": 9776,
+          "seconds": 3.453341099899262,
+          "tracks": 1241
+        },
+        "railtrack": {
+          "calls": 76,
+          "seconds": 0.7581625001621433,
+          "tracks": 1241
+        },
+        "selected_body_measurement": {
+          "calls": 1544,
+          "seconds": 1.7322660000645556
+        }
+      },
+      "wall_seconds": 69.20229060004931,
+      "world_counts": {
+        "admissions": 509,
+        "contact_positions": 60,
+        "formal_corner_braces": 60,
+        "relationships": 60,
+        "structured_bodies": 509
+      }
+    },
+    {
+      "cpu_seconds": 96.625,
+      "derived_stages": {
+        "note": "pair/body is the canonical core remainder after the nested RailTrack builder; selected measurement is observed directly.",
+        "pair_and_body_seconds": 2.8042094997363165,
+        "pair_gates_and_body_materialization_seconds": 1.0368428006768227,
+        "selected_body_measurement_seconds": 1.7673666990594938
+      },
+      "formal_hash": "88ba859898654bced73df6ecc014f6aea87fee48d4a4301e69a2250160a33d76",
+      "iteration": 4,
+      "measured": true,
+      "mode": "before",
+      "relationship_hash": "6617f9a44c63d14d43bb4e45b292d7351114ba96e75fb573dd63da7c31666885",
+      "source_sha256": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec",
+      "stages": {
+        "canonical_core": {
+          "bodies": 509,
+          "calls": 76,
+          "pairs": 9776,
+          "seconds": 3.593430599779822,
+          "tracks": 1241
+        },
+        "railtrack": {
+          "calls": 76,
+          "seconds": 0.7892211000435054,
+          "tracks": 1241
+        },
+        "selected_body_measurement": {
+          "calls": 1544,
+          "seconds": 1.7673666990594938
+        }
+      },
+      "wall_seconds": 105.5741665000096,
+      "world_counts": {
+        "admissions": 509,
+        "contact_positions": 60,
+        "formal_corner_braces": 60,
+        "relationships": 60,
+        "structured_bodies": 509
+      }
+    },
+    {
+      "cpu_seconds": 157.59375,
+      "derived_stages": {
+        "note": "pair/body is the canonical core remainder after the nested RailTrack builder; selected measurement is observed directly.",
+        "pair_and_body_seconds": 7.552948799682781,
+        "pair_gates_and_body_materialization_seconds": 2.600010901398491,
+        "selected_body_measurement_seconds": 4.95293789828429
+      },
+      "formal_hash": "88ba859898654bced73df6ecc014f6aea87fee48d4a4301e69a2250160a33d76",
+      "iteration": 4,
+      "measured": true,
+      "mode": "after",
+      "relationship_hash": "6617f9a44c63d14d43bb4e45b292d7351114ba96e75fb573dd63da7c31666885",
+      "source_sha256": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec",
+      "stages": {
+        "canonical_core": {
+          "bodies": 602,
+          "calls": 76,
+          "pairs": 10118,
+          "seconds": 9.035566299862694,
+          "tracks": 1257
+        },
+        "railtrack": {
+          "calls": 76,
+          "seconds": 1.482617500179913,
+          "tracks": 1257
+        },
+        "selected_body_measurement": {
+          "calls": 1708,
+          "seconds": 4.95293789828429
+        }
+      },
+      "wall_seconds": 181.23224820004543,
+      "world_counts": {
+        "admissions": 602,
+        "contact_positions": 60,
+        "formal_corner_braces": 60,
+        "relationships": 60,
+        "structured_bodies": 602
+      }
+    }
+  ],
+  "warmups": [
+    {
+      "cpu_seconds": 139.234375,
+      "derived_stages": {
+        "note": "pair/body is the canonical core remainder after the nested RailTrack builder; selected measurement is observed directly.",
+        "pair_and_body_seconds": 3.4298070001241285,
+        "pair_gates_and_body_materialization_seconds": 1.180214900217834,
+        "selected_body_measurement_seconds": 2.2495920999062946
+      },
+      "formal_hash": "88ba859898654bced73df6ecc014f6aea87fee48d4a4301e69a2250160a33d76",
+      "iteration": -1,
+      "measured": false,
+      "mode": "before",
+      "relationship_hash": "6617f9a44c63d14d43bb4e45b292d7351114ba96e75fb573dd63da7c31666885",
+      "source_sha256": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec",
+      "stages": {
+        "canonical_core": {
+          "bodies": 509,
+          "calls": 76,
+          "pairs": 9776,
+          "seconds": 4.2952164000307675,
+          "tracks": 1241
+        },
+        "railtrack": {
+          "calls": 76,
+          "seconds": 0.865409399906639,
+          "tracks": 1241
+        },
+        "selected_body_measurement": {
+          "calls": 1544,
+          "seconds": 2.2495920999062946
+        }
+      },
+      "wall_seconds": 141.93231079999532,
+      "world_counts": {
+        "admissions": 509,
+        "contact_positions": 60,
+        "formal_corner_braces": 60,
+        "relationships": 60,
+        "structured_bodies": 509
+      }
+    },
+    {
+      "cpu_seconds": 91.125,
+      "derived_stages": {
+        "note": "pair/body is the canonical core remainder after the nested RailTrack builder; selected measurement is observed directly.",
+        "pair_and_body_seconds": 2.5788747999904444,
+        "pair_gates_and_body_materialization_seconds": 0.8976819994713878,
+        "selected_body_measurement_seconds": 1.6811928005190566
+      },
+      "formal_hash": "88ba859898654bced73df6ecc014f6aea87fee48d4a4301e69a2250160a33d76",
+      "iteration": -1,
+      "measured": false,
+      "mode": "after",
+      "relationship_hash": "6617f9a44c63d14d43bb4e45b292d7351114ba96e75fb573dd63da7c31666885",
+      "source_sha256": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec",
+      "stages": {
+        "canonical_core": {
+          "bodies": 602,
+          "calls": 76,
+          "pairs": 10118,
+          "seconds": 3.1157661999895936,
+          "tracks": 1257
+        },
+        "railtrack": {
+          "calls": 76,
+          "seconds": 0.5368913999991491,
+          "tracks": 1257
+        },
+        "selected_body_measurement": {
+          "calls": 1708,
+          "seconds": 1.6811928005190566
+        }
+      },
+      "wall_seconds": 92.2589341999992,
+      "world_counts": {
+        "admissions": 602,
+        "contact_positions": 60,
+        "formal_corner_braces": 60,
+        "relationships": 60,
+        "structured_bodies": 602
+      }
+    }
+  ]
+}

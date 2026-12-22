@@ -1,0 +1,12 @@
+{
+  "after_count": 14,
+  "before_count": 13,
+  "after_only": [
+    [
+      "FAIL",
+      "test_all_149_complete_physical_ownership_proofs_and_special_roots (tests.test_corner_brace_canonical_terminal.PortableOwnershipOracleTests.test_all_149_complete_physical_ownership_proofs_and_special_roots)"
+    ]
+  ],
+  "before_only": [],
+  "shared": 13
+}

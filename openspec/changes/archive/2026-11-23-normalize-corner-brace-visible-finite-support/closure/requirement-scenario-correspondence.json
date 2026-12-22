@@ -1,0 +1,554 @@
+{
+  "requirements": [
+    {
+      "requirement": "完整候選必須全部列舉並優先於遮蔽 fallback",
+      "source": {
+        "path": "openspec/changes/archive/2026-11-23-normalize-corner-brace-visible-finite-support/specs/dxf-corner-brace-occluded-rail-recognition/spec.md",
+        "line": 9,
+        "file_sha256": "b5bdecb9bd325d18db49ba6cb44694c88488bead07d78c444b59899aa6c2721e",
+        "requirement_sha256": "8cbb6179b47a60de70a36a203ac14138f82d7ba425af9ab16f7770ef73d1f1fe"
+      },
+      "main": {
+        "path": "openspec/specs/dxf-corner-brace-occluded-rail-recognition/spec.md",
+        "line": 65,
+        "file_sha256": "5ef72f3333248acc09086020f6b17809bf0e151ac05ae9d2a905cbf2da65846d",
+        "requirement_sha256": "8cbb6179b47a60de70a36a203ac14138f82d7ba425af9ab16f7770ef73d1f1fe"
+      },
+      "text_exact": true,
+      "disposition": "全文相同",
+      "scenarios": [
+        {
+          "name": "零端板、單端板與雙端板使用相同 body 類型",
+          "source_text": "#### Scenario: 零端板、單端板與雙端板使用相同 body 類型\n- **WHEN** 同等 selected RailTracks 分別具有零、一或兩片 terminal plates\n- **THEN** 系統 SHALL 以同一 `BodyGeometryEvidence` 契約表示本體\n- **AND** MUST NOT 只因端板數量決定 complete／occluded 或 hard-valid",
+          "main_text": "#### Scenario: 零端板、單端板與雙端板使用相同 body 類型\n- **WHEN** 同等 selected RailTracks 分別具有零、一或兩片 terminal plates\n- **THEN** 系統 SHALL 以同一 `BodyGeometryEvidence` 契約表示本體\n- **AND** MUST NOT 只因端板數量決定 complete／occluded 或 hard-valid",
+          "source_sha256": "4b73153d92ea43d29d51796eaf457efefef3f7a9dea2a3ce6cf2e6bc6bc055d0",
+          "main_sha256": "4b73153d92ea43d29d51796eaf457efefef3f7a9dea2a3ce6cf2e6bc6bc055d0",
+          "text_exact": true
+        },
+        {
+          "name": "50 mm seam 合併",
+          "source_text": "#### Scenario: 50 mm seam 合併\n- **WHEN** 同一 track 上相鄰 intervals 的 gap 恰好為 `50.0 mm`\n- **THEN** 系統 SHALL 合併該 seam\n- **AND** SHALL NOT 要求 occluder evidence",
+          "main_text": "#### Scenario: 50 mm seam 合併\n- **WHEN** 同一 track 上相鄰 intervals 的 gap 恰好為 `50.0 mm`\n- **THEN** 系統 SHALL 合併該 seam\n- **AND** SHALL NOT 要求 occluder evidence",
+          "source_sha256": "295f7b7b6bdb92d5997615c5f205a275818775038eef7f844e40742a36ffab8b",
+          "main_sha256": "295f7b7b6bdb92d5997615c5f205a275818775038eef7f844e40742a36ffab8b",
+          "text_exact": true
+        },
+        {
+          "name": "100 mm direction seed 邊界",
+          "source_text": "#### Scenario: 100 mm direction seed 邊界\n- **WHEN** 合法 scope 的 maximal exact continuous support 長度恰好為 `100.0 mm`\n- **THEN** 該 support SHALL 可建立 direction hypothesis，即使原 fragments 或 graph edges 都小於100mm\n- **AND** 較短的獨立 support MUST NOT 單獨建立方向，正 gap 不得拼成 seed；scope 未證明者仍保留原 fragment 規則",
+          "main_text": "#### Scenario: 100 mm direction seed 邊界\n- **WHEN** 合法 scope 的 maximal exact continuous support 長度恰好為 `100.0 mm`\n- **THEN** 該 support SHALL 可建立 direction hypothesis，即使原 fragments 或 graph edges 都小於100mm\n- **AND** 較短的獨立 support MUST NOT 單獨建立方向，正 gap 不得拼成 seed；scope 未證明者仍保留原 fragment 規則",
+          "source_sha256": "c23c60da66c97c8a38724d72728f50d4b75f5f6b1b6dc9505bca1b17d4116094",
+          "main_sha256": "c23c60da66c97c8a38724d72728f50d4b75f5f6b1b6dc9505bca1b17d4116094",
+          "text_exact": true
+        },
+        {
+          "name": "Normal offsets 0、20、40 mm",
+          "source_text": "#### Scenario: Normal offsets 0、20、40 mm\n- **WHEN** 同方向 fragments 的 normal offsets 為 `0`、`20`、`40 mm`\n- **THEN** 系統 SHALL 保留 `{0,20}` 與 `{20,40}` 等所有合法非等價 hypotheses\n- **AND** MUST NOT 將 spread `40 mm` 的 `{0,20,40}` 合併為同一 track",
+          "main_text": "#### Scenario: Normal offsets 0、20、40 mm\n- **WHEN** 同方向 fragments 的 normal offsets 為 `0`、`20`、`40 mm`\n- **THEN** 系統 SHALL 保留 `{0,20}` 與 `{20,40}` 等所有合法非等價 hypotheses\n- **AND** MUST NOT 將 spread `40 mm` 的 `{0,20,40}` 合併為同一 track",
+          "source_sha256": "7c52fbe5e29ec66950e2943f1dff0b2bbceb8a14a833e7f839e898d9415871d6",
+          "main_sha256": "7c52fbe5e29ec66950e2943f1dff0b2bbceb8a14a833e7f839e898d9415871d6",
+          "text_exact": true
+        },
+        {
+          "name": "Fragment permutation 不影響結果",
+          "source_text": "#### Scenario: Fragment permutation 不影響結果\n- **WHEN** 相同 fragments 以任意 entity／iteration order 輸入\n- **THEN** 系統 SHALL 產生相同 normalized RailTrack hypotheses、body outcomes 與 diagnostics",
+          "main_text": "#### Scenario: Fragment permutation 不影響結果\n- **WHEN** 相同 fragments 以任意 entity／iteration order 輸入\n- **THEN** 系統 SHALL 產生相同 normalized RailTrack hypotheses、body outcomes 與 diagnostics",
+          "source_sha256": "74aaba89f64e1082a9cec8cba993f4a97840bf457b8cfc81c2e9466477a52895",
+          "main_sha256": "74aaba89f64e1082a9cec8cba993f4a97840bf457b8cfc81c2e9466477a52895",
+          "text_exact": true
+        },
+        {
+          "name": "Line start end 反轉不影響結果",
+          "source_text": "#### Scenario: Line start end 反轉不影響結果\n- **WHEN** 任一 fragment 的 start／end 被反轉\n- **THEN** canonical direction、normal、track identity、body 與 diagnostics SHALL 維持幾何等價",
+          "main_text": "#### Scenario: Line start end 反轉不影響結果\n- **WHEN** 任一 fragment 的 start／end 被反轉\n- **THEN** canonical direction、normal、track identity、body 與 diagnostics SHALL 維持幾何等價",
+          "source_sha256": "e89d21e62845c2bfd3ebc8d6b8f86f186a045b37481bc2b68a5692971205ab5d",
+          "main_sha256": "e89d21e62845c2bfd3ebc8d6b8f86f186a045b37481bc2b68a5692971205ab5d",
+          "text_exact": true
+        },
+        {
+          "name": "無法唯一分配 fragment",
+          "source_text": "#### Scenario: 無法唯一分配 fragment\n- **WHEN** shared fragment 支持多個非等價 track／body hypotheses，且後續 evidence 無法唯一消歧\n- **THEN** 系統 MUST 保留 competing hypotheses 並回報 body ambiguity\n- **AND** MUST NOT 使用 first-fit 或輸入順序選擇",
+          "main_text": "#### Scenario: 無法唯一分配 fragment\n- **WHEN** shared fragment 支持多個非等價 track／body hypotheses，且後續 evidence 無法唯一消歧\n- **THEN** 系統 MUST 保留 competing hypotheses 並回報 body ambiguity\n- **AND** MUST NOT 使用 first-fit 或輸入順序選擇",
+          "source_sha256": "88f2d201f2266d7c0750107033a22f94c6fdbe1a41b8601edc20f234a4b90bb5",
+          "main_sha256": "88f2d201f2266d7c0750107033a22f94c6fdbe1a41b8601edc20f234a4b90bb5",
+          "text_exact": true
+        },
+        {
+          "name": "S7 類低投影重疊仍須評估",
+          "source_text": "#### Scenario: S7 類低投影重疊仍須評估\n- **WHEN** 合法 track pair 的原始有限單段 projection overlap 低於舊 `80%`，但 body 與某 relationship 的正式 hard gates 全部合格\n- **THEN** 系統 MUST NOT 因舊 projection gate 提前淘汰",
+          "main_text": "#### Scenario: S7 類低投影重疊仍須評估\n- **WHEN** 合法 track pair 的原始有限單段 projection overlap 低於舊 `80%`，但 body 與某 relationship 的正式 hard gates 全部合格\n- **THEN** 系統 MUST NOT 因舊 projection gate 提前淘汰",
+          "source_sha256": "6e909c3ebfd5aa9d8c965cb53b95db5125eea63e06617e5f186a335cfc850a32",
+          "main_sha256": "6e909c3ebfd5aa9d8c965cb53b95db5125eea63e06617e5f186a335cfc850a32",
+          "text_exact": true
+        },
+        {
+          "name": "完整列舉後存在可建立集合",
+          "source_text": "#### Scenario: 完整列舉後存在可建立集合\n- **WHEN** 全部 track-pair hypotheses 完成列舉、等價合併與 conflict evaluation，且存在唯一合法 body set\n- **THEN** 系統 SHALL 使用該 set 繼續建立 relationship assessments",
+          "main_text": "#### Scenario: 完整列舉後存在可建立集合\n- **WHEN** 全部 track-pair hypotheses 完成列舉、等價合併與 conflict evaluation，且存在唯一合法 body set\n- **THEN** 系統 SHALL 使用該 set 繼續建立 relationship assessments",
+          "source_sha256": "4130880d6f3d68418ad2e02f9f7de6ed2f49a5e6e73bdb38ecc72698356ed20e",
+          "main_sha256": "4130880d6f3d68418ad2e02f9f7de6ed2f49a5e6e73bdb38ecc72698356ed20e",
+          "text_exact": true
+        },
+        {
+          "name": "完整斜切或梯形 CornerBrace body",
+          "source_text": "#### Scenario: 完整斜切或梯形 CornerBrace body\n- **WHEN** 兩條 selected RailTracks 形成合法斜切或梯形 body geometry\n- **THEN** 系統 SHALL 保存相同 `BodyGeometryEvidence` 欄位\n- **AND** complete／occluded classification SHALL 留待各 relationship assessment 決定",
+          "main_text": "#### Scenario: 完整斜切或梯形 CornerBrace body\n- **WHEN** 兩條 selected RailTracks 形成合法斜切或梯形 body geometry\n- **THEN** 系統 SHALL 保存相同 `BodyGeometryEvidence` 欄位\n- **AND** complete／occluded classification SHALL 留待各 relationship assessment 決定",
+          "source_sha256": "be45696e653175f77cfa4d9a7df3c493a1084ff60596bab47e06c54b4cf5e3f6",
+          "main_sha256": "be45696e653175f77cfa4d9a7df3c493a1084ff60596bab47e06c54b4cf5e3f6",
+          "text_exact": true
+        },
+        {
+          "name": "任意封閉梯形不足以成立",
+          "source_text": "#### Scenario: 任意封閉梯形不足以成立\n- **WHEN** 封閉形狀無法唯一提供合格 RailTracks、separation與midline\n- **THEN** 系統 MUST NOT 只因封閉拓撲建立 body",
+          "main_text": "#### Scenario: 任意封閉梯形不足以成立\n- **WHEN** 封閉形狀無法唯一提供合格 RailTracks、separation與midline\n- **THEN** 系統 MUST NOT 只因封閉拓撲建立 body",
+          "source_sha256": "2a853b35296f2251f8d1a0f859330356723fe4629442b08c883b10f8b882d486",
+          "main_sha256": "2a853b35296f2251f8d1a0f859330356723fe4629442b08c883b10f8b882d486",
+          "text_exact": true
+        },
+        {
+          "name": "多個完整候選安全可分割",
+          "source_text": "#### Scenario: 多個完整候選安全可分割\n- **WHEN** 多個 body hypotheses 不共用 fragments／tracks 且具有唯一可分割集合\n- **THEN** 系統 MAY 建立多份獨立 body evidence",
+          "main_text": "#### Scenario: 多個完整候選安全可分割\n- **WHEN** 多個 body hypotheses 不共用 fragments／tracks 且具有唯一可分割集合\n- **THEN** 系統 MAY 建立多份獨立 body evidence",
+          "source_sha256": "7fe95debf9ec200738e8067d4bc958c373b9337131f5815849daae4346372fdb",
+          "main_sha256": "7fe95debf9ec200738e8067d4bc958c373b9337131f5815849daae4346372fdb",
+          "text_exact": true
+        },
+        {
+          "name": "完整候選競爭相同 evidence",
+          "source_text": "#### Scenario: 完整候選競爭相同 evidence\n- **WHEN** 多個非等價 bodies 競爭相同 fragments或tracks且無法消歧\n- **THEN** 系統 MUST 回報 body ambiguity",
+          "main_text": "#### Scenario: 完整候選競爭相同 evidence\n- **WHEN** 多個非等價 bodies 競爭相同 fragments或tracks且無法消歧\n- **THEN** 系統 MUST 回報 body ambiguity",
+          "source_sha256": "35dc8864b6ad7b18e70efecd522ef9d6f44db551d6d4ea662292020ae78a7466",
+          "main_sha256": "35dc8864b6ad7b18e70efecd522ef9d6f44db551d6d4ea662292020ae78a7466",
+          "text_exact": true
+        },
+        {
+          "name": "只有窄線完整候選",
+          "source_text": "#### Scenario: 只有窄線完整候選\n- **WHEN** 所有候選 separation 都不大於 `250 mm`\n- **THEN** 系統 MUST 保持 body零解，不得進入relationship assessment",
+          "main_text": "#### Scenario: 只有窄線完整候選\n- **WHEN** 所有候選 separation 都不大於 `250 mm`\n- **THEN** 系統 MUST 保持 body零解，不得進入relationship assessment",
+          "source_sha256": "85f831d51ee95346a4a42fbc6e68e1c842d813f547ab92566b3eb652078f0cdc",
+          "main_sha256": "85f831d51ee95346a4a42fbc6e68e1c842d813f547ab92566b3eb652078f0cdc",
+          "text_exact": true
+        },
+        {
+          "name": "完整端板只排除有唯一歸屬的附屬假候選",
+          "source_text": "#### Scenario: 完整端板只排除有唯一歸屬的附屬假候選\n- **WHEN** A 與端板細線 B、C 全部完成列舉，特定 A／terminal／P 通過原始有限支持錨定，B、C 的全部本體支持位於 P 實際多邊形且無獨立反證，相關 component 分解唯一無循環\n- **THEN** 系統 SHALL 保留原始來源與完整證據鏈，僅排除 B、C 的獨立本體資格，再對其餘本體執行既有集合選擇、relationship assessments 及診斷\n- **AND** SHALL 保持 A signature／rails／width／midline 不變，保留 A 及同來源其他假設的正常 blocker；獨立 component 的歧義不否定本次證明\n- **AND** MUST NOT 將這項排除擴及缺外框、歸屬不明或有獨立本體證據的候選",
+          "main_text": "#### Scenario: 完整端板只排除有唯一歸屬的附屬假候選\n- **WHEN** A 與端板細線 B、C 全部完成列舉，特定 A／terminal／P 通過原始有限支持錨定，B、C 的全部本體支持位於 P 實際多邊形且無獨立反證，相關 component 分解唯一無循環\n- **THEN** 系統 SHALL 保留原始來源與完整證據鏈，僅排除 B、C 的獨立本體資格，再對其餘本體執行既有集合選擇、relationship assessments 及診斷\n- **AND** SHALL 保持 A signature／rails／width／midline 不變，保留 A 及同來源其他假設的正常 blocker；獨立 component 的歧義不否定本次證明\n- **AND** MUST NOT 將這項排除擴及缺外框、歸屬不明或有獨立本體證據的候選",
+          "source_sha256": "12e986bdf5cef43031848c1a910bb0d94c465182226015400316c6cac8d53ae2",
+          "main_sha256": "12e986bdf5cef43031848c1a910bb0d94c465182226015400316c6cac8d53ae2",
+          "text_exact": true
+        },
+        {
+          "name": "完整外框不足時仍保留原列舉結果",
+          "source_text": "#### Scenario: 完整外框不足時仍保留原列舉結果\n- **WHEN** 端板只有殘線、缺邊、未錨定輪廓、無真正原始板外 continuation，或相關 component 不能證明唯一宿主／完整附屬分解\n- **THEN** 系統 SHALL 保留該 component 原有假設及既有 ambiguity／unresolved 處理，不補邊、不以 25／50 mm 拼合、不用關聯結果反推\n- **AND** 沒有端板的 body SHALL 仍可依既有條件成立",
+          "main_text": "#### Scenario: 完整外框不足時仍保留原列舉結果\n- **WHEN** 端板只有殘線、缺邊、未錨定輪廓、無真正原始板外 continuation，或相關 component 不能證明唯一宿主／完整附屬分解\n- **THEN** 系統 SHALL 保留該 component 原有假設及既有 ambiguity／unresolved 處理，不補邊、不以 25／50 mm 拼合、不用關聯結果反推\n- **AND** 沒有端板的 body SHALL 仍可依既有條件成立",
+          "source_sha256": "9c727edd4e8a43f8e3ad8e119c91d5e2a5af51c9f8aeba6d57d6bc06d45cadef",
+          "main_sha256": "9c727edd4e8a43f8e3ad8e119c91d5e2a5af51c9f8aeba6d57d6bc06d45cadef",
+          "text_exact": true
+        },
+        {
+          "name": "Canonical支持不得依raw票數改變本體",
+          "source_text": "#### Scenario: Canonical支持不得依raw票數改變本體\n- **WHEN** 同scope相同visible support只改duplicate、covered或exact adjacent fragmentation\n- **THEN** seed、width、midline及工程body結果 SHALL依 R1–R5保持表示不變性；原fragment IDs及全部來源 SHALL保留provenance\n- **AND** terminal cut SHALL來自可見finite contacts，不將hidden endpoints作額外物理邊界；端板唯一歸屬及全部工程gates SHALL不變",
+          "main_text": "#### Scenario: Canonical支持不得依raw票數改變本體\n- **WHEN** 同scope相同visible support只改duplicate、covered或exact adjacent fragmentation\n- **THEN** seed、width、midline及工程body結果 SHALL依 R1–R5保持表示不變性；原fragment IDs及全部來源 SHALL保留provenance\n- **AND** terminal cut SHALL來自可見finite contacts，不將hidden endpoints作額外物理邊界；端板唯一歸屬及全部工程gates SHALL不變",
+          "source_sha256": "dc2cbcb8e2c17f06438d9f3b27a126ae1c16e1641db98e6f79c89634937d9f62",
+          "main_sha256": "dc2cbcb8e2c17f06438d9f3b27a126ae1c16e1641db98e6f79c89634937d9f62",
+          "text_exact": true
+        }
+      ],
+      "approved_added_scenarios": []
+    },
+    {
+      "requirement": "R1 同scope的可見有限支持必須具有表示不變性",
+      "source": {
+        "path": "openspec/changes/archive/2026-11-23-normalize-corner-brace-visible-finite-support/specs/dxf-corner-brace-visible-finite-support/spec.md",
+        "line": 13,
+        "file_sha256": "fffdc2d9d253a51afa9e35359758a80a744046c32eeb26b62cdd552e27e88a64",
+        "requirement_sha256": "3064be9e4ac7297a8a4f478d8889975114a2f355d6002fba0e584e5671b809d7"
+      },
+      "main": {
+        "path": "openspec/specs/dxf-corner-brace-visible-finite-support/spec.md",
+        "line": 15,
+        "file_sha256": "a81cdf4c4d48ef11757b9eeb0993ecd24366d13a76ff52d388b120411e94a5a6",
+        "requirement_sha256": "3064be9e4ac7297a8a4f478d8889975114a2f355d6002fba0e584e5671b809d7"
+      },
+      "text_exact": true,
+      "disposition": "全文相同",
+      "scenarios": [
+        {
+          "name": "同可見支持不同overdraw",
+          "source_text": "#### Scenario: 同可見支持不同overdraw\n- **WHEN** 同scope只新增或反轉完全重疊fragment，visible finite support不變\n- **THEN** 工程判定及physical target SHALL 不變，新增來源只進provenance",
+          "main_text": "#### Scenario: 同可見支持不同overdraw\n- **WHEN** 同scope只新增或反轉完全重疊fragment，visible finite support不變\n- **THEN** 工程判定及physical target SHALL 不變，新增來源只進provenance",
+          "source_sha256": "a0fcb9f555be36694ea05d9ed4a9b0fef6440e329e668c130e45861ff56bb8f9",
+          "main_sha256": "a0fcb9f555be36694ea05d9ed4a9b0fef6440e329e668c130e45861ff56bb8f9",
+          "text_exact": true
+        },
+        {
+          "name": "Scope不足或不同",
+          "source_text": "#### Scenario: Scope不足或不同\n- **WHEN** 重合fragments屬不同root、role、高程、visible style或人工authority，或無足夠scope資料\n- **THEN** 系統 MUST NOT合併，SHALL保留原流程及來源，不能把缺少資料當作相同scope",
+          "main_text": "#### Scenario: Scope不足或不同\n- **WHEN** 重合fragments屬不同root、role、高程、visible style或人工authority，或無足夠scope資料\n- **THEN** 系統 MUST NOT合併，SHALL保留原流程及來源，不能把缺少資料當作相同scope",
+          "source_sha256": "36d8ccb5222944e8e19789bda046414b0336faa719f785ca0109e3b8f047f9e8",
+          "main_sha256": "36d8ccb5222944e8e19789bda046414b0336faa719f785ca0109e3b8f047f9e8",
+          "text_exact": true
+        }
+      ],
+      "approved_added_scenarios": []
+    },
+    {
+      "requirement": "R2 只允許exact有限閉區間聯集",
+      "source": {
+        "path": "openspec/changes/archive/2026-11-23-normalize-corner-brace-visible-finite-support/specs/dxf-corner-brace-visible-finite-support/spec.md",
+        "line": 27,
+        "file_sha256": "fffdc2d9d253a51afa9e35359758a80a744046c32eeb26b62cdd552e27e88a64",
+        "requirement_sha256": "b72bf8cac51a5a19a77f4ab2c182113f3bf8eafafcbb3d18a6486f2a1230424e"
+      },
+      "main": {
+        "path": "openspec/specs/dxf-corner-brace-visible-finite-support/spec.md",
+        "line": 29,
+        "file_sha256": "a81cdf4c4d48ef11757b9eeb0993ecd24366d13a76ff52d388b120411e94a5a6",
+        "requirement_sha256": "b72bf8cac51a5a19a77f4ab2c182113f3bf8eafafcbb3d18a6486f2a1230424e"
+      },
+      "text_exact": true,
+      "disposition": "全文相同",
+      "scenarios": [
+        {
+          "name": "覆蓋與相交",
+          "source_text": "#### Scenario: 覆蓋與相交\n- **WHEN** 共線[0,600]、[100,300]及[500,800]屬同scope\n- **THEN** 計算支持 SHALL 為[0,800]，所有原有限區間與方向 SHALL 保留追溯",
+          "main_text": "#### Scenario: 覆蓋與相交\n- **WHEN** 共線[0,600]、[100,300]及[500,800]屬同scope\n- **THEN** 計算支持 SHALL 為[0,800]，所有原有限區間與方向 SHALL 保留追溯",
+          "source_sha256": "55545ea8c1c312a00eafc7c6c01779eef7de94c471181f97aad99b5d101b3a70",
+          "main_sha256": "55545ea8c1c312a00eafc7c6c01779eef7de94c471181f97aad99b5d101b3a70",
+          "text_exact": true
+        },
+        {
+          "name": "Exact adjacent與正gap邊界",
+          "source_text": "#### Scenario: Exact adjacent與正gap邊界\n- **WHEN** interval端點完全相等，或相差任何正值\n- **THEN** 前者 SHALL union，後者 MUST 保留兩個continuous supports，包含小於SOURCE_PRECISION_MM的正gap",
+          "main_text": "#### Scenario: Exact adjacent與正gap邊界\n- **WHEN** interval端點完全相等，或相差任何正值\n- **THEN** 前者 SHALL union，後者 MUST 保留兩個continuous supports，包含小於SOURCE_PRECISION_MM的正gap",
+          "source_sha256": "7f59cfc4e8949dcb80724765bd8d3fb9c92c9406dee043b9282edcc1ea6ff996",
+          "main_sha256": "7f59cfc4e8949dcb80724765bd8d3fb9c92c9406dee043b9282edcc1ea6ff996",
+          "text_exact": true
+        },
+        {
+          "name": "近似共線不能授權union",
+          "source_text": "#### Scenario: 近似共線不能授權union\n- **WHEN** 兩線僅在正式數值精度內接近而非exact共線／相接\n- **THEN** 此normalization MUST NOT合併，既有下游容差判定另依原規則處理",
+          "main_text": "#### Scenario: 近似共線不能授權union\n- **WHEN** 兩線僅在正式數值精度內接近而非exact共線／相接\n- **THEN** 此normalization MUST NOT合併，既有下游容差判定另依原規則處理",
+          "source_sha256": "47c682ecbbfcc302a45fc4874a8c9fef55eafe5ea0b2bb0b9b7fb60c93284649",
+          "main_sha256": "47c682ecbbfcc302a45fc4874a8c9fef55eafe5ea0b2bb0b9b7fb60c93284649",
+          "text_exact": true
+        }
+      ],
+      "approved_added_scenarios": []
+    },
+    {
+      "requirement": "R3 方向與width必須基於唯一continuous finite support",
+      "source": {
+        "path": "openspec/changes/archive/2026-11-23-normalize-corner-brace-visible-finite-support/specs/dxf-corner-brace-visible-finite-support/spec.md",
+        "line": 45,
+        "file_sha256": "fffdc2d9d253a51afa9e35359758a80a744046c32eeb26b62cdd552e27e88a64",
+        "requirement_sha256": "47ef7d999835b3bead9ebb8a31a73565f470c339c717e8304b475ffd2075a54e"
+      },
+      "main": {
+        "path": "openspec/specs/dxf-corner-brace-visible-finite-support/spec.md",
+        "line": 47,
+        "file_sha256": "a81cdf4c4d48ef11757b9eeb0993ecd24366d13a76ff52d388b120411e94a5a6",
+        "requirement_sha256": "47ef7d999835b3bead9ebb8a31a73565f470c339c717e8304b475ffd2075a54e"
+      },
+      "text_exact": true,
+      "disposition": "全文相同",
+      "scenarios": [
+        {
+          "name": "Root seed與body frame分離",
+          "source_text": "#### Scenario: Root seed與body frame分離\n- **WHEN** root合法continuous seed已建立方向，body實際selected supports皆短於100mm，或root另有較長但未選的支持\n- **THEN** 短selected supports SHALL不因缺seed再次被淘汰；body共同frame SHALL只由其selected physical geometry決定，未選支持、來源重排或overdraw MUST NOT改body frame／length-weighted width\n- **AND** body測量投影 MUST NOT回寫root RailTrack hypothesis／coverage projection或改變既有body-selection評分規則；relationship測量 SHALL使用body共同frame，不能混用root與body的station",
+          "main_text": "#### Scenario: Root seed與body frame分離\n- **WHEN** root合法continuous seed已建立方向，body實際selected supports皆短於100mm，或root另有較長但未選的支持\n- **THEN** 短selected supports SHALL不因缺seed再次被淘汰；body共同frame SHALL只由其selected physical geometry決定，未選支持、來源重排或overdraw MUST NOT改body frame／length-weighted width\n- **AND** body測量投影 MUST NOT回寫root RailTrack hypothesis／coverage projection或改變既有body-selection評分規則；relationship測量 SHALL使用body共同frame，不能混用root與body的station",
+          "source_sha256": "3b381e538fc5a769ae1c448b6f8d6adcb65f063dcb59d7eea97067c977966945",
+          "main_sha256": "3b381e538fc5a769ae1c448b6f8d6adcb65f063dcb59d7eea97067c977966945",
+          "text_exact": true
+        },
+        {
+          "name": "600mm與8乘75mm",
+          "source_text": "#### Scenario: 600mm與8乘75mm\n- **WHEN** 600mm continuous support分別由單段、8×75mm exact adjacent、正反向混合或nested Block展開構成\n- **THEN** 各表達 SHALL提供相同方向seed；其他條件相同的body／terminal判斷 SHALL相同",
+          "main_text": "#### Scenario: 600mm與8乘75mm\n- **WHEN** 600mm continuous support分別由單段、8×75mm exact adjacent、正反向混合或nested Block展開構成\n- **THEN** 各表達 SHALL提供相同方向seed；其他條件相同的body／terminal判斷 SHALL相同",
+          "source_sha256": "4eca2b853a80e49e3bac721be4f378b9b4f1ae7b06dc10b7c60066ab1d0f07a9",
+          "main_sha256": "4eca2b853a80e49e3bac721be4f378b9b4f1ae7b06dc10b7c60066ab1d0f07a9",
+          "text_exact": true
+        },
+        {
+          "name": "100mm等號及graph分割",
+          "source_text": "#### Scenario: 100mm等號及graph分割\n- **WHEN** continuous support恰100mm而branch把它切成兩條50mm graph edges\n- **THEN** 原support SHALL仍可seed；真正小於100mm的獨立support MUST NOT僅靠多段總長seed",
+          "main_text": "#### Scenario: 100mm等號及graph分割\n- **WHEN** continuous support恰100mm而branch把它切成兩條50mm graph edges\n- **THEN** 原support SHALL仍可seed；真正小於100mm的獨立support MUST NOT僅靠多段總長seed",
+          "source_sha256": "1d635a6593d3724c2d428d90a9f01d0104b735dd8c8179f906dc347984e48f36",
+          "main_sha256": "1d635a6593d3724c2d428d90a9f01d0104b735dd8c8179f906dc347984e48f36",
+          "text_exact": true
+        },
+        {
+          "name": "兩側fragmentation不同",
+          "source_text": "#### Scenario: 兩側fragmentation不同\n- **WHEN** 正常角撐一側或兩側rails拆成75mm exact adjacent fragments，其他工程證據不變\n- **THEN** 兩側 SHALL與continuous rail得到相同body／width／terminal／ownership工程結果，真正多解仍保持多解",
+          "main_text": "#### Scenario: 兩側fragmentation不同\n- **WHEN** 正常角撐一側或兩側rails拆成75mm exact adjacent fragments，其他工程證據不變\n- **THEN** 兩側 SHALL與continuous rail得到相同body／width／terminal／ownership工程結果，真正多解仍保持多解",
+          "source_sha256": "3ff96a315fa5f7c8b3a18d4e6dca5f613980c408415c7a5fa8ee7073e824c3e8",
+          "main_sha256": "3ff96a315fa5f7c8b3a18d4e6dca5f613980c408415c7a5fa8ee7073e824c3e8",
+          "text_exact": true
+        },
+        {
+          "name": "Covered票數不得改width",
+          "source_text": "#### Scenario: Covered票數不得改width\n- **WHEN** 同track在offset0及20mm有等長visible supports，另一track在300mm，新增任意同線covered fragments\n- **THEN** 第一track offset SHALL固定10mm，separation SHALL固定290mm，MUST NOT變293.333或295mm",
+          "main_text": "#### Scenario: Covered票數不得改width\n- **WHEN** 同track在offset0及20mm有等長visible supports，另一track在300mm，新增任意同線covered fragments\n- **THEN** 第一track offset SHALL固定10mm，separation SHALL固定290mm，MUST NOT變293.333或295mm",
+          "source_sha256": "95a0204bcb056eede3efc57d566c1fa3a39319914aaca4f51af28c4365d2062e",
+          "main_sha256": "95a0204bcb056eede3efc57d566c1fa3a39319914aaca4f51af28c4365d2062e",
+          "text_exact": true
+        },
+        {
+          "name": "不連續interval不是各一票",
+          "source_text": "#### Scenario: 不連續interval不是各一票\n- **WHEN** 同hypothesis一條offset0支持長300mm，另一條offset20支持長900mm，且各interval的切法不同\n- **THEN** offset SHALL為15mm，切段或增加covered provenance MUST NOT改此值，gap MUST NOT計入權重",
+          "main_text": "#### Scenario: 不連續interval不是各一票\n- **WHEN** 同hypothesis一條offset0支持長300mm，另一條offset20支持長900mm，且各interval的切法不同\n- **THEN** offset SHALL為15mm，切段或增加covered provenance MUST NOT改此值，gap MUST NOT計入權重",
+          "source_sha256": "d028de762f4bb718395748cb7193f58c0db18081ec0aa0fc619efc5dba0be13a",
+          "main_sha256": "d028de762f4bb718395748cb7193f58c0db18081ec0aa0fc619efc5dba0be13a",
+          "text_exact": true
+        }
+      ],
+      "approved_added_scenarios": []
+    },
+    {
+      "requirement": "R4 Junction與terminal ownership必須分開證明",
+      "source": {
+        "path": "openspec/changes/archive/2026-11-23-normalize-corner-brace-visible-finite-support/specs/dxf-corner-brace-visible-finite-support/spec.md",
+        "line": 78,
+        "file_sha256": "fffdc2d9d253a51afa9e35359758a80a744046c32eeb26b62cdd552e27e88a64",
+        "requirement_sha256": "40133b58139e3a17b58b5fc4fd77a5795f7f81b2f201c22d88463cbb335f1a6e"
+      },
+      "main": {
+        "path": "openspec/specs/dxf-corner-brace-visible-finite-support/spec.md",
+        "line": 80,
+        "file_sha256": "a81cdf4c4d48ef11757b9eeb0993ecd24366d13a76ff52d388b120411e94a5a6",
+        "requirement_sha256": "40133b58139e3a17b58b5fc4fd77a5795f7f81b2f201c22d88463cbb335f1a6e"
+      },
+      "text_exact": true,
+      "disposition": "全文相同",
+      "scenarios": [
+        {
+          "name": "T接點表達不變",
+          "source_text": "#### Scenario: T接點表達不變\n- **WHEN** 同一branch接長線中段、fragment endpoint，或另增／移除covered short，有限可見聯集相同\n- **THEN** junction SHALL一致，graph小edge不應消滅direction seed",
+          "main_text": "#### Scenario: T接點表達不變\n- **WHEN** 同一branch接長線中段、fragment endpoint，或另增／移除covered short，有限可見聯集相同\n- **THEN** junction SHALL一致，graph小edge不應消滅direction seed",
+          "source_sha256": "da6e382d4030b668366a6ce0769b97612c49d05a32f40bccf164abe8de2a9ab5",
+          "main_sha256": "da6e382d4030b668366a6ce0769b97612c49d05a32f40bccf164abe8de2a9ab5",
+          "text_exact": true
+        },
+        {
+          "name": "長carrier與hidden terminal short",
+          "source_text": "#### Scenario: 長carrier與hidden terminal short\n- **WHEN** 長transverse carrier與兩rails具有同端finite contacts，而covered short只重畫contacts之間範圍\n- **THEN** terminal cut語意 SHALL相同，carrier真正外側延續 SHALL保留，MUST NOT因short另給一份端板證據",
+          "main_text": "#### Scenario: 長carrier與hidden terminal short\n- **WHEN** 長transverse carrier與兩rails具有同端finite contacts，而covered short只重畫contacts之間範圍\n- **THEN** terminal cut語意 SHALL相同，carrier真正外側延續 SHALL保留，MUST NOT因short另給一份端板證據",
+          "source_sha256": "1bc85b2765f77e528e861942bfaa950f7a74ba58275483ffcbfbecb9da275deb",
+          "main_sha256": "1bc85b2765f77e528e861942bfaa950f7a74ba58275483ffcbfbecb9da275deb",
+          "text_exact": true
+        },
+        {
+          "name": "Junction不代表唯一定板",
+          "source_text": "#### Scenario: Junction不代表唯一定板\n- **WHEN** junction存在但輪廓缺邊、同板多宿主、板外continuation不足或component有競爭分解\n- **THEN** 系統 MUST NOT依junction排除body，SHALL保留競爭假設及ambiguity／unresolved",
+          "main_text": "#### Scenario: Junction不代表唯一定板\n- **WHEN** junction存在但輪廓缺邊、同板多宿主、板外continuation不足或component有競爭分解\n- **THEN** 系統 MUST NOT依junction排除body，SHALL保留競爭假設及ambiguity／unresolved",
+          "source_sha256": "0f8232b4fe9ce92c77880c1f601b2dfa860f3db3f0639a0e6cb2a9cc403dec3f",
+          "main_sha256": "0f8232b4fe9ce92c77880c1f601b2dfa860f3db3f0639a0e6cb2a9cc403dec3f",
+          "text_exact": true
+        }
+      ],
+      "approved_added_scenarios": []
+    },
+    {
+      "requirement": "R5 原始來源必須完整保存且不作額外幾何票數",
+      "source": {
+        "path": "openspec/changes/archive/2026-11-23-normalize-corner-brace-visible-finite-support/specs/dxf-corner-brace-visible-finite-support/spec.md",
+        "line": 96,
+        "file_sha256": "fffdc2d9d253a51afa9e35359758a80a744046c32eeb26b62cdd552e27e88a64",
+        "requirement_sha256": "580585d2903049c890d1ef4d02b54c871515b86666b5ea834032c9f97dd42a02"
+      },
+      "main": {
+        "path": "openspec/specs/dxf-corner-brace-visible-finite-support/spec.md",
+        "line": 98,
+        "file_sha256": "a81cdf4c4d48ef11757b9eeb0993ecd24366d13a76ff52d388b120411e94a5a6",
+        "requirement_sha256": "580585d2903049c890d1ef4d02b54c871515b86666b5ea834032c9f97dd42a02"
+      },
+      "text_exact": true,
+      "disposition": "全文相同",
+      "scenarios": [
+        {
+          "name": "Canonical interval由多來源組成",
+          "source_text": "#### Scenario: Canonical interval由多來源組成\n- **WHEN** 兩個原fragment只各自覆蓋merged interval不同部分\n- **THEN** trace SHALL能指出各part的來源與原方向，不能將任一handle宣稱覆蓋全長",
+          "main_text": "#### Scenario: Canonical interval由多來源組成\n- **WHEN** 兩個原fragment只各自覆蓋merged interval不同部分\n- **THEN** trace SHALL能指出各part的來源與原方向，不能將任一handle宣稱覆蓋全長",
+          "source_sha256": "5d4d2d88cb449557965b266024c9cdec4d7701ff843d79ac32b11eac5c5aa06a",
+          "main_sha256": "5d4d2d88cb449557965b266024c9cdec4d7701ff843d79ac32b11eac5c5aa06a",
+          "text_exact": true
+        },
+        {
+          "name": "Block與反向來源",
+          "source_text": "#### Scenario: Block與反向來源\n- **WHEN** 相同support由nested Block、反向LINE或不同entity order展開\n- **THEN** 計算support SHALL不變，原Block/root、segment身份、方向與順序 SHALL仍可追回",
+          "main_text": "#### Scenario: Block與反向來源\n- **WHEN** 相同support由nested Block、反向LINE或不同entity order展開\n- **THEN** 計算support SHALL不變，原Block/root、segment身份、方向與順序 SHALL仍可追回",
+          "source_sha256": "a029d33923a0dd077b7291844d43c8d46b5ab9f9767c2700264caa247732bd57",
+          "main_sha256": "a029d33923a0dd077b7291844d43c8d46b5ab9f9767c2700264caa247732bd57",
+          "text_exact": true
+        }
+      ],
+      "approved_added_scenarios": []
+    },
+    {
+      "requirement": "R6 Physical identity與人工authority必須安全",
+      "source": {
+        "path": "openspec/changes/archive/2026-11-23-normalize-corner-brace-visible-finite-support/specs/dxf-corner-brace-visible-finite-support/spec.md",
+        "line": 108,
+        "file_sha256": "fffdc2d9d253a51afa9e35359758a80a744046c32eeb26b62cdd552e27e88a64",
+        "requirement_sha256": "e8302f9b1e7f3e7848e59183073dbd154856b44c07ebcb7898ccdf0536f3bd5c"
+      },
+      "main": {
+        "path": "openspec/specs/dxf-corner-brace-visible-finite-support/spec.md",
+        "line": 110,
+        "file_sha256": "a81cdf4c4d48ef11757b9eeb0993ecd24366d13a76ff52d388b120411e94a5a6",
+        "requirement_sha256": "3dc1c2e4a2fbaccf72f1b7e87f7bc39a4b7bfa8cbf547e02af57c585b8042662"
+      },
+      "text_exact": false,
+      "disposition": "後續核准R6/R7細化，未刪原scenario",
+      "scenarios": [
+        {
+          "name": "表示改變但人工target唯一",
+          "source_text": "#### Scenario: 表示改變但人工target唯一\n- **WHEN** raw fragmentation改變而同authority physical target與relationship可唯一證明相同\n- **THEN** 人工選擇 SHALL保留，elevation SHALL僅按原規則唯一繼承；confirmation SHALL另驗當前完整工程簽章",
+          "main_text": "#### Scenario: 表示改變但人工target唯一\n- **WHEN** raw fragmentation改變而同authority physical target與relationship可唯一證明相同\n- **THEN** 人工選擇 SHALL保留，elevation SHALL僅按原規則唯一繼承；confirmation SHALL另驗當前完整工程簽章",
+          "source_sha256": "e441760e505bc6cdb5619b23a59c2cbc59561aa5e1161d0023e28fe1780ece79",
+          "main_sha256": "e441760e505bc6cdb5619b23a59c2cbc59561aa5e1161d0023e28fe1780ece79",
+          "text_exact": true
+        },
+        {
+          "name": "無法唯一映射舊決策",
+          "source_text": "#### Scenario: 無法唯一映射舊決策\n- **WHEN** Resume或source exclusion／restore的automatic replay找不到唯一legacy→physical target映射\n- **THEN** 系統 SHALL保留原決策與數值並要求review，MUST NOT靜默丟棄、覆寫或改用新automatic結果",
+          "main_text": "#### Scenario: 無法唯一映射舊決策\n- **WHEN** Resume或source exclusion／restore的automatic replay找不到唯一legacy→physical target映射\n- **THEN** 系統 SHALL保留原決策與數值並要求review，MUST NOT靜默丟棄、覆寫或改用新automatic結果",
+          "source_sha256": "b1d65451e48a162b508ce08e4140eb1f89f73dbaf88312a27375bf391890f6dc",
+          "main_sha256": "b1d65451e48a162b508ce08e4140eb1f89f73dbaf88312a27375bf391890f6dc",
+          "text_exact": true
+        },
+        {
+          "name": "實際工程狀態改變",
+          "source_text": "#### Scenario: 實際工程狀態改變\n- **WHEN** physical支持不變但高程、relationship或其他confirmation工程事實改變\n- **THEN** target identity不應假裝幾何改變，但confirmation SHALL依既有狀態簽章失效／重新驗證，不自動沿用",
+          "main_text": "#### Scenario: 實際工程狀態改變\n- **WHEN** physical支持不變但高程、relationship或其他confirmation工程事實改變\n- **THEN** target identity不應假裝幾何改變，但confirmation SHALL依既有狀態簽章失效／重新驗證，不自動沿用",
+          "source_sha256": "8fa13cd8c6a47fa7894d5064b727efc630fc9db20e43c9ad655ce4f97b96671a",
+          "main_sha256": "8fa13cd8c6a47fa7894d5064b727efc630fc9db20e43c9ad655ce4f97b96671a",
+          "text_exact": true
+        },
+        {
+          "name": "持久payload不足",
+          "source_text": "#### Scenario: 持久payload不足\n- **WHEN** 舊資料無法重建唯一physical mapping且需要新增或遷移schema\n- **THEN** 本change MUST停止Apply，先review版本、舊檔、雙向相容及回復方案，不能假設不需migration",
+          "main_text": "#### Scenario: 持久payload不足\n- **WHEN** 舊資料無法重建唯一physical mapping且需要新增或遷移schema\n- **THEN** 本change MUST停止Apply，先review版本、舊檔、雙向相容及回復方案，不能假設不需migration",
+          "source_sha256": "07ca2eb7f56fb96d63c35f353792e1a7c36bcf897b5f5666abfe1aeea71d4dc9",
+          "main_sha256": "07ca2eb7f56fb96d63c35f353792e1a7c36bcf897b5f5666abfe1aeea71d4dc9",
+          "text_exact": true
+        },
+        {
+          "name": "DXF改檔不能繞過來源authority",
+          "source_text": "#### Scenario: DXF改檔不能繞過來源authority\n- **WHEN** 真正修改DXF fragmentation使source fingerprint改變，即使可見physical support相同\n- **THEN** 系統 MUST保留既有Resume fingerprint／changed-content recovery gate，不得用physical key直接重綁人工target；存續repair source仍 SHALL要求review，原決策不能被automatic覆蓋",
+          "main_text": "#### Scenario: DXF改檔不能繞過來源authority\n- **WHEN** 真正修改DXF fragmentation使source fingerprint改變，即使可見physical support相同\n- **THEN** 系統 MUST保留既有Resume fingerprint／changed-content recovery gate，不得用physical key直接重綁人工target；存續repair source仍 SHALL要求review，原決策不能被automatic覆蓋",
+          "source_sha256": "ed50ea3058e4eabb6442137ef9d37b62bbd14fc1e6599642fe2ddd579b410bf2",
+          "main_sha256": "ed50ea3058e4eabb6442137ef9d37b62bbd14fc1e6599642fe2ddd579b410bf2",
+          "text_exact": true
+        }
+      ],
+      "approved_added_scenarios": [
+        "Body selection沒有saved body",
+        "Pending與excluded同時存在後restore",
+        "Protected來源可追溯但不能canonical辨識",
+        "Replay trace operation結束或失敗",
+        "同label不同subject分別成功與失敗",
+        "歷史高程只有saved physical evidence而無當次trace",
+        "首次template replay沒有saved body"
+      ]
+    },
+    {
+      "requirement": "R7 Diagnostics與ambiguity必須反映canonical工程問題",
+      "source": {
+        "path": "openspec/changes/archive/2026-11-23-normalize-corner-brace-visible-finite-support/specs/dxf-corner-brace-visible-finite-support/spec.md",
+        "line": 134,
+        "file_sha256": "fffdc2d9d253a51afa9e35359758a80a744046c32eeb26b62cdd552e27e88a64",
+        "requirement_sha256": "b8380829703b45d79054eff43ad3b2f561c7949998fc7a7c0adce86ec5e43c76"
+      },
+      "main": {
+        "path": "openspec/specs/dxf-corner-brace-visible-finite-support/spec.md",
+        "line": 172,
+        "file_sha256": "a81cdf4c4d48ef11757b9eeb0993ecd24366d13a76ff52d388b120411e94a5a6",
+        "requirement_sha256": "1d130b51b621508dc8e7db4be09d97d00118e515f22efdd5b1a4c51af5e79e66"
+      },
+      "text_exact": false,
+      "disposition": "後續核准R6/R7細化，未刪原scenario",
+      "scenarios": [
+        {
+          "name": "Raw overdraw不是重複構件",
+          "source_text": "#### Scenario: Raw overdraw不是重複構件\n- **WHEN** 同physical support新增covered或reverse duplicates且沒有額外工程構件\n- **THEN** 系統 MUST NOT僅因此新增DUPLICATED_COMPONENT，SHALL保留所有來源trace",
+          "main_text": "#### Scenario: Raw overdraw不是重複構件\n- **WHEN** 實際proved的canonical branch在同physical support新增covered或reverse duplicates且沒有額外工程構件\n- **THEN** 系統 MUST NOT僅因此新增DUPLICATED_COMPONENT，SHALL保留所有來源trace",
+          "source_sha256": "8cb93c3b5cac5d64344eee5e328cb1dd5ceb904cc785134a377594b61766ec36",
+          "main_sha256": "c86914e1a1d10b16e6bc32989ca98032f0802a356f82dfae027d3ea290622e14",
+          "text_exact": false
+        },
+        {
+          "name": "真正多解不靠hidden票數解除",
+          "source_text": "#### Scenario: 真正多解不靠hidden票數解除\n- **WHEN** 相同visible支持存在兩種非等價body或ownership解\n- **THEN** 任意新增covered endpoint／重複線或改entity order MUST NOT選出唯一答案，SHALL保持unresolved",
+          "main_text": "#### Scenario: 真正多解不靠hidden票數解除\n- **WHEN** 實際proved的canonical branch中，相同visible支持存在兩種非等價body或ownership解\n- **THEN** 任意新增covered endpoint／重複線或改entity order MUST NOT選出唯一答案，SHALL保持unresolved",
+          "source_sha256": "8caebcd8e3b83d1a7e829666ab063e067407ff7a629172349a1f26a606c7a953",
+          "main_sha256": "0bfc44209fe449ada098cb84d563a53d009e759ac5b7b7b75e96206c05929d21",
+          "text_exact": false
+        },
+        {
+          "name": "Y05預期差異須先核准",
+          "source_text": "#### Scenario: Y05預期差異須先核准\n- **WHEN** 178D／18AF／19D4的body或warning owner／數量改變\n- **THEN** SHALL逐筆提供physical對應、工程原因與正式expected順序供review，未核准前 MUST NOT更新golden或進入production實作",
+          "main_text": "#### Scenario: Y05預期差異須先核准\n- **WHEN** 178D／18AF／19D4的body或warning owner／數量改變\n- **THEN** SHALL逐筆提供physical對應、工程原因與正式expected順序供review，未核准前 MUST NOT更新golden或進入production實作",
+          "source_sha256": "029bd7f05827e0a739ba59335664dcd1f37f408a559bb90d43d22f7502ad7ff7",
+          "main_sha256": "029bd7f05827e0a739ba59335664dcd1f37f408a559bb90d43d22f7502ad7ff7",
+          "text_exact": true
+        },
+        {
+          "name": "多解候選不是已合併的正式構件",
+          "source_text": "#### Scenario: 多解候選不是已合併的正式構件\n- **WHEN** 同source body仍unresolved且沒有正式CornerBrace，通用近軸線dedup只是合併其候選interpretations\n- **THEN** 系統 MUST保留多解body evidence與原root unresolved owner，MUST NOT產生「正式工程構件已合併」warning或把該warning移至另一root；完整新D3下的總數未驗證前不得用441／290等條件式數量更新golden",
+          "main_text": "#### Scenario: 多解候選不是已合併的正式構件\n- **WHEN** 同source body仍unresolved且沒有正式CornerBrace，通用近軸線dedup只是合併其候選interpretations\n- **THEN** 系統 MUST保留多解body evidence與原root unresolved owner，MUST NOT產生「正式工程構件已合併」warning或把該warning移至另一root；完整新D3下的總數未驗證前不得用441／290等條件式數量更新golden",
+          "source_sha256": "591c97d0681ffc448f220c443c96f7de74fd6778804e8f9b9319ec7f99d9ccce",
+          "main_sha256": "591c97d0681ffc448f220c443c96f7de74fd6778804e8f9b9319ec7f99d9ccce",
+          "text_exact": true
+        }
+      ],
+      "approved_added_scenarios": [
+        "Fallback分類缺乏structured證明",
+        "Fallback只改候選duplicate warning emission"
+      ]
+    },
+    {
+      "requirement": "R8 效能驗收必須揭露完整成本與語意",
+      "source": {
+        "path": "openspec/changes/archive/2026-11-23-normalize-corner-brace-visible-finite-support/specs/dxf-corner-brace-visible-finite-support/spec.md",
+        "line": 158,
+        "file_sha256": "fffdc2d9d253a51afa9e35359758a80a744046c32eeb26b62cdd552e27e88a64",
+        "requirement_sha256": "b979159b07946b842f7f20fae5cf5c29febd8c30bcf4330604fc5b48fce5ae53"
+      },
+      "main": {
+        "path": "openspec/specs/dxf-corner-brace-visible-finite-support/spec.md",
+        "line": 208,
+        "file_sha256": "a81cdf4c4d48ef11757b9eeb0993ecd24366d13a76ff52d388b120411e94a5a6",
+        "requirement_sha256": "b979159b07946b842f7f20fae5cf5c29febd8c30bcf4330604fc5b48fce5ae53"
+      },
+      "text_exact": true,
+      "disposition": "全文相同",
+      "scenarios": [
+        {
+          "name": "Segments下降但contours不變",
+          "source_text": "#### Scenario: Segments下降但contours不變\n- **WHEN** computation segments減少44%左右但tracks、bodies與contours維持相同\n- **THEN** SHALL如實報告，MUST NOT推估總時間同比下降，SHALL用低干擾正常wall-time驗證淨收益",
+          "main_text": "#### Scenario: Segments下降但contours不變\n- **WHEN** computation segments減少44%左右但tracks、bodies與contours維持相同\n- **THEN** SHALL如實報告，MUST NOT推估總時間同比下降，SHALL用低干擾正常wall-time驗證淨收益",
+          "source_sha256": "159202c1a5ddeaf7308154d14f08e6a32c551782af088655165e52e3581c073e",
+          "main_sha256": "159202c1a5ddeaf7308154d14f08e6a32c551782af088655165e52e3581c073e",
+          "text_exact": true
+        },
+        {
+          "name": "語意或authority gate未通過",
+          "source_text": "#### Scenario: 語意或authority gate未通過\n- **WHEN** 任一correctness、scope、人工mapping或診斷expected仍Blocking\n- **THEN** SHALL停止實作／效能成功宣告並回review，不以速度換取誤配或刪除原evidence",
+          "main_text": "#### Scenario: 語意或authority gate未通過\n- **WHEN** 任一correctness、scope、人工mapping或診斷expected仍Blocking\n- **THEN** SHALL停止實作／效能成功宣告並回review，不以速度換取誤配或刪除原evidence",
+          "source_sha256": "dc7ed5948aba0ef5b56790354150d71da50485246d293048258b2b47a2598cea",
+          "main_sha256": "dc7ed5948aba0ef5b56790354150d71da50485246d293048258b2b47a2598cea",
+          "text_exact": true
+        }
+      ],
+      "approved_added_scenarios": []
+    }
+  ],
+  "requirement_count": 9,
+  "original_scenarios": 44,
+  "missing_original_scenarios": 0,
+  "text_exact_requirements": 7,
+  "approved_refined_requirements": 2,
+  "approved_added_scenarios": 9,
+  "parent_delta_sync_performed": false
+}

@@ -2164,6 +2164,62 @@ class CornerBraceRepairWorkflowTests(unittest.TestCase):
         self.assertEqual(workflow.revision, baseline.revision)
         self.assertIsNot(workflow.world_result, before_connection_change.world_result)
 
+    def _assert_stale_commit_without_mutation(self, workflow, plan):
+        baseline = workflow.snapshot
+        before_store = workflow.candidate_point_store
+        before_elevations = workflow.member_elevations.to_data()
+        with self.assertRaisesRegex(Exception, "已變更|已過期|符合資格"):
+            workflow.commit_corner_brace_repair(plan, plan.candidates[0].id)
+        self.assertIs(workflow.world_result, baseline.world_result)
+        self.assertIs(workflow.result, baseline.result)
+        self.assertEqual(workflow.review_items, baseline.review_items)
+        self.assertEqual(workflow.review_confirmations, baseline.review_confirmations)
+        self.assertIs(workflow.candidate_point_store, before_store)
+        self.assertEqual(workflow.member_elevations.to_data(), before_elevations)
+        self.assertEqual(workflow.revision, baseline.revision)
+
+    def test_elevation_change_after_plan_makes_commit_stale(self):
+        workflow, target = self._workflow()
+        plan = workflow.plan_corner_brace_repair(target)
+        self.assertTrue(workflow.set_elevation_groups({"primary_support": "-3.5"}).changed)
+        self._assert_stale_commit_without_mutation(workflow, plan)
+
+    def test_target_source_body_one_ulp_change_after_plan_makes_commit_stale(self):
+        import math
+        workflow, target = self._workflow()
+        plan = workflow.plan_corner_brace_repair(target)
+        assert workflow.world_result is not None
+        workflow.world_result = replace(workflow.world_result, source_geometry=tuple(
+            replace(value, points=((math.nextafter(value.points[0][0], math.inf), value.points[0][1]),
+                                   *value.points[1:]))
+            if value.source_handle == "T1" else value
+            for value in workflow.world_result.source_geometry))
+        self._assert_stale_commit_without_mutation(workflow, plan)
+
+    def test_host_change_after_plan_adopts_only_current_truth(self):
+        """Commit re-plans from the current World; the adopted repair and its
+        connections must equal planning and committing on the changed hosts."""
+        def moved(world):
+            strut, waler = world.struts[0], world.walers[0]
+            return replace(world,
+                struts=(replace(strut, start=(strut.start[0], strut.start[1] + 50.0),
+                                end=(strut.end[0], strut.end[1] + 50.0)), *world.struts[1:]),
+                walers=(replace(waler, start=(waler.start[0] + 50.0, waler.start[1]),
+                                end=(waler.end[0] + 50.0, waler.end[1])), *world.walers[1:]))
+
+        late, target = self._workflow()
+        plan = late.plan_corner_brace_repair(target)
+        late.world_result = moved(late.world_result)
+        late.commit_corner_brace_repair(plan, plan.candidates[0].id)
+
+        early, target = self._workflow()
+        early.world_result = moved(early.world_result)
+        early_plan = early.plan_corner_brace_repair(target)
+        early.commit_corner_brace_repair(early_plan, early_plan.candidates[0].id)
+
+        for name in ("corner_braces", "corner_brace_connections", "struts", "walers"):
+            self.assertEqual(getattr(early.world_result, name), getattr(late.world_result, name), name)
+
 
 class CornerBraceRepairPersistenceTests(unittest.TestCase):
     def test_multi_repair_deferred_replay_preserves_complete_truth_projection(self):
@@ -2858,7 +2914,9 @@ class CornerBraceRepairPersistenceTests(unittest.TestCase):
         self.assertEqual(untouched.start, other.start)
         self.assertTrue(any(value.endswith("CornerBrace repair") for value in report.preserved))
 
-    def test_unresolved_replay_reports_preferred_id_conflict_without_creating_member(self):
+    def test_unresolved_replay_commits_under_free_id_when_preferred_id_is_taken(self):
+        """Spec (2026-12-13): a taken preferred ID is never taken over; the
+        repair commits under a free ID and stays pending as needs_review."""
         result, _ = _result(target_kind="unresolved")
         unresolved_message = ValidationMessage(
             "warning",
@@ -2905,7 +2963,78 @@ class CornerBraceRepairPersistenceTests(unittest.TestCase):
         self.assertIsNone(
             next(value for value in replayed.corner_braces if value.id == "CB11").repair_provenance
         )
-        self.assertTrue(any(value.endswith("CornerBrace repair") for value in report.needs_review))
+        repaired_members = [
+            value for value in replayed.corner_braces if value.repair_provenance is not None
+        ]
+        self.assertEqual(len(repaired_members), 1)
+        self.assertNotEqual(repaired_members[0].id, "CB11")
+        # The committed member names its actual ID; the saved input keeps the
+        # original preferred ID while it is pending review.
+        self.assertEqual(
+            repaired_members[0].repair_provenance.preferred_display_id,
+            repaired_members[0].id,
+        )
+        self.assertEqual(overrides[0].corner_brace_repair.preferred_display_id, "CB11")
+        self.assertEqual(report.preserved, ())
+        self.assertEqual(report.disabled, ())
+        # The pending label names the saved input.
+        self.assertEqual(report.needs_review, ("CB11 CornerBrace repair",))
+
+    def test_unresolved_repair_replays_when_source_is_now_auto_recognized(self):
+        """Spec (2026-12-13): the unresolved-form stable subject proves the
+        same source after the core recognizes it; the manual input wins."""
+        result, _ = _result(target_kind="unresolved")
+        unresolved_message = ValidationMessage(
+            "warning",
+            "CORNER_BRACE_UNRESOLVED",
+            "CornerBrace source requires review.",
+            role="corner_brace",
+            source_handles=("T1",),
+        )
+        unresolved_result = replace(result, messages=(unresolved_message,))
+        target = next(
+            item
+            for item in build_review_items(
+                unresolved_result, build_problem_records(unresolved_result)
+            )
+            if item.status == "unresolved" and item.source_handles == ("T1",)
+        )
+        plan = plan_corner_brace_repair(
+            unresolved_result,
+            target,
+            base_revision=0,
+            review_items=_items(unresolved_result, target),
+        )
+        repaired, created_id = apply_corner_brace_repair(
+            unresolved_result,
+            target,
+            plan,
+            plan.candidates[0].id,
+            explicit_adoption=True,
+        )
+        adopted = next(value for value in repaired.corner_braces if value.id == created_id)
+        overrides = capture_manual_overrides(repaired)
+        self.assertEqual(
+            overrides[0].corner_brace_repair.subject_key.target_kind, "unresolved"
+        )
+
+        # The source is now recognized automatically, at a different line.
+        auto = _corner(created_id, (500.0, 3500.0), (1500.0, 2500.0), "T1")
+        replay_base = replace(result, corner_braces=(*result.corner_braces, auto))
+        connections, messages = build_corner_brace_connections(replay_base)
+        replay_base = replace(
+            replay_base, corner_brace_connections=connections, messages=messages
+        )
+        replayed, report = replay_manual_overrides(replay_base, overrides)
+        members = [value for value in replayed.corner_braces if value.source_handles == ("T1",)]
+        self.assertEqual(len(members), 1)
+        self.assertEqual(members[0].id, created_id)
+        self.assertIsNotNone(members[0].repair_provenance)
+        self.assertEqual(
+            (members[0].start, members[0].end), (adopted.start, adopted.end)
+        )
+        self.assertEqual(report.disabled, ())
+        self.assertEqual(report.preserved, (f"{created_id} CornerBrace repair",))
 
     def test_changed_content_recovery_never_geometry_rebinds_repair(self):
         result, target = _result()

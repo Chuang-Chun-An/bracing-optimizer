@@ -1,0 +1,227 @@
+{
+  "added": [
+    "dxf_import/corner_brace_body_disposition.py",
+    "dxf_import/corner_brace_body_ranking.py",
+    "dxf_import/corner_brace_body_selection.py",
+    "tests/corner_brace_body_selection_expected.py",
+    "tests/test_corner_brace_active_body_view.py",
+    "tests/test_corner_brace_body_disposition.py",
+    "tests/test_corner_brace_body_group_selection.py",
+    "tests/test_corner_brace_body_ranking.py",
+    "tests/test_corner_brace_body_selection_activation.py",
+    "tests/test_corner_brace_source_audit.py"
+  ],
+  "after_file_count": 1840,
+  "changed": [
+    "docs/ARCHITECTURE.md",
+    "docs/DOMAIN.md",
+    "docs/WORKFLOW.md",
+    "dxf_import/corner_brace_activation.py",
+    "dxf_import/corner_brace_recognition.py",
+    "dxf_import/importer.py",
+    "dxf_import/models.py",
+    "dxf_import/recognition.py",
+    "dxf_import/review_workflow.py",
+    "dxf_import/validation.py",
+    "tests/test_corner_brace_canonical_diagnostics.py",
+    "tests/test_corner_brace_replay_trace.py"
+  ],
+  "fixed_before_file_count": 1830,
+  "immutable_changes": [],
+  "immutable_file_count": 1301,
+  "missing": [],
+  "passed": true,
+  "source_hashes": {
+    "docs/ARCHITECTURE.md": {
+      "after": {
+        "bytes": 63427,
+        "sha256": "30696a55af80645d501d83004026c49f02f53276fa103923cc997d84c3eaa853"
+      },
+      "before": {
+        "bytes": 61592,
+        "sha256": "78cf4155947bf78326d13f29061b1ea43045ec639c25778444b4abd7433450ca"
+      }
+    },
+    "docs/DOMAIN.md": {
+      "after": {
+        "bytes": 59429,
+        "sha256": "d146d0018b4f7e6679e6d20b733c1c04116330687d3c220adb432b86a10d8c19"
+      },
+      "before": {
+        "bytes": 58379,
+        "sha256": "48f899bf9d39935999790d6ab60c0c1dafe20a176c9b018111265dbf7ae53ea7"
+      }
+    },
+    "docs/WORKFLOW.md": {
+      "after": {
+        "bytes": 164356,
+        "sha256": "7aefca41f35dc28d9a1623d335d0146b11bbd35e13f5e74fa28c1bf77c08473c"
+      },
+      "before": {
+        "bytes": 162929,
+        "sha256": "f994553e9a38f0fb09d65c763cff323f82472fccde04919925de4286856cb593"
+      }
+    },
+    "dxf_import/corner_brace_activation.py": {
+      "after": {
+        "bytes": 49144,
+        "sha256": "3a651f6d349dab5dfa4b006af7fe6e25d341238e19244aa30acd361a6cd04c73"
+      },
+      "before": {
+        "bytes": 36821,
+        "sha256": "4a3934c27880ada2ab4ed344505701af9208461bf9db1dd91722c166570a8fa8"
+      }
+    },
+    "dxf_import/corner_brace_body_disposition.py": {
+      "after": {
+        "bytes": 8106,
+        "sha256": "d87a38858a830502f13d735b113e4bc9e9555b25060a6342ce3234b21103f456"
+      },
+      "before": null
+    },
+    "dxf_import/corner_brace_body_ranking.py": {
+      "after": {
+        "bytes": 11471,
+        "sha256": "2959fc9c15bba01ce841c438e730430e09fd4e0c0f1f84d26ccce46a4788d451"
+      },
+      "before": null
+    },
+    "dxf_import/corner_brace_body_selection.py": {
+      "after": {
+        "bytes": 16537,
+        "sha256": "73ea9465d810c1fe502b4502b67e77e7be85d3b2a790cd1cc53031a29ed3a376"
+      },
+      "before": null
+    },
+    "dxf_import/corner_brace_recognition.py": {
+      "after": {
+        "bytes": 65006,
+        "sha256": "efe23dcb49d58b7e5d332174a34565b655010c052b8cb2951a54077ad7405767"
+      },
+      "before": {
+        "bytes": 64167,
+        "sha256": "5c55fd72536467a5afa7dfc297d094dc16fad6f430521d262a4ad2a406378595"
+      }
+    },
+    "dxf_import/importer.py": {
+      "after": {
+        "bytes": 124616,
+        "sha256": "5a44633f21417752a9df662975bd05a0bda8c1b27460da0095f944c3fcd845b6"
+      },
+      "before": {
+        "bytes": 123648,
+        "sha256": "2e2208d1e07500da22f9c70290d239e892b4915c46a5a0d4b19ab8fedee569fe"
+      }
+    },
+    "dxf_import/models.py": {
+      "after": {
+        "bytes": 79034,
+        "sha256": "f2eec4ae665380e259c1966584d66334b61a7416bfde7890cd09d9e6557ca5dd"
+      },
+      "before": {
+        "bytes": 78765,
+        "sha256": "6e843313c76cb779fff9dd277252b9d01de1752a4910355aec018332646f9de6"
+      }
+    },
+    "dxf_import/recognition.py": {
+      "after": {
+        "bytes": 155003,
+        "sha256": "cfb37fefaababa422a13c4c9443f1c6628ef3365cc94b60d9f41a1578d7e8c19"
+      },
+      "before": {
+        "bytes": 154762,
+        "sha256": "ccdc86118157336922a3f57adb2d6e76dcd8ee7a794f9cf9315c26846f8aa01d"
+      }
+    },
+    "dxf_import/review_workflow.py": {
+      "after": {
+        "bytes": 187483,
+        "sha256": "b1787e3d8a06e6099c4a890a85a6e0c04840e2cfdf39a5a85412fef52a225852"
+      },
+      "before": {
+        "bytes": 187416,
+        "sha256": "a5159a598a54ed6cec2b34600feb5a6850b8f2e3289c3b4464c2f4a0ebb278bd"
+      }
+    },
+    "dxf_import/validation.py": {
+      "after": {
+        "bytes": 70121,
+        "sha256": "023d44f5ecb548b548662e6c975a40fbf23e8ea6a0a8e58663916d2f212c535f"
+      },
+      "before": {
+        "bytes": 69915,
+        "sha256": "895c464f01e502b636e811f810b6efd24711c35ecc1bc8aa774b96a0ba14f347"
+      }
+    },
+    "tests/corner_brace_body_selection_expected.py": {
+      "after": {
+        "bytes": 115775,
+        "sha256": "4fb9a816748ae59e4b38886ed13adf0eca8bfc888a675c74c6d99df862c02669"
+      },
+      "before": null
+    },
+    "tests/test_corner_brace_active_body_view.py": {
+      "after": {
+        "bytes": 13378,
+        "sha256": "d75a287772d073f0621f5b6ab8168492be041976bc184ba2fd59996fb4bf3074"
+      },
+      "before": null
+    },
+    "tests/test_corner_brace_body_disposition.py": {
+      "after": {
+        "bytes": 9656,
+        "sha256": "2b9ad9ea7dcad4eb651ebc376110cacfbe648d853fd8bb5b21029211456afb15"
+      },
+      "before": null
+    },
+    "tests/test_corner_brace_body_group_selection.py": {
+      "after": {
+        "bytes": 18457,
+        "sha256": "df683a6997a08a6156a38e1b69b4819cacfc849f54939f89611351588e643d69"
+      },
+      "before": null
+    },
+    "tests/test_corner_brace_body_ranking.py": {
+      "after": {
+        "bytes": 18571,
+        "sha256": "bd586727284ea41e071d552dcac68d28f4e97dde42413f8e595e7721e7abef27"
+      },
+      "before": null
+    },
+    "tests/test_corner_brace_body_selection_activation.py": {
+      "after": {
+        "bytes": 25985,
+        "sha256": "566eeccfed4f39efb13d7bcc423d08e92deab4a1c4914df4174a3b01f40a4cf7"
+      },
+      "before": null
+    },
+    "tests/test_corner_brace_canonical_diagnostics.py": {
+      "after": {
+        "bytes": 26687,
+        "sha256": "ee21b685211ec19abd3d79c465b0ec72e6894833c12d239e80e53a03c3b417c7"
+      },
+      "before": {
+        "bytes": 19724,
+        "sha256": "115687e52e1c44533ec93aace2111f3162fded2c5854c3766760b2836a967a60"
+      }
+    },
+    "tests/test_corner_brace_replay_trace.py": {
+      "after": {
+        "bytes": 55250,
+        "sha256": "268bf25eb92d6e36922cb059ebb4b79d9f09ca84a58ed27e692bed34e978a266"
+      },
+      "before": {
+        "bytes": 53176,
+        "sha256": "b3c2df2409c06f3217ee81ac9b5feaf4310a3f0c5640bef6b33c8ea6264381e6"
+      }
+    },
+    "tests/test_corner_brace_source_audit.py": {
+      "after": {
+        "bytes": 12871,
+        "sha256": "9fc166211941eb178bea0fddca2ea2a434d12d6db72006b8c393a3339002cb5e"
+      },
+      "before": null
+    }
+  },
+  "unexpected_changes": []
+}

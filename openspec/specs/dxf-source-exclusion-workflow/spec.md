@@ -233,6 +233,8 @@ DXF Review SHALL 維持每次只由使用者明確選取一個目前 ReviewItem�
 
 開發者debug內容在未顯示時 SHALL可延後建立，且不得成為pending標記或整組commit完成的前置條件。使用者實際開啟或刷新debug內容時，系統 MUST依目前committed revision產生正式資料；未提交pending可另行標示，但 MUST NOT混入或冒充committed recognition payload。
 
+成功提交整組來源排除或還原後，正式結果 SHALL 與以同樣的排除來源、人工修改、高程及設計設定重新辨識所得的結果相同，包括構件材料來源標記、問題清單內容與排列順序。系統 MUST NOT 因直接採用暫存檢核結果而略過重新辨識後會執行的整理步驟。
+
 此Requirement是Presentation一致性與互動行為，不新增Engineering Hard Constraint、Solver Preference或Temporary Solver Heuristic。
 
 #### Scenario: Pending樣式不改工程truth
@@ -271,6 +273,17 @@ DXF Review SHALL 維持每次只由使用者明確選取一個目前 ReviewItem�
 - **WHEN** developer debug目前未顯示且使用者mark／unmark pending或提交整組來源排除
 - **THEN** 系統 SHALL完成pending投影或正式Review commit，而不要求先建立完整debug payload
 - **AND** hidden debug state MUST NOT改變pending、staging或commit outcome
+
+#### Scenario: 排除後結果等於重新辨識
+
+- **WHEN** 設計模式下整組來源排除提交成功，接著以相同存檔內容重新辨識
+- **THEN** 兩者的構件材料來源標記、問題清單內容與順序、訊息與確認狀態 SHALL 相同
+- **AND** 提交後 MUST NOT 出現材料來源標記變空、重開後才恢復的情形
+
+#### Scenario: 還原來源後結果等於重新辨識
+
+- **WHEN** 使用者還原先前排除的來源並提交成功
+- **THEN** 正式結果 SHALL 與以還原後的排除清單重新辨識所得的結果相同
 
 ### Requirement: 待排除草稿必須與正式 Review truth 分離
 

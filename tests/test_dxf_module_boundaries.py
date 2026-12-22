@@ -1,5 +1,10 @@
 import ast
 import importlib
+import json
+import os
+import stat
+import subprocess
+import sys
 from pathlib import Path
 import unittest
 
@@ -31,6 +36,101 @@ WORKFLOW_OWNED_DIALOG_FIELDS = {
     "import_mode",
     "last_manual_replay_report",
 }
+
+# Repository-root artifact roles, not path-component names inside source.
+# tmp holds investigation reports, frozen baselines and test output (including
+# Git-tracked historical copies); it is not a Python source/fixture producer.
+# See README packaging, .gitignore and the boundary contract evidence. All other
+# Python source remains covered, including new/untracked packages and tools.
+_NON_SOURCE_ROOT_DIRECTORIES = frozenset({
+    ".git", ".venv", ".pytest_cache", "__pycache__", "build", "dist", "tmp",
+})
+
+
+def repository_python_sources(root: Path) -> tuple[Path, ...]:
+    """Scan source entry paths; a managed alias cannot inherit tmp exclusion.
+
+    Follow directory symlinks/junctions, pruning only ancestor cycles. Never
+    globally deduplicate resolved targets: the same target can also be reached
+    through a managed entry path. Filesystem errors in source fail the gate.
+    """
+    root = Path(os.path.abspath(root))
+
+    def visit(directory: Path, ancestors: frozenset[Path]):
+        resolved = directory.resolve(strict=True)
+        if resolved in ancestors:
+            return
+        ancestors = ancestors | {resolved}
+        for path in sorted(directory.iterdir()):
+            if directory == root and os.path.normcase(path.name) in _NON_SOURCE_ROOT_DIRECTORIES:
+                continue
+            mode = path.stat().st_mode  # Follow links; unreadable/dangling source fails closed.
+            if stat.S_ISDIR(mode):
+                yield from visit(path, ancestors)
+            elif path.suffix.casefold() == ".py" and stat.S_ISREG(mode):
+                yield path
+
+    return tuple(visit(root, frozenset()))
+
+
+# __all__ order before lazy loading (the original facade listed it alphabetically).
+ORIGINAL_PUBLIC_ORDER = [
+    "CoordinateSystem",
+    "DXFImportDialog",
+    "DXFImportDialogOutcome",
+    "DXFImportError",
+    "DXFImportResult",
+    "GeometryTolerances",
+    "import_dxf",
+    "read_dxf_layers",
+    "review_state_matches_source",
+    "source_file_fingerprint",
+]
+
+# Imports that must not pull in the DXF Dialog/Tkinter through the package root.
+# The last group is what project persistence imports while checking dxf_import_state.
+NON_PRESENTATION_IMPORTS = (
+    ("dxf_import.models",),
+    ("dxf_import.review_workflow",),
+    (
+        "dxf_import.design_zones",
+        "dxf_import.double_waler_persistence",
+        "dxf_import.member_design_projection",
+        "dxf_import.member_elevations",
+        "dxf_import.waler_split_persistence",
+    ),
+)
+
+
+def _modules_loaded_after_importing(modules) -> set[str]:
+    # A fresh interpreter: the test process may already have Tkinter loaded.
+    code = (
+        "import importlib, sys\n"
+        f"for name in {list(modules)!r}:\n"
+        "    importlib.import_module(name)\n"
+        "print('\\n'.join(sys.modules))\n"
+    )
+    completed = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return set(completed.stdout.split())
+
+
+def package_root_import_offenders(root: Path) -> list[str]:
+    root = Path(os.path.abspath(root))
+    offenders = []
+    for path in repository_python_sources(root):
+        if path == root / "dxf_import" / "__init__.py":
+            continue
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module == "dxf_import":
+                offenders.append(str(path.relative_to(root)))
+    return offenders
 
 
 def imported_roots(path: Path) -> set[str]:
@@ -94,12 +194,13 @@ def assigned_self_attributes(path: Path) -> set[str]:
 class DXFModuleBoundaryTests(unittest.TestCase):
     def test_package_init_is_an_import_only_public_api(self):
         tree = ast.parse((DXF_PACKAGE / "__init__.py").read_text(encoding="utf-8"))
-        definitions = [
-            node
-            for node in tree.body
-            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+        # PEP 562 lazy loading needs exactly one __getattr__ and one __dir__.
+        classes = [
+            node.name for node in tree.body if isinstance(node, (ast.ClassDef, ast.AsyncFunctionDef))
         ]
-        self.assertEqual([], definitions)
+        functions = sorted(node.name for node in tree.body if isinstance(node, ast.FunctionDef))
+        self.assertEqual([], classes)
+        self.assertEqual(["__dir__", "__getattr__"], functions)
 
     def test_package_root_exports_only_the_stable_public_api(self):
         public_api = importlib.import_module("dxf_import")
@@ -125,17 +226,40 @@ class DXFModuleBoundaryTests(unittest.TestCase):
                 self.assertFalse(hasattr(public_api, name))
 
     def test_repository_uses_owner_modules_instead_of_package_root(self):
-        offenders = []
-        for path in PROJECT_ROOT.rglob("*.py"):
-            if any(part in {".venv", "build", "dist"} for part in path.parts):
-                continue
-            if path == DXF_PACKAGE / "__init__.py":
-                continue
-            tree = ast.parse(path.read_text(encoding="utf-8"))
-            for node in ast.walk(tree):
-                if isinstance(node, ast.ImportFrom) and node.module == "dxf_import":
-                    offenders.append(str(path.relative_to(PROJECT_ROOT)))
+        offenders = package_root_import_offenders(PROJECT_ROOT)
         self.assertEqual([], offenders)
+
+    def test_fresh_from_import_loads_owner_and_keeps_public_api(self):
+        code = (
+            "import json, sys\n"
+            "from dxf_import import DXFImportDialog\n"
+            "import dxf_import\n"
+            "print(json.dumps({\n"
+            "    'same': DXFImportDialog is sys.modules['dxf_import.dialog'].DXFImportDialog,\n"
+            "    'all': dxf_import.__all__,\n"
+            "    'dir': [n for n in dir(dxf_import) if not n.startswith('_')\n"
+            "            and sys.modules.get('dxf_import.' + n) is not getattr(dxf_import, n)],\n"
+            "}))\n"
+        )
+        completed = subprocess.run(
+            [sys.executable, "-c", code], cwd=PROJECT_ROOT, capture_output=True, text=True, check=True
+        )
+        result = json.loads(completed.stdout.strip().splitlines()[-1])
+        self.assertTrue(result["same"])
+        self.assertEqual(ORIGINAL_PUBLIC_ORDER, result["all"])
+        # Apart from loaded dxf_import submodules, dir() shows exactly the public names
+        # (no helpers such as importlib).
+        self.assertEqual(sorted(PUBLIC_API), sorted(result["dir"]))
+
+    def test_package_root_defers_loading_owner_modules(self):
+        loaded = _modules_loaded_after_importing(["dxf_import"])
+        self.assertEqual(set(), set(PUBLIC_API.values()) & loaded)
+
+    def test_non_presentation_modules_do_not_load_dialog_or_tkinter(self):
+        for modules in NON_PRESENTATION_IMPORTS:
+            with self.subTest(modules=modules):
+                loaded = _modules_loaded_after_importing(modules)
+                self.assertEqual(set(), {"tkinter", "dxf_import.dialog"} & loaded)
 
     def test_tkinter_is_confined_to_dialog_module(self):
         for path in DXF_PACKAGE.glob("*.py"):

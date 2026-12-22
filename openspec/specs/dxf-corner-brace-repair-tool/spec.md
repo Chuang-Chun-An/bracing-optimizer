@@ -8,6 +8,7 @@
 - **必讀**：本規格的「修補必須先預覽再明確採用」、「修補決策必須可追溯且安全重播」與「角撐修補介面須使用繁體中文」；先確認顯示 ID 不決定 reference 或 confirmation 是否仍有效。
 - **條件式閱讀**：變更候選幾何、reference selection 或 replay safety 時，閱讀目標來源證據、參考角撐分級、局部模板，以及 stable reference 零筆／多筆 match 與工程輸入改變情境。
 - **條件式閱讀**：涉及 Pause／Resume 或 Relink 時，再讀 `paused-dxf-review-source-relink` 的「角撐修補決策不得跨內容靜默轉移」；stable matching 不得成為 changed-content recovery 套用舊 repair 的理由。
+- **條件式閱讀**：處理自動辨識前段停止時，閱讀「前段准入停止必須保留可修補證據」，確認多關係與可見長度不足不會自動建立 Apply 候選。
 - **可先跳過**：未涉及暫停／續作時的 replay、未啟動修補時的自動辨識保護，以及既有 Solver、材料與 Project schema 邊界。
 
 ## Requirements
@@ -357,9 +358,9 @@ Stable subject evidence中的`base_geometry_key` MUST 保留既有語意：recog
 
 CornerBrace review confirmation 的 persisted key SHALL 以 role、normalized source handles 與既有可靠 body geometry／repair subject 區別同根來源的正式角撐；一般僅有根身分且恰一個構件時沿原 root 語意。確認仍逐構件，MUST NOT 以顯示 ID、列舉順序或任選 tie-break 區別，亦不得由一支確認擴散到 siblings。真正精確 subject 碰撞或 ReviewItem subject 與來源不一致時 MUST NOT 任選確認。舊 root 確認只有目前恰一個相符角撐且原簽章完全匹配時可安全續用；多個 siblings 需要分別確認。Review／Project 的確認 map 欄位格式與版本維持不變。其signature MUST保留使用者確認時的source、geometry、repair evidence、relationship與review problems，但 MUST NOT因同一工程subject的CornerBrace ID、nested repair reference member ID、preferred display ID或其他純display metadata重編而失效。此規則只適用CornerBrace confirmation；其他role的confirmation contract不因本change改變。
 
-保存的preferred repaired CornerBrace ID MUST繼續作replay結果與命名衝突的安全guard，而非source identity或reference fallback。該ID已由不同source subject占用，或staged replay無法產生相同preferred ID時，系統 MUST NOT commit部分replay、轉移repair或靜默接受新ID，並 SHALL依既有語意標示`needs_review`。
+保存的preferred repaired CornerBrace ID MUST繼續作命名衝突的安全guard，而非source identity或reference fallback。該ID已由不同source subject占用時，系統 MUST NOT改套或轉移占用該ID的構件。重新辨識使編號位移、致staged replay無法取得相同preferred ID時，若該repair其餘replay條件全部成立且adopted world line逐位元重現，系統 SHALL以不與任何現有構件衝突的新ID commit該repair，並 SHALL將原input維持pending、標示`needs_review`（`preferred_display_id_changed`）提示使用者；MUST NOT靜默接受新ID，亦不得因編號位移使人工正式構件消失。
 
-相同 DXF fingerprint 的 Pause／Resume 重新辨識 MUST 先確認 exact target subject、保存的 target Waler／Strut 與 adopted world line 仍可唯一核對。`body_relationship_selection` 只有在保存的 body signature、exact active target relationship identities 與 adopted world line 仍能唯一核對並通過該模式的現行檢核時才可重播，且不得為了完成 replay 改選 template 或新的 target relationship。任一模式無法滿足其 replay 條件時，系統 MUST 保留 candidate-based state 並要求重新修補。既有不含 template-transfer fields 的 version 2 repair payload MUST 保持可讀，並以其保存的 adopted world line、target identities 與 references 走既有安全 replay；不得因本 change 靜默套用新的 reference selection。
+相同 DXF fingerprint 的 Pause／Resume 重新辨識 MUST 先確認 exact target subject、保存的 target Waler／Strut 與 adopted world line 仍可唯一核對。保存的repair subject為`unresolved`、而統一CornerBrace核心現已將同一來源自動辨識為正式構件時，系統 SHALL以unresolved形式的stable subject（相同source fingerprint、normalized source handles與exact source geometry key）證明該來源恰對應一支recognized ReviewItem，並以保存的人工input在該構件上依其selection mode重播；人工採用的adopted world line優先於自動幾何。不得以sibling、其他source、幾何鄰近或顯示ID取代該證明；零筆或多筆時 MUST依既有語意安全拒絕。`body_relationship_selection` 只有在保存的 body signature、exact active target relationship identities 與 adopted world line 仍能唯一核對並通過該模式的現行檢核時才可重播，且不得為了完成 replay 改選 template 或新的 target relationship。任一模式無法滿足其 replay 條件時，系統 MUST 保留 candidate-based state 並要求重新修補。既有不含 template-transfer fields 的 version 2 repair payload MUST 保持可讀，並以其保存的 adopted world line、target identities 與 references 走既有安全 replay；不得因本 change 靜默套用新的 reference selection。
 
 候選 DXF fingerprint 不同時，stable reference identity match MUST NOT 授權 compatible recovery 套用舊修補效果或恢復舊 reference eligibility。系統 MUST 維持 `paused-dxf-review-source-relink` 對角撐修補 decision 的 `requires_review`／`disabled` 分類、candidate-based recovered state 與重新確認要求。
 
@@ -393,15 +394,26 @@ CornerBrace review confirmation 的 persisted key SHALL 以 role、normalized so
 - **AND** 系統 MUST依既有confirmation規則使該確認失效
 
 #### Scenario: Preferred repaired ID衝突
-- **WHEN** 保存的preferred repaired CornerBrace ID已由不同source subject占用，或staged replay產生的ID與preferred ID不同
-- **THEN** 系統 MUST NOT commit該staged repair、改套占用該ID的構件或靜默接受新ID
-- **AND** SHALL依既有語意將該repair標示為`needs_review`
+- **WHEN** 保存的preferred repaired CornerBrace ID已由不同source subject占用，或staged replay產生的ID與preferred ID不同，而該repair其餘replay條件均成立且adopted world line逐位元重現
+- **THEN** 系統 SHALL以不衝突的新ID commit該repair，MUST NOT改套或轉移占用該ID的構件
+- **AND** SHALL將原input維持pending並標示`needs_review`（`preferred_display_id_changed`），不得靜默接受新ID
+- **AND** 其餘replay條件任一不成立時，MUST NOT commit該repair，並依既有語意標示`needs_review`
+
+#### Scenario: 保存的unresolved修補來源已由統一核心自動辨識
+- **WHEN** 相同source fingerprint下，保存repair的subject為`unresolved`，而目前統一核心已將同一source（相同normalized handles與exact source geometry）辨識為恰一支正式CornerBrace
+- **THEN** 系統 SHALL以保存的人工input在該構件上重播，正式幾何 SHALL為保存的adopted world line（人工優先），repair provenance SHALL保留原保存input
+- **AND** 同一source無正式構件、多支正式構件或exact source geometry不同時，MUST NOT改套其他構件，並依既有語意安全拒絕
+
+#### Scenario: Y05人工修補在統一核心下保留
+- **WHEN** Y05 saved Review state含CB66～CB76共11筆`reference_template` repair，其中9個來源現由統一核心自動辨識，另2個的preferred ID因重新編號被其他來源占用，經Resume或排除S14重建
+- **THEN** 11筆repair SHALL全部以保存的adopted world line重播為正式CornerBrace，總數與保存時相同
+- **AND** 因顯示編號改變者 SHALL標示`needs_review`提示，MUST NOT遺失人工正式構件
 
 #### Scenario: S14 target實體與顯示編號基準
-- **WHEN** Y05 saved Review state排除Strut `S14`／`strut:D1A`並重播CB66～CB70
-- **THEN** target Waler SHALL維持CB66=`W5`／`waler:B29`、CB67=`W6`／`waler:B34`、CB68～CB70=`W13`／`waler:1647`
-- **AND** target Strut SHALL維持CB66=`S5`／`strut:B05`、CB67=`S5`／`strut:B05`，且CB68～CB70分別由`S21`→`S20`／`strut:D74`、`S20`→`S19`／`strut:D4B`、`S19`→`S18`／`strut:D34`
-- **AND** 系統 MUST NOT因CB68～CB70的Strut顯示編號位移拒絕repair或改接另一source identity
+- **WHEN** Y05 saved Review state排除Strut `S14`／`strut:D1A`並重播保存的CB66～CB70（修補來源 handle 依序 `11B4`、`11E9`、`113E`、`1125`、`10FB`；統一核心下顯示編號會重排，以來源 handle 為準）
+- **THEN** target Waler SHALL維持`11B4`=`W5`／`waler:B29`、`11E9`=`W6`／`waler:B34`、`113E`／`1125`／`10FB`=`waler:1647`（目前顯示`W11`；單一LINE來源`C72`／`CA2`為來源錯誤不再取得W編號，顯示編號只供呈現）
+- **AND** target Strut SHALL維持`11B4`／`11E9`=`S5`／`strut:B05`，且`113E`、`1125`、`10FB`分別由`S21`→`S20`／`strut:D74`、`S20`→`S19`／`strut:D4B`、`S19`→`S18`／`strut:D34`
+- **AND** 系統 MUST NOT因Strut或角撐顯示編號位移拒絕repair或改接另一source identity；template reference SHALL指向目前擁有同一reference來源的構件
 
 #### Scenario: Stable reference 無匹配
 - **WHEN** 一筆保存的 selected template 或 secondary reference 在目前 eligible references 中沒有 stable identity match
@@ -457,7 +469,6 @@ CornerBrace review confirmation 的 persisted key SHALL 以 role、normalized so
 - **WHEN** compatible recovery 的候選 DXF fingerprint 與保存值不同，即使舊修補使用的 reference 可由 stable subject identity 唯一對齊
 - **THEN** 系統 MUST NOT 因該 match 套用舊修補效果或恢復舊 reference eligibility
 - **AND** SHALL 維持 changed-content recovery 的 `requires_review`／`disabled` 與重新確認語意
-
 
 #### Scenario: 同一來源多個正式角撐各自確認
 - **GIVEN** 同一 DXF 根來源產生兩個可靠且不同的 body／repair subjects
@@ -599,3 +610,47 @@ Reference fixed length MUST 只用於 Preview 顯示、provenance 稽核與 diag
 - **WHEN** 選取項目不符合修補前提、沒有候選通過安全條件，或提交時偵測到 stale／invalid repair state
 - **THEN** 系統 SHALL 以繁體中文顯示具體原因
 - **AND** SHALL 維持既有拒絕、保留原狀或 rollback 語意，不得因翻譯而改用較寬鬆的 fallback
+
+### Requirement: 前段准入停止必須保留可修補證據
+
+CornerBrace provisional Body因零組finite relationship、多組finite relationships、slenderness、connection extension或visible-length admission失敗而在Terminal／Ownership前停止時，系統 SHALL保留可識別exact source subject及structured stop evidence，讓使用者可從既有CornerBrace修補、Waler工程線修補或source exclusion入口處理。Stop evidence MUST至少包含Body physical identity／selected supports、source handles、finite relationship identities與交點候選、`D`、左右visible union length、threshold、每端extension、verdict及reason；缺少某量測時 MUST明示不可取得，不得猜值。
+
+前段多關係subject MAY在Preview或問題說明列出competing Waler／Strut source identities，但automatic recognition與repair入口 MUST NOT預選winner。對採用本change新admission的subject，系統 MUST NOT只因多組cheap relationship probes建立新的`body_relationship_selection` Apply candidates；使用者須透過合法Waler／source repair改變active facts，或使用本來就獨立合格的`reference_template` route。任何修補、排除、還原或revision改變後 MUST從physical Body admission開始完整重算，舊probe、顯示順序及暫時選取不得重播。
+
+Visible-length不足本身 MUST NOT授權reference-template candidate。該route仍須獨立通過既有exact target direction、positional anchor、compatible automatic primary、finite target relationship及staged validation；若候選採用後重新辨識，current active facts仍 MUST通過新admission及其他正式hard gates。
+
+本change前已保存的`body_relationship_selection` payload MUST維持可讀。Same-fingerprint replay只有在exact target、body／physical supports、保存的target identities及adopted line仍唯一核對，而且current active facts已符合新唯一relationship與visible-length admission時才 SHALL成功；仍有零組／多組relationship、visible-length不足或其他gate失敗時 MUST保留candidate-based state並要求重新處理，不得用保存的manual winner繞過新admission。不得新增persistence schema或自動轉寫舊payload。
+
+#### Scenario: 多組Waler關係列出但不預選
+- **WHEN** provisional Body對兩個active Waler identities各有finite relationship
+- **THEN** Review SHALL可列出兩組Waler／Strut定位資訊
+- **AND** automatic與repair UI MUST不預選、不first-match、不自動Apply
+
+#### Scenario: 修補Waler後完整重算
+- **WHEN** 使用者修補或排除其中一個competing Waler，使active facts只剩一組relationship
+- **THEN** 系統 SHALL從Body admission重新計算`D`、extension、slenderness、visible lengths、Terminal、Ownership及formal relationship
+- **AND** MUST NOT沿用舊probe verdict或Preview candidate order
+
+#### Scenario: Visible-length不足顯示量測
+- **WHEN** Body有唯一finite relationship但左右visible union皆未嚴格通過threshold
+- **THEN** 修補入口 SHALL顯示`D`、threshold、左右visible length及「可見長度不足」
+- **AND** MUST NOT僅因存在此diagnostic建立可Apply候選
+
+#### Scenario: Reference-template仍須獨立合格
+- **WHEN** visible-length不足subject另有reference-template hypothesis
+- **THEN** 該hypothesis只有在既有target evidence、primary reference、finite endpoints及validation全部合格時才可進入Preview
+- **AND** stop evidence MUST NOT取代缺少的direction、anchor或relationship authority
+
+#### Scenario: 舊relationship-selection replay仍有多關係
+- **WHEN** same-fingerprint saved payload曾選定一組relationship，但current active facts仍有兩組finite relationships
+- **THEN** replay MUST安全拒絕並要求重新處理
+- **AND** MUST NOT以保存的winner繞過新唯一關係gate
+
+#### Scenario: 舊payload在current facts唯一時安全重播
+- **WHEN** saved exact subject、physical Body、target identities及adopted line仍唯一相符，current active facts只有保存的那一組relationship且通過新admission
+- **THEN** 系統 SHALL可依既有atomic replay contract重播
+- **AND** 不得修改payload schema或改選另一組relationship
+
+#### Scenario: 修補取消維持原狀
+- **WHEN** 使用者只查看stop evidence或取消修補
+- **THEN** formal members、unresolved subject、confirmation、revision及dirty state SHALL維持不變

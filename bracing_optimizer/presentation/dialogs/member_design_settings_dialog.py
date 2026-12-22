@@ -117,7 +117,7 @@ class MemberDesignSettingsDialog(SupportDesignSettingsDialog):
         lists.columnconfigure(0, weight=1, uniform='lists')
         lists.columnconfigure(2, weight=1, uniform='lists')
         lists.rowconfigure(1, weight=1)
-        ttk.Label(lists, text='未加入本區').grid(row=0, column=0, sticky='w')
+        ttk.Label(lists, text='未分區').grid(row=0, column=0, sticky='w')
         ttk.Label(lists, text='已加入本區').grid(row=0, column=2, sticky='w')
         self.left_list, self.right_list = self._member_list(lists, 0), self._member_list(lists, 2)
         for tree in (self.left_list, self.right_list):
@@ -321,7 +321,7 @@ class MemberDesignSettingsDialog(SupportDesignSettingsDialog):
                 zone = self.assignments.get(key)
                 name = self.zones.get(zone, {}).get('name', '')
                 inside = self.current_zone is not None and zone == self.current_zone
-                if tree is self.right_list and not inside or tree is self.left_list and (inside or not member.eligible):
+                if tree is self.right_list and not inside or tree is self.left_list and (zone is not None or not member.eligible):
                     continue
                 if self.search_var.get().casefold() not in f'{member.label} {key} {name} {member.shared_group}'.casefold():
                     continue
@@ -361,10 +361,18 @@ class MemberDesignSettingsDialog(SupportDesignSettingsDialog):
         self.beam_form_combo.current(self._beam_form_ids.index(selected) if selected in self._beam_form_ids else 0)
         if self.current_beam is not None:
             self.beam_list.selection_set(self.current_beam)
-        if self.context.beam_relations_preview is not None:
+        # The preview recomputes every connection in the drawing, so run it only
+        # while its text is on screen; selecting the page syncs and lands here.
+        if self.context.beam_relations_preview is not None and self.notebook.select() == str(self.beam_page):
             settings = settings_from_data(self._raw_settings())
             if settings != getattr(self, '_beam_preview_settings', None):
-                self._beam_preview_relations = self.context.beam_relations_preview(settings)
+                self.beam_relations.set('正在更新關聯…')
+                self.beam_page.update_idletasks()
+                try:
+                    self._beam_preview_relations = self.context.beam_relations_preview(settings)
+                except Exception:
+                    self.beam_relations.set('關聯無法更新，請查看錯誤訊息。')
+                    raise
                 self._beam_preview_settings = settings
             self.beam_relations.set('\n'.join(self._beam_preview_relations.get(self.current_beam, ())) or '目前沒有有效或可定位的關聯。')
 

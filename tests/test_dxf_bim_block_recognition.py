@@ -42,7 +42,7 @@ from dxf_import.recognition import (
     _build_waler_span_context,
     _deduplicate_candidates,
     _engineering_line_candidates,
-    _finalize_contextual_strut_waler_spans,
+    _apply_terminal_resolutions,
     _route_component_like_member_block,
     _route_component_like_strut_block,
 )
@@ -59,6 +59,7 @@ from dxf_import.source_exclusion import (
     replay_manual_overrides,
 )
 from dxf_import.validation import build_problem_records, build_review_items
+from dxf_import.waler_contact_face import MemberTerminalEvidence, WalerContactResolution
 from tests.sample_dxf_assets import Y05_DXF_PATH, Y1A_DXF_PATH, Y29_DXF_PATH
 from tests.dxf_waler_fixtures import add_waler_face
 
@@ -246,6 +247,7 @@ def _y05_brace_characterization():
         [],
     )
     result = importer.convert(layer_roles=Y05_LAYER_ROLES)
+    waler_handles = {waler.id: tuple(waler.source_handles) for waler in result.walers}
     records = []
     for group in groups:
         source = _recognition_source_from_group(group)
@@ -292,6 +294,11 @@ def _y05_brace_characterization():
                         member.from_waler,
                         member.to_waler,
                         member.recognition_method,
+                        # Physical Waler identity behind the display IDs.
+                        (
+                            waler_handles.get(member.from_waler, ()),
+                            waler_handles.get(member.to_waler, ()),
+                        ),
                     )
                     for member in members
                 ),
@@ -837,9 +844,12 @@ class Y05BraceSourceCharacterizationTests(unittest.TestCase):
             self.assertEqual(de9["formal"][0][2:4], ("", ""))
             self.assertEqual(de9["formal"][0][:2], de9["pure"][1])
         else:
-            # The reuploaded Y05 source includes the W13/W14 context needed
-            # to finalize this already-recognized Brace axis.
-            self.assertEqual(de9["formal"][0][2:4], ("W14", "W13"))
+            # The reuploaded Y05 source includes the Waler context needed to
+            # finalize this already-recognized Brace axis.  Display IDs moved
+            # from W14/W13 to W12/W11 when single-LINE sources C72/CA2 stopped
+            # forming Walers (25cfa7cd); the physical Walers are unchanged.
+            self.assertEqual(de9["formal"][0][2:4], ("W12", "W11"))
+            self.assertEqual(de9["formal"][0][5], (("163D",), ("E65",)))
 
         b9c = self._known_fixture(records, "B9C", "1CE7")
         self.assertEqual(b9c["pure"][0], "recognized")
@@ -970,7 +980,9 @@ class Y05BraceCenterAuthorityRegressionTests(unittest.TestCase):
         self.assertEqual(len(record["formal"]), 1)
         member = record["formal"][0]
         self.assertEqual(member[4], "bim_block_whole_axis")
-        self.assertEqual(member[2:4], ("W14", "W13"))
+        # Display IDs follow the current Waler set (see DE9 above).
+        self.assertEqual(member[2:4], ("W12", "W11"))
+        self.assertEqual(member[5], (("163D",), ("E65",)))
         self.assertAlmostEqual(member[0][0], -37000.0, places=3)
         self.assertAlmostEqual(member[0][1], -18368.859, places=3)
         self.assertAlmostEqual(member[1][0], -32168.859, places=3)
@@ -3759,7 +3771,6 @@ class BraceClosedOutlineWidthTests(_BraceRecognitionTestCase):
         self.assertEqual(compatibility[:2], measurement.axis)
         self.assertAlmostEqual(compatibility[2], measurement.representative_width)
 
-    @unittest.skipUnless(Y29_DXF_PATH.is_file(), "Y29 DXF fixture unavailable")
     def test_y29_71a_measurement_records_actual_skew_cut_geometry(self):
         entity = ezdxf.readfile(Y29_DXF_PATH).entitydb.get("71A")
         points = tuple(
@@ -4471,7 +4482,6 @@ class OrdinaryBraceAssetRegressionTests(unittest.TestCase):
             )
         )
 
-    @unittest.skipUnless(Y29_DXF_PATH.is_file(), "Y29 DXF fixture unavailable")
     def test_y29_closed_outline_braces_keep_general_recognition_path(self):
         importer = DXFImporter(Y29_DXF_PATH).read()
 
@@ -5438,6 +5448,17 @@ class WalerConstrainedStrutRecognitionTests(unittest.TestCase):
             ).handled
         )
 
+    @staticmethod
+    def span_evidence(terminal_name, waler, point):
+        return MemberTerminalEvidence(
+            "strut", ("ROOT",), terminal_name, (waler,), point, (6000.0, 0.0), "direct"
+        )
+
+    @staticmethod
+    def span_resolution(waler, x):
+        face = ((x, -1000.0), (x, 1000.0))
+        return WalerContactResolution((waler,), face, face, 1)
+
     def test_context_builder_and_finalizer_preserve_waler_identity(self):
         left = _Candidate(
             (0.0, -1000.0),
@@ -5483,8 +5504,13 @@ class WalerConstrainedStrutRecognitionTests(unittest.TestCase):
         )
         candidates = {"waler": [left, right], "strut": [strut]}
 
-        messages = _finalize_contextual_strut_waler_spans(
+        messages = _apply_terminal_resolutions(
             candidates,
+            (self.span_resolution("LEFT", 0.0), self.span_resolution("RIGHT", 12000.0)),
+            (
+                self.span_evidence("start", "LEFT", (0.0, 0.0)),
+                self.span_evidence("end", "RIGHT", (12000.0, 0.0)),
+            ),
             self.tolerances,
         )
 
@@ -5529,16 +5555,22 @@ class WalerConstrainedStrutRecognitionTests(unittest.TestCase):
         )
         candidates = {"waler": [waler], "strut": [strut]}
 
-        messages = _finalize_contextual_strut_waler_spans(
+        messages = _apply_terminal_resolutions(
             candidates,
+            (self.span_resolution("LEFT", 0.0),),
+            (
+                self.span_evidence("start", "LEFT", (0.0, 0.0)),
+                self.span_evidence("end", "MISSING", (12000.0, 0.0)),
+            ),
             self.tolerances,
         )
 
-        self.assertEqual(candidates["strut"], [])
+        self.assertTrue(strut.waler_terminal_blocked)
+        self.assertEqual((strut.start, strut.end), ((0.0, 0.0), (12000.0, 0.0)))
+        self.assertEqual(strut.selected_waler_source_handles, (("LEFT",), ("MISSING",)))
         self.assertEqual(len(messages), 1)
         self.assertEqual(messages[0].code, "BIM_BLOCK_WALER_FINALIZE_FAILED")
         self.assertEqual(messages[0].source_handles, ("ROOT",))
-        self.assertIn("MISSING", messages[0].message)
 
     def test_incomplete_span_stays_one_unresolved_root_review_item(self):
         document = _new_document()
@@ -5807,7 +5839,14 @@ class Y05S19WalerConstrainedRegressionTests(unittest.TestCase):
         self.assertAlmostEqual(member.start[0], 29501.5, places=6)
         self.assertAlmostEqual(member.end[0], 29501.5, places=6)
         self.assertAlmostEqual(member.source_width, 350.0, places=6)
-        self.assertEqual({member.from_waler, member.to_waler}, {"W7", "W15"})
+        # Display IDs follow the current Waler set; C86 / 1647 are the
+        # physical Walers this Strut has always connected.
+        self.assertEqual({member.from_waler, member.to_waler}, {"W7", "W13"})
+        waler_handles = {waler.id: tuple(waler.source_handles) for waler in result.walers}
+        self.assertEqual(
+            {waler_handles[member.from_waler], waler_handles[member.to_waler]},
+            {("C86",), ("1647",)},
+        )
         self.assertNotAlmostEqual(member.start[0], 29411.0, places=3)
 
 

@@ -1,0 +1,43 @@
+{
+  "before_projection_keys": [
+    "admission_evidence",
+    "bodies",
+    "contact_positions",
+    "counts",
+    "diagnostics",
+    "formal_corner_braces",
+    "mapping",
+    "ownership_debug",
+    "relationship_assessments",
+    "roots",
+    "source_sha256"
+  ],
+  "control_projection_keys": [
+    "admission_evidence",
+    "bodies",
+    "contact_positions",
+    "counts",
+    "diagnostics",
+    "formal_corner_braces",
+    "mapping",
+    "ownership_debug",
+    "relationship_assessments",
+    "roots",
+    "source_sha256"
+  ],
+  "projection_field_count": 11,
+  "projection_keys_equal": true,
+  "projection_extra_fields": [],
+  "projection_missing_fields": [],
+  "all_11_projection_fields_exact": true,
+  "world_extra_fields": [
+    "_corner_brace_body_dispositions"
+  ],
+  "world_missing_fields": [],
+  "world_changed_existing_fields": [
+    "_corner_brace_review_guard"
+  ],
+  "control_strictly_equivalent": false,
+  "original_control_validation_unchanged": true,
+  "correction_note": "Prior prose counted 12 projection keys; actual captures each have11. Body dispositions are a private World field and independent evidence file, not an extra projection key. No raw capture or live measurement driver was changed."
+}

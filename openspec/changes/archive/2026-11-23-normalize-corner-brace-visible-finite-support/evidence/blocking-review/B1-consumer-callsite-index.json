@@ -1,0 +1,744 @@
+[
+  {
+    "file": "dxf_import/models.py",
+    "function": "can_import",
+    "line": 1345,
+    "fields": [
+      "manual_overrides"
+    ],
+    "file_sha256": "589178e7b8693bbd0ad18aa7b98e2f4a4b1d75d95ed34720956ff2c5c52e409d"
+  },
+  {
+    "file": "dxf_import/corner_brace_recognition.py",
+    "function": "assess_corner_brace_relationship",
+    "line": 560,
+    "fields": [
+      "body_signature"
+    ],
+    "file_sha256": "c4eec41cc70301dabb26602bd5c939eaa588543f82bebd2d339851e9b68a22e5"
+  },
+  {
+    "file": "dxf_import/corner_brace_end_plate_ownership.py",
+    "function": "_interaction_components",
+    "line": 377,
+    "fields": [
+      "body_signature"
+    ],
+    "file_sha256": "7d505662654118b7fe0b7f8ef4fa6cb4e360ac2589c76b35cf3294fdd4a3d21a"
+  },
+  {
+    "file": "dxf_import/corner_brace_end_plate_ownership.py",
+    "function": "_resolve_component",
+    "line": 415,
+    "fields": [
+      "body_signature"
+    ],
+    "file_sha256": "7d505662654118b7fe0b7f8ef4fa6cb4e360ac2589c76b35cf3294fdd4a3d21a"
+  },
+  {
+    "file": "dxf_import/corner_brace_end_plate_ownership.py",
+    "function": "ownership_debug_summary",
+    "line": 542,
+    "fields": [
+      "body_signature"
+    ],
+    "file_sha256": "7d505662654118b7fe0b7f8ef4fa6cb4e360ac2589c76b35cf3294fdd4a3d21a"
+  },
+  {
+    "file": "dxf_import/corner_brace_repair.py",
+    "function": "_reference_match_key",
+    "line": 80,
+    "fields": [
+      "subject_key"
+    ],
+    "file_sha256": "231498933fcfa71fa3732e53b6601a8636182b407148b06347c47460ed70ebac"
+  },
+  {
+    "file": "dxf_import/corner_brace_repair.py",
+    "function": "repair_subject_key",
+    "line": 366,
+    "fields": [
+      "subject_key"
+    ],
+    "file_sha256": "231498933fcfa71fa3732e53b6601a8636182b407148b06347c47460ed70ebac"
+  },
+  {
+    "file": "dxf_import/corner_brace_repair.py",
+    "function": "repair_subject_signature",
+    "line": 388,
+    "fields": [
+      "subject_key",
+      "subject_signature"
+    ],
+    "file_sha256": "231498933fcfa71fa3732e53b6601a8636182b407148b06347c47460ed70ebac"
+  },
+  {
+    "file": "dxf_import/corner_brace_repair.py",
+    "function": "target_residual_segments",
+    "line": 420,
+    "fields": [
+      "subject_key"
+    ],
+    "file_sha256": "231498933fcfa71fa3732e53b6601a8636182b407148b06347c47460ed70ebac"
+  },
+  {
+    "file": "dxf_import/corner_brace_repair.py",
+    "function": "extract_target_repair_evidence",
+    "line": 495,
+    "fields": [
+      "subject_key"
+    ],
+    "file_sha256": "231498933fcfa71fa3732e53b6601a8636182b407148b06347c47460ed70ebac"
+  },
+  {
+    "file": "dxf_import/corner_brace_repair.py",
+    "function": "eligible_repair_references",
+    "line": 782,
+    "fields": [
+      "subject_key"
+    ],
+    "file_sha256": "231498933fcfa71fa3732e53b6601a8636182b407148b06347c47460ed70ebac"
+  },
+  {
+    "file": "dxf_import/corner_brace_repair.py",
+    "function": "_candidate_id",
+    "line": 869,
+    "fields": [
+      "subject_key"
+    ],
+    "file_sha256": "231498933fcfa71fa3732e53b6601a8636182b407148b06347c47460ed70ebac"
+  },
+  {
+    "file": "dxf_import/corner_brace_repair.py",
+    "function": "plan_corner_brace_repair",
+    "line": 1042,
+    "fields": [
+      "body_signature",
+      "subject_key",
+      "subject_signature"
+    ],
+    "file_sha256": "231498933fcfa71fa3732e53b6601a8636182b407148b06347c47460ed70ebac"
+  },
+  {
+    "file": "dxf_import/corner_brace_repair.py",
+    "function": "reconstruct_saved_template_candidate",
+    "line": 1467,
+    "fields": [
+      "subject_key"
+    ],
+    "file_sha256": "231498933fcfa71fa3732e53b6601a8636182b407148b06347c47460ed70ebac"
+  },
+  {
+    "file": "dxf_import/corner_brace_repair.py",
+    "function": "reconstruct_legacy_adopted_candidate",
+    "line": 1646,
+    "fields": [
+      "subject_key"
+    ],
+    "file_sha256": "231498933fcfa71fa3732e53b6601a8636182b407148b06347c47460ed70ebac"
+  },
+  {
+    "file": "dxf_import/corner_brace_repair.py",
+    "function": "apply_corner_brace_repair",
+    "line": 1839,
+    "fields": [
+      "body_signature",
+      "body_geometry_evidence",
+      "subject_key"
+    ],
+    "file_sha256": "231498933fcfa71fa3732e53b6601a8636182b407148b06347c47460ed70ebac"
+  },
+  {
+    "file": "dxf_import/recognition.py",
+    "function": "_corner_brace_candidates_from_group",
+    "line": 920,
+    "fields": [
+      "body_signature"
+    ],
+    "file_sha256": "a14582139d1b4ed2ed2e2cb4f5d3f4c0c4b6d896db44a42484e1b787fcb3f246"
+  },
+  {
+    "file": "dxf_import/recognition.py",
+    "function": "_refine_corner_brace_axis_intersections",
+    "line": 2946,
+    "fields": [
+      "body_signature"
+    ],
+    "file_sha256": "a14582139d1b4ed2ed2e2cb4f5d3f4c0c4b6d896db44a42484e1b787fcb3f246"
+  },
+  {
+    "file": "dxf_import/member_elevations.py",
+    "function": "elevation_identity",
+    "line": 61,
+    "fields": [
+      "body_geometry_evidence",
+      "subject_key"
+    ],
+    "file_sha256": "3e91e21b980e06098f37f4fc6d783902e278597880f6630080060b54d23b4ddc"
+  },
+  {
+    "file": "dxf_import/elevation_context.py",
+    "function": "identity",
+    "line": 66,
+    "fields": [
+      "body_geometry_evidence"
+    ],
+    "file_sha256": "dafdd00ee27ff790fa06ab92cb4f3ff70bce61ef1e4c1300447e976dc1be4671"
+  },
+  {
+    "file": "dxf_import/source_exclusion.py",
+    "function": "_repair_subject_key_from_mapping",
+    "line": 117,
+    "fields": [
+      "subject_key"
+    ],
+    "file_sha256": "c1b2c490edc8820b35ffe0468e274ee21793b2ad20ad18b362c04c55e1c7b1d4"
+  },
+  {
+    "file": "dxf_import/source_exclusion.py",
+    "function": "_repair_reference_from_mapping",
+    "line": 135,
+    "fields": [
+      "subject_key"
+    ],
+    "file_sha256": "c1b2c490edc8820b35ffe0468e274ee21793b2ad20ad18b362c04c55e1c7b1d4"
+  },
+  {
+    "file": "dxf_import/source_exclusion.py",
+    "function": "_repair_provenance_from_mapping",
+    "line": 151,
+    "fields": [
+      "body_signature",
+      "subject_key"
+    ],
+    "file_sha256": "c1b2c490edc8820b35ffe0468e274ee21793b2ad20ad18b362c04c55e1c7b1d4"
+  },
+  {
+    "file": "dxf_import/source_exclusion.py",
+    "function": "capture_manual_overrides",
+    "line": 688,
+    "fields": [
+      "subject_key",
+      "manual_overrides"
+    ],
+    "file_sha256": "c1b2c490edc8820b35ffe0468e274ee21793b2ad20ad18b362c04c55e1c7b1d4"
+  },
+  {
+    "file": "dxf_import/source_exclusion.py",
+    "function": "resolve_pending_manual_input",
+    "line": 730,
+    "fields": [
+      "subject_key",
+      "manual_overrides"
+    ],
+    "file_sha256": "c1b2c490edc8820b35ffe0468e274ee21793b2ad20ad18b362c04c55e1c7b1d4"
+  },
+  {
+    "file": "dxf_import/source_exclusion.py",
+    "function": "manual_overrides_from_review_state",
+    "line": 859,
+    "fields": [
+      "manual_overrides"
+    ],
+    "file_sha256": "c1b2c490edc8820b35ffe0468e274ee21793b2ad20ad18b362c04c55e1c7b1d4"
+  },
+  {
+    "file": "dxf_import/source_exclusion.py",
+    "function": "replay_manual_overrides",
+    "line": 952,
+    "fields": [
+      "body_signature",
+      "subject_key",
+      "manual_overrides",
+      "review_confirmations"
+    ],
+    "file_sha256": "c1b2c490edc8820b35ffe0468e274ee21793b2ad20ad18b362c04c55e1c7b1d4"
+  },
+  {
+    "file": "dxf_import/source_exclusion.py",
+    "function": "key",
+    "line": 698,
+    "fields": [
+      "subject_key"
+    ],
+    "file_sha256": "c1b2c490edc8820b35ffe0468e274ee21793b2ad20ad18b362c04c55e1c7b1d4"
+  },
+  {
+    "file": "dxf_import/review_confirmation.py",
+    "function": "review_confirmations_from_state",
+    "line": 29,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "4f2129346c6cffd608658d9a7acd96b180e8cabb3e547e68e8faaf9fb3d3db1e"
+  },
+  {
+    "file": "dxf_import/review_confirmation.py",
+    "function": "serialize_review_confirmations",
+    "line": 46,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "4f2129346c6cffd608658d9a7acd96b180e8cabb3e547e68e8faaf9fb3d3db1e"
+  },
+  {
+    "file": "dxf_import/review_confirmation.py",
+    "function": "review_confirmation_identity",
+    "line": 66,
+    "fields": [
+      "corner_confirmation_subject"
+    ],
+    "file_sha256": "4f2129346c6cffd608658d9a7acd96b180e8cabb3e547e68e8faaf9fb3d3db1e"
+  },
+  {
+    "file": "dxf_import/review_confirmation.py",
+    "function": "_member_for_item",
+    "line": 103,
+    "fields": [
+      "corner_confirmation_subject"
+    ],
+    "file_sha256": "4f2129346c6cffd608658d9a7acd96b180e8cabb3e547e68e8faaf9fb3d3db1e"
+  },
+  {
+    "file": "dxf_import/review_confirmation.py",
+    "function": "confirm_review_item",
+    "line": 363,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "4f2129346c6cffd608658d9a7acd96b180e8cabb3e547e68e8faaf9fb3d3db1e"
+  },
+  {
+    "file": "dxf_import/review_confirmation.py",
+    "function": "valid_review_confirmations",
+    "line": 379,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "4f2129346c6cffd608658d9a7acd96b180e8cabb3e547e68e8faaf9fb3d3db1e"
+  },
+  {
+    "file": "dxf_import/review_confirmation.py",
+    "function": "subject",
+    "line": 109,
+    "fields": [
+      "corner_confirmation_subject"
+    ],
+    "file_sha256": "4f2129346c6cffd608658d9a7acd96b180e8cabb3e547e68e8faaf9fb3d3db1e"
+  },
+  {
+    "file": "dxf_import/validation.py",
+    "function": "build_review_items",
+    "line": 1245,
+    "fields": [
+      "corner_confirmation_subject"
+    ],
+    "file_sha256": "f47333386b0cfa20c3657474cba15b18e3eff71239dbcc72b65ed29e388043a8"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "__init__",
+    "line": 263,
+    "fields": [
+      "manual_overrides",
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "snapshot",
+    "line": 602,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "_set_member_design_settings",
+    "line": 661,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "_commit_elevations",
+    "line": 745,
+    "fields": [
+      "manual_overrides",
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "_rebuild_derived_state",
+    "line": 857,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "_confirmed_snapshot",
+    "line": 952,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "prune_confirmations",
+    "line": 981,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "_block_line_source_protection",
+    "line": 1019,
+    "fields": [
+      "manual_overrides",
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "_recognize_staged",
+    "line": 1043,
+    "fields": [
+      "manual_overrides",
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "recognize_staged",
+    "line": 1153,
+    "fields": [
+      "manual_overrides"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "install_staged_recovery",
+    "line": 1169,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "recognize",
+    "line": 1229,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "_recognize_current",
+    "line": 1250,
+    "fields": [
+      "manual_overrides"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "commit_double_support_settings",
+    "line": 1459,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "cancel_legacy_double_support_decision",
+    "line": 1498,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "_adopt_waler_split_plan",
+    "line": 1793,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "plan_waler_engineering_line_repair",
+    "line": 1800,
+    "fields": [
+      "subject_key",
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "commit_waler_engineering_line_repair",
+    "line": 1885,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "_stage_column_repair",
+    "line": 2047,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "_install_column_repair_stage",
+    "line": 2064,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "plan_corner_brace_repair",
+    "line": 2166,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "_corner_brace_repair_item",
+    "line": 2192,
+    "fields": [
+      "subject_key"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "commit_corner_brace_repair",
+    "line": 2228,
+    "fields": [
+      "subject_signature",
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "is_review_item_confirmed",
+    "line": 2338,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "unconfirmed_formal_review_items",
+    "line": 2349,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "confirm",
+    "line": 2358,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "plan_source_exclusion_change",
+    "line": 2638,
+    "fields": [
+      "manual_overrides",
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "commit_source_exclusion_plan",
+    "line": 2757,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "_adopt_source_exclusion_plan",
+    "line": 2852,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "serialize_review_state",
+    "line": 2911,
+    "fields": [
+      "manual_overrides",
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_workflow.py",
+    "function": "replay_dependencies",
+    "line": 1115,
+    "fields": [
+      "manual_overrides",
+      "review_confirmations"
+    ],
+    "file_sha256": "fe65b48c82b71db3b96c6ade176d0daaf430676a47133a30528e59cdb9975dad"
+  },
+  {
+    "file": "dxf_import/review_recovery.py",
+    "function": "rebind_manual_overrides",
+    "line": 156,
+    "fields": [
+      "manual_overrides"
+    ],
+    "file_sha256": "532077a9d51bd22079bebf1a1a7de61348b690c3bbc58103ed8d591b51123f94"
+  },
+  {
+    "file": "dxf_import/review_recovery_planner.py",
+    "function": "_repair_recovery_entries",
+    "line": 193,
+    "fields": [
+      "subject_key"
+    ],
+    "file_sha256": "1a94f1e5da8444f683efeebd6cd606e5f9248d35108d5da4d94da3f00b76ba6d"
+  },
+  {
+    "file": "dxf_import/review_recovery_planner.py",
+    "function": "_rebind_confirmations",
+    "line": 369,
+    "fields": [
+      "review_confirmations"
+    ],
+    "file_sha256": "1a94f1e5da8444f683efeebd6cd606e5f9248d35108d5da4d94da3f00b76ba6d"
+  },
+  {
+    "file": "dxf_import/review_recovery_planner.py",
+    "function": "plan",
+    "line": 405,
+    "fields": [
+      "manual_overrides",
+      "review_confirmations"
+    ],
+    "file_sha256": "1a94f1e5da8444f683efeebd6cd606e5f9248d35108d5da4d94da3f00b76ba6d"
+  },
+  {
+    "file": "bracing_optimizer/infrastructure/project_persistence.py",
+    "function": "dxf_workflow_status_from_payload",
+    "line": 87,
+    "fields": [
+      "dxf_import_state"
+    ],
+    "file_sha256": "a5d3abc0f01ffaecb0163f841984cd70495daf8de8749b22251f1d396cddd4bf"
+  },
+  {
+    "file": "bracing_optimizer/infrastructure/project_persistence.py",
+    "function": "validate_support_design",
+    "line": 200,
+    "fields": [
+      "dxf_import_state"
+    ],
+    "file_sha256": "a5d3abc0f01ffaecb0163f841984cd70495daf8de8749b22251f1d396cddd4bf"
+  },
+  {
+    "file": "bracing_optimizer/infrastructure/project_persistence.py",
+    "function": "validate_elevations",
+    "line": 242,
+    "fields": [
+      "dxf_import_state"
+    ],
+    "file_sha256": "a5d3abc0f01ffaecb0163f841984cd70495daf8de8749b22251f1d396cddd4bf"
+  },
+  {
+    "file": "bracing_optimizer/infrastructure/project_persistence.py",
+    "function": "validate",
+    "line": 387,
+    "fields": [
+      "dxf_import_state"
+    ],
+    "file_sha256": "a5d3abc0f01ffaecb0163f841984cd70495daf8de8749b22251f1d396cddd4bf"
+  },
+  {
+    "file": "bracing_optimizer/application/project_service.py",
+    "function": "stage_dxf_review_apply",
+    "line": 283,
+    "fields": [
+      "dxf_import_state"
+    ],
+    "file_sha256": "b175d3c62d4325fbd9ada18e6f800115adf290b3c39e1015da61326f2c9f6e99"
+  },
+  {
+    "file": "bracing_optimizer/application/project_service.py",
+    "function": "_stage_member_design_review",
+    "line": 414,
+    "fields": [
+      "dxf_import_state"
+    ],
+    "file_sha256": "b175d3c62d4325fbd9ada18e6f800115adf290b3c39e1015da61326f2c9f6e99"
+  },
+  {
+    "file": "bracing_optimizer/application/project_service.py",
+    "function": "hydrate_project",
+    "line": 456,
+    "fields": [
+      "dxf_import_state"
+    ],
+    "file_sha256": "b175d3c62d4325fbd9ada18e6f800115adf290b3c39e1015da61326f2c9f6e99"
+  },
+  {
+    "file": "bracing_optimizer/application/project_service.py",
+    "function": "build_project_payload",
+    "line": 514,
+    "fields": [
+      "dxf_import_state"
+    ],
+    "file_sha256": "b175d3c62d4325fbd9ada18e6f800115adf290b3c39e1015da61326f2c9f6e99"
+  },
+  {
+    "file": "bracing_optimizer/application/project_service.py",
+    "function": "load_project",
+    "line": 642,
+    "fields": [
+      "dxf_import_state"
+    ],
+    "file_sha256": "b175d3c62d4325fbd9ada18e6f800115adf290b3c39e1015da61326f2c9f6e99"
+  }
+]

@@ -86,18 +86,6 @@ class ManualZoningIngressTests(unittest.TestCase):
                         self.assertFalse(session.support_design_state.assignments)
                     self.assert_unassigned(session.result)  # Raw rows never gain a second zoning authority.
 
-    def test_only_formally_accepted_shared_pairs_become_initial_units(self):
-        from dxf_import.initial_support_zoning import support_units_from_result
-        for status, count in (('eligible', 1), ('pending_waler', 2)):
-            source = self.source(candidates=(self.candidate(status),))
-            before = copy.deepcopy(source)
-            units = support_units_from_result(source)
-            self.assertEqual(len(units), count)
-            self.assertEqual(source, before)
-            if count == 1:
-                self.assertEqual(units[0].member_ids, ('S1', 'S2'))
-                self.assertEqual(units[0].position.y, 500.)
-
     def source(self, struts=None, candidates=()):
         return result(walers=(waler("WL",(0,-1000),(0,2000)),waler("WR",(10000,-1000),(10000,2000))),
                       struts=struts or (strut("S1",0),strut("S2",1000)),candidates=candidates)

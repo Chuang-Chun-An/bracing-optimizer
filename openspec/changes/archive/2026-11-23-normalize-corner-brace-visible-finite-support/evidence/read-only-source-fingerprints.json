@@ -1,0 +1,22 @@
+[
+  {
+    "path": "tmp/corner_brace_visible_support_investigation/final-checks.json",
+    "sha256": "270f58115d3b4631b275a7da705fc1aea7ee50c53de5a573d5173a75e9233cc4"
+  },
+  {
+    "path": "tmp/corner_brace_visible_support_investigation/authoritative-runtime-stage-counts.json",
+    "sha256": "8e0d19c0fc75fc8c929c52a14ad5015c07036a8f33e9f105c82767bef7347a26"
+  },
+  {
+    "path": "tmp/corner_brace_visible_support_investigation/y05-engineering-comparison.json",
+    "sha256": "4140e442cbb51d8999b7a0f8c7005c5b27b6ee0bc83b2ceca3c6c2d881348b59"
+  },
+  {
+    "path": "tmp/corner_brace_visible_support_investigation/seed-and-junction-proof.json",
+    "sha256": "d7980de58e3c227b1da888006794857adc3925c76c4b6a64972b36b69205534d"
+  },
+  {
+    "path": "tmp/corner_brace_visible_geometry_semantics/synthetic-results/offset_band.multi.current.json",
+    "sha256": "02f02fa3535bf828f25b0967092f5e526d0a3c72075a6b28ab4f177ebd17dddd"
+  }
+]

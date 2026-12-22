@@ -133,6 +133,15 @@ class WalerSpanReference:
     boundary_segments: tuple[tuple[Point, Point], ...] = ()
     waler_subject: WalerSubjectKey | None = None
 
+    @property
+    def split_subject(self) -> WalerSubjectKey | None:
+        """Expose the existing exact child through the elevation contract.
+
+        A downstream span snapshot is still that Waler subject, not a new
+        parent-handle member. No assignment or child identity is inferred.
+        """
+        return self.waler_subject
+
     def __post_init__(self) -> None:
         handles = tuple(
             sorted(

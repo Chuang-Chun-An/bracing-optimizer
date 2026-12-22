@@ -9,6 +9,7 @@ from bracing_optimizer.application.design_zone_annotation_projection import (
 )
 from bracing_optimizer.domain.member_design import MemberDesignSettings, resolve_member_design
 from .member_elevations import ROLE_COLLECTIONS, elevation_identity
+from .member_design_projection import review_design_key
 
 
 def review_zone_geometry(
@@ -21,7 +22,8 @@ def review_zone_geometry(
     facts = []
     for role in ZONE_GEOMETRY_ROLES:
         members = getattr(result, ROLE_COLLECTIONS[role])
-        keys = [(member, elevation_identity(role, member)) for member in members]
+        keys = [(member, review_design_key(settings, role, elevation_identity(role, member),
+                    getattr(result, 'source_elevation_bindings', ()))) for member in members]
         counts = Counter(key for _, key in keys)
         ids = Counter(member.id for member in members)
         for member, source_key in keys:

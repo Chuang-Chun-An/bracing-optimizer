@@ -1,0 +1,948 @@
+[
+  {
+    "handle": "181D",
+    "root": "corner_brace:181D",
+    "missing_side": 0,
+    "seed_source": {
+      "id": "GEOMETRY:00000007",
+      "source_handle": "181D",
+      "line": [
+        [
+          -54709.2615687777,
+          8834.274195358523
+        ],
+        [
+          -53863.20830508797,
+          7988.220931668846
+        ]
+      ]
+    },
+    "seed_length_mm": 1196.5000000000014,
+    "aligned_source_count": 11,
+    "maximal_windows_containing_seed": [
+      {
+        "member_ids": [
+          "GEOMETRY:00000004",
+          "GEOMETRY:00000007"
+        ],
+        "member_count": 2,
+        "first_point_span_mm": 24.999999999992724,
+        "full_endpoint_span_mm": 25.000000000003638,
+        "collinear_tolerance_mm": 25.0,
+        "direction_source_count": 5,
+        "representative_id": "GEOMETRY:00000010",
+        "accepted": false,
+        "members": [
+          {
+            "id": "GEOMETRY:00000004",
+            "line": [
+              [
+                -54735.4245196816,
+                8825.081807203098
+              ],
+              [
+                -54726.93923830736,
+                8816.59652582886
+              ]
+            ],
+            "length_mm": 12.00000000000074,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": -32463.514658590437,
+            "endpoint_offsets_in_representative_frame_mm": [
+              -32463.51465859066,
+              -32463.51465859066
+            ],
+            "is_missing_outer_seed": false
+          },
+          {
+            "id": "GEOMETRY:00000007",
+            "line": [
+              [
+                -54709.2615687777,
+                8834.274195358523
+              ],
+              [
+                -53863.20830508797,
+                7988.220931668846
+              ]
+            ],
+            "length_mm": 1196.5000000000014,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": -32438.514658590444,
+            "endpoint_offsets_in_representative_frame_mm": [
+              -32438.514658590666,
+              -32438.514658590655
+            ],
+            "is_missing_outer_seed": true
+          }
+        ]
+      },
+      {
+        "member_ids": [
+          "GEOMETRY:00000007",
+          "GEOMETRY:00000019"
+        ],
+        "member_count": 2,
+        "first_point_span_mm": 25.0,
+        "full_endpoint_span_mm": 25.000000000010914,
+        "collinear_tolerance_mm": 25.0,
+        "direction_source_count": 5,
+        "representative_id": "GEOMETRY:00000010",
+        "accepted": false,
+        "members": [
+          {
+            "id": "GEOMETRY:00000007",
+            "line": [
+              [
+                -54709.2615687777,
+                8834.274195358523
+              ],
+              [
+                -53863.20830508797,
+                7988.220931668846
+              ]
+            ],
+            "length_mm": 1196.5000000000014,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": -32438.514658590444,
+            "endpoint_offsets_in_representative_frame_mm": [
+              -32438.514658590666,
+              -32438.514658590655
+            ],
+            "is_missing_outer_seed": true
+          },
+          {
+            "id": "GEOMETRY:00000019",
+            "line": [
+              [
+                -53845.5306355583,
+                8005.8986011985135
+              ],
+              [
+                -53837.04535418407,
+                7997.413319824275
+              ]
+            ],
+            "length_mm": 11.999999999995595,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": -32413.514658590444,
+            "endpoint_offsets_in_representative_frame_mm": [
+              -32413.514658590655,
+              -32413.514658590662
+            ],
+            "is_missing_outer_seed": false
+          }
+        ]
+      }
+    ],
+    "actual_tracks_containing_seed": [],
+    "diagnosis": "maximal first-point 25 mm window is later rejected because all finite endpoints span more than 25 mm; the valid singleton/subwindow was removed before this validation"
+  },
+  {
+    "handle": "18AD",
+    "root": "corner_brace:18AD",
+    "missing_side": 1,
+    "seed_source": {
+      "id": "GEOMETRY:00000014",
+      "source_handle": "18AD",
+      "line": [
+        [
+          -53075.79169491224,
+          7988.220931668845
+        ],
+        [
+          -52229.738431222504,
+          8834.274195358523
+        ]
+      ]
+    },
+    "seed_length_mm": 1196.500000000002,
+    "aligned_source_count": 11,
+    "maximal_windows_containing_seed": [
+      {
+        "member_ids": [
+          "GEOMETRY:00000026",
+          "GEOMETRY:00000027",
+          "GEOMETRY:00000014"
+        ],
+        "member_count": 3,
+        "first_point_span_mm": 24.999999999992724,
+        "full_endpoint_span_mm": 45.617315730210976,
+        "collinear_tolerance_mm": 25.0,
+        "direction_source_count": 5,
+        "representative_id": "GEOMETRY:00000011",
+        "accepted": false,
+        "members": [
+          {
+            "id": "GEOMETRY:00000026",
+            "line": [
+              [
+                -52212.06076169285,
+                8816.59652582886
+              ],
+              [
+                -52203.57548031861,
+                8825.081807203098
+              ]
+            ],
+            "length_mm": 12.00000000000074,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": 43153.777414715405,
+            "endpoint_offsets_in_representative_frame_mm": [
+              43153.77741471547,
+              43153.77741471547
+            ],
+            "is_missing_outer_seed": false
+          },
+          {
+            "id": "GEOMETRY:00000027",
+            "line": [
+              [
+                -52203.57548031861,
+                8825.081807203096
+              ],
+              [
+                -51719.52313574584,
+                9279.976864250442
+              ]
+            ],
+            "length_mm": 664.2561141702054,
+            "angle_to_seed_deg": 1.7786436623108757,
+            "first_point_window_offset_mm": 43153.777414715405,
+            "endpoint_offsets_in_representative_frame_mm": [
+              43153.77741471547,
+              43133.16009898526
+            ],
+            "is_missing_outer_seed": false
+          },
+          {
+            "id": "GEOMETRY:00000014",
+            "line": [
+              [
+                -53075.79169491224,
+                7988.220931668845
+              ],
+              [
+                -52229.738431222504,
+                8834.274195358523
+              ]
+            ],
+            "length_mm": 1196.500000000002,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": 43178.7774147154,
+            "endpoint_offsets_in_representative_frame_mm": [
+              43178.77741471547,
+              43178.77741471547
+            ],
+            "is_missing_outer_seed": true
+          }
+        ]
+      }
+    ],
+    "actual_tracks_containing_seed": [],
+    "diagnosis": "maximal first-point 25 mm window is later rejected because all finite endpoints span more than 25 mm; the valid singleton/subwindow was removed before this validation"
+  },
+  {
+    "handle": "15A5",
+    "root": "corner_brace:15A5",
+    "missing_side": 0,
+    "seed_source": {
+      "id": "GEOMETRY:00000007",
+      "source_handle": "15A5",
+      "line": [
+        [
+          -45956.259222027664,
+          8898.271848608421
+        ],
+        [
+          -45046.212794640545,
+          7988.225421221364
+        ]
+      ]
+    },
+    "seed_length_mm": 1287.0000000000018,
+    "aligned_source_count": 10,
+    "maximal_windows_containing_seed": [
+      {
+        "member_ids": [
+          "GEOMETRY:00000004",
+          "GEOMETRY:00000007"
+        ],
+        "member_count": 2,
+        "first_point_span_mm": 24.999999999996362,
+        "full_endpoint_span_mm": 25.000000000007276,
+        "collinear_tolerance_mm": 25.0,
+        "direction_source_count": 5,
+        "representative_id": "GEOMETRY:00000009",
+        "accepted": false,
+        "members": [
+          {
+            "id": "GEOMETRY:00000004",
+            "line": [
+              [
+                -45982.42217293156,
+                8889.079460452996
+              ],
+              [
+                -45973.93689155732,
+                8880.594179078758
+              ]
+            ],
+            "length_mm": 12.00000000000074,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": -26228.954168868902,
+            "endpoint_offsets_in_representative_frame_mm": [
+              -26228.95416886917,
+              -26228.95416886917
+            ],
+            "is_missing_outer_seed": false
+          },
+          {
+            "id": "GEOMETRY:00000007",
+            "line": [
+              [
+                -45956.259222027664,
+                8898.271848608421
+              ],
+              [
+                -45046.212794640545,
+                7988.225421221364
+              ]
+            ],
+            "length_mm": 1287.0000000000018,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": -26203.954168868906,
+            "endpoint_offsets_in_representative_frame_mm": [
+              -26203.954168869175,
+              -26203.954168869164
+            ],
+            "is_missing_outer_seed": true
+          }
+        ]
+      }
+    ],
+    "actual_tracks_containing_seed": [],
+    "diagnosis": "maximal first-point 25 mm window is later rejected because all finite endpoints span more than 25 mm; the valid singleton/subwindow was removed before this validation"
+  },
+  {
+    "handle": "19D1",
+    "root": "corner_brace:19D1",
+    "missing_side": 1,
+    "seed_source": {
+      "id": "GEOMETRY:00000014",
+      "source_handle": "19D1",
+      "line": [
+        [
+          45046.21279464036,
+          7988.225421221222
+        ],
+        [
+          45936.31881079802,
+          8878.33143737882
+        ]
+      ]
+    },
+    "seed_length_mm": 1258.7999999999995,
+    "aligned_source_count": 11,
+    "maximal_windows_containing_seed": [
+      {
+        "member_ids": [
+          "GEOMETRY:00000028",
+          "GEOMETRY:00000026",
+          "GEOMETRY:00000014"
+        ],
+        "member_count": 3,
+        "first_point_span_mm": 24.999999999992724,
+        "full_endpoint_span_mm": 45.6173157302037,
+        "collinear_tolerance_mm": 25.0,
+        "direction_source_count": 5,
+        "representative_id": "GEOMETRY:00000011",
+        "accepted": false,
+        "members": [
+          {
+            "id": "GEOMETRY:00000028",
+            "line": [
+              [
+                45962.481761701914,
+                8869.139049223397
+              ],
+              [
+                46446.53410627468,
+                9324.034106270743
+              ]
+            ],
+            "length_mm": 664.2561141702054,
+            "angle_to_seed_deg": 1.7786436623110806,
+            "first_point_window_offset_mm": -26228.954168868953,
+            "endpoint_offsets_in_representative_frame_mm": [
+              -26228.954168868935,
+              -26249.571484599146
+            ],
+            "is_missing_outer_seed": false
+          },
+          {
+            "id": "GEOMETRY:00000026",
+            "line": [
+              [
+                45927.833529423784,
+                8869.846156004582
+              ],
+              [
+                45936.31881079802,
+                8878.33143737882
+              ]
+            ],
+            "length_mm": 11.999999999995595,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": -26203.954168868968,
+            "endpoint_offsets_in_representative_frame_mm": [
+              -26203.954168868946,
+              -26203.954168868942
+            ],
+            "is_missing_outer_seed": false
+          },
+          {
+            "id": "GEOMETRY:00000014",
+            "line": [
+              [
+                45046.21279464036,
+                7988.225421221222
+              ],
+              [
+                45936.31881079802,
+                8878.33143737882
+              ]
+            ],
+            "length_mm": 1258.7999999999995,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": -26203.95416886896,
+            "endpoint_offsets_in_representative_frame_mm": [
+              -26203.954168868942,
+              -26203.954168868942
+            ],
+            "is_missing_outer_seed": true
+          }
+        ]
+      }
+    ],
+    "actual_tracks_containing_seed": [],
+    "diagnosis": "maximal first-point 25 mm window is later rejected because all finite endpoints span more than 25 mm; the valid singleton/subwindow was removed before this validation"
+  },
+  {
+    "handle": "18B1",
+    "root": "corner_brace:18B1",
+    "missing_side": 0,
+    "seed_source": {
+      "id": "GEOMETRY:00000014",
+      "source_handle": "18B1",
+      "line": [
+        [
+          -53075.791694910804,
+          -7988.220931670478
+        ],
+        [
+          -52229.738431220925,
+          -8834.274195360005
+        ]
+      ]
+    },
+    "seed_length_mm": 1196.4999999999982,
+    "aligned_source_count": 10,
+    "maximal_windows_containing_seed": [
+      {
+        "member_ids": [
+          "GEOMETRY:00000014",
+          "GEOMETRY:00000025",
+          "GEOMETRY:00000026"
+        ],
+        "member_count": 3,
+        "first_point_span_mm": 25.0,
+        "full_endpoint_span_mm": 45.617315730210976,
+        "collinear_tolerance_mm": 25.0,
+        "direction_source_count": 5,
+        "representative_id": "GEOMETRY:00000011",
+        "accepted": false,
+        "members": [
+          {
+            "id": "GEOMETRY:00000014",
+            "line": [
+              [
+                -53075.791694910804,
+                -7988.220931670478
+              ],
+              [
+                -52229.738431220925,
+                -8834.274195360005
+              ]
+            ],
+            "length_mm": 1196.4999999999982,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": -43178.777414709955,
+            "endpoint_offsets_in_representative_frame_mm": [
+              -43178.77741470997,
+              -43178.77741470997
+            ],
+            "is_missing_outer_seed": true
+          },
+          {
+            "id": "GEOMETRY:00000025",
+            "line": [
+              [
+                -52212.06076169127,
+                -8816.59652583034
+              ],
+              [
+                -52203.57548031703,
+                -8825.081807204577
+              ]
+            ],
+            "length_mm": 11.999999999999455,
+            "angle_to_seed_deg": 8.537736462515939e-07,
+            "first_point_window_offset_mm": -43153.777414709955,
+            "endpoint_offsets_in_representative_frame_mm": [
+              -43153.77741470998,
+              -43153.77741470998
+            ],
+            "is_missing_outer_seed": false
+          },
+          {
+            "id": "GEOMETRY:00000026",
+            "line": [
+              [
+                -52203.57548031703,
+                -8825.081807204577
+              ],
+              [
+                -51719.52313574418,
+                -9279.976864251837
+              ]
+            ],
+            "length_mm": 664.2561141702051,
+            "angle_to_seed_deg": 1.7786436623110806,
+            "first_point_window_offset_mm": -43153.777414709955,
+            "endpoint_offsets_in_representative_frame_mm": [
+              -43153.77741470998,
+              -43133.16009897976
+            ],
+            "is_missing_outer_seed": false
+          }
+        ]
+      }
+    ],
+    "actual_tracks_containing_seed": [],
+    "diagnosis": "maximal first-point 25 mm window is later rejected because all finite endpoints span more than 25 mm; the valid singleton/subwindow was removed before this validation"
+  },
+  {
+    "handle": "18AF",
+    "root": "corner_brace:18AF",
+    "missing_side": 0,
+    "seed_source": {
+      "id": "GEOMETRY:00000014",
+      "source_handle": "18AF",
+      "line": [
+        [
+          -44258.7872053581,
+          -7988.225421221589
+        ],
+        [
+          -43348.74077797082,
+          -8898.271848608487
+        ]
+      ]
+    },
+    "seed_length_mm": 1287.0000000000018,
+    "aligned_source_count": 10,
+    "maximal_windows_containing_seed": [
+      {
+        "member_ids": [
+          "GEOMETRY:00000013",
+          "GEOMETRY:00000014"
+        ],
+        "member_count": 2,
+        "first_point_span_mm": 25.0,
+        "full_endpoint_span_mm": 25.000000000007276,
+        "collinear_tolerance_mm": 25.0,
+        "direction_source_count": 5,
+        "representative_id": "GEOMETRY:00000012",
+        "accepted": false,
+        "members": [
+          {
+            "id": "GEOMETRY:00000013",
+            "line": [
+              [
+                -44284.950156262,
+                -7997.417809377024
+              ],
+              [
+                -44276.46487488776,
+                -8005.903090751261
+              ]
+            ],
+            "length_mm": 11.999999999999455,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": -36969.2169249883,
+            "endpoint_offsets_in_representative_frame_mm": [
+              -36969.21692498847,
+              -36969.21692498847
+            ],
+            "is_missing_outer_seed": false
+          },
+          {
+            "id": "GEOMETRY:00000014",
+            "line": [
+              [
+                -44258.7872053581,
+                -7988.225421221589
+              ],
+              [
+                -43348.74077797082,
+                -8898.271848608487
+              ]
+            ],
+            "length_mm": 1287.0000000000018,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": -36944.2169249883,
+            "endpoint_offsets_in_representative_frame_mm": [
+              -36944.21692498846,
+              -36944.21692498846
+            ],
+            "is_missing_outer_seed": true
+          }
+        ]
+      },
+      {
+        "member_ids": [
+          "GEOMETRY:00000014",
+          "GEOMETRY:00000026",
+          "GEOMETRY:00000025"
+        ],
+        "member_count": 3,
+        "first_point_span_mm": 25.0,
+        "full_endpoint_span_mm": 45.617315730210976,
+        "collinear_tolerance_mm": 25.0,
+        "direction_source_count": 5,
+        "representative_id": "GEOMETRY:00000012",
+        "accepted": false,
+        "members": [
+          {
+            "id": "GEOMETRY:00000014",
+            "line": [
+              [
+                -44258.7872053581,
+                -7988.225421221589
+              ],
+              [
+                -43348.74077797082,
+                -8898.271848608487
+              ]
+            ],
+            "length_mm": 1287.0000000000018,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": -36944.2169249883,
+            "endpoint_offsets_in_representative_frame_mm": [
+              -36944.21692498846,
+              -36944.21692498846
+            ],
+            "is_missing_outer_seed": true
+          },
+          {
+            "id": "GEOMETRY:00000026",
+            "line": [
+              [
+                -43322.577827066925,
+                -8889.079460453058
+              ],
+              [
+                -42838.52548249408,
+                -9343.974517500319
+              ]
+            ],
+            "length_mm": 664.2561141702051,
+            "angle_to_seed_deg": 1.7786436623110806,
+            "first_point_window_offset_mm": -36919.21692498831,
+            "endpoint_offsets_in_representative_frame_mm": [
+              -36919.21692498846,
+              -36898.59960925825
+            ],
+            "is_missing_outer_seed": false
+          },
+          {
+            "id": "GEOMETRY:00000025",
+            "line": [
+              [
+                -43331.063108441165,
+                -8880.59417907882
+              ],
+              [
+                -43322.577827066925,
+                -8889.079460453057
+              ]
+            ],
+            "length_mm": 11.999999999999455,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": -36919.2169249883,
+            "endpoint_offsets_in_representative_frame_mm": [
+              -36919.21692498846,
+              -36919.21692498846
+            ],
+            "is_missing_outer_seed": false
+          }
+        ]
+      }
+    ],
+    "actual_tracks_containing_seed": [],
+    "diagnosis": "maximal first-point 25 mm window is later rejected because all finite endpoints span more than 25 mm; the valid singleton/subwindow was removed before this validation"
+  },
+  {
+    "handle": "19D5",
+    "root": "corner_brace:19D5",
+    "missing_side": 0,
+    "seed_source": {
+      "id": "GEOMETRY:00000014",
+      "source_handle": "19D5",
+      "line": [
+        [
+          45046.21279464607,
+          -7988.225421221752
+        ],
+        [
+          45936.3188108043,
+          -8878.33143737877
+        ]
+      ]
+    },
+    "seed_length_mm": 1258.8000000000013,
+    "aligned_source_count": 13,
+    "maximal_windows_containing_seed": [
+      {
+        "member_ids": [
+          "GEOMETRY:00000014",
+          "GEOMETRY:00000027",
+          "GEOMETRY:00000028",
+          "GEOMETRY:00000029"
+        ],
+        "member_count": 4,
+        "first_point_span_mm": 24.999999999996362,
+        "full_endpoint_span_mm": 45.61731573020734,
+        "collinear_tolerance_mm": 25.0,
+        "direction_source_count": 5,
+        "representative_id": "GEOMETRY:00000011",
+        "accepted": false,
+        "members": [
+          {
+            "id": "GEOMETRY:00000014",
+            "line": [
+              [
+                45046.21279464607,
+                -7988.225421221752
+              ],
+              [
+                45936.3188108043,
+                -8878.33143737877
+              ]
+            ],
+            "length_mm": 1258.8000000000013,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": 26203.954168848155,
+            "endpoint_offsets_in_representative_frame_mm": [
+              26203.95416884796,
+              26203.95416884795
+            ],
+            "is_missing_outer_seed": true
+          },
+          {
+            "id": "GEOMETRY:00000027",
+            "line": [
+              [
+                45927.833529430056,
+                -8869.846156004536
+              ],
+              [
+                45936.3188108043,
+                -8878.331437378769
+              ]
+            ],
+            "length_mm": 12.000000000002027,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": 26203.954168848155,
+            "endpoint_offsets_in_representative_frame_mm": [
+              26203.954168847955,
+              26203.954168847955
+            ],
+            "is_missing_outer_seed": false
+          },
+          {
+            "id": "GEOMETRY:00000028",
+            "line": [
+              [
+                45953.996480333946,
+                -8860.653767849095
+              ],
+              [
+                45962.48176170819,
+                -8869.139049223328
+              ]
+            ],
+            "length_mm": 12.000000000002027,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": 26228.954168848148,
+            "endpoint_offsets_in_representative_frame_mm": [
+              26228.954168847948,
+              26228.954168847948
+            ],
+            "is_missing_outer_seed": false
+          },
+          {
+            "id": "GEOMETRY:00000029",
+            "line": [
+              [
+                45962.48176170819,
+                -8869.13904922333
+              ],
+              [
+                46446.53410628126,
+                -9324.034106270361
+              ]
+            ],
+            "length_mm": 664.2561141702072,
+            "angle_to_seed_deg": 1.7786436623108757,
+            "first_point_window_offset_mm": 26228.95416884815,
+            "endpoint_offsets_in_representative_frame_mm": [
+              26228.954168847948,
+              26249.57148457816
+            ],
+            "is_missing_outer_seed": false
+          }
+        ]
+      }
+    ],
+    "actual_tracks_containing_seed": [],
+    "diagnosis": "maximal first-point 25 mm window is later rejected because all finite endpoints span more than 25 mm; the valid singleton/subwindow was removed before this validation"
+  },
+  {
+    "handle": "19D7",
+    "root": "corner_brace:19D7",
+    "missing_side": 0,
+    "seed_source": {
+      "id": "GEOMETRY:00000014",
+      "source_handle": "19D7",
+      "line": [
+        [
+          53863.208305092856,
+          -7988.220931662791
+        ],
+        [
+          54709.261568783135,
+          -8834.274195351916
+        ]
+      ]
+    },
+    "seed_length_mm": 1196.4999999999968,
+    "aligned_source_count": 13,
+    "maximal_windows_containing_seed": [
+      {
+        "member_ids": [
+          "GEOMETRY:00000014",
+          "GEOMETRY:00000027",
+          "GEOMETRY:00000028",
+          "GEOMETRY:00000029"
+        ],
+        "member_count": 4,
+        "first_point_span_mm": 24.999999999996362,
+        "full_endpoint_span_mm": 45.61731573021825,
+        "collinear_tolerance_mm": 25.0,
+        "direction_source_count": 5,
+        "representative_id": "GEOMETRY:00000011",
+        "accepted": false,
+        "members": [
+          {
+            "id": "GEOMETRY:00000014",
+            "line": [
+              [
+                53863.208305092856,
+                -7988.220931662791
+              ],
+              [
+                54709.261568783135,
+                -8834.274195351916
+              ]
+            ],
+            "length_mm": 1196.4999999999968,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": 32438.514658569817,
+            "endpoint_offsets_in_representative_frame_mm": [
+              32438.514658569882,
+              32438.514658569886
+            ],
+            "is_missing_outer_seed": true
+          },
+          {
+            "id": "GEOMETRY:00000027",
+            "line": [
+              [
+                54700.776287408895,
+                -8825.788913977683
+              ],
+              [
+                54709.26156878314,
+                -8834.274195351916
+              ]
+            ],
+            "length_mm": 12.000000000002027,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": 32438.514658569817,
+            "endpoint_offsets_in_representative_frame_mm": [
+              32438.514658569886,
+              32438.514658569893
+            ],
+            "is_missing_outer_seed": false
+          },
+          {
+            "id": "GEOMETRY:00000028",
+            "line": [
+              [
+                54726.939238312785,
+                -8816.596525822242
+              ],
+              [
+                54735.42451968703,
+                -8825.081807196475
+              ]
+            ],
+            "length_mm": 12.000000000002027,
+            "angle_to_seed_deg": 0.0,
+            "first_point_window_offset_mm": 32463.514658569813,
+            "endpoint_offsets_in_representative_frame_mm": [
+              32463.514658569882,
+              32463.51465856989
+            ],
+            "is_missing_outer_seed": false
+          },
+          {
+            "id": "GEOMETRY:00000029",
+            "line": [
+              [
+                54735.42451968703,
+                -8825.081807196473
+              ],
+              [
+                55219.4768642601,
+                -9279.976864243505
+              ]
+            ],
+            "length_mm": 664.2561141702072,
+            "angle_to_seed_deg": 1.7786436623108757,
+            "first_point_window_offset_mm": 32463.514658569813,
+            "endpoint_offsets_in_representative_frame_mm": [
+              32463.51465856989,
+              32484.1319743001
+            ],
+            "is_missing_outer_seed": false
+          }
+        ]
+      }
+    ],
+    "actual_tracks_containing_seed": [],
+    "diagnosis": "maximal first-point 25 mm window is later rejected because all finite endpoints span more than 25 mm; the valid singleton/subwindow was removed before this validation"
+  }
+]

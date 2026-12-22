@@ -38,7 +38,6 @@ from dxf_import.validation import (
     assert_problem_code_catalog_complete,
     build_problem_records,
     build_review_items,
-    build_validation_overview,
     review_item_guidance,
     validate_candidate_point_pair,
 )
@@ -729,7 +728,7 @@ class ReviewProjectionTests(unittest.TestCase):
         self.assertEqual(record.source_handles, message.source_handles)
         self.assertEqual(set(record.member_ids), {"W1", "W2"})
 
-    def test_unassociated_beam_overview_uses_canonical_warning_severity(self):
+    def test_unassociated_beam_is_a_warning_and_does_not_block_import(self):
         beam = Beam(
             "BM1", (0.0, 0.0), (1000.0, 0.0), "BEAM", ("HB",),
             ("LINE",), "existing_centerline", False, 0.0, 1.0,
@@ -744,13 +743,9 @@ class ReviewProjectionTests(unittest.TestCase):
         )
         result = replace(_result(messages=(message,)), beams=(beam,))
 
-        item = next(
-            value
-            for value in build_validation_overview(result)
-            if "托梁尚未連接" in value.text
-        )
+        [record] = build_problem_records(result)
 
-        self.assertEqual(item.level, "warning")
+        self.assertEqual((record.code, record.severity), ("BEAM_NOT_ASSOCIATED", "warning"))
         self.assertTrue(result.can_import)
 
     def test_candidate_endpoint_distance_keeps_precision_and_adds_mm_once(self):

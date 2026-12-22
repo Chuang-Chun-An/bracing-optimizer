@@ -14,7 +14,8 @@ from .waler_contact_face import (
 )
 from .waler_identity import waler_reference_identity, waler_subject_identity
 from .waler_split import (
-    ProtectedCornerRelation, ProtectedDoubleSupport, ProtectedTerminalRelation, effective_double_supports, world_line,
+    ProtectedCornerRelation, ProtectedDoubleSupport, ProtectedTerminalRelation, effective_double_supports,
+    protected_corner_relation_evidence, staged_corner_relation_evidence, world_line,
 )
 
 
@@ -95,9 +96,41 @@ def rebuild_split_relations(
     struts = tuple(rebuild("strut", member) for member in stage.struts)
     braces = tuple(rebuild("brace", member) for member in stage.braces)
     corners = []
+    runtime_positions = dict(stage._corner_brace_contact_positions)
+
+    def transfer_position(body_signature):
+        position = runtime_positions.get(body_signature)
+        if position is None:
+            return None
+        affected = tuple(
+            contributor
+            for contributor in position.contributors
+            if waler_reference_identity(contributor.source_handles, contributor.subject)
+            in removed_subjects
+        )
+        if not affected:
+            return position
+        if len(position.contributors) != 1:
+            raise ValueError("角撐接觸位置有多個 contributors，不能任選一筆轉接。")
+        options = tuple(
+            member for key, member in new_walers.items()
+            if key in replacement_subjects
+            and waler_connection_station(*world_line(member), position.point) is not None
+        )
+        if len(options) != 1:
+            raise ValueError("角撐有限交點無法唯一轉接子段。")
+        contributor = replace(
+            position.contributors[0],
+            source_handles=options[0].source_handles,
+            subject=options[0].split_subject,
+            line=world_line(options[0]),
+        )
+        return replace(position, contributors=(contributor,))
+
     def transfer_assessment(assessment):
         if assessment is None:
             return None
+        transfer_position(assessment.body_signature)
         old_subject = waler_reference_identity(assessment.waler_source_handles, assessment.waler_subject)
         if old_subject not in removed_subjects:
             return assessment
@@ -123,7 +156,11 @@ def rebuild_split_relations(
         to_waler_id=brace_by_id[item.brace_id].to_waler) if item.brace_id in brace_by_id else item
         for item in stage.brace_adjustment_baselines)
     stage = replace(stage, struts=struts, braces=braces, corner_braces=tuple(corners), brace_adjustment_baselines=baselines,
-                    corner_brace_relationship_assessments=tuple(map(transfer_assessment, stage.corner_brace_relationship_assessments)))
+                    corner_brace_relationship_assessments=tuple(map(transfer_assessment, stage.corner_brace_relationship_assessments)),
+                    _corner_brace_contact_positions=tuple(
+                        (body_signature, transfer_position(body_signature))
+                        for body_signature, _position in stage._corner_brace_contact_positions
+                    ))
     from .elevation_relations import revalidate_elevation_relations
     stage = revalidate_elevation_relations(stage, tolerances)
     # Existing source-bound Strut distances are inputs too. Rebuilding derived
@@ -226,15 +263,22 @@ def validate_preserved_corner_relations(required: tuple[ProtectedCornerRelation,
     for relation in required:
         mappings = tuple(t for t in transfers if t.member_identity == relation.strut_identity
                          and t.terminal_name == relation.terminal_name and t.old_subject == relation.waler_subject)
-        matches = tuple(c for c in stage.corner_brace_connections if corners.get(c.corner_brace_id) == relation.corner_identity
-                        and struts.get(c.strut_id) == relation.strut_identity)
+        expected = protected_corner_relation_evidence(relation)
+        matches = []
+        for connection in stage.corner_brace_connections:
+            corner_source_identity = corners.get(connection.corner_brace_id)
+            strut_identity = struts.get(connection.strut_id)
+            if corner_source_identity is None or strut_identity is None:
+                continue
+            if staged_corner_relation_evidence(
+                connection,
+                corner_source_identity=corner_source_identity,
+                strut_identity=strut_identity,
+            ) == expected:
+                matches.append(connection)
         if len(mappings) != 1 or len(matches) != 1:
             raise ValueError("既有有效角撐限制無法完整轉接。")
         connection = matches[0]
         target = walers.get(connection.waler_id)
-        if (target is None or waler_subject_identity(target) != mappings[0].new_subject
-                or connection.baseline_waler_attachment != relation.attachment
-                or connection.baseline_strut_attachment != relation.strut_attachment
-                or connection.fixed_length_mm != relation.fixed_length_mm
-                or connection.strut_hole_station_mm != relation.strut_hole_station_mm):
+        if target is None or waler_subject_identity(target) != mappings[0].new_subject:
             raise ValueError("切割改變了既有角撐接點或有效限制。")

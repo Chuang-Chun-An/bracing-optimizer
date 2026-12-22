@@ -1,0 +1,56 @@
+test_changed_measurement_is_not_a_namespace_equivalence (tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_changed_measurement_is_not_a_namespace_equivalence) ... ERROR
+test_covered_terminal_subset_without_both_rail_contacts_is_rejected (tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_covered_terminal_subset_without_both_rail_contacts_is_rejected) ... ERROR
+test_missing_finite_coverage_is_rejected (tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_missing_finite_coverage_is_rejected) ... ok
+test_missing_original_fragment_is_rejected_even_when_a_long_line_covers_it (tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_missing_original_fragment_is_rejected_even_when_a_long_line_covers_it) ... ok
+test_raw_and_piece_namespaces_compare_full_same_physical_proof (tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_raw_and_piece_namespaces_compare_full_same_physical_proof) ... FAIL
+test_short_source_id_cannot_claim_whole_carrier_authority (tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_short_source_id_cannot_claim_whole_carrier_authority) ... ok
+test_terminal_outside_real_coverage_is_rejected (tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_terminal_outside_real_coverage_is_rejected) ... ERROR
+test_unknown_source_id_is_not_removed_from_comparison (tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_unknown_source_id_is_not_removed_from_comparison) ... ok
+test_wrong_root_cannot_share_a_physical_proof (tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_wrong_root_cannot_share_a_physical_proof) ... ok
+
+======================================================================
+ERROR: test_changed_measurement_is_not_a_namespace_equivalence (tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_changed_measurement_is_not_a_namespace_equivalence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_corner_brace_ownership_comparison.py", line 47, in test_changed_measurement_is_not_a_namespace_equivalence
+    body, = other.world_result.corner_brace_body_evidence
+    ^^^^^
+ValueError: too many values to unpack (expected 1)
+
+======================================================================
+ERROR: test_covered_terminal_subset_without_both_rail_contacts_is_rejected (tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_covered_terminal_subset_without_both_rail_contacts_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_corner_brace_ownership_comparison.py", line 72, in test_covered_terminal_subset_without_both_rail_contacts_is_rejected
+    other = copy.copy(self.workflow); body, = other.world_result.corner_brace_body_evidence
+                                      ^^^^^
+ValueError: too many values to unpack (expected 1)
+
+======================================================================
+ERROR: test_terminal_outside_real_coverage_is_rejected (tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_terminal_outside_real_coverage_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_corner_brace_ownership_comparison.py", line 65, in test_terminal_outside_real_coverage_is_rejected
+    other = copy.copy(self.workflow); body, = other.world_result.corner_brace_body_evidence
+                                      ^^^^^
+ValueError: too many values to unpack (expected 1)
+
+======================================================================
+FAIL: test_raw_and_piece_namespaces_compare_full_same_physical_proof (tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_raw_and_piece_namespaces_compare_full_same_physical_proof)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_corner_brace_ownership_comparison.py", line 23, in test_raw_and_piece_namespaces_compare_full_same_physical_proof
+    self.assertEqual(self.fixture.physical_bodies(self.workflow), self.fixture.physical_bodies(other))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_corner_brace_end_plate_ownership.py", line 520, in physical_bodies
+    return self.comparison.bodies(workflow, record)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\tests\corner_brace_workflow_ownership_comparison.py", line 240, in bodies
+    assert len(matches) == 1
+           ^^^^^^^^^^^^^^^^^
+AssertionError
+
+----------------------------------------------------------------------
+Ran 9 tests in 5.311s
+
+FAILED (failures=1, errors=3)

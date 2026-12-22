@@ -20,9 +20,15 @@ from dxf_import.models import GeometryTolerances
 
 EVENT_FILE_NAME = "support_distribution_uv_cad_builder_temp.json"
 DEFAULT_TEMP_PATH = Path(tempfile.gettempdir()) / EVENT_FILE_NAME
+REPAIR_REQUEST_FILE_NAME = "support_distribution_uv_cad_repair_request.json"
+DEFAULT_REPAIR_REQUEST_PATH = Path(tempfile.gettempdir()) / REPAIR_REQUEST_FILE_NAME
 POLL_INTERVAL_MS = 500
 DXF_BINDING_MATCH_TOLERANCE_MM = 5.0
 WALER_ENDPOINT_TOLERANCE_MM = 50.0
+CAD_REPAIR_PROTOCOL_VERSION = 1
+DXF_WALER_REPAIR_PURPOSE = "dxf_waler_repair"
+DXF_SOURCE_ENGINEERING_LINE_REPAIR_PURPOSE = DXF_WALER_REPAIR_PURPOSE
+DXF_SOURCE_ENGINEERING_LINE_REPAIR_ROLES = frozenset({"waler", "strut", "brace"})
 
 TABLE_ALIASES = {
     "waler": "walers",
@@ -78,6 +84,163 @@ class CadMappedEvent:
     endpoints_changed: bool = False
     associated_ids_cleared: bool = False
     corner_brace_lengths_cleared: bool = False
+
+
+@dataclass(frozen=True)
+class CadRepairRequestEnvelope:
+    """One short-lived APP-owned lease copied opaquely by AutoLISP."""
+
+    protocol_version: int
+    purpose: str
+    session_nonce: str
+    request_id: str
+    generation: int
+    expected_type: str
+    source_fingerprint: str
+    base_revision: int
+    source_signature: str
+
+    def __post_init__(self) -> None:
+        if type(self.protocol_version) is not int or self.protocol_version != CAD_REPAIR_PROTOCOL_VERSION:
+            raise ValueError("CAD repair request protocol_version 不相容。")
+        if self.purpose != DXF_SOURCE_ENGINEERING_LINE_REPAIR_PURPOSE:
+            raise ValueError("CAD repair request purpose 不正確。")
+        if not self.session_nonce or not self.request_id:
+            raise ValueError("CAD repair request 缺少 session 或 request identity。")
+        if type(self.generation) is not int or self.generation < 1:
+            raise ValueError("CAD repair request generation 無效。")
+        if self.expected_type not in DXF_SOURCE_ENGINEERING_LINE_REPAIR_ROLES:
+            raise ValueError("CAD repair request expected_type 必須是 waler、strut 或 brace。")
+        fingerprint = str(self.source_fingerprint).strip().upper()
+        signature = str(self.source_signature).strip().lower()
+        if not fingerprint or not signature:
+            raise ValueError("CAD repair request 缺少來源 fingerprint 或 signature。")
+        if type(self.base_revision) is not int or self.base_revision < 0:
+            raise ValueError("CAD repair request base_revision 不正確。")
+        object.__setattr__(self, "source_fingerprint", fingerprint)
+        object.__setattr__(self, "source_signature", signature)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "protocol_version": self.protocol_version,
+            "purpose": self.purpose,
+            "session_nonce": self.session_nonce,
+            "request_id": self.request_id,
+            "generation": self.generation,
+            "expected_type": self.expected_type,
+            "source_fingerprint": self.source_fingerprint,
+            "base_revision": self.base_revision,
+            "source_signature": self.source_signature,
+        }
+
+
+@dataclass(frozen=True)
+class CadRepairEventEnvelope:
+    request: CadRepairRequestEnvelope
+    event_id: str
+    world_start: tuple[float, float]
+    world_end: tuple[float, float]
+
+
+def parse_cad_repair_request(value: Mapping[str, Any]) -> CadRepairRequestEnvelope:
+    if not isinstance(value, Mapping):
+        raise ValueError("CAD repair request 必須是物件。")
+    required = {
+        "protocol_version", "purpose", "session_nonce", "request_id",
+        "generation", "expected_type", "source_fingerprint",
+        "base_revision", "source_signature",
+    }
+    if set(value) != required:
+        missing = required - set(value)
+        unexpected = set(value) - required
+        detail = ", ".join((*sorted(f"缺少 {item}" for item in missing),
+                            *sorted(f"未知 {item}" for item in unexpected)))
+        raise ValueError("CAD repair request 欄位不完整。" + (f"（{detail}）" if detail else ""))
+    return CadRepairRequestEnvelope(
+        protocol_version=value["protocol_version"],
+        purpose=str(value["purpose"] or "").strip().lower(),
+        session_nonce=str(value["session_nonce"] or "").strip(),
+        request_id=str(value["request_id"] or "").strip(),
+        generation=value["generation"],
+        expected_type=str(value["expected_type"] or "").strip().lower(),
+        source_fingerprint=str(value["source_fingerprint"] or "").strip(),
+        base_revision=value["base_revision"],
+        source_signature=str(value["source_signature"] or "").strip(),
+    )
+
+
+def parse_cad_repair_event(
+    event: Mapping[str, Any],
+    active_request: CadRepairRequestEnvelope,
+) -> CadRepairEventEnvelope:
+    """Validate one tagged source-repair ADD event against its request lease."""
+
+    operation, table_name, target_id, values = _event_contract(event)
+    expected_table = TABLE_ALIASES[active_request.expected_type]
+    if operation != "add" or table_name != expected_table or target_id:
+        raise ValueError("CAD repair event 必須是沒有 target_id 且符合 request role 的 add。")
+    event_request = parse_cad_repair_request({
+        name: event.get(name)
+        for name in (
+            "protocol_version", "purpose", "session_nonce", "request_id",
+            "generation", "expected_type", "source_fingerprint",
+            "base_revision", "source_signature",
+        )
+    })
+    if event_request != active_request:
+        if event_request.session_nonce != active_request.session_nonce:
+            raise ValueError("CAD repair event 屬於另一個 APP session。")
+        if event_request.request_id != active_request.request_id:
+            raise ValueError("CAD repair event 屬於另一個 request。")
+        if event_request.generation != active_request.generation:
+            raise ValueError("CAD repair event generation 已過期。")
+        raise ValueError("CAD repair event 與目前 request 不相符。")
+    normalized = dict(values)
+    _normalize_coordinates(normalized)
+    event_id = str(event.get("event_id", "") or "").strip()
+    world_start = float(normalized["StartX"]), float(normalized["StartY"])
+    world_end = float(normalized["EndX"]), float(normalized["EndY"])
+    if math.dist(world_start, world_end) < MINIMUM_LINEAR_UPDATE_LENGTH_MM:
+        raise ValueError("CAD repair event 工程線長度不足。")
+    return CadRepairEventEnvelope(
+        request=event_request,
+        event_id=event_id,
+        world_start=world_start,
+        world_end=world_end,
+    )
+
+
+class CadRepairRequestStore:
+    """One-slot request lease file consumed opaquely by the CAD script."""
+
+    def __init__(self, path: str | Path = DEFAULT_REPAIR_REQUEST_PATH) -> None:
+        self.path = Path(path)
+
+    def write(self, request: CadRepairRequestEnvelope) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = self.path.with_name(self.path.name + ".tmp")
+        temporary.write_text(
+            json.dumps(request.to_dict(), ensure_ascii=True, separators=(",", ":")),
+            encoding="ascii",
+        )
+        temporary.replace(self.path)
+
+    def read(self) -> CadRepairRequestEnvelope | None:
+        if not self.path.is_file():
+            return None
+        raw = json.loads(self.path.read_text(encoding="utf-8-sig"))
+        return parse_cad_repair_request(raw)
+
+    def clear(self, request: CadRepairRequestEnvelope | None = None) -> None:
+        if not self.path.is_file():
+            return
+        if request is not None:
+            try:
+                if self.read() != request:
+                    return
+            except (OSError, ValueError, json.JSONDecodeError):
+                return
+        self.path.unlink()
 
 
 def _table_key(table_name: str) -> str:
@@ -982,13 +1145,24 @@ class TempEventWatcher:
 
 
 __all__ = [
+    "CAD_REPAIR_PROTOCOL_VERSION",
+    "DEFAULT_REPAIR_REQUEST_PATH",
     "DEFAULT_TEMP_PATH",
+    "DXF_WALER_REPAIR_PURPOSE",
+    "DXF_SOURCE_ENGINEERING_LINE_REPAIR_PURPOSE",
+    "DXF_SOURCE_ENGINEERING_LINE_REPAIR_ROLES",
     "DXF_BINDING_MATCH_TOLERANCE_MM",
     "EVENT_FILE_NAME",
     "POLL_INTERVAL_MS",
+    "REPAIR_REQUEST_FILE_NAME",
     "TABLE_SPECS",
     "CadEventMapper",
     "CadEventReader",
     "CadMappedEvent",
+    "CadRepairEventEnvelope",
+    "CadRepairRequestEnvelope",
+    "CadRepairRequestStore",
     "TempEventWatcher",
+    "parse_cad_repair_event",
+    "parse_cad_repair_request",
 ]

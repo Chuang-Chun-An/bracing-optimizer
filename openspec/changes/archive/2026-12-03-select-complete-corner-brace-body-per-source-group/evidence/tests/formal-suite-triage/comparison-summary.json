@@ -1,0 +1,19 @@
+{
+  "complete_suite_summary_present": true,
+  "archived_failure_error_blocks": 40,
+  "current_failure_error_blocks": 41,
+  "current_unique_failed_or_error_methods": 34,
+  "classifications": {
+    "historical_same_failure_point_and_exception": 19,
+    "historical_identity_requires_review": 20,
+    "new_or_newly_exposed_requires_review": 2
+  },
+  "requires_isolation_unique_methods": 16,
+  "not_a_B2_regression_verdict": true,
+  "rule": "Only identical test/subtest, project file/line/function and complete exception tail is a confirmed historical match; all other differences require evidence.",
+  "log_sha256": {
+    "openspec\\changes\\select-complete-corner-brace-body-per-source-group\\evidence\\tests\\full-suite-formal.txt": "494fdf8724e689c5f8c426fda186b3846d1769067dfa5c73494ce0087cf67a84",
+    "openspec\\changes\\archive\\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\\evidence\\formal-gui\\full-suite-formal-environment.txt": "d5cb7ed039523788ad48570897a7104db31e0ccec7620a631645669d98344983",
+    "openspec\\changes\\archive\\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\\evidence\\formal-gui\\remaining-failures-triage.csv": "80836bc29dfb702f8db28b4705679644dbfd7a2d7db4145c85f082a2d9a9fab0"
+  }
+}

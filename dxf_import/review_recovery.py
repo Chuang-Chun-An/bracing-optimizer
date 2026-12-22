@@ -175,13 +175,13 @@ def rebind_manual_overrides(
                           and match.saved_waler_subject == override.waler_subject)
             candidate_handles = exact[0].candidate_handles if len(exact) == 1 else None
             candidate_subject = exact[0].candidate_waler_subject if len(exact) == 1 else None
-        if override.waler_engineering_line_formalized:
+        if (
+            override.source_engineering_line_adopted is True
+            or override.waler_engineering_line_formalized
+        ):
             labels = manual_override_labels(override)
-            if (
-                override.role == "waler"
-                and candidate_handles == normalize_source_handles(
-                    override.source_handles
-                )
+            if candidate_handles == normalize_source_handles(
+                override.source_handles
             ):
                 requires_review.extend(labels)
             else:

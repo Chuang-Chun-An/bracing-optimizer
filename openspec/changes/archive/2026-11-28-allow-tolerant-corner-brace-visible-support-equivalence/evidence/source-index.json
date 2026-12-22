@@ -1,0 +1,185 @@
+{
+  "purpose": "Existing read-only research references; not implementation acceptance",
+  "sources": [
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/report.md",
+      "bytes": 22931,
+      "sha256": "f5e9cddd2d0f1f721bb753c16c46d24555c8c10ca515aba3f24dd16532609b14"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/30-final-summary.json",
+      "bytes": 10431,
+      "sha256": "c7b6ca8496a081af9248ff511a80dd49bcb58e1a86633f25c5da7fc526776b95"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/31-final-integrity.json",
+      "bytes": 253634,
+      "sha256": "45d27b6468e8b086e68c6417980c1782d42db66a466aaa037d020bdeef15eb09"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/33-full-pairs-with-engineering-use.csv",
+      "bytes": 46157887,
+      "sha256": "ef8cf1839bef8591d3e00481e1980b05cb2806fa8a951435ff20bfb33d9c9482"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/17-direct-support-alias-edges.csv",
+      "bytes": 44308602,
+      "sha256": "e9200166cb0ba09452edf6430e587db7f75d12a88b08bd1f3187b382508aadd2"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/17-root-alias-counts.csv",
+      "bytes": 20962,
+      "sha256": "c73ffe30cdb4153aaa9a8961056c99a6d5493509bd5835b919afca947470750b"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/17-actual-alias-summary.json",
+      "bytes": 1145,
+      "sha256": "38b96784d50a47631f8afed27a5acf3d338cfa0fad18fa6f7f4704304cd89026"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/34-indirect-shared-representative-pairs.csv",
+      "bytes": 95070669,
+      "sha256": "c47bb3c36407e89eda5c1ac1253eef391f2a32f69191dec6711921e30867ab08"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/34-shared-representative-summary.json",
+      "bytes": 1311,
+      "sha256": "bb5424a1a7ffa6f9c8e708d38b308072cfc22b2b6dd34caad2eef8772a382700"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/21-certified-negative-scan.json",
+      "bytes": 690,
+      "sha256": "47883e5c13d1eea6a528da24b033c15a68fa9a71c27ba3724d5e0e38d592e8f7"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/24-approved-normalizer-boundaries.json",
+      "bytes": 30575,
+      "sha256": "403b7b0822908c2ec492c1557f0121ab6b0eea2571825b477becbbaba07c312d"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/22-all-alias-scope-preconditions.json",
+      "bytes": 8907403,
+      "sha256": "3d81d0cebc65c5bbc1cdd7c65a2efc3dd1c3d7b211d6f1ca46320af8ef28d290"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/30-fourteen-correspondences.csv",
+      "bytes": 15365,
+      "sha256": "d2220c184848854c83f034565a26456bebf71e60e22d28f2e0ef603e8721e42b"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/10-fourteen-new-normalization-review.json",
+      "bytes": 2882831,
+      "sha256": "5b7a41d4c37fea9c63bcefa64f4bcb79e43d4ce0214732f136775a340ef6c3ae"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/04-fourteen-candidate-review.json",
+      "bytes": 5088271,
+      "sha256": "5438c5d24ad22cf43d1f5db06a553b911a8b5fd50f2d9082534d8a8266e0e39b"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/18-final-root-classification.csv",
+      "bytes": 57437,
+      "sha256": "e437a3a91358099b7827f6bb7f506a861e052c8f7f9eb17cff821052c7ceff1c"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/18-reviewed-root-classification.json",
+      "bytes": 471154,
+      "sha256": "bd6f472336b3207e6444e1a7077123c9fe71867407de49004561dcdcc5f6d4ee"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/30-all-82-fallback-roots.csv",
+      "bytes": 28876,
+      "sha256": "a0779388326cc6a4ea4a400475100571fcb770573139a8f915cef843b54bb85a"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/27-target-catalogue-correspondence.json",
+      "bytes": 1398476,
+      "sha256": "ef66f144b518dafc217979fbc5ab6625386ec9040046f247fb049e5643e64c4f"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/28-lost-finite-target-source-proof.json",
+      "bytes": 35162,
+      "sha256": "58a18680bbf3a4aaf56a030d35c19bb3c2196382847aa8261737366a91ee7de3"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/06-composite-source-ledger.csv",
+      "bytes": 330810,
+      "sha256": "a02341ac8bd250af5b25089e8ef3658d04d2927da2a0d35fa1669aa88c4b153d"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/06-composite-review.json",
+      "bytes": 1753164,
+      "sha256": "918c295dd859b78ddb6641afa734c4ec6cd13df9073053cc22d9fc2041e2db16"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/02-composite-partition-search.json",
+      "bytes": 3920183,
+      "sha256": "2b5d371306a86dc054a18c95e83f5ca8eeacb1124cec79ab64029f2ec912c83e"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/35-composite-constructor-operation-replay.json",
+      "bytes": 68489,
+      "sha256": "d33f9691a44fd2b62747df964cb615616642c99291310ce4beb32f0ffd613241"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/30-performance-summary.json",
+      "bytes": 7566,
+      "sha256": "789a45a004f0ca872e8e761539a9a652574837758e43f85a0eb1f21bb55c27ed"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/23-core-benchmark-1e-10.json",
+      "bytes": 82516,
+      "sha256": "12a0b32e2ec46d97dddd77d079d367689d7d12efb3daa8f3cc3984c6533bcee2"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/29-downstream-benchmark-1e-10.json",
+      "bytes": 1094,
+      "sha256": "967695d9bab75fb4cb3c387d1a2f87c529d7b77f345afe568c641e43770b103d"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/20-hybrid-verification.json",
+      "bytes": 368,
+      "sha256": "626b8c61d586f46137a62097f95506c46b664af6b0b45269bb1c1e118f0c622a"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/00-policy-clarification.json",
+      "bytes": 260,
+      "sha256": "a88517dc865336c57c9fd026d59a384fc78c20e5e513c5ac5062317f19f37c3e"
+    },
+    {
+      "path": "tmp/y05_tiny_overlap_20261123/33-canonical-source-participation.json",
+      "bytes": 432691,
+      "sha256": "c8083ffe98a9518e2b01d2dcc5077da4b1abd39d63b661dda97fd104fcaff1c5"
+    },
+    {
+      "path": "tmp/y05_l3_investigation_20261123/09-candidate-estimates.json",
+      "bytes": 2833,
+      "sha256": "8672cc984d56d39c316af4b252a658a0ea80fce22ec00039125cc9ccbfecf249"
+    },
+    {
+      "path": "tmp/corner_brace_change3_restore_acceptance_20261121/official-inputs.json",
+      "bytes": 1709,
+      "sha256": "c416e35d46200d28a7ef535e8d81b28e1ac3c289963a49a8e14e849e9c1a1137"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-23-normalize-corner-brace-visible-finite-support/proposal.md",
+      "bytes": 10581,
+      "sha256": "28edea2dbb7b75ddf0e9821b937902777cf0887563a59125338f69590ad7061e"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-23-integrate-corner-brace-visible-support-review-compatibility/proposal.md",
+      "bytes": 14075,
+      "sha256": "da8096b7bcf39aa34d6c0596261f9b21a3a63af92ef8807f3ffa7f01d7c9b642"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-19-prepare-corner-brace-normalization-scope-proof/proposal.md",
+      "bytes": 5470,
+      "sha256": "b009f4d32ef821f5c3b2e526c5461f9e45b9c2636d3bf120999b426c78205400"
+    },
+    {
+      "path": "openspec/changes/archive/2026-11-19-build-corner-brace-canonical-finite-support-core/proposal.md",
+      "bytes": 6653,
+      "sha256": "ee6f8f1d452c709e27cdfdae65609d89614f95e5493ace28d4e8109eb7ce09f7"
+    }
+  ]
+}

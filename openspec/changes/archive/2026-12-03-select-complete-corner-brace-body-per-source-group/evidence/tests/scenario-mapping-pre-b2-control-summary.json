@@ -1,0 +1,76 @@
+{
+  "captured_utc": "2026-12-03T12:12:55.665372+00:00",
+  "command": "C:\\Users\\ChunAn\\support_distribution_uv\\.venv\\Scripts\\python.exe openspec\\changes\\select-complete-corner-brace-body-per-source-group\\evidence\\run_unittest_verification.py scenario-mapping-pre-b2-control tests.test_corner_brace_ownership_comparison",
+  "python": "C:\\Users\\ChunAn\\support_distribution_uv\\.venv\\Scripts\\python.exe",
+  "python_version": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "gui": {
+    "root_created_updated_destroyed": true,
+    "tcl": "8.6.13",
+    "tk": "8.6.13",
+    "windowing_system": "win32"
+  },
+  "environment": {
+    "TCL_LIBRARY": "C:\\Program Files\\Git\\mingw64\\lib\\tcl8.6",
+    "TK_LIBRARY": "C:\\Users\\ChunAn\\AppData\\Local\\Programs\\Python\\Python312\\tcl\\tk8.6",
+    "VIRTUAL_ENV": null,
+    "PYTHONPATH": null,
+    "DISPLAY": null,
+    "SESSIONNAME": "Console"
+  },
+  "revision": "03df9a6bb3a0c48a5c7776c634d78e699e1acc91",
+  "tests_run": 9,
+  "result_counts": {
+    "error": 3,
+    "passed": 5,
+    "failure": 1
+  },
+  "counting_note": "Subtest failure blocks share their parent case; setup/teardown error holders are explicit blocks and need not add to testsRun.",
+  "failure_blocks": 1,
+  "error_blocks": 3,
+  "skipped": 0,
+  "successful": false,
+  "elapsed_seconds": 5.595823899988318,
+  "cases": [
+    {
+      "test": "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_changed_measurement_is_not_a_namespace_equivalence",
+      "result": "error",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_ownership_comparison.py\", line 47, in test_changed_measurement_is_not_a_namespace_equivalence\n    body, = other.world_result.corner_brace_body_evidence\n    ^^^^^\nValueError: too many values to unpack (expected 1)\n"
+    },
+    {
+      "test": "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_covered_terminal_subset_without_both_rail_contacts_is_rejected",
+      "result": "error",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_ownership_comparison.py\", line 72, in test_covered_terminal_subset_without_both_rail_contacts_is_rejected\n    other = copy.copy(self.workflow); body, = other.world_result.corner_brace_body_evidence\n                                      ^^^^^\nValueError: too many values to unpack (expected 1)\n"
+    },
+    {
+      "test": "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_missing_finite_coverage_is_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_missing_original_fragment_is_rejected_even_when_a_long_line_covers_it",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_raw_and_piece_namespaces_compare_full_same_physical_proof",
+      "result": "failure",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_ownership_comparison.py\", line 23, in test_raw_and_piece_namespaces_compare_full_same_physical_proof\n    self.assertEqual(self.fixture.physical_bodies(self.workflow), self.fixture.physical_bodies(other))\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_dxf_corner_brace_end_plate_ownership.py\", line 520, in physical_bodies\n    return self.comparison.bodies(workflow, record)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\corner_brace_workflow_ownership_comparison.py\", line 240, in bodies\n    assert len(matches) == 1\n           ^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    {
+      "test": "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_short_source_id_cannot_claim_whole_carrier_authority",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_terminal_outside_real_coverage_is_rejected",
+      "result": "error",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ChunAn\\support_distribution_uv\\tests\\test_corner_brace_ownership_comparison.py\", line 65, in test_terminal_outside_real_coverage_is_rejected\n    other = copy.copy(self.workflow); body, = other.world_result.corner_brace_body_evidence\n                                      ^^^^^\nValueError: too many values to unpack (expected 1)\n"
+    },
+    {
+      "test": "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_unknown_source_id_is_not_removed_from_comparison",
+      "result": "passed"
+    },
+    {
+      "test": "tests.test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_wrong_root_cannot_share_a_physical_proof",
+      "result": "passed"
+    }
+  ]
+}

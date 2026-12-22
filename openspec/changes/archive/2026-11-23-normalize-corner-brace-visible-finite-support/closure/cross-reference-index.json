@@ -1,0 +1,159 @@
+{
+  "policy": "Preserve original bytes. Resolve historical links from their original active-parent context; rebase parent-internal targets into archive. Pre-existing unavailable targets are recorded, not invented.",
+  "links": [
+    {
+      "historical_artifact": "design.md",
+      "original_link": "planning-evidence.md#母案承接追溯2026-11-23",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-11-23-normalize-corner-brace-visible-finite-support\\planning-evidence.md",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-consistency-review.md",
+      "original_link": "planning-evidence.md#母案承接追溯2026-11-23",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-11-23-normalize-corner-brace-visible-finite-support\\planning-evidence.md",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../archive/2026-11-19-prepare-corner-brace-normalization-scope-proof/",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-11-19-prepare-corner-brace-normalization-scope-proof",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../archive/2026-11-19-prepare-corner-brace-normalization-scope-proof/tasks.md",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-11-19-prepare-corner-brace-normalization-scope-proof\\tasks.md",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../archive/2026-11-19-prepare-corner-brace-normalization-scope-proof/implementation-verification.md",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-11-19-prepare-corner-brace-normalization-scope-proof\\implementation-verification.md",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../archive/2026-11-19-build-corner-brace-canonical-finite-support-core/",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-11-19-build-corner-brace-canonical-finite-support-core",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../archive/2026-11-19-build-corner-brace-canonical-finite-support-core/tasks.md",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-11-19-build-corner-brace-canonical-finite-support-core\\tasks.md",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../archive/2026-11-19-build-corner-brace-canonical-finite-support-core/implementation-verification.md",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-11-19-build-corner-brace-canonical-finite-support-core\\implementation-verification.md",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../archive/2026-11-19-build-corner-brace-canonical-finite-support-core/implementation-report.md",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-11-19-build-corner-brace-canonical-finite-support-core\\implementation-report.md",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../archive/2026-11-23-integrate-corner-brace-visible-support-review-compatibility/",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-11-23-integrate-corner-brace-visible-support-review-compatibility",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../archive/2026-11-23-integrate-corner-brace-visible-support-review-compatibility/tasks.md",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-11-23-integrate-corner-brace-visible-support-review-compatibility\\tasks.md",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../archive/2026-11-23-integrate-corner-brace-visible-support-review-compatibility/implementation-verification.md",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-11-23-integrate-corner-brace-visible-support-review-compatibility\\implementation-verification.md",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../../../tmp/corner_brace_change3_accepted_cost_final_20261123/report.md",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\corner_brace_change3_accepted_cost_final_20261123\\report.md",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../../../tmp/corner_brace_change3_archive_20261123/13-archive-consistency.json",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\corner_brace_change3_archive_20261123\\13-archive-consistency.json",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../../specs/dxf-corner-brace-visible-finite-support/spec.md",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\specs\\dxf-corner-brace-visible-finite-support\\spec.md",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../../specs/dxf-corner-brace-occluded-rail-recognition/spec.md",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\specs\\dxf-corner-brace-occluded-rail-recognition\\spec.md",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../../../tmp/corner_brace_change3_accepted_cost_final_20261123/07-four-control-final-summary.json",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\corner_brace_change3_accepted_cost_final_20261123\\07-four-control-final-summary.json",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../../../tmp/corner_brace_visible_support_phase5_planning_20261119/",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\corner_brace_visible_support_phase5_planning_20261119",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../../../tmp/corner_brace_visible_support_d3_selected_frame_20261119/report.md",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\corner_brace_visible_support_d3_selected_frame_20261119\\report.md",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "planning-evidence.md",
+      "original_link": "../../../tmp/corner_brace_visible_support_planning_focus_20261119/report.md",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\tmp\\corner_brace_visible_support_planning_focus_20261119\\report.md",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "proposal.md",
+      "original_link": "planning-evidence.md#母案承接追溯2026-11-23",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-11-23-normalize-corner-brace-visible-finite-support\\planning-evidence.md",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    },
+    {
+      "historical_artifact": "tasks.md",
+      "original_link": "planning-evidence.md#母案38項tasks逐項承接",
+      "resolved_target": "C:\\Users\\ChunAn\\support_distribution_uv\\openspec\\changes\\archive\\2026-11-23-normalize-corner-brace-visible-finite-support\\planning-evidence.md",
+      "existed_before_closure": true,
+      "target_kind": "historical_existing"
+    }
+  ]
+}

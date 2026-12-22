@@ -295,6 +295,53 @@ def _select_state(state, member_id):
 
 
 class DxfReviewPhase3LayoutTests(unittest.TestCase):
+    def test_pair_relationship_impacts_use_existing_list_preview_and_detail_styles(self):
+        from tests import test_double_waler_state as fixtures
+        from tests.test_waler_pair_relationship_errors import relationship_failure
+        from bracing_optimizer.application.waler_connection_facts import WalerConnectionFacts, WalerConnectionReference
+        from dxf_import.waler_pair_relationships import current_connection_facts
+        fixture = fixtures.DoubleWalerParentLifecycleTests(); fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        session = fixture.workflow; world = session.world_result
+        children = tuple(sorted(fixture.children(world), key=lambda m:m.start[1]))
+        # Unresolved corner braces no longer paint the pair (user decision
+        # 2026-12-16); a pending Strut on one child drives direct + partner.
+        session.world_result = relationship_failure(world, children)
+        session._rebuild_derived_state()
+        self.assertFalse(any(i.member_id in {m.id for m in children} and i.highest_severity == 'error'
+                             for i in session.review_items))
+        def with_pending_strut(result):
+            facts = dict(current_connection_facts(result))
+            near = children[0].id
+            facts[near] = WalerConnectionFacts(near, (*facts[near].references,
+                WalerConnectionReference('strut', 'S9', 'ToWaler', '', True)))
+            return facts
+        session.world_result = world
+        with patch('dxf_import.waler_pair_projection.current_connection_facts', with_pending_strut):
+            session._rebuild_derived_state()
+        items = {i.member_id:i for i in session.review_items}
+        dialog = DXFImportDialog.__new__(DXFImportDialog)
+        dialog.review_items = session.review_items
+        dialog.review_workflow = session
+        dialog.detail_problem_tree = Mock()
+        dialog.detail_problem_tree.get_children.return_value = ()
+        dialog.detail_problem_record_by_iid = {}
+        dialog.detail_problem_empty_var = _Variable()
+        dialog.detail_guidance_var = _Variable()
+        dialog._update_review_confirmation_action_state = Mock()
+        dialog._update_source_exclusion_action_state = Mock()
+        levels = dialog._member_issue_levels()
+        for member in children:
+            item = items[member.id]
+            self.assertEqual(levels[member.id], 'error')
+            self.assertIn(DXFImportDialog.LEVEL_ICONS['error'], dialog._review_item_text(item))
+            self.assertIs(dialog._review_item_for_member_id(member.id), item)
+            dialog._update_review_issue_panel(item)
+            self.assertTrue(any(record.severity == 'error' for record in dialog.detail_problem_record_by_iid.values()))
+            self.assertTrue(any(call.kwargs.get('tags') == ('error',)
+                for call in dialog.detail_problem_tree.insert.call_args_list))
+            dialog.detail_problem_tree.reset_mock()
+
     def test_problem_detail_uses_human_type_heading_not_diagnostic_code_heading(self):
         source = inspect.getsource(DXFImportDialog._build_phase3_issue_section)
 
@@ -1768,11 +1815,12 @@ class DxfReviewPhase3LayoutTests(unittest.TestCase):
         values = dict(rows)
 
         self.assertEqual(
-            labels[-4:],
+            labels[-5:],
             [
                 "直接連接支撐",
                 "直接連接斜撐",
                 "直接連接角撐",
+                "圖面寬度（mm）",
                 "構件長度（mm）",
             ],
         )

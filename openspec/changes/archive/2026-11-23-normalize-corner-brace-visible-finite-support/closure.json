@@ -1,0 +1,421 @@
+{
+  "kind": "planning-parent-closure",
+  "date": "2026-11-23",
+  "status": "Implemented and verified through archived child changes; parent tasks were not directly executed.",
+  "status_zh": "母案為規劃與產品契約來源，實作及驗收已由三份封存子案分階段承接完成；母案原tasks未直接執行，因此保留原checkbox作歷史紀錄。",
+  "parent_directly_applied": false,
+  "direct_parent_tasks": {
+    "completed": 0,
+    "total": 38
+  },
+  "inherited_dispositions": {
+    "total": 38,
+    "completed_through_children": 33,
+    "completed_under_approved_limits": 5,
+    "qualified_task_ids": [
+      "6.3",
+      "6.6",
+      "7.1",
+      "8.1",
+      "8.3"
+    ],
+    "remaining_product_gaps": 0,
+    "tasks": [
+      {
+        "parent_task": "1.1",
+        "task_subject": "1.1 基線／B1/B2 projections",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C2 1.1／5.1–5.2；C3 1.1–1.3",
+        "limits_and_evidence": "Legacy、isolated full-canonical、actual mixed三層分開；保留原輸入及typed證據，不以513替正式277。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "1.2",
+        "task_subject": "1.2 三案拆分及Stage gates",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C1／C2／C3 proposal、tasks及三案archive",
+        "limits_and_evidence": "Stage A→B–D→E–F／activation依賴已完成；不是僅建立三個名稱。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "2.1",
+        "task_subject": "2.1 Frozen scope records／carriers",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C1 1.1–1.2／4.1",
+        "limits_and_evidence": "實際records在`corner_brace_scope.py`，不是母案預估單一visible_support檔；私有不可變及無persistent schema契約不變。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "2.2",
+        "task_subject": "2.2 Leaf／style／transform producer",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C1 2.1–2.3／7.1",
+        "limits_and_evidence": "Nested BYLAYER／BYBLOCK／有效visibility、lineage及OCS/WCS；raw geometry不重變換。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "2.3",
+        "task_subject": "2.3 Workflow elevation／authority context",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C1 3.1–3.3",
+        "limits_and_evidence": "一個實際staged convert接點供間接入口；None／同value／drawing Z不作proof，人工／pending／excluded保護。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "2.4",
+        "task_subject": "2.4 Group guard／legacy isolation",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C1 4.2／5.1–6.2；C3 5.1",
+        "limits_and_evidence": "C1時全部legacy；只有C3 E/F通過才接actual proof route，fallback core calls持續0。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "2.5",
+        "task_subject": "2.5 Stage A review與原輸出",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C1 7.2–8.3及implementation verification",
+        "limits_and_evidence": "6 requirements／22 scenarios、五檔完整exact及67/82 census；不把safe數作KPI。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "3.1",
+        "task_subject": "3.1 Exact binary64 geometry key",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C2 1.2／2.2／5.3",
+        "limits_and_evidence": "原向／signed-zero raw bits保存，near-collinear不合併；legacy float行為不全域改寫。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "3.2",
+        "task_subject": "3.2 Closed interval union",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C2 2.1–2.2",
+        "limits_and_evidence": "Duplicate／reverse／covered／overlap／adjacent；任意正gap及nonfinite／退化負例。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "3.3",
+        "task_subject": "3.3 Atomic coverage到全部raw",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C2 2.3／4.2；C3 2.1–2.3",
+        "limits_and_evidence": "每個finite part追回全部真實raw coverage；hidden endpoints僅trace，無carrier authority擴張。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "3.4",
+        "task_subject": "3.4 Immutable operation/root lifetime",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C2 2.4／6.1／6.4；C3 2.3",
+        "limits_and_evidence": "不跨root／operation、無persistent bundle；protected trace-only不升級proved。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "3.5",
+        "task_subject": "3.5 Stage B review",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C2 2.5及B evidence",
+        "limits_and_evidence": "Focused scope／gap／provenance矩陣通過後才進C；原failures保留。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "4.1",
+        "task_subject": "4.1 Continuous100mm seed",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C2 3.1／5.3",
+        "limits_and_evidence": "600與8×75、100等號、graph split50、短selected加入已成立方向；不加body gate。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "4.2",
+        "task_subject": "4.2 Selected-only frame／weighting",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C2 3.2–3.3",
+        "limits_and_evidence": "最長exact squared-length代表、exact tie、同frame、offset15／width290；390方向oracle校正未改其他expected。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "4.3",
+        "task_subject": "4.3 全pairs／既有hard gates",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C2 3.5／5.1–5.2；C3 1.3／4.3",
+        "limits_and_evidence": "149 roots／1,411 tracks／10,071 pairs、442 retained＋72理由逐筆；250/600等gates維持。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "4.4",
+        "task_subject": "4.4 Relationship frame與selection隔離",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C2 3.4；C3 5.2",
+        "limits_and_evidence": "Station／coverage／gap同body frame，root projection不回寫；initial67-brace假唯一不得重現。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "4.5",
+        "task_subject": "4.5 Stage C逐pair review",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C2 3.5／7.3、ranking focused review鏈",
+        "limits_and_evidence": "1,702 frames，390限root_track_directions；10筆selection inputs差異未改body集合／selection。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "5.1",
+        "task_subject": "5.1 Finite terminal contacts",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C2 4.1",
+        "limits_and_evidence": "T中段／端點／covered、兩rail finite cut、outside continuation保留；零plate不淘汰body。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "5.2",
+        "task_subject": "5.2 Computation source／selected-ID trace",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C2 4.2–4.3／5.2",
+        "limits_and_evidence": "同carrier disjoint不假衝突，不同IDs真shared反證保留；不改ownership resolver／memo／LRU。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "5.3",
+        "task_subject": "5.3 149-root ownership／三focus roots",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C2 4.4／5.2；C3 4.3",
+        "limits_and_evidence": "完整149 physical proofs，178D／18AF／19D4保留31／15／25 competing、unproved及0 formal／relationship。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "5.4",
+        "task_subject": "5.4 Stage D source→coverage review",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C2 4.4／7.3、physical namespace audit",
+        "limits_and_evidence": "11,533 raw→6,430 pieces、966,635 references；15A5以可逆mapping修helper，不忽略provenance。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "6.1",
+        "task_subject": "6.1 Physical payload／原signature consumers",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C3 2.1–2.2",
+        "limits_and_evidence": "Physical identity與provenance validation分離，兩者均須通過；原人工record／數值不改。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "6.2",
+        "task_subject": "6.2 Repair／11 templates／selection",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C3 2.2–2.4、Stage E第一部分",
+        "limits_and_evidence": "11真實subjects重跑、reference／adopted line exact；無mapping的T1／SYN／OTHER fixture仍拒絕。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "6.3",
+        "task_subject": "6.3 Elevation bindings／104 records",
+        "disposition": "依核准限定承接完成",
+        "child_tasks_and_evidence": "C3 3.1",
+        "limits_and_evidence": "52 Y1A有當次raw／leaf／authority runtime transition；52歷史Y29只驗saved compatibility，無當次trace則保留value／record並review，不宣稱104 runtime。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "6.4",
+        "task_subject": "6.4 Replay／pending／exclusion／restore",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C3 2.3–2.4／3.4／5.3",
+        "limits_and_evidence": "唯一mapping才重播，missing／ambiguous不猜配、失敗automatic calls0；錯subject不清pending，restore本身不洗active。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "6.5",
+        "task_subject": "6.5 Confirmation／Resume guard",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C3 3.2–3.4／5.3",
+        "limits_and_evidence": "完整工程signature重驗、stale cache拒絕、fingerprint gate先行；operation view/token不進serializer或長期state。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "6.6",
+        "task_subject": "6.6 Stage E完整coverage review",
+        "disposition": "依核准限定承接完成",
+        "child_tasks_and_evidence": "C3 3.5／6.2及最終verification",
+        "limits_and_evidence": "10＋7／104／11逐項有證據，但104分層如6.3；9 Tcl＋1 class setup／2 methods未執行均保留，不能稱GUI全驗。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "7.1",
+        "task_subject": "7.1 Formal duplicate與候選consolidation",
+        "disposition": "依核准限定承接完成",
+        "child_tasks_and_evidence": "C3 4.1／5.4／6.1",
+        "limits_and_evidence": "Canonical保留非等價body；fallback僅不生成有structured證明的候選warning，既有legacy geometry／body selection及evidence不改，不套canonical合併。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "7.2",
+        "task_subject": "7.2 Debug structured projection",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C3 4.2",
+        "limits_and_evidence": "既有debug出口投影，不以debug字串作formal truth，不新增persistent registry／serializer欄位；真duplicate保留。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "7.3",
+        "task_subject": "7.3 B2全文diagnostic expected",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C3 4.3、isolated oracle及final oracle15 pass",
+        "limits_and_evidence": "Full-canonical 514 raw→513 structured／60／60／290，87＋122＋81逐工程subject；213是debug events，不是正式diagnostic數。正式mixed另驗。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "7.4",
+        "task_subject": "7.4 E/F聯合review後才允許接線",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C3 4.4及獲准的5.x",
+        "limits_and_evidence": "E/F及portable oracle通過時正式calls仍0；其後才依當次scope啟用，不拿歷史149強制proved。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "7.5",
+        "task_subject": "7.5 Scope-gated atomic activation",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C3 5.1–5.4",
+        "limits_and_evidence": "Proved active auto-only才canonical，protected／unknown整root legacy；core correctness failure停止staged採用，不以成功fallback掩蓋。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "8.1",
+        "task_subject": "8.1 Y05與正式controls",
+        "disposition": "依核准限定承接完成",
+        "child_tasks_and_evidence": "C3 5.4／6.1、最終07 controls",
+        "limits_and_evidence": "改用4份controls；新版Y29固定hash、重建legacy before；Y29_test正式排除。Y05 actual67/82、60／277／60／290，不能硬套513。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "8.2",
+        "task_subject": "8.2 Final regression及boundaries",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C3 6.2／7.3；C2 boundary修正鏈",
+        "limits_and_evidence": "最終993 pass、0 failure/error；22個C2 boundary controls及不可變probes保留，沒有刪assertion／放寬golden。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "8.3",
+        "task_subject": "8.3 正常wall-time／成本透明",
+        "disposition": "依核准限定承接完成",
+        "child_tasks_and_evidence": "C3 6.3–6.4、accepted-performance-review",
+        "limits_and_evidence": "48筆正式paired＋舊32／partial、ABBA／BAAB／長尾／timer controls全保留；使用者明確接受Y29＋1.11s、Y1A＋1.88s，非普遍加速。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "8.4",
+        "task_subject": "8.4 正式Domain／Workflow／Architecture文件",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C3 7.1、main sync與archive history",
+        "limits_and_evidence": "已驗truth更新三份docs；scope/core Purpose按gated現況校正，未改Domain／Solver程式或schema。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "8.5",
+        "task_subject": "8.5 Scope／strict／implementation verification",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C3 7.2–7.3及archive consistency",
+        "limits_and_evidence": "原完整verification通過；本輪另查母案文件，嚴格區分strict PASS與舊delta不可直接archive同步。",
+        "remaining_product_gap": false
+      },
+      {
+        "parent_task": "8.6",
+        "task_subject": "8.6 最終report／review／不自動交易",
+        "disposition": "承接完成",
+        "child_tasks_and_evidence": "C3 6.4／7.3、後續明確archive授權",
+        "limits_and_evidence": "Final review後才封存C3，無真實Project adopt／commit；母案仍未封存，不把C3授權挪用於母案。",
+        "remaining_product_gap": false
+      }
+    ]
+  },
+  "children": {
+    "C1": {
+      "id": "2026-11-19-prepare-corner-brace-normalization-scope-proof",
+      "path": "openspec/changes/archive/2026-11-19-prepare-corner-brace-normalization-scope-proof",
+      "files": {
+        ".openspec.yaml": "4c809c0a23df2b5d2324425b77ae5ff9b6d93d0a0f8c42e9dc20695839cf2478",
+        "design.md": "ae7fd546d212e8487e47f7e0dded6349ad1ea74e9826c5853ff3b656cce74ecb",
+        "implementation-report.md": "fc0e93040a7232ff40a708fdd2d88af90d5a8d3119e838b2b332500dbb4d678e",
+        "implementation-verification.md": "2322e18fe19169a76a4a5d47c27de33f225b57ff9754cfdda74c39b1cffd9ea2",
+        "planning-consistency-review.md": "6051083ff647c5f98f6b91a1f4b6bc4b57027db7330008085202bae31f1b84af",
+        "planning-evidence.md": "5216f5acf8272e48eac82672d14cb7ba54c38e055ce2919ef3cd29144a785706",
+        "proposal.md": "b009f4d32ef821f5c3b2e526c5461f9e45b9c2636d3bf120999b426c78205400",
+        "specs/dxf-corner-brace-normalization-scope-proof/spec.md": "3fdbc9453e4339f0f0acdadc3fd27ad2386789598b3b5f44fc051cf51e0de7c6",
+        "tasks.md": "6d0268e72d59ee48012d953c45846e7e87506bd1db5d4c0c693b9718f01b1e6b"
+      },
+      "tree_sha256": "11858b4040d1605cd3fb84a054e75d7aa97ca5540bd51510e4856f2166ce967e",
+      "tasks_completed": 21,
+      "tasks_total": 21
+    },
+    "C2": {
+      "id": "2026-11-19-build-corner-brace-canonical-finite-support-core",
+      "path": "openspec/changes/archive/2026-11-19-build-corner-brace-canonical-finite-support-core",
+      "files": {
+        ".openspec.yaml": "4c809c0a23df2b5d2324425b77ae5ff9b6d93d0a0f8c42e9dc20695839cf2478",
+        "design.md": "82b8c0d23fa9959ca34a0ccc4a0ef4c5a9268cf184e55862940cbdd3638f1ca2",
+        "implementation-report.md": "f001b394b0f470b24a7d4891fca51c784f90405e9bde79b4386c2e43ed853621",
+        "implementation-verification.md": "74673ac0324d55322d8d188a5ea44d08b6a4f907d252d7933b0c969e481e8ed3",
+        "planning-consistency-review.md": "ea66b9f996d8cd9eb3c095812ce768e579789f06082a5948644e92ecc8703ba6",
+        "planning-evidence.md": "93443e0efa94eb0be9f30fbb9b72d43779811ff08d1e2858c4e3e31c036b4023",
+        "proposal.md": "ee6f8f1d452c709e27cdfdae65609d89614f95e5493ace28d4e8109eb7ce09f7",
+        "specs/dxf-corner-brace-canonical-finite-support-core/spec.md": "ea3bfb4496ede8fd88eff74e1571204b6d790b38de61a4aaa83e4a92b0ac6823",
+        "tasks.md": "d615dfe665aac8b7b962ef891b7e1c6ebf6c9e0878bcc1801ce9521a8f3c472c"
+      },
+      "tree_sha256": "74c3b0eebc9207a1e6791d7a3b65f6e90d367df1691f36774aa59b3dbc395e46",
+      "tasks_completed": 26,
+      "tasks_total": 26
+    },
+    "C3": {
+      "id": "2026-11-23-integrate-corner-brace-visible-support-review-compatibility",
+      "path": "openspec/changes/archive/2026-11-23-integrate-corner-brace-visible-support-review-compatibility",
+      "files": {
+        ".openspec.yaml": "4c809c0a23df2b5d2324425b77ae5ff9b6d93d0a0f8c42e9dc20695839cf2478",
+        "design.md": "46350a2ecb8669daa471a87b49cb46ba34b2f3de21c7e0949dc5a23d67913ef8",
+        "implementation-status.md": "a367587d67c9464a9aa678140e2672ea120b9e0912c0d066bb5e7545334c2356",
+        "implementation-verification.md": "dcbb0531713c258776f8aead12d2f8c02fc6423c914d1c18fe86e273b446607a",
+        "planning-consistency-review.md": "bc31c69b1fd756a9c5af22eee4dc62db0865f60832aff00579a8fc46a38915f3",
+        "planning-evidence.md": "be011dfb2dbdb40ea43a29ba5ffeb0f54a28fb6f8d78e6c013a52617486b7ca9",
+        "proposal.md": "da8096b7bcf39aa34d6c0596261f9b21a3a63af92ef8807f3ffa7f01d7c9b642",
+        "specs/dxf-corner-brace-canonical-finite-support-core/spec.md": "4f5775b952817300d3cedb821b85eafec3cd683a4639f286a478d81da2ff5226",
+        "specs/dxf-corner-brace-normalization-scope-proof/spec.md": "c756335106217c09b1e9729f56ee0b24bbc68800340433de55b4f7c7e764b7df",
+        "specs/dxf-corner-brace-occluded-rail-recognition/spec.md": "cf2d95418b017e5402e592f46c296528c2bfc69aeb828003fa2c109190273056",
+        "specs/dxf-corner-brace-visible-finite-support/spec.md": "457615319aab8845b9dd005155bbf977df96a60ef77e8f1591d91531db456b69",
+        "tasks.md": "266d6710519378fc3fd7f9fdd5016e3d348694e93d9d15ca53340719ee1bad25"
+      },
+      "tree_sha256": "6eccd3e64f6dc2ed633cf7d9c02224371c839c171a24237fae736c4a7f179903",
+      "tasks_completed": 27,
+      "tasks_total": 27
+    }
+  },
+  "main_spec_sync_status": "Main-spec synchronization already completed through archived child changes; parent delta synchronization intentionally skipped.",
+  "parent_delta_sync_intentionally_skipped": true,
+  "archive_command": [
+    "openspec",
+    "archive",
+    "normalize-corner-brace-visible-finite-support",
+    "--skip-specs",
+    "--yes",
+    "--json"
+  ],
+  "main_spec_tree_sha256_before": "12af9f4582f8f4ebb9cea25a1421fbe6bd73efc451b676b8de8e483947241706",
+  "historical_deltas": {
+    "specs/dxf-corner-brace-occluded-rail-recognition/spec.md": "b5bdecb9bd325d18db49ba6cb44694c88488bead07d78c444b59899aa6c2721e",
+    "specs/dxf-corner-brace-visible-finite-support/spec.md": "fffdc2d9d253a51afa9e35359758a80a744046c32eeb26b62cdd552e27e88a64"
+  },
+  "original_tasks_snapshot": {
+    "path": "closure/original-tasks.md",
+    "sha256": "4c24a7aadefdbd81a2a37eb3bf601d5c9896d1bc984eced3f7592cddf2d1679f",
+    "bytes": 14668
+  },
+  "tasks_md_after_authorized_append_sha256": "51fb426515624c92547824bb5b1b4b2da4d6457361c8602b23bc46daa5d165d5",
+  "original_tasks_bytes_preserved_as_complete_prefix": true,
+  "performance_conclusion": "Performance measurement and review completed; accepted with documented runtime cost.",
+  "GUI_limits": {
+    "Tcl_method_skips": 9,
+    "class_setup_skips": 1,
+    "methods_not_executed": 2,
+    "actual_GUI_fully_verified": false
+  },
+  "Y29_1_sha256": "1298b84c619a50ea55468754bd4d568c7112a08d52887975a33ea1c06d014e63",
+  "Y29_test_formally_excluded": true,
+  "no_new_product_policy_or_schema": true
+}

@@ -1,0 +1,44 @@
+{
+  "file": "Y05_3",
+  "projection": "typed_loser_status_at_producer",
+  "formal": 76,
+  "reference_formal": 60,
+  "reference_missing": [],
+  "reference_engineering_changed": [],
+  "display_id_changes": 60,
+  "comparison_reference": "archived_B1_after_602",
+  "structured_missing": [],
+  "structured_changed": [],
+  "admission_order_positions_changed": 590,
+  "structured": 602,
+  "structured_exact_to_approved_reference": true,
+  "admissions": 602,
+  "admission_changed": [],
+  "typed_stopped_records_retained": 387,
+  "diagnostic_retirements": 387,
+  "retired_original_error_payloads_preserved": true,
+  "retirement_root_count": 76,
+  "corner_message_counts": {},
+  "corner_error_count": 0,
+  "all_other_error_counts": {
+    "WALER_LOOSE_UNPAIRED_SOURCE": 4,
+    "WALER_RECOGNITION_FAILED": 6,
+    "WALER_LOOSE_TOPOLOGY_GATE_FAILED": 2,
+    "WALER_ENGINEERING_LINE_FAILED": 2,
+    "WALER_CONTACT_FACE_UNRESOLVED": 2,
+    "AMBIGUOUS_CENTERLINE": 22,
+    "DUPLICATE_ENGINEERING_COMPONENT": 1
+  },
+  "review_item_status_counts": {
+    "recognized": 76
+  },
+  "ownership_reasons": {
+    "ambiguous_terminal_contours": 76
+  },
+  "plan_reasons": {
+    "single_principal_body_core": 16,
+    "one_admitted_body_keep_current_route": 0,
+    "single_principal_core_existing_single_winner": 60
+  },
+  "plan_failures": []
+}

@@ -1,0 +1,1 @@
+﻿Change 'select-complete-corner-brace-body-per-source-group' is valid

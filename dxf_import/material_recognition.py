@@ -4,15 +4,10 @@ from __future__ import annotations
 
 from dataclasses import replace
 import math
-from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from .models import DXFImportError, DXFImportResult, Strut, Waler
-from .waler_identity import WalerSubjectKey, waler_reference_identity, waler_subject_identity
 from bracing_optimizer.domain.section_width import section_plan_width_mm as _section_plan_width_mm
-
-
-_ROLE_USAGE = {"waler": "圍令", "strut": "支撐"}
 
 
 def section_plan_width_mm(material_spec: Any) -> float | None:
@@ -132,77 +127,10 @@ def set_member_material_spec(
     return updated
 
 
-def restore_manual_material_specs_from_debug(
-    result: DXFImportResult,
-    debug_state: Mapping[str, Any] | None,
-    material_specs: Sequence[Mapping[str, Any]],
-) -> DXFImportResult:
-    """Restore only explicit STEP4 choices from the same DXF source."""
-
-    if not isinstance(debug_state, Mapping):
-        return result
-    saved_source = str(debug_state.get("source_path", "") or "")
-    try:
-        same_source = Path(saved_source).resolve() == Path(result.source_path).resolve()
-    except (OSError, ValueError):
-        same_source = saved_source == result.source_path
-    if not same_source:
-        return result
-    converted = debug_state.get("converted")
-    if not isinstance(converted, Mapping):
-        return result
-
-    current = result
-    for role, key in (("waler", "walers"), ("strut", "struts")):
-        allowed = {
-            value.casefold()
-            for value in material_spec_options(material_specs, _ROLE_USAGE[role])
-        }
-        raw_members = converted.get(key, ())
-        if not isinstance(raw_members, Sequence) or isinstance(
-            raw_members, (str, bytes)
-        ):
-            continue
-        current_members = current.walers if role == "waler" else current.struts
-        by_identity: dict[object, list[str]] = {}
-        for member in current_members:
-            identity = (waler_subject_identity(member) if role == "waler"
-                        else tuple(sorted(member.source_handles)))
-            by_identity.setdefault(identity, []).append(member.id)
-        for raw in raw_members:
-            if not isinstance(raw, Mapping):
-                continue
-            if str(raw.get("material_spec_source", "") or "") != "manual":
-                continue
-            handles = raw.get("source_handles", ())
-            if not isinstance(handles, Sequence) or isinstance(handles, (str, bytes)):
-                continue
-            handles = tuple(sorted(str(value) for value in handles))
-            if role == "waler":
-                subject = raw.get("split_subject")
-                try:
-                    subject = WalerSubjectKey(**subject) if isinstance(subject, Mapping) else None
-                    identity = waler_reference_identity(handles, subject)
-                except (ValueError, TypeError):
-                    continue
-            else:
-                identity = handles
-            matches = by_identity.get(identity, ())
-            if len(matches) != 1:
-                continue
-            member_id = matches[0]
-            spec = str(raw.get("material_spec", "") or "").strip()
-            if spec and allowed and spec.casefold() not in allowed:
-                continue
-            current = set_member_material_spec(current, member_id, spec)
-    return current
-
-
 __all__ = [
     "material_spec_options",
     "recognize_material_spec_from_width",
     "recognize_result_material_specs",
-    "restore_manual_material_specs_from_debug",
     "section_plan_width_mm",
     "set_member_material_spec",
 ]

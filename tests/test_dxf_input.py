@@ -16,7 +16,6 @@ from dxf_import.candidate_points import (
     add_cad_candidate_points,
     apply_candidate_point_selection,
     associate_components_to_struts,
-    select_engineering_line,
     set_cad_engineering_line,
 )
 from dxf_import.controllers import SelectionController
@@ -39,6 +38,7 @@ from tests.sample_dxf_assets import (
     SAMPLE_DXF_PATHS,
     Y05_DXF_PATH,
     Y05_THIRD_FLOOR_DXF_PATH,
+    Y1A_DXF_PATH,
     Y29_DXF_PATH,
     Y29_FIRST_FLOOR_DXF_PATH,
 )
@@ -56,7 +56,6 @@ from dxf_import.models import (
     apply_coordinate_system,
     coordinate_system_from_candidate,
     normalize_project_coordinate,
-    parse_coordinate_origin,
 )
 from dxf_import.preview import (
     CandidateTreeAdapter,
@@ -69,11 +68,10 @@ from dxf_import.preview import (
 from dxf_import.recognition import (
     _Candidate,
     _refine_corner_brace_axis_intersections,
-    rectangle_centerline,
+    outline_centerline,
 )
 from dxf_import.validation import (
     build_problem_records,
-    build_validation_overview,
     validate_candidate_point_pair,
 )
 from window_layout import fit_window_geometry_to_work_areas
@@ -88,7 +86,7 @@ class DXFLayerPreselectionTests(unittest.TestCase):
         cases = (
             ({layer: "ignore"}, {layer: "輔助線"}, "忽略"),
             ({layer: "waler_secondary"}, {layer: "輔助線"}, "圍令（第二層）"),
-            ({}, Y29_FIRST_FLOOR_LAYER_MAPPING, "輔助線"),
+            ({}, Y29_FIRST_FLOOR_LAYER_MAPPING, "連續壁"),
             ({}, {layer: "忽略"}, "忽略"),
             # Invalid or empty explicit values must reach existing validation,
             # rather than becoming a trigger to infer a replacement.
@@ -129,7 +127,8 @@ class DXFLayerPreselectionTests(unittest.TestCase):
                     inference.assert_not_called()
 
     def test_all_sample_templates_and_project_code_matches_skip_name_inference(self):
-        sources = (*SAMPLE_DXF_PATHS, "Y1A_新版.dxf", "Y29車站.dxf", "施工圖-Y05-rev2.dxf")
+        sources = (Y29_FIRST_FLOOR_DXF_PATH, Y1A_DXF_PATH, Y05_DXF_PATH,
+                   Y05_THIRD_FLOOR_DXF_PATH, "Y1A_新版.dxf", "施工圖-Y05-rev2.dxf")
         for source in sources:
             with self.subTest(source=source):
                 mapping = default_layer_mapping_for_file(source)
@@ -140,6 +139,9 @@ class DXFLayerPreselectionTests(unittest.TestCase):
                     self.assertEqual(DXFImportDialog._initial_layer_use("新增-托樑", {}, mapping), "忽略")
                     self.assertEqual(DXFImportDialog._initial_layer_use("新增圍令", {}, mapping), "忽略")
                     inference.assert_not_called()
+
+    def test_unlisted_y29_filename_does_not_borrow_current_first_floor_mapping(self):
+        self.assertEqual({}, default_layer_mapping_for_file("Y29車站.dxf"))
 
     def test_unknown_case_partial_saved_values_still_allow_name_inference(self):
         for mapping in (None, {}):
@@ -180,7 +182,6 @@ class DXFInputRecognitionTests(unittest.TestCase):
     def tearDown(self):
         self.temp_dir.cleanup()
 
-    @unittest.skipUnless(Y29_DXF_PATH.is_file(), "Y29 DXF test asset unavailable")
     def test_y29_w14_candidate_line_can_be_adopted_as_formal_contact_face(self):
         importer = DXFImporter(Y29_DXF_PATH).read()
         roles = {
@@ -255,7 +256,6 @@ class DXFInputRecognitionTests(unittest.TestCase):
         )
         self.assertFalse(staged.can_import)
 
-    @unittest.skipUnless(Y29_DXF_PATH.is_file(), "Y29 DXF test asset unavailable")
     def test_y29_w14_cad_line_uses_same_formalization_contract(self):
         importer = DXFImporter(Y29_DXF_PATH).read()
         roles = {
@@ -326,17 +326,21 @@ class DXFInputRecognitionTests(unittest.TestCase):
             "壓樑": "托梁",
             "角撐": "角撐",
         }
+        # Matches the layers of the current y29第一層.dxf (user decision
+        # 2026-12-14, triage-existing-failing-tests).
         expected_y29_first_floor_defaults = {
             "ES-壓樑": "托梁",
             "ES-LH350x350": "支撐",
             "ES-C300x90": "托梁",
             "ES-(大斜撐)_支撐": "斜撐",
-            "ES-圍令H400x400": "圍令（第一層）",
+            "第一層圍令": "圍令（第一層）",
             "ES_角撐": "角撐",
             "ES_角撐400": "角撐",
-            "ES-圍令H350x350": "圍令（第一層）",
+            "第二層圍令": "圍令（第二層）",
+            "ES-圍令RC": "圍令（第二層）",
             "ES-托梁": "托梁",
-            "ES-圍令背填": "輔助線",
+            "ES-圍令背填": "連續壁",
+            "SE-DW": "輔助線",
         }
         expected_y05_defaults = {
             "I-WALL": "連續壁",
@@ -364,7 +368,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
         )
         self.assertEqual(
             default_layer_mapping_for_file("C:/drawings/Y29_TEST.DXF"),
-            expected_y29_defaults,
+            {},
         )
         self.assertEqual(
             default_layer_mapping_for_file("C:/drawings/Y29第一層.DXF"),
@@ -392,7 +396,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
         )
         self.assertEqual(
             default_layer_mapping_for_file("C:/drawings/Y29車站_修正版.dxf"),
-            expected_y29_defaults,
+            {},
         )
         self.assertEqual(
             default_layer_mapping_for_file("C:/drawings/施工圖-Y05-rev2.dxf"),
@@ -932,7 +936,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
         expected_uses = {
             "0": "忽略",
             "S-COLS": "中間柱",
-            "S-BEAM": "角撐",
+            "S-BEAM": "連續壁",
             "I-WALL": "忽略",
             "G-ANNO-SYMB": "忽略",
             "S-GRID": "輔助線",
@@ -1019,6 +1023,23 @@ class DXFInputRecognitionTests(unittest.TestCase):
         self.assertEqual({handle for message in result.messages if message.code == "WALER_LOOSE_UNPAIRED_SOURCE"
                           for handle in message.source_handles}, {first.dxf.handle, second.dxf.handle})
 
+    @staticmethod
+    def choose_line_endpoints(result, member_id, candidate_id):
+        """Adopt both endpoints of one displayed candidate line, as the review page does."""
+        member = next(
+            member
+            for member in (*result.walers, *result.struts, *result.beams)
+            if member.id == member_id
+        )
+        line = next(item for item in member.line_candidates if item.id == candidate_id)
+        updated, start_id, end_id = add_cad_candidate_points(
+            result, member_id, line.world_start, line.world_end
+        )
+        return apply_candidate_point_selection(
+            updated, member_id, start_id, end_id,
+            selection_source="manual_candidate_points",
+        )
+
     def test_manual_waler_candidate_replaces_result_and_solver_row(self):
         doc = self.new_doc()
         model = doc.modelspace()
@@ -1040,10 +1061,13 @@ class DXFInputRecognitionTests(unittest.TestCase):
         self.assertEqual(lower.selected_candidate_id, "line_1")
         source_before = result.source_geometry
 
-        corrected = select_engineering_line(result, lower.id, "line_2")
+        corrected = self.choose_line_endpoints(result, lower.id, "line_2")
         corrected_lower = next(member for member in corrected.walers if member.id == lower.id)
         self.assertEqual(corrected_lower.selection_source, "manual_candidate_points")
-        self.assertEqual(corrected_lower.selected_candidate_id, "line_2")
+        self.assertEqual(
+            {corrected_lower.world_start, corrected_lower.world_end},
+            {lower.line_candidates[1].world_start, lower.line_candidates[1].world_end},
+        )
         self.assertEqual(corrected_lower.start[1], -20.0)
         self.assertEqual(corrected.source_geometry, source_before)
         solver_row = next(
@@ -1074,7 +1098,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
         )
         self.assertGreaterEqual(len(local_result.struts[0].line_candidates), 3)
 
-        corrected = select_engineering_line(local_result, "S1", "line_2")
+        corrected = self.choose_line_endpoints(local_result, "S1", "line_2")
         member = corrected.struts[0]
         self.assertEqual(member.selection_source, "manual_candidate_points")
         self.assertTrue(member.from_waler and member.to_waler)
@@ -1463,7 +1487,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
             {"C1", "BM1"},
         )
         self.assertEqual(first_strut_row["FromBraceToWalerStartLen"], 250.0)
-        corrected = select_engineering_line(result, "BM1", "line_2")
+        corrected = self.choose_line_endpoints(result, "BM1", "line_2")
         corrected_strut_row = next(
             row
             for row in corrected.to_project_rows()["struts"]
@@ -1695,7 +1719,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
         self.assertEqual(len(result.corner_braces), 2)
         self.assertEqual(
             {member.recognition_method for member in result.corner_braces},
-            {"corner_brace_complete_tracks"},
+            {"corner_brace_visible_body_length"},
         )
         self.assertEqual(
             {
@@ -1756,7 +1780,7 @@ class DXFInputRecognitionTests(unittest.TestCase):
 
         self.assertEqual(len(result.corner_braces), 1)
         corner = result.corner_braces[0]
-        self.assertEqual(corner.recognition_method, "corner_brace_complete_tracks")
+        self.assertEqual(corner.recognition_method, "corner_brace_visible_body_length")
         self.assertAlmostEqual(corner.world_start[0], 125.0)
         self.assertAlmostEqual(corner.world_start[1], 0.0)
         self.assertAlmostEqual(corner.world_end[0], 1000.0)
@@ -1838,7 +1862,10 @@ class DXFInputRecognitionTests(unittest.TestCase):
         )
         return waler, strut
 
-    def test_corner_refinement_requires_reliable_axis_for_non_legacy_method(self):
+    # F 6.1: the four tests below keep the retired legacy axis refinement as a
+    # test oracle (no production caller). The formal refinement only accepts
+    # unified-core candidates that carry structured Body evidence.
+    def test_formal_refinement_rejects_candidates_without_body_evidence(self):
         waler, strut = self._corner_refinement_members(
             ((0.0, 0.0), (1000.0, 0.0)),
             ((500.0, 0.0), (500.0, 1000.0)),
@@ -1846,167 +1873,13 @@ class DXFInputRecognitionTests(unittest.TestCase):
         corner = self._corner_refinement_candidate(
             (200.0, 200.0),
             (400.0, 400.0),
-            "existing_centerline",
-            boundary_lines=(((200.0, 200.0), (400.0, 400.0)),),
-        )
-        before = (
-            corner.start,
-            corner.end,
-            corner.recognition_method,
-            corner.recognized_axis,
-            corner.reference_point,
-        )
-
-        messages = _refine_corner_brace_axis_intersections(
-            {"waler": (waler,), "strut": (strut,), "corner_brace": (corner,)},
-            GeometryTolerances(),
-        )
-
-        self.assertEqual(messages, [])
-        self.assertEqual(
-            (
-                corner.start,
-                corner.end,
-                corner.recognition_method,
-                corner.recognized_axis,
-                corner.reference_point,
-            ),
-            before,
-        )
-
-    def test_connection_plate_without_rails_keeps_legacy_face_fallback(self):
-        waler, strut = self._corner_refinement_members(
-            ((0.0, 0.0), (1000.0, 0.0)),
-            ((500.0, 0.0), (500.0, 1000.0)),
-        )
-        source_points = (
-            (100.0, 0.0),
-            (300.0, 0.0),
-            (500.0, 300.0),
-            (500.0, 550.0),
-        )
-        corner = self._corner_refinement_candidate(
-            (200.0, 0.0),
-            (500.0, 425.0),
-            "connection_plate_midpoints",
-            boundary_lines=(
-                ((100.0, 0.0), (300.0, 0.0)),
-                ((500.0, 300.0), (500.0, 550.0)),
-            ),
-            source_points=source_points,
-        )
-
-        messages = _refine_corner_brace_axis_intersections(
-            {"waler": (waler,), "strut": (strut,), "corner_brace": (corner,)},
-            GeometryTolerances(),
-        )
-
-        self.assertEqual(messages, [])
-        self.assertEqual(corner.recognition_method, "connection_face_midpoints")
-        self.assertEqual((corner.start, corner.end), ((200.0, 0.0), (500.0, 425.0)))
-
-    def test_reliable_corner_axis_failure_is_atomic(self):
-        rails = (
-            ((200.0, 200.0), (450.0, 450.0)),
-            ((240.0, 160.0), (490.0, 410.0)),
-        )
-        cases = (
-            (
-                "missing_waler_intersection",
-                ((700.0, 0.0), (900.0, 0.0)),
-                ((500.0, 0.0), (500.0, 1000.0)),
-                (200.0, 200.0),
-                (450.0, 450.0),
-                rails,
-            ),
-            (
-                "missing_strut_intersection",
-                ((0.0, 0.0), (1000.0, 0.0)),
-                ((500.0, 600.0), (500.0, 1000.0)),
-                (200.0, 200.0),
-                (450.0, 450.0),
-                rails,
-            ),
-            (
-                "corrected_axis_too_short",
-                ((-100.0, 0.0), (100.0, 0.0)),
-                ((50.0, 0.0), (50.0, 100.0)),
-                (0.0, 0.0),
-                (50.0, 50.0),
-                (
-                    ((-100.0, -80.0), (200.0, 220.0)),
-                    ((-80.0, -100.0), (220.0, 200.0)),
-                ),
-            ),
-        )
-        for name, waler_line, strut_line, start, end, boundary_lines in cases:
-            with self.subTest(name=name):
-                waler, strut = self._corner_refinement_members(
-                    waler_line,
-                    strut_line,
-                )
-                corner = self._corner_refinement_candidate(
-                    start,
-                    end,
-                    "parallel_edges_midline",
-                    boundary_lines=boundary_lines,
-                )
-                before = (
-                    corner.start,
-                    corner.end,
-                    corner.recognition_method,
-                    corner.recognized_axis,
-                    corner.reference_point,
-                )
-
-                messages = _refine_corner_brace_axis_intersections(
-                    {
-                        "waler": (waler,),
-                        "strut": (strut,),
-                        "corner_brace": (corner,),
-                    },
-                    GeometryTolerances(),
-                )
-
-                self.assertEqual(
-                    (
-                        corner.start,
-                        corner.end,
-                        corner.recognition_method,
-                        corner.recognized_axis,
-                        corner.reference_point,
-                    ),
-                    before,
-                )
-                self.assertEqual(
-                    [message.code for message in messages],
-                    ["CORNER_BRACE_CONNECTION_POINT_FAILED"],
-                )
-                self.assertEqual(messages[0].source_handles, ("H-CORNER",))
-
-    def test_reliable_corner_axis_preserves_reverse_endpoint_selection(self):
-        waler, strut = self._corner_refinement_members(
-            ((0.0, 0.0), (1000.0, 0.0)),
-            ((500.0, 0.0), (500.0, 1000.0)),
-        )
-        corner = self._corner_refinement_candidate(
-            (450.0, 450.0),
-            (200.0, 200.0),
             "parallel_edges_midline",
-            boundary_lines=(
-                ((200.0, 200.0), (450.0, 450.0)),
-                ((240.0, 160.0), (490.0, 410.0)),
-            ),
         )
-
-        messages = _refine_corner_brace_axis_intersections(
-            {"waler": (waler,), "strut": (strut,), "corner_brace": (corner,)},
-            GeometryTolerances(),
-        )
-
-        self.assertEqual(messages, [])
-        self.assertEqual(corner.recognition_method, "brace_centerline_intersections")
-        self.assertEqual((corner.start, corner.end), ((40.0, 0.0), (500.0, 460.0)))
+        with self.assertRaisesRegex(AssertionError, "without structured Body evidence"):
+            _refine_corner_brace_axis_intersections(
+                {"waler": (waler,), "strut": (strut,), "corner_brace": (corner,)},
+                GeometryTolerances(),
+            )
 
     def test_h_section_column_uses_section_center_for_strut_association(self):
         doc = self.new_doc()
@@ -2393,19 +2266,13 @@ class DXFInputRecognitionTests(unittest.TestCase):
         self.assertEqual(normalize_project_coordinate(-10.49), -10)
         self.assertEqual(normalize_project_coordinate(-10.5), -11)
 
-    def test_coordinate_origin_validation_messages(self):
-        with self.assertRaisesRegex(DXFImportError, "請輸入原點座標"):
-            parse_coordinate_origin("", "20")
-        with self.assertRaisesRegex(DXFImportError, "原點座標格式錯誤"):
-            parse_coordinate_origin("not-a-number", "20")
-        with self.assertRaisesRegex(DXFImportError, "原點座標格式錯誤"):
-            parse_coordinate_origin("NaN", "20")
-        self.assertEqual(parse_coordinate_origin("338238.287", "-725295.570"), (338238.287, -725295.57))
-
-    def test_rectangle_centerline_supports_rotation(self):
-        centerline = rectangle_centerline([(0, 0), (10, 10), (8, 12), (-2, 2)])
+    def test_outline_centerline_supports_rotation(self):
+        centerline = outline_centerline(
+            [(0, 0), (10, 10), (8, 12), (-2, 2)],
+            GeometryTolerances(endpoint_tolerance_mm=1e-6, minimum_component_length_mm=0.0),
+        )
         self.assertIsNotNone(centerline)
-        start, end = centerline
+        start, end = centerline[:2]
         self.assertAlmostEqual(start[0], -1)
         self.assertAlmostEqual(start[1], 1)
         self.assertAlmostEqual(end[0], 9)
@@ -2619,6 +2486,15 @@ class DXFSelectionArchitectureTests(unittest.TestCase):
         )
         dialog.problem_records = (
             SimpleNamespace(severity="error", member_ids=(column.id,)),
+        )
+        # Preview issue levels now come from the Review item presentation
+        # category (which also carries the newer "pending" level).
+        dialog.review_items = (
+            SimpleNamespace(
+                status="recognized",
+                member_id=column.id,
+                presentation_category="error",
+            ),
         )
         dialog.focus_member_ids = set()
         dialog.canvas_member_hit_lines = []

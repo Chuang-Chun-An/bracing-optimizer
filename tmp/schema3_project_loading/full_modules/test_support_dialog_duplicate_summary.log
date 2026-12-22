@@ -1,8 +1,0 @@
-test_consecutive_supports_are_shown_as_a_clear_range (test_support_dialog_duplicate_summary.DuplicateSupportLimitSummaryTests.test_consecutive_supports_are_shown_as_a_clear_range) ... ok
-test_separate_runs_are_not_presented_as_one_continuous_range (test_support_dialog_duplicate_summary.DuplicateSupportLimitSummaryTests.test_separate_runs_are_not_presented_as_one_continuous_range) ... ok
-test_unique_configurations_do_not_show_a_reminder (test_support_dialog_duplicate_summary.DuplicateSupportLimitSummaryTests.test_unique_configurations_do_not_show_a_reminder) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 0.003s
-
-OK

@@ -1,0 +1,458 @@
+{
+  "scope": "Independent read-only evidence comparison; no tests rerun or production/test files edited.",
+  "normalization": "Remove optional tests. prefix from test/full subtest identity; expand CSV parent-relative subtest suffix only. Never normalize failure payload.",
+  "formal_suite_counts": {
+    "run": 4302,
+    "passed": 4217,
+    "failure_methods": 24,
+    "error_methods": 10,
+    "skipped": 51,
+    "raw_failure_blocks": 31,
+    "raw_error_blocks": 10
+  },
+  "reviewed_blocks": 41,
+  "classification_counts": {
+    "B": 38,
+    "C": 2,
+    "D": 1
+  },
+  "unproved_blocks": 0,
+  "remaining_control_comparison": {
+    "methods": 14,
+    "blocks": 21,
+    "complete_traceback_exact": 19,
+    "exceptions": [
+      "asset set repr order differs; actual immutable directory/allowlist verified separately",
+      "Tk layout isolated run fails at line166, full suite and historical baseline at line154; do not claim exact isolated payload"
+    ]
+  },
+  "input_sha256": {
+    "tests/full-suite-formal-summary.json": "c6af23f91045e0e2a76cb65aa45a56b6aedfd9e41b9f4d637a55999aac2f891e",
+    "tests/formal-suite-triage/remaining-failures-comparison.csv": "ea5198318053bc0cad23f80ac3c8dc76256144bd09eb3109bcce817cca977d67",
+    "tests/formal-suite-triage/comparison-summary.json": "5ba4399858139f4e2242a85b6942fe51e737e9d7a937d48257469115b35cbd4c",
+    "tests/remaining-pre-b2-control-summary.json": "fc5cfaa7e9a85e20207d37cec59c8267dcfba505e9654d8897f63584a8bd7017",
+    "tests/remaining-pre-b2-control-isolation.json": "beee8c7662b9fafbbd3bf5be2032d8ff9bad8a33b01f822b21969c3eeafc9404",
+    "tests/scenario-mapping-pre-b2-control-summary.json": "8209c22ec6d0a80d590481ac475c3256b5b7f49e89d488d6962ac6d66d893ed1",
+    "tests/w3-pre-b2-control-summary.json": "9dfa3b9023f3d614ab5d78ad7bed6fc630010f299ac2c1940867f637c5f518dd",
+    "tests/w3-pre-b2-control-isolation.json": "81a8dc83f8175dabc52f4e9e768a5614a16cbf8b651c7ddac967f77e2a94cc8f",
+    "before/source-asset-reference-manifest.json": "f8d10ccd42348fa8f9415b5e82fd4ab91a194d1a1adf29ed7920da8e4fe666f6",
+    "implementation-integrity-summary.json": "4382d5d1dee37c94a7ea121655835250a10ed968ce18b5f8698538aeb9a9b70b"
+  },
+  "blocks": [
+    {
+      "test": "test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_changed_measurement_is_not_a_namespace_equivalence",
+      "subtest": "",
+      "kind": "ERROR",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/scenario-mapping-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "0aa78e71d1a35cbbda5b7453b8a99fc40953c9a8a859bfe33651b3e10582f9e3"
+    },
+    {
+      "test": "test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_covered_terminal_subset_without_both_rail_contacts_is_rejected",
+      "subtest": "",
+      "kind": "ERROR",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/scenario-mapping-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "e119f5776c82ea83ec1c68f235595f195a6358ff4008cbac699bcb69024607c8"
+    },
+    {
+      "test": "test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_terminal_outside_real_coverage_is_rejected",
+      "subtest": "",
+      "kind": "ERROR",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/scenario-mapping-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "df13c3afe7edad4d927cbde1366aed4e9bca595417fb519dc90e4d2bc83757f9"
+    },
+    {
+      "test": "test_corner_brace_tolerant_activation.TolerantActivationTests.test_existing_long_carrier_does_not_authorize_short_sources_across_their_gap",
+      "subtest": "",
+      "kind": "ERROR",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "dbf2cadb1e1a4ac0eea6822756121391faa13640adc58acb58c23a0655d17471"
+    },
+    {
+      "test": "test_corner_brace_tolerant_activation.TolerantActivationTests.test_registered_terminal_cut_trace_does_not_search_for_a_near_carrier",
+      "subtest": "",
+      "kind": "ERROR",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "86c80c2c1f12616ec7a9091b8f416bc254307e15e0dbb475a8f5bae4149a85d0"
+    },
+    {
+      "test": "test_corner_brace_tolerant_activation.TolerantActivationTests.test_resolved_styles_activate_once_with_original_decision_and_all_raw_witnesses",
+      "subtest": "",
+      "kind": "ERROR",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "8ad4893002826c81b13ccfe319a566152827da8cd8bf7c4f42bddd4fb119191d"
+    },
+    {
+      "test": "test_corner_brace_tolerant_activation.TolerantActivationTests.test_tampered_projection_context_token_or_fingerprint_cannot_supply_provenance",
+      "subtest": "",
+      "kind": "ERROR",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "f663834b785b4d52ece773c8bc4af38e66c2a3cab71c35b4d2fb6008faaf8ae4"
+    },
+    {
+      "test": "test_dxf_waler_block_line_suppression.ExistingFirstFloorSourceRegressionTests.test_fourth_asset_without_waler_inserts_keeps_all_existing_results",
+      "subtest": "",
+      "kind": "ERROR",
+      "classification": "C",
+      "basis": "missing_requested_asset_layer_before_recognition_with_b2_off_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "fed4aaa235f35cf552e14951c720e5dee5536c057f72c67ed32f96f4c04e61dc"
+    },
+    {
+      "test": "test_initial_single_support_y1a.InitialSingleSupportY1ATests.test_reviewed_y1a_display_order_is_left_to_right_but_solver_order_is_preserved",
+      "subtest": "",
+      "kind": "ERROR",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "42c15f8c51a7ed475a8608cf111e893a9b73cd2a0c917ab8c824bdfc224a26a5"
+    },
+    {
+      "test": "test_support_design_entry_gui.SupportDesignEntryGuiTests.test_main_creates_zone_and_moves_only_selected_member_without_losing_versions",
+      "subtest": "",
+      "kind": "ERROR",
+      "classification": "B",
+      "basis": "archived_test_subtest_first_point_and_complete_exception_exact",
+      "evidence": "openspec\\changes\\archive\\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\\evidence\\formal-gui\\full-suite-formal-environment.txt",
+      "b2_off_full_traceback_exact": false,
+      "current_traceback_sha256": "410ae340fd0ecaeaa276def92183a2f456d8fb22cf2a74f8ecd4f01d1981f9f3"
+    },
+    {
+      "test": "test_corner_brace_elevation_restore.CornerBraceElevationRestoreTests.test_restoration_uses_new_tokens_and_remains_protected_with_zero_core_calls",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "archived_test_subtest_first_point_and_complete_exception_exact",
+      "evidence": "openspec\\changes\\archive\\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\\evidence\\formal-gui\\full-suite-formal-environment.txt",
+      "b2_off_full_traceback_exact": false,
+      "current_traceback_sha256": "5a1657437171b1ec53ca5eeb407929ada9c91a932c7b2211db27c6654319a02a"
+    },
+    {
+      "test": "test_corner_brace_normalization_scope.WorkflowScopeTests.test_staged_convert_forwards_context_and_helper_failure_preserves_payload",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "180fb2b50164ed840aaf5ff1b772704a5971a098f9668b57ee9d8073b643dfe0"
+    },
+    {
+      "test": "test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_raw_and_piece_namespaces_compare_full_same_physical_proof",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/scenario-mapping-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "acc216d5efe7a5945b4b96fcf40e4719fd131b4862965d1abbe248449d122fe9"
+    },
+    {
+      "test": "test_corner_brace_replay_trace.ReplaySubjectIsolationTests.test_dispositions_are_immutable_call_local_and_absent_from_outputs",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "D",
+      "basis": "approved_private_runtime_metadata_oracle_reconciled",
+      "evidence": "replay-oracle-contract-review.md",
+      "b2_off_full_traceback_exact": false,
+      "current_traceback_sha256": "18eab5ba3d05c9093f235b0748dc1140e4e7d056796c742a057c077ea228eff9"
+    },
+    {
+      "test": "test_corner_brace_tolerant_activation.TolerantActivationTests.test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner",
+      "subtest": "test_corner_brace_tolerant_activation.TolerantActivationTests.test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner (stage='dxf_import.corner_brace_recognition._canonical_terminal_cuts')",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "2795ce574b27ae132eb87bfcee5844e6e2a9735e195da37fde511d53eb4dac5d"
+    },
+    {
+      "test": "test_corner_brace_tolerant_activation.TolerantActivationTests.test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "017e44dca735748e6beef0f4c82d2ff0809209ed9a3ede9c338f0f8be32f7dc4"
+    },
+    {
+      "test": "test_corner_brace_tolerant_activation.TolerantActivationTests.test_zero_body_still_requires_complete_original_source_provenance",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "archived_test_subtest_first_point_and_complete_exception_exact",
+      "evidence": "openspec\\changes\\archive\\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\\evidence\\formal-gui\\full-suite-formal-environment.txt",
+      "b2_off_full_traceback_exact": false,
+      "current_traceback_sha256": "ee4ddaef324233f0eb5552f6a0e8b98c6e70f80f1d1491b4c782018192f3229a"
+    },
+    {
+      "test": "test_double_waler_sources.DoubleWalerSourceTests.test_both_child_manual_inputs_capture_and_replay_without_root_collision",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "archived_test_subtest_first_point_and_complete_exception_exact",
+      "evidence": "openspec\\changes\\archive\\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\\evidence\\formal-gui\\full-suite-formal-environment.txt",
+      "b2_off_full_traceback_exact": false,
+      "current_traceback_sha256": "2893d99cbcedf4717000bdd04b5a2b8258fa1ee3f1c69a6f9c5f2ba7915de9cd"
+    },
+    {
+      "test": "test_dxf_assets.DXFAssetTests.test_sample_dxf_sources_are_an_exact_readable_allowlist",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "C",
+      "basis": "unchanged_preapply_directory_and_allowlist_assert_before_dxf_read",
+      "evidence": "before/source-asset-reference-manifest.json",
+      "b2_off_full_traceback_exact": false,
+      "current_traceback_sha256": "c066b60707f4e817e4e50cb9c40218537af6c4876935d44a18779195b93e935c"
+    },
+    {
+      "test": "test_dxf_bim_block_recognition.Y05BraceCenterAuthorityRegressionTests.test_b8_rejects_local_160_width_and_uses_300_outer_envelope",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "archived_test_subtest_first_point_and_complete_exception_exact",
+      "evidence": "openspec\\changes\\archive\\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\\evidence\\formal-gui\\full-suite-formal-environment.txt",
+      "b2_off_full_traceback_exact": false,
+      "current_traceback_sha256": "c245ab0176e27043c174becb94fb52cae83b9172b0ff9c1a9898b2a0562d7e5f"
+    },
+    {
+      "test": "test_dxf_bim_block_recognition.Y05BraceSourceCharacterizationTests.test_characterization_separates_general_pure_and_connection_outcomes",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "archived_test_subtest_first_point_and_complete_exception_exact",
+      "evidence": "openspec\\changes\\archive\\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\\evidence\\formal-gui\\full-suite-formal-environment.txt",
+      "b2_off_full_traceback_exact": false,
+      "current_traceback_sha256": "78a27d65a37e6a22e0dc154df4526d8401a32d24f719a047bb602c116baf035e"
+    },
+    {
+      "test": "test_dxf_bim_block_recognition.Y05S19WalerConstrainedRegressionTests.test_actual_d4b_characterizes_local_pair_then_imports_whole_section",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "archived_test_subtest_first_point_and_complete_exception_exact",
+      "evidence": "openspec\\changes\\archive\\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\\evidence\\formal-gui\\full-suite-formal-environment.txt",
+      "b2_off_full_traceback_exact": false,
+      "current_traceback_sha256": "291f57c67abf2c898ae50ae6f1ce326da0cc674d946a0f4d3986973402b2d60f"
+    },
+    {
+      "test": "test_dxf_elevation_editing_gui.MemberElevationGuiTests.test_y1a_keeps_sixteen_braces_and_shared_outline_centerline_elevations",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "archived_test_subtest_first_point_and_complete_exception_exact",
+      "evidence": "openspec\\changes\\archive\\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\\evidence\\formal-gui\\full-suite-formal-environment.txt",
+      "b2_off_full_traceback_exact": false,
+      "current_traceback_sha256": "2ee09b92fc9296884bc552893159388565d6f0f4e81df7ff2eb0600cf5699bef"
+    },
+    {
+      "test": "test_dxf_initial_design_settings.InitialDesignWorkflowTests.test_y1a_has_four_walers_fifteen_struts_and_one_normal_support_zone",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "archived_test_subtest_first_point_and_complete_exception_exact",
+      "evidence": "openspec\\changes\\archive\\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\\evidence\\formal-gui\\full-suite-formal-environment.txt",
+      "b2_off_full_traceback_exact": false,
+      "current_traceback_sha256": "2cae4c0b835041a54e8385331e8cde7b6c0d1383a48ce0ac04356dd52201363a"
+    },
+    {
+      "test": "test_dxf_input.DXFInputRecognitionTests.test_layer_defaults_are_scoped_by_project_code_and_saved_selection_wins",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "7697e9b595cdfa12ec266a570b35857d18aa975caf26817c7dc7d599682e05bc"
+    },
+    {
+      "test": "test_dxf_input.DXFLayerPreselectionTests.test_explicit_saved_and_case_settings_stop_before_inference",
+      "subtest": "test_dxf_input.DXFLayerPreselectionTests.test_explicit_saved_and_case_settings_stop_before_inference (saved={}, mapping={'ES-LH350x350': '支撐', 'ES-C300x90': '托梁', 'ES-(大斜撐)_支撐': '斜撐', '第一層圍令': '圍令（第一層）', 'ES_角撐': '角撐', 'ES_角撐400': '角撐', '第二層圍令': '圍令（第二層）', 'ES-托梁': '托梁', 'ES-圍令背填': '連續壁', 'ES-DW': '輔助線'})",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "7e1ff79480f9a49e8b76c3cc22f76b58841b0dbd6b30cb0c7706e240a8212506"
+    },
+    {
+      "test": "test_dxf_input.DXFSelectionArchitectureTests.test_error_column_uses_red_cross_and_label_without_status_ring",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "archived_test_subtest_first_point_and_complete_exception_exact",
+      "evidence": "openspec\\changes\\archive\\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\\evidence\\formal-gui\\full-suite-formal-environment.txt",
+      "b2_off_full_traceback_exact": false,
+      "current_traceback_sha256": "b2529bac2557cdd025eb56fe7f5c0af9399f5d2bf72b56498a0c5d848e8b6d27"
+    },
+    {
+      "test": "test_dxf_review_workflow.DxfLayerPreselectionWorkflowTests.test_known_template_initialization_and_conversion_ignore_unlisted_layers",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "archived_test_subtest_first_point_and_complete_exception_exact",
+      "evidence": "openspec\\changes\\archive\\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\\evidence\\formal-gui\\full-suite-formal-environment.txt",
+      "b2_off_full_traceback_exact": false,
+      "current_traceback_sha256": "a506c93a51ed3855d1f5267e0f2eac24f282b8cff425e59d4b5d8647d10cc95c"
+    },
+    {
+      "test": "test_dxf_source_exclusion.Y29FirstFloorRecoveredSourceLifecycleTests.test_w3_exclusion_and_restore_recompute_recovery_from_active_source",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/w3-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "f8551a6d4f10775c5205ca7c20d554c9cc8fcccc4a82cc023dc6fc785c0f5ab3"
+    },
+    {
+      "test": "test_dxf_waler_block_line_suppression.BlockLineWorkflowTests.test_manual_engineering_line_does_not_move_the_original_boundary",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "archived_test_subtest_first_point_and_complete_exception_exact",
+      "evidence": "openspec\\changes\\archive\\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\\evidence\\formal-gui\\full-suite-formal-environment.txt",
+      "b2_off_full_traceback_exact": false,
+      "current_traceback_sha256": "b109bb5fece7f26352beede5129de39cfdee46872b87c7e67c5d2e75fc7cf0c1"
+    },
+    {
+      "test": "test_dxf_waler_loose_line_integration.LooseLineImporterTests.test_saved_manual_authority_replays_exact_single_source_only",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "archived_test_subtest_first_point_and_complete_exception_exact",
+      "evidence": "openspec\\changes\\archive\\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\\evidence\\formal-gui\\full-suite-formal-environment.txt",
+      "b2_off_full_traceback_exact": false,
+      "current_traceback_sha256": "a1b9ac0377bb44750354fb2ff6592d0fba219125fd34ed45a89f1297061a0129"
+    },
+    {
+      "test": "test_dxf_waler_split_lifecycle.WalerSplitLifecycleTests.test_failed_replay_retains_intent_and_hides_failed_parent_until_safe_cancel",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "archived_test_subtest_first_point_and_complete_exception_exact",
+      "evidence": "openspec\\changes\\archive\\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\\evidence\\formal-gui\\full-suite-formal-environment.txt",
+      "b2_off_full_traceback_exact": false,
+      "current_traceback_sha256": "a5da6ee807c3fd28524237d5632e8dd34743122f383b6219035337ec8c87d8b0"
+    },
+    {
+      "test": "test_initial_single_support_y1a.InitialSingleSupportY1ATests.test_y1a_first_s1_and_reopened_s2_never_call_zone_solver_or_modify_source",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "e98c224ab531bddf10bec3b6d1b944b70aef38a18a4897a20437f7efa64bca79"
+    },
+    {
+      "test": "test_support_jack_settings_gui.SupportJackSettingsGuiTests.test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable",
+      "subtest": "",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "identical_archived_first_assertion_and_exception_plus_independent_tk_layout_route",
+      "evidence": "tests/formal-suite-triage/remaining-failures-comparison.csv",
+      "b2_off_full_traceback_exact": false,
+      "current_traceback_sha256": "bf5aa212bd6ee2b0941e446ebe53ebce93ffcd427629efc64dcf040ad9fd3578"
+    },
+    {
+      "test": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state",
+      "subtest": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state (invalid='True')",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "67927593b894b6b0f754ae026b9f0f5ef97229397933859de52171acdc4fd354"
+    },
+    {
+      "test": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state",
+      "subtest": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state (invalid='False')",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "67927593b894b6b0f754ae026b9f0f5ef97229397933859de52171acdc4fd354"
+    },
+    {
+      "test": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state",
+      "subtest": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state (invalid=\"'5700.4'\")",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "67927593b894b6b0f754ae026b9f0f5ef97229397933859de52171acdc4fd354"
+    },
+    {
+      "test": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state",
+      "subtest": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state (invalid='None')",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "67927593b894b6b0f754ae026b9f0f5ef97229397933859de52171acdc4fd354"
+    },
+    {
+      "test": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state",
+      "subtest": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state (invalid='nan')",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "67927593b894b6b0f754ae026b9f0f5ef97229397933859de52171acdc4fd354"
+    },
+    {
+      "test": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state",
+      "subtest": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state (invalid='inf')",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "67927593b894b6b0f754ae026b9f0f5ef97229397933859de52171acdc4fd354"
+    },
+    {
+      "test": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state",
+      "subtest": "test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state (invalid='-inf')",
+      "kind": "FAIL",
+      "classification": "B",
+      "basis": "current_b2_disabled_complete_traceback_exact",
+      "evidence": "tests/remaining-pre-b2-control-summary.json",
+      "b2_off_full_traceback_exact": true,
+      "current_traceback_sha256": "67927593b894b6b0f754ae026b9f0f5ef97229397933859de52171acdc4fd354"
+    }
+  ],
+  "classification_method_counts": {
+    "B": 31,
+    "C": 2,
+    "D": 1
+  }
+}

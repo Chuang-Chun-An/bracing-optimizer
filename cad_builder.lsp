@@ -15,6 +15,7 @@
 (prompt "\n[CAD Bridge] Loading...")
 
 (setq cb:*event-file-name* "support_distribution_uv_cad_builder_temp.json")
+(setq cb:*repair-request-file-name* "support_distribution_uv_cad_repair_request.json")
 
 (defun cb:event-path (/ temp-dir last-char)
   (setq temp-dir (getenv "TEMP"))
@@ -28,6 +29,23 @@
       (if (or (= last-char "\\") (= last-char "/"))
         (strcat temp-dir cb:*event-file-name*)
         (strcat temp-dir "\\" cb:*event-file-name*)
+      )
+    )
+  )
+)
+
+(defun cb:repair-request-path (/ temp-dir last-char)
+  (setq temp-dir (getenv "TEMP"))
+  (if (or (null temp-dir) (= temp-dir "") (= temp-dir " "))
+    (setq temp-dir (getvar "TEMPPREFIX"))
+  )
+  (if (or (null temp-dir) (= temp-dir "") (= temp-dir " "))
+    nil
+    (progn
+      (setq last-char (substr temp-dir (strlen temp-dir) 1))
+      (if (or (= last-char "\\") (= last-char "/"))
+        (strcat temp-dir cb:*repair-request-file-name*)
+        (strcat temp-dir "\\" cb:*repair-request-file-name*)
       )
     )
   )
@@ -161,13 +179,48 @@
   )
 )
 
-(defun cb:event-json (event-type operation target-id p1 p2 extra-fields)
+(defun cb:repair-envelope-fields (/ request-path stream content length-value)
+  (setq request-path (cb:repair-request-path))
+  (if (or (null request-path) (not (findfile request-path)))
+    ""
+    (progn
+      (setq stream (open request-path "r"))
+      (if (null stream)
+        ""
+        (progn
+          (setq content (read-line stream))
+          (close stream)
+          (setq length-value (if content (strlen content) 0))
+          (if (and (> length-value 2)
+                   (= (substr content 1 1) "{")
+                   (= (substr content length-value 1) "}"))
+            (substr content 2 (- length-value 2))
+            ""
+          )
+        )
+      )
+    )
+  )
+)
+
+(defun cb:event-json (event-type operation target-id p1 p2 extra-fields / repair-fields)
+  (setq repair-fields
+    (if (and (or (= event-type "waler")
+                 (= event-type "strut")
+                 (= event-type "brace"))
+             (= operation "add")
+             (= target-id ""))
+      (cb:repair-envelope-fields)
+      ""
+    )
+  )
   (strcat
     "{"
     "\"event_id\":\"" (cb:event-id) "\","
     "\"type\":\"" event-type "\","
     "\"operation\":\"" operation "\","
     "\"coordinate_space\":\"WCS\","
+    (if (= repair-fields "") "" (strcat repair-fields ","))
     (if (= target-id "")
       ""
       (strcat "\"target_id\":\"" (cb:json-string target-id) "\",")

@@ -35,7 +35,8 @@ class DoubleWalerSettingsUITests(unittest.TestCase):
         editor.add_button.invoke()
         editor.notebook.select(editor.waler_tab)
         self.root.update()
-        editor.waler_tree.selection_set(self.fixture.assembly)
+        key = next(key for key, row in editor.waler_page.rows.items() if row.origin == 'auto')
+        editor.waler_tree.selection_set(key)
         editor.selected_waler()
         editor.unpair_waler()
 
@@ -45,7 +46,7 @@ class DoubleWalerSettingsUITests(unittest.TestCase):
         self.assertEqual([editor.notebook.tab(tab, "text") for tab in editor.notebook.tabs()], ["支撐", "圍令"])
         self.prepare_both_pages(editor)
         self.assertEqual(len(editor.draft.manual_pairs), 1)
-        self.assertEqual(editor.draft.unpair_double_walers, (self.fixture.assembly,))
+        self.assertEqual(len(editor.draft.waler_changes.excluded), 1)
         editor.notebook.select(editor.support_tab)
         self.root.update()
         self.assertEqual(len(editor.tree.get_children()), 1)
@@ -58,7 +59,7 @@ class DoubleWalerSettingsUITests(unittest.TestCase):
         self.prepare_both_pages(editor)
         editor.apply()
         self.assertEqual(self.fixture.workflow.manual_double_support_data.definitions, (self.fixture.support,))
-        self.assertIn(self.fixture.assembly, self.fixture.workflow.world_result.double_waler_state.suppressed_assemblies)
+        self.assertEqual(len(self.fixture.workflow.waler_pair_settings.excluded_auto_pairs), 1)
         self.dialog._sync_review_workflow_state.assert_called_once()
         self.assertIsNone(self.dialog.double_support_settings_window)
 
@@ -73,7 +74,7 @@ class DoubleWalerSettingsUITests(unittest.TestCase):
         self.assertTrue(editor.window.winfo_exists())
         editor.close()
 
-    def test_waler_page_has_four_columns_no_add_tool_and_reachable_actions_at_dpi_scales(self):
+    def test_waler_page_has_four_columns_management_tools_and_reachable_actions_at_dpi_scales(self):
         for ratio in (1., 1.25, 1.5):
             self.root.tk.call("tk", "scaling", (96 / 72) * ratio)
             editor = self.editor()
@@ -82,8 +83,9 @@ class DoubleWalerSettingsUITests(unittest.TestCase):
             self.root.update()
             self.assertEqual(editor.waler_tree["columns"], ("first", "second", "origin", "status"))
             self.assertEqual(len(editor.waler_tree.get_children()), 1)
-            buttons = [widget for widget in editor.waler_tab.winfo_children() if isinstance(widget, ttk.Button)]
-            self.assertEqual([button["text"] for button in buttons], ["解除配對"])
+            page = editor.waler_page
+            buttons = [widget for widget in page.remove_button.master.winfo_children() if isinstance(widget, ttk.Button)]
+            self.assertEqual([button["text"] for button in buttons], ["人工新增", "移除人工配對", "詳細資訊"])
             self.assertTrue(editor.unpair_waler_button.winfo_ismapped())
             self.assertLess(editor.unpair_waler_button.winfo_rooty(), editor.window.winfo_rooty() + editor.window.winfo_height())
             self.assertTrue(editor.waler_tree.winfo_ismapped())

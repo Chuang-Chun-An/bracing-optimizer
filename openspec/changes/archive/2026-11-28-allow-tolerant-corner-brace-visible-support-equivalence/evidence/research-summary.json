@@ -1,0 +1,255 @@
+{
+  "recommended_research_epsilon": 1e-10,
+  "approved_global_epsilon": null,
+  "shared_representative_pairs": {
+    "1e-10": {
+      "all_raw_pairs_newly_sharing_representative": 27535,
+      "directly_eligible_pairs": 21755,
+      "indirect_pairs_through_existing_finite_container": 5780,
+      "indirect_pairs_with_positive_projected_gap": 3974,
+      "roots": 143
+    },
+    "1e-09": {
+      "all_raw_pairs_newly_sharing_representative": 28531,
+      "directly_eligible_pairs": 22735,
+      "indirect_pairs_through_existing_finite_container": 5796,
+      "indirect_pairs_with_positive_projected_gap": 3986,
+      "roots": 143
+    },
+    "1e-08": {
+      "all_raw_pairs_newly_sharing_representative": 28531,
+      "directly_eligible_pairs": 22735,
+      "indirect_pairs_through_existing_finite_container": 5796,
+      "indirect_pairs_with_positive_projected_gap": 3986,
+      "roots": 143
+    }
+  },
+  "thresholds": {
+    "1e-10": {
+      "eligible_pairs": 21767,
+      "eligible_pairs_actually_unified": 21755,
+      "known_nearest_pairs_actually_unified": 152,
+      "eligible_pairs_not_unified": 12,
+      "direct_support_alias_edges": 3559,
+      "roots_with_actual_alias": 143
+    },
+    "1e-09": {
+      "eligible_pairs": 22735,
+      "eligible_pairs_actually_unified": 22735,
+      "known_nearest_pairs_actually_unified": 152,
+      "eligible_pairs_not_unified": 0,
+      "direct_support_alias_edges": 3727,
+      "roots_with_actual_alias": 143
+    },
+    "1e-08": {
+      "eligible_pairs": 22735,
+      "eligible_pairs_actually_unified": 22735,
+      "known_nearest_pairs_actually_unified": 152,
+      "eligible_pairs_not_unified": 0,
+      "direct_support_alias_edges": 3727,
+      "roots_with_actual_alias": 143
+    }
+  },
+  "block_counts": {
+    "1e-10": {
+      "T1": 0,
+      "T2": 76,
+      "T3": 0,
+      "T4": 0,
+      "T5": 0
+    },
+    "1e-09": {
+      "T1": 0,
+      "T2": 76,
+      "T3": 0,
+      "T4": 0,
+      "T5": 0
+    },
+    "1e-08": {
+      "T1": 0,
+      "T2": 76,
+      "T3": 0,
+      "T4": 0,
+      "T5": 0
+    }
+  },
+  "composites": {
+    "G4": 2,
+    "G5": 4
+  },
+  "safe_original_fallback_roots": 0,
+  "remaining_fallback_roots": 82,
+  "official_routes": {
+    "canonical": 67,
+    "legacy": 82
+  },
+  "actual_route_savings_seconds": 0,
+  "performance": {
+    "1e-10": {
+      "core": {
+        "block_fallback": {
+          "full_core_seconds": 166.6341709001572,
+          "normalization_seconds": 22.887762600148562,
+          "geometry_seconds": 7.715075800195336,
+          "ownership_seconds": 135.01028029993176,
+          "candidate_seconds": 1.0210521998815238,
+          "tracks": 1241,
+          "pairs": 9776,
+          "bodies": 509,
+          "structured": 509,
+          "contours": 28576,
+          "outlines": 5832,
+          "anchoring_comparisons": 382768,
+          "ownership_body_comparisons": 7394
+        },
+        "canonical": {
+          "full_core_seconds": 1.952613700646907,
+          "normalization_seconds": 1.108578400220722,
+          "geometry_seconds": 0.6183925002696924,
+          "ownership_seconds": 0.22340160032035783,
+          "candidate_seconds": 0.0022411998361349106,
+          "tracks": 134,
+          "pairs": 67,
+          "bodies": 0,
+          "structured": 0,
+          "contours": 0,
+          "outlines": 0,
+          "anchoring_comparisons": 0,
+          "ownership_body_comparisons": 0
+        }
+      },
+      "downstream": {
+        "epsilon": 1e-10,
+        "consolidation_and_diagnostic_observation_seconds": 0.842422500019893,
+        "measurement_view_and_relationship_refinement_seconds": 1.6451214999542572,
+        "physical_signature_and_diagnostic_projection_seconds": 0.49828429997432977,
+        "formal_materialization_including_engineering_line_and_point_catalogues_seconds": 0.10402099997736514,
+        "corner_downstream_through_materialization_seconds": 3.089849299925845,
+        "formal": 60,
+        "structured": 511,
+        "sources": "Actual pre-deduplication and pre-refinement Workflow snapshots; actual current elevation context; no World-inferred contact pool.",
+        "isolated_single_process": true,
+        "samples": 1,
+        "product_route_authorized": false,
+        "limitations": "Discarded prototype. No valid alias scope/provenance consumer proof was fabricated. Loading/input copying excluded. Later Workflow association/elevation/review stages are validated in the full counterfactual but not timed here. Current safe-adoption count is zero, so these costs imply no approved speedup.",
+        "integrity_deferred_to_final_manifest": true
+      },
+      "eligible_new_route_roots": 0,
+      "approved_file_savings_seconds": 0,
+      "official_route": "67 canonical / 82 legacy unchanged",
+      "formal_route_seconds_known": "313.156313–337.932031 prior normal samples; environment unstable; no new live route exists"
+    },
+    "1e-09": {
+      "core": {
+        "block_fallback": {
+          "full_core_seconds": 163.66787510033464,
+          "normalization_seconds": 24.020606800506357,
+          "geometry_seconds": 6.645376099681016,
+          "ownership_seconds": 132.03270009998232,
+          "candidate_seconds": 0.9691921001649462,
+          "tracks": 1218,
+          "pairs": 9313,
+          "bodies": 494,
+          "structured": 494,
+          "contours": 28576,
+          "outlines": 5718,
+          "anchoring_comparisons": 371488,
+          "ownership_body_comparisons": 6780
+        },
+        "canonical": {
+          "full_core_seconds": 2.3486436996608973,
+          "normalization_seconds": 1.3301123999990523,
+          "geometry_seconds": 0.7360429998370819,
+          "ownership_seconds": 0.27996590005932376,
+          "candidate_seconds": 0.0025223997654393315,
+          "tracks": 134,
+          "pairs": 67,
+          "bodies": 0,
+          "structured": 0,
+          "contours": 0,
+          "outlines": 0,
+          "anchoring_comparisons": 0,
+          "ownership_body_comparisons": 0
+        }
+      },
+      "downstream": {
+        "epsilon": 1e-09,
+        "consolidation_and_diagnostic_observation_seconds": 0.7559061999781989,
+        "measurement_view_and_relationship_refinement_seconds": 1.5562293999828398,
+        "physical_signature_and_diagnostic_projection_seconds": 0.4672283999971114,
+        "formal_materialization_including_engineering_line_and_point_catalogues_seconds": 0.1011022999882698,
+        "corner_downstream_through_materialization_seconds": 2.88046629994642,
+        "formal": 60,
+        "structured": 496,
+        "sources": "Actual pre-deduplication and pre-refinement Workflow snapshots; actual current elevation context; no World-inferred contact pool.",
+        "isolated_single_process": true,
+        "samples": 1,
+        "product_route_authorized": false,
+        "limitations": "Discarded prototype. No valid alias scope/provenance consumer proof was fabricated. Loading/input copying excluded. Later Workflow association/elevation/review stages are validated in the full counterfactual but not timed here. Current safe-adoption count is zero, so these costs imply no approved speedup.",
+        "integrity_deferred_to_final_manifest": true
+      },
+      "eligible_new_route_roots": 0,
+      "approved_file_savings_seconds": 0,
+      "official_route": "67 canonical / 82 legacy unchanged",
+      "formal_route_seconds_known": "313.156313–337.932031 prior normal samples; environment unstable; no new live route exists"
+    },
+    "1e-08": {
+      "core": {
+        "block_fallback": {
+          "full_core_seconds": 165.80373240052722,
+          "normalization_seconds": 23.95614090008894,
+          "geometry_seconds": 6.6343875002348796,
+          "ownership_seconds": 134.24316309997812,
+          "candidate_seconds": 0.9700409002252854,
+          "tracks": 1218,
+          "pairs": 9313,
+          "bodies": 494,
+          "structured": 494,
+          "contours": 28576,
+          "outlines": 5718,
+          "anchoring_comparisons": 371488,
+          "ownership_body_comparisons": 6780
+        },
+        "canonical": {
+          "full_core_seconds": 1.9869604005361907,
+          "normalization_seconds": 1.1158088001539,
+          "geometry_seconds": 0.6223624004633166,
+          "ownership_seconds": 0.24646870011929423,
+          "candidate_seconds": 0.0023204997996799648,
+          "tracks": 134,
+          "pairs": 67,
+          "bodies": 0,
+          "structured": 0,
+          "contours": 0,
+          "outlines": 0,
+          "anchoring_comparisons": 0,
+          "ownership_body_comparisons": 0
+        }
+      },
+      "downstream": {
+        "epsilon": 1e-08,
+        "consolidation_and_diagnostic_observation_seconds": 0.9807971999980509,
+        "measurement_view_and_relationship_refinement_seconds": 1.978255000023637,
+        "physical_signature_and_diagnostic_projection_seconds": 0.6664506000233814,
+        "formal_materialization_including_engineering_line_and_point_catalogues_seconds": 0.14127190003637224,
+        "corner_downstream_through_materialization_seconds": 3.7667747000814416,
+        "formal": 60,
+        "structured": 496,
+        "sources": "Actual pre-deduplication and pre-refinement Workflow snapshots; actual current elevation context; no World-inferred contact pool.",
+        "isolated_single_process": true,
+        "samples": 1,
+        "product_route_authorized": false,
+        "limitations": "Discarded prototype. No valid alias scope/provenance consumer proof was fabricated. Loading/input copying excluded. Later Workflow association/elevation/review stages are validated in the full counterfactual but not timed here. Current safe-adoption count is zero, so these costs imply no approved speedup.",
+        "integrity_deferred_to_final_manifest": true
+      },
+      "eligible_new_route_roots": 0,
+      "approved_file_savings_seconds": 0,
+      "official_route": "67 canonical / 82 legacy unchanged",
+      "formal_route_seconds_known": "313.156313–337.932031 prior normal samples; environment unstable; no new live route exists"
+    }
+  },
+  "manual_product_decision_required": false,
+  "fourteen_mappings": 42,
+  "accepted_unmatched_disappearances": 0,
+  "all_scope_and_routes_unchanged": true
+}

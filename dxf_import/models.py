@@ -10,6 +10,7 @@ from typing import Any, Mapping, Sequence
 from .geometry import Point, _midpoint
 from .waler_identity import WalerSubjectKey
 from .double_waler_models import DoubleWalerMember, DoubleWalerState
+from .waler_pair_models import WalerPairSettings, WalerPairDraftChanges, WalerPairDefinition
 from .waler_split_state import WalerSplitState
 from bracing_optimizer.domain.auxiliary_constraints import AuxiliaryGeometryPolicy, DEFAULT_AUXILIARY_GEOMETRY_POLICY
 from bracing_optimizer.domain.member_duplicates import DEFAULT_MEMBER_DUPLICATE_POLICY
@@ -35,6 +36,14 @@ COMPONENT_ASSOCIATION_CODES = {
     "BEAM_CROSSING_SNAPPED",
     "BEAM_OVERLAPS_STRUT",
 }
+
+
+def _default_source_width_state(value: object) -> str:
+    try:
+        width = float(value)
+    except (TypeError, ValueError):
+        return "unknown"
+    return "unique" if math.isfinite(width) and width > 0.0 else "unknown"
 
 
 class DXFImportError(RuntimeError):
@@ -124,6 +133,17 @@ class ValidationMessage:
     role: str = ""
     source_handles: tuple[str, ...] = ()
     member_ids: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class ElevationConnectionAssessment:
+    """Transient Review facts; never a committed engineering relationship."""
+
+    geometry_eligible: bool = False
+    current_relation_status: str = "not_assessed"
+    cross_elevation_probe_status: str = "not_run"
+    design_zone_eligible: bool = False
+    presentation_category: str = "normal"
 
 
 @dataclass(frozen=True)
@@ -263,20 +283,6 @@ class CoordinateSystem:
         return point
 
 
-def parse_coordinate_origin(origin_x: str, origin_y: str) -> tuple[float, float]:
-    """Validate coordinate-entry text using the user-facing error contract."""
-
-    if not str(origin_x).strip() or not str(origin_y).strip():
-        raise DXFImportError("請輸入原點座標")
-    try:
-        x_value, y_value = float(origin_x), float(origin_y)
-    except (TypeError, ValueError) as exc:
-        raise DXFImportError("原點座標格式錯誤") from exc
-    if not math.isfinite(x_value) or not math.isfinite(y_value):
-        raise DXFImportError("原點座標格式錯誤")
-    return x_value, y_value
-
-
 def coordinate_system_from_candidate(candidate: CandidatePoint) -> CoordinateSystem:
     """Use one explicitly selected DXF point as the exact local origin."""
 
@@ -345,10 +351,8 @@ class Waler:
                 "Unsupported Waler engineering-line authority: "
                 f"{self.engineering_line_authority}"
             )
-        width_state = self.source_width_state or (
-            "unique"
-            if math.isfinite(float(self.source_width)) and self.source_width > 0.0
-            else "unknown"
+        width_state = self.source_width_state or _default_source_width_state(
+            self.source_width
         )
         if width_state not in {"unique", "unknown", "ambiguous"}:
             raise ValueError(f"Unsupported Waler source-width state: {width_state}")
@@ -454,12 +458,19 @@ class Strut:
     source_axis_supported: bool = True
     terminal_topology_authoritative: bool = False
     terminal_topology: tuple[StrutTerminalTopology, ...] = ()
+    source_width_state: str = ""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "world_start", self.start if self.world_start is None else self.world_start)
         object.__setattr__(self, "world_end", self.end if self.world_end is None else self.world_end)
         object.__setattr__(self, "local_start", self.start if self.local_start is None else self.local_start)
         object.__setattr__(self, "local_end", self.end if self.local_end is None else self.local_end)
+        width_state = self.source_width_state or _default_source_width_state(
+            self.source_width
+        )
+        if width_state not in {"unique", "unknown", "ambiguous"}:
+            raise ValueError(f"Unsupported Strut source-width state: {width_state}")
+        object.__setattr__(self, "source_width_state", width_state)
 
     @property
     def source_type(self) -> str:
@@ -550,12 +561,19 @@ class Brace:
     selected_start_point_id: str = ""
     selected_end_point_id: str = ""
     selection_source: str = "auto"
+    source_width_state: str = ""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "world_start", self.start if self.world_start is None else self.world_start)
         object.__setattr__(self, "world_end", self.end if self.world_end is None else self.world_end)
         object.__setattr__(self, "local_start", self.start if self.local_start is None else self.local_start)
         object.__setattr__(self, "local_end", self.end if self.local_end is None else self.local_end)
+        width_state = self.source_width_state or _default_source_width_state(
+            self.source_width
+        )
+        if width_state not in {"unique", "unknown", "ambiguous"}:
+            raise ValueError(f"Unsupported Brace source-width state: {width_state}")
+        object.__setattr__(self, "source_width_state", width_state)
 
     @property
     def source_type(self) -> str:
@@ -897,6 +915,7 @@ class SourceManualOverride:
     world_start: Point | None = None
     world_end: Point | None = None
     waler_engineering_line_formalized: bool = False
+    source_engineering_line_adopted: bool | None = None
     has_waler_contact_input: bool = False
     original_backfill_mm: float | None = None
     adopted_backfill_mm: float | None = None
@@ -912,6 +931,17 @@ class SourceManualOverride:
             "source_handles",
             _normalized_source_handles(self.source_handles),
         )
+        adopted = self.source_engineering_line_adopted
+        if adopted is not None and type(adopted) is not bool:
+            raise ValueError("Source engineering-line intent must be a strict boolean")
+        if adopted is True and (
+            self.role not in {"waler", "strut", "brace"}
+            or not self.source_handles
+            or self.geometry_selection_source not in {"manual_candidate_points", "cad_manual"}
+            or self.world_start is None
+            or self.world_end is None
+        ):
+            raise ValueError("Adopted source engineering-line intent is incomplete")
         if self.waler_subject is not None:
             from .waler_identity import waler_reference_identity
             if self.role != "waler":
@@ -1040,10 +1070,22 @@ class ReviewItem:
     display_id_before_exclusion: str = ""
     split_subject: WalerSubjectKey | None = None
     corner_confirmation_subject: str = ""
+    elevation_connection_assessment: ElevationConnectionAssessment | None = None
 
     @property
     def problem_count(self) -> int:
         return len(self.problems)
+
+    @property
+    def presentation_category(self) -> str:
+        assessment = self.elevation_connection_assessment
+        if (
+            self.highest_severity != "critical"
+            and assessment is not None
+            and assessment.presentation_category == "pending"
+        ):
+            return "pending"
+        return self.highest_severity
 
 
 @dataclass
@@ -1066,12 +1108,6 @@ class SelectionState:
     pick_baseline_start_point_id: str = ""
     pick_baseline_end_point_id: str = ""
     revision: int = 0
-
-
-@dataclass(frozen=True)
-class ValidationOverviewItem:
-    level: str
-    text: str
 
 
 @dataclass(frozen=True)
@@ -1202,6 +1238,11 @@ class DoubleSupportSettingsDraft:
     source_fingerprint: str = ""
     unpair_double_walers: tuple[str, ...] = ()
     double_waler_baseline: DoubleWalerState = field(default_factory=DoubleWalerState)
+    settings_baseline: str = ""
+    waler_settings_baseline: WalerPairSettings = field(default_factory=WalerPairSettings)
+    waler_changes: WalerPairDraftChanges = field(default_factory=WalerPairDraftChanges)
+    operation_token: str = ""
+    waler_review_resolved: tuple[WalerPairDefinition, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -1281,6 +1322,11 @@ def _current_waler_contact_geometry_policy() -> tuple:
     return WALER_CONTACT_GEOMETRY_POLICY
 
 
+# Field metadata key: derived cache fields that are not owned review state and
+# must not change operation evidence signatures (see waler_pair_permission_context).
+NOT_OPERATION_EVIDENCE = "not_operation_evidence"
+
+
 @dataclass(frozen=True)
 class DXFImportResult:
     """Serializable result of recognition, validation and connection analysis."""
@@ -1329,6 +1375,25 @@ class DXFImportResult:
     elevation_context: Any = field(default=None, repr=False, compare=False)
     waler_contact_geometry_policy: tuple = field(default_factory=_current_waler_contact_geometry_policy, repr=False, compare=False)
     initial_design_geometry_policy: tuple = field(default=(), repr=False, compare=False)
+    # Derived cache compatibility only; explicitly absent from every serializer
+    # and from operation evidence (it is refreshed in place at serialization).
+    _corner_brace_review_guard: tuple = field(default=(), repr=False, compare=False,
+                                              metadata={NOT_OPERATION_EVIDENCE: True})
+    # Current-operation recognition evidence for diagnostics, repair guidance
+    # and display. It is deliberately absent from every persistence serializer.
+    _corner_brace_admission_evidence: tuple[Any, ...] = field(
+        default=(), repr=False, compare=False,
+    )
+    # Current-operation selection/diagnostic disposition. Kept outside all
+    # persistence serializers; explicit investigation export is separate.
+    _corner_brace_body_dispositions: tuple[Any, ...] = field(
+        default=(), repr=False, compare=False,
+    )
+    # Operation-local Waler contact positions. Exact contributors are kept for
+    # diagnostics and guarded mutations, never Project/Review persistence.
+    _corner_brace_contact_positions: tuple[tuple[str, Any], ...] = field(
+        default=(), repr=False, compare=False,
+    )
     source_material_facts: tuple[tuple[str, str, str, float | None], ...] = field(default=(), repr=False, compare=False)
     # Runtime recognition cache metadata; deliberately absent from Project /
     # Review serialization and independent of material catalogues.
@@ -1340,10 +1405,17 @@ class DXFImportResult:
     double_waler_geometry_policy: tuple = field(default_factory=_current_double_waler_geometry_policy)
     double_waler_geometry_tolerances: GeometryTolerances | None = field(default_factory=GeometryTolerances)
     waler_split_tolerances: GeometryTolerances | None = field(default=None, repr=False, compare=False)
+    # Workflow-owned intention inputs, copied for read-only conversion. No G,
+    # validity or permission cache; explicitly absent from debug serialization.
+    waler_pair_settings: WalerPairSettings = field(default_factory=WalerPairSettings)
+    waler_pairs_requires_review: tuple[WalerPairDefinition, ...] = ()
 
     @property
     def can_import(self) -> bool:
-        return not self.pending_manual_overrides and not any(message.severity in ERROR_SEVERITIES for message in self.messages)
+        if self.pending_manual_overrides or any(message.severity in ERROR_SEVERITIES for message in self.messages):
+            return False
+        from .waler_pair_projection import current_waler_pair_relationships
+        return not any(assessment.completion_blocked for assessment in current_waler_pair_relationships(self))
 
     @property
     def warnings(self) -> tuple[str, ...]:
@@ -1465,22 +1537,9 @@ class DXFImportResult:
         from .waler_split_validation import validate_normalized_waler_cuts
         validate_normalized_waler_cuts(self)
         existing_rows = existing_rows or {}
-        used = {
-            "walers": {str(row.get("WalerID", "")) for row in existing_rows.get("walers", ())},
-            "struts": {str(row.get("StrutID", "")) for row in existing_rows.get("struts", ())},
-            "braces": {str(row.get("BraceID", "")) for row in existing_rows.get("braces", ())},
-        }
-
-        def allocate(table: str, prefix: str, count: int) -> list[str]:
-            result: list[str] = []
-            number = 1
-            while len(result) < count:
-                candidate = f"{prefix}{number}"
-                number += 1
-                if candidate not in used[table]:
-                    used[table].add(candidate)
-                    result.append(candidate)
-            return result
+        from .project_row_context import project_row_context
+        from .waler_group_projection import project_waler_groups
+        naming = project_row_context(self, existing_rows)
 
         def normalize_row_coordinates(row: dict[str, Any]) -> dict[str, Any]:
             for field_name in (
@@ -1496,12 +1555,12 @@ class DXFImportResult:
                     row[field_name] = normalize_project_coordinate(value)
             return row
 
-        waler_ids = allocate("walers", "W", len(self.walers))
-        strut_ids = allocate("struts", "S", len(self.struts))
+        waler_ids = naming.waler_ids
+        strut_ids = naming.strut_ids
         formal_braces = tuple(
             member for member in self.braces if member.has_formal_connection
         )
-        brace_ids = allocate("braces", "B", len(formal_braces))
+        brace_ids = naming.brace_ids
         if id_mapping is not None:
             id_mapping.update({
                 "waler": {member.id: identifier for member, identifier in zip(self.walers, waler_ids)},
@@ -1540,22 +1599,9 @@ class DXFImportResult:
             shared_group_by_strut_id[candidate.second_strut_id] = group_id
         canonical_connections_by_group: dict[str, tuple[str, str]] = {}
         walers = []
-        used_waler_groups = {str(row.get("SharedLayoutGroup", "") or "").strip()
-                             for row in existing_rows.get("walers", ())}
-        double_members: dict[str, list[Waler]] = {}
-        for member in self.walers:
-            if member.double_waler is not None:
-                double_members.setdefault(member.double_waler.assembly_key, []).append(member)
-        shared_group_by_waler_id = {}
-        for assembly, members in sorted(double_members.items()):
-            if assembly in self.double_waler_state.suppressed_assemblies or len(members) != 2:
-                continue
-            number = 1
-            while f"G{number}" in used_waler_groups:
-                number += 1
-            group = f"G{number}"
-            used_waler_groups.add(group)
-            shared_group_by_waler_id.update((member.id, group) for member in members)
+        group_projection = project_waler_groups(self, existing_rows)
+        shared_group_by_waler_id = {member_id: group.group_id
+                                   for group in group_projection.groups for member_id in group.member_ids}
         for member, identifier in zip(self.walers, waler_ids):
             row = normalize_row_coordinates(member.to_project_row())
             row["WalerID"] = identifier
@@ -1700,6 +1746,8 @@ class DXFImportResult:
         return project_constraint_sources(self, review_state, id_mapping, imported_rows, auxiliary_ids=auxiliary_ids)
 
     def to_debug_dict(self) -> dict[str, Any]:
+        from .source_exclusion import excluded_source_to_mapping
+
         return {
             "summary": self.summary(),
             "coordinate_system": asdict(self.coordinate_system),
@@ -1749,7 +1797,9 @@ class DXFImportResult:
             ],
             "entities": [asdict(item) for item in self.entity_debug],
             "source_geometry": [asdict(item) for item in self.source_geometry],
-            "excluded_sources": [asdict(item) for item in self.excluded_sources],
+            "excluded_sources": [
+                excluded_source_to_mapping(item) for item in self.excluded_sources
+            ],
             **({"waler_splits": self.waler_splits.to_dict()} if self.waler_splits.operations else {}),
             **({"double_waler_state": self.double_waler_state.to_dict()} if self.double_waler_state.members else {}),
         }

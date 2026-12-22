@@ -1,0 +1,1 @@
+﻿Change 'reuse-corner-brace-block-body-templates' is valid

@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import math
 import re
-from collections import defaultdict
-from typing import Sequence, TYPE_CHECKING
+from collections import Counter, defaultdict
+from dataclasses import replace
+from typing import Callable, Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .elevation_context import ElevationContext
 
 from .geometry import (
+    Point,
     _angle_difference_deg,
     _distance,
     _length,
@@ -30,9 +32,7 @@ from .models import (
     ReviewItem,
     Strut,
     ValidationMessage,
-    ValidationOverviewItem,
     Waler,
-    ERROR_SEVERITIES,
 )
 from .recognition import _lines_duplicate
 
@@ -92,7 +92,6 @@ PRESERVE_MESSAGE_CODES = frozenset(
         "COLUMN_ASSOCIATION_REQUIRES_REVIEW",
         "COLUMN_NOT_ASSOCIATED",
         "COMPONENT_TOO_SHORT",
-        "CORNER_BRACE_CONNECTION_POINT_FAILED",
         "CORNER_BRACE_DERIVED_FIELD_CONFLICT",
         "CORNER_BRACE_INTERSECTION_AMBIGUOUS",
         "CORNER_BRACE_INTERSECTION_FAILED",
@@ -133,8 +132,9 @@ FORMATTER_DESCRIPTION_CODES = frozenset(
         "BIM_JOIST_DETAIL_IGNORED",
         "BRACE_RIGID_TRANSLATION_UNRESOLVED",
         "CORNER_BRACE_BODY_UNRESOLVED",
+        "CORNER_BRACE_ADMISSION_STOPPED",
+        "CORNER_BRACE_BLOCK_EXTRA_LINES_SKIPPED",
         "CORNER_BRACE_CONNECTION_INVALID",
-        "CORNER_BRACE_RAIL_CANDIDATE_UNRESOLVED",
         "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
         "HATCH_WALER_AMBIGUOUS_BOUNDARY",
         "HATCH_WALER_BOUNDARY_INVALID",
@@ -350,10 +350,10 @@ _PROBLEM_DISPLAY_TYPE_BY_CODE = {
         {
             "BRACE_BODY_WIDTH_TOO_SMALL",
             "CORNER_BRACE_BODY_UNRESOLVED",
-            "CORNER_BRACE_RAIL_CANDIDATE_UNRESOLVED",
+            "CORNER_BRACE_ADMISSION_STOPPED",
+            "CORNER_BRACE_BLOCK_EXTRA_LINES_SKIPPED",
             "CORNER_BRACE_RELATIONSHIP_UNRESOLVED",
             "CORNER_BRACE_CONNECTION_INVALID",
-            "CORNER_BRACE_CONNECTION_POINT_FAILED",
             "CORNER_BRACE_DERIVED_FIELD_CONFLICT",
             "CORNER_BRACE_INTERSECTION_AMBIGUOUS",
             "CORNER_BRACE_INTERSECTION_FAILED",
@@ -425,7 +425,6 @@ _RECOGNITION_CODES = {
     "BEAM_CENTERLINE_FAILED",
     "BEAM_RECOGNITION_FAILED",
     "CORNER_BRACE_CENTERLINE_FAILED",
-    "CORNER_BRACE_RAIL_CANDIDATE_UNRESOLVED",
     "CORNER_BRACE_RECOGNITION_FAILED",
     "AMBIGUOUS_CENTERLINE",
     "AMBIGUOUS_INNER_LINE",
@@ -472,7 +471,6 @@ _RELATIONSHIP_CODES = {
     "BRACE_STATION_INVALID",
     "COLUMN_NOT_ASSOCIATED",
     "CORNER_BRACE_CONNECTION_INVALID",
-    "CORNER_BRACE_CONNECTION_POINT_FAILED",
     "CORNER_BRACE_DERIVED_FIELD_CONFLICT",
     "CORNER_BRACE_INTERSECTION_AMBIGUOUS",
     "CORNER_BRACE_INTERSECTION_FAILED",
@@ -754,17 +752,44 @@ def _format_corner_body_unresolved(message: object) -> str:
     return _with_location(f"角撐本體{count_text}無法唯一辨識。", message)
 
 
-def _format_corner_rail_unresolved(message: object) -> str:
-    original = str(getattr(message, "message", ""))
-    widths_match = re.search(r"evaluated_widths_mm=\[([^\]]+)\]", original)
-    widths = widths_match.group(1).strip() if widths_match else ""
-    measurement = (
-        f"已檢查寬度：{widths} mm。"
-        if widths and widths.casefold() != "none"
-        else ""
+_CORNER_SOURCE_HIDDEN_TEXT = {
+    "layer_frozen": "角撐來源所在的圖層已凍結，因此未辨識；請在 CAD 解凍圖層後重新匯入。",
+    "entity_invisible": "角撐來源含有設為隱藏的圖元，因此未辨識；請在 CAD 取消隱藏後重新匯入。",
+    "mixed_layer_off": (
+        "角撐來源有一部分位於關閉的圖層，因此未辨識；"
+        "請在 CAD 將相關圖層全部打開後重新匯入。"
+    ),
+}
+# Style and partition differences never block a source on their own.
+_CORNER_SOURCE_HIDDEN_ONLY_REASONS = frozenset(
+    {"visibility_unresolved", "distinct_scope_partitions", "style_unresolved"}
+)
+
+
+def _format_hidden_corner_source(message: object) -> str | None:
+    """Explain a source rejected only because the drawing hides it."""
+
+    match = re.search(
+        r"reason=([a-z_,]+); hidden=([a-z_,]+)$", str(getattr(message, "message", ""))
     )
+    if match is None:
+        return None
+    reasons, causes = (group.split(",") for group in match.groups())
+    if not _CORNER_SOURCE_HIDDEN_ONLY_REASONS.issuperset(reasons) or any(
+        cause not in _CORNER_SOURCE_HIDDEN_TEXT for cause in causes
+    ):
+        return None
     return _with_location(
-        "角撐本體已辨識，但圍令與支撐關係無法唯一確認。" + measurement,
+        "".join(_CORNER_SOURCE_HIDDEN_TEXT[cause] for cause in causes), message
+    )
+
+
+def _format_corner_block_extra_lines(message: object) -> str:
+    original = str(getattr(message, "message", ""))
+    lines = re.search(r"lines=(\d+)", original)
+    count = f" {lines.group(1)} " if lines else ""
+    return _with_location(
+        f"角撐圖塊內有{count}條線找不到圍令，未辨識為角撐，已略過，不影響匯入。",
         message,
     )
 
@@ -967,6 +992,7 @@ def _static_formatter(text: str):
 
 
 _PROBLEM_DESCRIPTION_FORMATTERS = {
+    "DOUBLE_WALER_RECOGNIZED": _static_formatter("已辨識為雙圍令，保留兩支獨立構件；共同配置資格仍須依目前工程資料確認。"),
     "AMBIGUOUS_BRACE_AXIS_WALER_CONNECTION": _static_formatter(
         "斜撐端點沿軸線延伸後同時符合多支圍令，無法唯一確認正式連接。"
     ),
@@ -983,8 +1009,11 @@ _PROBLEM_DESCRIPTION_FORMATTERS = {
         "斜撐調整後無法確認兩端正式圍令或原始調整基準，未套用新的斜撐位置。"
     ),
     "CORNER_BRACE_BODY_UNRESOLVED": _format_corner_body_unresolved,
+    "CORNER_BRACE_ADMISSION_STOPPED": _static_formatter(
+        "角撐本體未通過前段准入；量測資料不可取得，請重新辨識或檢查來源。"
+    ),
+    "CORNER_BRACE_BLOCK_EXTRA_LINES_SKIPPED": _format_corner_block_extra_lines,
     "CORNER_BRACE_CONNECTION_INVALID": _format_corner_connection_fallback,
-    "CORNER_BRACE_RAIL_CANDIDATE_UNRESOLVED": _format_corner_rail_unresolved,
     "CORNER_BRACE_RELATIONSHIP_UNRESOLVED": _format_corner_relationship_unresolved,
     "HATCH_WALER_AMBIGUOUS_BOUNDARY": _static_formatter(
         "填充圍令有多個可能外框，無法唯一確認圍令邊界。"
@@ -1032,8 +1061,32 @@ def _project_problem_description(
     message: object,
     result: DXFImportResult | None = None,
     tolerances: GeometryTolerances | None = None,
+    corner_brace_evaluations: Callable[[], tuple[object, ...]] | None = None,
 ) -> str:
     code = str(getattr(message, "code", ""))
+    if code == "CORNER_BRACE_ADMISSION_STOPPED" and result is not None:
+        from .corner_brace_admission_projection import (
+            format_corner_brace_admission_evidence,
+        )
+        from .corner_brace_body_disposition import corner_brace_blocking_admissions
+
+        handles = tuple(sorted({str(value) for value in message.source_handles}))
+        evidence = tuple(
+            item
+            for item in corner_brace_blocking_admissions(result)
+            # Handles restrict the existing display scope only. The typed,
+            # full-admission disposition above decides whether a fact blocks.
+            if tuple(sorted(item.source_handles)) == handles
+        )
+        if evidence:
+            return _with_location(
+                format_corner_brace_admission_evidence(evidence),
+                message,
+            )
+    if code == "CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED":
+        hidden_text = _format_hidden_corner_source(message)
+        if hidden_text is not None:
+            return hidden_text
     if code in PRESERVE_MESSAGE_CODES:
         return str(getattr(message, "message", ""))
     if result is not None and tolerances is not None:
@@ -1066,13 +1119,17 @@ def _project_problem_description(
             if projection is not None:
                 return _format_overlap_projection(message, projection)
         elif code == "CORNER_BRACE_CONNECTION_INVALID":
-            from .waler_contact_adjustment import evaluate_corner_brace_connections
+            if corner_brace_evaluations is None:
+                from .waler_contact_adjustment import evaluate_corner_brace_connections
 
+                evaluations = evaluate_corner_brace_connections(result, tolerances)
+            else:
+                # The caller shares one evaluation of this same result and
+                # tolerances across its messages (it never mutates result).
+                evaluations = corner_brace_evaluations()
             matches = tuple(
                 evaluation
-                for evaluation in evaluate_corner_brace_connections(
-                    result, tolerances
-                )
+                for evaluation in evaluations
                 if evaluation.message == message
             )
             if len(matches) == 1:
@@ -1133,6 +1190,18 @@ def build_problem_records(
             if str(handle):
                 owners_by_handle[str(handle)].add(member.id)
 
+    corner_brace_evaluation_cache: list[tuple[object, ...]] = []
+
+    def corner_brace_evaluations() -> tuple[object, ...]:
+        # One whole-drawing evaluation per call, computed on first need only.
+        if not corner_brace_evaluation_cache:
+            from .waler_contact_adjustment import evaluate_corner_brace_connections
+
+            corner_brace_evaluation_cache.append(
+                tuple(evaluate_corner_brace_connections(result, tolerances))
+            )
+        return corner_brace_evaluation_cache[0]
+
     records = []
     for message in result.messages:
         handles = tuple(dict.fromkeys(str(item) for item in message.source_handles if str(item)))
@@ -1182,7 +1251,9 @@ def build_problem_records(
                 message.code,
                 component or "—",
                 _format_problem_description(
-                    _project_problem_description(message, result, tolerances),
+                    _project_problem_description(
+                        message, result, tolerances, corner_brace_evaluations,
+                    ),
                     message,
                     owners_by_handle,
                 ),
@@ -1192,6 +1263,13 @@ def build_problem_records(
                 _problem_display_type(message),
             )
         )
+    from .waler_pair_projection import current_waler_pair_relationships
+    from .waler_pair_relationships import format_member_impact
+    for assessment in current_waler_pair_relationships(result):
+        for impact in assessment.review_impacts:
+            # Display impacts are not new canonical errors or saved messages.
+            records.append(ProblemRecord(impact.severity, impact.code, impact.affected_member,
+                format_member_impact(impact), 'waler', (), (impact.affected_member,), '圍令'))
     # Python's sort is stable, so messages at the same severity retain the
     # validation pipeline's original order.
     return tuple(
@@ -1273,11 +1351,33 @@ def build_review_items(
                 if member.split_subject is not None and set(record.source_handles).intersection(member.source_handles):
                     problems_by_member[member.id].append(record)
 
+    from .elevation_connection_assessment import assess_elevation_connection
+    from .member_elevations import elevation_identity
+
+    identity_counts = Counter(
+        (role, elevation_identity(role, member))
+        for member in members
+        for role in (_member_model_role(member),)
+        if elevation_identity(role, member) is not None
+    )
+    id_counts = Counter((_member_model_role(member), member.id) for member in members)
     items: list[ReviewItem] = []
     for member in members:
         role = _member_model_role(member)
-        from .member_elevations import elevation_identity
         problems = tuple(problems_by_member.get(member.id, ()))
+        identity = elevation_identity(role, member)
+        assessment = assess_elevation_connection(
+            role,
+            member,
+            result.walers,
+            result.elevation_context,
+            problems,
+            identity_unique=(
+                identity is not None
+                and identity_counts[(role, identity)] == 1
+                and id_counts[(role, member.id)] == 1
+            ),
+        )
         items.append(
             ReviewItem(
                 key=f"member:{role}:{member.id}",
@@ -1293,6 +1393,7 @@ def build_review_items(
                 highest_severity=_highest_problem_severity(problems),
                 split_subject=getattr(member, "split_subject", None),
                 corner_confirmation_subject=(elevation_identity(role, member) or "") if role == "corner_brace" else "",
+                elevation_connection_assessment=assessment,
             )
         )
 
@@ -1420,161 +1521,6 @@ def review_item_guidance(item: ReviewItem) -> tuple[str, ...]:
     return tuple(guidance)
 
 
-def build_validation_overview(result: DXFImportResult) -> tuple[ValidationOverviewItem, ...]:
-    """Build the short checklist an engineer should be able to scan quickly."""
-
-    coordinate = result.coordinate_system
-    coordinate_text = (
-        f"使用局部座標，原點 ({coordinate.origin_x:g}, {coordinate.origin_y:g})"
-        if coordinate.mode == "local"
-        else "使用原始 CAD 座標"
-    )
-    items = [
-        ValidationOverviewItem("success", "圖層已讀取"),
-        ValidationOverviewItem("success", coordinate_text),
-    ]
-    role_data = (
-        ("strut", "支撐", result.struts),
-        ("waler", "圍令", result.walers),
-        ("brace", "斜撐", result.braces),
-    )
-    for role, label, members in role_data:
-        engineering_line_code = (
-            "WALER_ENGINEERING_LINE_FAILED"
-            if role == "waler"
-            else f"{role.upper()}_CENTERLINE_FAILED"
-        )
-        failed = any(
-            message.role == role
-            and message.severity in ERROR_SEVERITIES
-            and message.code
-            in {
-                f"{role.upper()}_RECOGNITION_FAILED",
-                engineering_line_code,
-                "HATCH_WALER_AMBIGUOUS_BOUNDARY",
-                "HATCH_WALER_BOUNDARY_INVALID",
-                "HATCH_WALER_ENGINEERING_LINE_FAILED",
-                "HATCH_WALER_UNSUPPORTED_BOUNDARY",
-                "BIM_BLOCK_CONFLICTING_WHOLE_AXES",
-                "BIM_BLOCK_WALER_FINALIZE_FAILED",
-                "BIM_BLOCK_WALER_SPAN_AMBIGUOUS",
-                "BIM_BLOCK_WALER_SPAN_INCOMPLETE",
-                "BIM_BLOCK_WHOLE_EXTENT_UNRELIABLE",
-            }
-            for message in result.messages
-        )
-        if members and not failed:
-            items.append(ValidationOverviewItem("success", f"{label}辨識成功（{len(members)}）"))
-        elif not failed and any(
-            source.role == role for source in result.excluded_sources
-        ):
-            excluded_count = sum(
-                source.role == role for source in result.excluded_sources
-            )
-            items.append(
-                ValidationOverviewItem(
-                    "success",
-                    f"{label}來源已全部排除（{excluded_count}）",
-                )
-            )
-        else:
-            items.append(ValidationOverviewItem("error", f"{label}辨識失敗或沒有可用構件"))
-
-    for label, members in (
-        ("中間柱", result.columns),
-        ("托梁", result.beams),
-        ("角撐", result.corner_braces),
-    ):
-        if members:
-            items.append(
-                ValidationOverviewItem("success", f"{label}辨識成功（{len(members)}）")
-            )
-
-    unassociated_columns = sum(not member.associated_strut_id for member in result.columns)
-    unassociated_beams = sum(
-        not member.crossings and not member.brace_contacts
-        for member in result.beams
-    )
-    if result.columns:
-        items.append(
-            ValidationOverviewItem(
-                "error" if unassociated_columns else "success",
-                (
-                    f"{unassociated_columns} 根中間柱尚未關聯支撐"
-                    if unassociated_columns
-                    else "中間柱皆已關聯支撐"
-                ),
-            )
-        )
-    if result.beams:
-        beam_levels = tuple(
-            message.severity
-            for message in result.messages
-            if message.code == "BEAM_NOT_ASSOCIATED"
-        )
-        beam_level = (
-            max(beam_levels, key=problem_severity_rank)
-            if beam_levels
-            else "warning"
-        )
-        items.append(
-            ValidationOverviewItem(
-                beam_level if unassociated_beams else "success",
-                (
-                    f"{unassociated_beams} 根托梁尚未連接支撐或斜撐"
-                    if unassociated_beams
-                    else "托梁皆已連接支撐或斜撐"
-                ),
-            )
-        )
-
-    for role, label, members in (("strut", "支撐", result.struts), ("brace", "斜撐", result.braces)):
-        incomplete = sum(not (member.from_waler and member.to_waler) for member in members)
-        if incomplete:
-            items.append(ValidationOverviewItem("error", f"{incomplete} 根{label}未完整連接圍令"))
-        elif members:
-            items.append(ValidationOverviewItem("success", f"{label}皆已連接圍令"))
-
-    failed_engineering_lines = sum(
-        "CENTERLINE_FAILED" in message.code
-        or message.code
-        in {
-            "WALER_ENGINEERING_LINE_FAILED",
-            "HATCH_WALER_ENGINEERING_LINE_FAILED",
-        }
-        for message in result.messages
-    )
-    if failed_engineering_lines:
-        items.append(
-            ValidationOverviewItem(
-                "error", f"{failed_engineering_lines} 個構件工程線建立失敗"
-            )
-        )
-    duplicate_count = sum(message.code == "DUPLICATED_COMPONENT" for message in result.messages)
-    if duplicate_count:
-        items.append(ValidationOverviewItem("warning", f"{duplicate_count} 組重複幾何已自動合併"))
-    manual_count = sum(
-        member.selection_source != "auto"
-        for member in (
-            *result.walers,
-            *result.struts,
-            *result.braces,
-            *result.columns,
-            *result.beams,
-            *result.corner_braces,
-        )
-    )
-    if manual_count:
-        items.append(
-            ValidationOverviewItem("info", f"已人工選擇 {manual_count} 個構件工程線")
-        )
-    if result.can_import:
-        items.append(ValidationOverviewItem("success", "工程模型可以匯入求解器"))
-    else:
-        items.append(ValidationOverviewItem("error", "存在阻擋錯誤，目前不可匯入求解器"))
-    return tuple(items)
-
-
 def validate_duplicate_engineering_members(
     collections: Sequence[
         Sequence[Waler | Strut | Brace | AuxiliaryComponent]
@@ -1659,6 +1605,36 @@ def candidate_point_by_id(
         (point for point in member.candidate_points if point.id == point_id),
         None,
     )
+
+
+def _brace_endpoint_states(
+    member: Brace,
+    selected_line: tuple[Point, Point],
+    walers: Sequence[Waler],
+    tolerances: GeometryTolerances,
+) -> dict[str, tuple[str, tuple[str, ...]]]:
+    """Per-endpoint formal-rule state of a pending Brace pair.
+
+    Change unify-manual-brace-reconnect-rule (design D3): the same recognition
+    rule as formal reconnection; ``walers`` are already the same-elevation
+    Walers.  Change explain-provisional-waler-brace-endpoints (D4): each
+    endpoint maps to ``("connectable", (waler,))``, ``("contact_unresolved",
+    (waler,))`` when its unique Waler has no formal contact face, or
+    ``("competing", walers)``; an endpoint without any relation is absent.
+    """
+    from .brace_reconnect_terminals import formal_waler_envelope_facts, resolve_automatic_brace
+
+    walers = tuple(waler for waler in walers if waler.engineering_line_authority != "paired_axis")
+    probe = replace(member, start=selected_line[0], end=selected_line[1],
+                    world_start=selected_line[0], world_end=selected_line[1])
+    result = resolve_automatic_brace(probe, walers, formal_waler_envelope_facts(walers), tolerances)
+    formal = {waler.id for waler in walers if waler.contact_face_state == "formal"}
+    states: dict[str, tuple[str, tuple[str, ...]]] = {
+        item.endpoint_name: ("competing", item.waler_ids) for item in result.ambiguities}
+    for item in result.endpoints:
+        states[item.endpoint_name] = (
+            "connectable" if item.waler_id in formal else "contact_unresolved", (item.waler_id,))
+    return states
 
 
 def validate_candidate_point_pair(
@@ -1780,10 +1756,27 @@ def validate_candidate_point_pair(
                 )
             )
     if isinstance(member, (Strut, Brace)) and walers:
-        for endpoint_name, endpoint in (
-            ("起點", start_point.world_point),
-            ("終點", end_point.world_point),
+        states = (_brace_endpoint_states(member, selected_line, walers, tolerances)
+                  if isinstance(member, Brace) else {})
+        for name, endpoint_name, endpoint in (
+            ("start", "起點", start_point.world_point),
+            ("end", "終點", end_point.world_point),
         ):
+            state, waler_ids = states.get(name, ("", ()))
+            if state == "connectable":
+                continue
+            if state == "contact_unresolved":
+                messages.append(ValidationMessage(
+                    "warning", "CANDIDATE_ENDPOINT_NOT_NEAR_WALER",
+                    f"{member.id} {endpoint_name}碰到 {waler_ids[0]}，但 {waler_ids[0]} 接觸面未確定，套用後無法連接。",
+                    role, member.source_handles))
+                continue
+            if state == "competing":
+                messages.append(ValidationMessage(
+                    "warning", "CANDIDATE_ENDPOINT_NOT_NEAR_WALER",
+                    f"{member.id} {endpoint_name}同時接近 {'、'.join(waler_ids)}，無法唯一決定，套用後無法連接。",
+                    role, member.source_handles))
+                continue
             nearest = min(
                 _segment_distance(
                     endpoint,
@@ -1792,7 +1785,10 @@ def validate_candidate_point_pair(
                 )
                 for waler in walers
             )
-            if nearest > tolerances.connection_tolerance_mm:
+            # A Brace endpoint the formal rule cannot connect is warned about
+            # regardless of distance, so the warning matches the formal result
+            # (provisional or competing Walers within the tolerance included).
+            if isinstance(member, Brace) or nearest > tolerances.connection_tolerance_mm:
                 messages.append(
                     ValidationMessage(
                         "warning",

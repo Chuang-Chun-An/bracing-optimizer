@@ -1,0 +1,154 @@
+--- pre-g4/dxf_import/corner_brace_body_disposition.py
++++ current/dxf_import/corner_brace_body_disposition.py
+@@ -5,14 +5,87 @@
+ """
+ from __future__ import annotations
+ 
+-from dataclasses import asdict, dataclass
++from dataclasses import asdict, dataclass, field
+ from typing import TYPE_CHECKING, Any
+ 
+ from .models import ValidationMessage
+ 
+ if TYPE_CHECKING:
++    from .corner_brace_body_selection import _CornerBraceBodyUnitPlan
++    from .corner_brace_recognition import _CanonicalGeometry
+     from .corner_brace_recognition import _CornerBraceBodyAdmissionEvidence
+     from .models import DXFImportResult
++
++
++@dataclass(frozen=True)
++class _CornerBraceRawSourceReference:
++    """An original raw position and its readable identity, without geometry."""
++
++    raw_index: int
++    raw_id: str
++    source_handle: str
++    leaf_handle: str
++    instance_path: tuple[str, ...]
++
++    def __post_init__(self) -> None:
++        object.__setattr__(self, "instance_path", tuple(self.instance_path))
++
++
++@dataclass(frozen=True)
++class _CornerBraceSourceUnitSummary:
++    """Inert copy of a proved unit's source extent; never a live unit."""
++
++    unit_key: str
++    source_ids: tuple[str, ...]
++    raw_indices: tuple[int, ...]
++    principal_support_ids: tuple[str, ...]
++    proof_kind: str
++
++    def __post_init__(self) -> None:
++        for name in ("source_ids", "raw_indices", "principal_support_ids"):
++            object.__setattr__(self, name, tuple(getattr(self, name)))
++
++
++@dataclass(frozen=True)
++class _CornerBraceRootSourceAudit:
++    """One shared root-local provenance snapshot, outside every serializer."""
++
++    root_key: str
++    source_raw_indices: tuple[tuple[str, tuple[int, ...]], ...]
++    raw_source_refs: tuple[_CornerBraceRawSourceReference, ...]
++    units: tuple[_CornerBraceSourceUnitSummary, ...]
++    unassigned_source_ids: tuple[str, ...]
++
++    def __post_init__(self) -> None:
++        object.__setattr__(self, "source_raw_indices", tuple(
++            (source_id, tuple(indices)) for source_id, indices in self.source_raw_indices))
++        for name in ("raw_source_refs", "units", "unassigned_source_ids"):
++            object.__setattr__(self, name, tuple(getattr(self, name)))
++
++
++def _corner_brace_root_source_audit(
++    geometry: _CanonicalGeometry, bundle: Any, plan: _CornerBraceBodyUnitPlan,
++) -> _CornerBraceRootSourceAudit:
++    """Copy existing source indices once; no geometry, grouping or authority."""
++    from .corner_brace_body_selection import _source_raw_indices
++
++    return _CornerBraceRootSourceAudit(
++        root_key=geometry.root_key,
++        source_raw_indices=tuple(
++            (source.id, tuple(sorted(_source_raw_indices(support, bundle, index))))
++            for index, (source, support) in enumerate(zip(geometry.sources, bundle.supports))),
++        raw_source_refs=tuple(
++            _CornerBraceRawSourceReference(
++                index, raw.id, raw.source_handle,
++                raw.leaf.leaf_handle if raw.leaf is not None else "",
++                raw.leaf.instance_path if raw.leaf is not None else (),
++            ) for index, raw in enumerate(bundle.raw)),
++        units=tuple(_CornerBraceSourceUnitSummary(
++            unit.key, unit.source_ids, unit.raw_indices,
++            unit.principal_support_ids, unit.proof_kind,
++        ) for unit in plan.units),
++        unassigned_source_ids=plan.unassigned_source_ids,
++    )
+ 
+ 
+ @dataclass(frozen=True)
+@@ -30,11 +103,15 @@
+     scores: tuple[float, float] | None = None
+     original_diagnostic: ValidationMessage | None = None
+     selection_proof_kinds: tuple[str, ...] = ()
++    selected_source_ids: tuple[tuple[str, ...], ...] = field(default=(), compare=False, hash=False)
++    source_audit: _CornerBraceRootSourceAudit | None = field(default=None, compare=False, hash=False)
+ 
+     def __post_init__(self) -> None:
+         object.__setattr__(self, "unit_keys", tuple(self.unit_keys))
+         object.__setattr__(self, "reasons", tuple(self.reasons))
+         object.__setattr__(self, "selection_proof_kinds", tuple(self.selection_proof_kinds))
++        object.__setattr__(self, "selected_source_ids", tuple(
++            tuple(side) for side in self.selected_source_ids))
+         if self.scores is not None:
+             object.__setattr__(self, "scores", tuple(self.scores))
+ 
+@@ -117,6 +194,8 @@
+                 if item.original_diagnostic is not None else None
+             ),
+             "selection_proof_kinds": list(item.selection_proof_kinds),
++            "selected_source_ids": [list(side) for side in item.selected_source_ids],
++            "source_audit": asdict(item.source_audit) if item.source_audit is not None else None,
+         }
+         for item in result._corner_brace_body_dispositions
+         if isinstance(item, _CornerBraceBodyDisposition)
+--- pre-g4/dxf_import/corner_brace_activation.py
++++ current/dxf_import/corner_brace_activation.py
+@@ -443,12 +443,15 @@
+         return plan, ranking
+ 
+     @staticmethod
+-    def _attach_body_dispositions(candidates, plan, ranking):
+-        from .corner_brace_body_disposition import _CornerBraceBodyDisposition
++    def _attach_body_dispositions(candidates, plan, ranking, geometry, bundle):
++        from .corner_brace_body_disposition import (
++            _CornerBraceBodyDisposition, _corner_brace_root_source_audit,
++        )
+         from .recognition import _corner_brace_admission_stop_message
+         scores = {item.body_signature: item for item in ranking.scores}
+         outcomes = {item.unit_key: item for item in ranking.unit_outcomes}
+         units = {unit.key: unit for unit in plan.units}
++        source_audit = _corner_brace_root_source_audit(geometry, bundle, plan)
+         for candidate in candidates:
+             body = candidate.corner_brace_body_evidence
+             admission = candidate.corner_brace_admission_evidence
+@@ -469,6 +472,9 @@
+                 original_diagnostic=(_corner_brace_admission_stop_message(admission, body)
+                                      if not admission.admitted else None),
+                 selection_proof_kinds=tuple(units[key].proof_kind for key in unit_keys),
++                selected_source_ids=tuple(tuple(fragment.id for fragment in track.fragments)
++                                          for track in body.rail_tracks),
++                source_audit=source_audit,
+             )
+ 
+     def finalize_body_dispositions(self, roles):
+@@ -829,6 +835,7 @@
+             if body_ranking is not None:
+                 self._attach_body_dispositions(
+                     (*candidates, *stopped_candidates), unit_plan, body_ranking,
++                    deferred.geometry, deferred.input_bundle,
+                 )
+             # The root-level ambiguity remains the single completion blocker;
+             # each stopped Body is still retained below as structured evidence.

@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "task_count": 30,
+  "checks": [
+    {
+      "capability": "dxf-corner-brace-body-group-selection",
+      "delta_requirements": 5,
+      "all_delta_blocks_exact": true,
+      "unaffected_blocks_preserved": true,
+      "old_scenarios_preserved": true,
+      "purpose_preserved": true
+    },
+    {
+      "capability": "dxf-corner-brace-canonical-finite-support-core",
+      "delta_requirements": 1,
+      "all_delta_blocks_exact": true,
+      "unaffected_blocks_preserved": true,
+      "old_scenarios_preserved": true,
+      "purpose_preserved": true
+    },
+    {
+      "capability": "dxf-corner-brace-end-plate-ownership",
+      "delta_requirements": 4,
+      "all_delta_blocks_exact": true,
+      "unaffected_blocks_preserved": true,
+      "old_scenarios_preserved": true,
+      "purpose_preserved": true
+    },
+    {
+      "capability": "dxf-corner-brace-occluded-rail-recognition",
+      "delta_requirements": 2,
+      "all_delta_blocks_exact": true,
+      "unaffected_blocks_preserved": true,
+      "old_scenarios_preserved": true,
+      "purpose_preserved": true
+    },
+    {
+      "capability": "dxf-corner-brace-visible-finite-support",
+      "delta_requirements": 1,
+      "all_delta_blocks_exact": true,
+      "unaffected_blocks_preserved": true,
+      "old_scenarios_preserved": true,
+      "purpose_preserved": true
+    }
+  ]
+}

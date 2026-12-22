@@ -1,7 +1,0 @@
-test_real_review_project_and_dirty_remain_unchanged_without_workflow_or_ui_refresh (test_dxf_preview_pan_invariants.PanDataIsolationTests.test_real_review_project_and_dirty_remain_unchanged_without_workflow_or_ui_refresh) ... ok
-test_resume_uses_new_disposable_scene_and_ignores_old_work (test_dxf_preview_pan_invariants.PanDataIsolationTests.test_resume_uses_new_disposable_scene_and_ignores_old_work) ... ok
-
-----------------------------------------------------------------------
-Ran 2 tests in 2.975s
-
-OK

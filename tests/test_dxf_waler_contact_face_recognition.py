@@ -2161,12 +2161,6 @@ class WalerContactStagingTests(unittest.TestCase):
         self.assertEqual(forward[0][("waler", "WB")][-1], "formal")
 
 
-@unittest.skipUnless(
-    Y05_DXF_PATH.is_file()
-    and Y29_DXF_PATH.is_file()
-    and Y1A_DXF_PATH.is_file(),
-    "Y05/Y29/Y1A DXF test assets unavailable",
-)
 class WalerWidthFixtureCharacterizationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -2267,7 +2261,6 @@ class WalerWidthFixtureCharacterizationTests(unittest.TestCase):
         self.assertEqual(gate_changes, [])
 
 
-@unittest.skipUnless(Y29_DXF_PATH.is_file(), "Y29 DXF test asset unavailable")
 class Y29WalerOverlapRegressionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

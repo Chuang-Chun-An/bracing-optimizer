@@ -1,0 +1,20 @@
+{
+  "basis": "approved Stage A pre-implementation prospective proof, never current output",
+  "runtime_evidence_dependency": false,
+  "preserved_historical_fixture": "tests/fixtures/corner_brace_current_y05/third-floor-baseline.json.gz",
+  "old_formals_preserved": 60,
+  "new_formals": 16,
+  "body_facts_preserved": 602,
+  "stopped_admissions_preserved": 387,
+  "display_mapping_exception": [
+    "formal.id",
+    "formal.candidate_points[].component_id",
+    "ownership_debug.output_ids"
+  ],
+  "input_sha256": {
+    "openspec\\changes\\select-complete-corner-brace-body-per-source-group\\evidence\\before\\y05-third-projection.json.gz": "7e44c08d1d626e3493b995b0d172dc7b7ef6feaa4f8e847028be69784cb1bbaf",
+    "openspec\\changes\\select-complete-corner-brace-body-per-source-group\\evidence\\planned\\y05-prospective-projection.json": "732c5b6bb02102c818704051c94ca293e8a7be476bb2deea45f0674a7cc22bb1",
+    "openspec\\changes\\select-complete-corner-brace-body-per-source-group\\evidence\\planned\\y05-prospective-unit-ledger.json": "6a299579b788f67ad2649e09cc2c6b59944433eb5d374e4a49e9f1f93643ff3a"
+  },
+  "generated_test_helper_sha256": "4fb9a816748ae59e4b38886ed13adf0eca8bfc888a675c74c6d99df862c02669"
+}

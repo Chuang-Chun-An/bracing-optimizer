@@ -1,0 +1,2422 @@
+[
+  {
+    "root": "corner_brace:15A5",
+    "bodies": 36,
+    "retained": 36,
+    "selected": 0,
+    "changed_top": [
+      "body_representatives",
+      "body_support",
+      "components",
+      "outlines",
+      "retained_bodies",
+      "subsidiary_assessments"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 76,
+      "outlines": 80,
+      "body_support": 19,
+      "body_representatives": 19,
+      "subsidiary_assessments": 137,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 19
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 76,
+      "outlines": 438,
+      "body_support": 36,
+      "body_representatives": 36,
+      "subsidiary_assessments": 2011,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 36
+    }
+  },
+  {
+    "root": "corner_brace:1635",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 76,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 76,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16C5",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 75,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 75,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16C6",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 69,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 69,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16C7",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 61,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 61,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16C8",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 75,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 75,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16C9",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 74,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 74,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16CA",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 64,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 64,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16CB",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 69,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 69,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16CC",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 75,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 75,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16CD",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 74,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 74,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16CE",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 67,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 67,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16CF",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 66,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 66,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16D0",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 74,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 74,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16D1",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 74,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 74,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16D2",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 67,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 67,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16D3",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 66,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 66,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16D4",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16D5",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 78,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 78,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16D6",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 65,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 65,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16D7",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 73,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 73,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16D8",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16D9",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16DA",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 70,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 70,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16DB",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 72,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 72,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16DC",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 76,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 76,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16DD",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 72,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 72,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16DE",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 79,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 79,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16DF",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 83,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 83,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16E0",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 88,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 88,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16E1",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 91,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 91,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16E2",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16E3",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 72,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 72,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16E4",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 79,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 79,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16E5",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 80,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 80,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16E6",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16E7",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16E8",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 69,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 69,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16E9",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 75,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 75,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16EA",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 78,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 78,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16EB",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 81,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 81,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16EC",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 68,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 68,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16ED",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 75,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 75,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16EE",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16EF",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16F0",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 67,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 67,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16F1",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 66,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 66,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16F2",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16F3",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 78,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 78,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16F4",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 64,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 64,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16F5",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 69,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 69,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16F6",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 76,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 76,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16F7",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 78,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 78,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16F8",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 64,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 64,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16F9",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 66,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 66,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16FA",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16FB",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 74,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 74,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16FC",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 69,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 69,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:16FD",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 62,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 62,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:178D",
+    "bodies": 43,
+    "retained": 43,
+    "selected": 0,
+    "changed_top": [
+      "body_representatives",
+      "body_support",
+      "components",
+      "outlines",
+      "retained_bodies",
+      "subsidiary_assessments"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 73,
+      "outlines": 380,
+      "body_support": 31,
+      "body_representatives": 31,
+      "subsidiary_assessments": 844,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 31
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 73,
+      "outlines": 518,
+      "body_support": 43,
+      "body_representatives": 43,
+      "subsidiary_assessments": 2044,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 43
+    }
+  },
+  {
+    "root": "corner_brace:181D",
+    "bodies": 31,
+    "retained": 31,
+    "selected": 0,
+    "changed_top": [
+      "body_representatives",
+      "body_support",
+      "components",
+      "outlines",
+      "retained_bodies",
+      "subsidiary_assessments"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 69,
+      "outlines": 80,
+      "body_support": 19,
+      "body_representatives": 19,
+      "subsidiary_assessments": 137,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 19
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 69,
+      "outlines": 345,
+      "body_support": 31,
+      "body_representatives": 31,
+      "subsidiary_assessments": 1585,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 31
+    }
+  },
+  {
+    "root": "corner_brace:18AD",
+    "bodies": 33,
+    "retained": 33,
+    "selected": 0,
+    "changed_top": [
+      "body_representatives",
+      "body_support",
+      "components",
+      "outlines",
+      "retained_bodies",
+      "subsidiary_assessments"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 72,
+      "outlines": 111,
+      "body_support": 17,
+      "body_representatives": 17,
+      "subsidiary_assessments": 107,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 17
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 72,
+      "outlines": 315,
+      "body_support": 33,
+      "body_representatives": 33,
+      "subsidiary_assessments": 1259,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 33
+    }
+  },
+  {
+    "root": "corner_brace:18AE",
+    "bodies": 25,
+    "retained": 25,
+    "selected": 0,
+    "changed_top": [
+      "outlines",
+      "subsidiary_assessments"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 75,
+      "outlines": 178,
+      "body_support": 25,
+      "body_representatives": 25,
+      "subsidiary_assessments": 353,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 25
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 75,
+      "outlines": 178,
+      "body_support": 25,
+      "body_representatives": 25,
+      "subsidiary_assessments": 353,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 25
+    }
+  },
+  {
+    "root": "corner_brace:18AF",
+    "bodies": 29,
+    "retained": 29,
+    "selected": 0,
+    "changed_top": [
+      "body_representatives",
+      "body_support",
+      "components",
+      "outlines",
+      "retained_bodies",
+      "subsidiary_assessments"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 89,
+      "body_support": 15,
+      "body_representatives": 15,
+      "subsidiary_assessments": 88,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 15
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 77,
+      "outlines": 269,
+      "body_support": 29,
+      "body_representatives": 29,
+      "subsidiary_assessments": 1070,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 29
+    }
+  },
+  {
+    "root": "corner_brace:18B0",
+    "bodies": 31,
+    "retained": 31,
+    "selected": 0,
+    "changed_top": [
+      "outlines",
+      "subsidiary_assessments"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 73,
+      "outlines": 320,
+      "body_support": 31,
+      "body_representatives": 31,
+      "subsidiary_assessments": 1045,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 31
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 73,
+      "outlines": 320,
+      "body_support": 31,
+      "body_representatives": 31,
+      "subsidiary_assessments": 1045,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 31
+    }
+  },
+  {
+    "root": "corner_brace:18B1",
+    "bodies": 25,
+    "retained": 25,
+    "selected": 0,
+    "changed_top": [
+      "body_representatives",
+      "body_support",
+      "components",
+      "outlines",
+      "retained_bodies",
+      "subsidiary_assessments"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 75,
+      "outlines": 68,
+      "body_support": 13,
+      "body_representatives": 13,
+      "subsidiary_assessments": 65,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 13
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 75,
+      "outlines": 230,
+      "body_support": 25,
+      "body_representatives": 25,
+      "subsidiary_assessments": 790,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 25
+    }
+  },
+  {
+    "root": "corner_brace:1941",
+    "bodies": 31,
+    "retained": 31,
+    "selected": 0,
+    "changed_top": [
+      "body_representatives",
+      "body_support",
+      "components",
+      "outlines",
+      "retained_bodies",
+      "subsidiary_assessments"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 72,
+      "outlines": 222,
+      "body_support": 25,
+      "body_representatives": 25,
+      "subsidiary_assessments": 793,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 25
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 72,
+      "outlines": 340,
+      "body_support": 31,
+      "body_representatives": 31,
+      "subsidiary_assessments": 1135,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 31
+    }
+  },
+  {
+    "root": "corner_brace:19D1",
+    "bodies": 25,
+    "retained": 25,
+    "selected": 0,
+    "changed_top": [
+      "body_representatives",
+      "body_support",
+      "components",
+      "outlines",
+      "retained_bodies",
+      "subsidiary_assessments"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 76,
+      "outlines": 67,
+      "body_support": 13,
+      "body_representatives": 13,
+      "subsidiary_assessments": 69,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 13
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 76,
+      "outlines": 205,
+      "body_support": 25,
+      "body_representatives": 25,
+      "subsidiary_assessments": 821,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 25
+    }
+  },
+  {
+    "root": "corner_brace:19D2",
+    "bodies": 25,
+    "retained": 25,
+    "selected": 0,
+    "changed_top": [
+      "outlines",
+      "subsidiary_assessments"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 71,
+      "outlines": 222,
+      "body_support": 25,
+      "body_representatives": 25,
+      "subsidiary_assessments": 793,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 25
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 71,
+      "outlines": 222,
+      "body_support": 25,
+      "body_representatives": 25,
+      "subsidiary_assessments": 793,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 25
+    }
+  },
+  {
+    "root": "corner_brace:19D3",
+    "bodies": 25,
+    "retained": 25,
+    "selected": 0,
+    "changed_top": [
+      "body_representatives",
+      "body_support",
+      "components",
+      "outlines",
+      "retained_bodies",
+      "subsidiary_assessments"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 72,
+      "outlines": 67,
+      "body_support": 13,
+      "body_representatives": 13,
+      "subsidiary_assessments": 69,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 13
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 72,
+      "outlines": 205,
+      "body_support": 25,
+      "body_representatives": 25,
+      "subsidiary_assessments": 821,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 25
+    }
+  },
+  {
+    "root": "corner_brace:19D4",
+    "bodies": 25,
+    "retained": 25,
+    "selected": 0,
+    "changed_top": [
+      "outlines",
+      "subsidiary_assessments"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 78,
+      "outlines": 222,
+      "body_support": 25,
+      "body_representatives": 25,
+      "subsidiary_assessments": 793,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 25
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 78,
+      "outlines": 222,
+      "body_support": 25,
+      "body_representatives": 25,
+      "subsidiary_assessments": 793,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 25
+    }
+  },
+  {
+    "root": "corner_brace:19D5",
+    "bodies": 25,
+    "retained": 25,
+    "selected": 0,
+    "changed_top": [
+      "body_representatives",
+      "body_support",
+      "components",
+      "outlines",
+      "retained_bodies",
+      "subsidiary_assessments"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 76,
+      "outlines": 67,
+      "body_support": 13,
+      "body_representatives": 13,
+      "subsidiary_assessments": 69,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 13
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 76,
+      "outlines": 205,
+      "body_support": 25,
+      "body_representatives": 25,
+      "subsidiary_assessments": 821,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 25
+    }
+  },
+  {
+    "root": "corner_brace:19D6",
+    "bodies": 29,
+    "retained": 29,
+    "selected": 0,
+    "changed_top": [
+      "body_representatives",
+      "body_support",
+      "components",
+      "outlines",
+      "retained_bodies",
+      "subsidiary_assessments"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 76,
+      "outlines": 222,
+      "body_support": 25,
+      "body_representatives": 25,
+      "subsidiary_assessments": 793,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 25
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 76,
+      "outlines": 286,
+      "body_support": 29,
+      "body_representatives": 29,
+      "subsidiary_assessments": 1008,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 29
+    }
+  },
+  {
+    "root": "corner_brace:19D7",
+    "bodies": 29,
+    "retained": 29,
+    "selected": 0,
+    "changed_top": [
+      "body_representatives",
+      "body_support",
+      "components",
+      "outlines",
+      "retained_bodies",
+      "subsidiary_assessments"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 83,
+      "outlines": 91,
+      "body_support": 22,
+      "body_representatives": 22,
+      "subsidiary_assessments": 174,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 22
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 83,
+      "outlines": 270,
+      "body_support": 29,
+      "body_representatives": 29,
+      "subsidiary_assessments": 1059,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 29
+    }
+  },
+  {
+    "root": "corner_brace:1F4A",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 91,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 91,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  },
+  {
+    "root": "corner_brace:1F4B",
+    "bodies": 3,
+    "retained": 3,
+    "selected": 3,
+    "changed_top": [
+      "outlines"
+    ],
+    "expected_counts": {
+      "source_handles": 1,
+      "sources": 90,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    },
+    "actual_counts": {
+      "source_handles": 1,
+      "sources": 90,
+      "outlines": 58,
+      "body_support": 3,
+      "body_representatives": 3,
+      "subsidiary_assessments": 20,
+      "components": 1,
+      "suppressed_body_signatures": 0,
+      "retained_bodies": 3
+    }
+  }
+]

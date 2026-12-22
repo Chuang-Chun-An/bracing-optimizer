@@ -97,7 +97,12 @@ def validate_waler_scope_result(data: ProjectDataModel | None, result) -> None:
         baseline, _ = partition_waler_optimization_inputs(baseline)
     elif not isinstance(scope, WalerSolveScope) or data is None:
         raise ValueError("採用分區圍令成果需要目前完整 Project 與有效範圍。")
-    from .solver_input_builder import WalerInputBuilder
+    from .solver_input_builder import WalerInputBuilder, validate_waler_forbidden_points
+    for record in result.local_results:
+        # Name the offending Waler field before broader set/signature checks.
+        validate_waler_forbidden_points(
+            record.waler_input.forbidden_points, waler_id=record.waler_input.waler_id,
+        )
     if scope is not None:
         current = resolve_waler_scope(data, scope.zone_id)
         if current != scope:

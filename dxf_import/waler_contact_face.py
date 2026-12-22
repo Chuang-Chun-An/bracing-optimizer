@@ -79,6 +79,10 @@ class WalerEnvelopeFacts:
         return len(self.outer_faces) == 2 and self.source_width > 0.0
 
 
+# Envelope reasons carry no subject: recognition prefixes "圍令來源 <handles>".
+WALER_ENVELOPE_UNRESOLVED_REASON = "無法組出唯一完整的圍令外框；請檢查來源圖元。"
+
+
 @dataclass(frozen=True)
 class WalerEnvelopeOutcome:
     status: WalerEnvelopeStatus
@@ -275,6 +279,9 @@ class BraceTerminalVerdict:
     terminal_points: tuple[tuple[str, Point], ...] = ()
     reason_codes: tuple[str, ...] = ()
     terminal_subjects: tuple[tuple[str, WalerSubjectKey | None], ...] = ()
+    # Terminals (core axis order) whose unique Waler has no formal contact
+    # face; runtime-only (explain-provisional-waler-brace-endpoints D5).
+    contact_unresolved_terminals: tuple[str, ...] = ()
 
     @property
     def is_resolved(self) -> bool:
@@ -668,7 +675,7 @@ def _qualified_exterior_fact(
         return WalerEnvelopeOutcome(
             WalerEnvelopeStatus.UNRESOLVED,
             code="WALER_ENVELOPE_UNRESOLVED",
-            message="來源無法建立唯一且完整的圍令外框。",
+            message=WALER_ENVELOPE_UNRESOLVED_REASON,
         )
     lower, upper, axis, width = _canonical_pair(faces[0], faces[1])
     return WalerEnvelopeOutcome(
@@ -831,7 +838,7 @@ def extract_waler_envelope_facts(
                     WalerEnvelopeStatus.AMBIGUOUS,
                     recovered_facts,
                     "WALER_ENVELOPE_AMBIGUOUS",
-                    "有限缺口復原同時支持多個完整圍令外框。",
+                    "補上外框小缺口後有多種完整外框，無法確定要採用哪一種；請檢查來源圖元。",
                 )
             return WalerEnvelopeOutcome(
                 WalerEnvelopeStatus.RECOGNIZED,
@@ -850,7 +857,7 @@ def extract_waler_envelope_facts(
         return WalerEnvelopeOutcome(
             WalerEnvelopeStatus.UNRESOLVED,
             code="WALER_ENVELOPE_UNRESOLVED",
-            message="來源幾何未能證明唯一完整的圍令外框。",
+            message=WALER_ENVELOPE_UNRESOLVED_REASON,
         )
     retained, ambiguous = _select_component_hypotheses(hypotheses, tolerances)
     if ambiguous:
@@ -858,7 +865,7 @@ def extract_waler_envelope_facts(
             WalerEnvelopeStatus.AMBIGUOUS,
             tuple(item.fact for item in retained),
             "WALER_ENVELOPE_AMBIGUOUS",
-            "來源幾何同時支持多個互相重疊的完整圍令外框。",
+            "可組出多個互相重疊的完整外框，無法確定要採用哪一個；請檢查來源圖元。",
         )
     return WalerEnvelopeOutcome(
         WalerEnvelopeStatus.RECOGNIZED,
@@ -1335,6 +1342,13 @@ def build_member_terminal_relations(
         eligible_walers = tuple(waler for waler in walers
                                 if eligible_relation is None or eligible_relation(member, waler))
         walers_by_identity = {waler_subject_identity(waler): waler for waler in eligible_walers}
+        # recover-elevation-blocked-block-struts: a selected Waler outside the
+        # eligible (same-elevation) set whose intersection is geometrically
+        # valid is not a geometry failure; that end stays unconnected and the
+        # connection diagnostics explain it. A genuine failure still reports.
+        excluded_walers = ({identity: waler for waler in walers
+                            if (identity := waler_subject_identity(waler)) not in walers_by_identity}
+                           if eligible_relation is not None else {})
         child_identities = tuple(waler_subject_identity(waler) for waler in eligible_walers if waler.split_subject is not None)
         if len(set(child_identities)) != len(child_identities):
             raise ValueError("Canonical Waler subjects must be unique")
@@ -1366,6 +1380,8 @@ def build_member_terminal_relations(
                     tolerances,
                 )
                 if result is None:
+                    if _selected_identity_candidate(identity, axis, excluded_walers, tolerances) is not None:
+                        continue
                     issues.append(
                         TerminalTopologyIssue(
                             "error",
@@ -1486,7 +1502,7 @@ def build_member_terminal_relations(
                             "斜撐端點沿軸線延伸時同時符合多個 provisional 圍令來源，"
                             "無法唯一建立接觸關係。"
                             if relation_kind == "axis_extension"
-                            else "構件端點同時接近多個 provisional 圍令來源，採用距離較近者。"
+                            else "構件端點同時接近多個 provisional 圍令來源，距離差在判定值內，無法唯一決定連接。"
                         ),
                         member.role,
                         _source_identity(member.source_handles),
@@ -1917,6 +1933,13 @@ def build_brace_terminal_verdicts_from_contact_lines(
 
         terminal_points: list[tuple[str, Point]] = []
         terminal_sources: list[tuple[str, tuple[str, ...], str]] = []
+        # Recorded whatever the other reasons are, so the Brace's own message
+        # counts only formal ends (explain-provisional-waler-brace-endpoints D5).
+        contact_unresolved = [
+            item.terminal_name for item in ordered_evidence
+            if resolutions.get(_evidence_waler_identity(item)) is None
+            or not _finite_segment(resolutions[_evidence_waler_identity(item)])
+        ]
         if not reasons:
             for item in ordered_evidence:
                 waler_identity = _evidence_waler_identity(item)
@@ -1968,6 +1991,7 @@ def build_brace_terminal_verdicts_from_contact_lines(
                 reason_codes=tuple(sorted(reasons)),
                 terminal_subjects=(tuple((item.terminal_name, item.waler_subject) for item in ordered_evidence)
                                    if resolved else ()),
+                contact_unresolved_terminals=tuple(contact_unresolved),
             )
         )
     return tuple(verdicts)

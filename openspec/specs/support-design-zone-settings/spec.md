@@ -145,41 +145,49 @@
 
 DXF Review 與 Main SHALL 提供同名「設計分區與型式」共用元件，含「設計分區」「構件型式」「托梁」三頁，預設分區。Main SHALL 在工程配置三類構件上下文均可到達此同一入口，不建立獨立托梁／角撐幾何編輯頁；Review SHALL 移除獨立高程按鈕，不保留停用占位。兩 owner 不共用 mutable state 或互相同步。
 
-分區頁 SHALL 提供名稱、中心高程、四類型式槽、對應唯讀材料及構件種類切換；左右清單分別為「未加入本區」「已加入本區」，顯示該類構件與目前歸屬。左含別區及未分區者，以搜尋及多選箭頭改派；不另開指派視窗。向右只移明確選取者並解除原歸屬，向左解除分區並使新模式有效材料／高程待設定；不留下獨立值冒充繼承。雙路 partner 不自動搬移，跨區問題仍由驗證回報。托梁不出現在一般分區搬移清單。
+分區頁 SHALL 提供名稱、中心高程、四類型式槽、對應唯讀材料及構件種類切換；左右清單分別為「未分區」與「已加入本區」，顯示該類構件與目前歸屬。左側 SHALL 只包含尚未歸屬任何分區且具加入資格的構件，不得包含其他分區構件；搜尋 SHALL 只篩選當前可加入集合，不得使其他分區構件重新出現。向右 SHALL 只將搬移當下仍未分區的明確選取者加入目前分區；向左 SHALL 解除目前分區歸屬，使構件在同一完整草稿中成為未分區並讓新模式有效材料／高程待設定，不留下獨立值冒充繼承。構件若已屬其他分區，使用者 SHALL 先在原分區向左退出，再於目標分區向右加入；系統 MUST NOT 由目標分區直接覆寫其原歸屬。雙路 partner 不自動搬移，跨區問題仍由驗證回報。托梁不出現在一般分區搬移清單。
 
-Main／DXF Review 的左右清單、多選批次及搜尋篩選搬移 SHALL 都只修改明確選取者；單支跨區 SHALL 可套用及保存。系統 MUST NOT 因 SharedLayoutGroup 阻止單支搬移、要求同選兩支、自動搬未選 partner、解除 group、另建 group、改 partner／pair origin、改成普通未配對支撐或另開 pair migration dialog。跨區或任一未分區 SHALL 保留配對身分與歷史成果／選用並沿原 pending 政策，只由共同驗證回報雙路同區資格不成立；修正後依目前 assignment 重驗，不保存額外 pair-zone／失效旗標。
+Main／DXF Review 的左右清單、多選批次及搜尋篩選搬移 SHALL 都只修改明確選取者。向右搬移時若選取已過期、偽造，或其草稿歸屬已不再是未分區，系統 SHALL 拒絕該構件的搬移並保留其原歸屬，不得部分覆寫該構件；同批其他仍未分區且具資格的明確選取者 MAY 正常加入。系統 MUST NOT 因 SharedLayoutGroup 阻止單支退出或加入、要求同選兩支、自動搬未選 partner、解除 group、另建 group、改 partner／pair origin、改成普通未配對支撐或另開 pair migration dialog。跨區或任一未分區 SHALL 保留配對身分與歷史成果／選用並沿原 pending 政策，只由共同驗證回報雙路同區資格不成立；修正後依目前 assignment 重驗，不保存額外 pair-zone／失效旗標。
 
 #### Scenario: 圍令改派與支撐保留
-- **WHEN** 在 A 區切換圍令種類並把 B 區 W1 移入
-- **THEN** 只有 W1 SHALL 改派，A／B 的支撐歸屬不變，W1 由 A 區取得圍令型式及高程
+- **WHEN** W1 屬 B 區，使用者在 A 區切換圍令種類並查看可加入清單
+- **THEN** A 區 SHALL 不列 W1，使用者須先在 B 區將 W1 向左退出，再回 A 區向右加入；整段操作只改 W1，A／B 的支撐歸屬不變，W1 最終由 A 區取得圍令型式及高程
 
 #### Scenario: 單支雙路搬移與未分區
-- **WHEN** 只搬 G1 的 S1，S2 未選，之後將 S1 移出
-- **THEN** SHALL 不帶走 S2；S1 待設定且保留幾何／歷史，跨區 pair 不取得計算資格
+- **WHEN** G1 的 S1／S2 原屬 A 區，使用者只將 S1 向左退出，S2 未選，之後在 B 區將未分區的 S1 向右加入
+- **THEN** SHALL 不帶走 S2；中間狀態 S1 待設定且保留幾何／歷史，最終 SHALL 保留 S1→B、S2→A，跨區 pair 不取得計算資格
 
 #### Scenario: 從其他分區批次移入
-- **WHEN** A 區左側選取原屬 B 區的 S3 及未分區的 S4，按向右
-- **THEN** 草稿 SHALL 將該入口具資格的兩支都改派 A 區、右側列出兩支，B 區草稿不再含 S3；Review 入口確定前正式 Review 不變，完成匯入前 Current Project 不變；Main 入口確定前 Project 不變，提交後不修改 Review
+- **WHEN** S3 屬 B 區、S4 未分區，使用者在 A 區查看左側並搜尋或多選
+- **THEN** 左側 SHALL 只列可加入的 S4，不列 S3；向右只可把 S4 加入 A 區，S3 保持 B 區且不得因搜尋、重新整理或多選事件被直接改派
+
+#### Scenario: 先退出再加入另一分區
+- **WHEN** 使用者在 B 區將 S3 向左退出，再切到 A 區選取 S3 並按向右
+- **THEN** 草稿 SHALL 依序保存 S3→未分區、S3→A 的操作結果；B 區不再含 S3，A 區列出 S3；Review 入口確定前正式 Review 不變，完成匯入前 Current Project 不變；Main 入口確定前 Project 不變，提交後不修改 Review
+
+#### Scenario: 過期或偽造選取不得直接覆寫
+- **WHEN** A 區向右搬移事件帶有 S3，但搬移當下草稿顯示 S3 仍屬 B 區
+- **THEN** 系統 SHALL 拒絕將 S3 改為 A 區並保留 S3→B；若同批另有仍未分區且具資格的 S4，S4 MAY 正常加入 A 區，且不得以 S3 的失敗回復或覆寫 S4
 
 #### Scenario: 移出及搜尋
 - **WHEN** 將 S1 向左移出後搜尋 S2，再清除搜尋
 - **THEN** S1 草稿分區 SHALL 留白，搜尋不遺失其他草稿歸屬，不把被篩選列全部加入或移出
 
 #### Scenario: 只移動雙路其中一支
-- **WHEN** 使用者只選 G1 的 S1 移至 B 區，S2 留 A 區
-- **THEN** 系統 SHALL 保留 S1→B、S2→A，可套用、關閉視窗及保存；不得自動改 S2、阻止搬移、解除 G1 或改 pair origin，歷史成果／選用沿原 pending 政策保留；共同驗證須定位 G1、S1／S2 及兩區並回報無雙路計算資格
+- **WHEN** 使用者只選 G1 的 S1，先由 A 區退出再加入 B 區，S2 留 A 區
+- **THEN** 系統 SHALL 保留 S1→B、S2→A，可套用、關閉視窗及保存；不得自動改 S2、阻止單支退出或加入、解除 G1 或改 pair origin，歷史成果／選用沿原 pending 政策保留；共同驗證須定位 G1、S1／S2 及兩區並回報無雙路計算資格
 
 #### Scenario: 匯入後在 Main 更換型式材料
 - **WHEN** v2 Project 已完成匯入且有 T01 規格甲的多個保存成果，使用者從 Main 入口把 T01 改乙並確定
 - **THEN** SHALL 透過 Project 設定交易更新目前材料投影及統計、保留全部方案與勾選並標待驗證，不立即更新材料合法性問題，沿既有 snapshot／cache 政策，不修改 active／paused／completed Review 設定
 
 #### Scenario: 匯入後在 Main 新增分區並改派
-- **WHEN** v2 Project 匯入後，使用者從 Main 共用視窗新增 B 區、選型式並將 S1 從 A 區移入後確定
-- **THEN** SHALL 在同一 Project 交易新增分區及更新歸屬，保留全部方案、批次、排列與勾選並標待驗證，不把改派寫回 Review 或要求重開 DXF 匯入
+- **WHEN** v2 Project 已完成匯入，使用者在 Main 新增 B 區、選型式，先將 A 區 S1 退出，再將未分區 S1 加入 B 區後確定
+- **THEN** SHALL 在同一 Project 交易新增分區及更新最終歸屬，保留全部方案、批次、排列與勾選並標待驗證，不把改派寫回 Review 或要求重開 DXF 匯入
 
 #### Scenario: 無 DXF 手動新專案可建立設定並計算
 - **WHEN** 使用者建立無 DXF 的新專案，手動新增正式構件並在 Main 建立分區／型式、明確設定高程
-- **THEN** SHALL 使用空 v2 完成設定，正式構件可加入且無來源寬度顯示無法比較；其他工程條件成立即可計算，不要求 DXF 辨識或人工確認
+- **THEN** SHALL 使用空 v2 完成設定，未分區正式構件可加入且無來源寬度顯示無法比較；其他工程條件成立即可計算，不要求 DXF 辨識或人工確認
 
 ### Requirement: 主畫面與其他輸入入口必須使用相同材料來源
 
@@ -247,19 +255,23 @@ v2 的 Main 詳情、inline、CAD、Review、builders、人工配置、材料摘
 
 ### Requirement: 辨識寬度與設計寬度必須分開呈現
 
-支撐 SHALL 繼續分別顯示程式辨識寬度及從分區支撐型式材料解析的唯讀設計寬度，例如 H400×200 取 200 mm。有限正數且可靠時用未四捨五入的 mm 絕對差比較，`> 1 mm` 黃色警告、`<= 1 mm` 不警告；缺失／非有限／非正／空材料／無法解析顯示無法比較，不補零或猜值。warning 不阻擋加入、人工確認、匯入或計算，不改工程 verdict／Solver／來源幾何。Main 只使用明確有效 Project→DXF binding，手動／CAD／無可靠來源不借同名 Review 值。其他種類維持既有辨識寬度顯示，本案不擴大新的寬差工程政策；舊模式顯示不自動轉換設定。
+支撐與圍令 SHALL 分別顯示程式辨識的圖面寬度，以及從其分區型式材料解析的唯讀設計寬度，例如 H400×200 取 `200 mm`、H400×408 取 `408 mm`。兩值均為有限正數且來源可靠時，系統 SHALL 使用未四捨五入的 mm 絕對差比較；差異 `> 1 mm` 顯示黃色警告，差異 `<= 1 mm` 不警告。缺失、非有限、非正、空材料或材料無法解析時 SHALL 顯示無法比較，不補零或猜值。
+
+DXF Review 選取正式支撐或圍令時，工程資料 SHALL 顯示對應的圖面寬度、設計寬度與比較結果。正式圍令的接觸位置修改工具開啟時，SHALL 使用同一設計寬度比較結果；MUST NOT 在工程資料與修改工具各自建立不同門檻或解析規則。若修改工具另有圖面寬度對採用寬度的提醒，兩項提醒 SHALL 各自以圖面寬度為基準分別顯示，MUST NOT 以採用寬度與設計寬度的差異替代任一項。
+
+warning 不阻擋加入分區、人工確認、接觸位置預覽／套用、完成匯入或計算，不改工程 verdict、Solver、來源幾何、採用寬度或材料規格。Main 只使用明確有效 Project→DXF binding；手動／CAD／無可靠來源不得借用同名 Review 值。斜撐、角撐與托梁維持既有寬度呈現，本 change 不為其新增設計寬度比較；舊模式顯示不自動轉換設定。
 
 #### Scenario: 邊界與無來源
-- **WHEN** 支撐兩值差 1 mm、另一支差 1.1 mm、手動支撐無來源
+- **WHEN** 支撐兩值差 `1 mm`、另一支差 `1.1 mm`、手動支撐無來源
 - **THEN** SHALL 分別不警告、黃警告、無法比較，三者不因寬差喪失資格或回寫幾何
 
 #### Scenario: 差值邊界
-- **WHEN** 辨識寬度為 349 mm、設計寬度為 350 mm，之後辨識值為 348.9 mm
-- **THEN** 前者差 1 mm SHALL 不警告，後者差 1.1 mm SHALL 黃色警告；不能因顯示取整而漏掉後者
+- **WHEN** 辨識寬度為 `349 mm`、設計寬度為 `350 mm`，之後辨識值為 `348.9 mm`
+- **THEN** 前者差 `1 mm` SHALL 不警告，後者差 `1.1 mm` SHALL 黃色警告；不能因顯示取整而漏掉後者
 
 #### Scenario: 寬差不影響合法辨識資格
-- **WHEN** 已正式辨識的 S1 寬度 350 mm，分區指定 H400×400，其餘完成 Review 條件成立
-- **THEN** SHALL 顯示設計寬度 400 mm 及黃色差異 50 mm，保留圖面 350 mm；仍可加入、確認及完成匯入
+- **WHEN** 已正式辨識的 S1 寬度 `350 mm`，分區指定 H400×400，其餘完成 Review 條件成立
+- **THEN** SHALL 顯示設計寬度 `400 mm` 及黃色差異 `50 mm`，保留圖面 `350 mm`；仍可加入、確認及完成匯入
 
 #### Scenario: 材料空白或非可解析規格
 - **WHEN** 辨識寬度存在，但型式材料空白或沒有可解析的平面斷面寬度
@@ -267,7 +279,25 @@ v2 的 Main 詳情、inline、CAD、Review、builders、人工配置、材料摘
 
 #### Scenario: Main 有來源與無來源寬度分開處理
 - **WHEN** v2 Main 有具可靠 DXF 寬度的 S1 與無 DXF 來源的手動 S2
-- **THEN** SHALL 對 S1 依 1 mm 規則比較，S2 顯示無法比較；兩支皆可加入分區，不把 S1 或同名 Review 值套給 S2
+- **THEN** SHALL 對 S1 依 `1 mm` 規則比較，S2 顯示無法比較；兩支皆可加入分區，不把 S1 或同名 Review 值套給 S2
+
+#### Scenario: 圍令設計寬度不符
+- **WHEN** DXF Review 的正式 W1 圖面寬度為 `350 mm`，其分區圍令型式材料為 H400×408
+- **THEN** 工程資料 SHALL 顯示圖面寬度 `350 mm`、設計寬度 `408 mm` 及黃色差異 `58 mm`
+- **AND** W1 仍可確認、完成匯入並在其他工程條件成立時計算
+
+#### Scenario: 圍令設計寬度在邊界內
+- **WHEN** 正式 Waler 的圖面寬度與設計型式寬度差異分別為 `1.0 mm` 與 `1.1 mm`
+- **THEN** 前者 MUST NOT 顯示不一致提醒，後者 SHALL 顯示黃色提醒
+
+#### Scenario: 圍令兩項提醒可同時顯示
+- **WHEN** 圖面寬度為 `350 mm`、修改工具採用寬度為 `400 mm`、設計型式寬度為 `408 mm`
+- **THEN** 修改工具 SHALL 分別顯示「圖面 vs. 採用」差異 `50 mm` 與「圖面 vs. 設計型式」差異 `58 mm`
+- **AND** MUST NOT 只顯示採用寬度與設計型式寬度的 `8 mm` 差異
+
+#### Scenario: 圍令提醒不建立自動同步
+- **WHEN** 使用者看到圍令圖面寬度與採用／設計型式寬度提醒，但未修改設定或套用修補
+- **THEN** 圖面寬度、採用寬度、型式材料、正式幾何與 Solver state SHALL 保持不變
 
 ### Requirement: Review 設定必須隨正式匯入交接
 
@@ -432,3 +462,132 @@ v2 Review 完成時一般構件 SHALL 有分區有效高程、托梁有獨立有
 #### Scenario: 無選取或拒絕不自行移動
 - **WHEN** 沒有選取按箭頭，或未選分區便嘗試向右
 - **THEN** SHALL 保留原歸屬及選取狀態；需要時沿原流程顯示原因，不自行選第一列或搬動支撐
+
+### Requirement: 設計分區待選資格必須與正式連接及 pending 分離
+
+DXF Review SHALL 讓來源身分唯一可追溯、本體或軸線可靠，且沒有使 member 本身失效之來源／幾何錯誤的 member 出現在設計分區待選清單。
+
+正式連接未完成、`selection_source == "unresolved"` 或未分類為 pending，MUST NOT 單獨構成排除理由。Warning MUST NOT 自動取消待選資格。
+
+來源重複造成 member identity 不唯一、軸線失敗、不可靠本體或其他使 member 本身失效的 error／critical，SHALL 維持不可選。
+
+#### Scenario: 可進待選但目前仍是 error
+
+- **WHEN** member 的來源及本體／軸線可靠
+- **AND** 正式連接失敗原因不符合 pending
+- **THEN** member SHALL 出現在待選清單
+- **AND** 顯示 SHALL 維持 error
+
+#### Scenario: 可進待選且為 pending
+
+- **WHEN** member 是可靠 Review member
+- **AND** structured assessment 證明只有目前高程不符
+- **THEN** member SHALL 出現在待選清單
+- **AND** Review projection MAY 顯示 pending
+
+#### Scenario: Member 本身不可靠
+
+- **WHEN** 來源身分不唯一，或本體／軸線存在 completion-blocking 幾何錯誤
+- **THEN** member MUST NOT 成為設計分區待選項目
+- **AND** 系統 SHALL 保留原有 blocker
+
+### Requirement: Y29 第一層 B12 至 B19 必須保留調整入口但維持 error
+
+Y29 第一層 B12～B19 SHALL 全部出現在設計分區待選清單。它們目前 MUST NOT 分類為 pending，因現有幾何證據沒有在另一既有高程形成完整且唯一的兩端關係。
+
+#### Scenario: B12、B18、B19
+
+- **WHEN** 系統評估 Y29 第一層 B12、B18 或 B19
+- **THEN** W6 一端成立、另一端缺失的結果 SHALL 維持 error
+- **AND** 該 Brace SHALL 保留於待選清單
+
+#### Scenario: B13 至 B17
+
+- **WHEN** 系統評估 Y29 第一層 B13、B14、B15、B16 或 B17
+- **THEN** W2 一端成立、另一端缺失的結果 SHALL 維持 error
+- **AND** 該 Brace SHALL 保留於待選清單
+
+#### Scenario: 使用者只改派部分 Brace
+
+- **WHEN** 使用者只選取 B12、B15 與 B19 進行分區改派
+- **THEN** 改派 SHALL 只變更這三支 member 的設定
+- **AND** 其他 B13、B14、B16、B17、B18 的設定 MUST 保持不變
+- **AND** 正式關係 SHALL 在提交後完整重算
+
+### Requirement: 歷史 B15 歧義不得因待選資格而降級
+
+`Y29_test.dxf` 的 B15 與 Y29 第一層 B15 SHALL 視為不同 fixture 案例。歷史 B15 的 W18／W19 歧義 SHALL 維持 error；若其來源及軸線可靠，仍 MAY 保留於設計分區待選清單。
+
+#### Scenario: 歷史 B15 有 W18／W19 多解
+
+- **WHEN** `Y29_test.dxf` B15 同一端存在 W18 與 W19 合法候選
+- **THEN** 顯示 SHALL 維持 blocking ambiguity error
+- **AND** MUST NOT 分類為 pending
+- **AND** 可靠 member 的待選資格 SHALL 獨立判斷
+
+### Requirement: 人工修補後的角撐必須保留並可調整設計分區
+
+第二版設計分區模式下，使用者採用角撐修補、修補目標是**已辨識且已有構件身分**的角撐時，系統 SHALL 由該修補指令產生一筆身分對應：修補前身分 → 修補後身分（修補 subject key）。分區設定 MUST NOT 因此被改寫；Review 設計清單、高程投影與材料投影 SHALL 經由此對應，以修補前身分的既有歸屬解析修補後的角撐。
+
+對應只在下列條件全部成立時產生；任一不成立 SHALL 不產生對應，修補後的角撐依現行行為顯示需處理，MUST NOT 以顯示編號、幾何相近或第一筆猜配：
+- 修補前與修補後身分都存在且不相同；
+- 修補前身分目前沒有指向其他身分的對應；
+- 沒有其他對應已指向修補後身分；
+- 修補前與修補後身分的來源角色、正規化來源 identity 相同。
+
+修補前身分本身已是其他對應的擁有者（例如同一支角撐再次修補）時，這些對應 SHALL 一併改為指向修補後身分，再加入本筆對應；結果 MUST NOT 形成「A→B→C」的鏈結。
+
+修補目標是辨識失敗來源（目前沒有正式角撐）時，系統 MUST NOT 產生對應；新建立的角撐 SHALL 與其他新構件相同，起始沒有分區。
+
+設計分區設定 SHALL 接受角撐修補身分作為角撐構件歸屬的 key，使修補後的角撐可加入、移出或改指派分區；其他角色 MUST NOT 接受此格式，非角撐修補身分的格式驗證維持不變。
+
+存檔後重新開啟並重播修補時，系統 SHALL 以相同條件再次產生同一筆對應，使分區、高程、材料與連接結果與存檔前相同。對應沿用既有的高程來源綁定保存（與匯入時合併身分的別名相同機制，存檔格式不變），供載入時驗證高程與分區設定一致；重播產生的對應 MUST 與存檔中的相同。
+
+舊高程模式（非第二版）的高程搬移結果 MUST 與本 Requirement 實作前相同。
+
+#### Scenario: 修補已辨識角撐後留在原分區
+
+- **WHEN** 第二版模式下，角撐 CB1 屬分區 DZ1（高程 0），使用者採用 CB1 的修補候選
+- **THEN** 修補後的 CB1 SHALL 屬 DZ1，Review 高程為 0，材料照 DZ1 型式
+- **AND** 設計清單 MUST NOT 出現原身分的「來源失效或無法唯一對應，待處理」項目
+- **AND** 分區設定中的歸屬 key SHALL 維持修補前身分
+
+#### Scenario: 存檔重開後結果不變
+
+- **WHEN** 上一情境修補完成後存檔、關閉並重新開啟審查（重新辨識並重播修補）
+- **THEN** CB1 SHALL 仍屬 DZ1、高程 0、已連接
+- **AND** MUST NOT 新增 `CORNER_BRACE_CONNECTION_INVALID`、`ELEVATION_RELATION_REQUIRES_REVIEW`，修補 MUST NOT 變成待處理的人工修改
+
+#### Scenario: 修補後改指派到其他分區
+
+- **WHEN** 修補後的角撐在設計分區設定中被改指派到分區 DZ2
+- **THEN** 系統 SHALL 接受，該角撐高程與材料照 DZ2
+- **AND** 存檔重開後 SHALL 仍屬 DZ2
+
+#### Scenario: 由辨識失敗來源建立的新角撐
+
+- **WHEN** 使用者對辨識失敗的角撐來源採用修補，建立新角撐
+- **THEN** 系統 MUST NOT 產生身分對應，新角撐起始沒有分區
+- **AND** 使用者 SHALL 可將它加入任一分區，key 為其修補身分，存檔重開後維持
+
+#### Scenario: 同一支角撐再次修補
+
+- **WHEN** 已修補過的角撐再次採用修補候選
+- **THEN** 該角撐 SHALL 仍屬原分區、高程不變
+- **AND** 所有身分對應 MUST NOT 形成鏈結，存檔後可重新開啟且結果相同
+
+#### Scenario: 對應衝突時不猜
+
+- **WHEN** 修補前身分已有指向其他身分的對應，或另一筆對應已指向修補後身分
+- **THEN** 系統 MUST NOT 產生新對應，也 MUST NOT 改寫既有對應
+- **AND** 修補後的角撐 SHALL 依現行行為顯示需處理
+
+#### Scenario: 其他角色不接受修補身分格式
+
+- **WHEN** 分區設定中，非角撐角色的歸屬 key 使用角撐修補身分格式
+- **THEN** 系統 SHALL 照舊以「Review 設定的來源身分與構件種類不符」拒絕
+
+#### Scenario: 舊高程模式結果不變
+
+- **WHEN** 非第二版模式下修補已有高程的角撐，並存檔重開
+- **THEN** 高程記錄的搬移、恢復與需重設判斷 MUST 與本 Requirement 實作前相同

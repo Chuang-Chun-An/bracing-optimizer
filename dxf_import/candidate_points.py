@@ -5,7 +5,8 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass, replace
 import math
-from typing import Any, Iterable, Mapping, Sequence, TYPE_CHECKING
+import re
+from typing import Any, Iterable, Literal, Mapping, Sequence, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .elevation_context import ElevationContext
@@ -59,6 +60,7 @@ from .models import (
 )
 from .brace_waler_connection import (
     BraceEndpointResolution,
+    brace_endpoint_blockers,
     outward_waler_intersections,
     resolve_brace_waler_connection,
 )
@@ -227,6 +229,48 @@ class CandidatePointStore:
 
     def component_ids(self) -> tuple[str, ...]:
         return tuple(self._component_points)
+
+
+def _corner_boundary_endpoint_uses(
+    member: Waler | Strut | Brace | AuxiliaryComponent,
+    source_geometry: Sequence[SourceGeometry],
+) -> tuple[tuple[tuple[Point, Point], ...], ...]:
+    """Keep source endpoint uses, not extra computational lines or junctions.
+
+    Only proper raw subintervals whose exact union is an existing boundary
+    choice participate. Selected rails, foreign sources and manual geometry
+    keep their existing rules. This projection grants no connection authority.
+    """
+    if (not isinstance(member, CornerBrace) or member.body_geometry_evidence is None
+            or member.selection_source != 'auto' or member.repair_provenance is not None):
+        return ()
+    from .corner_brace_visible_support import _exact_interval, _finite_input, _supports_for_lines
+
+    raw_by_line = defaultdict(set)
+    for geometry in source_geometry:
+        if geometry.role != 'corner_brace' or geometry.source_handle not in member.source_handles:
+            continue
+        segments = tuple(zip(geometry.points, geometry.points[1:]))
+        if geometry.closed and len(geometry.points) > 2:
+            segments += ((geometry.points[-1], geometry.points[0]),)
+        for line in segments:
+            if _finite_input(line):
+                key, lo, hi = _exact_interval(line)
+                raw_by_line[key].add((lo, hi, tuple(sorted(line))))
+    groups = []
+    for boundary in member.line_candidates:
+        line = (boundary.world_start, boundary.world_end)
+        if boundary.source != 'recognized_boundary' or not _finite_input(line):
+            continue
+        key, lo, hi = _exact_interval(line)
+        proper = tuple(sorted(raw for start, end, raw in raw_by_line.get(key, ())
+            if lo <= start < end <= hi and (start, end) != (lo, hi)))
+        if len(proper) < 2:
+            continue
+        supports = _supports_for_lines(proper)
+        if len(supports) == 1 and (supports[0].start, supports[0].end) == (lo, hi):
+            groups.append(proper)
+    return tuple(groups)
 
 
 class CandidatePointBuilder:
@@ -442,7 +486,14 @@ class CandidatePointBuilder:
                         (score, point, geometry, valid_for, side_label)
                     )
         raw_options.sort(key=lambda item: (-item[0], item[1][0], item[1][1]))
+        boundary_endpoint_uses = _corner_boundary_endpoint_uses(member, self.source_geometry)
         for score, point, geometry, valid_for, side_label in raw_options:
+            for fragments in boundary_endpoint_uses:
+                starts = {line for line in fragments if _same_point(point, line[0], store.tolerance)}
+                ends = {line for line in fragments if _same_point(point, line[1], store.tolerance)}
+                if starts and ends and len(starts | ends) > 1:
+                    valid_for = ('start', 'end')
+                    break
             store.add(
                 point,
                 point_type="source_geometry_vertex",
@@ -703,6 +754,94 @@ def rebuild_candidate_points_for_components(
     )
 
 
+def _reconnect_automatic_brace(
+    member: Brace,
+    walers: Sequence[Waler],
+    facts: Sequence[Any],
+    tolerances: GeometryTolerances,
+    compatible: Any,
+    blocked: bool,
+    messages: list[ValidationMessage],
+) -> Brace:
+    """Formal reconnection of a Brace through the recognition rules.
+
+    Change unify-brace-reconnect-rule (design D1-D3): the endpoint decision
+    is the recognition terminal core over rebuilt Waler envelopes; this only
+    maps its result onto the established fields, codes and texts.  Change
+    unify-manual-brace-reconnect-rule (D1, D2): every Brace source uses it;
+    manual endpoints are the Brace axis, and a failed manual Brace keeps its
+    manual source.  ("automatic" in these names means the recognition rule.)
+    """
+    from .brace_reconnect_terminals import resolve_automatic_brace
+
+    result = resolve_automatic_brace(member, walers, facts, tolerances, compatible)
+    by_id = {waler.id: waler for waler in walers}
+    label = {"start": "起點", "end": "終點"}
+    source_start = member.world_start or member.start
+    source_end = member.world_end or member.end
+    for item in result.ambiguities:
+        first, *others = item.waler_ids
+        if item.relation_kind == "direct":
+            messages.append(ValidationMessage(
+                "error", "AMBIGUOUS_WALER_CONNECTION",
+                f"{member.id} {label[item.endpoint_name]}同時接近 {first} 與 {'、'.join(others)}，無法唯一決定連接。",
+                "brace",
+                tuple(dict.fromkeys((*member.source_handles, *(handle for identifier in item.waler_ids
+                                                               if identifier in by_id
+                                                               for handle in by_id[identifier].source_handles)))),
+                (member.id, *item.waler_ids)))
+        else:
+            messages.append(ValidationMessage(
+                "error", "AMBIGUOUS_BRACE_AXIS_WALER_CONNECTION",
+                f"{member.id} {label[item.endpoint_name]}沿軸線向外延伸時，同時遇到距離相近的圍令 "
+                f"{'、'.join(item.waler_ids)}，無法唯一決定連接。",
+                "brace", member.source_handles, (member.id, *item.waler_ids)))
+    for item in result.endpoints:
+        if item.relation_kind != "axis_extension":
+            continue
+        origin = source_start if item.endpoint_name == "start" else source_end
+        waler = by_id[item.waler_id]
+        reached = _line_segment_intersection_point((source_start, source_end), (waler.world_start, waler.world_end),
+                                                   tolerances.endpoint_tolerance_mm)
+        messages.append(ValidationMessage(
+            "info", "BRACE_AXIS_EXTENDED_TO_WALER",
+            f"{member.id} {label[item.endpoint_name]}沿斜撐軸線向外延伸 "
+            f"{_distance(origin, reached or origin):.1f} mm，連接圍令 {item.waler_id}。",
+            "brace", tuple(dict.fromkeys((*member.source_handles, *item.waler_source_handles))),
+            (member.id, item.waler_id)))
+    if result.is_resolved:
+        start, end = result.start, result.end
+        return replace(member, start=start, end=end, world_start=start, world_end=end, local_start=start,
+                       local_end=end, from_waler=result.endpoint("start").waler_id,
+                       to_waler=result.endpoint("end").waler_id)
+    if "BRACE_SAME_WALER_CONNECTION" in result.reason_codes:
+        messages.append(ValidationMessage("error", "BRACE_SAME_WALER_CONNECTION",
+                                          f"{member.id} 兩端皆連接同一圍令，斜撐連接無效。", "brace",
+                                          member.source_handles))
+    elif not any(item.relation_kind == "direct" for item in result.ambiguities) and not blocked:
+        # Only endpoints on a formal contact face count: a non-formal face
+        # can never end a Brace (explain-provisional-waler-brace-endpoints D2).
+        count = sum(by_id[item.waler_id].contact_face_state == "formal" for item in result.endpoints)
+        if count < 2:
+            messages.append(ValidationMessage(
+                "error", "BRACE_NOT_CONNECTED" if count == 0 else "BRACE_ONE_END_NOT_CONNECTED",
+                f"{member.id} 兩端皆未唯一連接圍令。" if count == 0 else f"{member.id} 僅一端唯一連接圍令。",
+                "brace", member.source_handles))
+        elif "WALER_CONTACT_FINALIZE_FAILED" in result.reason_codes:
+            # Same code and wording as recognition (recognition._apply_terminal_resolutions).
+            messages.append(ValidationMessage(
+                "error", "WALER_CONTACT_FINALIZE_FAILED",
+                f"{member.id} 斜撐軸線無法與兩端正式圍令接觸面建立合法有限交點。", "brace",
+                member.source_handles))
+    return replace(
+        member, from_waler="", to_waler="",
+        candidate_points=tuple(replace(point, recommended_for=()) for point in member.candidate_points),
+        recommended_start_point_id="", recommended_end_point_id="", selected_start_point_id="",
+        selected_end_point_id="",
+        selection_source=(member.selection_source if member.selection_source in {"cad_manual", "manual_candidate_points"}
+                          else "unresolved"))
+
+
 def connect_components_to_walers(
     struts: Sequence[Strut],
     braces: Sequence[Brace],
@@ -713,12 +852,16 @@ def connect_components_to_walers(
     blocked_connection_members: frozenset[str] = frozenset(),
     atomic_brace_connections: bool = False,
     elevation_context: ElevationContext | None = None,
+    ambiguous_strut_terminals: Literal["adopt_nearest", "unresolved"] = "adopt_nearest",
 ) -> tuple[tuple[Strut, ...], tuple[Brace, ...], tuple[ValidationMessage, ...]]:
     """Connect endpoints, preferring a committed recognition resolution.
 
     Import recognition supplies complete start/end Waler identities after its
     staged contact-face transaction.  Other callers retain the established
     nearest-finite-segment behavior by omitting ``committed_connections``.
+    Formal reconnection passes ``ambiguous_strut_terminals="unresolved"`` so a
+    Strut terminal whose two nearest Walers differ by no more than
+    ``ambiguous_connection_delta_mm`` stays unconnected, as in recognition.
     """
 
     tolerances = tolerances or GeometryTolerances()
@@ -727,7 +870,9 @@ def connect_components_to_walers(
     walers = tuple(waler for waler in walers
                    if waler.engineering_line_authority != "paired_axis")
 
-    def connect(point: Point, role: str, member: Strut) -> tuple[str, Point]:
+    ambiguous_terminals: dict[str, int] = {}
+
+    def connect(point: Point, role: str, member: Strut, endpoint_label: str) -> tuple[str, Point]:
         distances = sorted(
             (
                 _segment_distance(point, waler.start, waler.end),
@@ -745,6 +890,19 @@ def connect_components_to_walers(
             and distances[1][0] <= tolerances.connection_tolerance_mm
             and distances[1][0] - nearest[0] <= tolerances.ambiguous_connection_delta_mm
         ):
+            if ambiguous_strut_terminals == "unresolved":
+                # Same policy as recognition: no winner by distance, ID or order.
+                ambiguous_terminals[member.id] = ambiguous_terminals.get(member.id, 0) + 1
+                messages.append(
+                    ValidationMessage(
+                        "error",
+                        "AMBIGUOUS_WALER_CONNECTION",
+                        f"{member.id} {endpoint_label}同時接近 {nearest[1]} 與 {distances[1][1]}，無法唯一決定連接。",
+                        role,
+                        member.source_handles,
+                    )
+                )
+                return "", point
             messages.append(
                 ValidationMessage(
                     "warning",
@@ -769,8 +927,8 @@ def connect_components_to_walers(
     for member in struts:
         committed = qualified_committed("strut", member, (committed_connections or {}).get(member.id))
         if committed is None:
-            from_waler, start = connect(member.start, "strut", member)
-            to_waler, end = connect(member.end, "strut", member)
+            from_waler, start = connect(member.start, "strut", member, "起點")
+            to_waler, end = connect(member.end, "strut", member, "終點")
         else:
             from_waler, to_waler = committed
             start, end = member.start, member.end
@@ -787,12 +945,16 @@ def connect_components_to_walers(
         )
         connected_struts.append(connected)
         count = bool(from_waler) + bool(to_waler)
-        if count == 0 and member.id not in blocked_connection_members:
+        if ambiguous_terminals.get(member.id, 0) == 2 - count:
+            # Every unconnected end already has its specific ambiguity error.
+            pass
+        elif count == 0 and member.id not in blocked_connection_members:
             messages.append(ValidationMessage("error", "STRUT_NOT_CONNECTED", f"{member.id} 兩端皆未連接圍令。", "strut", member.source_handles))
         elif count == 1 and member.id not in blocked_connection_members:
             messages.append(ValidationMessage("error", "STRUT_ONE_END_NOT_CONNECTED", f"{member.id} 僅一端連接圍令。", "strut", member.source_handles))
 
     connected_braces = []
+    automatic_facts = None
     for member in braces:
         committed = qualified_committed("brace", member, (committed_connections or {}).get(member.id))
         if committed is not None:
@@ -821,6 +983,16 @@ def connect_components_to_walers(
                 elif count == 1:
                     messages.append(ValidationMessage("error", "BRACE_ONE_END_NOT_CONNECTED", f"{member.id} 僅一端連接圍令。", "brace", member.source_handles))
             continue
+        if atomic_brace_connections:
+            if automatic_facts is None:
+                from .brace_reconnect_terminals import formal_waler_envelope_facts
+                automatic_facts = formal_waler_envelope_facts(walers)
+            connected_braces.append(_reconnect_automatic_brace(
+                member, walers, automatic_facts, tolerances,
+                lambda waler, member=member: (elevation_context is None
+                                              or elevation_context.compatible("brace", member, "waler", waler)),
+                member.id in blocked_connection_members, messages))
+            continue
         eligible_walers = tuple(waler for waler in walers if elevation_context is None
                                 or elevation_context.compatible("brace", member, "waler", waler))
         resolution = resolve_brace_waler_connection(member, eligible_walers, tolerances)
@@ -830,16 +1002,12 @@ def connect_components_to_walers(
             if endpoint.status == "direct" and endpoint.competing_waler_ids:
                 messages.append(
                     ValidationMessage(
-                        "error" if atomic_brace_connections else "warning",
+                        "warning",
                         "AMBIGUOUS_WALER_CONNECTION",
                         (
                             f"{member.id} {endpoint_label}同時接近 {endpoint.waler_id} 與 "
                             f"{'、'.join(endpoint.competing_waler_ids)}，"
-                            + (
-                                "無法唯一決定連接。"
-                                if atomic_brace_connections
-                                else f"採用距離較近的 {endpoint.waler_id}。"
-                            )
+                            f"採用距離較近的 {endpoint.waler_id}。"
                         ),
                         "brace",
                         tuple(
@@ -895,65 +1063,8 @@ def connect_components_to_walers(
 
         report_endpoint(resolution.start)
         report_endpoint(resolution.end)
-        direct_ambiguity = any(
-            endpoint.status == "direct" and endpoint.competing_waler_ids
-            for endpoint in (resolution.start, resolution.end)
-        )
-        incomplete = any(
-            endpoint.status in {"missing", "ambiguous"}
-            for endpoint in (resolution.start, resolution.end)
-        )
-        if atomic_brace_connections and (
-            direct_ambiguity or incomplete or resolution.same_waler
-        ):
-            connected_braces.append(
-                replace(
-                    member,
-                    from_waler="",
-                    to_waler="",
-                    candidate_points=tuple(
-                        replace(point, recommended_for=())
-                        for point in member.candidate_points
-                    ),
-                    recommended_start_point_id="",
-                    recommended_end_point_id="",
-                    selected_start_point_id="",
-                    selected_end_point_id="",
-                    selection_source="unresolved",
-                )
-            )
-            if resolution.same_waler:
-                messages.append(
-                    ValidationMessage(
-                        "error",
-                        "BRACE_SAME_WALER_CONNECTION",
-                        f"{member.id} 兩端皆連接同一圍令，斜撐連接無效。",
-                        "brace",
-                        member.source_handles,
-                    )
-                )
-            elif incomplete and not direct_ambiguity:
-                count = bool(resolution.start.waler_id) + bool(
-                    resolution.end.waler_id
-                )
-                messages.append(
-                    ValidationMessage(
-                        "error",
-                        (
-                            "BRACE_NOT_CONNECTED"
-                            if count == 0
-                            else "BRACE_ONE_END_NOT_CONNECTED"
-                        ),
-                        (
-                            f"{member.id} 兩端皆未唯一連接圍令。"
-                            if count == 0
-                            else f"{member.id} 僅一端唯一連接圍令。"
-                        ),
-                        "brace",
-                        member.source_handles,
-                    )
-                )
-            continue
+        # Formal (atomic) reconnection never reaches this legacy branch; it
+        # only serves non-atomic callers (unify-manual-brace-reconnect-rule D1).
         from_waler = resolution.start.waler_id
         to_waler = resolution.end.waler_id
         start = resolution.start.adopted_point
@@ -987,7 +1098,114 @@ def connect_components_to_walers(
                 messages.append(ValidationMessage("error", "BRACE_NOT_CONNECTED", f"{member.id} 兩端皆未連接圍令。", "brace", member.source_handles))
             elif count == 1:
                 messages.append(ValidationMessage("error", "BRACE_ONE_END_NOT_CONNECTED", f"{member.id} 僅一端連接圍令。", "brace", member.source_handles))
+    # Annotated with or without elevation data: a non-formal contact face
+    # is explained either way (explain-provisional-waler-brace-endpoints D3).
+    messages = annotate_brace_elevation_blocks(messages, braces, walers, elevation_context, tolerances)
     return tuple(connected_struts), tuple(connected_braces), tuple(messages)
+
+
+BRACE_UNCONNECTED_CODES = frozenset({"BRACE_NOT_CONNECTED", "BRACE_ONE_END_NOT_CONNECTED"})
+_ENDPOINT_LABELS = {"start": "起點", "end": "終點"}
+# One note produced by ``brace_connection_note``; used to rebuild it idempotently.
+_CONNECTION_NOTE_PATTERN = re.compile(r"（[^（）]*碰到 [^（）]*，但[^（）]*(?:高程不同：|接觸面未確定)[^（）]*）$")
+
+
+def _elevation_text(context: ElevationContext, role: str, member: Any) -> str:
+    reading = context.reading(role, member)
+    if reading.value_mm is None or reading.requires_review:
+        return "未設定"
+    return f"{reading.value_mm / 1000:.3f} m"
+
+
+def _touches(blockers: Sequence[Any]) -> str:
+    return "、".join(f"{_ENDPOINT_LABELS[item.endpoint_name]}碰到 {item.waler.id}" for item in blockers)
+
+
+def _contact_text(blockers: Sequence[Any]) -> str:
+    ids = list(dict.fromkeys(item.waler.id for item in blockers))
+    return f" {ids[0]} 接觸面未確定" if len(ids) == 1 else "接觸面未確定"
+
+
+def _elevation_difference(blockers: Sequence[Any], brace: Brace, context: ElevationContext) -> str:
+    levels = {item.waler.id: _elevation_text(context, "waler", item.waler) for item in blockers}
+    if len(set(levels.values())) == 1:
+        waler_text = f"圍令 {next(iter(levels.values()))}"
+    else:
+        waler_text = "圍令 " + "、".join(f"{identifier} {text}" for identifier, text in levels.items())
+    return f"高程不同：斜撐 {_elevation_text(context, 'brace', brace)}、{waler_text}"
+
+
+def brace_connection_note(
+    brace: Brace,
+    walers: Sequence[Waler],
+    elevation_context: ElevationContext | None = None,
+    tolerances: GeometryTolerances | None = None,
+) -> str:
+    """Explain-only suffix naming endpoints that touch a Waler but cannot end there.
+
+    Change explain-provisional-waler-brace-endpoints D3: endpoints blocked
+    only by elevation, only by a non-formal contact face, or by both are
+    grouped; the groups are joined with "；" inside one parenthesis.
+    Without ``elevation_context`` every Waler counts as same elevation.
+    """
+    compatible = (None if elevation_context is None
+                  else (lambda waler: elevation_context.compatible("brace", brace, "waler", waler)))
+    blockers = brace_endpoint_blockers(brace, walers, compatible, tolerances)
+    elevation = [item for item in blockers if item.elevation_blocked and not item.contact_unresolved]
+    contact = [item for item in blockers if item.contact_unresolved and not item.elevation_blocked]
+    both = [item for item in blockers if item.elevation_blocked and item.contact_unresolved]
+    parts = []
+    if elevation:
+        parts.append(f"{_touches(elevation)}，但{_elevation_difference(elevation, brace, elevation_context)}")
+    if contact:
+        parts.append(f"{_touches(contact)}，但{_contact_text(contact)}")
+    if both:
+        parts.append(f"{_touches(both)}，但{_elevation_difference(both, brace, elevation_context)}，"
+                     f"且{_contact_text(both)}")
+    return f"（{'；'.join(parts)}）" if parts else ""
+
+
+def annotate_brace_elevation_blocks(
+    messages: Sequence[ValidationMessage],
+    braces: Sequence[Brace],
+    walers: Sequence[Waler],
+    elevation_context: ElevationContext | None = None,
+    tolerances: GeometryTolerances | None = None,
+) -> list[ValidationMessage]:
+    """Rebuild the connection note on each Brace's own unconnected message.
+
+    Code, severity, source handles and member ids never change.  Any earlier
+    note (and the missing-elevation suffix, which ``explain_missing_elevations``
+    re-adds afterwards) is removed first, so repeated revalidation is
+    idempotent and the note always precedes the missing-elevation suffix.
+    Messages whose handles match more than one Brace are left untouched.
+    """
+    from .elevation_missing_diagnostics import MISSING_ELEVATION_SUFFIX
+
+    # Recognition-time messages carry sorted handles; match either order.
+    owners: dict[tuple[str, ...], list[Brace]] = {}
+    for brace in braces:
+        if brace.source_handles:
+            owners.setdefault(tuple(sorted(brace.source_handles)), []).append(brace)
+    notes: dict[tuple[str, ...], str] = {}
+    annotated = []
+    for message in messages:
+        key = tuple(sorted(message.source_handles))
+        candidates = owners.get(key, ())
+        if message.role != "brace" or message.code not in BRACE_UNCONNECTED_CODES or len(candidates) != 1:
+            annotated.append(message)
+            continue
+        brace = candidates[0]
+        if key not in notes:
+            notes[key] = brace_connection_note(brace, walers, elevation_context, tolerances)
+        text = message.message
+        if text.endswith(MISSING_ELEVATION_SUFFIX):
+            text = text[:-len(MISSING_ELEVATION_SUFFIX)]
+        text = _CONNECTION_NOTE_PATTERN.sub("", text) + notes[key]
+        if text != message.message:
+            message = replace(message, message=text)
+        annotated.append(message)
+    return annotated
 
 
 def _column_association_tolerance(
@@ -1688,6 +1906,21 @@ def rebuild_component_associations(
     world_result = apply_coordinate_system(result, CoordinateSystem())
     from .double_waler_contact_refresh import refresh_double_waler_contacts
     world_result = refresh_double_waler_contacts(world_result, tolerances)
+    return rebuild_component_associations_from_contacts(world_result, tolerances,
+        column_decisions=column_decisions, coordinate_system=coordinate_system)
+
+
+def rebuild_component_associations_from_contacts(
+    world_result: DXFImportResult, tolerances: GeometryTolerances, *,
+    column_decisions: Sequence[ColumnAssociationDecision] = (),
+    coordinate_system: CoordinateSystem = CoordinateSystem(),
+) -> DXFImportResult:
+    """Rebuild associations after the caller has resolved current WCS contacts.
+
+    The automatic wrapper refreshes legacy contacts first. Settings transactions
+    supply contacts from their exact configured-pair preparation instead.
+    This port neither derives nor broadens Waler contact permissions.
+    """
     from .support_pairing import rebuild_double_support_projection
     world_result = rebuild_double_support_projection(world_result, tolerances)
     (
@@ -1846,6 +2079,7 @@ def apply_candidate_point_selection(
     tolerances: GeometryTolerances | None = None,
     *,
     selection_source: str = "manual_candidate_points",
+    allow_current_blockers: bool = False,
 ) -> DXFImportResult:
     """Commit a pending pair, then rebuild connections and derived Solver rows."""
 
@@ -1865,7 +2099,7 @@ def apply_candidate_point_selection(
         elevation_context=result.elevation_context,
     )
     errors = [item for item in validations if item.severity in ERROR_SEVERITIES]
-    if errors:
+    if errors and not allow_current_blockers:
         raise DXFImportError(errors[0].message)
     start_point = candidate_point_by_id(target, start_point_id)
     end_point = candidate_point_by_id(target, end_point_id)
@@ -1948,6 +2182,16 @@ def apply_candidate_point_selection(
     columns = tuple(restore_world(member) for member in result.columns)
     beams = tuple(restore_world(member) for member in result.beams)
     corner_braces = tuple(restore_world(member) for member in result.corner_braces)
+    elevation_blocked_members = frozenset(
+        member.id
+        for member in (*struts, *braces)
+        if any(
+            message.code == "ELEVATION_RELATION_REQUIRES_REVIEW"
+            and message.role == _member_model_role(member)
+            and tuple(sorted(message.source_handles)) == tuple(sorted(member.source_handles))
+            for message in result.messages
+        )
+    )
     connected_struts, connected_braces, connection_messages = (
         connect_components_to_walers(
             struts,
@@ -1956,6 +2200,8 @@ def apply_candidate_point_selection(
             tolerances,
             atomic_brace_connections=True,
             elevation_context=result.elevation_context,
+            blocked_connection_members=elevation_blocked_members,
+            ambiguous_strut_terminals="unresolved",
         )
     )
     double_support_candidates = preserve_double_support_decisions(
@@ -2189,54 +2435,14 @@ def add_cad_candidate_points(
     return updated, selected_ids[0], selected_ids[1]
 
 
-def select_engineering_line(
-    result: DXFImportResult,
-    member_id: str,
-    candidate_id: str,
-    tolerances: GeometryTolerances | None = None,
-) -> DXFImportResult:
-    """Compatibility adapter: convert a legacy line choice into two point choices."""
-
-    target = next(
-        (member for member in _result_members(result) if member.id == member_id),
-        None,
-    )
-    if target is None:
-        raise DXFImportError(f"找不到工程構件：{member_id}")
-    candidate = next(
-        (item for item in target.line_candidates if item.id == candidate_id),
-        None,
-    )
-    if candidate is None:
-        raise DXFImportError(f"{member_id} 沒有候選線段：{candidate_id}")
-    updated, start_id, end_id = add_cad_candidate_points(
-        result,
-        member_id,
-        candidate.world_start,
-        candidate.world_end,
-        tolerances,
-    )
-    updated = apply_candidate_point_selection(
-        updated,
-        member_id,
-        start_id,
-        end_id,
-        tolerances,
-        selection_source="manual_candidate_points",
-    )
-    return _replace_result_member(
-        updated,
-        member_id,
-        lambda member: replace(member, selected_candidate_id=candidate_id),
-    )
-
-
 def set_cad_engineering_line(
     result: DXFImportResult,
     member_id: str,
     world_start: Point,
     world_end: Point,
     tolerances: GeometryTolerances | None = None,
+    *,
+    allow_current_blockers: bool = False,
 ) -> DXFImportResult:
     """Compatibility API: add CAD endpoints and immediately commit both."""
 
@@ -2254,6 +2460,7 @@ def set_cad_engineering_line(
         end_id,
         tolerances,
         selection_source="cad_manual",
+        allow_current_blockers=allow_current_blockers,
     )
     legacy_line = EngineeringLineCandidate(
         "cad_manual_line",

@@ -1,7 +1,0 @@
-test_compare_source_saveas_dimension_block_and_full_export (test_dxf_saveas_minimal_repro.DXFSaveasMinimalReproTests.test_compare_source_saveas_dimension_block_and_full_export) ... skipped 'Missing fixture: C:\\Users\\ChunAn\\support_distribution_uv\\source_°t¸m¼Ðµù.dxf'
-test_y1a_user_material_immediate_saveas_preserves_source_hash (test_dxf_saveas_minimal_repro.DXFSaveasMinimalReproTests.test_y1a_user_material_immediate_saveas_preserves_source_hash) ... ok
-
-----------------------------------------------------------------------
-Ran 2 tests in 17.068s
-
-OK (skipped=1)

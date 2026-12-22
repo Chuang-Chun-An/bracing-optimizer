@@ -1,0 +1,51 @@
+test_apply_commits_both_pages_once_and_closes_window (tests.test_double_waler_settings_ui.DoubleWalerSettingsUITests.test_apply_commits_both_pages_once_and_closes_window) ... ok
+test_stale_apply_keeps_both_live_pages_unchanged_and_displays_error (tests.test_double_waler_settings_ui.DoubleWalerSettingsUITests.test_stale_apply_keeps_both_live_pages_unchanged_and_displays_error) ... ok
+test_switch_pages_keeps_draft_and_cancel_discards_both (tests.test_double_waler_settings_ui.DoubleWalerSettingsUITests.test_switch_pages_keeps_draft_and_cancel_discards_both) ... ok
+test_waler_page_has_four_columns_management_tools_and_reachable_actions_at_dpi_scales (tests.test_double_waler_settings_ui.DoubleWalerSettingsUITests.test_waler_page_has_four_columns_management_tools_and_reachable_actions_at_dpi_scales) ... ok
+test_common_candidate_summary_shows_both_own_gaps (tests.test_double_waler_single_ui.DoubleWalerSingleUITests.test_common_candidate_summary_shows_both_own_gaps) ... ok
+test_single_view_names_both_members_and_applies_complete_two_plan_transport (tests.test_double_waler_single_ui.DoubleWalerSingleUITests.test_single_view_names_both_members_and_applies_complete_two_plan_transport) ... ok
+test_four_columns_search_and_nested_cancel_are_draft_only (tests.test_dxf_manual_double_support_ui.ManualPairEditorTests.test_four_columns_search_and_nested_cancel_are_draft_only) ... ok
+test_occupied_search_shows_partner_and_blockers_disable_add (tests.test_dxf_manual_double_support_ui.ManualPairEditorTests.test_occupied_search_shows_partner_and_blockers_disable_add) ... ok
+test_success_applies_once_and_failure_or_stale_preserves_editor (tests.test_dxf_manual_double_support_ui.ManualPairEditorTests.test_success_applies_once_and_failure_or_stale_preserves_editor) ... ok
+test_windows_font_scaling_100_125_150_has_visible_rows_and_actions (tests.test_dxf_manual_double_support_ui.ManualPairEditorTests.test_windows_font_scaling_100_125_150_has_visible_rows_and_actions) ... ok
+test_dxf_preview_interaction_refresh (unittest.loader._FailedTest.test_dxf_preview_interaction_refresh) ... ERROR
+test_dxf_preview_local_refresh (unittest.loader._FailedTest.test_dxf_preview_local_refresh) ... ERROR
+test_add_search_arbitrary_text_same_member_and_cancel_are_draft_only (tests.test_manual_double_waler_ui.ManualDoubleWalerUITests.test_add_search_arbitrary_text_same_member_and_cancel_are_draft_only) ... ok
+test_c_only_can_join_and_apply_both_pages_once_with_panel_refresh (tests.test_manual_double_waler_ui.ManualDoubleWalerUITests.test_c_only_can_join_and_apply_both_pages_once_with_panel_refresh) ... ok
+test_minimum_windows_and_scrollbars_keep_actions_reachable_at_all_scales (tests.test_manual_double_waler_ui.ManualDoubleWalerUITests.test_minimum_windows_and_scrollbars_keep_actions_reachable_at_all_scales) ... ok
+test_occupied_hint_and_stale_add_keep_editor_and_live_unchanged (tests.test_manual_double_waler_ui.ManualDoubleWalerUITests.test_occupied_hint_and_stale_add_keep_editor_and_live_unchanged) ... ok
+test_pending_selected_row_uses_explicit_rebuild_and_quarantine_disables_waler_edit (tests.test_manual_double_waler_ui.ManualDoubleWalerUITests.test_pending_selected_row_uses_explicit_rebuild_and_quarantine_disables_waler_edit) ... ok
+test_remove_auto_then_add_same_children_is_manual_and_keeps_exclusion (tests.test_manual_double_waler_ui.ManualDoubleWalerUITests.test_remove_auto_then_add_same_children_is_manual_and_keeps_exclusion) ... ok
+test_select_and_details_are_read_only_and_cached_but_apply_rechecks (tests.test_manual_double_waler_ui.ManualDoubleWalerUITests.test_select_and_details_are_read_only_and_cached_but_apply_rechecks) ... ok
+test_window_close_protocol_discards_child_then_outer_drafts (tests.test_manual_double_waler_ui.ManualDoubleWalerUITests.test_window_close_protocol_discards_child_then_outer_drafts) ... ok
+
+======================================================================
+ERROR: test_dxf_preview_interaction_refresh (unittest.loader._FailedTest.test_dxf_preview_interaction_refresh)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_dxf_preview_interaction_refresh
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_preview_interaction_refresh.py", line 8, in <module>
+    import test_dxf_preview_pan_gui as native_pan
+ModuleNotFoundError: No module named 'test_dxf_preview_pan_gui'
+
+
+======================================================================
+ERROR: test_dxf_preview_local_refresh (unittest.loader._FailedTest.test_dxf_preview_local_refresh)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_dxf_preview_local_refresh
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_preview_local_refresh.py", line 8, in <module>
+    import test_dxf_preview_pan_prepared as prepared
+ModuleNotFoundError: No module named 'test_dxf_preview_pan_prepared'
+
+
+----------------------------------------------------------------------
+Ran 20 tests in 39.873s
+
+FAILED (errors=2)

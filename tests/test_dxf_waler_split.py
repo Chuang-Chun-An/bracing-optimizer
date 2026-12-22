@@ -5,6 +5,9 @@ from dataclasses import replace
 from unittest.mock import Mock
 
 from dxf_import.elevation_context import ElevationContext
+from dxf_import.corner_brace_recognition import (
+    _CornerBraceWalerContactContributor, _CornerBraceWalerContactPosition,
+)
 from dxf_import.models import GeometryTolerances, StrutTerminalTopology, ValidationMessage
 from dxf_import.waler_split import (
     ProtectedForbiddenPoint, WalerStationRef, committed_split_facts, split_point, validate_split_distance,
@@ -80,6 +83,29 @@ class WalerSplitGeometryTests(unittest.TestCase):
         self.assertFalse(facts.assessment.eligible)
         with self.assertRaises(ValueError):
             validate_split_distance(facts, 8000, 100)
+
+    def test_multi_contributor_corner_position_blocks_exact_target_split(self):
+        result = split_result()
+        waler = result.walers[0]
+        scope = ("waler", "圍令（第一層）", "automatic", ())
+        contributors = (
+            _CornerBraceWalerContactContributor(
+                waler.source_handles, waler.split_subject,
+                (waler.world_start, waler.world_end), scope,
+            ),
+            _CornerBraceWalerContactContributor(
+                ("OTHER",), None, (waler.world_start, waler.world_end), scope,
+            ),
+        )
+        position = _CornerBraceWalerContactPosition(
+            waler.world_start, 0.0, scope, contributors,
+        )
+        facts = self.facts(replace(
+            result,
+            _corner_brace_contact_positions=(("BODY", position),),
+        ))
+        self.assertFalse(facts.assessment.eligible)
+        self.assertTrue(any("多個圍令 contributors" in reason for reason in facts.assessment.reasons))
 
     def test_station_ref_cannot_use_an_ancestor_or_other_line(self):
         facts = self.facts()

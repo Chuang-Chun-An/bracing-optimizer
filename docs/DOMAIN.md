@@ -51,6 +51,14 @@ Project 以 Waler、Strut 與 Brace 表達正式工程幾何；材料與庫存�
 
 軸線方向會影響 station 的量測基準；幾何長度則是材料配置與 Solver input 的基礎。
 
+DXF 人工來源工程線依角色解讀：Waler 線是正式接觸面，Strut／Brace 線是構件中心軸。
+一個 exact source 只建立或更新一支同角色構件；人工線只取代該來源已證明失效的幾何辨識
+結果，terminal、connection、association、duplicate 與其他工程關係都必須依目前完整資料
+重新推導。缺少高程、寬度或材料表示該事實未知，不得補成 0 或預填沒有連接；構件可先以
+Review member 保留，並由目前 blocker 阻止完成匯入。Brace 的使用者指定軸線與重建所得的
+formal connection 分開保存：兩端尚未唯一連上不同 Waler 時仍保留人工軸線，待事實完整後
+再由同一連接規則正式化。
+
 ### 3.1.1 構件中心高程
 
 中心高程是相對專案共同工程基準的絕對數值，以 m 輸入與顯示、解析度 0.001 m，保存為整數 mm；正值、零及負值皆合法。「未設定」與 0.000 m 不同，不從 DXF Z、材料、XY 原點或圖層組別推定。適用 Waler、Strut、Brace、CornerBrace、Beam；Column 不設定。
@@ -97,7 +105,11 @@ Brace endpoint、`FromWaler`／`ToWaler` 與 forbidden point；`competing` relat
 判側；同側可完成正式接觸面，兩側衝突則維持 contact-face ambiguous。member verdict 只決定
 Brace 能否成為正式構件，不反向撤銷 Waler 已消費的側向 evidence。
 
-Waler 平面判側可使用其他高程的有限 member body evidence，沿用原 unique-first、direct／extension 與衝突規則；它只選目標 envelope 的實體外面。正式 terminal topology 仍只使用同高程事實；跨高程 side-only 不授權端點調整、From／To、forbidden points、association 或初始支撐分區的拓樸。
+Waler 平面判側可使用其他高程的有限 member body evidence，沿用原 unique-first、direct／extension 與衝突規則；它只選目標 envelope 的實體外面。正式 terminal topology 仍只使用同高程事實；跨高程 side-only 不授權端點調整、From／To、forbidden points 或 association；初始分區已不使用拓樸。
+
+高程只決定能否相接，不決定構件是否存在或顯示範圍。圖塊（BIM INSERT）支撐由兩側圍令決定範圍時，先只用同高程圍令；若因高程篩除圍令而範圍不完整，改用全部圍令以同一規則再決定一次，唯一時採用，否則維持原結果。如此成立的支撐若兩側圍令高程不同或缺值，仍是正式但未連接的支撐（只有連接類問題），可經設計分區補正高程；正式 From／To 仍只接同高程圍令（recover-elevation-blocked-block-struts）。
+
+斜撐連接同樣先只用同高程圍令判斷，結果不變；但若某個未相接端點在不分高程時會唯一接到一支圍令，而該圍令只因高程不同或缺值被排除，該斜撐自己的未連接訊息句尾加註端點、圍令顯示 ID 與雙方高程（缺值寫「未設定」），代碼、嚴重度與來源不變；不分高程仍無圍令或仍有競爭時不加註。辨識後與重新連接後使用同一判斷產生相同加註。連接失敗（`unresolved`）的可靠斜撐仍依初始高程加入初始分區，人工來源不由初始化指派（fix-brace-initial-zone-and-elevation-messages）。所有斜撐（自動來源 `auto`、`unresolved`，與人工端點 `cad_manual`、`manual_candidate_points`）的正式重新連接、上述加註、高程待補試算與套用前的「端點距圍令過遠」提醒，與辨識使用同一套端點判斷：端點量到圍令外框兩面（由正式接觸線、辨識中心線與寬度重建；雙圍令用實體面；不可重建者只量正式線），端點落在圍令本體內也算相接；接不到時沿斜撐軸線往外延伸最多 600 mm；正式端點取斜撐軸線與接觸線的交點（不是垂直投影）；接觸面未確定（provisional）的圍令不可作為端點，需先處理圍令（unify-brace-reconnect-rule、unify-manual-brace-reconnect-rule）。人工來源連接失敗時來源維持人工。斜撐端點唯一碰到接觸面未確定的圍令時，斜撐自己也有未連接訊息：代碼依「接到正式接觸面的端點數」決定（0 端 `BRACE_NOT_CONNECTED`、1 端 `BRACE_ONE_END_NOT_CONNECTED`），句尾加註「（終點碰到 W9，但 W9 接觸面未確定）」；高程也不同時兩個原因並列；沒有高程資料時同樣加註；辨識與重新連接一致；能否匯入不變（圍令本身已阻擋）。套用前提醒依原因寫「碰到 {圍令}，但接觸面未確定」或「同時接近 {圍令清單}，無法唯一決定」，其他情況維持距離寫法（explain-provisional-waler-brace-endpoints）。
 
 Waler 背填或寬度調整使接觸線平移時，正式 Brace 採 Engineering Hard Constraint：
 兩端必須使用同一個 WCS 平移向量，並分別落在兩端最終 Waler 的有限線段上，因此
@@ -246,46 +258,134 @@ SharedLayoutGroup 兩 lane 保留各自三槽／側別。通過既有正式 geom
 
 上述 tolerance 是 Solver 前置驗證，不限制 Main 編輯或保存。使用者可保留 invalid Zoning；求解時系統回報錯誤、不自動拆組、改名或覆寫 Zoning，且不進入 Phase 2。
 
-legacy／v1 DXF 匯入的新 Strut 的 Zoning 留白。v2 新來源提供可編輯的初始支撐分區：可靠正式同高程 Waler subjects pair 優先；不同 subjects 不猜 chain 等價。拓樸不足時只在完整集合全 physical-pair 無向角差 <=5°、unit 橫向排序唯一且無競爭歸屬時合併，否則各自成區；<=1 mm 是排序歧義，0°／4°／8° 不可傳遞合併。不以長度、縱向重疊或絕對距離拆群，也沒有最大間距。正式 accepted shared lanes 為不可拆 unit，代表位置是 lane 中點平均，不提升 pending pair 的工程資格。這只是初始化建議；求解仍驗證原規則，使用者修改後不重套。Append 不重分或覆寫既有 Project rows。
+legacy／v1 DXF 匯入的新 Strut 的 Zoning 留白。v2 新來源提供可編輯的初始分區，只依來源用途分兩組：第一層圍令、Strut、Brace、CornerBrace 共用一個 0 mm 起始區，第二層圍令一個 100 mm 起始區，空組不建區；Beam 維持獨立設定。初始 membership 不依 Waler pair、方向、橫向排序、長度、距離或正式連接分群，0°／4°／8° 或不同 pair 的支撐也先同區。同區只是可編輯的起始資料，不代表已形成合法 Solver 群組；求解仍驗證全組 <=5° 無向角、有向一致、<=1 mm 排序 tie 拒絕、Jack 間距與材料等原規則，系統不為通過求解而反轉端點或改幾何。正式 accepted shared lanes 保留原實體與資格，不提升 pending pair。使用者修改後不重套。Append 不重分或覆寫既有 Project rows。
 
-### 4.9 CornerBrace 本體 rail 寬度
+### 4.9 CornerBrace 本體 rail 寬度與 visible finite support
 
-CornerBrace 的正式本體寬度是 recognition 已選定兩條 body rails 各自所在 supporting line
-之間的正交間距。正式 CornerBrace 的 rail separation 必須位於 `(250.0, 600.0] mm`；
-恰好 `250.0 mm` 或更小、以及大於 `600.0 mm` 均不合格。
+CornerBrace 完整辨識路徑的本體寬度由已選定兩條 physical rail tracks 量測。具完整 scope proof
+的 canonical branch 使用下述 selected-only common frame 與 unique finite-length weighting；
+無法證明完整有限來源支持的 root 以具名原因 unresolved 阻擋，不再退回舊 fragments 規則。正式 rail separation
+仍必須位於 `(250.0, 600.0] mm`；恰好 `250.0 mm` 或更小，以及大於 `600.0 mm` 均不合格。
+端板長度、兩端板平均值或有限 rail 端點距離不能代替本體寬度；平行 supporting lines
+相距 `300 mm` 時，有限 overhang 不會把寬度放大。
 
-此寬度不得由端板長度、兩端板平均值或有限 rail 端點到另一有限線段的平均距離取代。
-斜切或梯形 CornerBrace 的兩條有限 rail 可能長度不同；有限端部 overhang 不屬於本體
-正交寬度。例如 supporting lines 相距 `300 mm` 時，即使有限線段端點平均距離較大，正式
-`source_width` 仍是 `300 mm`。
+這些 visible-support、seed、frame 與 provenance 契約是 DXF recognition policy，不是
+Solver 材料規則、scoring 或候選偏好。既有 CornerBrace 寬度 hard gate 不變；一般 Brace
+仍依下一節的獨立規則，Strut、Waler、Column 與 Beam 不受本政策影響。
 
-`> 250.0 mm` 是已確認的正式材料／工程規則，目前由 DXF automatic CornerBrace
-recognition 執行；它不是 Solver scoring、Solver preference 或 DXF candidate ranking
-參數。此規則只適用於 CornerBrace 本體；一般 Brace 另依下一節的獨立規則判斷，兩者
-目前雖同為 `250.0 mm`，仍不得共用同一設定。Strut、Waler、Column 與 Beam 不受影響。
+圖面隱藏狀態（使用者 2026-12-21 決策，DXF recognition policy）：角撐來源的全部線都只因
+圖層關閉（off）而隱藏，且該圖層已被指定為角撐時，照常辨識，結果與圖層開啟時相同。圖層凍結、
+圖元或上層圖塊設為隱藏、無法解析，或同一來源同時有開啟與關閉的線時，整個來源維持未解並
+阻擋匯入，不只採用看得見的部分。來源證據仍記錄為不可見。
 
-CornerBrace 辨識分成兩層不可混用的 evidence：
+Canonical normalization 只在既有 root 內、已證明相同 role／用途、layer／visibility、
+leaf instance／transform、elevation owner／status、authority／activity 及當次 operation
+boundary 的 scope 進行。先以原 binary64 值的 exact supporting line 與 closed finite
+interval union 消除 exact／reverse duplicates、covered、overlap 及 exact adjacent fragments。
+另外只容許有限距離、方向漂移及未覆蓋尾端全部 `<= 1e-10 mm`、有限投影具有正重疊且
+無任何正 gap 的直接完整覆蓋，映射到既有 maximal exact support。誤差以精確十進位值
+比較，包含等號；代表按 exact 長度及無向幾何排序決定。每 member 必須直接對最終代表
+合格，不沿近似鏈傳遞，不平均、snap、延長或合成新線。一般 near-collinear、不同 offset
+的獨立工程支持或超過誤差的尾端仍分開；任何正 gap（含1 ULP／subnormal）不得補線，
+不用 rounding、量化、SOURCE_PRECISION 或50mm seam授權此合併。
 
-- `BodyGeometryEvidence` 只保存 exact source、canonical direction／normal、RailTrack、
-  selected track pair、midline、separation、source intervals 與端板證據。
-- `BodyRelationshipAssessment` 才保存特定有限 Waler／Strut identities 的 expected span、
-  slenderness、coverage、gaps、occluders、extension、classification 與 hard-valid 結果。
+Resolved style 差異只有在整 root 的直接重畫證據完整吸收、其餘 scope 事實一致時才可
+使用此例外；不依 linetype 名稱或將某種虛線定義為輔助角色。Unknown、protected、pending、
+excluded、未吸收 style 或無完整共同 owner 的 composite 均整 root legacy，不跨 root、
+用途或工程權限。完整原 handles、segment IDs、entity type、方向、順序、endpoints bits、
+layer／linetype、Block lineage／transform 與各 atomic coverage 仍可追回；短 fragment
+只對其實際有限區間有 source authority，共用代表不表示原片段相接或擴張其權限。
 
-RailTrack 由方向差 `<= 2°`、整組 normal spread `<= 25 mm` 的 fragments 建立；長度
-`>= 100 mm` 的 fragment 可建立方向，其他同方向短 fragments 可在方向成立後加入。
-同軌 intervals 的 overlap 與 `<= 50 mm` seam 合併。Track pair 不使用固定 80% 投影
-重疊、first-fit 或 DXF entity order 決定。
+方向 seed 作用於 graph splitting 前的 maximal continuous support，長度 `>= 100 mm`
+包含等號。`8 × 75 mm` exact adjacent 與一條 `600 mm` support 可建立相同方向；獨立
+短 support 不能建立方向，但方向成立後仍可按既有規則加入，不對 selected supports
+重新套用100 mm gate。完整路徑維持方向差 `<= 2°`、整組 normal spread `<= 25 mm`、所有合法
+windows／track pairs 的完整列舉，不以 first-fit、fragment IDs 或 entity order 選 winner。
 
-每一組 relationship 必須同時符合：expected span／separation `>= 3.0`、兩條 selected
-rails 各自對 expected span 的 union coverage `>= 50%`，且 Waler 端與 Strut 端 outward
-extension 各自 `<= 600 mm`。Extension 不得補償 coverage。沒有 `> 50 mm` gap 時分類為
-`complete`；存在大 gap 時分類為 `occluded`，且每個 gap 都必須有自己的 finite occluder
-evidence。Near-parallel occluder 另須覆蓋該 gap 至少 `50%`。端板可作 terminal evidence，
-但零、一或兩端板本身都不是資格條件。
+完整路徑每個 body 的 common frame／canonical normal 只由其實際 selected physical supports
+依 deterministic exact geometry 規則決定；root 內未選 supports、handles、multiplicity
+與順序不能影響它。兩條 selected tracks 在同一 body frame 投影，以不重複 finite support
+的真實長度積分計算 offsets、separation、midline 與 width；overlap 只算一次，gap 不算，
+不同 offset 的真實支持各自計入。Body measurement view 不得回寫 root score 或 selection。
+既有 downstream `<= 50 mm` seam 幾何仍可供其他輪廓用途使用，但不得增加 visible
+union、不得成為 automatic eligibility，也不延長真實來源、不把 genuine gap 拼成
+direction seed 或板外 continuation。
 
-唯一 body 加唯一 hard-valid relationship 才自動建立；唯一 body 加多組 hard-valid
-relationships 保持 unresolved，交由 Review 明確選擇 exact Waler／Strut identities。Body
-零解或多解不可用 relationship selection 繞過。
+同 operation 的合格 LINE 圖塊可重用局部 width／midline／span。既有單一本體模板保持，
+新增省略重型端部分析的資格須另由完整幾何清冊證明全部可靠本體組、未歸屬來源、跨組
+獨立性及既有誤差界限；不以當地唯一 admitted winner 當作圖塊只有一支的證明。一般
+principal 分組、G2 排名及完整 Ownership 政策不改；證明不足不新增工程 blocker。
+後續相同實際定義／有效內容、受支援正單位 XY rigid transform 的實例，整份唯一重綁
+自己的 leaf／path／有限來源／coverage 及獨立性，不跨 root 共用支持、權限或第一支接點。
+合格時保留當地 Terminal cuts／carrier witnesses 及來源選項，省略重型 graph／contour／
+outline anchoring／Ownership，明示未執行；單組也必須排除未列的獨立本體，多組則須
+完整證明各組無共享支持、共板、包含、互斥、循環或未知依賴。真依賴及未知者仍完整處理。
+
+每組仍以自己的有限資料檢查既有 25 mm validity、width／slenderness／每端 extension、
+唯一當地 Waler／Strut、actual visible union、正式 connection、人工與高程。採用前正常
+資格 miss 沿目前路徑完整處理一次，保留既有本體模板能力；完整適用後的當地失敗保留
+可靠本體及具體 blocking unresolved，不完整重搜或試次名，也不撤掉其他獨立組。
+
+此重用採明確的 DXF 前後驗收預算：width 差、對照無限軸橫向偏移、同角色接點位移、
+正式 Waler–Strut 長度差各 `<=0.5 mm`，有限 midline **長度差** `<=12.0 mm`；等號包含，
+上方 1 ULP 不接受。這是 DXF 模板與完整 oracle 的總驗收界限，不是 runtime 補 gap、
+support union、manual mapping 或 Solver tolerance。新省略資格須於發布及套用前提供完整
+清冊／來源／量測的保守依據，當地待採用有限關係另驗接點及 D 的界限；不足者不採新集合，
+不靠每次完整辨識後才量誤差。不能保證所有未知圖面均可取得此資格，也不放寬工程 gates。
+模板不把派生中心線／範圍當成 raw 覆蓋；任何正 gap 與原 binary64／provenance 均保留。
+
+CornerBrace evidence 分層：`BodyGeometryEvidence` 保存來源、tracks／selected pair、
+frame、midline、separation 與 finite intervals；獨立、當次 operation 的 admission evidence
+保存有限 Waler／Strut identities 與交點、D、slenderness、每端 extension、左右 visible
+union、threshold 及停止原因。只有 admission 通過的 Body 才由 finite contacts／graph
+建立可見 junction 及 terminal cut，再由完整 polygon／continuation／競爭支持證明 ownership。
+Hidden covered endpoints 只作 trace boundary，不獨立建立 graph split、junction 或端板。
+完整路徑的新 physical supports 會重算全部合法 windows／pairs／bodies 與 terminal／ownership
+證據；成功模板實例只記當次實際綁定的 Body，仍保留完整當地來源及 cut 外 continuation。
+不偽造未列舉 hypotheses、不將未計算候選宣告落選。舊 automatic 候選與衍生診斷可消失、
+合併或重組，不要求一對一 counterpart，也不補回舊較窄 windows；端板不構成 body 成立
+的必要條件。人工 record／template／selection／adopted geometry、高程 value／status、
+confirmation 及 pending／excluded 不適用 automatic 豁免；只有當次唯一 raw／leaf／
+authority、body role、明確 relationship 與有效 fingerprint 可續接。無唯一 mapping 保留
+原資料並 requires-review，阻止 automatic 覆蓋／完成，不按 geometry／nearest／ordinal 猜配。
+Body 寬度通過後、Terminal／Contour／Ownership 前，admission 沿 Body midline 與目前
+選定的 finite Waler／Strut 工程線列舉 source-identity relationships。必須恰好一組，
+且 expected span／separation `>= 3.0`、Waler 端與 Strut 端 outward extension 各自
+`<= 600 mm`。零組或多組立即停止，不依距離、handle、輸入順序或分數選 winner。
+
+令兩個有限交點沿 canonical direction 的距離為 `D`。每條 selected physical support
+只在該 span 內合併實際 finite interval overlap／exact adjacency；overlap 只算一次，
+任何正 gap 長度為零，但 gap 兩側的實際區間仍分別計入，terminal portion 也照實計入。
+左右任一側 visible union 必須嚴格大於 `0.5 × (D - 600.0 mm)`；等號不合格。
+公式中的 `600.0 mm` 代表兩端各 `300.0 mm` 的固定扣除，與每端最多 `600 mm` 的
+connection extension 是兩個獨立規則。舊雙側 coverage、逐 gap occluder 與
+`complete／occluded` classification 不再決定 automatic eligibility 或 formalization。
+
+前段停止的 Body 不可作 host、competitor 或 ownership candidate，但其 raw source lines
+仍留在同 root source graph，供其他 admitted Body 的 terminal／contour／ownership 使用。
+在已證明的 canonical auto-only root 內，可依完整有限來源證明一支角撐的辨識單位；
+不同頂層 INSERT 仍分開，同一 INSERT 內可有多個獨立單位。Raw contact 或 gap 不能
+單獨證明拆組；缺證維持原流程與原阻擋，不新增雙側 visible hard gate。
+每單位只對 admitted Bodies 依實際左右 visible unions 總長、再依共同縱向覆蓋排序。
+兩階段各取距全單位最大值 `<=1e-6 mm` 者；非等價同分未解，不以 Body 數、來源票數
+或顯示 ID 決定。此精度僅用於分數，不放寬幾何或補 gap；既有 width／midline 不變。
+
+同原 root 的所有選中 Body 共同接受完整來源 Ownership；落選解釋不是已證明端板，
+其 raw lines 仍供端部、contour 及反證使用。真正共享端板、支持互斥或循環仍阻擋，
+選中者後續失敗也不改試次名。通過同一組 admission relationship、既有 terminal、
+ownership、高程與 authority gates 才建立 formal CornerBrace；只有正式 connection
+及後段重驗也成立，成功單位的落選／停止事實才投影為非阻擋調查證據。
+完整路徑的全部 Body／false admission 真值保留，模板保留當次實際 Body／admission。
+缺證來源仍用原選擇與 unresolved 語意；
+零／多 relationship 不參與排名，本流程不建立 relationship-selection winner。
+
+角撐圖塊內的連接材線（使用者 2026-12-17 決策）：同一頂層 INSERT root 內，所有 admitted
+Body 都已成為正式角撐、hard-valid 且各有唯一正式連接，root 沒有 Ownership 阻擋或其他
+仍阻擋的未准入處置，且停止的 Body 只因 `zero_finite_relationships` 停止、raw 來源線與
+角撐不重疊時，這些停止 Body 處置為非阻擋的 `block_non_corner_lines`：不產生
+`CORNER_BRACE_ADMISSION_STOPPED`，改由每個圖塊一則 warning 提醒略過幾條線。判定以 root
+為單位全有或全無，在訊息產生前由 typed disposition 決定；散線、composite root、
+其他停止原因或任一角撐失敗時維持原阻擋。
 
 ### 4.10 Brace 本體寬度與中心 authority
 
@@ -408,6 +508,12 @@ tail adjustment ∈ {0, 100, 150, 200, 300} mm
 共同排列共享 ordered Steel、local joints 及 canonical 尾端調整，各支使用自己的原 evaluator、required length 與 Gap。兩支 resolver 選到不同尾塊時不能形成合法共同候選，不強塞另一支的尾塊；每支 Gap 仍須在 `0～150 mm`。共同求解與歷史選用／Editor 以完整兩支為單位，材料按兩個實體計數；不引入 Waler 的 Zoning、共享柱位、Jack 或額外 station frame。
 
 DXF 只在原來源組寬度 `>=700 mm` 時嘗試雙支對稱分解；間隙 `<=50 mm`，每支來源寬度 `250～467 mm`，原來源分組及可靠單支 authority 不變。兩個來源子構件共用真實 parent handles、各有 subject。單側有真實接觸時，伙伴以 `paired_face` 選自己的同側外緣，不產生假連接；兩側均無有效或待解關係時，`paired_axis`／`not_applicable` 只授權自己的來源中軸排料，不是正式接觸面。解除配對撤銷借用權限並重驗，保留兩支實體及個別材料。
+
+原同源雙圍令的身分／原組工程線證明，與目前完成／共同計算資格分開判斷。完整原 assembly、兩個 child subjects、目前政策／操作與自身來源幾何仍有效，而且目前完整關係候選能確定問題只屬於有連接側、排除伙伴的正式或待解連接時，不因連接側的支撐／斜撐問題撤回伙伴自己的原組工程線。整組仍不可完成或共同計算；直接側與伙伴在 Review 均顯示 error，但伙伴連動不代表伙伴自己有連接或工程線失效。
+
+未解的角撐關係（目標未知、只有共同 root、候選含任一支、本體未解、待確認修補）完全不參與雙圍令配對評估：不撤銷配對、不使整組不可完成，也不讓圍令顯示紅字；角撐只在自身顯示錯誤，匯入由角撐自身的錯誤阻擋。已正式連接的角撐照常算作該側有連接（使用者 2026-12-16 決策）。
+
+支撐／斜撐只有共同 root、缺 target、候選涵蓋伙伴，或兩側均有關係、原組證明已失效時，不能推定伙伴為零連接，仍須撤回無法證明的借用權限。空正式引用、空禁止點或未執行端部分析都不是零連接證明。成功單位中已由結構化處置退役的落選假設，以及已採用角撐其他未使用的替代限制欄位，不是額外的待解連接；支撐／斜撐的真正失配與未解本體仍保持阻擋；未解角撐只保留角撐自身的錯誤與匯入阻擋（錯誤訊息、待確認修補），不成為雙圍令阻擋。這些影響由目前事實重算，不持久化顏色、伙伴錯誤或有效性。
 
 ## 6. Material Domain
 
@@ -603,9 +709,11 @@ Beam 有唯一設定身分，獨立選型式及高程，不歸屬服務區。其
 
 設定歸屬與工程連接分開：共用 Waler 由唯一 owner 區決定材料／高程，其他區可在同有效高程且原幾何條件成立時連接。SharedLayoutGroup 的兩支 Strut 必須同一個有效非空分區；同高程不同區仍不具雙路計算資格。只搬一支可以保存，保留 group、partner、pair origin 及成果歷史，修正同區後按目前資料恢復資格，不自動搬 partner 或恢復歷史通過判定。
 
-型式材料用途為支撐、圍令、斜撐、角撐、托梁；庫存／採購及 Solver 用途仍只有支撐、圍令。未選型式與已選空材料不同：前者依操作範圍尚未準備完成，後者沿原材料備援，不新增其他構件 Solver。支撐寬差提醒維持既有 >1 mm 規則。
+型式材料用途為支撐、圍令、斜撐、角撐、托梁；庫存／採購及 Solver 用途仍只有支撐、圍令。未選型式與已選空材料不同：前者依操作範圍尚未準備完成，後者沿原材料備援，不新增其他構件 Solver。支撐與圍令寬差提醒共用未取整差值 >1 mm 規則。
 
 v2 DXF 初始型式材料留空，來源的材料判讀、實測寬度及 provenance 在 Review 工程資訊保留為唯讀資訊；不吸附圖面寬度或自動決定設計材料。只有圍令的 100 mm 分區合法。已有缺值、刻意清空、requires_review、未映射恢復資料均不套新來源初值；Column 無高程。
+
+Waler 的圖面寬度、接觸位置調整採用寬度與設計型式寬度是三個獨立語意。圖面寬度只接受 recognition 已判定為 `unique` 的有限正值；採用寬度保存在 DXF Review contact decision；設計型式寬度取分區型式 HxB 的 B。Review 分別比較「圖面 vs. 採用」及「圖面 vs. 設計型式」，不得改比較為「採用 vs. 設計型式」。兩項結果都是 Presentation 的非阻擋核對資訊，不改材料、圖面來源、採用值、正式幾何、診斷或 Solver state。
 
 ## 設計分區與支撐型式（v1）
 

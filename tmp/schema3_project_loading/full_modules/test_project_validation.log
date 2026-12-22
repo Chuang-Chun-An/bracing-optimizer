@@ -1,9 +1,0 @@
-test_empty_project_uses_data_only_report (test_project_validation.ProjectDataValidatorTests.test_empty_project_uses_data_only_report) ... ok
-test_project_validation_does_not_enforce_solver_zoning_tolerances (test_project_validation.ProjectDataValidatorTests.test_project_validation_does_not_enforce_solver_zoning_tolerances) ... ok
-test_shared_layout_group_requires_the_same_ordered_waler_ids (test_project_validation.ProjectDataValidatorTests.test_shared_layout_group_requires_the_same_ordered_waler_ids) ... ok
-test_validation_reports_row_location_without_mutating_project (test_project_validation.ProjectDataValidatorTests.test_validation_reports_row_location_without_mutating_project) ... ok
-
-----------------------------------------------------------------------
-Ran 4 tests in 0.251s
-
-OK

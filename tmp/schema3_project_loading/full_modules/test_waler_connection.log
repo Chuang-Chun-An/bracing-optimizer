@@ -1,8 +1,0 @@
-test_corner_constraints_follow_the_accepted_projected_station (test_waler_connection.WalerConnectionTests.test_corner_constraints_follow_the_accepted_projected_station) ... ok
-test_finite_distance_boundary_and_reverse_direction (test_waler_connection.WalerConnectionTests.test_finite_distance_boundary_and_reverse_direction) ... ok
-test_validator_and_builder_use_the_same_connection_for_both_roles (test_waler_connection.WalerConnectionTests.test_validator_and_builder_use_the_same_connection_for_both_roles) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 0.076s
-
-OK

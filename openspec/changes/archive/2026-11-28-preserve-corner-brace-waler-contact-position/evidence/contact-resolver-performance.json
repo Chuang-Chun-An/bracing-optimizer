@@ -1,0 +1,31 @@
+{
+  "method": "pure resolver only; one 1500x300 Body; 1 Strut; 7 repeats x 10000 calls; no persistent or cross-operation cache",
+  "python": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "rows": [
+    {
+      "case": "single_position",
+      "waler_contributors": 1,
+      "selected_positions": 1,
+      "relationships": 1,
+      "median_nanoseconds_per_call": 69898.34,
+      "range_nanoseconds_per_call": 32474.64
+    },
+    {
+      "case": "near_and_far_positions",
+      "waler_contributors": 2,
+      "selected_positions": 1,
+      "relationships": 1,
+      "median_nanoseconds_per_call": 212822.28,
+      "range_nanoseconds_per_call": 95578.05999999997
+    },
+    {
+      "case": "two_same_position_contributors",
+      "waler_contributors": 2,
+      "selected_positions": 1,
+      "relationships": 1,
+      "median_nanoseconds_per_call": 185887.22,
+      "range_nanoseconds_per_call": 77808.72
+    }
+  ]
+}

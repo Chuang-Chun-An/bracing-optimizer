@@ -25,6 +25,13 @@ from tests.test_support_design_integration import formal_result, design
 from tests.test_dxf_review_workflow import create_dxf
 
 
+def _project_tmp_dir() -> Path:
+    """Return the git-ignored project tmp folder, creating it for clean checkouts."""
+    path = Path(__file__).resolve().parents[1] / "tmp"
+    path.mkdir(exist_ok=True)
+    return path
+
+
 class SupportDesignRoundtripTests(unittest.TestCase):
     def payload(self, data, results, state=None):
         return ProjectService().build_project_payload(BuildProjectPayloadRequest(
@@ -92,7 +99,7 @@ class SupportDesignRoundtripTests(unittest.TestCase):
     def test_renamed_form_proof_survives_real_save_save_as_and_open(self):
         helper = form_id_fixtures.FormIdHistoryTests()
         for state in ("passed", "failed", "incomplete", "pending"):
-            with self.subTest(state=state), tempfile.TemporaryDirectory(dir="tmp") as directory:
+            with self.subTest(state=state), tempfile.TemporaryDirectory(dir=_project_tmp_dir()) as directory:
                 fixture, _validator = helper.make(state)
                 prepared = SupportDesignEditing().prepare(fixture.data, fixture.results, helper.request(fixture))
                 payload = self.payload(prepared.project_data, prepared.project_results)
@@ -136,7 +143,7 @@ class SupportDesignRoundtripTests(unittest.TestCase):
         self.assertEqual([form.id for form in loaded.project_data.support_design_settings.forms], ["T01", "T02"])
 
     def test_review_pause_resume_preserves_unconfirmed_assignment_and_legacy_rejects_block(self):
-        with tempfile.TemporaryDirectory(dir="tmp") as directory:
+        with tempfile.TemporaryDirectory(dir=_project_tmp_dir()) as directory:
             source = create_dxf(Path(directory) / "review.dxf")
             importer = DXFImporter(source).read()
             result = replace(formal_result(), source_path=str(source), source_fingerprint=source_file_fingerprint(source),

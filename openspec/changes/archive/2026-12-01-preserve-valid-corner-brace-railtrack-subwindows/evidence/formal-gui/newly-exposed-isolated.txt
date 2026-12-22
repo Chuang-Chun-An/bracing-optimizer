@@ -1,0 +1,101 @@
+
+=== ISOLATED tests.test_support_design_entry_gui.SupportDesignEntryGuiTests.test_main_creates_zone_and_moves_only_selected_member_without_losing_versions ===
+test_main_creates_zone_and_moves_only_selected_member_without_losing_versions (tests.test_support_design_entry_gui.SupportDesignEntryGuiTests.test_main_creates_zone_and_moves_only_selected_member_without_losing_versions) ... ERROR
+
+======================================================================
+ERROR: test_main_creates_zone_and_moves_only_selected_member_without_losing_versions (tests.test_support_design_entry_gui.SupportDesignEntryGuiTests.test_main_creates_zone_and_moves_only_selected_member_without_losing_versions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_support_design_entry_gui.py", line 131, in test_main_creates_zone_and_moves_only_selected_member_without_losing_versions
+    editor.left_list.selection_set("strut:S1")
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\tkinter\ttk.py", line 1412, in selection_set
+    self._selection("set", items)
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\tkinter\ttk.py", line 1407, in _selection
+    self.tk.call(self._w, "selection", selop, items)
+_tkinter.TclError: Item strut:S1 not found
+
+----------------------------------------------------------------------
+Ran 1 test in 1.665s
+
+FAILED (errors=1)
+
+=== ISOLATED tests.test_dxf_elevation_editing_gui.MemberElevationGuiTests.test_y1a_keeps_sixteen_braces_and_shared_outline_centerline_elevations ===
+test_y1a_keeps_sixteen_braces_and_shared_outline_centerline_elevations (tests.test_dxf_elevation_editing_gui.MemberElevationGuiTests.test_y1a_keeps_sixteen_braces_and_shared_outline_centerline_elevations) ... copy process ignored FIELD(#CD986) - this may cause problems in AutoCAD
+copy process ignored FIELD(#CD986) - this may cause problems in AutoCAD
+copy process ignored FIELD(#CD986) - this may cause problems in AutoCAD
+copy process ignored FIELD(#CD986) - this may cause problems in AutoCAD
+copy process ignored FIELD(#CD986) - this may cause problems in AutoCAD
+copy process ignored FIELD(#CD986) - this may cause problems in AutoCAD
+copy process ignored FIELD(#CD986) - this may cause problems in AutoCAD
+copy process ignored FIELD(#CD986) - this may cause problems in AutoCAD
+copy process ignored FIELD(#CD986) - this may cause problems in AutoCAD
+copy process ignored FIELD(#CD986) - this may cause problems in AutoCAD
+copy process ignored FIELD(#CD986) - this may cause problems in AutoCAD
+copy process ignored FIELD(#CD986) - this may cause problems in AutoCAD
+copy process ignored FIELD(#CD986) - this may cause problems in AutoCAD
+copy process ignored FIELD(#CD986) - this may cause problems in AutoCAD
+copy process ignored FIELD(#CD986) - this may cause problems in AutoCAD
+FAIL
+
+======================================================================
+FAIL: test_y1a_keeps_sixteen_braces_and_shared_outline_centerline_elevations (tests.test_dxf_elevation_editing_gui.MemberElevationGuiTests.test_y1a_keeps_sixteen_braces_and_shared_outline_centerline_elevations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_elevation_editing_gui.py", line 140, in test_y1a_keeps_sixteen_braces_and_shared_outline_centerline_elevations
+    self.assertEqual(len(sources), 32)
+AssertionError: 84 != 32
+
+----------------------------------------------------------------------
+Ran 1 test in 9.524s
+
+FAILED (failures=1)
+
+=== ISOLATED tests.test_dxf_review_workflow.DxfLayerPreselectionWorkflowTests.test_known_template_initialization_and_conversion_ignore_unlisted_layers ===
+test_known_template_initialization_and_conversion_ignore_unlisted_layers (tests.test_dxf_review_workflow.DxfLayerPreselectionWorkflowTests.test_known_template_initialization_and_conversion_ignore_unlisted_layers) ... FAIL
+
+======================================================================
+FAIL: test_known_template_initialization_and_conversion_ignore_unlisted_layers (tests.test_dxf_review_workflow.DxfLayerPreselectionWorkflowTests.test_known_template_initialization_and_conversion_ignore_unlisted_layers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_review_workflow.py", line 216, in test_known_template_initialization_and_conversion_ignore_unlisted_layers
+    dialog = self.dialog()
+             ^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_dxf_review_workflow.py", line 173, in dialog
+    dialog = DXFImportDialog(self.root, self.source, cad_event_watcher=Mock(), **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\dxf_import\dialog.py", line 711, in __init__
+    value=self._initial_layer_use(
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\support_distribution_uv\dxf_import\dialog.py", line 397, in _initial_layer_use
+    usage = infer_layer_usage(layer)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1137, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1141, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ChunAn\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1196, in _execute_mock_call
+    raise effect
+AssertionError: Template must skip inference
+
+----------------------------------------------------------------------
+Ran 1 test in 0.121s
+
+FAILED (failures=1)
+
+=== ISOLATED tests.test_support_jack_settings_gui.SupportJackSettingsGuiTests.test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable ===
+test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable (tests.test_support_jack_settings_gui.SupportJackSettingsGuiTests.test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable) ... FAIL
+
+======================================================================
+FAIL: test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable (tests.test_support_jack_settings_gui.SupportJackSettingsGuiTests.test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ChunAn\support_distribution_uv\tests\test_support_jack_settings_gui.py", line 166, in test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable
+    self.assertTrue(widget.winfo_ismapped())
+AssertionError: 0 is not true
+
+----------------------------------------------------------------------
+Ran 1 test in 1.131s
+
+FAILED (failures=1)

@@ -2,9 +2,9 @@
 
 ## 閱讀導航
 
-- **P0 現在必讀（2 項）**：「Paused Review 提供專用來源重新連結」、「候選來源必須是可驗證的有效 DXF」。
-- **P1 實作前閱讀**：Exact Match 保留／原子採用、compatible recovery 配對／摘要／提交；有高程時另讀「高程決策必須區分相同內容與內容變更恢復」及 `../member-elevation-persistence/spec.md`。有切割紀錄時另讀 critical root 配對、最後兩項切割保留／跨內容隔離 Requirements，以及[圍令切割規格](../dxf-waler-splitting/spec.md)。
-- **P2 需要時再讀**：角撐修補、人工圍令正式化的來源恢復限制；Solver 搜尋可先跳過。
+- **P0 現在必讀（4 項）**：「Paused Review 提供專用來源重新連結」、「候選來源必須是可驗證的有效 DXF」、「CAD來源工程線decision必須保存為canonical intent」、「Same-fingerprint與EXACT_MATCH依current exact source重建」。
+- **P1 實作前閱讀**：Exact Match 保留／原子採用、compatible recovery 配對／摘要／提交；處理canonical row時讀legacy Waler正規化，處理changed-content與排除／復原時讀對應source decision Requirements；有高程時另讀「高程決策必須區分相同內容與內容變更恢復」及 `../member-elevation-persistence/spec.md`。有切割紀錄時另讀 critical root 配對、最後兩項切割保留／跨內容隔離 Requirements，以及[圍令切割規格](../dxf-waler-splitting/spec.md)。
+- **P2 需要時再讀**：角撐修補、人工圍令正式化的來源恢復限制；Project conversion、Solver persistence與Solver搜尋可先跳過。
 - **分類**：來源恢復與保存契約；原始來源幾何備援只證明身分，不豁免高程及既有連接規則。
 
 ## Purpose
@@ -353,17 +353,45 @@
 
 ### Requirement: 人工圍令正式化 decision 不得跨內容靜默轉移
 
-系統 SHALL 將已採用的 provisional Waler 人工正式化視為與 Waler role、exact source identity、採用 WCS 起終點、工程線輸入來源及明確正式化意圖綁定的人工 decision。Paused Review 以相同 source fingerprint 恢復，或透過 `EXACT_MATCH` 重新連結來源時，系統 MUST 完整保留該 decision；恢復 live Review 後仍 MUST 依目前 validation 重建人工 formal line 與 downstream state，且 replay 失敗時 MUST 保留可處理 subject、要求重新檢查，不得靜默退回自動 winner。
+系統 SHALL 將已採用的 Waler 人工正式化視為與 Waler role、exact source identity、採用 WCS 起終點、工程線輸入來源及明確正式化意圖綁定的人工 decision。decision 的 subject MAY 是採用時已存在的 exact-source Waler，或由當時尚未形成 member 的 exact Waler source 建立的一支 Waler；member display ID 或幾何相近不得取代 exact source identity 成為 decision identity。
 
-候選 DXF fingerprint 不同時，compatible recovery MUST 以候選重新辨識結果為基底，且 MUST NOT 依一般 critical-member geometry matching、相同或相近位置、相同顯示 ID，或舊人工端點 replay 成功，就自動轉移人工正式化 authority。若 changed-content 候選仍存在相同角色與 exact source identity 的可處理 provisional Waler subject，舊 decision SHALL 不套用並分類為 `requires_review`；若 exact source identity 不再存在、角色改變、subject 已無法定位或不再可處理，舊 decision SHALL 分類為 `disabled`。兩種分類均不得讓舊人工 formal line、diagnostic suppression 或 downstream connections 影響 recovered engineering state。
+Paused Review 以相同 source fingerprint 恢復，或透過 `EXACT_MATCH` 重新連結來源時，系統 MUST 完整保留該 decision；恢復 live Review 後仍 MUST 依目前 validation，以 exact source 的目前狀態重建或更新一支人工 formal Waler 與 downstream state。若 exact root 目前沒有 visible member，replay只有在source baseline facts完整、exact-root elevation owner可用，且沒有hidden／split／orphan／manual／requires-review／lineage-owned或conflicting catalogue／double-Waler或其他競合engineering subject時，才 SHALL依相同的一來源一構件與staged rebuild contract重建一支；若已有唯一且可安全解析的對應Waler，replay SHALL更新該構件；任何競合subject、cardinality衝突或baseline缺口均 MUST使replay失敗並保留可處理的exact-source decision。系統不得靜默退回自動winner、建立第二支Waler、猜測child／owner或留下partial state。
 
-只有使用者在 recovered Review 中重新預覽、明確採用並通過目前 formalization validation 後，該 Waler 才可再次取得人工 formal authority。系統 MUST NOT 從 legacy `selection_source`、一般 manual endpoint 或 CAD geometry override 推定正式化意圖。
+候選 DXF fingerprint 不同時，compatible recovery MUST 以候選重新辨識結果為基底，且 MUST NOT 依一般 critical-member geometry matching、相同或相近位置、相同顯示 ID，或舊人工端點 replay 成功，就自動轉移人工正式化 authority。若 changed-content 候選仍存在相同 Waler role 與 exact source identity，且該 exact source 目前是可處理的 provisional Waler 或 active unresolved Waler source，舊 decision SHALL 不套用並分類為 `requires_review`；若 exact source identity 不再存在、角色改變、來源已排除或 subject 已無法定位，舊 decision SHALL 分類為 `disabled`。兩種分類均不得讓舊人工 formal line、diagnostic suppression、舊 member existence 或 downstream connections 影響 recovered engineering state。
+
+若 changed-content 候選的同 exact source 已由目前 recognition 自動形成 formal Waler，recovered Review SHALL 使用候選自己的自動結果，舊 decision SHALL 不套用並分類為 `requires_review`。只有使用者在 recovered Review 中重新預覽、明確採用並通過目前 formalization validation 後，該 exact source 才可再次取得人工 formal authority。系統 MUST NOT 從 legacy `selection_source`、一般 manual endpoint、CAD geometry override 或舊 member 是否存在推定正式化意圖。
+
+人工正式化decision的durable內容 SHALL只使用既有manual override欄位；CAD request／session／generation、UI draft、staged baseline snapshot與暫時member ID MUST NOT持久化成第二份authority。本change MUST保持目前project schema 6與`review_state_version == 2`相容，且不得只為source-created Waler新增schema欄位或migration。capture、serialize、parse、hydrate與replay任一步驟失敗時，系統 MUST保留原paused／recovery transaction的零副作用，不得留下partial Waler、relationships、diagnostic suppression或confirmation變更。
 
 #### Scenario: Same-fingerprint Resume 保留人工正式化
 
 - **WHEN** paused Review 以相同 source fingerprint 恢復，且人工正式化 decision 的 exact Waler subject 與採用線仍通過 validation
 - **THEN** 系統 SHALL 恢復該人工 formal line、正式化 provenance 與由目前 result 重建的 downstream state
 - **AND** MUST NOT 要求使用者只因暫停／繼續而重新採用
+
+#### Scenario: Same-fingerprint Resume 重建來源建立型圍令
+
+- **WHEN** paused Review 以相同 source fingerprint 恢復，且 decision 是由當時未形成 member 的 exact Waler source 採用 CAD 線而建立
+- **THEN** 系統 SHALL在目前baseline與subject occupancy仍合格時，對exact source重建或更新且僅更新一支人工formal Waler
+- **AND** replay MUST 使用目前 validation、staged rebuild 與 atomic commit contract
+
+#### Scenario: Source-created decision 完整 round-trip
+
+- **WHEN** source-created manual Waler已commit，Review被保存、序列化、解析並由新的Workflow hydrate相同fingerprint來源
+- **THEN** replay SHALL恢復相同exact source、WCS line、input source、formalization intent與manual authority
+- **AND** relationships、diagnostics、ReviewItems、confirmations、revision與`can_import` SHALL由目前result完整重建，不得沿用序列化的舊衍生state
+
+#### Scenario: Zero visible member 但 hidden parent 存在
+
+- **WHEN** same-fingerprint或`EXACT_MATCH` replay找不到visible Waler，但exact root仍有hidden split parent
+- **THEN** replay MUST NOT建立root Waler，並 SHALL將decision保留為需要處理的exact-source subject
+- **AND** split lineage、elevation state與candidate result MUST保持current semantics
+
+#### Scenario: Orphan 或 invalid manual subject 阻止 replay create
+
+- **WHEN** exact root仍有missing／orphan split lineage、invalid manual override、requires-review或quarantined subject
+- **THEN** replay MUST失敗且不得以saved line建立替代root Waler
+- **AND** recovery summary SHALL提供可定位的needs-review／disabled disposition，不得猜測owner
 
 #### Scenario: Exact Match Relink 保留人工正式化
 
@@ -373,15 +401,21 @@
 
 #### Scenario: Changed-content 中 exact provisional subject 仍存在
 
-- **WHEN** compatible recovery 的候選內容不同，但相同 Waler role 與 exact source identity 的可處理 provisional subject 仍存在
+- **WHEN** compatible recovery 的候選內容不同，但相同 Waler role 與 exact source identity 的可處理 provisional Waler 仍存在
 - **THEN** 系統 SHALL 不套用舊人工 formal line，將 decision 分類為 `requires_review`
 - **AND** recovered Review SHALL 顯示 candidate-based provisional state，等待使用者重新採用
 
+#### Scenario: Changed-content 中 exact unresolved source 仍存在
+
+- **WHEN** compatible recovery 的候選內容不同，但相同 Waler role 與 exact source identity 仍是 active、未排除且目前可定位的 unresolved source
+- **THEN** 系統 SHALL 不重建舊人工 Waler，將 decision 分類為 `requires_review`
+- **AND** recovered Review SHALL 顯示 candidate-based unresolved source，等待使用者重新指定並採用 CAD 線
+
 #### Scenario: Changed-content 中 exact subject 不再存在
 
-- **WHEN** compatible recovery 的候選內容不同，且人工正式化 decision 的 exact source identity 不再存在、角色改變或無法定位可處理 subject
+- **WHEN** compatible recovery 的候選內容不同，且人工正式化 decision 的 exact source identity 不再存在、角色改變、來源已排除或無法定位可處理 subject
 - **THEN** 系統 SHALL 不套用舊 decision 並將其分類為 `disabled`
-- **AND** geometry-only rebind MUST NOT 把人工 authority 轉移至另一支 Waler
+- **AND** geometry-only rebind MUST NOT 把人工 authority 或舊 member existence 轉移至另一支 Waler
 
 #### Scenario: Changed-content 候選已自動 formal
 
@@ -393,7 +427,37 @@
 
 - **WHEN** paused state 只有一般 `manual_candidate_points` 或 `cad_manual` geometry selection，沒有人工圍令正式化 decision
 - **THEN** Resume 或 Relink MUST 保持既有 geometry replay contract
-- **AND** MUST NOT 因 geometry replay 成功而清除 envelope／contact-face blocker或升級 provisional Waler
+- **AND** MUST NOT 因 geometry replay 成功而清除 envelope／contact-face blocker、升級 provisional Waler 或從 unresolved source 建立 Waler
+
+#### Scenario: Replay 發現同來源多支圍令
+
+- **WHEN** same-fingerprint Resume 或 `EXACT_MATCH` replay 發現 decision 的 exact source 對應多支 Waler
+- **THEN** replay MUST 失敗並保持恢復交易的零副作用
+- **AND** 系統 MUST NOT 猜測 member、合併構件或把 decision 套用至其中一支
+
+#### Scenario: Replay baseline 或 elevation facts 不完整
+
+- **WHEN** same-fingerprint或`EXACT_MATCH` replay的exact source缺少必要baseline facts，或elevation owner／group缺失、不唯一或不可用
+- **THEN** replay MUST保持source unresolved並將decision標示為需要重新檢查
+- **AND** MUST NOT使用人工line、implicit 0、歷史group值或constructor預設補足facts
+
+#### Scenario: Replay failure 不留下 partial state
+
+- **WHEN** source-created decision replay在member allocation、formalization、affected rebuild、diagnostic projection或commit任一步驟失敗
+- **THEN** recovered live Review MUST保留失敗前完整candidate-based state
+- **AND** MUST NOT留下partial Waler、已消耗ID、舊diagnostic suppression、部分connections或confirmation invalidation
+
+#### Scenario: CAD request state 不持久化
+
+- **WHEN** Review在有active或已完成CAD repair request後保存並重新開啟
+- **THEN** request identity、session nonce、generation與未採用draft MUST NOT恢復
+- **AND** 只有commit後captured的manual formalization decision可依本Requirement replay
+
+#### Scenario: 現有 schema 版本保持相容
+
+- **WHEN** source-created manual formalization decision被保存與重新載入
+- **THEN** project SHALL維持目前schema version 6且Review state SHALL維持version 2
+- **AND** decision MUST使用既有欄位完成round-trip，不得要求migration
 
 ### Requirement: 高程決策必須區分相同內容與內容變更恢復
 
@@ -467,3 +531,179 @@ Exact Match Relink SHALL 僅更新來源參照，完整保留切割順序、父�
 
 - **WHEN** 原來源在候選中仍有多個同 evidence priority 合格對象，不能唯一配對
 - **THEN** MUST 沿既有 critical gate 回報 INCOMPATIBLE_SOURCE，不能藉切割血緣放寬唯一性
+
+### Requirement: CAD來源工程線decision必須保存為canonical intent
+
+系統 SHALL 將Waler、Strut與Brace成功採用的source engineering-line decision保存為一個canonical manual intent。每筆decision SHALL 包含role、canonical exact source handles、明確的adopted intent、geometry selection source及合法WCS endpoints。
+
+Canonical intent只代表使用者已採用該來源工程線，MUST NOT 由live `selection_source`、formal connection、diagnostics、member display ID或其他derived state反推。Brace即使因current terminal ambiguity維持unresolved，decision仍 SHALL 保存。
+
+Member display ID MAY 作為說明文字，但 MUST NOT 作為hydrate、replay、relink或recovery authority。Derived Waler pair、associations、diagnostics、Candidate Points與`can_import` MUST NOT 持久化為decision的一部分。
+
+#### Scenario: Source-created Strut保存exact source與WCS線
+- **WHEN** 使用者成功採用一個Strut source的CAD工程線並暫停Review
+- **THEN** saved Review state SHALL 保存Strut role、完整exact source、canonical adopted intent及WCS endpoints
+- **AND** MUST NOT 保存old connections或member ID作replay authority
+
+#### Scenario: Unresolved Brace仍保存adoption
+- **WHEN** 使用者採用Brace CAD軸線，但current rebuild因一端ambiguous而使Brace unresolved
+- **THEN** saved Review state SHALL 保留canonical adoption intent與WCS軸線
+- **AND** MUST NOT 因formal pair不存在而遺失decision
+
+### Requirement: Canonical row必須嚴格驗證並正規化legacy Waler
+
+Canonical adopted欄位 SHALL 只接受明確boolean。`true`只有在role為Waler、Strut或Brace、exact source非空、geometry selection source合法且兩個WCS endpoints完整有效時才可產生authority。錯誤型別、缺source、缺endpoint或unknown role MUST NOT 以truthiness或fallback產生decision。
+
+Legacy Waler row只有在canonical欄位缺少、role為Waler、`waler_engineering_line_formalized == true`且WCS geometry合法時，才 SHALL 正規化為同一canonical intent。Canonical與legacy同時存在且語意一致時只可產生一筆decision；語意衝突時row MUST 視為無效，不得選winner。Legacy flag出現在非Waler MUST NOT 產生authority。
+
+沒有canonical intent的既有generic manual geometry SHALL 維持existing-member replay，MUST NOT 自動升級為missing-member source-create decision。
+
+#### Scenario: Legacy Waler true轉成canonical decision
+- **WHEN** 舊saved row具有Waler role、exact source、合法WCS endpoints及`waler_engineering_line_formalized == true`
+- **THEN** 新版本 SHALL hydrate為一筆canonical Waler adoption intent
+- **AND** replay MUST NOT 建立第二支Waler
+
+#### Scenario: Canonical與legacy衝突
+- **WHEN** 同一row的canonical adopted值與legacy Waler formalized值衝突
+- **THEN** 系統 MUST 將該row視為無效或requires-review
+- **AND** MUST NOT 選擇其中一個欄位自動套用
+
+#### Scenario: 非Waler legacy flag不產生authority
+- **WHEN** Strut或Brace row帶有`waler_engineering_line_formalized == true`但沒有合法canonical intent
+- **THEN** 系統 MUST NOT 將它解讀成source-create decision
+
+### Requirement: Same-fingerprint與EXACT_MATCH依current exact source重建
+
+Same-fingerprint Resume與`EXACT_MATCH` Relink SHALL 以saved role＋exact source尋找current subject，重新解析occupancy，建立或更新一支member，再使用saved WCS line走與interactive repair相同的full rebuild。
+
+Replay MUST NOT 要求automatic recognition先建立member，也 MUST NOT 恢復old member ID、old Waler IDs、old terminal verdict、old associations或old diagnostics。Current validation產生的blocking errors SHALL 留在Recovered Review，並決定目前`can_import`。
+
+#### Scenario: Same-fingerprint恢復source-created Strut
+- **WHEN** paused Review以相同source fingerprint恢復，且saved Strut exact source仍存在且無衝突occupancy
+- **THEN** 系統 SHALL 從canonical decision建立一支Strut並replay WCS軸線
+- **AND** SHALL 以current members重算connections與diagnostics
+
+#### Scenario: EXACT_MATCH恢復unresolved Brace
+- **WHEN** paused Review進行`EXACT_MATCH` Relink且Brace exact source仍存在
+- **THEN** 系統 SHALL 恢復manual axis與Brace Review member
+- **AND** current ambiguity或missing connection blockers SHALL 重新顯示
+- **AND** 系統 MUST NOT 猜測formal Waler pair
+
+#### Scenario: Replay後display ID可以改變
+- **WHEN** current member配置順序與saved Review不同
+- **THEN** replay MAY 為相同exact source配置不同display ID
+- **AND** canonical decision與derived relations SHALL 依current member重建，不得因ID改變失敗
+
+### Requirement: Changed-content不得自動轉移authority
+
+Changed-content compatible recovery MUST NOT 自動套用saved CAD線。只有相同role與完整exact source仍存在且沒有occupancy conflict時，decision SHALL 分類為`requires_review`；source缺失、role改變、partial overlap、多owner或其他不可處理情況 SHALL 分類為`disabled`。
+
+Display ID相同、geometry相近或critical-member matching MUST NOT 單獨授權轉移source engineering-line authority。Requires-review與disabled decision都不得在使用者重新採用前修改current member geometry。
+
+#### Scenario: Changed-content仍有同role exact source
+- **WHEN** source fingerprint改變，但saved Strut的同role exact source仍完整存在且無衝突
+- **THEN** decision SHALL 列為`requires_review`
+- **AND** MUST NOT 自動套用舊WCS軸線
+
+#### Scenario: Changed-content只有相同display ID
+- **WHEN** current Brace具有與saved member相同display ID但exact source不同
+- **THEN** decision SHALL 列為`disabled`
+- **AND** MUST NOT 轉移manual axis authority
+
+### Requirement: 排除與復原保存decision而非derived result
+
+排除已採用CAD線的source時，系統 SHALL 保存canonical decision於exclusion record或等價durable Review state，並從active Review移除該source的decision、member與downstream effects。Runtime request、CAD event、draft、generation、staged plan與member ID MUST NOT 保存。
+
+使用者復原source後，系統 SHALL 以保存decision重新解析current role、exact source與occupancy，再走同一source-create／update及full-rebuild流程。Restore MUST NOT 直接恢復old connection、association、diagnostic或confirmation。
+
+#### Scenario: Exclude與restore source-created Brace
+- **WHEN** 使用者排除一個source-created Brace後再復原
+- **THEN** exclusion期間active member與其downstream effects SHALL 消失
+- **AND** restore SHALL replay同一WCS軸線並以current Walers重算
+
+#### Scenario: Excluded source不可直接指定
+- **WHEN** source仍處於excluded狀態
+- **THEN** 系統 MUST 禁止啟動新的source repair request
+- **AND** 使用者 SHALL 先復原source
+
+### Requirement: Review與Project版本維持既有值
+
+Canonical intent SHALL 作為既有`manual_overrides` optional row的新增欄位承載。Project schema SHALL 維持6，Review state version SHALL 維持2；本change MUST NOT 修改正式Project rows、Project conversion或Solver persistence。
+
+新版本 MUST 能讀取沒有canonical欄位的舊Review state及合法legacy Waler資料。舊版本對新欄位的forward preservation不在相容保證範圍；系統不需要為此提升Project或Review版本。
+
+Capture、serialize、hydrate、replay或recovery任一步驟失敗時，系統 MUST 保持原paused／recovery transaction零副作用，不得留下partial member、relationships、diagnostic suppression或confirmation變更。
+
+#### Scenario: 新版本讀取舊Review state
+- **WHEN** saved Review state version為2且manual override沒有canonical adopted欄位
+- **THEN** 新版本 SHALL 依既有generic或legacy Waler規則讀取
+- **AND** MUST NOT 要求Project schema migration
+
+#### Scenario: 新decision保存版本不變
+- **WHEN** Review保存Waler、Strut或Brace canonical source decision
+- **THEN** Project schema SHALL 保持6且Review state version SHALL 保持2
+- **AND** canonical intent SHALL 完整serialize／hydrate／replay
+
+### Requirement: 相同來源重開必須保留暫存成果與人工工程線
+
+暫停時保留在記憶體中的辨識成果，SHALL 帶有一個成果適用條件的摘要。摘要 SHALL 只由存檔後重開會讀回的內容計算，暫停端與重開端 SHALL 使用相同的正規化內容。成果適用條件包括：
+- 高程；
+- 人工修改；
+- 排除來源；
+- 設計設定；
+- 確認紀錄；
+- 不依賴高程的來源清單。
+
+來源、用途分類與上述條件都沒有改變時，重開 SHALL 沿用暫存成果，不重新辨識。任何一項條件實際改變時，系統 SHALL 捨棄暫存成果並重新辨識。摘要 MUST NOT 寫入存檔。
+
+暫存成果不論來自第一次辨識，或來自排除、還原來源、修改高程等會整張重新辨識的套用，只要與重新辨識所得的結果相同，SHALL 帶有相同的成果版本標記，重開時依上述條件沿用。成果版本標記只能在成果確實等同重新辨識結果時設定；無法確認時 SHALL 不設定，重開時重新辨識。
+
+人工工程線重播 SHALL 只在存檔來源的每一個圖元代碼都存在於目前圖面時建立或更新構件。存檔來源含目前圖面沒有的代碼時，該人工修改 SHALL 列為待確認，MUST NOT 建立構件，也 MUST NOT 把不存在的代碼寫入構件來源。
+
+使用者套用 CAD 人工工程線後，保存的人工修改 SHALL 記錄使用者指定的兩個端點。斜撐因連接圍令而延伸的端點屬於重算結果，MUST NOT 取代使用者指定的端點被保存。
+
+#### Scenario: 辨識後立即暫停再重開
+
+- **WHEN** 含角撐的圖辨識完成後暫停，重開時來源、用途分類、高程與人工修改都沒有改變
+- **THEN** 系統 SHALL 沿用暫存成果，畫面 SHALL 顯示與暫停前相同的構件
+
+#### Scenario: 暫停後條件改變
+
+- **WHEN** 暫停後存檔中的高程、人工修改、排除來源或設計設定與暫存成果計算時不同
+- **THEN** 系統 SHALL 捨棄暫存成果並重新辨識
+
+#### Scenario: 人工圍令工程線的來源含不存在的代碼
+
+- **WHEN** 存檔的人工圍令工程線來源為一個存在的 LINE 加上一個目前圖面沒有的代碼
+- **THEN** 重播 SHALL 不建立圍令，並將該人工修改列為待確認
+
+#### Scenario: 舊存檔的人工圍令正式化
+
+- **WHEN** 舊存檔的人工圍令只記錄舊欄位「已正式化」，且來源與兩個端點有效
+- **THEN** 讀檔 SHALL 依「Canonical row必須嚴格驗證並正規化legacy Waler」轉為相同的採用決策，重播 SHALL 建立人工正式圍令
+
+#### Scenario: CAD 人工工程線存檔後重開
+
+- **WHEN** 使用者對支撐或圍令套用 CAD 人工工程線，存檔後重開或重新辨識
+- **THEN** 構件 SHALL 位於使用者指定的端點，MUST NOT 退回原本自動辨識的線
+
+#### Scenario: 斜撐延伸後存檔
+
+- **WHEN** 使用者對斜撐套用 CAD 線，斜撐連接圍令後端點被延伸
+- **THEN** 保存的人工修改 SHALL 是使用者指定的端點，而不是延伸後的端點
+
+#### Scenario: 排除來源後暫停再重開
+
+- **WHEN** 設計模式下排除來源並提交成功後暫停，重開時來源、用途分類、高程、人工修改、排除來源與設計設定都沒有改變
+- **THEN** 系統 SHALL 沿用暫存成果，不重新辨識
+- **AND** 畫面上的構件、材料來源標記、問題清單與確認狀態 SHALL 與暫停前相同
+
+#### Scenario: 修改高程後暫停再重開
+
+- **WHEN** 修改高程並提交成功後暫停，重開時上述條件都沒有改變
+- **THEN** 系統 SHALL 沿用暫存成果，且結果 SHALL 與重新辨識相同
+
+#### Scenario: 暫存成果版本不符
+
+- **WHEN** 暫存成果沒有目前版本的成果版本標記，例如由舊版程式產生
+- **THEN** 系統 SHALL 捨棄暫存成果並重新辨識

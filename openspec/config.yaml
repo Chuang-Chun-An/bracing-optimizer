@@ -11,7 +11,7 @@ context: |
   - 在提出結構性調整前，必須先閱讀相關現有程式碼。
   - 不進行與本次 change 無關的 cleanup、refactoring 或重新命名。
   - 不得因為發現既有 technical debt，就自動把它加入本次 change。
-  - 未經使用者明確要求，不執行 Git state-changing operations。
+  - Git 操作依 AGENTS.md §7.2 與 §7.5：已核准 change 內、非 master 分支可本地 commit；push、merge、rebase、reset 等須使用者明確要求。
   - 未經明確要求，不修改本次 change scope 之外的文件。
   - 若實作過程發現 Spec、Design 與現有程式存在矛盾，必須停止並回報，
     不得自行修改需求以配合現有 code。
@@ -188,8 +188,8 @@ operations:
       - Archive 前確認 main specs 與 implemented behavior 一致。
       - 若 long-term Architecture、Domain、Solver 或 Workflow truth 已改變，
         必須確認對應長期文件已更新。
-      - Codex archive workflow 成功移動 change 後，必須使用專案 development-history updater 更新 `docs/DEVELOPMENT_HISTORY.md`，並回報 updated、already-recorded 或待補寫。
+      - archive workflow（Codex 與 Claude Code 的 openspec-archive-change skill）成功移動 change 後，必須使用專案 development-history updater 更新 `docs/DEVELOPMENT_HISTORY.md`，並回報 updated、already-recorded 或待補寫。
       - 開發歷程更新失敗不得回滾已完成的 archive；必須保留 archive 路徑、錯誤原因與可重跑補寫方式。
-      - 此自動更新只由 Codex archive workflow 保證；不得宣稱直接執行原生 `openspec archive`、Git 或外部平台操作也會自動更新。
+      - 此自動更新只由上述 archive skill 保證；不得宣稱直接執行原生 `openspec archive`、Git 或外部平台操作也會自動更新。
       - 不得將 unresolved known failure 當成成功完成並 archive。
       - 不得因 archive 而刪除仍具有 long-term reference value 的文件。

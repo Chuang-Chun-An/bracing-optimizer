@@ -11,14 +11,21 @@ import ezdxf
 
 from dxf_import.importer import DXFImporter
 from dxf_import.validation import build_problem_records, build_review_items
-from dxf_import.models import ExcludedSource, SourceManualOverride
+from dxf_import.models import ExcludedSource
 from dxf_import.review_workflow import DXFReviewWorkflow
-from dxf_import.source_exclusion import replay_manual_overrides
+from dxf_import.source_exclusion import manual_override_from_mapping, replay_manual_overrides
+
+
+def _project_tmp_dir() -> Path:
+    """Return the git-ignored project tmp folder, creating it for clean checkouts."""
+    path = Path(__file__).resolve().parents[1] / "tmp"
+    path.mkdir(exist_ok=True)
+    return path
 
 
 class LooseLineImporterTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1] / "tmp")
+        self.temp = tempfile.TemporaryDirectory(dir=_project_tmp_dir())
         self.addCleanup(self.temp.cleanup)
         self.path = Path(self.temp.name) / "loose.dxf"
         self.doc = ezdxf.new("R2010")
@@ -162,21 +169,26 @@ class LooseLineImporterTests(unittest.TestCase):
     def test_saved_manual_authority_replays_exact_single_source_only(self):
         handle, = self.rails((0,))
         raw = self.convert()
-        override = SourceManualOverride(
-            "waler", (handle,), geometry_selection_source="cad_manual",
-            world_start=(0, 0), world_end=(20000, 0), waler_engineering_line_formalized=True,
-        )
+        # A legacy saved row reaches replay only through the saved-row reader,
+        # which normalizes the legacy flag into the canonical adoption intent.
+        row = {
+            "role": "waler", "source_handles": [handle], "geometry_selection_source": "cad_manual",
+            "world_start": [0, 0], "world_end": [20000, 0], "waler_engineering_line_formalized": True,
+        }
+        override = manual_override_from_mapping(row)
         restored, report = replay_manual_overrides(raw, (override,))
         self.assertEqual(len(restored.walers), 1)
         self.assertEqual(restored.walers[0].engineering_line_authority, "manual_repair")
         self.assertEqual(restored.walers[0].contact_face_state, "formal")
         self.assertFalse(any(message.code.startswith("WALER_LOOSE_") and message.severity == "error"
                              for message in restored.messages))
-        rejected, report = replay_manual_overrides(raw, (replace(override, source_handles=(handle, "FFFF")),))
+        rejected, report = replay_manual_overrides(
+            raw, (manual_override_from_mapping({**row, "source_handles": [handle, "FFFF"]}),))
         self.assertFalse(rejected.walers)
         self.assertTrue(report.needs_review)
         # An ordinary CAD geometry edit carries no saved formalization authority.
-        ordinary, _ = replay_manual_overrides(raw, (replace(override, waler_engineering_line_formalized=False),))
+        ordinary, _ = replay_manual_overrides(
+            raw, (manual_override_from_mapping({**row, "waler_engineering_line_formalized": False}),))
         self.assertFalse(ordinary.walers)
 
     def test_geometry_cache_policy_invalidates_legacy_but_not_material_changes(self):

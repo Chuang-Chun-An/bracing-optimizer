@@ -13,9 +13,9 @@ from bracing_optimizer.domain.waler_constraints import (
     WALER_JOINT_CLEARANCE_MM, waler_connection_forbidden_points, waler_joint_has_clearance,
 )
 from .geometry import Point
-from .models import DXFImportResult, GeometryTolerances, Waler
+from .models import CornerBraceConnection, DXFImportResult, GeometryTolerances, Waler
 from .source_exclusion import canonical_source_identity, normalize_source_handles
-from .waler_identity import WalerSubjectKey, waler_subject_identity
+from .waler_identity import WalerSubjectKey, waler_reference_identity, waler_subject_identity
 from .waler_split_state import WalerSplitState
 
 
@@ -65,7 +65,7 @@ class ProtectedTerminalRelation:
 
 @dataclass(frozen=True)
 class ProtectedCornerRelation:
-    corner_identity: str
+    corner_source_identity: str
     strut_identity: str
     terminal_name: str
     waler_subject: str
@@ -73,6 +73,48 @@ class ProtectedCornerRelation:
     strut_attachment: Point
     fixed_length_mm: float
     strut_hole_station_mm: float
+
+
+@dataclass(frozen=True)
+class CornerRelationPreservationEvidence:
+    corner_source_identity: str
+    strut_identity: str
+    terminal_name: str
+    waler_attachment: Point
+    strut_attachment: Point
+    fixed_length_mm: float
+    strut_hole_station_mm: float
+
+
+def protected_corner_relation_evidence(
+    relation: ProtectedCornerRelation,
+) -> CornerRelationPreservationEvidence:
+    return CornerRelationPreservationEvidence(
+        relation.corner_source_identity,
+        relation.strut_identity,
+        relation.terminal_name,
+        relation.attachment,
+        relation.strut_attachment,
+        relation.fixed_length_mm,
+        relation.strut_hole_station_mm,
+    )
+
+
+def staged_corner_relation_evidence(
+    connection: CornerBraceConnection,
+    *,
+    corner_source_identity: str,
+    strut_identity: str,
+) -> CornerRelationPreservationEvidence:
+    return CornerRelationPreservationEvidence(
+        corner_source_identity,
+        strut_identity,
+        "start" if connection.strut_endpoint_name == "from" else "end",
+        connection.baseline_waler_attachment,
+        connection.baseline_strut_attachment,
+        connection.fixed_length_mm,
+        connection.strut_hole_station_mm,
+    )
 
 
 @dataclass(frozen=True)
@@ -213,6 +255,13 @@ def committed_split_facts(
         reasons.append(str(exc))
     if context is None or not context.reading("waler", target).is_set:
         reasons.append("請先設定圍令有效中心高程。")
+    for _body_signature, position in result._corner_brace_contact_positions:
+        contributor_subjects = tuple(
+            waler_reference_identity(item.source_handles, item.subject)
+            for item in position.contributors
+        )
+        if subject in contributor_subjects and len(position.contributors) != 1:
+            reasons.append("同一角撐接觸位置有多個圍令 contributors，不能任選一筆轉接。")
     if context is not None and group is not None:
         key = context.identity("waler", target)
         owner_key = dict(context.source_bindings).get(key, key)

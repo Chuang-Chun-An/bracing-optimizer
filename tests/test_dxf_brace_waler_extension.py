@@ -600,6 +600,38 @@ class FormalBraceConnectionTests(unittest.TestCase):
         self.assertEqual(codes.count("CAD_MANUAL_LINE_SELECTION"), 1)
         self.assertNotIn("BRACE_AXIS_EXTENDED_TO_WALER", codes)
 
+    def test_saved_cad_manual_brace_keeps_user_endpoints_not_snapped_endpoints(self):
+        from dxf_import.candidate_points import add_cad_candidate_points
+        from dxf_import.source_exclusion import capture_member_manual_override
+
+        walers = (
+            waler("W1", (-500.0, -100.0), (-500.0, 100.0)),
+            waler("W2", (1500.0, -100.0), (1500.0, 100.0)),
+        )
+        _struts, connected, connection_messages = connect_components_to_walers(
+            (), (brace(),), walers
+        )
+        prepared = build_candidate_points(
+            import_result(walers=walers, braces=connected, messages=connection_messages)
+        )
+        # Compatibility API: selects the CAD manual line candidate.
+        legacy = set_cad_engineering_line(prepared, "B1", (-300.0, 0.0), (1300.0, 0.0))
+        # Review apply path: selects CAD candidate points, no new line candidate.
+        with_points, start_id, end_id = add_cad_candidate_points(
+            prepared, "B1", (-300.0, 0.0), (1300.0, 0.0)
+        )
+        review = apply_candidate_point_selection(
+            with_points, "B1", start_id, end_id, selection_source="cad_manual"
+        )
+        for result in (legacy, review):
+            member = result.braces[0]
+            self.assertEqual(member.selection_source, "cad_manual")
+            self.assertEqual((member.start, member.end), ((-500.0, 0.0), (1500.0, 0.0)))
+            override = capture_member_manual_override(result, member)
+            self.assertEqual(override.geometry_selection_source, "cad_manual")
+            self.assertEqual((override.world_start, override.world_end),
+                             ((-300.0, 0.0), (1300.0, 0.0)))
+
     def test_extended_brace_project_row_round_trips_without_schema_change(self):
         walers = (
             waler("W1", (-500.0, -100.0), (-500.0, 100.0)),

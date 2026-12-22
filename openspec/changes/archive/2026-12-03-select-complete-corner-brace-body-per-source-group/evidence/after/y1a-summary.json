@@ -1,0 +1,34 @@
+{
+  "asset": "y1a",
+  "capture_recognition_seconds": 29.380214100005105,
+  "counts": {
+    "admission_evidence": 156,
+    "contact_positions": 52,
+    "corner_diagnostics": 26,
+    "formal_corner_braces": 52,
+    "ownership_debug": 26,
+    "relationship_assessments": 52,
+    "roots": 26,
+    "structured_bodies": 156
+  },
+  "counts_match": true,
+  "expected_counts": {
+    "formal_corner_braces": 52,
+    "structured_bodies": 156
+  },
+  "message_counts": {
+    "critical:MULTIPLE_MODELS_FROM_ONE_SOURCE": 26,
+    "info:TEXT_SKIPPED": 3,
+    "warning:DUPLICATED_COMPONENT": 16
+  },
+  "review_item_status_counts": {
+    "recognized": 137
+  },
+  "route_counts": {
+    "canonical": 26
+  },
+  "source_hash_preserved": true,
+  "source_path": "C:\\Users\\ChunAn\\support_distribution_uv\\assets\\sample_dxf\\Y1A擋土支撐簡化版.dxf",
+  "source_sha256": "c3352e9e830d49c699ad17c8faaca7b8b3f95e098b2850f8e2804e458e35e315",
+  "timing_limit": "Route-observed baseline capture; no before/after performance conclusion."
+}

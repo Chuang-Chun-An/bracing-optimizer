@@ -1,0 +1,6 @@
+Command: .venv\Scripts\python.exe -m unittest tests.test_dxf_module_boundaries -q
+Captured result: exit code 0
+----------------------------------------------------------------------
+Ran 13 tests in 39.976s
+
+OK

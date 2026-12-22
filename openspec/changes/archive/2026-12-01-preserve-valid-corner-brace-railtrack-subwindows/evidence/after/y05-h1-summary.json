@@ -1,0 +1,28 @@
+{
+  "all_h1_outer_cross_body_formed": true,
+  "all_missing_sources_restored": true,
+  "all_restored_tracks_within_25_mm": true,
+  "h1_formal_count": 0,
+  "h1_outer_cross_admitted_count": 10,
+  "h1_outer_cross_body_count": 11,
+  "h1_roots": 8,
+  "h1_selected_count": 14,
+  "h350_totals": {
+    "admitted": 155,
+    "after_pairs": 3818,
+    "after_raw_bodies": 422,
+    "after_structured": 422,
+    "after_tracks": 357,
+    "before_pairs": 3476,
+    "before_raw_bodies": 329,
+    "before_structured": 329,
+    "before_tracks": 341,
+    "formal": 0,
+    "pair_delta": 342,
+    "raw_body_delta": 93,
+    "selected": 29,
+    "stopped": 267,
+    "structured_delta": 93,
+    "track_delta": 16
+  }
+}

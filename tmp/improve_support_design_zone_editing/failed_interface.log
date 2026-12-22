@@ -1,9 +1,0 @@
-test_project_ui_delegates_project_application_workflows (tests.test_interface_presentation.InterfacePresentationTests.test_project_ui_delegates_project_application_workflows) ... ok
-test_support_plan_editor_delegates_engineering_workflow (tests.test_interface_presentation.InterfacePresentationTests.test_support_plan_editor_delegates_engineering_workflow) ... ok
-test_waler_editor_stages_draft_and_commits_only_on_confirmation (tests.test_interface_presentation.InterfacePresentationTests.test_waler_editor_stages_draft_and_commits_only_on_confirmation) ... ok
-test_both_support_windows_apply_the_responsive_geometry (tests.test_main_ui_layout.MainUILayoutTests.test_both_support_windows_apply_the_responsive_geometry) ... ok
-
-----------------------------------------------------------------------
-Ran 4 tests in 0.048s
-
-OK

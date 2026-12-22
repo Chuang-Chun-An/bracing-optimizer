@@ -1,0 +1,108 @@
+{
+  "captured_utc": "2026-12-03T13:30:24.898468+00:00",
+  "test_identity": "test_dxf_source_exclusion.Y29FirstFloorRecoveredSourceLifecycleTests.test_w3_exclusion_and_restore_recompute_recovery_from_active_source",
+  "same_failure_outcome": true,
+  "full_failure_traceback_exact": true,
+  "full_exception_tail_exact": true,
+  "traceback_sha256": "f8551a6d4f10775c5205ca7c20d554c9cc8fcccc4a82cc023dc6fc785c0f5ab3",
+  "project_failure_frames": [
+    {
+      "file": "tests/test_dxf_source_exclusion.py",
+      "line": 2450,
+      "function": "test_w3_exclusion_and_restore_recompute_recovery_from_active_source"
+    },
+    {
+      "file": "tests/test_dxf_source_exclusion.py",
+      "line": 2540,
+      "function": "_verify_w3_lifecycle"
+    },
+    {
+      "file": "tests/corner_brace_diagnostic_comparison.py",
+      "line": 179,
+      "function": "assert_same_engineering_diagnostics"
+    }
+  ],
+  "exception": "AssertionError",
+  "patched_unique_roots": 40,
+  "calls_per_root": 2,
+  "total_patch_calls": 80,
+  "source_unchanged_during_control": true,
+  "control_contract": "Only Operation._body_selection supplies an unproved unit plan; original admitted hosts/ownership route are retained. Geometry/admission/terminal/winner rules and real Tk initialization are unchanged.",
+  "operations": [
+    {
+      "operation_index": 0,
+      "root_count": 42,
+      "route_counts": {
+        "legacy": 2,
+        "canonical": 40
+      },
+      "authority_counts": {
+        "null": 2,
+        "auto-only": 40
+      },
+      "canonical_ranking_usable_counts": {
+        "False": 40
+      },
+      "canonical_control_reason_all_present": true,
+      "legacy_body_ranking_all_none": true
+    },
+    {
+      "operation_index": 1,
+      "root_count": 42,
+      "route_counts": {
+        "legacy": 2,
+        "canonical": 40
+      },
+      "authority_counts": {
+        "null": 2,
+        "auto-only": 40
+      },
+      "canonical_ranking_usable_counts": {
+        "False": 40
+      },
+      "canonical_control_reason_all_present": true,
+      "legacy_body_ranking_all_none": true
+    },
+    {
+      "operation_index": 2,
+      "root_count": 42,
+      "route_counts": {
+        "legacy": 42
+      },
+      "authority_counts": {
+        "null": 2,
+        "auto-only": 2,
+        "protected": 38
+      },
+      "canonical_ranking_usable_counts": {},
+      "canonical_control_reason_all_present": true,
+      "legacy_body_ranking_all_none": true
+    },
+    {
+      "operation_index": 3,
+      "root_count": 42,
+      "route_counts": {
+        "legacy": 42
+      },
+      "authority_counts": {
+        "null": 2,
+        "auto-only": 2,
+        "protected": 38
+      },
+      "canonical_ranking_usable_counts": {},
+      "canonical_control_reason_all_present": true,
+      "legacy_body_ranking_all_none": true
+    }
+  ],
+  "classification_recommendation": "B: current full lifecycle failure is reproduced with B2 source grouping/selection disabled. This is based on exact actual failure payload and explicit current route evidence, not archived identity alone.",
+  "limits": [
+    "Full-suite loaded pre-G4 metadata snapshot; control used current metadata-only snapshot. Metadata inactivity has independent focused and full-Y05 exact behavior evidence.",
+    "The normal full-suite did not save the same per-operation lifecycle bundle; this review compares the complete actual failure payload, and inspects the control lifecycle. It does not claim all normal/control lifecycle World fields or message arrays were separately compared."
+  ],
+  "inputs": {
+    "tests\\full-suite-formal-summary.json": "c6af23f91045e0e2a76cb65aa45a56b6aedfd9e41b9f4d637a55999aac2f891e",
+    "tests\\w3-pre-b2-control-summary.json": "9dfa3b9023f3d614ab5d78ad7bed6fc630010f299ac2c1940867f637c5f518dd",
+    "tests\\w3-pre-b2-control-isolation.json": "81a8dc83f8175dabc52f4e9e768a5614a16cbf8b651c7ddac967f77e2a94cc8f",
+    "tests\\w3-pre-b2-control-lifecycle.json.gz": "ec96bf104c8cc4e4b9b973b0e63813af6d6a93a55734629ad150a99a9eba3f0f"
+  }
+}

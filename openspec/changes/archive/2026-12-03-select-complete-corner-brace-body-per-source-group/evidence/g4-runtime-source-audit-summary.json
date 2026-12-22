@@ -1,0 +1,57 @@
+{
+  "delta": "G4 inert runtime provenance metadata only",
+  "command": [
+    "C:\\Users\\ChunAn\\support_distribution_uv\\.venv\\Scripts\\python.exe",
+    "-m",
+    "unittest",
+    "tests.test_corner_brace_source_audit",
+    "tests.test_corner_brace_body_disposition",
+    "tests.test_corner_brace_body_selection_activation",
+    "tests.test_corner_brace_body_group_selection",
+    "tests.test_corner_brace_body_ranking",
+    "tests.test_corner_brace_active_body_view",
+    "-v"
+  ],
+  "returncode": 0,
+  "focused_tests": 70,
+  "passed": 70,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "production_and_test_hashes": {
+    "dxf_import/corner_brace_body_disposition.py": {
+      "before_sha256": "07d77ff011315f9384c53d12c913ba75c4f0b8fa3d34fcb81b860159f4c9d87f",
+      "before_bytes": 4716,
+      "after_sha256": "d87a38858a830502f13d735b113e4bc9e9555b25060a6342ce3234b21103f456",
+      "after_bytes": 8106
+    },
+    "dxf_import/corner_brace_activation.py": {
+      "before_sha256": "58771fa742fe13c3d4374a664b8db00eacf96b1721b9bbbf87fbf0edaa3e5914",
+      "before_bytes": 48717,
+      "after_sha256": "3a651f6d349dab5dfa4b006af7fe6e25d341238e19244aa30acd361a6cd04c73",
+      "after_bytes": 49144
+    },
+    "tests/test_corner_brace_source_audit.py": {
+      "before_sha256": null,
+      "before_bytes": null,
+      "after_sha256": "9fc166211941eb178bea0fddca2ea2a434d12d6db72006b8c393a3339002cb5e",
+      "after_bytes": 12871
+    }
+  },
+  "full_suite_snapshot_reference": "implementation-integrity-summary.json (pre-G4 source hashes)",
+  "original_copies_and_hashes": "tmp/pre-g4-audit-delta/manifest.json",
+  "actual_18B0_probe": "g4-runtime-source-audit-18b0.json",
+  "no_geometry_selection_or_authority_rule_changes": true,
+  "no_full_suite_or_four_asset_formal_capture_rerun_claim_for_this_delta": true,
+  "performance_conclusion": "inconclusive",
+  "boundary_tests": {
+    "module": "tests.test_dxf_module_boundaries",
+    "total": 13,
+    "passed": 13,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 39.976,
+    "log": "g4-runtime-source-audit-boundary.txt"
+  }
+}

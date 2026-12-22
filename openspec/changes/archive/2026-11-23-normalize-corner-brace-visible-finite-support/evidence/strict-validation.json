@@ -1,0 +1,7 @@
+{
+  "command": "openspec validate normalize-corner-brace-visible-finite-support --strict",
+  "exit_code": 0,
+  "stdout": "Change 'normalize-corner-brace-visible-finite-support' is valid\n",
+  "stderr": "",
+  "not_implementation_verification": true
+}

@@ -51,6 +51,7 @@ from dxf_import.source_exclusion import (
     excluded_source_from_review_item,
     exclusions_from_review_state,
     manual_overrides_from_review_state,
+    manual_override_to_mapping,
     normalize_excluded_sources,
     normalize_source_handles,
     replay_manual_overrides,
@@ -61,7 +62,6 @@ from dxf_import.source_exclusion import (
 from dxf_import.validation import (
     build_problem_records,
     build_review_items,
-    build_validation_overview,
 )
 from dxf_import.waler_contact_adjustment import apply_waler_contact_adjustment
 from dxf_import.waler_engineering_line_repair import formalize_waler_engineering_line
@@ -233,7 +233,6 @@ class SourceExclusionTests(unittest.TestCase):
             {message.code for message in workflow.world_result.messages},
         )
 
-    @unittest.skipUnless(Y29_DXF_PATH.is_file(), "Y29 DXF test asset unavailable")
     def test_manual_waler_formalization_is_inactive_while_excluded_and_revalidated_on_restore(self):
         importer = DXFImporter(Y29_DXF_PATH).read()
         roles = {
@@ -505,8 +504,6 @@ class SourceExclusionTests(unittest.TestCase):
                 for message in excluded.messages
             )
         )
-        overview = build_validation_overview(excluded)
-        self.assertTrue(any("支撐來源已全部排除" in item.text for item in overview))
 
     def test_unresolved_exclusion_removes_only_its_active_problems(self):
         baseline = self.convert()
@@ -2443,12 +2440,25 @@ class SourceExclusionTests(unittest.TestCase):
 )
 class Y29FirstFloorRecoveredSourceLifecycleTests(unittest.TestCase):
     def test_w3_exclusion_and_restore_recompute_recovery_from_active_source(self):
+        from tests.corner_brace_diagnostic_comparison import DiagnosticRecorder
+
+        with DiagnosticRecorder() as diagnostics:
+            self._verify_w3_lifecycle(diagnostics)
+
+    def _verify_w3_lifecycle(self, diagnostics):
+        from tests.corner_brace_diagnostic_comparison import (
+            assert_same_diagnostic_sequence, assert_same_engineering_diagnostics,
+        )
+
         importer = DXFImporter(Y29_FIRST_FLOOR_DXF_PATH).read()
         roles = {
             layer: DXFImportDialog.USE_TO_ROLE[label]
             for layer, label in Y29_FIRST_FLOOR_LAYER_MAPPING.items()
             if layer in importer.layer_names
         }
+        # Current user-revised drawing; this lifecycle case explicitly selects
+        # its Waler layer without changing the product's default template.
+        roles["第一層圍令"] = "waler"
         workflow = DXFReviewWorkflow(importer, Y29_FIRST_FLOOR_DXF_PATH)
         workflow.recognize(roles)
         target = ("19C7DB",)
@@ -2458,11 +2468,16 @@ class Y29FirstFloorRecoveredSourceLifecycleTests(unittest.TestCase):
             if message.code == "WALER_TOPOLOGY_RECOVERED"
             and message.source_handles == target
         )
-        unrelated_before = tuple(
-            message
-            for message in workflow.world_result.messages
-            if set(message.source_handles).isdisjoint(target)
-        )
+        initial_facts = diagnostics.capture(workflow.world_result)
+        unrelated_before = tuple(fact for fact in initial_facts
+                                 if set(fact.message.source_handles).isdisjoint(target))
+        original_overrides = capture_manual_overrides(workflow.world_result)
+        original_pending = workflow.world_result.pending_manual_overrides
+        # Same operation/input still requires exact sequence, independently of
+        # the cross-lifecycle subject correspondence checked below.
+        repeated = DXFReviewWorkflow(DXFImporter(Y29_FIRST_FLOOR_DXF_PATH).read(), Y29_FIRST_FLOOR_DXF_PATH)
+        repeated.recognize(roles)
+        assert_same_diagnostic_sequence(initial_facts, diagnostics.capture(repeated.world_result))
         selected = next(
             item
             for item in workflow.review_items
@@ -2515,14 +2530,38 @@ class Y29FirstFloorRecoveredSourceLifecycleTests(unittest.TestCase):
         )
         self.assertEqual(recovered_after, recovered_before)
         self.assertIsNot(recovered_after, recovered_before)
-        self.assertEqual(
-            tuple(
-                message
-                for message in workflow.world_result.messages
-                if set(message.source_handles).isdisjoint(target)
-            ),
-            unrelated_before,
-        )
+        restored_facts = diagnostics.capture(workflow.world_result)
+        unrelated_after = tuple(fact for fact in restored_facts
+                                if set(fact.message.source_handles).isdisjoint(target))
+        assert_same_engineering_diagnostics(unrelated_before, unrelated_after)
+        self.assertEqual(capture_manual_overrides(workflow.world_result), original_overrides)
+        self.assertEqual(workflow.world_result.pending_manual_overrides, original_pending)
+
+        # A second actual exclude/restore cycle must neither accumulate issues
+        # nor move them to another source. Same restore route remains ordered.
+        selected = next(item for item in workflow.review_items
+                        if item.source_handles == target and item.status == "recognized")
+        plan, restoring, identity = workflow.plan_source_exclusion_for_item(selected)
+        self.assertFalse(restoring)
+        self.assertEqual(identity, "waler:19C7DB")
+        workflow.commit_source_exclusion_plan(plan)
+        self.assertFalse(any(message.source_handles == target and message.code == "WALER_TOPOLOGY_RECOVERED"
+                             for message in workflow.world_result.messages))
+        excluded = next(item for item in workflow.review_items
+                        if item.source_handles == target and item.status == "excluded")
+        plan, restoring, identity = workflow.plan_source_exclusion_for_item(excluded)
+        self.assertTrue(restoring)
+        self.assertEqual(identity, "waler:19C7DB")
+        workflow.commit_source_exclusion_plan(plan)
+        second_facts = diagnostics.capture(workflow.world_result)
+        assert_same_diagnostic_sequence(restored_facts, second_facts)
+        assert_same_engineering_diagnostics(unrelated_before, tuple(
+            fact for fact in second_facts if set(fact.message.source_handles).isdisjoint(target)))
+        self.assertEqual(next(message for message in workflow.world_result.messages
+                              if message.source_handles == target and message.code == "WALER_TOPOLOGY_RECOVERED"),
+                         recovered_before)
+        self.assertEqual(capture_manual_overrides(workflow.world_result), original_overrides)
+        self.assertEqual(workflow.world_result.pending_manual_overrides, original_pending)
 
 
 class ExplicitReviewOverridePersistenceTests(unittest.TestCase):
@@ -2603,10 +2642,13 @@ class ExplicitReviewOverridePersistenceTests(unittest.TestCase):
         )
 
         restored = manual_overrides_from_review_state(
-            {"manual_overrides": [asdict(original)]}
+            {"manual_overrides": [manual_override_to_mapping(original)]}
         )
 
-        self.assertEqual(restored, (original,))
+        self.assertEqual(
+            restored,
+            (replace(original, source_engineering_line_adopted=True),),
+        )
 
     def test_capture_and_replay_preserve_explicit_waler_formalization(self):
         formal = formalize_waler_engineering_line(

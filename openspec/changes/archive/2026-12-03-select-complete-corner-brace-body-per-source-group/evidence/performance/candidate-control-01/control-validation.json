@@ -1,0 +1,21 @@
+{
+  "private_guard_equal": false,
+  "projection_fields_exact": {
+    "admission_evidence": true,
+    "bodies": true,
+    "contact_positions": true,
+    "counts": true,
+    "diagnostics": true,
+    "formal_corner_braces": true,
+    "mapping": true,
+    "ownership_debug": true,
+    "relationship_assessments": true,
+    "roots": true,
+    "source_sha256": true
+  },
+  "review_exact": true,
+  "strict_equivalent_control": false,
+  "world_differences_except_private_guard": [
+    "_corner_brace_body_dispositions"
+  ]
+}

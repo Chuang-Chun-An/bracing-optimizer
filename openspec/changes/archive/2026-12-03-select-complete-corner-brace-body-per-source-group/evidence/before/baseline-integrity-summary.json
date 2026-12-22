@@ -1,0 +1,53 @@
+{
+  "added_protected_files": [],
+  "all_asset_counts_match": true,
+  "asset_counts": {
+    "y05-first": {
+      "admission_evidence": 0,
+      "contact_positions": 0,
+      "corner_diagnostics": 32,
+      "formal_corner_braces": 65,
+      "ownership_debug": 78,
+      "relationship_assessments": 74,
+      "roots": 97,
+      "structured_bodies": 74
+    },
+    "y05-third": {
+      "admission_evidence": 602,
+      "contact_positions": 60,
+      "corner_diagnostics": 136,
+      "formal_corner_braces": 60,
+      "ownership_debug": 76,
+      "relationship_assessments": 60,
+      "roots": 76,
+      "structured_bodies": 602
+    },
+    "y1a": {
+      "admission_evidence": 156,
+      "contact_positions": 52,
+      "corner_diagnostics": 26,
+      "formal_corner_braces": 52,
+      "ownership_debug": 26,
+      "relationship_assessments": 52,
+      "roots": 26,
+      "structured_bodies": 156
+    },
+    "y29-first": {
+      "admission_evidence": 225,
+      "contact_positions": 73,
+      "corner_diagnostics": 191,
+      "formal_corner_braces": 74,
+      "ownership_debug": 42,
+      "relationship_assessments": 76,
+      "roots": 42,
+      "structured_bodies": 227
+    }
+  },
+  "b1_performance_conclusion_preserved": "inconclusive",
+  "baseline_only": true,
+  "changed_protected_files": [],
+  "missing_protected_files": [],
+  "performance_conclusion": "inconclusive",
+  "protected_file_count": 1830,
+  "protected_files_unchanged": true
+}

@@ -1,0 +1,46 @@
+{
+  "b1_after_only_resolution": {
+    "change": "Replaced obsolete whole-projection equality with exact old-proof preservation plus B1-only superset checks; exact delta root set and special-root counts remain asserted.",
+    "result": "OK",
+    "seconds": 568.248,
+    "test": "tests.test_corner_brace_canonical_terminal.PortableOwnershipOracleTests.test_all_149_complete_physical_ownership_proofs_and_special_roots"
+  },
+  "b1_corner_isolation": {
+    "after_only_before_oracle_update": [
+      [
+        "FAIL",
+        "test_all_149_complete_physical_ownership_proofs_and_special_roots (tests.test_corner_brace_canonical_terminal.PortableOwnershipOracleTests.test_all_149_complete_physical_ownership_proofs_and_special_roots)"
+      ]
+    ],
+    "before_builder_unique_failures_or_errors": 13,
+    "current_builder_unique_failures_or_errors_before_oracle_update": 14,
+    "shared_preexisting": 13
+  },
+  "full_suite_command": ".\\\\.venv\\\\Scripts\\\\python.exe -m unittest discover -s tests -v",
+  "full_suite_rerun_after_test_only_oracle_update": false,
+  "full_suite_result": {
+    "errors": 50,
+    "failures": 28,
+    "ran": 4134,
+    "seconds": 2153.262,
+    "skipped": 252
+  },
+  "no_b1_new_failure_remaining": true,
+  "rationale": "All 78 failure/error blocks are accounted for: 14 CornerBrace blocks were compared against the pre-B1 builder and the sole B1-only obsolete oracle was corrected and passed; 16 other unique tests and seven Waler subtest failures reproduce exactly with the pre-B1 builder; 41 Tcl errors stop during Tk initialization before recognition.",
+  "remaining_failure_proof": {
+    "non_gui_non_corner": {
+      "before": 16,
+      "current": 16,
+      "exact_failure_summaries": false
+    },
+    "tk_boundary": "Fails in Tk initialization before recognition or RailTrack builder can execute.",
+    "tk_init_errors": 41,
+    "waler_forbidden": {
+      "before": 7,
+      "current": 7,
+      "exact_failure_summaries": true
+    }
+  },
+  "tcl_init_errors": 41,
+  "unique_failure_blocks": 78
+}

@@ -1,0 +1,538 @@
+{
+  "baseline_counts": {
+    "admission_evidence": 509,
+    "contact_positions": 60,
+    "corner_diagnostics": 136,
+    "formal_corner_braces": 60,
+    "ownership_debug": 76,
+    "relationship_assessments": 60,
+    "roots": 76,
+    "structured_bodies": 509
+  },
+  "contact_positions_exact": true,
+  "counts": {
+    "admission_evidence": 602,
+    "contact_positions": 60,
+    "corner_diagnostics": 136,
+    "formal_corner_braces": 60,
+    "ownership_debug": 76,
+    "relationship_assessments": 60,
+    "roots": 76,
+    "structured_bodies": 602
+  },
+  "diagnostics_added": [
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=10; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "19D6"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=11; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "18AD"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=12; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "15A5"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=14; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "1941"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=15; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "178D"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=5; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "18B1"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=5; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "19D7"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=8; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "181D"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=8; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "18AF"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=8; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "19D1"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=9; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "19D5"
+      ]
+    }
+  ],
+  "diagnostics_removed": [
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=12; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "1941"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=2; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "18AF"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=2; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "18B1"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=2; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "19D1"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=2; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "19D5"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=3; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "19D7"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=4; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "18AD"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=6; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "15A5"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=6; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "181D"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=9; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "178D"
+      ]
+    },
+    {
+      "code": "CORNER_BRACE_BODY_UNRESOLVED",
+      "member_ids": [],
+      "message": "CornerBrace root has no unique Body solution; body_hypothesis_count=9; reason=multiple_body_hypotheses.",
+      "role": "corner_brace",
+      "severity": "error",
+      "source_handles": [
+        "19D6"
+      ]
+    }
+  ],
+  "elapsed_seconds": 158.53873980000208,
+  "formal_corner_braces_exact": true,
+  "new_admission_count": 93,
+  "new_admissions_by_verdict": [
+    {
+      "admitted": false,
+      "count": 21,
+      "rejection_reasons": [
+        "visible_length_below_minimum"
+      ]
+    },
+    {
+      "admitted": false,
+      "count": 24,
+      "rejection_reasons": [
+        "zero_finite_relationships"
+      ]
+    },
+    {
+      "admitted": true,
+      "count": 48,
+      "rejection_reasons": []
+    }
+  ],
+  "new_bodies_by_root": {
+    "corner_brace:15A5": 6,
+    "corner_brace:178D": 6,
+    "corner_brace:181D": 6,
+    "corner_brace:18AD": 16,
+    "corner_brace:18AF": 10,
+    "corner_brace:18B1": 10,
+    "corner_brace:1941": 6,
+    "corner_brace:19D1": 10,
+    "corner_brace:19D5": 12,
+    "corner_brace:19D6": 4,
+    "corner_brace:19D7": 7
+  },
+  "new_body_count": 93,
+  "old_admissions_changed": [],
+  "old_admissions_missing": [],
+  "old_bodies_changed": [],
+  "old_bodies_missing": [],
+  "ownership_debug_added": [
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:15A5\",\"source_handles\":[\"15A5\"],\"contour_count\":376,\"anchored_outline_count\":181,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:0058B0F97082DFCC99ABF3A5BA3C3069205EAB47A3D603905D43C5E56AD3C6DC\",\"CORE-BODY:0254419ECF8E1781BD9C3BF94CB1C88453AE5999289F6A1A39FB427B0091CC7E\",\"CORE-BODY:08287D71DBCD4472603288D112502381CFD5D4C85B766CA7D39E6AE2E775F050\",\"CORE-BODY:1AB68C7D1E5964EB7E73C1A4A2FFD7DE24B61B7E9CEE182F088A190AD2E4D7D8\",\"CORE-BODY:1EE68B59EF4AF3611BEB13D08933F0DF168BCED3528BB3D1764B6458D83BE4BA\",\"CORE-BODY:2E60E6026CC1E0E9E8537F04B0899ACDBB2A2EA14FA31C913CE15F637DE3C8A6\",\"CORE-BODY:67B64770B64EA28309E1C1BE0818603E7752A15C84415B25D23F8682F67A2FBE\",\"CORE-BODY:A49A074A356E3B5FDB5609E40A9ECB33267CF94D11CA4DB3365F8DF9BEC07ED5\",\"CORE-BODY:B2537D8BC3D6A6CC28E64DE179C5DDCA74798BE4B511EAD538BB5D818FD25DC4\",\"CORE-BODY:DA18DB4872B26D8EE05FB1DA0331A1D7412F97D451107C7CD900BA6B234B8C07\",\"CORE-BODY:DEBDA1DCA1E50BD0B511B603F7A3D0F26A367705825DC7090B9E7E296A84C32F\",\"CORE-BODY:F68A20AD009ABA703309E1EFBB7E64212FF3F87011D68F0F605E71DF11745117\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\",\"same_plate_multiple_hosts\",\"independent_body_counter_evidence\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "15A5",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:178D\",\"source_handles\":[\"178D\"],\"contour_count\":376,\"anchored_outline_count\":245,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:0BF27A04553998EFCC7545FB4911B474FF5C326B206C1BB4505B1F75F5654B66\",\"CORE-BODY:39E537EA9C9C0092A894B91737B6F6601BD4540018D5A2E00983CCE7C13FDD99\",\"CORE-BODY:3A6147265CF5A83221E1F3DBB3C3B6548BEAD30DA118A05CDFD4058624D8110E\",\"CORE-BODY:3E6C625F7FA234EAFC2F667C84EA924F4D77CA237C0B6AB5F6EBE436F02B23E9\",\"CORE-BODY:42798F10659F75C77181B43E14009EA9A14A8D420DD0FBCC41D3FB7C0896147E\",\"CORE-BODY:50E13770800C2483E397A2C0EDD89C7A5568D4A1CD0F9A048F70285C8F0E6946\",\"CORE-BODY:5C896033DED22AF4CE0C101B09BE267B84A659AF1AB8A1458A687933E1A6C8B8\",\"CORE-BODY:6FFEAB2D75E57AC354421EF3986CEAE9B82A7CB7DA1062BE813F55653F6F8780\",\"CORE-BODY:733B6CF9C94599C3EEB0D9A3877F8016585AFD2F3E14271F02826EA6A8F9678B\",\"CORE-BODY:C73D8CB9BDF3444F76CD0E65360E96E76998D5B6ACCB908E3E1EC5431DFAD7A6\",\"CORE-BODY:CB466DFEDA62CF11771CE24C5FB35353EAEB5EFD3ED1ACD287533E4848DC29F1\",\"CORE-BODY:D9B7B476C422D980A23907811256CB378EE9E7B308F06132C85BCDC4C668F71E\",\"CORE-BODY:E1A4ABDFF45F201F7D35E19A5C03CDC8328EC5624DE5C041F8D9353F2D430EBD\",\"CORE-BODY:F5B9FB5B24CB9A09D83099B7844936553D73DDE4A397BA5AF3F663507C1705C6\",\"CORE-BODY:FA99AEAD027C605C256B268A3CF3D7AE34DC8DD406F0D0D1D0AA094EB0F98525\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\",\"same_plate_multiple_hosts\",\"independent_body_counter_evidence\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "178D",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:181D\",\"source_handles\":[\"181D\"],\"contour_count\":376,\"anchored_outline_count\":58,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:07D2B3173F41849D147221418F6E7272D092C62F9236A0CACD30AF30878133B8\",\"CORE-BODY:08D6BDA394B8ED17259733C2EF0DF2DC84BC1AC1D3B08AD47EBB2780809DF1C3\",\"CORE-BODY:0E68D6C9E99D505BCA02B4D3FC9ED83993722C5874AF0519CFD899B33D763FDC\",\"CORE-BODY:1B2C0B3D38F2A2C31C687D3136E39B52A611C3572802B2F1D90562F77463C546\",\"CORE-BODY:3A016450A09BBA773E16E308ADFE11E92664D5B6C9D76C7486E8C8BDDB5FC78C\",\"CORE-BODY:B423A977224D3E52D7BFCDB79F5ED87D551740BB26E3CBEE30D3A2D658F796D7\",\"CORE-BODY:C49258E85B201A579E68D1C390B197BE4517878F2447C9A1C8561B2B1DEA4BC9\",\"CORE-BODY:D9D0CF14758E742500D58EC1DC691C3E660CEF5FD6A450607E2E70585984D723\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\",\"same_plate_multiple_hosts\",\"independent_body_counter_evidence\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "181D",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:18AD\",\"source_handles\":[\"18AD\"],\"contour_count\":376,\"anchored_outline_count\":154,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:1E4CCE6CB0DDD55FEF40F5B61323A83CFFD0A5C0D5C3A02730C4332C079E53EF\",\"CORE-BODY:3825DB976D6B68F9BE59319852E1145E30ED7AC2AEA68FC9E7F0A2B5B3858678\",\"CORE-BODY:3DE4CEE0D812B1E34D55EA0F82FC757D93C804E1ED40ABEBC6A1A081D4B5F4B0\",\"CORE-BODY:57F7B6CADF5DF037E67D5A2D45274238D2774FC5A1D8E67AF2377E58931B3C7C\",\"CORE-BODY:662E7C64A06592C485BF716F8CF4084164AE07E14EC5C5C04696B8F9D9452FE5\",\"CORE-BODY:738B21714A80230519A847B839DE8F5A8D697F7FD8E1BF5E539D404267477E42\",\"CORE-BODY:73AFC9BD95DE72479607CC352F8A874BA2EDC013212C3DC1190C2A38A2F4BA9F\",\"CORE-BODY:76414B7E37FDAD455B7DD3BEA7928F8E2A8F4BB3800CF59706F05A03E7D53744\",\"CORE-BODY:A4D317D5160FAD995A7E887BED0DE50A6F620C8765C8750841A1A3235A07D398\",\"CORE-BODY:AA9C1E2C95E4BEA23CEA70AD3D063462B0FDE26DC9B0078FF28F59155D28894B\",\"CORE-BODY:D6628186BA5F6404488E3DAE7A81B8F8280EC1CB8F45F157353177375CAE57CF\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\",\"same_plate_multiple_hosts\",\"independent_body_counter_evidence\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "18AD",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:18AF\",\"source_handles\":[\"18AF\"],\"contour_count\":376,\"anchored_outline_count\":144,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:09BCB3C52D0E7592372D4E24B6091E5DA4E738949BFBBEAC921FED7950923243\",\"CORE-BODY:1B39948DBB5113C0F2AA80BAF086AA77CC4B456E028E8F66591EAF0AFEFCF2D5\",\"CORE-BODY:28DC88EBC450A668D46FD87B4CED6C971886F1D7A135D00D2BFA2B8532F4B35C\",\"CORE-BODY:33AD15708C6E5FB86703E148FA41BD028D96FB82736F05420F85C56BAB57666D\",\"CORE-BODY:8822AEC7E7DEA6B983D8507DCACDE05C30B9FA9D3E2D5E354C77869C767420CB\",\"CORE-BODY:D8927B471DBD711B25BE7F0548D384979AC7D21931301DD46409D8B880099233\",\"CORE-BODY:F0A78A00088D308932D97CAA7D3C7D3C99EE3BA696C7350936A36AE25F5ADF36\",\"CORE-BODY:F7DACD7DDB7D79C169807F589B3A43A4E0727584F6C8A63C0059DBB20F5026D6\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\",\"same_plate_multiple_hosts\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "18AF",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:18B1\",\"source_handles\":[\"18B1\"],\"contour_count\":376,\"anchored_outline_count\":48,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:3478050236C13DC0BA20853CF0843349628DC0A614E7C2E459290CA6227C57FC\",\"CORE-BODY:928B346503AC199404AC3AA991418F19D523740B754217C720E15C8A50C22825\",\"CORE-BODY:9B98E4B5657B50A770631E0B68139343D1A099FE444965C917437DAE463FB637\",\"CORE-BODY:C6CE984233A993784159F836411A9FBB379B30DFA4AED22BC95E94AB3F2EF26A\",\"CORE-BODY:FD8E6444379700A2F22EA0AB809DADAF69E7D3AE5DF07F1243F0E6579FFA2752\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\",\"same_plate_multiple_hosts\",\"independent_body_counter_evidence\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "18B1",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:1941\",\"source_handles\":[\"1941\"],\"contour_count\":376,\"anchored_outline_count\":256,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:03C8FF309FA74DBFA751BB821CF9CDDCB3CEB1FD389EF46C6E88AEEF8E38B2FF\",\"CORE-BODY:15C0669DB494AD1AD02A23F79B18E5B3E6B23103D362B7D94B2154ED68650A42\",\"CORE-BODY:218F63DD5F33E55F1864C0DDBDCADBF10EDA7E07D22146DE24B791A826FB9768\",\"CORE-BODY:63DBF2D14C316E37D023A8426DB11DCB967BC6DB7CB3EE8551D87492181E2A1E\",\"CORE-BODY:8665AA33ADD4C7D14D82684E4D51630270247283AFF66EB913C5781E8B23B34B\",\"CORE-BODY:91F78248B6B66ADB949148F5B7C7C6B0CA3C157B70B857D3343E775C1803F399\",\"CORE-BODY:97FD187E6A8B343549BA181A3E99AB8434A732B4ADCA8FA664624D501D1DC56D\",\"CORE-BODY:A8D7FA6B12CDFF215338ACCA5F414699325D35A272610A50E9D319B1322CC47B\",\"CORE-BODY:BBDEAACA6A55CD39127AE7387D4C5C2A6B2E19CFC84890AE4F42DCE7DA554331\",\"CORE-BODY:C54A9C76F2E32F41BDD6EA1CC071D22D4019C0678F5B213C70D5AFAE7061AF62\",\"CORE-BODY:D2738C00DC27717C7F9C3B8EAEA2064C3044488F63073C6F6E17A465D1AC9193\",\"CORE-BODY:E512D7A7BA4CBD2CA19CFD683884A206D53157C3E83680C81864528484B59433\",\"CORE-BODY:ECDD68F2F6CB367EEADAA6FDB0298402B507E7630819E4E2CDCC3879F7DFEE98\",\"CORE-BODY:EF23FF010AA194E20DDACA8B49E451CA66B5E69C1F42F1C9847EFC3BBF522315\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\",\"same_plate_multiple_hosts\",\"independent_body_counter_evidence\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "1941",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:19D1\",\"source_handles\":[\"19D1\"],\"contour_count\":376,\"anchored_outline_count\":144,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:2BED449C8A71EAD6C99B536312FA0B30ACD5EF0331E70C476EFA8C23B6BFF25B\",\"CORE-BODY:31C7F43DD1A0489042D87DF634256E999F67F8AF4869C599E7A93FBBDFA0E821\",\"CORE-BODY:3D2941E1384A365B1EC5C55CE3EAEE1B8F7CC5C722BC434BEC7431D6A51546F3\",\"CORE-BODY:41DEED7CC7B368CACB3E56CFC785FBE814FF0BCF41E1B7F7D52B0B6778A23E90\",\"CORE-BODY:63FBC33DCF715CEA98C3582075EAB5DC17ECB48E2537DA3DAB7CED4DA21B2383\",\"CORE-BODY:C0898C88A6BCE392894490FAF06CC388F450AFB4FAF42C7C3CF2D4F0C108F97E\",\"CORE-BODY:C1D91E390FF1603802C18AAC8064227B0BF2966FBEB6492A444BAE883D2FD7B9\",\"CORE-BODY:EE2536E5857D2651BB337E47FF7B256372F9AEC18EB748C368A42D641902D87F\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\",\"same_plate_multiple_hosts\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "19D1",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:19D5\",\"source_handles\":[\"19D5\"],\"contour_count\":376,\"anchored_outline_count\":156,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:136A7A0839370C12356C4B22602302D1CD979C6DD5CB06F2457E483C488B8638\",\"CORE-BODY:3D13B501E108AFCC4CE47D4953C95A94049CA6C2665F455A4B60B0AB9BFE617A\",\"CORE-BODY:542D47B2BEBC3CC9EA2DF57F34F1547573BFAAADD6B53ED09B1350BDB68A0AA6\",\"CORE-BODY:558B4941D80C8B55E54061015E43DC276F3DA02220D0A84E050A8935C84835B8\",\"CORE-BODY:700E0C5F62DEF6D7B51F3F11A2D8271B865F911DC9F5B0FCD49848C841C05140\",\"CORE-BODY:98B754CD5074697537D76FD40FC2C0A4F802EF43E4B4FFA1B6A9326AAAFA629E\",\"CORE-BODY:AF0A7C37123C9BD5774E3D97E73236D0E70D4EDCF7149B3B693DC8667C74AC37\",\"CORE-BODY:D70F82E5CEDB524BEC479E2FE39DC5888E4817E592BBD55B17A78170246EFD8F\",\"CORE-BODY:FC4F3EDD6BFDAB225EC4ECEF4B89B69E8D8BBA19050D8A669616AFF38001AF52\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\",\"same_plate_multiple_hosts\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "19D5",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:19D6\",\"source_handles\":[\"19D6\"],\"contour_count\":376,\"anchored_outline_count\":128,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:1CBF8877D00C2A14794917F8667957DB3AD2FAA54C7CD68BB53B40543EA368D7\",\"CORE-BODY:567B8ADEF276A012FD5D8355F8655EA159D0F6E905C7D4C7530E649E7F1F8FDF\",\"CORE-BODY:6E0257C6F1D2FBAF9C4265F694238F7274B956BAA543117ACFCC425E80CDFB01\",\"CORE-BODY:719EB556127B50B6D92AE5BD299DC3EBD447F38945AF86BAE47A5CA906D91DF2\",\"CORE-BODY:75848588FBD16AEAB65AB88102AD5C442F76DE6023350AECD64233E7A5066953\",\"CORE-BODY:84936686E37511172F7DAFB5AA5895CE59949A63C36A89CC55721406E3A2F706\",\"CORE-BODY:B8FF5520A4B5BB73222542315C2A3C2FC96D3AA49B7A2205C517BE6516D5C416\",\"CORE-BODY:D29CB2F2827B528A0C8843A4EE099463BCCEA6B53F222F90A57F9E2236112918\",\"CORE-BODY:F42EB39CD227882125DDE962F66F9FDE290A7DB04B2D38AD4B196D5DC8DC93EE\",\"CORE-BODY:F823D8966A06A4359670ADDD6E7F31290A918541F5A52B2FDDE15DAA7B9971CD\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\",\"same_plate_multiple_hosts\",\"independent_body_counter_evidence\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "19D6",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:19D7\",\"source_handles\":[\"19D7\"],\"contour_count\":376,\"anchored_outline_count\":38,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:11113503F9AF7C4D4179AC1935DE137BD95AFF23EB5F9D15FD0805D679E83C83\",\"CORE-BODY:2AC915F4FF821CA82429D2CCBE91B62119CD32C770149C1E33B76F5771D72062\",\"CORE-BODY:72CD0E33B852706A385CC8CBC8172FA200098C20DC12919C1F2488015238FAEB\",\"CORE-BODY:970283FBF470F1C04C598EC471283E3BDDE998833623BD8865AB4AE8CDD2F680\",\"CORE-BODY:A3C048A42786BF864A787D7833FF08E3FD8F6C6237ED4B9486D94D19CA4E98F8\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\",\"independent_body_counter_evidence\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "19D7",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    }
+  ],
+  "ownership_debug_removed": [
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:15A5\",\"source_handles\":[\"15A5\"],\"contour_count\":376,\"anchored_outline_count\":40,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:0058B0F97082DFCC99ABF3A5BA3C3069205EAB47A3D603905D43C5E56AD3C6DC\",\"CORE-BODY:08287D71DBCD4472603288D112502381CFD5D4C85B766CA7D39E6AE2E775F050\",\"CORE-BODY:1AB68C7D1E5964EB7E73C1A4A2FFD7DE24B61B7E9CEE182F088A190AD2E4D7D8\",\"CORE-BODY:1EE68B59EF4AF3611BEB13D08933F0DF168BCED3528BB3D1764B6458D83BE4BA\",\"CORE-BODY:67B64770B64EA28309E1C1BE0818603E7752A15C84415B25D23F8682F67A2FBE\",\"CORE-BODY:A49A074A356E3B5FDB5609E40A9ECB33267CF94D11CA4DB3365F8DF9BEC07ED5\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\",\"same_plate_multiple_hosts\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "15A5",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:178D\",\"source_handles\":[\"178D\"],\"contour_count\":376,\"anchored_outline_count\":109,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:0BF27A04553998EFCC7545FB4911B474FF5C326B206C1BB4505B1F75F5654B66\",\"CORE-BODY:3A6147265CF5A83221E1F3DBB3C3B6548BEAD30DA118A05CDFD4058624D8110E\",\"CORE-BODY:3E6C625F7FA234EAFC2F667C84EA924F4D77CA237C0B6AB5F6EBE436F02B23E9\",\"CORE-BODY:42798F10659F75C77181B43E14009EA9A14A8D420DD0FBCC41D3FB7C0896147E\",\"CORE-BODY:5C896033DED22AF4CE0C101B09BE267B84A659AF1AB8A1458A687933E1A6C8B8\",\"CORE-BODY:6FFEAB2D75E57AC354421EF3986CEAE9B82A7CB7DA1062BE813F55653F6F8780\",\"CORE-BODY:CB466DFEDA62CF11771CE24C5FB35353EAEB5EFD3ED1ACD287533E4848DC29F1\",\"CORE-BODY:E1A4ABDFF45F201F7D35E19A5C03CDC8328EC5624DE5C041F8D9353F2D430EBD\",\"CORE-BODY:F5B9FB5B24CB9A09D83099B7844936553D73DDE4A397BA5AF3F663507C1705C6\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\",\"same_plate_multiple_hosts\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "178D",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:181D\",\"source_handles\":[\"181D\"],\"contour_count\":376,\"anchored_outline_count\":40,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:07D2B3173F41849D147221418F6E7272D092C62F9236A0CACD30AF30878133B8\",\"CORE-BODY:0E68D6C9E99D505BCA02B4D3FC9ED83993722C5874AF0519CFD899B33D763FDC\",\"CORE-BODY:1B2C0B3D38F2A2C31C687D3136E39B52A611C3572802B2F1D90562F77463C546\",\"CORE-BODY:B423A977224D3E52D7BFCDB79F5ED87D551740BB26E3CBEE30D3A2D658F796D7\",\"CORE-BODY:C49258E85B201A579E68D1C390B197BE4517878F2447C9A1C8561B2B1DEA4BC9\",\"CORE-BODY:D9D0CF14758E742500D58EC1DC691C3E660CEF5FD6A450607E2E70585984D723\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\",\"same_plate_multiple_hosts\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "181D",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:18AD\",\"source_handles\":[\"18AD\"],\"contour_count\":376,\"anchored_outline_count\":40,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:1E4CCE6CB0DDD55FEF40F5B61323A83CFFD0A5C0D5C3A02730C4332C079E53EF\",\"CORE-BODY:3DE4CEE0D812B1E34D55EA0F82FC757D93C804E1ED40ABEBC6A1A081D4B5F4B0\",\"CORE-BODY:A4D317D5160FAD995A7E887BED0DE50A6F620C8765C8750841A1A3235A07D398\",\"CORE-BODY:D6628186BA5F6404488E3DAE7A81B8F8280EC1CB8F45F157353177375CAE57CF\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\",\"same_plate_multiple_hosts\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "18AD",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:18AF\",\"source_handles\":[\"18AF\"],\"contour_count\":376,\"anchored_outline_count\":18,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:1B39948DBB5113C0F2AA80BAF086AA77CC4B456E028E8F66591EAF0AFEFCF2D5\",\"CORE-BODY:F7DACD7DDB7D79C169807F589B3A43A4E0727584F6C8A63C0059DBB20F5026D6\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "18AF",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:18B1\",\"source_handles\":[\"18B1\"],\"contour_count\":376,\"anchored_outline_count\":18,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:928B346503AC199404AC3AA991418F19D523740B754217C720E15C8A50C22825\",\"CORE-BODY:FD8E6444379700A2F22EA0AB809DADAF69E7D3AE5DF07F1243F0E6579FFA2752\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "18B1",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:1941\",\"source_handles\":[\"1941\"],\"contour_count\":376,\"anchored_outline_count\":182,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:03C8FF309FA74DBFA751BB821CF9CDDCB3CEB1FD389EF46C6E88AEEF8E38B2FF\",\"CORE-BODY:15C0669DB494AD1AD02A23F79B18E5B3E6B23103D362B7D94B2154ED68650A42\",\"CORE-BODY:218F63DD5F33E55F1864C0DDBDCADBF10EDA7E07D22146DE24B791A826FB9768\",\"CORE-BODY:63DBF2D14C316E37D023A8426DB11DCB967BC6DB7CB3EE8551D87492181E2A1E\",\"CORE-BODY:8665AA33ADD4C7D14D82684E4D51630270247283AFF66EB913C5781E8B23B34B\",\"CORE-BODY:91F78248B6B66ADB949148F5B7C7C6B0CA3C157B70B857D3343E775C1803F399\",\"CORE-BODY:A8D7FA6B12CDFF215338ACCA5F414699325D35A272610A50E9D319B1322CC47B\",\"CORE-BODY:BBDEAACA6A55CD39127AE7387D4C5C2A6B2E19CFC84890AE4F42DCE7DA554331\",\"CORE-BODY:C54A9C76F2E32F41BDD6EA1CC071D22D4019C0678F5B213C70D5AFAE7061AF62\",\"CORE-BODY:D2738C00DC27717C7F9C3B8EAEA2064C3044488F63073C6F6E17A465D1AC9193\",\"CORE-BODY:ECDD68F2F6CB367EEADAA6FDB0298402B507E7630819E4E2CDCC3879F7DFEE98\",\"CORE-BODY:EF23FF010AA194E20DDACA8B49E451CA66B5E69C1F42F1C9847EFC3BBF522315\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\",\"same_plate_multiple_hosts\",\"independent_body_counter_evidence\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "1941",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:19D1\",\"source_handles\":[\"19D1\"],\"contour_count\":376,\"anchored_outline_count\":18,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:2BED449C8A71EAD6C99B536312FA0B30ACD5EF0331E70C476EFA8C23B6BFF25B\",\"CORE-BODY:C1D91E390FF1603802C18AAC8064227B0BF2966FBEB6492A444BAE883D2FD7B9\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "19D1",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:19D5\",\"source_handles\":[\"19D5\"],\"contour_count\":376,\"anchored_outline_count\":18,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:542D47B2BEBC3CC9EA2DF57F34F1547573BFAAADD6B53ED09B1350BDB68A0AA6\",\"CORE-BODY:98B754CD5074697537D76FD40FC2C0A4F802EF43E4B4FFA1B6A9326AAAFA629E\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "19D5",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:19D6\",\"source_handles\":[\"19D6\"],\"contour_count\":376,\"anchored_outline_count\":86,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:1CBF8877D00C2A14794917F8667957DB3AD2FAA54C7CD68BB53B40543EA368D7\",\"CORE-BODY:567B8ADEF276A012FD5D8355F8655EA159D0F6E905C7D4C7530E649E7F1F8FDF\",\"CORE-BODY:6E0257C6F1D2FBAF9C4265F694238F7274B956BAA543117ACFCC425E80CDFB01\",\"CORE-BODY:719EB556127B50B6D92AE5BD299DC3EBD447F38945AF86BAE47A5CA906D91DF2\",\"CORE-BODY:75848588FBD16AEAB65AB88102AD5C442F76DE6023350AECD64233E7A5066953\",\"CORE-BODY:84936686E37511172F7DAFB5AA5895CE59949A63C36A89CC55721406E3A2F706\",\"CORE-BODY:B8FF5520A4B5BB73222542315C2A3C2FC96D3AA49B7A2205C517BE6516D5C416\",\"CORE-BODY:D29CB2F2827B528A0C8843A4EE099463BCCEA6B53F222F90A57F9E2236112918\",\"CORE-BODY:F42EB39CD227882125DDE962F66F9FDE290A7DB04B2D38AD4B196D5DC8DC93EE\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\",\"same_plate_multiple_hosts\",\"independent_body_counter_evidence\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "19D6",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    },
+    {
+      "block_instance": "",
+      "detail": "{\"kind\":\"corner_brace_end_plate_ownership\",\"group_key\":\"corner_brace:19D7\",\"source_handles\":[\"19D7\"],\"contour_count\":376,\"anchored_outline_count\":20,\"coordinate_ambiguity\":false,\"suppressed_body_signatures\":[],\"components\":[{\"body_signatures\":[\"CORE-BODY:11113503F9AF7C4D4179AC1935DE137BD95AFF23EB5F9D15FD0805D679E83C83\",\"CORE-BODY:970283FBF470F1C04C598EC471283E3BDDE998833623BD8865AB4AE8CDD2F680\",\"CORE-BODY:A3C048A42786BF864A787D7833FF08E3FD8F6C6237ED4B9486D94D19CA4E98F8\"],\"outline_indices\":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19],\"status\":\"unproved\",\"reasons\":[\"ambiguous_terminal_contours\"],\"decomposition\":[]}],\"proofs\":[]}",
+      "entity_type": "INSERT",
+      "handle": "19D7",
+      "layer": "角撐",
+      "output_ids": [],
+      "role": "corner_brace",
+      "severity": "info",
+      "status": "end_plate_ownership"
+    }
+  ],
+  "read_only_hash_preserved": true,
+  "relationship_assessments_exact": true,
+  "source_sha256": "92ddf8ab5bc1e800edfbb8b34bb00c8e9acf511375bb7ed7ef0917237ff76aec"
+}

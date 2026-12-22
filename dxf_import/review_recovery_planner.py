@@ -525,6 +525,14 @@ class ReviewRecoveryPlanner:
                 "coordinate_system": coordinate_system,
                 "import_mode": import_mode,
             }
+            # No W ID/geometry transfer for manual Waler intentions. Carry the
+            # complete source block into the fresh Workflow as inactive input.
+            from .double_waler_persistence import WALER_SETTINGS_REVIEW_KEY
+            if 'double_waler_settings' in saved_state:
+                candidate_initial_state['double_waler_settings'] = copy.deepcopy(saved_state['double_waler_settings'])
+                candidate_initial_state[WALER_SETTINGS_REVIEW_KEY] = copy.deepcopy(saved_state['double_waler_settings'])
+            elif WALER_SETTINGS_REVIEW_KEY in saved_state:
+                candidate_initial_state[WALER_SETTINGS_REVIEW_KEY] = copy.deepcopy(saved_state[WALER_SETTINGS_REVIEW_KEY])
             workflow = self._new_workflow(
                 importer,
                 path,
@@ -714,6 +722,12 @@ class ReviewRecoveryPlanner:
                 )
             )
             entries.extend(double_entries)
+            from .waler_pair_models import parse_waler_pair_settings
+            waler_settings = parse_waler_pair_settings(saved_state)
+            if waler_settings.manual_pairs or waler_settings.quarantine.locked:
+                entries.append(RecoverySummaryEntry(RecoveryCategory.REQUIRES_REVIEW, 'manual_double_waler_pair',
+                    '人工雙圍令設定', 'MANUAL_DOUBLE_WALER_CHANGED_SOURCE',
+                    'DXF 內容已變更；原人工意圖保留待確認，請選取目前兩支來源明確重新建立。'))
             from .support_pairing import manual_double_support_from_review_state
             manual_pairs = manual_double_support_from_review_state(saved_state)
             for definition in manual_pairs.definitions:

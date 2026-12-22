@@ -1,0 +1,103 @@
+{
+  "b1_stage_conclusion": "no stage regression beyond noise: RailTrack and combined pair/body medians did not increase; selected measurement increased by about 0.02 seconds while processing the additional legal hypotheses",
+  "canonical_counts": {
+    "after": {
+      "bodies": 602,
+      "pairs": 10118,
+      "tracks": 1257
+    },
+    "before": {
+      "bodies": 509,
+      "pairs": 9776,
+      "tracks": 1241
+    }
+  },
+  "formal_results_exact_between_modes": true,
+  "full_recognition_conclusion": "inconclusive: the median before/after difference and paired median are smaller than the observed within-mode/paired timing noise",
+  "full_recognition_noise": {
+    "after": {
+      "maximum_seconds": 181.23224820004543,
+      "median_absolute_deviation_seconds": 6.864146300009452,
+      "minimum_seconds": 70.51498149998952
+    },
+    "before": {
+      "maximum_seconds": 119.49562380003044,
+      "median_absolute_deviation_seconds": 2.530563299995265,
+      "minimum_seconds": 69.09168670000508
+    }
+  },
+  "interpretation": "Positive stage deltas are retained as the measured cost of finite-window recovery and its additional legal downstream hypotheses; no candidate was removed to improve timing.",
+  "medians": {
+    "canonical_core_seconds": {
+      "after": 3.2074500999588054,
+      "before": 3.453341099899262,
+      "delta_percent": -7.1203797373977835,
+      "delta_seconds": -0.24589099994045682
+    },
+    "full_recognition_seconds": {
+      "after": 77.37912779999897,
+      "before": 71.62225000000035,
+      "delta_percent": 8.03783433220625,
+      "delta_seconds": 5.75687779999862
+    },
+    "pair_and_body_seconds": {
+      "after": 2.660748199923546,
+      "before": 2.695178599737119,
+      "delta_percent": -1.2774811961230002,
+      "delta_seconds": -0.034430399813572876
+    },
+    "pair_gates_and_body_materialization_seconds": {
+      "after": 0.9088862004573457,
+      "before": 0.9629125996725634,
+      "delta_percent": -5.6107272075979955,
+      "delta_seconds": -0.05402639921521768
+    },
+    "railtrack_seconds": {
+      "after": 0.5467019000352593,
+      "before": 0.6911851999466307,
+      "delta_percent": -20.903702787983246,
+      "delta_seconds": -0.14448329991137143
+    },
+    "selected_body_measurement_seconds": {
+      "after": 1.7518619994662004,
+      "before": 1.7322660000645556,
+      "delta_percent": 1.1312350066857242,
+      "delta_seconds": 0.019595999401644804
+    }
+  },
+  "paired_full_recognition_delta_mad_seconds": 44.119837600024766,
+  "paired_full_recognition_delta_median_seconds": 2.0033415999932913,
+  "paired_full_recognition_deltas_seconds": [
+    -1.1072685000108322,
+    2.0033415999932913,
+    -42.116496000031475,
+    69.39195499994094,
+    75.65808170003584
+  ],
+  "protocol": {
+    "balanced_order": "BA/AB alternating",
+    "before_implementation": "tmp\\corner_brace_decision_card1_20261126\\source-snapshot\\corner_brace_recognition.py",
+    "dxf_parse_timed": false,
+    "measured_runs_per_mode": 5,
+    "only_replaced_component": "build_corner_brace_rail_tracks",
+    "process": "same Python process",
+    "warmups_per_mode": 1
+  },
+  "relationships_exact_between_modes": true,
+  "world_counts": {
+    "after": {
+      "admissions": 602,
+      "contact_positions": 60,
+      "formal_corner_braces": 60,
+      "relationships": 60,
+      "structured_bodies": 602
+    },
+    "before": {
+      "admissions": 509,
+      "contact_positions": 60,
+      "formal_corner_braces": 60,
+      "relationships": 60,
+      "structured_bodies": 509
+    }
+  }
+}

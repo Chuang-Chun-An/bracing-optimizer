@@ -157,7 +157,25 @@ def stage_review_design(
     return state
 
 
+def _is_corner_brace_repair_key(key: str, role: str) -> bool:
+    """Format check only: the repair subject key `elevation_identity` emits.
+
+    The dict content is not parsed as authority; matching stays with
+    `elevation_identity` of the current repaired member.
+    """
+    if role != "corner_brace" or not key.startswith("["):
+        return False
+    try:
+        value = json.loads(key)
+    except ValueError:
+        return False
+    return (isinstance(value, list) and len(value) == 2 and value[0] == "corner_brace"
+            and isinstance(value[1], dict) and bool(value[1]))
+
+
 def _validate_source_role(key: str, role: str) -> None:
+    if _is_corner_brace_repair_key(key, role):
+        return
     try:
         namespace = json.loads(key)[0] if key.startswith("[") else key
         if not isinstance(namespace, str) or not namespace.startswith(role + ":") or namespace == role + ":":
@@ -195,6 +213,7 @@ def recovery_design_source_mapping(settings: MemberDesignSettings, identity_map:
 def member_design_entries(result, review_items, state: ReviewDesignState, *, tolerances=None) -> tuple[ReviewDesignEntry, ...]:
     """Separate repairable elevation settings from the original geometry gate."""
     from .member_elevations import ROLE_COLLECTIONS, elevation_identity
+    from .member_design_projection import review_design_key
     from .candidate_points import connect_components_to_walers
     from .models import GeometryTolerances
     assignments = {a.member_id: a.zone_id for a in state.settings.assignments}
@@ -214,16 +233,26 @@ def member_design_entries(result, review_items, state: ReviewDesignState, *, tol
     entries, seen = [], set()
     for role in MEMBER_ROLES:
         collection = getattr(result, ROLE_COLLECTIONS[role])
-        counts = Counter(elevation_identity(role, member) for member in collection)
+        def member_key(member):
+            return review_design_key(state.settings, role, elevation_identity(role, member),
+                                     result.source_elevation_bindings)
+        counts = Counter(member_key(member) for member in collection)
         ids = Counter(member.id for member in collection)
         for member in collection:
-            key = elevation_identity(role, member)
+            key = member_key(member)
             if key is None:
                 continue
             matching = [item for item in review_items if item.role == role and item.member_id == member.id and item.status == "recognized"
                         and tuple(item.source_handles) == tuple(member.source_handles)]
             eligible = counts[key] == 1 and ids[member.id] == 1 and len(matching) == 1
             if eligible:
+                assessment = matching[0].elevation_connection_assessment
+                if role in {"strut", "brace"} and assessment is not None:
+                    eligible = assessment.design_zone_eligible
+                    entries.append(ReviewDesignEntry(key, member.id, member.source_width, eligible,
+                        "" if eligible else "構件存在幾何、來源或辨識阻擋問題", assignments.get(key), role))
+                    seen.add(key)
+                    continue
                 for problem in matching[0].problems:
                     if str(problem.severity).lower() not in {"error", "critical"}:
                         continue

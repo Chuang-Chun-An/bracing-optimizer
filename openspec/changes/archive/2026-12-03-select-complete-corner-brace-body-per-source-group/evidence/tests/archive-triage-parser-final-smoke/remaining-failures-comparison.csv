@@ -1,0 +1,201 @@
+kind,test_identity,subtest,classification,archived_classification,archived_identity_and_subtest_match,first_failure_point_match,exception_match,current_first_failure_point,archived_first_failure_point,current_exception,archived_exception,evidence
+ERROR,test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_changed_measurement_is_not_a_namespace_equivalence,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_corner_brace_ownership_comparison.py"", ""function"": ""test_changed_measurement_is_not_a_namespace_equivalence"", ""line"": 47}","{""file"": ""tests/test_corner_brace_ownership_comparison.py"", ""function"": ""test_changed_measurement_is_not_a_namespace_equivalence"", ""line"": 47}",ValueError: too many values to unpack (expected 1),ValueError: too many values to unpack (expected 1),openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+ERROR,test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_covered_terminal_subset_without_both_rail_contacts_is_rejected,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_corner_brace_ownership_comparison.py"", ""function"": ""test_covered_terminal_subset_without_both_rail_contacts_is_rejected"", ""line"": 72}","{""file"": ""tests/test_corner_brace_ownership_comparison.py"", ""function"": ""test_covered_terminal_subset_without_both_rail_contacts_is_rejected"", ""line"": 72}",ValueError: too many values to unpack (expected 1),ValueError: too many values to unpack (expected 1),openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+ERROR,test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_terminal_outside_real_coverage_is_rejected,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_corner_brace_ownership_comparison.py"", ""function"": ""test_terminal_outside_real_coverage_is_rejected"", ""line"": 65}","{""file"": ""tests/test_corner_brace_ownership_comparison.py"", ""function"": ""test_terminal_outside_real_coverage_is_rejected"", ""line"": 65}",ValueError: too many values to unpack (expected 1),ValueError: too many values to unpack (expected 1),openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+ERROR,test_corner_brace_tolerant_activation.TolerantActivationTests.test_existing_long_carrier_does_not_authorize_short_sources_across_their_gap,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""dxf_import/corner_brace_activation.py"", ""function"": ""__exit__"", ""line"": 81}","{""file"": ""dxf_import/corner_brace_activation.py"", ""function"": ""__exit__"", ""line"": 81}","dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: not enough values to unpack (expected 1, got 0)","dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: not enough values to unpack (expected 1, got 0)",openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+ERROR,test_corner_brace_tolerant_activation.TolerantActivationTests.test_registered_terminal_cut_trace_does_not_search_for_a_near_carrier,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""dxf_import/corner_brace_activation.py"", ""function"": ""__exit__"", ""line"": 81}","{""file"": ""dxf_import/corner_brace_activation.py"", ""function"": ""__exit__"", ""line"": 81}","dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: not enough values to unpack (expected 1, got 0)","dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: not enough values to unpack (expected 1, got 0)",openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+ERROR,test_corner_brace_tolerant_activation.TolerantActivationTests.test_resolved_styles_activate_once_with_original_decision_and_all_raw_witnesses,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""dxf_import/corner_brace_activation.py"", ""function"": ""__exit__"", ""line"": 81}","{""file"": ""dxf_import/corner_brace_activation.py"", ""function"": ""__exit__"", ""line"": 81}",dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: 1 != 0,dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: 1 != 0,openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+ERROR,test_corner_brace_tolerant_activation.TolerantActivationTests.test_tampered_projection_context_token_or_fingerprint_cannot_supply_provenance,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""dxf_import/corner_brace_activation.py"", ""function"": ""__exit__"", ""line"": 81}","{""file"": ""dxf_import/corner_brace_activation.py"", ""function"": ""__exit__"", ""line"": 81}","dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: not enough values to unpack (expected 1, got 0)","dxf_import.corner_brace_activation._CornerBraceCanonicalFailure: not enough values to unpack (expected 1, got 0)",openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+ERROR,test_dxf_waler_block_line_suppression.ExistingFirstFloorSourceRegressionTests.test_fourth_asset_without_waler_inserts_keeps_all_existing_results,,historical_same_failure_point_and_exception,C - sample asset/environment failure,True,True,True,"{""file"": ""dxf_import/importer.py"", ""function"": ""_convert_with_replay_trace"", ""line"": 461}","{""file"": ""dxf_import/importer.py"", ""function"": ""_convert_with_replay_trace"", ""line"": 461}",dxf_import.models.DXFImportError: DXF ���S���ϼh�GES-DW,dxf_import.models.DXFImportError: DXF ���S���ϼh�GES-DW,openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+ERROR,test_initial_single_support_y1a.InitialSingleSupportY1ATests.test_reviewed_y1a_display_order_is_left_to_right_but_solver_order_is_preserved,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""dxf_import/models.py"", ""function"": ""to_project_rows"", ""line"": 1541}","{""file"": ""dxf_import/models.py"", ""function"": ""to_project_rows"", ""line"": 1541}",dxf_import.models.DXFImportError: DXF �ഫ�t���׿��~�A�L�k�פJ�GMULTIPLE_MODELS_FROM_ONE_SOURCE,dxf_import.models.DXFImportError: DXF �ഫ�t���׿��~�A�L�k�פJ�GMULTIPLE_MODELS_FROM_ONE_SOURCE,openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+ERROR,test_support_design_entry_gui.SupportDesignEntryGuiTests.test_main_creates_zone_and_moves_only_selected_member_without_losing_versions,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_support_design_entry_gui.py"", ""function"": ""test_main_creates_zone_and_moves_only_selected_member_without_losing_versions"", ""line"": 131}","{""file"": ""tests/test_support_design_entry_gui.py"", ""function"": ""test_main_creates_zone_and_moves_only_selected_member_without_losing_versions"", ""line"": 131}",_tkinter.TclError: Item strut:S1 not found,_tkinter.TclError: Item strut:S1 not found,openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_corner_brace_elevation_restore.CornerBraceElevationRestoreTests.test_restoration_uses_new_tokens_and_remains_protected_with_zero_core_calls,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_corner_brace_elevation_restore.py"", ""function"": ""test_restoration_uses_new_tokens_and_remains_protected_with_zero_core_calls"", ""line"": 104}","{""file"": ""tests/test_corner_brace_elevation_restore.py"", ""function"": ""test_restoration_uses_new_tokens_and_remains_protected_with_zero_core_calls"", ""line"": 104}",AssertionError: False is not true,AssertionError: False is not true,openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_corner_brace_normalization_scope.WorkflowScopeTests.test_staged_convert_forwards_context_and_helper_failure_preserves_payload,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_corner_brace_normalization_scope.py"", ""function"": ""test_staged_convert_forwards_context_and_helper_failure_preserves_payload"", ""line"": 342}","{""file"": ""tests/test_corner_brace_normalization_scope.py"", ""function"": ""test_staged_convert_forwards_context_and_helper_failure_preserves_payload"", ""line"": 342}","AssertionError: {'sum[822 chars]al': 1}, 'can_import': False, 'double_support_[8699 chars]E']}} != {'sum[822 chars]al':
+ 2}, 'can_import': False, 'double_support_[8409 chars]E']}}
+Diff is 18965 characters long. Set self.maxDiff to None to see it.","AssertionError: {'sum[822 chars]al': 1}, 'can_import': False, 'double_support_[8699 chars]E']}} != {'sum[822 chars]al':
+ 2}, 'can_import': False, 'double_support_[8409 chars]E']}}
+Diff is 18965 characters long. Set self.maxDiff to None to see it.",openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_corner_brace_ownership_comparison.WorkflowPhysicalOwnershipComparisonTests.test_raw_and_piece_namespaces_compare_full_same_physical_proof,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/corner_brace_workflow_ownership_comparison.py"", ""function"": ""bodies"", ""line"": 240}","{""file"": ""tests/corner_brace_workflow_ownership_comparison.py"", ""function"": ""bodies"", ""line"": 240}",AssertionError: ,AssertionError: ,openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_corner_brace_tolerant_activation.TolerantActivationTests.test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner,(stage='dxf_import.corner_brace_recognition._canonical_terminal_cuts'),historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_corner_brace_tolerant_activation.py"", ""function"": ""test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner"", ""line"": 166}","{""file"": ""tests/test_corner_brace_tolerant_activation.py"", ""function"": ""test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner"", ""line"": 166}",AssertionError: _CornerBraceCanonicalFailure not raised,AssertionError: _CornerBraceCanonicalFailure not raised,openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_corner_brace_tolerant_activation.TolerantActivationTests.test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_corner_brace_tolerant_activation.py"", ""function"": ""test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner"", ""line"": 170}","{""file"": ""tests/test_corner_brace_tolerant_activation.py"", ""function"": ""test_actual_workflow_tolerant_failure_at_each_stage_is_atomic_and_expires_owner"", ""line"": 170}","AssertionError: {'review_state_version': 2, 'source_path': [711 chars]: {}} != {'summary': {'selected_layers': {'waler'
+: ([8709 chars] []}}
+Diff is 18204 characters long. Set self.maxDiff to None to see it.","AssertionError: {'review_state_version': 2, 'source_path': [711 chars]: {}} != {'summary': {'selected_layers': {'waler'
+: ([8709 chars] []}}
+Diff is 18204 characters long. Set self.maxDiff to None to see it.",openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_corner_brace_tolerant_activation.TolerantActivationTests.test_zero_body_still_requires_complete_original_source_provenance,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_corner_brace_tolerant_activation.py"", ""function"": ""test_zero_body_still_requires_complete_original_source_provenance"", ""line"": 198}","{""file"": ""tests/test_corner_brace_tolerant_activation.py"", ""function"": ""test_zero_body_still_requires_complete_original_source_provenance"", ""line"": 198}",AssertionError: _CornerBraceCanonicalFailure not raised,AssertionError: _CornerBraceCanonicalFailure not raised,openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_double_waler_sources.DoubleWalerSourceTests.test_both_child_manual_inputs_capture_and_replay_without_root_collision,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_double_waler_sources.py"", ""function"": ""test_both_child_manual_inputs_capture_and_replay_without_root_collision"", ""line"": 122}","{""file"": ""tests/test_double_waler_sources.py"", ""function"": ""test_both_child_manual_inputs_capture_and_replay_without_root_collision"", ""line"": 122}","AssertionError: Tuples differ: (None, None) != (SourceManualOverride(role='waler', source[1091 chars]1')))
+
+First differing element 0:
+None
+SourceManualOverride(role='waler', source[521 chars]06'))
+
+Diff is 2083 characters long. Set self.maxDiff to None to see it.","AssertionError: Tuples differ: (None, None) != (SourceManualOverride(role='waler', source[1091 chars]1')))
+
+First differing element 0:
+None
+SourceManualOverride(role='waler', source[521 chars]06'))
+
+Diff is 2083 characters long. Set self.maxDiff to None to see it.",openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_dxf_assets.DXFAssetTests.test_sample_dxf_sources_are_an_exact_readable_allowlist,,historical_same_failure_point_and_exception,C - sample asset/environment failure,True,True,True,"{""file"": ""tests/test_dxf_assets.py"", ""function"": ""test_sample_dxf_sources_are_an_exact_readable_allowlist"", ""line"": 57}","{""file"": ""tests/test_dxf_assets.py"", ""function"": ""test_sample_dxf_sources_are_an_exact_readable_allowlist"", ""line"": 57}","AssertionError: frozenset({'Y29_test.dxf', 'Y05�ĤT�h�伵������.d[85 chars]xf'}) != {'y29�Ĥ@�h.dxf.bak', 'Y05�ĤT�h�伵������
+.dxf.bak',[115 chars]dxf'}","AssertionError: frozenset({'Y29_test.dxf', 'Y05�ĤT�h�伵������.d[85 chars]xf'}) != {'y29�Ĥ@�h.dxf.bak', 'Y05�ĤT�h�伵������
+.dxf.bak',[115 chars]dxf'}",openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_dxf_bim_block_recognition.Y05BraceCenterAuthorityRegressionTests.test_b8_rejects_local_160_width_and_uses_300_outer_envelope,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_dxf_bim_block_recognition.py"", ""function"": ""test_b8_rejects_local_160_width_and_uses_300_outer_envelope"", ""line"": 973}","{""file"": ""tests/test_dxf_bim_block_recognition.py"", ""function"": ""test_b8_rejects_local_160_width_and_uses_300_outer_envelope"", ""line"": 973}","AssertionError: Tuples differ: ('W12', 'W11') != ('W14', 'W13')
+
+First differing element 0:
+'W12'
+'W14'
+
+- ('W12', 'W11')
+?     ^      ^
+
++ ('W14', 'W13')
+?     ^      ^","AssertionError: Tuples differ: ('W12', 'W11') != ('W14', 'W13')
+
+First differing element 0:
+'W12'
+'W14'
+
+- ('W12', 'W11')
+?     ^      ^
+
++ ('W14', 'W13')
+?     ^      ^",openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_dxf_bim_block_recognition.Y05BraceSourceCharacterizationTests.test_characterization_separates_general_pure_and_connection_outcomes,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_dxf_bim_block_recognition.py"", ""function"": ""test_characterization_separates_general_pure_and_connection_outcomes"", ""line"": 842}","{""file"": ""tests/test_dxf_bim_block_recognition.py"", ""function"": ""test_characterization_separates_general_pure_and_connection_outcomes"", ""line"": 842}","AssertionError: Tuples differ: ('W12', 'W11') != ('W14', 'W13')
+
+First differing element 0:
+'W12'
+'W14'
+
+- ('W12', 'W11')
+?     ^      ^
+
++ ('W14', 'W13')
+?     ^      ^","AssertionError: Tuples differ: ('W12', 'W11') != ('W14', 'W13')
+
+First differing element 0:
+'W12'
+'W14'
+
+- ('W12', 'W11')
+?     ^      ^
+
++ ('W14', 'W13')
+?     ^      ^",openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_dxf_bim_block_recognition.Y05S19WalerConstrainedRegressionTests.test_actual_d4b_characterizes_local_pair_then_imports_whole_section,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_dxf_bim_block_recognition.py"", ""function"": ""test_actual_d4b_characterizes_local_pair_then_imports_whole_section"", ""line"": 5810}","{""file"": ""tests/test_dxf_bim_block_recognition.py"", ""function"": ""test_actual_d4b_characterizes_local_pair_then_imports_whole_section"", ""line"": 5810}","AssertionError: Items in the first set but not the second:
+'W13'
+Items in the second set but not the first:
+'W15'","AssertionError: Items in the first set but not the second:
+'W13'
+Items in the second set but not the first:
+'W15'",openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_dxf_elevation_editing_gui.MemberElevationGuiTests.test_y1a_keeps_sixteen_braces_and_shared_outline_centerline_elevations,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_dxf_elevation_editing_gui.py"", ""function"": ""test_y1a_keeps_sixteen_braces_and_shared_outline_centerline_elevations"", ""line"": 140}","{""file"": ""tests/test_dxf_elevation_editing_gui.py"", ""function"": ""test_y1a_keeps_sixteen_braces_and_shared_outline_centerline_elevations"", ""line"": 140}",AssertionError: 84 != 32,AssertionError: 84 != 32,openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_dxf_initial_design_settings.InitialDesignWorkflowTests.test_y1a_has_four_walers_fifteen_struts_and_one_normal_support_zone,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_dxf_initial_design_settings.py"", ""function"": ""test_y1a_has_four_walers_fifteen_struts_and_one_normal_support_zone"", ""line"": 87}","{""file"": ""tests/test_dxf_initial_design_settings.py"", ""function"": ""test_y1a_has_four_walers_fifteen_struts_and_one_normal_support_zone"", ""line"": 87}",AssertionError: False is not true,AssertionError: False is not true,openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_dxf_input.DXFInputRecognitionTests.test_layer_defaults_are_scoped_by_project_code_and_saved_selection_wins,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_dxf_input.py"", ""function"": ""test_layer_defaults_are_scoped_by_project_code_and_saved_selection_wins"", ""line"": 361}","{""file"": ""tests/test_dxf_input.py"", ""function"": ""test_layer_defaults_are_scoped_by_project_code_and_saved_selection_wins"", ""line"": 361}","AssertionError: {'ES-LH350x350': '�伵', 'ES-C300x90': '����', 'ES[134 chars]���U�u'} != {'ES-����': '����', 'ES-LH350x35
+0': '�伵', 'ES-C300[149 chars]���U�u'}
+  {'ES-(�j�׼�)_�伵': '�׼�',
+   'ES-C300x90': '����',
+-  'ES-DW': '���U�u',
+   'ES-LH350x350': '�伵',
++  'ES-��OH350x350': '��O�]�Ĥ@�h�^',
++  'ES-��OH400x400': '��O�]�Ĥ@�h�^',
+-  'ES-��O�I��': '�s���',
+?              ^^^
+
++  'ES-��O�I��': '���U�u',
+?              ^^^
+
++  'ES-����': '����',
+   'ES-����': '����',
+   'ES_����': '����',
+-  'ES_����400': '����',
+?                  ^
+
++  'ES_����400': '����'}
+?                  ^
+
+-  '�Ĥ@�h��O': '��O�]�Ĥ@�h�^',
+-  '�ĤG�h��O': '��O�]�ĤG�h�^'}","AssertionError: {'ES-LH350x350': '�伵', 'ES-C300x90': '����', 'ES[134 chars]���U�u'} != {'ES-����': '����', 'ES-LH350x35
+0': '�伵', 'ES-C300[149 chars]���U�u'}
+  {'ES-(�j�׼�)_�伵': '�׼�',
+   'ES-C300x90': '����',
+-  'ES-DW': '���U�u',
+   'ES-LH350x350': '�伵',
++  'ES-��OH350x350': '��O�]�Ĥ@�h�^',
++  'ES-��OH400x400': '��O�]�Ĥ@�h�^',
+-  'ES-��O�I��': '�s���',
+?              ^^^
+
++  'ES-��O�I��': '���U�u',
+?              ^^^
+
++  'ES-����': '����',
+   'ES-����': '����',
+   'ES_����': '����',
+-  'ES_����400': '����',
+?                  ^
+
++  'ES_����400': '����'}
+?                  ^
+
+-  '�Ĥ@�h��O': '��O�]�Ĥ@�h�^',
+-  '�ĤG�h��O': '��O�]�ĤG�h�^'}",openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_dxf_input.DXFLayerPreselectionTests.test_explicit_saved_and_case_settings_stop_before_inference,"(saved={}, mapping={'ES-LH350x350': '�伵', 'ES-C300x90': '����', 'ES-(�j�׼�)_�伵': '�׼�', '�Ĥ@�h��O': '��O�]�Ĥ@�h�^', 'ES_����': '����', 'ES_����400': '����', '�ĤG�h��O': '��O�]�ĤG�h�^', 'ES-����': '����', 'ES-��O�I��': '�s���', 'ES-DW': '���U�u'})",historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_dxf_input.py"", ""function"": ""test_explicit_saved_and_case_settings_stop_before_inference"", ""line"": 103}","{""file"": ""tests/test_dxf_input.py"", ""function"": ""test_explicit_saved_and_case_settings_stop_before_inference"", ""line"": 103}","AssertionError: '�s���' != '���U�u'
+- �s���
++ ���U�u","AssertionError: '�s���' != '���U�u'
+- �s���
++ ���U�u",openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_dxf_input.DXFSelectionArchitectureTests.test_error_column_uses_red_cross_and_label_without_status_ring,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_dxf_input.py"", ""function"": ""test_error_column_uses_red_cross_and_label_without_status_ring"", ""line"": 2651}","{""file"": ""tests/test_dxf_input.py"", ""function"": ""test_error_column_uses_red_cross_and_label_without_status_ring"", ""line"": 2651}","AssertionError: Items in the first set but not the second:
+'#2e7d32'
+Items in the second set but not the first:
+'#d32f2f'","AssertionError: Items in the first set but not the second:
+'#2e7d32'
+Items in the second set but not the first:
+'#d32f2f'",openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_dxf_review_workflow.DxfLayerPreselectionWorkflowTests.test_known_template_initialization_and_conversion_ignore_unlisted_layers,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""dxf_import/dialog.py"", ""function"": ""_initial_layer_use"", ""line"": 397}","{""file"": ""dxf_import/dialog.py"", ""function"": ""_initial_layer_use"", ""line"": 397}",AssertionError: Template must skip inference,AssertionError: Template must skip inference,openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_dxf_source_exclusion.Y29FirstFloorRecoveredSourceLifecycleTests.test_w3_exclusion_and_restore_recompute_recovery_from_active_source,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/corner_brace_diagnostic_comparison.py"", ""function"": ""capture"", ""line"": 151}","{""file"": ""tests/corner_brace_diagnostic_comparison.py"", ""function"": ""capture"", ""line"": 151}",AssertionError: Diagnostic lacks an observed structured producer subject,AssertionError: Diagnostic lacks an observed structured producer subject,openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_dxf_waler_block_line_suppression.BlockLineWorkflowTests.test_manual_engineering_line_does_not_move_the_original_boundary,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_dxf_waler_block_line_suppression.py"", ""function"": ""test_manual_engineering_line_does_not_move_the_original_boundary"", ""line"": 363}","{""file"": ""tests/test_dxf_waler_block_line_suppression.py"", ""function"": ""test_manual_engineering_line_does_not_move_the_original_boundary"", ""line"": 363}","AssertionError: Tuples differ: (0.0, 350.0) != (1000.0, 200.0)
+
+First differing element 0:
+0.0
+1000.0
+
+- (0.0, 350.0)
++ (1000.0, 200.0)","AssertionError: Tuples differ: (0.0, 350.0) != (1000.0, 200.0)
+
+First differing element 0:
+0.0
+1000.0
+
+- (0.0, 350.0)
++ (1000.0, 200.0)",openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_dxf_waler_loose_line_integration.LooseLineImporterTests.test_saved_manual_authority_replays_exact_single_source_only,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_dxf_waler_loose_line_integration.py"", ""function"": ""test_saved_manual_authority_replays_exact_single_source_only"", ""line"": 170}","{""file"": ""tests/test_dxf_waler_loose_line_integration.py"", ""function"": ""test_saved_manual_authority_replays_exact_single_source_only"", ""line"": 170}",AssertionError: 0 != 1,AssertionError: 0 != 1,openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_dxf_waler_split_lifecycle.WalerSplitLifecycleTests.test_failed_replay_retains_intent_and_hides_failed_parent_until_safe_cancel,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_dxf_waler_split_lifecycle.py"", ""function"": ""test_failed_replay_retains_intent_and_hides_failed_parent_until_safe_cancel"", ""line"": 271}","{""file"": ""tests/test_dxf_waler_split_lifecycle.py"", ""function"": ""test_failed_replay_retains_intent_and_hides_failed_parent_until_safe_cancel"", ""line"": 271}","AssertionError: 'active' != 'requires_review'
+- active
++ requires_review","AssertionError: 'active' != 'requires_review'
+- active
++ requires_review",openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_initial_single_support_y1a.InitialSingleSupportY1ATests.test_y1a_first_s1_and_reopened_s2_never_call_zone_solver_or_modify_source,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_initial_single_support_y1a.py"", ""function"": ""test_y1a_first_s"", ""line"": 77}","{""file"": ""tests/test_initial_single_support_y1a.py"", ""function"": ""test_y1a_first_s"", ""line"": 77}",AssertionError: False is not true,AssertionError: False is not true,openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_support_jack_settings_gui.SupportJackSettingsGuiTests.test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable,,historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_support_jack_settings_gui.py"", ""function"": ""test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable"", ""line"": 154}","{""file"": ""tests/test_support_jack_settings_gui.py"", ""function"": ""test_narrow_detail_keeps_pending_summary_and_bottom_actions_reachable"", ""line"": 154}","AssertionError: 509 not less than or equal to 458
+�̲פ�׺K�n�G��׼�=1�A�̨Τ���=106000.00�A�̨Τ�צ���=�O
+�̲פ�׺K�n�G��׼�=2�A�̨Τ���=1100000.00�A�̨Τ�צ���=�_
+�̲פ�׺K�n�G��׼�=5�A�̨Τ���=273000.00�A�̨Τ�צ���=�O
+�̲פ�׺K�n�G��׼�=7�A�̨Τ���=273000.00�A�̨Τ�צ���=�O
+�̲פ�׺K�n�G��׼�=1�A�̨Τ���=106000.00�A�̨Τ�צ���=�O
+�̲פ�׺K�n�G��׼�=1�A�̨Τ���=106000.00�A�̨Τ�צ���=�O
+�̲פ�׺K�n�G��׼�=5�A�̨Τ���=0.00�A�̨Τ�צ���=�O
+�̲פ�׺K�n�G��׼�=8�A�̨Τ���=0.00�A�̨Τ�צ���=�O","AssertionError: 509 not less than or equal to 458
+�̲פ�׺K�n�G��׼�=1�A�̨Τ���=106000.00�A�̨Τ�צ���=�O
+�̲פ�׺K�n�G��׼�=2�A�̨Τ���=1100000.00�A�̨Τ�צ���=�_
+�̲פ�׺K�n�G��׼�=5�A�̨Τ���=273000.00�A�̨Τ�צ���=�O
+�̲פ�׺K�n�G��׼�=7�A�̨Τ���=273000.00�A�̨Τ�צ���=�O
+�̲פ�׺K�n�G��׼�=1�A�̨Τ���=106000.00�A�̨Τ�צ���=�O
+�̲פ�׺K�n�G��׼�=1�A�̨Τ���=106000.00�A�̨Τ�צ���=�O
+�̲פ�׺K�n�G��׼�=5�A�̨Τ���=0.00�A�̨Τ�צ���=�O
+�̲פ�׺K�n�G��׼�=8�A�̨Τ���=0.00�A�̨Τ�צ���=�O",openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state,(invalid='True'),historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_waler_forbidden_points.py"", ""function"": ""test_invalid_producer_adoption_preserves_all_committed_state"", ""line"": 264}","{""file"": ""tests/test_waler_forbidden_points.py"", ""function"": ""test_invalid_producer_adoption_preserves_all_committed_state"", ""line"": 264}",AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC',AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC',openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state,(invalid='False'),historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_waler_forbidden_points.py"", ""function"": ""test_invalid_producer_adoption_preserves_all_committed_state"", ""line"": 264}","{""file"": ""tests/test_waler_forbidden_points.py"", ""function"": ""test_invalid_producer_adoption_preserves_all_committed_state"", ""line"": 264}",AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC',AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC',openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state,"(invalid=""'5700.4'"")",historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_waler_forbidden_points.py"", ""function"": ""test_invalid_producer_adoption_preserves_all_committed_state"", ""line"": 264}","{""file"": ""tests/test_waler_forbidden_points.py"", ""function"": ""test_invalid_producer_adoption_preserves_all_committed_state"", ""line"": 264}",AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC',AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC',openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state,(invalid='None'),historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_waler_forbidden_points.py"", ""function"": ""test_invalid_producer_adoption_preserves_all_committed_state"", ""line"": 264}","{""file"": ""tests/test_waler_forbidden_points.py"", ""function"": ""test_invalid_producer_adoption_preserves_all_committed_state"", ""line"": 264}",AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC',AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC',openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state,(invalid='nan'),historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_waler_forbidden_points.py"", ""function"": ""test_invalid_producer_adoption_preserves_all_committed_state"", ""line"": 264}","{""file"": ""tests/test_waler_forbidden_points.py"", ""function"": ""test_invalid_producer_adoption_preserves_all_committed_state"", ""line"": 264}",AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC',AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC',openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state,(invalid='inf'),historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_waler_forbidden_points.py"", ""function"": ""test_invalid_producer_adoption_preserves_all_committed_state"", ""line"": 264}","{""file"": ""tests/test_waler_forbidden_points.py"", ""function"": ""test_invalid_producer_adoption_preserves_all_committed_state"", ""line"": 264}",AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC',AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC',openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt
+FAIL,test_waler_forbidden_points.WalerForbiddenPointAdoptionTests.test_invalid_producer_adoption_preserves_all_committed_state,(invalid='-inf'),historical_same_failure_point_and_exception,B - pre-existing or independent non-B1 failure,True,True,True,"{""file"": ""tests/test_waler_forbidden_points.py"", ""function"": ""test_invalid_producer_adoption_preserves_all_committed_state"", ""line"": 264}","{""file"": ""tests/test_waler_forbidden_points.py"", ""function"": ""test_invalid_producer_adoption_preserves_all_committed_state"", ""line"": 264}",AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC',AssertionError: 'W1 forbidden_points[0]' not found in '���ϳ�O���G�P��������ѻP���X���@�P�A���ĥΥ���סC',openspec\changes\archive\2026-12-01-preserve-valid-corner-brace-railtrack-subwindows\evidence\formal-gui\full-suite-formal-environment.txt

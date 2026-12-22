@@ -4,7 +4,10 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import replace
 import math
-from typing import Sequence
+from typing import Sequence, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .waler_pair_permission_context import WalerPairPermissionScope
 
 from .double_waler_models import DoubleWalerState
 from .geometry import Point, _align_line_direction, _dot, _line_segment_intersection_point, _midpoint, _unit, _vector
@@ -63,6 +66,7 @@ def resolve_double_waler_contact_permissions(
     facts: Sequence[WalerEnvelopeFacts], topology: TerminalTopologyOutcome,
     contact: WalerContactOutcome, state: DoubleWalerState = DoubleWalerState(),
     tolerances: GeometryTolerances | None = None,
+    *, permission_scope: WalerPairPermissionScope | None = None,
 ) -> WalerContactOutcome:
     """Grant own paired faces or own layout axes without inventing relations."""
     tolerances = tolerances or GeometryTolerances()
@@ -77,7 +81,10 @@ def resolve_double_waler_contact_permissions(
                    for item in contact.resolutions}
     completed_roots = set()
     for assembly, members in groups.items():
-        if assembly in state.suppressed_assemblies or len(members) != 2:
+        if len(members) != 2:
+            continue
+        if (assembly in state.suppressed_assemblies if permission_scope is None
+                else not permission_scope.allows(members)):
             continue
         if {member.double_waler.slot for member in members} != {0, 1}:
             continue
@@ -85,6 +92,9 @@ def resolve_double_waler_contact_permissions(
         related = [by_subject.get(key, ()) for key in keys]
         pending = any(tuple(members[0].source_handles) in issue.competing_waler_source_handles
                       for issue in topology.issues)
+        if permission_scope is not None:
+            pending = pending or any(assessment.completion_blocked
+                and set(assessment.subjects) == set(keys) for assessment in permission_scope.relationships)
         if not any(related) and not pending:
             for member, key in zip(members, keys):
                 if key in resolutions:
@@ -101,7 +111,9 @@ def resolve_double_waler_contact_permissions(
                 owner_index = owners[0]
                 partner_index = 1 - owner_index
                 owner = resolutions.get(keys[owner_index])
-                if owner is not None and not related[partner_index] and not pending:
+                partner_pending_excluded = (permission_scope is not None
+                    and permission_scope.excludes_pending(keys[partner_index]))
+                if owner is not None and not related[partner_index] and (not pending or partner_pending_excluded):
                     owner_axis = _unit(*owner.provisional_axis)
                     partner = members[partner_index]
                     if owner_axis is not None:
