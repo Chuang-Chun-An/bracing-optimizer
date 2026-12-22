@@ -23,5 +23,5 @@
 - [x] 3.2 Codex 只讀審查程式與測試變更，包含 1.3 的既有 assertion 修改。驗證：逐條判定並記錄於 `tmp/recognize-corner-braces-on-switched-off-layers/review_1.md`。
 - [x] 3.3 更新 `docs/DOMAIN.md` 的角撐來源規則。驗證：內容與 R2 一致。
 - [x] 3.4 執行受影響模組的 focused 測試與 boundary 測試。驗證：結束碼皆為 0。
-- [ ] 3.5 提交後執行全套 `--clean` 驗證。驗證：結束碼為 0，沒有新失敗。
-- [ ] 3.6 對照 proposal、design、spec、tasks 完成 OpenSpec 驗證，寫入 `verification.md`。驗證：`openspec validate --strict` 通過，沒有超出範圍的修改。
+- [x] 3.5 提交後執行全套 `--clean` 驗證。驗證：結束碼為 0，沒有新失敗。
+- [x] 3.6 對照 proposal、design、spec、tasks 完成 OpenSpec 驗證，寫入 `verification.md`。驗證：`openspec validate --strict` 通過，沒有超出範圍的修改。

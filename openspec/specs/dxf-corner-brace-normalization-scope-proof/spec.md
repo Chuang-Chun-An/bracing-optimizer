@@ -54,6 +54,8 @@ Composite SHALL 保存每個 coverage atom 對應的全部 raw fragments，以�
 
 Metadata SHALL 不改 layer 分類、增刪實體、重繪或改 geometry；不得依 linetype 名稱特判、把未知 style 清成已知，或由一對近線宣稱整體安全。既有來源格式 SHALL 補齊實際繼承／展開轉接；真正缺項依 R5 保留原來源與具名未解，不再觸發舊算法。
 
+隱藏狀態 SHALL 分開記錄圖層關閉（off）、圖層凍結（frozen）與圖元或上層圖塊設為隱藏（invisible），不得只留下「看不見」。同一來源 root 的全部 leaf 都只因圖層關閉而隱藏，且其有效圖層已被指定為角撐時，SHALL 使用與圖層開啟時相同的來源資格與辨識流程；圖層關閉本身 MUST NOT 成為拒絕理由。此放行 MUST NOT 把 leaf 記錄成可見。含凍結、設為隱藏、無法解析，或同時有開啟與關閉 leaf 的來源 MUST 維持未解並依 R5 回報。此為 DXF recognition policy，不是 Engineering Hard Constraint。
+
 #### Scenario: 多層Block與layer0繼承
 - **WHEN** leaf 經多層 INSERT 或 layer0 繼承
 - **THEN** SHALL 保存完整 parent 鏈與有效解析結果，不只讀最外層 layer
@@ -79,8 +81,26 @@ Metadata SHALL 不改 layer 分類、增刪實體、重繪或改 geometry；不�
 - **THEN** SHALL 保存實際 effective style 與來源，不把 placeholder 當 resolved；所有生命週期使用同一來源轉接規則。
 
 #### Scenario: Visibility不同或無法證明
-- **WHEN** leaf 具有不同 visibility、off／frozen／invisible 或 clipping／style 缺項
+- **WHEN** leaf 具有不同 visibility、frozen／invisible 或 clipping／style 缺項
 - **THEN** SHALL 保留差異與具名缺項並依 R5 處理，不改原 geometry、不以未知值相等授予合併或改走舊辨識。
+
+#### Scenario: 整個來源在關閉的圖層
+- **WHEN** 被指定為角撐的圖層為關閉，來源的全部 leaf 都只因此隱藏，其餘來源條件與圖層開啟時相同
+- **THEN** 辨識出的角撐、連接與診斷 SHALL 與圖層開啟時相同；唯一允許的差異是內部來源證據與識別碼記錄的「不可見」
+- **AND** MUST NOT 因圖層關閉產生 `CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED`
+- **AND** leaf 證據 SHALL 仍記錄為不可見，且原因為圖層關閉
+
+#### Scenario: 同一來源部分關閉
+- **WHEN** 同一來源同時有開啟圖層與關閉圖層上的 leaf
+- **THEN** SHALL 保留整個來源並回報未解，MUST NOT 只採用看得見的部分，也不得合併兩者
+
+#### Scenario: 圖層凍結
+- **WHEN** 來源的有效圖層或任一上層圖塊的圖層為凍結，不論是否同時關閉
+- **THEN** SHALL 維持 `CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED` 錯誤，不建立正式角撐
+
+#### Scenario: 圖元單獨設為隱藏
+- **WHEN** leaf 或任一上層圖塊設為隱藏，不論圖層是否開啟
+- **THEN** SHALL 維持 `CORNER_BRACE_SOURCE_SCOPE_UNRESOLVED` 錯誤，不建立正式角撐
 
 ### Requirement: R3 Leaf lineage與transform／Z必須有完整來源證明
 

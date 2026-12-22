@@ -7,6 +7,16 @@
 
 <!-- codex-archive-log:start -->
 
+<!-- codex-archive-log:entry-start key="2026-12-22-recognize-corner-braces-on-switched-off-layers" -->
+### 2026-12-22｜`recognize-corner-braces-on-switched-off-layers`
+
+- Archive：[openspec/changes/archive/2026-12-22-recognize-corner-braces-on-switched-off-layers](../openspec/changes/archive/2026-12-22-recognize-corner-braces-on-switched-off-layers)
+- 完成內容：被指定為角撐的圖層在 CAD 關閉時，角撐照常辨識，結果與圖層打開相同（Y29 專案圖角撐 0→52 支、「無法完成檢核」錯誤 82→0 則）；圖層凍結、圖元單獨隱藏、同一來源部分關閉仍拒絕，並以白話寫出原因與處理方式。四張範例圖結果不變。
+- Capabilities：`dxf-corner-brace-normalization-scope-proof`、`dxf-review-engineering-data-presentation`
+- 驗證：10/10 tasks complete；full --clean 通過（HEAD e47e169d 含本案，4762 passed，新失敗 0）；四張範例圖快照逐位元相同
+- Specs：已同步 dxf-corner-brace-normalization-scope-proof、dxf-review-engineering-data-presentation
+<!-- codex-archive-log:entry-end key="2026-12-22-recognize-corner-braces-on-switched-off-layers" -->
+
 <!-- codex-archive-log:entry-start key="2026-12-22-speed-up-dxf-review-apply-steps" -->
 ### 2026-12-22｜`speed-up-dxf-review-apply-steps`
 
