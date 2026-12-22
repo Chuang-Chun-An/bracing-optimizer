@@ -227,6 +227,8 @@ class SourceExclusionPlan:
     pending_source_identities: tuple[str, ...] = ()
     pending_plan_token: int | None = None
     elevation_independent_subjects: frozenset[str] | None = None
+    support_design_state: ReviewDesignState | None = None
+    formal_subjects_seen: frozenset[tuple[str, str]] | None = None
 
 
 @dataclass(frozen=True)
@@ -356,6 +358,8 @@ class DXFReviewWorkflow:
         self.reserved_form_ids = frozenset(reserved_form_ids)
         self.reserved_zone_names = frozenset(reserved_zone_names)
         self._initial_design_seen_sources: frozenset[str] = frozenset()
+        # Formal zone-role identities seen in this live Review; never saved.
+        self._formal_subjects_seen: frozenset[tuple[str, str]] = frozenset()
         from .double_waler_models import DoubleWalerState
         from .double_waler_persistence import validate_double_waler_references
         validate_double_waler_references(self.initial_state)
@@ -915,12 +919,20 @@ class DXFReviewWorkflow:
         before_confirmed = self._confirmed_snapshot()
         if self.world_result.source_member_catalogue:
             before_confirmed = self._confirmed_snapshot()
+            overrides = capture_manual_overrides(self.world_result)
             world, replay = self._recognize_staged(
-                self.excluded_sources, capture_manual_overrides(self.world_result),
+                self.excluded_sources, overrides,
                 layer_roles=self.layer_roles, elevation_state=staged,
             )
+            world, replay, design_state, settled = self._settle_late_members(
+                world, replay, excluded_sources=self.excluded_sources, manual_overrides=overrides,
+                layer_roles=self.layer_roles, base_elevations=staged, seen=self._seen_formal_subjects(),
+            )
+            if settled is not None:
+                staged = settled
             staged.reconcile(world, rebuilt=True)
             prepared = copy.copy(self)
+            prepared.support_design_state = design_state
             prepared.world_result = world
             prepared.waler_splits = world.waler_splits
             prepared.member_elevations = staged
@@ -1031,8 +1043,10 @@ class DXFReviewWorkflow:
             self.candidate_point_store.rebuild(())
             return
         if self._uses_member_design():
+            from .initial_design_settings import formal_subject_keys
             from .member_design_projection import review_design_materials
             self.world_result = review_design_materials(self.world_result, self.support_design_state.settings)
+            self._formal_subjects_seen = self._formal_subjects_seen | formal_subject_keys(self.world_result)
         if self.waler_splits.operations:
             from .waler_split_operations import update_leaf_inputs
             self.waler_splits = update_leaf_inputs(self.waler_splits, self.world_result)
@@ -1619,6 +1633,60 @@ class DXFReviewWorkflow:
         staged = replace(staged, _corner_brace_review_guard=self._corner_brace_cache_guard(staged, _state=state))
         return staged, replay_report
 
+    def _seen_formal_subjects(self) -> frozenset[tuple[str, str]]:
+        """Remembered formal members plus the current result (repairs included)."""
+        from .initial_design_settings import formal_subject_keys
+        return self._formal_subjects_seen | formal_subject_keys(self.world_result)
+
+    def _settle_late_members(
+        self,
+        world: DXFImportResult,
+        replay: ManualReplayReport,
+        *,
+        excluded_sources: Sequence[ExcludedSource],
+        manual_overrides: Sequence[Any],
+        layer_roles: Mapping[str, str],
+        base_elevations: MemberElevations,
+        seen: frozenset[tuple[str, str]],
+        restored_sources: frozenset[str] = frozenset(),
+    ) -> tuple[DXFImportResult, ManualReplayReport, ReviewDesignState, MemberElevations | None]:
+        """Join late recognized members to their kind's one zone, then re-recognize.
+
+        A zone gives height and height decides connections, so every new
+        assignment is recognized again exactly as a manual zone edit would be,
+        until no member joins.  Works on a private copy; nothing is published.
+        """
+        state = self.support_design_state
+        if not self._uses_member_design():
+            return world, replay, state, None
+        from .initial_design_settings import late_member_assignments
+        from .member_design_projection import review_design_elevations
+        settings = state.settings
+        joined: frozenset[str] = frozenset()
+        probe = copy.copy(self)
+        elevations = None
+        rounds = 0
+        while True:
+            grown = late_member_assignments(world, settings, seen, restored_sources)
+            if grown is settings:
+                return world, replay, state, elevations
+            # Each round adds a new assignment; a re-recognition may reveal
+            # more members, so the bound follows the current result.
+            rounds += 1
+            if rounds > sum(len(getattr(world, name)) for name in ('walers', 'struts', 'braces', 'corner_braces')) + 1:
+                raise DXFImportError('後來辨識出的構件分區未收斂，未提交辨識結果。')
+            joined |= frozenset(a.member_id for a in grown.assignments[len(settings.assignments):])
+            settings = grown
+            state = ReviewDesignState(settings)
+            elevations = copy.deepcopy(base_elevations)
+            elevations.reconcile(world, rebuilt=True)
+            elevations = review_design_elevations(elevations, world, settings, reset_keys=joined)
+            probe.support_design_state = state
+            world, replay = probe._recognize_staged(
+                excluded_sources, manual_overrides,
+                layer_roles=layer_roles, elevation_state=elevations,
+            )
+
     def _seed_initial_design_settings(self, world: DXFImportResult) -> bool:
         """Grow ordinary settings for this unpublished initialization only.
 
@@ -1749,6 +1817,7 @@ class DXFReviewWorkflow:
                            progress: ProgressReporter | None = None) -> ReviewMutation:
         self.require_no_pending_source_exclusions()
         before_confirmed = self._confirmed_snapshot()
+        had_world, seen_before = self.world_result is not None, self._seen_formal_subjects()
         if self.world_result is not None:
             overrides = capture_manual_overrides(self.world_result)
         elif self.initial_state_matches_source:
@@ -1777,6 +1846,14 @@ class DXFReviewWorkflow:
             raise
         if self._uses_member_design() and getattr(self, '_initial_design_values', ()):
             self._seed_initial_design_settings(staged)
+        if had_world:
+            # Only re-recognition of an existing result; never the first pass
+            # or Resume, which have no live memory to compare with.
+            staged, replay_report, self.support_design_state, _ = self._settle_late_members(
+                staged, replay_report, excluded_sources=self.excluded_sources,
+                manual_overrides=overrides, layer_roles=layer_roles,
+                base_elevations=self._elevation_state(), seen=seen_before,
+            )
         staged_elevations = self._elevation_state()
         staged_elevations.reconcile(staged, rebuilt=True)
         if self.world_result is None and not self.initial_state:
@@ -3503,7 +3580,16 @@ class DXFReviewWorkflow:
             self.world_result
         ):
             raise DXFImportError("暫存檢核未完整保留原始 DXF 來源幾何。")
-        prepared = self._prepared_exclusion_derived_state(normalized, staged_world)
+        restored = (frozenset(source.identity for source in self.excluded_sources)
+                    - frozenset(source.identity for source in normalized))
+        staged_world, replay_report, design_state, _ = self._settle_late_members(
+            staged_world, replay_report,
+            excluded_sources=normalized, manual_overrides=overrides,
+            layer_roles=self.world_result.layer_classification,
+            base_elevations=self._elevation_state(),
+            seen=self._seen_formal_subjects(), restored_sources=restored,
+        )
+        prepared = self._prepared_exclusion_derived_state(normalized, staged_world, design_state)
         staged_world = prepared.world_result
         staged_result = prepared.result
         records = prepared.problem_records
@@ -3529,12 +3615,15 @@ class DXFReviewWorkflow:
             effects=effects,
             source_fingerprint=self._current_source_fingerprint(),
             elevation_independent_subjects=prepared._saved_elevation_independent_subjects,
+            support_design_state=(design_state if design_state is not self.support_design_state else None),
+            formal_subjects_seen=prepared._formal_subjects_seen,
         )
 
     def _prepared_exclusion_derived_state(
         self,
         excluded_sources: tuple[ExcludedSource, ...],
         staged_world: DXFImportResult,
+        design_state: ReviewDesignState | None = None,
     ) -> DXFReviewWorkflow:
         """Run the same derived rebuild a full recognition commit runs (D3).
 
@@ -3543,7 +3632,9 @@ class DXFReviewWorkflow:
         live Workflow untouched.
         """
         prepared = copy.copy(self)
-        staged_elevations = self._elevation_state()
+        if design_state is not None:
+            prepared.support_design_state = design_state
+        staged_elevations = prepared._elevation_state()
         staged_elevations.reconcile(staged_world, rebuilt=True)
         prepared.excluded_sources = excluded_sources
         prepared.world_result = staged_world
@@ -3682,6 +3773,8 @@ class DXFReviewWorkflow:
             self.member_elevations,
             self.waler_splits,
             self._saved_elevation_independent_subjects,
+            self.support_design_state,
+            self._formal_subjects_seen,
         )
         try:
             self._adopt_source_exclusion_plan(plan)
@@ -3707,6 +3800,8 @@ class DXFReviewWorkflow:
                 self.member_elevations,
                 self.waler_splits,
                 self._saved_elevation_independent_subjects,
+                self.support_design_state,
+                self._formal_subjects_seen,
             ) = previous
             raise
         return mutation
@@ -3718,6 +3813,8 @@ class DXFReviewWorkflow:
         point for the rollback safety net around otherwise infallible swaps.
         """
 
+        if plan.support_design_state is not None:
+            self.support_design_state = plan.support_design_state
         staged_elevations = self._elevation_state()
         staged_elevations.reconcile(plan.world_result, rebuilt=True)
         self.excluded_sources = plan.excluded_sources
@@ -3733,6 +3830,8 @@ class DXFReviewWorkflow:
         self.member_elevations = staged_elevations
         if plan.elevation_independent_subjects is not None:
             self._saved_elevation_independent_subjects = plan.elevation_independent_subjects
+        if plan.formal_subjects_seen is not None:
+            self._formal_subjects_seen = plan.formal_subjects_seen
 
     @staticmethod
     def review_item_identity(item: ReviewItem) -> str:

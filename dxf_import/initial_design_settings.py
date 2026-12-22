@@ -75,6 +75,81 @@ def initialization_plan(before: MemberDesignSettings,
     return zones, forms
 
 
+LATE_MEMBER_ROLES = ('waler', 'strut', 'brace', 'corner_brace')
+
+
+def formal_subject_keys(result) -> frozenset[tuple[str, str]]:
+    """Identities of the formal zone-role members of one committed result."""
+    if result is None:
+        return frozenset()
+    return frozenset((role, key) for role in LATE_MEMBER_ROLES
+                     for member in getattr(result, ROLE_COLLECTIONS[role])
+                     if (key := elevation_identity(role, member)) is not None)
+
+
+def _late_member_kind(result, role: str, member) -> tuple[str, str] | None:
+    try:
+        return role, member_group(result, role, member) if role == 'waler' else role
+    except ValueError:
+        return None
+
+
+def late_member_assignments(
+    result,
+    settings: MemberDesignSettings,
+    seen: frozenset[tuple[str, str]],
+    restored_sources: frozenset[str] = frozenset(),
+) -> MemberDesignSettings:
+    """Join late recognized members to the one zone their own kind uses.
+
+    A late member is a reliable formal member whose identity never was formal
+    in this live Review and that has no zone.  Its kind is its role (Walers
+    split by level group).  It joins only when every zoned formal member of
+    that kind already seen sits in one zone whose slot for the role is set;
+    otherwise it stays unassigned.  Existing settings never change.
+    """
+    assigned = {(a.role, a.member_id): a.zone_id for a in settings.assignments}
+    excluded = frozenset(source.identity for source in result.excluded_sources)
+    members = tuple((role, member, elevation_identity(role, member))
+                    for role in LATE_MEMBER_ROLES
+                    for member in getattr(result, ROLE_COLLECTIONS[role]))
+    identities = Counter((role, key) for role, _, key in members if key is not None)
+    reference: dict[tuple[str, str], set[str]] = {}
+    candidates = []
+    for role, member, key in members:
+        if key is None or identities[(role, key)] != 1:
+            continue
+        kind = _late_member_kind(result, role, member)
+        if kind is None:
+            continue
+        zone = assigned.get((role, key))
+        if (role, key) in seen:
+            if zone is not None:
+                reference.setdefault(kind, set()).add(zone)
+            continue
+        if zone is not None:
+            continue
+        if getattr(member, 'selection_source', 'auto') not in _INITIALIZABLE_SELECTION_SOURCES.get(role, {'auto'}):
+            continue
+        source = canonical_source_identity(role, member.source_handles)
+        if not member.source_handles or source in excluded or source in restored_sources:
+            continue
+        candidates.append((role, key, kind))
+    zones = {zone.id: zone for zone in settings.zones}
+    joined = []
+    for role, key, kind in candidates:
+        zone_ids = reference.get(kind, set())
+        if len(zone_ids) != 1:
+            continue
+        zone = zones.get(next(iter(zone_ids)))
+        if zone is None or zone.form_ids[role] is None:
+            continue
+        joined.append(MemberAssignment(role, key, zone.id))
+    if not joined:
+        return settings
+    return replace(settings, assignments=(*settings.assignments, *joined))
+
+
 def initialize_design_settings(
     result,
     settings: MemberDesignSettings,
