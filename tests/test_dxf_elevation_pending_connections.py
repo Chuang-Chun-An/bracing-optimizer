@@ -208,17 +208,43 @@ class Y29PendingClassificationTests(unittest.TestCase):
     def tearDownClass(cls):
         logging.disable(logging.NOTSET)
 
-    def test_b12_through_b19_are_eligible_errors_not_pending(self):
+    def test_b12_through_b19_end_on_second_layer_rc_walers_and_are_pending(self):
+        # User decision 2026-12-22: ES-圍令RC defaults to the second waler
+        # layer.  B12-B19 end on those RC walers, so at the 0 mm initial
+        # elevation they stay unconnected but have one complete connection at
+        # another elevation: pending (待補高程), not an error.
         entries = {entry.member_id: entry for entry in self.session.support_design_entries()}
         items = {item.member_id: item for item in self.session.review_items if item.member_id}
+        result = self.session.world_result
+        rc_walers = [waler for waler in result.walers if waler.source_layer == "ES-圍令RC"]
+        self.assertEqual(len(rc_walers), 4)
+        for waler in rc_walers:
+            with self.subTest(waler=waler.id):
+                self.assertEqual(waler.source_entity_types, ("HATCH",))
+                self.assertEqual(waler.recognition_method, "hatch_rc_outline_axis")
+        braces = {brace.id: brace for brace in result.braces}
         for identifier in (f"B{index}" for index in range(12, 20)):
             with self.subTest(identifier=identifier):
                 self.assertTrue(entries[identifier].eligible)
-                self.assertEqual(items[identifier].presentation_category, "error")
-                self.assertNotEqual(
-                    items[identifier].elevation_connection_assessment.cross_elevation_probe_status,
-                    "unique_complete",
-                )
+                assessment = items[identifier].elevation_connection_assessment
+                self.assertEqual(assessment.current_relation_status, "incomplete")
+                self.assertEqual(assessment.cross_elevation_probe_status, "unique_complete")
+                self.assertEqual(items[identifier].presentation_category, "pending")
+                brace = braces[identifier]
+                for end in (brace.start, brace.end):
+                    self.assertLessEqual(
+                        min(_point_to_segment_distance(end, waler.start, waler.end)
+                            for waler in rc_walers),
+                        1.0,
+                    )
+
+
+def _point_to_segment_distance(point, start, end) -> float:
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    length_sq = dx * dx + dy * dy
+    t = 0.0 if length_sq == 0 else max(0.0, min(1.0, (
+        (point[0] - start[0]) * dx + (point[1] - start[1]) * dy) / length_sq))
+    return ((start[0] + t * dx - point[0]) ** 2 + (start[1] + t * dy - point[1]) ** 2) ** 0.5
 
 
 if __name__ == "__main__":
